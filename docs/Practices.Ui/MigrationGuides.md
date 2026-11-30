@@ -17,6 +17,7 @@ Version 14.0.0 builds `practices-ui-ktbe` with Tailwind CSS 4. The components lo
 -   [Behaviour changes](#behaviour-changes)
 -   [Prettier](#prettier)
 -   [Action dialog: the actions are no longer converted in place](#action-dialog-the-actions-are-no-longer-converted-in-place)
+-   [Removed deprecated APIs](#removed-deprecated-apis)
 
 ### Before you start: create a visual baseline
 
@@ -188,6 +189,11 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 `PuibeActionDialogService` no longer replaces the `command` of the action objects you pass in (e.g. a shared constant) with the created `Command`. It works on copies, so `action.command` stays the function or command you passed in. Read the commands from the dialog component if you need their state (e.g. `busy$`).
 
 `PUIBE_DIALOG_PRESETS.confirmDelete` can now be called outside of an injection context (e.g. in a click handler). It no longer converts the delete action into a `Command`: `config.actions.DELETE` is the function or command you passed in, and the `action-delete` status category is in the new `actionCommandOptions` of the configuration. The dialog creates the command when it opens. Nothing changes if you pass the preset to `PuibeActionDialogService`, also when you copy its `actions` or change its `actionTemplates`. As before, a `DELETE` action that you put in place of the one of the preset runs without the `action-delete` status category. If your code reads `config.actions.DELETE` as a `Command` (e.g. `busy$` or `trigger`), create the command yourself with `command.fromInput(...)`.
+
+### Removed deprecated APIs
+
+-   `PuibeReadonyLabelValueComponent` (typo): use `PuibeReadonlyLabelValueComponent`, selector and inputs are the same.
+-   `PuibeTablePageSizeComponent.getLabel()`: the select references the projected label with `aria-labelledby`. Read the text of the projected content yourself if you need it.
 
 ## Upgrading to 13.0.0
 
