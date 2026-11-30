@@ -176,7 +176,6 @@ export class PuiDirtyGuardService implements OnDestroy {
 
         if (!this.disabled) {
             // share one automatic dirty guard across all outlets observing this route.
-            // Deprecated string tokens can never be one of the registered guards
             if (
                 !canDeactivateGuards.some(
                     (guard) => typeof guard !== 'string' && PuiDirtyGuardService._registeredDirtyGuards.has(guard)
