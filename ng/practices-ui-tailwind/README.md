@@ -85,7 +85,8 @@ The library includes a basic set of svg-based icons:
 
 ## Requirements
 
-- Angular 22 (`>=22.0.0 <23.0.0`), Tailwind CSS 4 (`>=4 <5`), `@ng-select/ng-select` 24, `@ngx-translate/core` 17
+- Angular 22 (`>=22.0.0 <23.0.0`), Angular CDK and Angular Aria 22.3 or later (`@angular/cdk`, `@angular/aria`), Tailwind CSS 4 (`>=4 <5`), `@ngx-translate/core` 17
+- a browser with customizable select (`appearance: base-select`: Chromium 135+, Safari 27+) for the native select
 - a global **CSS** stylesheet (Tailwind CSS 4 does not process Sass/Less)
 
 ## Installation
@@ -384,7 +385,8 @@ The form components include:
     - Number inputs: `<input puiInput type="number">`
     - Date inputs: `<input puiInput type="date">`
     - File inputs: `<input puiInput type="file">`
-    - Select/dropdown: `<ng-select puiInput>` (requires [@ng-select/ng-select](https://github.com/ng-select/ng-select))
+    - Select without search: `<select puiInput>`, a native select styled with `appearance: base-select` ([story](./src/lib/select/select.stories.ts))
+- Select with search, multiple selection, option groups or a `SelectViewSource`: `<pui-combobox puiInput>` ([component](./src/lib/combobox/combobox.component.ts)), built on [Angular Aria](https://angular.dev/guide/aria/overview). Moving from ng-select: see the [migration guide](../../docs/Practices.Ui/MigrationGuides.md#practices-ui-tailwind-selects-without-ng-select)
 
 4. **Checkboxes and Radio Buttons**
     - Individual checkboxes: `<pui-checkbox>`

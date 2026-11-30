@@ -17,24 +17,20 @@
 
             <pui-form-field>
                 <label puiLabel>Active</label>
-                <ng-select
-                    puiInput
-                    [items]="activeItems"
-                    bindLabel="label"
-                    bindValue="value"
-                    formControlName="active"
-                ></ng-select>
+                <select puiInput formControlName="active">
+                    @for (item of activeItems; track item.label) {
+                        <option [ngValue]="item.value">{{ item.label }}</option>
+                    }
+                </select>
             </pui-form-field>
 
             <pui-form-field>
                 <label puiLabel>Type</label>
-                <ng-select
-                    puiInput
-                    [items]="typeItems"
-                    bindLabel="label"
-                    bindValue="value"
-                    formControlName="type"
-                ></ng-select>
+                <select puiInput formControlName="type">
+                    @for (item of typeItems; track item.label) {
+                        <option [ngValue]="item.value">{{ item.label }}</option>
+                    }
+                </select>
             </pui-form-field>
         </form>
     </div>

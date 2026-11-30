@@ -4,6 +4,80 @@ This file serves as an additional guide to the [changelog](../../CHANGELOG.md), 
 
 Note: The goal would be, with time, to synthesize these guides in their own documentation-files.
 
+## `practices-ui-tailwind`: selects without ng-select
+
+`@nexplore/practices-ui-tailwind` no longer depends on `@ng-select/ng-select`. Selects are a native `<select>` or the `pui-combobox` component, which is built on [Angular Aria](https://angular.dev/guide/aria/overview) (`@angular/aria`, a new peer dependency in the same version as `@angular/cdk`). The KTBE library still uses ng-select; this guide helps when moving such code to the Tailwind library.
+
+-   [Choose the replacement](#choose-the-replacement)
+-   [Single selection without search: native select](#single-selection-without-search-native-select)
+-   [Search, multiple selection, view sources: `pui-combobox`](#search-multiple-selection-view-sources-pui-combobox)
+-   [Not supported anymore](#not-supported-anymore)
+
+### Choose the replacement
+
+| ng-select usage                                                  | Replacement                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| single value, `[searchable]="false"`, static items               | `<select puiInput>`                                                       |
+| searchable, `multiple`, `groupBy`, `[puiSelectViewSource]`, async | `<pui-combobox puiInput>`                                                 |
+| `ng-select` inside `pui-tabs`                                    | nothing to do, the tabs use a native select on small screens               |
+
+### Single selection without search: native select
+
+The native select is styled with `appearance: base-select` (customizable select). It requires a browser that supports it (Chromium 135+, Safari 27+); there is no fallback styling.
+
+```html
+<!-- Before -->
+<ng-select puiInput [items]="types" bindLabel="label" bindValue="value" formControlName="type"></ng-select>
+
+<!-- After -->
+<select puiInput formControlName="type">
+    @for (type of types; track type.value) {
+        <option [ngValue]="type.value">{{ type.label }}</option>
+    }
+</select>
+```
+
+-   A placeholder or "no selection" is an empty first option: `<option [ngValue]="null"></option>`.
+-   Groups are `<optgroup label="...">`.
+-   Options may contain markup (icons, a second line); there is no `ng-option-tmp`.
+-   Import `PuiSelectDirective` (or `PracticesTailwindSelectComponentsModule`).
+
+### Search, multiple selection, view sources: `pui-combobox`
+
+`pui-combobox` keeps the familiar inputs: `items`, `bindLabel`, `bindValue`, `groupBy`, `multiple`, `searchable`, `clearable`, `loading`, `placeholder` and `[puiSelectViewSource]`. It implements `ControlValueAccessor` and works with `formControlName`, `formControl` and `ngModel`.
+
+```html
+<!-- Before -->
+<ng-select puiInput [items]="foods" bindLabel="name" bindValue="id" [multiple]="true" formControlName="foods">
+    <ng-template ng-option-tmp let-item="item">{{ item.name }} ({{ item.category }})</ng-template>
+</ng-select>
+<ng-select puiInput [puiSelectViewSource]="foodSource" formControlName="food"></ng-select>
+
+<!-- After -->
+<pui-combobox puiInput [items]="foods" bindLabel="name" bindValue="id" [multiple]="true" formControlName="foods">
+    <ng-template puiComboboxOption let-item>{{ item.name }} ({{ item.category }})</ng-template>
+</pui-combobox>
+<pui-combobox puiInput [puiSelectViewSource]="foodSource" formControlName="food" />
+```
+
+| ng-select                                               | `pui-combobox`                                                                         |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `<ng-select>` / `NgSelectModule`                        | `<pui-combobox>` / `PuiComboboxComponent`                                              |
+| `PuiSelectViewSourceDirective`                          | not needed, `[puiSelectViewSource]` is an input of `pui-combobox`                       |
+| `<ng-template ng-option-tmp let-item="item">`           | `<ng-template puiComboboxOption let-item let-selected="selected">`                      |
+| `[typeahead]="subject"` + `[items]` + `[loading]`        | `[filterLocally]="false"` + `(searchTextChange)="load($event)"` + `[items]` + `[loading]` |
+| `clearOnBackspace`                                      | built in (Backspace in the empty search removes the last selected item)                |
+| `(open)` / `(close)`                                    | `[(expanded)]`                                                                         |
+| `notFoundText`, `loadingText`                           | translations `Practices.Labels_Select_NotFound`, `Practices.Labels_Pending`             |
+
+Add the translation keys `Practices.Labels_Select_NotFound` (no results) and `Practices.Labels_Select_Remove` (label of the button that removes a selected item) to your translations.
+
+Keyboard behaviour follows the WAI-ARIA combobox and listbox patterns: arrow keys move, Enter or click selects, Escape closes, typing searches.
+
+### Not supported anymore
+
+These ng-select features were not used in the practices and have no replacement yet: `addTag`, virtual scroll / `scrollToEnd`, `hideSelected`, `compareWith`, `maxSelectedItems`, `appendTo`, and the label, multi-label, header and footer templates.
+
 ## Upgrading to 13.0.0
 
 Version 13.0.0 builds the Angular packages with Angular 22. It contains no intended behaviour changes, but the following breaking changes affect consuming applications.

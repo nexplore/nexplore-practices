@@ -6,24 +6,20 @@
 
   <pui-form-field [hideOptional]="true">
     <label puiLabel>Active only</label>
-    <ng-select
-      puiInput
-      [items]="activeOnlyFilterItems"
-      bindLabel="label"
-      bindValue="value"
-      formControlName="active"
-    ></ng-select>
+    <select puiInput formControlName="active">
+        @for (item of activeOnlyFilterItems; track item.label) {
+            <option [ngValue]="item.value">{{ item.label }}</option>
+        }
+    </select>
   </pui-form-field>
 
   <pui-form-field [hideOptional]="true">
     <label puiLabel>Type</label>
-    <ng-select
-      puiInput
-      [items]="sampleTypeFilterItems"
-      bindLabel="label"
-      bindValue="value"
-      formControlName="type"
-    ></ng-select>
+    <select puiInput formControlName="type">
+        @for (item of sampleTypeFilterItems; track item.label) {
+            <option [ngValue]="item.value">{{ item.label }}</option>
+        }
+    </select>
   </pui-form-field>
 </form>
 

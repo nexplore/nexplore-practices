@@ -8,7 +8,6 @@ import {
     PuiFormDirective,
     SelectViewSource,
 } from '@nexplore/practices-ui-tailwind';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { delay, map, of, timer } from 'rxjs';
 
 interface IItem {
@@ -43,7 +42,7 @@ const formConfig: FormConfig = {
     standalone: true,
     selector: 'app-form-with-hide-invalid',
     templateUrl: './form-with-hide-invalid.component.html',
-    imports: [PracticesTailwindFormComponentsModule, FormsModule, ReactiveFormsModule, NgSelectModule],
+    imports: [PracticesTailwindFormComponentsModule, FormsModule, ReactiveFormsModule],
     providers: [
         {
             provide: FORM_CONFIG,

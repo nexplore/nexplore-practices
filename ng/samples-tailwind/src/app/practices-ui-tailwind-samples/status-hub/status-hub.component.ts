@@ -8,11 +8,10 @@ import {
     PuiExpansionPanelComponent,
     PuiFormFieldComponent,
     PuiLabelDirective,
-    PuiSelectDirective,
+    PuiComboboxComponent,
     PuiStatusHubComponent,
     PuiToastComponent,
 } from '@nexplore/practices-ui-tailwind';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { BehaviorSubject, map, merge, Observable, takeWhile, timer } from 'rxjs';
 import { AppComponent } from '../../app.component';
 
@@ -27,10 +26,9 @@ import { AppComponent } from '../../app.component';
         PuiErrorStatusDirective,
         PuiExpansionPanelComponent,
         PuiFormFieldComponent,
-        PuiSelectDirective,
+        PuiComboboxComponent,
         PuiToastComponent,
         PuiLabelDirective,
-        NgSelectModule,
         FormsModule,
     ],
 })

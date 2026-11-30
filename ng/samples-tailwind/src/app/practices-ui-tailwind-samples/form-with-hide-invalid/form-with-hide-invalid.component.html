@@ -7,23 +7,23 @@
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required Combobox</label>
-            <ng-select
+            <pui-combobox
                 puiInput
                 [items]="foods"
                 bindLabel="name"
                 bindValue="id"
                 formControlName="requiredCombobox"
                 placeholder="Required Combobox"
-            ></ng-select>
+            ></pui-combobox>
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required Async Combobox</label>
-            <ng-select
+            <pui-combobox
                 puiInput
                 [puiSelectViewSource]="foodSource"
                 formControlName="requiredAsyncCombobox"
                 placeholder="Required Async Combobox"
-            ></ng-select>
+            ></pui-combobox>
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required Text-Input</label>

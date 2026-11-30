@@ -14,7 +14,6 @@ import {
     PuiModalTitleDirective,
     PuiSelectDirective,
 } from '@nexplore/practices-ui-tailwind';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { SampleListEntry, SampleType } from './table-example.component';
 
 @Component({
@@ -30,7 +29,6 @@ import { SampleListEntry, SampleType } from './table-example.component';
     PuiButtonDirective,
     PuiIconEnumerationComponent,
     PracticesTailwindDefaultModule,
-    NgSelectModule,
     PracticesTailwindFormComponentsModule,
     PuiSelectDirective
 ],

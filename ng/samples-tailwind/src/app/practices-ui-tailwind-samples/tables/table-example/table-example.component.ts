@@ -13,7 +13,6 @@ import {
     PuiModalService,
     PuiSelectDirective,
 } from '@nexplore/practices-ui-tailwind';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { tableSampleLoadFn } from '../tables.component';
 import { AppTableDetailModalComponent } from './detail-modal.component';
 
@@ -42,7 +41,6 @@ interface SampleListFilter {
     imports: [
         CommonModule,
         PracticesTailwindDefaultModule,
-        NgSelectModule,
         PracticesTailwindFormComponentsModule,
         PracticesTailwindTableComponentsModule,
         PuiSelectDirective,

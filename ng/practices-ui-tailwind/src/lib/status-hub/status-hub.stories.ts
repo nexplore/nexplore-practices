@@ -1,10 +1,11 @@
 import { Component, HostBinding, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LegacyCommand, StatusCategory, StatusHubConfig, StatusService } from '@nexplore/practices-ui';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { BehaviorSubject, map, merge, Observable, takeWhile, timer } from 'rxjs';
-import { PuiFormFieldComponent, PuiLabelDirective, PuiSelectDirective } from '../../index';
+import { PuiComboboxComponent } from '../combobox/combobox.component';
+import { PuiFormFieldComponent } from '../form-field/form-field.component';
+import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.component';
 import { PuiErrorStatusDirective } from './status-error.directive';
@@ -27,23 +28,16 @@ type Args = {} & StatusHubConfig;
             <button puiButton (click)="registerQuery()">register query or action</button>
             <pui-form-field class="max-w-80 flex-auto">
                 <label puiLabel>Status Category</label>
-                <ng-select
+                <pui-combobox
                     puiInput
                     [(ngModel)]="statusCategory"
                     [items]="categories"
                     placeholder="Status Category"
-                ></ng-select>
+                ></pui-combobox>
             </pui-form-field>
         </div>
     `,
-    imports: [
-        PuiButtonDirective,
-        PuiFormFieldComponent,
-        PuiSelectDirective,
-        PuiLabelDirective,
-        NgSelectModule,
-        FormsModule,
-    ],
+    imports: [PuiButtonDirective, PuiFormFieldComponent, PuiComboboxComponent, PuiLabelDirective, FormsModule],
 })
 class StatusHubStoryComponent {
     @HostBinding('class')
@@ -158,4 +152,3 @@ type Story = StoryObj<Args>;
 export const Default: Story = {
     args: {},
 };
-
