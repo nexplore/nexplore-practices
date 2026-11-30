@@ -44,7 +44,28 @@ export class RewriteMissingTranslationHandler extends MissingTranslationHandler 
         super();
     }
 
+    /**
+     * Keys that this handler is resolving at the moment. A rewritten key that is missing too calls the handler again,
+     * so a cyclic config (e.g. `A -> B -> A`) would recurse forever. Such a key is treated as missing instead.
+     */
+    private readonly _keysInResolution = new Set<string>();
+
     public override handle(params: MissingTranslationHandlerParams) {
+        const key = params.key;
+
+        if (this._keysInResolution.has(key)) {
+            return this._formatMissingKey(key);
+        }
+
+        this._keysInResolution.add(key);
+        try {
+            return this._resolve(params);
+        } finally {
+            this._keysInResolution.delete(key);
+        }
+    }
+
+    private _resolve(params: MissingTranslationHandlerParams) {
         const rewriteConfig = this._rewriteConfigs?.rewriteTypeConfig;
         const key = params.key;
 

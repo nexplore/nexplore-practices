@@ -161,4 +161,51 @@ describe('MissingTranslationHandler', () => {
         const result = translate.instant('Base.Sample_Fallback');
         expect(result).toEqual(mockTranslation.Base.Sample_Fallback);
     });
+
+    it('should treat a key as missing instead of recursing, if two resource types rewrite to each other', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B' },
+                B: { rewriteTo: 'A' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Title')).toEqual('A.Sample_Title');
+        expect(translate.instant('B.Sample_Title')).toEqual('B.Sample_Title');
+    });
+
+    it('should treat a key as missing instead of recursing, if a resource type rewrites to itself', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'A' },
+            },
+            missingKeyTransformFn: (key: string) => `[${key}]`,
+        });
+
+        expect(translate.instant('A.Sample_Title')).toEqual('[A.Sample_Title]');
+    });
+
+    it('should treat a key as missing instead of recursing, if a resource type falls back to itself', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                Base: {
+                    rewriteTo: 'Other',
+                    fallbackTo: 'Base',
+                },
+            },
+        });
+
+        expect(translate.instant('Base.Sample_Title')).toEqual('Base.Sample_Title');
+    });
+
+    it('should still resolve chained rewrites without a cycle', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'Base' },
+                Base: { rewriteTo: 'Other' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Foo')).toEqual(mockTranslation.Other.Sample_Foo);
+    });
 });
