@@ -200,7 +200,10 @@ describe('createCommandWithSignalsAndStatus', () => {
             cmd.trigger();
             cmd.trigger();
 
-            expect({ cancelCount, handlerCalls: handler.mock.calls.length }).toEqual({ cancelCount: 1, handlerCalls: 2 });
+            expect({ cancelCount, handlerCalls: handler.mock.calls.length }).toEqual({
+                cancelCount: 1,
+                handlerCalls: 2,
+            });
         });
     });
 
@@ -447,6 +450,92 @@ describe('createCommandWithSignalsAndStatus', () => {
 
             cmd.cancel();
             expect(subscription.closed).toBeFalsy();
+        });
+    });
+
+    describe('when a cancellable run is cancelled', () => {
+        async function settled<T>(promise: Promise<T>) {
+            let state: { value: T } | 'pending' = 'pending';
+            promise.then((value) => (state = { value }));
+            for (let i = 0; i < 10; i++) {
+                await Promise.resolve();
+            }
+            return state;
+        }
+
+        it('should settle triggerAsync of an observable handler with ABORTED', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const cmd = createCommandWithSignalsAndStatus(() => new Subject<number>(), { isCancellable: true });
+                const result = cmd.triggerAsync();
+
+                cmd.cancel();
+
+                expect(await settled(result)).toEqual({ value: undefined });
+                expect(cmd.busy).toBe(false);
+            });
+        });
+
+        it('should settle triggerAsync of the cancelled run with ABORTED when cancelRunning triggers again', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const subjects: Subject<number>[] = [];
+                const cmd = createCommandWithSignalsAndStatus(
+                    () => {
+                        const subject = new Subject<number>();
+                        subjects.push(subject);
+                        return subject;
+                    },
+                    { isCancellable: true, concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                );
+                const first = cmd.triggerAsync();
+                const second = cmd.triggerAsync();
+
+                expect(await settled(first)).toEqual({ value: undefined });
+
+                subjects[1].next(42);
+                subjects[1].complete();
+                expect(await second).toBe(42);
+            });
+        });
+
+        it('should neither emit the result nor resolve with the result of a promise handler that ignores the abort signal', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                let resolveHandler: (value: number) => void = () => undefined;
+                const cmd = createCommandWithSignalsAndStatus(
+                    () => new Promise<number>((resolve) => (resolveHandler = resolve)),
+                    { isCancellable: true }
+                );
+                const results: number[] = [];
+                cmd.result$.subscribe((result) => results.push(result));
+                const result = cmd.triggerAsync();
+
+                cmd.cancel();
+                resolveHandler(42);
+
+                expect(await result).toBeUndefined();
+                expect(results).toEqual([]);
+                expect(cmd.result).toBeUndefined();
+            });
+        });
+
+        it('should not emit the AbortError of a promise handler that respects the abort signal', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const cmd = createCommandWithSignalsAndStatus(
+                    (_: void, signal?: AbortSignal) =>
+                        new Promise<number>((_resolve, reject) =>
+                            signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+                        ),
+                    { isCancellable: true }
+                );
+                const errors: Error[] = [];
+                cmd.error$.subscribe((error) => errors.push(error));
+                const result = cmd.triggerAsync();
+
+                cmd.cancel();
+
+                expect(await result).toBeUndefined();
+                expect(errors).toEqual([]);
+                expect(cmd.error).toBeUndefined();
+            });
         });
     });
 
