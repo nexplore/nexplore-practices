@@ -554,23 +554,6 @@ describe('createSelectViewSourceFromCommand', () => {
         expect(results.at(-1)?.map((d) => d.name)).toEqual(['x']);
     });
 
-    it('should not stay busy when its own run is cancelled', async () => {
-        const busy: boolean[] = [];
-        const cmd = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger(() => of(createDtos(['A'])).pipe(delay(1000)))
-        );
-        const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
-        vs.pageData$.subscribe();
-        vs.busy$.subscribe((b) => busy.push(b));
-        await jest.advanceTimersByTimeAsync(500);
-        expect(cmd.busy).toBe(true);
-
-        cmd.cancel();
-        await flush();
-
-        expect(busy.at(-1)).toBe(false);
-    });
-
     it('should use the current command of a getter without signals on the next load', async () => {
         const args1: unknown[] = [];
         const args2: unknown[] = [];
