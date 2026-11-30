@@ -70,7 +70,7 @@ export function createSelectViewSourceFromCommand<
 ): SelectViewSourceWithSignals<TData, TFilter> {
     const options = { sortInMemory: false, triggerQueryCommandWithFilter: true, ...config };
 
-    // Only a change to another command matters. A getter may read signals that change while it still returns the same command.
+    // Only a change to another command matters for the subscription. A getter may read signals that change while it still returns the same command.
     const currentCommand = computed(() => unwrapSignalLike(command));
 
     const noKnownResult = Symbol('noKnownResult');
@@ -98,7 +98,8 @@ export function createSelectViewSourceFromCommand<
         );
 
     const load = (params: IQueryParamsWithFilter<TFilter>): Observable<IListResult<TData>> => {
-        const cmd = currentCommand();
+        // Read on every load, because a getter without signals (e.g. over a decorator `@Input`) never updates the computed.
+        const cmd = unwrapSignalLike(command);
 
         if (!cmd) {
             // Loads again as soon as a command is available.
@@ -194,7 +195,11 @@ export function createSelectViewSourceFromCommand<
         const cmd = currentCommand();
 
         if (!cmd) {
-            subscribedCommand = undefined;
+            if (subscribedCommand) {
+                // The items of the previous command must not stay selectable.
+                subscribedCommand = undefined;
+                untracked(() => reload());
+            }
             return undefined;
         }
 

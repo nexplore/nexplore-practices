@@ -521,6 +521,56 @@ describe('createSelectViewSourceFromCommand', () => {
         expect(results.at(-1)?.map((d) => d.name)).toEqual(['x']);
     });
 
+    it('should use the current command of a getter without signals on the next load', async () => {
+        const args1: unknown[] = [];
+        const args2: unknown[] = [];
+        const results: TestDto[][] = [];
+        const createCommand = (args: unknown[], prefix: string) =>
+            TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    args.push(filter);
+                    return of(createDtos([`${prefix}-${filter?.name ?? 'all'}`])).pipe(delay(50));
+                })
+            );
+
+        // E.g. a getter over a decorator `@Input`.
+        const host = { command: createCommand(args1, 'cmd1') };
+        const vs = TestBed.runInInjectionContext(() =>
+            createSelectViewSourceFromCommand(() => host.command, { label: 'name' })
+        );
+        vs.pageData$.subscribe((data) => results.push(data));
+        await flush();
+
+        host.command = createCommand(args2, 'cmd2');
+        vs.filter({ name: 'A' });
+        await flush();
+
+        expect(args1).toEqual([{}]);
+        expect(args2).toEqual([{ name: 'A' }]);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
+    });
+
+    it('should clear the list when the command getter no longer provides a command', async () => {
+        const results: TestDto[][] = [];
+        const commandSignal = signal<ReturnType<typeof command.query.withManualTrigger> | undefined>(
+            TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(() => of(createDtos(['loaded'])).pipe(delay(50)))
+            )
+        );
+
+        const vs = TestBed.runInInjectionContext(() =>
+            createSelectViewSourceFromCommand(() => commandSignal() as any, { label: 'name' })
+        );
+        vs.pageData$.subscribe((data) => results.push(data));
+        await flush();
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['loaded']);
+
+        commandSignal.set(undefined);
+        await flush();
+
+        expect(results.at(-1)).toEqual([]);
+    });
+
     it('should load once the command getter provides a command', async () => {
         const args: unknown[] = [];
         const results: TestDto[][] = [];
