@@ -36,6 +36,12 @@ export type RewriteResourceConfig = {
     missingKeyTransformFn?: (key: string) => string;
 };
 
+/**
+ * Maximum number of nested rewrites for one key. A cyclic config where the rewritten keys grow
+ * (e.g. `A -> B.Sub` and `B -> A`) never repeats a key, so it is stopped by this limit instead.
+ */
+const MAX_REWRITE_DEPTH = 10;
+
 export const REWRITE_RESOURCE_CONFIG = new InjectionToken<RewriteResourceConfig>('RewriteResourceTypesConfig');
 
 @Injectable()
@@ -53,7 +59,7 @@ export class RewriteMissingTranslationHandler extends MissingTranslationHandler 
     public override handle(params: MissingTranslationHandlerParams) {
         const key = params.key;
 
-        if (this._keysInResolution.has(key)) {
+        if (this._keysInResolution.has(key) || this._keysInResolution.size >= MAX_REWRITE_DEPTH) {
             return this._formatMissingKey(key);
         }
 

@@ -198,6 +198,17 @@ describe('MissingTranslationHandler', () => {
         expect(translate.instant('Base.Sample_Title')).toEqual('Base.Sample_Title');
     });
 
+    it('should treat a key as missing instead of recursing, if a cyclic rewrite makes the key longer each time', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B.Sub' },
+                B: { rewriteTo: 'A' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Title')).toEqual('A.Sample_Title');
+    });
+
     it('should still resolve chained rewrites without a cycle', async () => {
         await configureTestBed({
             rewriteTypeConfig: {
