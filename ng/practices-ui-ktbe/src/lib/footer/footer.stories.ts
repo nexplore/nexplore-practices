@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
-import { IsActiveMatchOptions } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { IsActiveMatchOptions, provideRouter, RouterModule } from '@angular/router';
+import { applicationConfig, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 import { PuibeFooterCopyrightDirective } from './footer-copyright.directive';
 import { PuibeFooterMenuItemDirective } from './footer-menu-item.directive';
@@ -62,7 +61,14 @@ const meta: Meta<Args> = {
                 PuibeFooterCopyrightDirective,
                 PuibeFooterMenuItemDirective,
                 PuibeFooterLanguageMenuItemDirective,
-                RouterTestingModule.withRoutes(
+                RouterModule,
+            ],
+        }),
+        // The routes have to be registered with the router of the application. Routes of a module in moduleMetadata
+        // are not seen by it, so a click failed with NG04002.
+        applicationConfig({
+            providers: [
+                provideRouter(
                     ['kontakt', 'datenschutz', 'impressum'].map((path) => ({ path, component: EmptyRouteComponent }))
                 ),
             ],
