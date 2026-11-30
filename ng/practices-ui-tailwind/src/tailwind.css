@@ -526,7 +526,7 @@
         appearance: base-select;
     }
     select.pui-select {
-        @apply cursor-pointer;
+        @apply flex cursor-pointer items-center;
     }
     select.pui-select::picker-icon,
     select.pui-select option::checkmark {
@@ -540,6 +540,10 @@
     }
     select.pui-select::picker(select) {
         @apply -mt-px;
+    }
+    /* The CDK overlay pane is a flex container */
+    .pui-combobox-panel {
+        @apply w-full;
     }
 
     select.pui-select option,
