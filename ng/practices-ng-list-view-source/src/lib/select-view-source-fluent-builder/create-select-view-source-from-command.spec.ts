@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { command } from '@nexplore/practices-ng-commands';
 import { BehaviorSubject, concat, delay, NEVER, of, switchMap, throwError, timer } from 'rxjs';
@@ -376,6 +376,175 @@ describe('createSelectViewSourceFromCommand', () => {
 
             expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-all']);
         });
+    });
+
+    describe('with an existing result that another select view source loaded with a filter', () => {
+        function createCommand(handlerCalls: unknown[]) {
+            return TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    handlerCalls.push(filter);
+                    return of(createDtos([filter?.name ?? 'all'])).pipe(delay(50));
+                })
+            );
+        }
+
+        /** Loads the command with a select view source that is destroyed afterwards, e.g. in a dialog that is closed again. */
+        async function loadWithClosedSelectViewSource(
+            cmd: ReturnType<typeof createCommand>,
+            filter?: { name: string }
+        ) {
+            const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+            const vs = injector.runInContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const subscription = vs.pageData$.subscribe();
+            await flush();
+            if (filter) {
+                vs.filter(filter);
+                await flush();
+            }
+            subscription.unsubscribe();
+            injector.destroy();
+        }
+
+        it('should trigger the command with its own filter instead of showing that result', async () => {
+            const args: unknown[] = [];
+            const results: TestDto[][] = [];
+            const cmd = createCommand(args);
+
+            await loadWithClosedSelectViewSource(cmd, { name: 'A' });
+
+            const second = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(cmd, { label: 'name' })
+            );
+            second.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            expect(args.at(-1)).toEqual({});
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+        });
+
+        it('should show that result if it was loaded with the same filter', async () => {
+            const args: unknown[] = [];
+            const results: TestDto[][] = [];
+            const cmd = createCommand(args);
+
+            await loadWithClosedSelectViewSource(cmd);
+            const callsBefore = args.length;
+
+            const second = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(cmd, { label: 'name' })
+            );
+            second.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            expect(args.length).toBe(callsBefore);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+        });
+
+        it('should trigger the new command with its own filter after a command switch', async () => {
+            const args2: unknown[] = [];
+            const results: TestDto[][] = [];
+            const cmd2 = createCommand(args2);
+
+            await loadWithClosedSelectViewSource(cmd2, { name: 'A' });
+
+            const commandSignal = signal(createCommand([]));
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            commandSignal.set(cmd2);
+            await flush();
+
+            expect(args2.at(-1)).toEqual({});
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+        });
+    });
+
+    it('should not trigger the command again when the getter re-runs and returns the same command', async () => {
+        const args: unknown[] = [];
+        const results: TestDto[][] = [];
+        const mode = signal(1);
+
+        const cmd = TestBed.runInInjectionContext(() =>
+            command.query.withManualTrigger((filter: any) => {
+                args.push(filter);
+                return of(createDtos([filter?.name || 'all'])).pipe(delay(1000));
+            })
+        );
+        const vs = TestBed.runInInjectionContext(() =>
+            createSelectViewSourceFromCommand(() => (mode() > 0 ? cmd : cmd), { label: 'name' })
+        );
+        vs.pageData$.subscribe((data) => results.push(data));
+        await flush();
+
+        vs.filter({ name: 'A' });
+        await jest.advanceTimersByTimeAsync(500);
+        mode.set(2);
+        await flush();
+
+        expect(args).toEqual([{}, { name: 'A' }]);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['A']);
+
+        vs.filter({ name: '' });
+        await flush();
+
+        expect(args).toEqual([{}, { name: 'A' }, { name: '' }]);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+    });
+
+    it('should apply the filter right away when a command that cancels running triggers has an external run that never completes', async () => {
+        const args: unknown[] = [];
+        const results: TestDto[][] = [];
+        const store = new BehaviorSubject(createDtos(['store']));
+
+        const cmd = TestBed.runInInjectionContext(() =>
+            command.query.withManualTrigger(
+                (filter: any) => {
+                    args.push(filter);
+                    return filter?.name ? of(createDtos([filter.name])).pipe(delay(50)) : store.asObservable();
+                },
+                { concurrentTriggerBehavior: { type: 'cancelRunning' } }
+            )
+        );
+        cmd.trigger(undefined as any);
+        const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+        vs.pageData$.subscribe((data) => results.push(data));
+        await flush();
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['store']);
+
+        vs.filter({ name: 'x' });
+        await flush();
+
+        expect(args).toEqual([undefined, { name: 'x' }]);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['x']);
+    });
+
+    it('should load once the command getter provides a command', async () => {
+        const args: unknown[] = [];
+        const results: TestDto[][] = [];
+        const commandSignal = signal<ReturnType<typeof command.query.withManualTrigger> | undefined>(undefined);
+
+        const vs = TestBed.runInInjectionContext(() =>
+            createSelectViewSourceFromCommand(() => commandSignal() as any, { label: 'name' })
+        );
+        vs.pageData$.subscribe((data) => results.push(data));
+        await flush();
+        expect(results.at(-1)).toEqual([]);
+
+        commandSignal.set(
+            TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    args.push(filter);
+                    return of(createDtos(['loaded'])).pipe(delay(50));
+                })
+            )
+        );
+        await flush();
+
+        expect(args).toEqual([{}]);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['loaded']);
     });
 
     describe('with a command shared by more than one select view source', () => {

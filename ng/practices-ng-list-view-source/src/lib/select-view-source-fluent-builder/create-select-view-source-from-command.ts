@@ -1,4 +1,4 @@
-import { isDevMode, untracked } from '@angular/core';
+import { computed, isDevMode, untracked } from '@angular/core';
 import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
@@ -38,10 +38,13 @@ type AdditionalConfig = {
  *
  * By default, the select view source triggers the query command itself with its filter whenever it loads.
  * A command created with `command.query.withManualTrigger` is therefore sufficient.
- * If the command is still running, the select view source waits for it to complete before triggering it, unless the command cancels running triggers.
+ * If the command is still running, the select view source waits for it to complete before triggering it. A command that cancels running triggers is triggered
+ * right away instead, for an own run and when a filter is applied (an external run may never complete).
  *
  * When the command produces a result elsewhere (e.g. triggered by `withAutoTrigger`, or set via `withMutableResult`), the select view source shows that result
  * without triggering the command again, as long as no filter is applied (the initial filter, ignoring empty values). Otherwise, it triggers the command again with its filter.
+ * An existing result that another select view source loaded with a different filter (e.g. in a dialog that was closed after a search) is not shown; the command
+ * is triggered with the filter of the select view source instead.
  *
  * When `command` is a signal or getter and returns another command, the select view source loads again: it shows the result of the new command,
  * or triggers it with its filter, following the same rules.
@@ -67,6 +70,9 @@ export function createSelectViewSourceFromCommand<
 ): SelectViewSourceWithSignals<TData, TFilter> {
     const options = { sortInMemory: false, triggerQueryCommandWithFilter: true, ...config };
 
+    // Only a change to another command matters. A getter may read signals that change while it still returns the same command.
+    const currentCommand = computed(() => unwrapSignalLike(command));
+
     const noKnownResult = Symbol('noKnownResult');
 
     let isTriggeringCommand = false;
@@ -75,6 +81,10 @@ export function createSelectViewSourceFromCommand<
     let lastKnownResult: TData[] | null | undefined | typeof noKnownResult;
     let hasExternalResult = false;
     let waitingLoadCount = 0;
+    let ownTriggerCount = 0;
+    let hasLoadedWithoutCommand = false;
+    let hasHadCommand = false;
+    let subscribedCommand: AbstractCommand<TArgs, TData[] | null | undefined> | undefined;
     const externalResultWhileWaiting$ = new Subject<void>();
 
     const toListResult = (
@@ -88,21 +98,29 @@ export function createSelectViewSourceFromCommand<
         );
 
     const load = (params: IQueryParamsWithFilter<TFilter>): Observable<IListResult<TData>> => {
-        const cmd = unwrapSignalLike(command);
+        const cmd = currentCommand();
+
+        if (!cmd) {
+            // Loads again as soon as a command is available.
+            hasLoadedWithoutCommand = true;
+            return toListResult(of([]), params);
+        }
 
         if (!options.triggerQueryCommandWithFilter) {
             return commandToListResultObservable(cmd, params, options);
         }
 
+        const isInitialFilter = isSameFilter(params.filter, initialFilter);
+
         // The arguments of an external result are unknown, so it only replaces the unfiltered data.
-        if (hasExternalResult && isSameFilter(params.filter, initialFilter)) {
+        if (hasExternalResult && isInitialFilter) {
             hasExternalResult = false;
             return toListResult(of(cmd.result), params);
         }
 
         // Triggering a running command would either be ignored or start later, when it is no longer recognizable as triggered by this select view source.
-        // Only a running own trigger is cancelled right away, if the command cancels running triggers.
-        if (cmd.busy && !(isCommandRunOwn && cancelsRunningOnTrigger(cmd))) {
+        // A command that cancels running triggers is triggered right away for an own run, and for a filter: an external run may never complete.
+        if (cmd.busy && !(cancelsRunningOnTrigger(cmd) && (isCommandRunOwn || !isInitialFilter))) {
             let isWaiting = true;
             const stopWaiting = () => {
                 if (isWaiting) {
@@ -130,12 +148,24 @@ export function createSelectViewSourceFromCommand<
         hasExternalResult = false;
         isTriggeringCommand = true;
         try {
+            const ownTriggerCountBefore = ownTriggerCount;
             const result = cmd.triggerAsync(params.filter as unknown as TArgs, {
                 whenNotTriggeredBehavior: 'return-last-result',
             });
+            // Without a run (e.g. `canExecute` is false), the promise returns the last result, which may belong to another filter.
+            const hasStartedRun = ownTriggerCount !== ownTriggerCountBefore;
             // Recorded on the promise, because a newer load can unsubscribe this one before it settles.
             result.then(
-                (r) => (lastKnownResult = r),
+                (r) => {
+                    // A late result of a previous command must not change the state of the current one.
+                    if (cmd === subscribedCommand) {
+                        lastKnownResult = r;
+                    }
+                    // `undefined` means the run was aborted.
+                    if (hasStartedRun && r !== undefined) {
+                        resultsTriggeredBySelectViewSource.set(cmd, { result: r, filter: params.filter });
+                    }
+                },
                 () => undefined
             );
             return toListResult(from(result), params);
@@ -160,28 +190,38 @@ export function createSelectViewSourceFromCommand<
         }
     };
 
-    let previousCommand: AbstractCommand<TArgs, TData[] | null | undefined> | undefined;
-
     subscriptionEffect(() => {
-        const cmd = unwrapSignalLike(command);
+        const cmd = currentCommand();
 
         if (!cmd) {
+            subscribedCommand = undefined;
             return undefined;
         }
 
-        return untracked(() => {
-            // The initial load starts on its own, so only a switch to another command needs a reload.
-            const isCommandSwitch = previousCommand !== undefined && previousCommand !== cmd;
-            previousCommand = cmd;
+        // The initial load starts on its own, so only a switch to another command, or a first command after a load without one, needs a reload.
+        const isCommandSwitch = hasHadCommand || hasLoadedWithoutCommand;
+        hasHadCommand = true;
 
-            // A result that exists already was produced elsewhere, e.g. by `withAutoTrigger` with a synchronous handler.
+        return untracked(() => {
+            subscribedCommand = cmd;
+
+            // A result that exists already was produced elsewhere, e.g. by `withAutoTrigger` with a synchronous handler,
+            // unless another select view source triggered it with a different filter.
+            const resultTriggeredBySelectViewSource = resultsTriggeredBySelectViewSource.get(cmd);
+            const isResultOfOtherFilter =
+                resultTriggeredBySelectViewSource?.result === cmd.result &&
+                !isSameFilter(resultTriggeredBySelectViewSource?.filter, initialFilter);
+
             isCommandRunOwn = false;
             lastKnownResult = cmd.result;
-            hasExternalResult = cmd.result !== undefined;
+            hasExternalResult = cmd.result !== undefined && !isResultOfOtherFilter;
             hasCommandRunResult = cmd.result !== undefined;
 
             const subscription = cmd.triggered$.subscribe(() => {
                 isCommandRunOwn = isTriggeringCommand;
+                if (isCommandRunOwn) {
+                    ownTriggerCount++;
+                }
                 hasCommandRunResult = false;
                 if (!isCommandRunOwn) {
                     // An external run may return the same array again, changed in place.
@@ -220,6 +260,12 @@ export function createSelectViewSourceFromCommand<
 
     return selectViewSource;
 }
+
+/**
+ * The latest result a select view source triggered for a command, with its filter.
+ * A new select view source (or one switching to the command) shows an existing result only if it was not loaded with another filter.
+ */
+const resultsTriggeredBySelectViewSource = new WeakMap<object, { result: unknown; filter: unknown }>();
 
 /** Number of select view sources that trigger a command at the moment, to detect a shared command in dev mode. */
 const commandUsageCount = new WeakMap<object, number>();
