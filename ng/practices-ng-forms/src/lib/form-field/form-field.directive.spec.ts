@@ -1,9 +1,14 @@
-import { Component, Directive, ElementRef, inject, OnInit, signal } from '@angular/core';
+import { Component, Directive, ElementRef, inject, OnInit, signal, Type } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormControl, FormGroup, NgControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { Observable, Subscription } from 'rxjs';
 import { PuiFormFieldDirective } from './form-field.directive';
+import { FORM_FIELD_CONFIG_DEFAULTS } from './form-field.provider';
 import { FormFieldStatus, PuiFormFieldService } from './form-field.service';
+import { PUI_FORM_FIELD_CONFIG } from './pui-form-field.config';
+import { PuiReadonlyDirective } from './readonly.directive';
+import { removeValidatorsOnReadonlyFieldsBehavior } from './remove-validators-on-readonly-fields.behavior';
 
 /** Registers its NgControl with the form field, like the inputs of the UI libraries do. */
 @Directive({
@@ -120,4 +125,176 @@ describe('PuiFormFieldDirective', () => {
 
         expect(readonlyValues.length).toBe(count);
     }));
+});
+
+/** A form field component like the ones of the UI libraries, which use the directive as host directive. */
+@Component({
+    selector: 'pui-test-field',
+    standalone: true,
+    hostDirectives: [PuiFormFieldDirective],
+    template: '<ng-content />',
+})
+class TestFieldComponent {}
+
+@Component({
+    standalone: true,
+    imports: [ReactiveFormsModule, TestFieldComponent, TestInputDirective],
+    template: `
+        <pui-test-field [formGroup]="form()">
+            <input puiTestInput formControlName="name" />
+        </pui-test-field>
+    `,
+})
+class FormGroupOnFieldHostComponent {
+    public readonly form = signal(createForm('first'));
+}
+
+@Component({
+    standalone: true,
+    imports: [ReactiveFormsModule, TestFieldComponent, TestInputDirective],
+    template: `
+        <pui-test-field>
+            <input puiTestInput [formControl]="control()" />
+        </pui-test-field>
+    `,
+})
+class FormControlHostComponent {
+    public readonly control = signal(new FormControl('first'));
+}
+
+@Component({
+    standalone: true,
+    imports: [ReactiveFormsModule, PuiFormFieldDirective, PuiReadonlyDirective, TestInputDirective],
+    template: `
+        <form [formGroup]="form()" [puiReadonly]="readonly()">
+            <div puiFormField>
+                <input puiTestInput formControlName="name" />
+            </div>
+        </form>
+    `,
+})
+class ReadonlyHostComponent {
+    public readonly form = signal(createForm('first', true));
+    public readonly readonly = signal(true);
+}
+
+describe('PuiFormFieldDirective bound control', () => {
+    let subscription: Subscription;
+
+    beforeEach(() => (subscription = new Subscription()));
+    afterEach(() => subscription.unsubscribe());
+
+    function setup<T>(host: Type<T>) {
+        const fixture = TestBed.createComponent(host);
+        fixture.detectChanges();
+        const service = fixture.debugElement.query(By.directive(TestInputDirective)).injector.get(PuiFormFieldService);
+        return { fixture, service };
+    }
+
+    function collect<T>(stream: Observable<T>) {
+        const values: T[] = [];
+        subscription.add(stream.subscribe((v) => values.push(v)));
+        return values;
+    }
+
+    it('should follow a new FormGroup bound to the form field element itself', fakeAsync(() => {
+        const { fixture, service } = setup(FormGroupOnFieldHostComponent);
+        const values = collect(service.value$);
+        tick();
+        expect(values.at(-1)).toBe('first');
+
+        fixture.componentInstance.form.set(createForm('second'));
+        fixture.detectChanges();
+
+        expect(values.at(-1)).toBe('second');
+    }));
+
+    it('should follow a new FormControl bound to a projected input', fakeAsync(() => {
+        const { fixture, service } = setup(FormControlHostComponent);
+        const values = collect(service.value$);
+        tick();
+        expect(values.at(-1)).toBe('first');
+
+        fixture.componentInstance.control.set(new FormControl('second'));
+        fixture.detectChanges();
+
+        expect(values.at(-1)).toBe('second');
+    }));
+
+    it('should emit the current dirty and touched state and follow their changes', fakeAsync(() => {
+        const { fixture, service } = setup(FormControlHostComponent);
+        const dirty = collect(service.dirty$);
+        const touched = collect(service.touched$);
+        tick();
+        expect(dirty).toEqual([false]);
+        expect(touched).toEqual([false]);
+
+        const control = fixture.componentInstance.control();
+        control.markAsDirty();
+        control.markAsTouched();
+        expect(dirty.at(-1)).toBe(true);
+        expect(touched.at(-1)).toBe(true);
+
+        const touchedControl = new FormControl('second');
+        touchedControl.markAsTouched();
+        fixture.componentInstance.control.set(touchedControl);
+        fixture.detectChanges();
+        expect(dirty.at(-1)).toBe(false);
+        expect(touched.at(-1)).toBe(true);
+    }));
+
+    describe('with removeValidatorsOnReadonlyFieldsBehavior', () => {
+        beforeEach(() => {
+            TestBed.configureTestingModule({
+                providers: [
+                    {
+                        provide: PUI_FORM_FIELD_CONFIG,
+                        useValue: {
+                            ...FORM_FIELD_CONFIG_DEFAULTS,
+                            behaviors: [removeValidatorsOnReadonlyFieldsBehavior()],
+                        },
+                    },
+                ],
+            });
+        });
+
+        function update(
+            fixture: ComponentFixture<ReadonlyHostComponent>,
+            change: (host: ReadonlyHostComponent) => void
+        ) {
+            change(fixture.componentInstance);
+            fixture.detectChanges();
+            tick();
+        }
+
+        it('should give each control its own validators back after the FormGroup was replaced', fakeAsync(() => {
+            const { fixture } = setup(ReadonlyHostComponent);
+            tick();
+            const firstForm = fixture.componentInstance.form();
+            expect(firstForm.controls.name.hasValidator(Validators.required)).toBe(false);
+
+            // The status changes with the swap, since the new control is invalid.
+            const maxLength = Validators.maxLength(3);
+            const secondForm = new FormGroup({ name: new FormControl('too long', [maxLength]) });
+            update(fixture, (host) => host.form.set(secondForm));
+            expect(secondForm.controls.name.errors).toBeNull();
+
+            update(fixture, (host) => host.readonly.set(false));
+            expect(firstForm.controls.name.hasValidator(Validators.required)).toBe(true);
+            expect(secondForm.controls.name.hasValidator(Validators.required)).toBe(false);
+            expect(secondForm.controls.name.errors).toEqual({ maxlength: { requiredLength: 3, actualLength: 8 } });
+        }));
+
+        it('should remove the validators of the new control, even if the status stays the same', fakeAsync(() => {
+            const { fixture } = setup(ReadonlyHostComponent);
+            tick();
+
+            const secondForm = createForm('second', true);
+            update(fixture, (host) => host.form.set(secondForm));
+            expect(secondForm.controls.name.hasValidator(Validators.required)).toBe(false);
+
+            update(fixture, (host) => host.readonly.set(false));
+            expect(secondForm.controls.name.hasValidator(Validators.required)).toBe(true);
+        }));
+    });
 });

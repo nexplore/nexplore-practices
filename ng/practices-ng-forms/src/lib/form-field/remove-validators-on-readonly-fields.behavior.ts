@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
-import { AsyncValidatorFn, NgControl, ValidatorFn, Validators } from '@angular/forms';
-import { combineLatest, distinctUntilChanged, of, skipWhile } from 'rxjs';
+import { AbstractControl, AsyncValidatorFn, ValidatorFn, Validators } from '@angular/forms';
+import { combineLatest, distinctUntilChanged, map, of, skipWhile } from 'rxjs';
 import { PuiFormFieldService } from './form-field.service';
 import { PuiReadonlyDirective } from './readonly.directive';
 
@@ -10,55 +10,55 @@ export const removeValidatorsOnReadonlyFieldsBehavior =
         const readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
         let _cachedValidators: ValidatorFn[] = [];
         let _cachedAsyncValidators: AsyncValidatorFn[] = [];
+        /** The control the cached validators were removed from. */
+        let _cachedControl: AbstractControl | null = null;
 
         /**
          * Caches the current validators (both sync and async) of the control and removes them.
          */
-        const cacheAndRemoveValidators = (ngControl: NgControl): void => {
-            if (ngControl?.control) {
+        const cacheAndRemoveValidators = (control: AbstractControl | null): void => {
+            if (control) {
+                _cachedControl = control;
+
                 (validatorsToPreserve ?? []).forEach((validator) => {
-                    if (ngControl.control?.hasValidator(validator)) {
-                        _cachedValidators.push(validator);
-                        ngControl.control.removeValidators(validator);
+                    if (control.hasValidator(validator as ValidatorFn)) {
+                        _cachedValidators.push(validator as ValidatorFn);
+                        control.removeValidators(validator as ValidatorFn);
                     }
-                    if (ngControl.control?.hasAsyncValidator(validator as AsyncValidatorFn)) {
-                        _cachedValidators.push(validator);
-                        ngControl.control.removeValidators(validator);
+                    if (control.hasAsyncValidator(validator as AsyncValidatorFn)) {
+                        _cachedAsyncValidators.push(validator as AsyncValidatorFn);
+                        control.removeAsyncValidators(validator as AsyncValidatorFn);
                     }
                 });
 
-                if (ngControl.control.validator) {
-                    _cachedValidators.push(ngControl.control.validator);
+                if (control.validator) {
+                    _cachedValidators.push(control.validator);
                 }
 
-                if (ngControl.control.asyncValidator) {
-                    _cachedAsyncValidators.push(ngControl.control.asyncValidator);
+                if (control.asyncValidator) {
+                    _cachedAsyncValidators.push(control.asyncValidator);
                 }
 
-                ngControl.control.clearValidators();
-                ngControl.control.clearAsyncValidators();
-                ngControl.control.updateValueAndValidity();
+                control.clearValidators();
+                control.clearAsyncValidators();
+                control.updateValueAndValidity();
             }
         };
 
         /**
-         * Reapplies previously cached validators (both sync and async) to the control.
+         * Reapplies previously cached validators (both sync and async) to the control they were removed from.
          */
-        const reapplyCachedValidators = (ngControl: NgControl): void => {
-            if (ngControl?.control) {
-                if (_cachedValidators) {
-                    ngControl.control.setValidators(_cachedValidators);
-                }
-
-                if (_cachedAsyncValidators) {
-                    ngControl.control.setAsyncValidators(_cachedAsyncValidators);
-                }
-
-                ngControl.control.updateValueAndValidity();
-
-                _cachedValidators = [];
-                _cachedAsyncValidators = [];
+        const reapplyCachedValidators = (): void => {
+            const control = _cachedControl;
+            if (control) {
+                control.setValidators(_cachedValidators);
+                control.setAsyncValidators(_cachedAsyncValidators);
+                control.updateValueAndValidity();
             }
+
+            _cachedValidators = [];
+            _cachedAsyncValidators = [];
+            _cachedControl = null;
         };
 
         return combineLatest([
@@ -67,19 +67,27 @@ export const removeValidatorsOnReadonlyFieldsBehavior =
             formFieldService.status$,
         ])
             .pipe(
+                // The NgControl stays the same when it is bound to another form control (e.g. after the FormGroup was replaced),
+                // so the bound control has to be taken at the time of the emission.
+                map(([isReadonly, ngControl, state]) => [isReadonly, ngControl.control, state] as const),
                 skipWhile(([isReadonly]) => !isReadonly),
                 distinctUntilChanged(
-                    ([prevIsReadonly, prevNgControl, prevState], [isReadonly, ngControl, state]) =>
-                        prevNgControl === ngControl &&
+                    ([prevIsReadonly, prevControl, prevState], [isReadonly, control, state]) =>
+                        prevControl === control &&
                         prevIsReadonly === isReadonly &&
                         (isReadonly === false || prevState === state)
-                ) // only emit if isReadonly changes or if isReadolny is true and the state changes.
+                ) // only emit if isReadonly or the bound control changes, or if isReadonly is true and the state changes.
             )
-            .subscribe(([isReadonly, ngControl]) => {
+            .subscribe(([isReadonly, control]) => {
+                if (_cachedControl != null && _cachedControl !== control) {
+                    // The field is bound to another control now, give the previous one its validators back.
+                    reapplyCachedValidators();
+                }
+
                 if (isReadonly) {
-                    cacheAndRemoveValidators(ngControl);
+                    cacheAndRemoveValidators(control);
                 } else {
-                    reapplyCachedValidators(ngControl);
+                    reapplyCachedValidators();
                 }
             });
     };

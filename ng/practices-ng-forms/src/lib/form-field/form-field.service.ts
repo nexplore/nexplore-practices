@@ -152,15 +152,25 @@ export class PuiFormFieldService implements OnDestroy {
     ).pipe(map((s) => s as FormFieldStatus));
 
     public readonly dirty$ = this._boundNgControl$.pipe(
-        switchMap((ngControl) => ngControl.control?.events.pipe(startWith(ngControl.dirty)) ?? EMPTY),
-        filter((event) => event instanceof PristineChangeEvent),
-        map((event) => !event.pristine)
+        switchMap(
+            (ngControl) =>
+                ngControl.control?.events.pipe(
+                    filter((event) => event instanceof PristineChangeEvent),
+                    map((event) => !event.pristine),
+                    startWith(!!ngControl.dirty)
+                ) ?? EMPTY
+        )
     );
 
     public readonly touched$ = this._boundNgControl$.pipe(
-        switchMap((ngControl) => ngControl.control?.events.pipe(startWith(ngControl?.touched)) ?? EMPTY),
-        filter((event) => event instanceof TouchedChangeEvent),
-        map((event) => !event.touched)
+        switchMap(
+            (ngControl) =>
+                ngControl.control?.events.pipe(
+                    filter((event) => event instanceof TouchedChangeEvent),
+                    map((event) => event.touched),
+                    startWith(!!ngControl.touched)
+                ) ?? EMPTY
+        )
     );
 
     public readonly displayAsInvalid$ = combineLatest([this.status$, this._boundNgControl$]).pipe(
@@ -447,6 +457,7 @@ export class PuiFormFieldService implements OnDestroy {
 
     public ngOnDestroy(): void {
         this._ngControlSubject.complete();
+        this._controlCheckSubject.complete();
         this._idSubject.complete();
         this._loadingSubject.complete();
         this._iconSubject.complete();

@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Directive, DoCheck, inject } from '@angular/core';
+import { AfterContentChecked, Directive, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { PuiFormFieldService } from './form-field.service';
@@ -14,7 +14,7 @@ import { PuiReadonlyDirective } from './readonly.directive';
     providers: [PuiFormFieldService, DecimalPipe],
     standalone: true,
 })
-export class PuiFormFieldDirective implements DoCheck {
+export class PuiFormFieldDirective implements AfterContentChecked {
     private readonly _formFieldService = inject(PuiFormFieldService);
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
@@ -29,8 +29,11 @@ export class PuiFormFieldDirective implements DoCheck {
         });
     }
 
-    public ngDoCheck() {
+    public ngAfterContentChecked() {
         // The form control behind the NgControl can change without an event, e.g. when a new FormGroup is bound to [formGroup].
+        // This has to run after the inputs of the content are set: the forms directives that rebind the control
+        // (e.g. [formGroup] on the same element or [formControl] on a projected input) do this in their ngOnChanges,
+        // which can run after the ngDoCheck of this directive.
         this._formFieldService.checkBoundControl();
     }
 }
