@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { isWhitelisted } from './whitelist';
+import { isFoundationFile, isWhitelisted } from './whitelist';
 
 export interface ImportResolutionContext {
     libRoot: string; // original library root, e.g. 'src/lib'
@@ -70,6 +70,10 @@ export function resolveAndRewriteImport(
     const parsed = parseSpecifier(spec, importerOriginalAbs, ctx, pkgName);
     if (parsed.type === 'external') return null;
     if (!parsed.originalTargetAbs) return null;
+    // Providers and configuration tokens stay in the package, so copied code and the app share one instance
+    if (isFoundationFile(parsed.originalTargetAbs)) {
+        return pkgName;
+    }
     // Only plan whitelisted files
     if (isWhitelisted(parsed.originalTargetAbs)) {
         ctx.ensureFilePlanned(parsed.originalTargetAbs);
