@@ -1,6 +1,6 @@
 <puibe-modal
     [hideCloseButton]="!!dialogRef.disableClose || busySignal() || !!hideCloseButtonSignal()"
-    [hideDoubleDividerLine]="hideDoubleDividerLine()"
+    [hideDoubleDividerLine]="hideDoubleDividerLineSignal()"
 >
     @if (titleSignal(); as title) {
         <span puibeModalTitle class="flex items-center justify-center">
@@ -15,7 +15,7 @@
         </div>
     }
     @if (contentSignal(); as content) {
-        <div puibeModalContent puibeHideIfEmptyText (emptyTextChange)="isContentEmpty.set($event)">
+        <div puibeModalContent puibeHideIfEmptyText (emptyTextChange)="isContentEmptySignal.set($event)">
             <puibe-dialog-template-content [content]="content" [contentInputs]="contentInputsSignal() ?? data" />
         </div>
     }
