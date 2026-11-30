@@ -149,6 +149,17 @@ describe('ng-add schematic', () => {
             expect(stylesAfterFirst.match(/@import 'tailwindcss'/g)).toHaveLength(1);
         });
 
+        it('keeps the original destination when rerun with CLI defaults', async () => {
+            const first = await runner.runSchematic('ng-add', { dest: 'src/ui' }, seed());
+            const styles = first.readContent('/src/styles.css');
+            const second = await runner.runSchematic('ng-add', {}, first);
+
+            expect(second.readContent('/src/styles.css')).toBe(styles);
+            expect(second.readContent('/src/app/app.config.ts')).toContain('../ui/lib/providers/');
+            expect(second.exists('/src/practices-ui-tailwind/theme.css')).toBe(false);
+            expect(readJson(second, '/.practices-ui/schematics.hashdb.json').dest).toBe('src/ui');
+        });
+
         it('recognizes the setup if the app wrote it by hand', async () => {
             const tree = await runner.runSchematic(
                 'ng-add',

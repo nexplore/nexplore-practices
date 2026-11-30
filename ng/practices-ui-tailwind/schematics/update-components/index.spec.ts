@@ -69,5 +69,25 @@ describe('update-components schematic', () => {
         const content = tree.readContent('/src/app/ui/lib/button/button.directive.ts');
         expect(content).toContain('BTN = 1');
     });
+
+    it('preserves the reference to the app stylesheet after updating inline component styles', async () => {
+        const tree = seedTree();
+        const snapshot = '/schematics/add-component/files/src/lib/button/button.directive.ts';
+        const stylesheet = '/src/theme.css';
+        tree.create(stylesheet, "@import 'tailwindcss';");
+        tree.create(
+            '/angular.json',
+            JSON.stringify({ projects: { app: { targets: { build: { options: { styles: [stylesheet] } } } } } }),
+        );
+        tree.overwrite(snapshot, 'export const css = "@reference \'../../styles.css\'; .button { color: red; }";');
+        const installed = await runner.runSchematic('add-component', { names: 'button', dest: 'src/app/ui' }, tree);
+        installed.overwrite(snapshot, 'export const css = "@reference \'../../styles.css\'; .button { color: blue; }";');
+
+        const updated = await runner.runSchematic('update-components', {}, installed);
+
+        expect(updated.readContent('/src/app/ui/lib/button/button.directive.ts')).toContain(
+            "@reference '../../../../theme.css'; .button { color: blue; }",
+        );
+    });
 });
 

@@ -107,7 +107,7 @@ ng add @nexplore/practices-ui-tailwind
 4. adds the shell and `providePracticesTailwind()` (features `shell` and `providers`, selected by default; pick more
    components with the prompt, they are copied as source into your app)
 
-Running it again is safe: nothing is added twice and files you changed are left untouched.
+On later runs, `ng add` reuses the destination from the first installation. Files you edited are left untouched.
 
 ### Manual setup
 

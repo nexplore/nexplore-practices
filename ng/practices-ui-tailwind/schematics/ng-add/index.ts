@@ -28,7 +28,7 @@ export function ngAdd(options: NgAddOptions): Rule {
 
         const hashDb = readHashDb(tree);
 
-        const destRoot = options.dest || hashDb.dest || 'src/practices-ui-tailwind';
+        const destRoot = hashDb.dest || options.dest || 'src/practices-ui-tailwind';
         if (!hashDb.dest) {
             hashDb.dest = destRoot;
             writeHashDb(tree, hashDb);

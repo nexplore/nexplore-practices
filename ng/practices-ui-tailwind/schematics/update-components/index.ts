@@ -4,6 +4,7 @@ import { contentHash, HashDb, matchesRecordedHash, readHashDb, writeHashDb } fro
 import { ImportResolutionContext, mapOriginalToNew, resolveAndRewriteImport } from '../_utils/import-resolver';
 import { loadManifest, resolveSelectedComponents } from '../_utils/manifest';
 import { expandPlan, readPackagedFile } from '../_utils/plan';
+import { findAndCacheGlobalStylesEntry, rewriteGlobalStylesReference } from '../_utils/styles-entry';
 import { isExcluded, isWhitelisted } from '../_utils/whitelist';
 
 type UpdateComponentsOptions = JsonObject & {
@@ -35,6 +36,7 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
         }
         const destRoot = hashDb.dest;
         const applyMode = options.apply || 'auto';
+        hashDb.globalStylesEntry = findAndCacheGlobalStylesEntry(tree);
 
         const summary = { updated: 0, skippedConflict: 0, skippedNoRecord: 0 };
 
@@ -85,6 +87,7 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
                     return rewritten ? full.replace(spec, rewritten) : full;
                 });
             }
+            packagedContent = rewriteGlobalStylesReference(packagedContent, destPath, hashDb.globalStylesEntry);
             const packagedHash = contentHash(packagedContent);
             const dbEntry = hashDb.files[destPath];
             const exists = tree.exists(destPath);

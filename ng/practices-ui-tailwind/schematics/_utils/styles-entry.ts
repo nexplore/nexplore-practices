@@ -1,4 +1,5 @@
 import { Tree } from '@angular-devkit/schematics';
+import { posix } from 'path';
 import { readHashDb, writeHashDb } from './hash-db';
 
 // Compute first styles entry from angular.json and return as absolute POSIX path (e.g., '/src/styles.css')
@@ -44,9 +45,12 @@ export function findAndCacheGlobalStylesEntry(tree: Tree): string | undefined {
   return computed;
 }
 
-// Return cached value only (no computation or persistence). Useful for consumers that want to avoid IO unless needed.
-export function getCachedGlobalStylesEntry(tree: Tree): string | undefined {
-  const db = readHashDb(tree);
-  return db.globalStylesEntry;
+export function rewriteGlobalStylesReference(content: string, filePath: string, globalStylesPath?: string): string {
+    if (!globalStylesPath || !/\.(css|ts)$/.test(filePath)) return content;
+    const relative = posix.relative(posix.dirname(filePath), globalStylesPath);
+    const specifier = relative.startsWith('.') ? relative : './' + relative;
+    return content.replace(/@reference\s+(["'])(?:[^"']*?)styles\.css\1;?/g, (_match, quote) => {
+        return '@reference ' + quote + specifier + quote + ';';
+    });
 }
 

@@ -1,6 +1,5 @@
 import { JsonObject } from '@angular-devkit/core';
 import { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
-import * as path from 'path';
 import { getExtractionLayoutConfig } from '../_utils/config';
 import { contentHash, isSameContent, readHashDb, writeHashDb } from '../_utils/hash-db';
 import { ImportResolutionContext, mapOriginalToNew, resolveAndRewriteImport } from '../_utils/import-resolver';
@@ -11,7 +10,7 @@ import {
     resolveSelectedComponents,
 } from '../_utils/manifest';
 import { expandPlan, readPackagedFile } from '../_utils/plan';
-import { findAndCacheGlobalStylesEntry, getCachedGlobalStylesEntry } from '../_utils/styles-entry';
+import { findAndCacheGlobalStylesEntry, rewriteGlobalStylesReference } from '../_utils/styles-entry';
 import { isExcluded, isWhitelisted } from '../_utils/whitelist';
 
 type AddComponentOptions = JsonObject & {
@@ -50,6 +49,7 @@ export function addComponent(options: AddComponentOptions): Rule {
         }
 
         // Default destination root when not provided
+        const globalStylesAbs = findAndCacheGlobalStylesEntry(tree);
         const hashDb = readHashDb(tree);
         const destRoot = normalizePath(options.dest || hashDb.dest || 'src/practices-ui-tailwind');
         if (!hashDb.dest) {
@@ -67,9 +67,6 @@ export function addComponent(options: AddComponentOptions): Rule {
         hashDb.manifestVersion = manifest.version;
 
         const summary = { created: 0, skippedIdentical: 0, skippedConflict: 0 };
-
-        // Determine the host app's primary global styles file (cached under .practices-ui)
-        const globalStylesAbs = getCachedGlobalStylesEntry(tree) || findAndCacheGlobalStylesEntry(tree);
 
         // Phase 1: collect initial component file set
         const libRoot = 'src/lib';
@@ -130,16 +127,7 @@ export function addComponent(options: AddComponentOptions): Rule {
                     return full;
                 });
             }
-            // Rewrite CSS @reference to point at the host app's global styles entry (if detected)
-            if ((originalRel.endsWith('.css') || originalRel.endsWith('.ts')) && globalStylesAbs) {
-                const fromDir = path.posix.dirname(destPath);
-                let rel = path.posix.relative(fromDir, globalStylesAbs);
-                if (!rel.startsWith('.') && !rel.startsWith('/')) rel = './' + rel;
-                // Replace any @reference '...styles.css' occurrences with the computed relative path
-                content = content.replace(/@reference\s+(["'])(?:[^"']*?)styles\.css\1;?/g, (_m, q) => {
-                    return `@reference ${q}${rel}${q};`;
-                });
-            }
+            content = rewriteGlobalStylesReference(content, destPath, globalStylesAbs);
             if (tree.exists(destPath)) {
                 const existingBuf = tree.read(destPath);
                 if (existingBuf && isSameContent(existingBuf.toString('utf8'), content)) {

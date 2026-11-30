@@ -25,7 +25,7 @@ export class PuiIconEnumerationComponent extends PuiIconDirectiveBase {
     color: 'highlight' | 'bgdark' | 'red' | 'green';
 
     // TODO: Should default for all be inline-flex?
-    className = 'overflow-hidden text-ellipsis whitespace-nowrap inline-flex ';
+    override className = 'overflow-hidden text-ellipsis whitespace-nowrap inline-flex ';
 
     @HostBinding('class')
     get computedClass() {
