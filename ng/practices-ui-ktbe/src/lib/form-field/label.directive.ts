@@ -1,4 +1,14 @@
-import { computed, Directive, effect, ElementRef, inject, input, OnInit, signal } from '@angular/core';
+import {
+    booleanAttribute,
+    computed,
+    Directive,
+    effect,
+    ElementRef,
+    inject,
+    input,
+    OnInit,
+    signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DestroyService } from '@nexplore/practices-ui';
 import { Observable, shareReplay, takeUntil } from 'rxjs';
@@ -23,7 +33,7 @@ export class PuibeLabelDirective implements OnInit {
     private readonly _formFieldService = inject(FormFieldService);
     private readonly _destroy$ = inject(DestroyService);
 
-    public readonly alwaysVisibleSignal = input(false, { alias: 'alwaysVisible' });
+    public readonly alwaysVisibleSignal = input(false, { alias: 'alwaysVisible', transform: booleanAttribute });
 
     private readonly _heightSignal = signal(0);
     public readonly heightSignal = this._heightSignal.asReadonly();
@@ -105,7 +115,7 @@ export class PuibeLabelDirective implements OnInit {
     private _observeHeight() {
         const el = this._elementRef.nativeElement;
 
-        const update = () => this._heightSignal.set(el.offsetHeight);;
+        const update = () => this._heightSignal.set(el.offsetHeight);
         update();
 
         const observer = new ResizeObserver(update);

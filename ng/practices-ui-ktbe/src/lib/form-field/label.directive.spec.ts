@@ -18,6 +18,19 @@ class TestHostComponent {
     public alwaysVisible = false;
 }
 
+@Component({
+    standalone: true,
+    imports: [PuibeLabelDirective],
+    providers: [FormFieldService, DecimalPipe],
+    template: `
+        <div>
+            <label puibeLabel alwaysVisible>Bare</label>
+            <label puibeLabel alwaysVisible="false">Disabled</label>
+        </div>
+    `,
+})
+class TestAttributeHostComponent {}
+
 describe('PuibeLabelDirective', () => {
     function setup(alwaysVisible = false) {
         const fixture = TestBed.createComponent(TestHostComponent);
@@ -40,6 +53,15 @@ describe('PuibeLabelDirective', () => {
 
         expect(label.classList).toContain('opacity-100');
         expect(service.getLabelAsPlaceholder()).toBeNull();
+    });
+
+    it('should treat a bare alwaysVisible attribute as true and "false" as false', () => {
+        const fixture = TestBed.createComponent(TestAttributeHostComponent);
+        fixture.detectChanges();
+        const [bare, disabled] = Array.from(fixture.nativeElement.querySelectorAll('label')) as HTMLLabelElement[];
+
+        expect(bare.classList).toContain('opacity-100');
+        expect(disabled.classList).toContain('opacity-0');
     });
 
     it('should be visible and not act as placeholder if the control requires it', () => {

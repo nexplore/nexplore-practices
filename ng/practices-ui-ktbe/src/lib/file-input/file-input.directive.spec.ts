@@ -14,6 +14,7 @@ describe('PuibeFileInputDirective', () => {
     let setOverlayText: jest.Mock;
     let setLabelAlwaysVisible: jest.Mock;
     let value$: Subject<File | string | null>;
+    let destroy$: Subject<void>;
 
     beforeEach(() => {
         updateOverlayText = jest.fn();
@@ -28,12 +29,13 @@ describe('PuibeFileInputDirective', () => {
             value$,
             iconClick$: EMPTY,
         } as unknown as FormFieldService;
+        destroy$ = new Subject<void>();
         const translate = { instant: () => defaultPlaceholder } as unknown as TranslateService;
 
         directive = new PuibeFileInputDirective(
             new ElementRef(document.createElement('input')),
             formFieldService,
-            new Subject<void>() as unknown as DestroyService,
+            destroy$ as unknown as DestroyService,
             translate
         );
     });
@@ -118,6 +120,15 @@ describe('PuibeFileInputDirective', () => {
             directive.ngOnInit();
 
             expect(setLabelAlwaysVisible).toHaveBeenCalledWith(true);
+        });
+
+        it('releases the label again when it is destroyed', () => {
+            directive.ngOnInit();
+            setLabelAlwaysVisible.mockClear();
+
+            destroy$.next();
+
+            expect(setLabelAlwaysVisible).toHaveBeenCalledWith(false);
         });
     });
 });
