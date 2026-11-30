@@ -40,7 +40,7 @@ How to install these libraries in your projects
 - Adjust your `tailwind.config.js`:
   - Copy the `ng/samples-ktbe/tailwind.config.js` into your project
   - Adapt the import of the ktbeTheme: `const ktbeTheme = require('./node_modules/@nexplore/practices-ui-ktbe/tailwind.config.js');`
-  - Adapt the `content: []` section: `content: ['./node_modules/@nexplore/practices-ui-ktbe/esm2020/**/*.mjs', './src/**/*.{html,ts}'],`
+  - Adapt the `content: []` section: `content: ['./node_modules/@nexplore/practices-ui-ktbe/fesm2022/**/*.mjs', './src/**/*.{html,ts}'],`
 - Adjust your styles and add the fonts:
   - Copy the Roboto-Fonts in `ng/samples-ktbe/src/assets/fonts` into your project
   - Copy the CSS in `ng/samples-ktbe/src/styles.css` into your projects main CSS and adjust the paths to the font files

@@ -66,23 +66,28 @@ The dirty guard can track multiple forms in the same view, aggregating their dir
 
 ### Nested Routes Support - [`PuiNestedDirtyGuardDirective`](./src/lib/directives/dirty-guard-nested.directive.ts)
 
-For applications using nested router-outlets, use the `PuiNestedDirtyGuardDirective` to ensure the dirty guard works properly in child routes:
+For applications using nested router-outlets, use the `PuiNestedDirtyGuardDirective` to ensure the dirty guard works properly in child routes.
+
+`PuiNestedDirtyGuardDirective` has no selector of its own. Apply it as a host directive on a directive that targets `router-outlet`:
 
 ```typescript
-// Import the directive
+import { Directive } from '@angular/core';
 import { PuiNestedDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard';
 
-@Component({
-    // ...
-    imports: [RouterOutlet, PuiNestedDirtyGuardDirective],
+@Directive({
+    selector: 'router-outlet[appNestedDirtyGuard]',
+    hostDirectives: [PuiNestedDirtyGuardDirective],
+    standalone: true,
 })
-export class ParentComponent {}
+export class AppNestedDirtyGuardDirective {}
 ```
 
 ```html
-<!-- Apply the directive to nested router-outlets -->
-<router-outlet puiNestedDirtyGuard></router-outlet>
+<!-- Import AppNestedDirtyGuardDirective in the parent component and apply it to nested router-outlets -->
+<router-outlet appNestedDirtyGuard></router-outlet>
 ```
+
+If you use `@nexplore/practices-ui-ktbe`, you can use its ready-made `puibeNestedDirtyGuard` directive (`PuibeNestedDirtyGuardDirective`) instead.
 
 The directive automatically handles activation and deactivation of child components in the nested routes, ensuring that dirty form states are properly tracked across all route levels.
 

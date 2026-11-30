@@ -32,7 +32,7 @@ export class AppComponent {
     // Set the application title
     this._titleService.setTitle('My Application');
 
-    // Set page title with breadcrumb
+    // Override the breadcrumb title for the current route
     this._titleService.setBreadcrumbTitle('User Details');
   }
 }
@@ -44,10 +44,13 @@ A custom `MissingTranslationHandler` which rewrites resource types for translati
 
 ```typescript
 import { providePractices } from '@nexplore/practices-ui';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 // In your app providers
 const providers = [
+    provideTranslateService(),
+    // List providePractices(...) after provideTranslateService(), otherwise
+    // ngx-translate's default MissingTranslationHandler takes precedence.
     providePractices({
         rewriteResourceConfig: {
             rewriteTypeConfig: {
@@ -57,8 +60,8 @@ const providers = [
     }),
 ];
 
-// This allows using .NET resource format in translations
-// For example: "Common.Buttons_Save" instead of requiring "Common.Buttons.Save"
+// If a "Common.*" key is missing, the handler tries the "Shared.*" key instead,
+// e.g. a missing "Common.Buttons_Save" falls back to "Shared.Buttons_Save".
 ```
 
 ### Component Lifecycle - [`DestroyService`](./src/lib/services/destroy.service.ts)
