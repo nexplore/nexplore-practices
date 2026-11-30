@@ -66,7 +66,7 @@ export class MyComponent {
 }
 ```
 
-It also has the behavior of a regular effect, and thus any read signal will be tracked as a dependency, forcing the subscription to be disposed and re-created.
+It also behaves like a regular effect: any signal read synchronously inside the effect function is tracked as a dependency. Whenever such a signal changes, the current subscription is disposed and a new one is created. Signals read later inside the `subscribe` callback are not tracked. To read a signal in the effect function without re-creating the subscription when it changes, wrap the read in `untracked()`.
 
 ### Signal Transformations - [`computedPipe`](./src/lib/computed-pipe.ts)
 
@@ -85,12 +85,14 @@ export class MyComponent {
   protected readonly transformedValueSignal = computedPipe(
     this._valueSignal,
     debounceTime(100),
-    filter(value => value > 15)
+    filter(value => value > 5)
   );
+
+  // Result: undefined at first, then 10 after 100ms
 }
 ```
 
-The main use case is when you want to alter the timing of the produced values.
+The main use case is when you want to alter the timing of the produced values. Because the result is created with `toSignal` and no initial value, its type is `Signal<T | undefined>`, and it holds `undefined` until the pipe emits its first value.
 
 ### Type Conversion Utilities
 
