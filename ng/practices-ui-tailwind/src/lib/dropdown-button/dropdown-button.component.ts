@@ -1,10 +1,21 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
-import { AfterContentChecked, AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, TemplateRef, ViewChild, inject } from '@angular/core';
+import {
+    AfterContentChecked,
+    AfterViewInit,
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    TemplateRef,
+    inject,
+    input,
+    output,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject } from 'rxjs';
 
 import { PuiButtonDirective, Size } from '../button/button.directive';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
@@ -49,42 +60,34 @@ let nextUniqueId = 0;
         TranslateModule,
     ],
 })
-export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentChecked, OnDestroy {
+export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentChecked {
     private _router = inject(Router);
 
-    private _menuMinWidthSubject = new BehaviorSubject<string>('');
-    private _buttonPaddingLeftPxSubject = new BehaviorSubject<number>(0);
-    private _buttonPaddingRightPxSubject = new BehaviorSubject<number>(0);
+    private readonly _menuMinWidth = signal('');
+    private readonly _buttonPaddingLeftPx = signal(0);
+    private readonly _buttonPaddingRightPx = signal(0);
 
     readonly uniqueId = nextUniqueId++;
     readonly uniqueIdTrigger = `dropdown-trigger-${this.uniqueId}`;
-    readonly menuMinWidth$ = this._menuMinWidthSubject.asObservable();
-    readonly buttonPaddingLeftPx$ = this._buttonPaddingLeftPxSubject.asObservable();
-    readonly buttonPaddingRightPx$ = this._buttonPaddingRightPxSubject.asObservable();
+    readonly menuMinWidth = this._menuMinWidth.asReadonly();
+    readonly buttonPaddingLeftPx = this._buttonPaddingLeftPx.asReadonly();
+    readonly buttonPaddingRightPx = this._buttonPaddingRightPx.asReadonly();
 
-    @ViewChild('triggerButton', { static: true })
-    triggerButton: ElementRef;
+    readonly triggerButton = viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
 
-    @Input()
-    options: DropdownMenuOption[];
+    readonly options = input<DropdownMenuOption[]>([]);
 
-    @Input()
-    hideArrows = false;
+    readonly hideArrows = input(false);
 
-    @Input()
-    size: Size = 'large';
+    readonly size = input<Size>('large');
 
-    @Input()
-    menuPositions: ConnectedPosition[];
+    readonly menuPositions = input<ConnectedPosition[] | undefined>(undefined);
 
-    @Input()
-    menuAlignment: 'left' | 'right' = 'left';
+    readonly menuAlignment = input<'left' | 'right'>('left');
 
-    @Output()
-    menuOpen: EventEmitter<void> = new EventEmitter<void>();
+    readonly menuOpen = output<void>();
 
-    @Output()
-    menuClose: EventEmitter<void> = new EventEmitter<void>();
+    readonly menuClose = output<void>();
 
     // CdkMenu menu should handle this aria state, but it doesn't set to false when closing via click outside of menu, so we do it manually
     isExpanded = false;
@@ -95,12 +98,6 @@ export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentCh
 
     ngAfterContentChecked(): void {
         this.computeMenuStyles();
-    }
-
-    ngOnDestroy() {
-        this._menuMinWidthSubject.complete();
-        this._buttonPaddingLeftPxSubject.complete();
-        this._buttonPaddingRightPxSubject.complete();
     }
 
     handleOpen(): void {
@@ -125,11 +122,12 @@ export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentCh
     }
 
     getMenuPositions(): ConnectedPosition[] {
-        if (this.menuPositions) {
-            return this.menuPositions;
+        const menuPositions = this.menuPositions();
+        if (menuPositions) {
+            return menuPositions;
         }
 
-        switch (this.menuAlignment) {
+        switch (this.menuAlignment()) {
             case 'left':
                 return [LEFT_ALIGNED_MENU_POSITION];
             case 'right':
@@ -141,15 +139,15 @@ export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentCh
 
     // match the menu's width and padding with the button triggering it
     private computeMenuStyles(): void {
-        if (this.triggerButton == null) {
+        const triggerButton = this.triggerButton()?.nativeElement;
+        if (triggerButton == null) {
             return;
         }
 
-        this._menuMinWidthSubject.next(`${this.triggerButton.nativeElement.clientWidth}px`);
+        this._menuMinWidth.set(`${triggerButton.clientWidth}px`);
 
-        const computedStyles = window.getComputedStyle(this.triggerButton.nativeElement);
-        this._buttonPaddingLeftPxSubject.next(parseInt(computedStyles.paddingLeft));
-        this._buttonPaddingRightPxSubject.next(parseInt(computedStyles.paddingRight));
+        const computedStyles = window.getComputedStyle(triggerButton);
+        this._buttonPaddingLeftPx.set(parseInt(computedStyles.paddingLeft));
+        this._buttonPaddingRightPx.set(parseInt(computedStyles.paddingRight));
     }
 }
-

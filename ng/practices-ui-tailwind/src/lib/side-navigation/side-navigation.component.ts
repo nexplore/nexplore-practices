@@ -5,17 +5,18 @@ import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
-    EventEmitter,
-    Input,
     OnChanges,
-    Output,
-    QueryList,
     SimpleChanges,
     TemplateRef,
-    ViewChild,
-    ViewChildren,
+    computed,
     inject,
+    input,
+    model,
+    output,
+    viewChild,
+    viewChildren,
 } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Params, Router } from '@angular/router';
 import { DestroyService, TitleService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
@@ -53,7 +54,7 @@ import { PuiMetaRoute, PuiMetaRoutes } from './side-navigation.interface';
 
 const className = 'flex justify-start bg-[rgba(255,255,255,0.84)]';
 
-type PuiMetaRouteExt = PuiMetaRoute & { pathFromRoot?: string[] };
+type PuiMetaRouteExt = PuiMetaRoute & { pathFromRoot?: string[] | null };
 
 type NavPane = { route: PuiMetaRouteExt; parents: PuiMetaRoute[]; comparableKey: string };
 
@@ -105,57 +106,41 @@ export class PuiSideNavigationComponent implements OnChanges {
 
     get className() {
         return `${className} ${
-            !this.noOverlay ? 'fixed top-0 bottom-0 left-0 overflow-x-auto w-screen h-screen z-50' : 'h-full'
-        } ${this.open ? 'opacity-100' : '!w-0 opacity-0 hidden'}`;
+            !this.noOverlay() ? 'fixed top-0 bottom-0 left-0 overflow-x-auto w-screen h-screen z-50' : 'h-full'
+        } ${this.open() ? 'opacity-100' : '!w-0 opacity-0 hidden'}`;
     }
 
-    private _openSubject = new BehaviorSubject<boolean>(false);
-    readonly open$ = this._openSubject.asObservable();
+    /** Whether the side navigation is opened. Supports two-way binding `[(open)]`, `openChange` emits when it is opened or closed internally. */
+    readonly open = model(false);
+    readonly open$ = toObservable(this.open);
 
-    @Input() set open(v: boolean) {
-        this._openSubject.next(v);
-    }
+    readonly itemAfterTemplate = input<TemplateRef<unknown> | null>(null);
 
-    get open() {
-        return this._openSubject.value;
-    }
+    readonly sidemenuFooterTemplate = input<TemplateRef<unknown> | null>(null);
 
-    @Input() itemAfterTemplate: TemplateRef<unknown> | null = null;
+    readonly itemClick = output<PuiMetaRoute>();
 
-    @Input() sidemenuFooterTemplate: TemplateRef<unknown> | null = null;
+    readonly noOverlay = input(false);
 
-    @Output() openChange = new EventEmitter<boolean>();
+    readonly noHeader = input(false);
 
-    @Output() itemClick = new EventEmitter<PuiMetaRoute>();
+    /**
+     * If `true`, populates the side menu by reading out the global route configuration.
+     * Alternatively, the menu can be populated by passing in a custom `Routes` array.
+     */
+    readonly useRouterConfig = input<boolean | PuiMetaRoute[]>(false);
 
-    @Input() noOverlay = false;
-
-    @Input() noHeader = false;
-
-    private _useRouterConfig: boolean | PuiMetaRoute[] = false;
-    @Input() set useRouterConfig(v: boolean | PuiMetaRoute[]) {
-        this._useRouterConfig = v;
-        if (Array.isArray(v)) {
-            this._routesSubject.next(v);
-        } else {
-            this._routesSubject.next(v ? this._router?.config : []);
-        }
-    }
-    get useRouterConfig() {
-        return this._useRouterConfig;
-    }
-
-    @Input() initialExpandedRoute: PuiMetaRoute | string | string[] | null = null;
+    readonly initialExpandedRoute = input<PuiMetaRoute | string | string[] | null>(null);
 
     /** Allows to customize the function, that is used to compare equality amongst route objects*/
-    @Input() routeComparableFn: ((route: PuiMetaRoute<unknown>) => unknown) | null = null;
+    readonly routeComparableFn = input<((route: PuiMetaRoute<unknown>) => unknown) | null>(null);
 
     /** Allows to customize when an item should be marked active */
-    @Input() isRouteActiveFn: ((route: PuiMetaRoute<unknown>, url: string) => boolean | null) | null = null;
+    readonly isRouteActiveFn = input<((route: PuiMetaRoute<unknown>, url: string) => boolean | null) | null>(null);
 
-    @ViewChildren(PuiSideNavigationPaneComponent) sidePaneComponents!: QueryList<PuiSideNavigationPaneComponent>;
+    readonly sidePaneComponents = viewChildren(PuiSideNavigationPaneComponent);
 
-    @ViewChild('scrollContainer') scrollContainerRef!: ElementRef<HTMLElement>;
+    readonly scrollContainerRef = viewChild.required<ElementRef<HTMLElement>>('scrollContainer');
 
     private _expandedPathSubject = new BehaviorSubject<PuiMetaRoute[] | null>(null);
     set expandedPath(v: PuiMetaRoute[] | null) {
@@ -173,9 +158,17 @@ export class PuiSideNavigationComponent implements OnChanges {
         return this._currentlyVisiblePaneRouteSubject.value;
     }
 
-    private _routesSubject = new BehaviorSubject<PuiMetaRoutes>([]);
-    get routes() {
-        return this._routesSubject.value;
+    private readonly _routes = computed<PuiMetaRoutes>(() => {
+        const useRouterConfig = this.useRouterConfig();
+        if (Array.isArray(useRouterConfig)) {
+            return useRouterConfig;
+        }
+
+        return useRouterConfig ? (this._router?.config ?? []) : [];
+    });
+
+    get routes(): PuiMetaRoutes {
+        return this._routes();
     }
 
     readonly isMobileBreakpoint$ = this._breakpointObserver.observe(PUIBE_BREAKPOINT_MAX_W_LG).pipe(
@@ -185,9 +178,9 @@ export class PuiSideNavigationComponent implements OnChanges {
     );
 
     readonly openedSidePanes$: Observable<NavPane[]> = combineLatest([
-        this._routesSubject,
+        toObservable(this._routes),
         this._expandedPathSubject,
-        this._openSubject,
+        this.open$,
     ]).pipe(
         map(([routes, expandedPath, open]) =>
             open
@@ -224,7 +217,7 @@ export class PuiSideNavigationComponent implements OnChanges {
                 takeUntil(this._destroy$),
             )
             .subscribe(() => {
-                if (this.useRouterConfig) {
+                if (this.useRouterConfig()) {
                     const path = this._getExpandedPathForCurrentRoute();
                     this.expandedPath = path;
                     this.currentlyVisiblePaneRoute = path?.slice(-1)[0] ?? null;
@@ -262,8 +255,7 @@ export class PuiSideNavigationComponent implements OnChanges {
                 }
 
                 this.currentlyVisiblePaneRoute = (this.expandedPath ?? [])?.slice(-1)[0] ?? null;
-                this.open = true;
-                this.openChange.emit(this.open);
+                this.open.set(true);
             });
     }
 
@@ -280,7 +272,7 @@ export class PuiSideNavigationComponent implements OnChanges {
     readonly trackyByFn = (_: number, item: NavPane) => this._routeToComparable(item.route);
 
     ngOnChanges(_changes: SimpleChanges): void {
-        if (this.open && !this.noOverlay) {
+        if (this.open() && !this.noOverlay()) {
             this._scrollToOpenedNavPane();
             document.body.style.overflow = 'hidden';
         } else {
@@ -289,7 +281,7 @@ export class PuiSideNavigationComponent implements OnChanges {
     }
 
     canExpand(route: PuiMetaRoute) {
-        if (route.children?.length > 1) {
+        if ((route.children?.length ?? 0) > 1) {
             return true;
         } else if (route.children?.length === 1) {
             return route.title !== route.children[0].title && route.path !== route.children[0].path;
@@ -298,17 +290,17 @@ export class PuiSideNavigationComponent implements OnChanges {
         }
     }
 
-    isExpanded(route: PuiMetaRoute, parents: PuiMetaRoute[], expandedPath?: PuiMetaRoute[]) {
+    isExpanded(route: PuiMetaRoute, parents: PuiMetaRoute[], expandedPath?: PuiMetaRoute[] | null) {
         if (!this.canExpand(route)) {
             return false;
         }
 
         const pathToCheck = [...parents, route].filter((r) => r.path);
-        expandedPath = (expandedPath ?? this._getExpandedPath()).filter((r) => r.path);
-        const expandedPathLink = expandedPath.map((r) => r.path).join('/');
+        const filteredExpandedPath = (expandedPath ?? this._getExpandedPath()).filter((r) => r.path);
+        const expandedPathLink = filteredExpandedPath.map((r) => r.path).join('/');
 
         return pathToCheck.every(
-            (r, i) => expandedPath[i]?.path === r?.path || this._routeHasMatchingChildRedirects(r, expandedPathLink),
+            (r, i) => filteredExpandedPath[i]?.path === r?.path || this._routeHasMatchingChildRedirects(r, expandedPathLink),
         );
     }
 
@@ -335,7 +327,7 @@ export class PuiSideNavigationComponent implements OnChanges {
 
     getActivePane(
         navPanes: NavPane[],
-        state: { expandedPath: PuiMetaRoute[]; currentlyVisiblePaneRoute: PuiMetaRoute },
+        state: { expandedPath: PuiMetaRoute[] | null; currentlyVisiblePaneRoute: PuiMetaRoute | null },
     ): NavPane {
         const routes = navPanes.map((pane) => pane.route);
         return (
@@ -355,8 +347,8 @@ export class PuiSideNavigationComponent implements OnChanges {
         navPanes: NavPane[],
         route: PuiMetaRoute,
         parents: PuiMetaRoute[],
-        expandedPath?: PuiMetaRoute[],
-        currentlyVisiblePaneRoute?: PuiMetaRoute,
+        expandedPath?: PuiMetaRoute[] | null,
+        currentlyVisiblePaneRoute?: PuiMetaRoute | null,
     ) {
         if (navPanes?.length === 1) {
             return true;
@@ -381,8 +373,9 @@ export class PuiSideNavigationComponent implements OnChanges {
     isActiveRoute(route: PuiMetaRoute, parents: PuiMetaRoute[]) {
         const routePath = this._getRouterLink([route, ...parents]).join('/');
 
-        if (this.isRouteActiveFn) {
-            const isActive = this.isRouteActiveFn(route, routePath);
+        const isRouteActiveFn = this.isRouteActiveFn();
+        if (isRouteActiveFn) {
+            const isActive = isRouteActiveFn(route, routePath);
             if (isActive !== null) {
                 return isActive;
             }
@@ -413,7 +406,7 @@ export class PuiSideNavigationComponent implements OnChanges {
     }
 
     onOverlayClick() {
-        if (!this.noOverlay) {
+        if (!this.noOverlay()) {
             this.close();
         }
     }
@@ -448,9 +441,8 @@ export class PuiSideNavigationComponent implements OnChanges {
         const _backSub = this.openedSidePanes$
             .pipe(skip(1), take(1), observeOn(asyncScheduler), takeUntil(this._destroy$))
             .subscribe(() => {
-                const sidePaneEl = this.sidePaneComponents
-                    .toArray()
-                    .filter((p) => p.open)
+                const sidePaneEl = this.sidePaneComponents()
+                    .filter((p) => p.open())
                     .slice(-1)[0];
 
                 if (sidePaneEl) {
@@ -465,7 +457,7 @@ export class PuiSideNavigationComponent implements OnChanges {
     }
 
     onOpenChange(open: boolean) {
-        if (!open && !this.noOverlay) {
+        if (!open && !this.noOverlay()) {
             this.close();
         }
     }
@@ -489,8 +481,7 @@ export class PuiSideNavigationComponent implements OnChanges {
     }
 
     close() {
-        this.open = false;
-        this.openChange.emit(false);
+        this.open.set(false);
         this.expandedPath = [];
     }
 
@@ -508,7 +499,7 @@ export class PuiSideNavigationComponent implements OnChanges {
     private _traverseAndFlattenRoutes(
         routes: PuiMetaRoutes | undefined,
         state: {
-            expandedPath: PuiMetaRoute[];
+            expandedPath: PuiMetaRoute[] | null;
         },
     ): NavPane[] {
         /** Recursively filters the routes children to remove excluded items,
@@ -527,8 +518,8 @@ export class PuiSideNavigationComponent implements OnChanges {
         };
 
         const getNavPanesRec = (routes: PuiMetaRoutes | undefined, parents: PuiMetaRoutes): NavPane[] => {
-            return routes
-                ?.filter(
+            return (routes ?? [])
+                .filter(
                     (child) =>
                         !child.data?.sideNav?.excludeFromMenu &&
                         child.children?.length &&
@@ -567,7 +558,7 @@ export class PuiSideNavigationComponent implements OnChanges {
         return routes && routes.length > 0 ? getNavPanesRec([{ children: routes }], []) : [];
     }
 
-    private _getRouterLinkIfNoChildren(routes: PuiMetaRoute[], children: PuiMetaRoute[]) {
+    private _getRouterLinkIfNoChildren(routes: PuiMetaRoute[], children: PuiMetaRoute[] | undefined) {
         if (!routes?.length) {
             return null;
         }
@@ -597,10 +588,9 @@ export class PuiSideNavigationComponent implements OnChanges {
     private _scrollToOpenedNavPane(): Promise<boolean> {
         return new Promise((resolve) => {
             setTimeout(() => {
-                this.scrollContainerRef.nativeElement.scrollTo({ top: 0 });
-                const navPane = this.sidePaneComponents
-                    .toArray()
-                    .filter((p) => p.open)
+                this.scrollContainerRef().nativeElement.scrollTo({ top: 0 });
+                const navPane = this.sidePaneComponents()
+                    .filter((p) => p.open())
                     .slice(-1)[0];
 
                 if (navPane) {
@@ -617,15 +607,18 @@ export class PuiSideNavigationComponent implements OnChanges {
     }
 
     private _getExpandedPath(): PuiMetaRoute[] {
+        const initialExpandedRoute = this.initialExpandedRoute();
         if (this.expandedPath?.length) {
             return this.expandedPath;
-        } else if (this.initialExpandedRoute) {
-            if (typeof this.initialExpandedRoute === 'string') {
-                return this._router?.config.filter((r) => r.path.startsWith(this.initialExpandedRoute as string)) ?? [];
-            } else if (Array.isArray(this.initialExpandedRoute)) {
-                return this._stringPathToRoutes(this.initialExpandedRoute);
-            } else if ('path' in this.initialExpandedRoute) {
-                return [this.initialExpandedRoute];
+        } else if (initialExpandedRoute) {
+            if (typeof initialExpandedRoute === 'string') {
+                return (
+                    this._router?.config.filter((r) => r.path?.startsWith(this.initialExpandedRoute() as string)) ?? []
+                );
+            } else if (Array.isArray(initialExpandedRoute)) {
+                return this._stringPathToRoutes(initialExpandedRoute);
+            } else if ('path' in initialExpandedRoute) {
+                return [initialExpandedRoute];
             }
         }
 
@@ -633,7 +626,7 @@ export class PuiSideNavigationComponent implements OnChanges {
     }
 
     private _stringPathToRoutes(path: string[]): PuiMetaRoute[] {
-        return path.reduce(
+        return path.reduce<{ config: PuiMetaRoute[]; path: PuiMetaRoute[] }>(
             (current, path, _index) => {
                 const match = current.config.find((r) => r.path === path);
                 if (match) {
@@ -648,7 +641,7 @@ export class PuiSideNavigationComponent implements OnChanges {
                     return current;
                 }
             },
-            { config: this._router?.config, path: [] },
+            { config: this._router?.config ?? [], path: [] },
         ).path;
     }
 
@@ -658,10 +651,10 @@ export class PuiSideNavigationComponent implements OnChanges {
      */
     private _routeToComparable = (r: PuiMetaRouteExt): string => {
         let obj: unknown = { path: r?.path, title: r?.title, data: r?.data };
-        if (this.routeComparableFn) {
-            obj = this.routeComparableFn(r);
+        const routeComparableFn = this.routeComparableFn();
+        if (routeComparableFn) {
+            obj = routeComparableFn(r);
         }
         return obj ? JSON.stringify(obj) : '';
     };
 }
-

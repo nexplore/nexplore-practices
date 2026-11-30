@@ -6,7 +6,6 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
-    HostListener,
     OnDestroy,
     TemplateRef,
     ViewContainerRef,
@@ -61,6 +60,7 @@ let nextUniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'inline-flex align-middle',
+        '(document:keydown.escape)': 'onEscape()',
     },
 })
 export class PuiTooltipButtonComponent implements AfterViewInit, OnDestroy {
@@ -83,7 +83,6 @@ export class PuiTooltipButtonComponent implements AfterViewInit, OnDestroy {
     private _overlayRef: OverlayRef | undefined;
     private _templatePortal: TemplatePortal<HTMLDivElement> | undefined;
 
-    @HostListener('document:keydown.escape')
     onEscape() {
         this.close();
     }

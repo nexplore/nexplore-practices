@@ -1,11 +1,14 @@
-import '@angular/compiler';
-import { createEnvironmentInjector, ElementRef, runInInjectionContext } from '@angular/core';
+import { Component, createEnvironmentInjector, ElementRef, runInInjectionContext, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { EMPTY, Subject } from 'rxjs';
 import { FormFieldService } from '../form-field/form-field.service';
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 import { PuiFileInputDirective } from './file-input.directive';
+
+setupZoneTestEnv();
 
 describe('PuiFileInputDirective', () => {
     const defaultPlaceholder = 'No file selected';
@@ -14,12 +17,13 @@ describe('PuiFileInputDirective', () => {
     let updateOverlayText: jest.Mock;
     let setOverlayText: jest.Mock;
     let value$: Subject<File | string | null>;
+    let formFieldService: object;
 
     beforeEach(() => {
         updateOverlayText = jest.fn();
         setOverlayText = jest.fn();
         value$ = new Subject();
-        const formFieldService = {
+        formFieldService = {
             updateOverlayText,
             setOverlayText,
             setIcon: jest.fn(),
@@ -59,10 +63,25 @@ describe('PuiFileInputDirective', () => {
         });
 
         it('shows a custom placeholder when the value is reset', () => {
-            directive.placeholder = 'Upload your CV';
-            directive.ngOnInit();
+            @Component({
+                standalone: true,
+                imports: [PuiFileInputDirective],
+                template: `<input puiInput type="file" placeholder="Upload your CV" />`,
+            })
+            class HostComponent {
+                readonly fileInput = viewChild.required(PuiFileInputDirective);
+            }
 
-            directive.writeValue(null);
+            TestBed.configureTestingModule({
+                providers: [
+                    { provide: FormFieldService, useValue: formFieldService },
+                    { provide: TranslateService, useValue: { instant: () => defaultPlaceholder } },
+                ],
+            });
+            const fixture = TestBed.createComponent(HostComponent);
+            fixture.detectChanges();
+
+            fixture.componentInstance.fileInput().writeValue(null);
 
             expect(updateOverlayText).toHaveBeenLastCalledWith({ text: 'Upload your CV' });
         });

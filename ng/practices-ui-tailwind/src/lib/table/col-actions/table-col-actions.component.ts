@@ -5,11 +5,11 @@ import {
     ChangeDetectionStrategy,
     Component,
     HostBinding,
-    Input,
     TemplateRef,
-    ViewChild,
     ViewContainerRef,
     inject,
+    input,
+    viewChild,
 } from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { startWith, takeUntil } from 'rxjs';
@@ -28,21 +28,23 @@ export class PuiTableColActionsComponent implements AfterViewInit {
     @HostBinding('class')
     className = 'flex gap-1';
 
-    @Input()
-    showOptionsMenu = false;
+    readonly showOptionsMenu = input(false);
 
-    @ViewChild(CdkMenuTrigger) cdkMenuTriggerFor?: CdkMenuTrigger;
-    @ViewChild('contentTemplate') contentTemplate?: TemplateRef<unknown>;
-    @ViewChild('menuItemsSlot', { read: ViewContainerRef }) menuItemsSlot?: ViewContainerRef;
+    readonly cdkMenuTriggerFor = viewChild(CdkMenuTrigger);
+    readonly contentTemplate = viewChild<TemplateRef<unknown>>('contentTemplate');
+    readonly menuItemsSlot = viewChild('menuItemsSlot', { read: ViewContainerRef });
 
     ngAfterViewInit(): void {
-        if (this.showOptionsMenu) {
+        if (this.showOptionsMenu()) {
             /* if the menu is closed the template ref has to be inserted in a hidden field for the rowAction to work properly */
-            this.cdkMenuTriggerFor?.closed.pipe(startWith(true), takeUntil(this._destroyService)).subscribe(() => {
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                this.menuItemsSlot?.insert(this.contentTemplate!.createEmbeddedView({}));
-            });
+            const contentTemplate = this.contentTemplate();
+            this.cdkMenuTriggerFor()
+                ?.closed.pipe(startWith(true), takeUntil(this._destroyService))
+                .subscribe(() => {
+                    if (contentTemplate) {
+                        this.menuItemsSlot()?.insert(contentTemplate.createEmbeddedView({}));
+                    }
+                });
         }
     }
 }
-

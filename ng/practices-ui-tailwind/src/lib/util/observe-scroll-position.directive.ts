@@ -1,14 +1,4 @@
-import {
-    AfterViewInit,
-    Directive,
-    ElementRef,
-    EventEmitter,
-    Input,
-    OnDestroy,
-    OnInit,
-    Output,
-    inject,
-} from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, OnDestroy, OnInit, inject, input, output } from '@angular/core';
 import { getScrollParent } from './utils';
 
 export type ScrollPositionChange = { top: number; left: number };
@@ -21,11 +11,9 @@ export class ObserveScrollPositionDirective implements OnInit, OnDestroy, AfterV
     private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
     /** Observes the position relative to the scroll parent, whenever scrolled */
-    @Output()
-    puiObserveScrollPosition = new EventEmitter<ScrollPositionChange>();
+    readonly puiObserveScrollPosition = output<ScrollPositionChange>();
 
-    @Input()
-    puiObserveScrollPositionScrollParent?: Element;
+    readonly puiObserveScrollPositionScrollParent = input<Element>();
 
     scrollParent?: Element | Document;
 
@@ -43,10 +31,12 @@ export class ObserveScrollPositionDirective implements OnInit, OnDestroy, AfterV
     };
 
     ngOnInit(): void {
-        this.scrollParent = this.puiObserveScrollPositionScrollParent ?? getScrollParent(this.elementRef.nativeElement);
-        this.scrollParent.addEventListener('scroll', this.checkScrollPosition, { passive: true });
+        const scrollParent: Element | Document =
+            this.puiObserveScrollPositionScrollParent() ?? getScrollParent(this.elementRef.nativeElement);
+        this.scrollParent = scrollParent;
+        scrollParent.addEventListener('scroll', this.checkScrollPosition, { passive: true });
 
-        if (this.scrollParent !== document) {
+        if (scrollParent !== document) {
             window.addEventListener('scroll', this.checkScrollPosition);
         }
     }
@@ -60,4 +50,3 @@ export class ObserveScrollPositionDirective implements OnInit, OnDestroy, AfterV
         window.removeEventListener('scroll', this.checkScrollPosition);
     }
 }
-

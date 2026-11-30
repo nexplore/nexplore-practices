@@ -103,14 +103,13 @@
         <ng-content></ng-content>
     </div>
 } @else {
-    <pui-readonly-label-value [label]="labelString" [useSmallLabel]="useSmallTextForReadonlyLabel">
+    <pui-readonly-label-value [label]="labelString" [useSmallLabel]="useSmallTextForReadonlyLabel()">
         @if (hasValueSignal()) {
             <ng-content select="[slot='readonly-prefix']" />
             {{ ngControlValueSignal() }}
             <ng-content select="[slot='readonly-postfix']" />
         } @else {
-            {{ readonlyEmptyValuePlaceholder ?? ('Practices.Labels_Input_NoInputValue' | translate) }}
+            {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | translate) }}
         }
     </pui-readonly-label-value>
 }
-

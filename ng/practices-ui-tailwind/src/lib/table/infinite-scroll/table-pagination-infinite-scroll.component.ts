@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, input, viewChild } from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, combineLatest, map, takeUntil, tap } from 'rxjs';
@@ -18,13 +18,11 @@ export class PuiTablePaginationInfiniteScrollComponent implements OnInit, AfterV
     private _table = inject(PuiTableComponent);
     private _destroy$ = inject(DestroyService);
 
-    @Input()
-    pageSize: number = DEFAULT_PAGE_SIZE;
+    readonly pageSize = input<number>(DEFAULT_PAGE_SIZE);
 
     private _totalCount = 0;
 
-    @ViewChild('scrollingAnchor')
-    private _marker!: ElementRef<HTMLSpanElement>;
+    private readonly _marker = viewChild.required<ElementRef<HTMLSpanElement>>('scrollingAnchor');
 
     private _observer: IntersectionObserver | null = null; // will trigger reload on the end of the page
     private _intersectionSubject = new BehaviorSubject<boolean>(false);
@@ -45,8 +43,15 @@ export class PuiTablePaginationInfiniteScrollComponent implements OnInit, AfterV
 
     ngOnInit() {
         // Hook up with view source -> to reset prefetched in case the params get updated.
-        const _pageSub = this._table.tableViewSource.page$.pipe(takeUntil(this._destroy$)).subscribe((page) => {
-            this._totalCount = page.total;
+        const tableViewSource = this._table.currentTableViewSource;
+        if (!tableViewSource) {
+            throw new Error(
+                'pui-table-pagination-infinite-scroll requires a tableViewSource to be set on the pui-table',
+            );
+        }
+
+        const _pageSub = tableViewSource.page$.pipe(takeUntil(this._destroy$)).subscribe((page) => {
+            this._totalCount = page.total ?? 0;
             this._currentDataLength = page.data.length;
             if (this._currentDataLength < this._totalCount) {
                 this.loadNextPage();
@@ -71,7 +76,7 @@ export class PuiTablePaginationInfiniteScrollComponent implements OnInit, AfterV
                 tap(([isIntesecting, isBusy]) => {
                     if (isIntesecting && !isBusy && this.hasMoreDataSubject.value) {
                         if (this._currentDataLength < this._totalCount) {
-                            this._currentDataLength += this.pageSize;
+                            this._currentDataLength += this.pageSize();
                             this.loadNextPage();
                         }
                     }
@@ -82,7 +87,7 @@ export class PuiTablePaginationInfiniteScrollComponent implements OnInit, AfterV
     }
 
     ngAfterViewInit(): void {
-        this._observer?.observe(this._marker.nativeElement);
+        this._observer?.observe(this._marker().nativeElement);
     }
 
     ngOnDestroy(): void {
@@ -93,7 +98,7 @@ export class PuiTablePaginationInfiniteScrollComponent implements OnInit, AfterV
         this.busySubject.next(true);
         this.busyCountSubject.next(this.busyCountSubject.value + 1);
         const skip = this._currentDataLength;
-        const take = this.pageSize;
+        const take = this.pageSize();
         const isLastFetch = skip + take >= this._totalCount;
 
         if (isLastFetch) {
@@ -102,10 +107,14 @@ export class PuiTablePaginationInfiniteScrollComponent implements OnInit, AfterV
             this.hasMoreDataSubject.next(true);
         }
 
-        const _prefetchSub = this._table.tableViewSource.prefetchNextPage(skip, take, isLastFetch).subscribe(() => {
+        const tableViewSource = this._table.currentTableViewSource;
+        if (!tableViewSource) {
+            return;
+        }
+
+        const _prefetchSub = tableViewSource.prefetchNextPage(skip, take, isLastFetch).subscribe(() => {
             this.busySubject.next(false);
             this.busyCountSubject.next(this.busyCountSubject.value - 1);
         });
     }
 }
-

@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostBinding, HostListener, Input, OnInit, inject } from '@angular/core';
+import { Directive, ElementRef, HostBinding, HostListener, OnInit, effect, inject, input } from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { DestroyService } from '@nexplore/practices-ui';
 import { takeUntil } from 'rxjs';
@@ -32,30 +32,28 @@ export class PuiInputDirective implements OnInit {
         }
     }
 
-    @Input('aria-describedby')
-    ariaDescribedby: string;
+    readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
 
-    @Input()
-    valueFormatter: (value: string) => string;
+    readonly valueFormatter = input<(value: string) => string>();
 
-    @Input()
-    set id(value: string) {
-        this._formFieldService.setId(value);
-    }
+    readonly id = input<string>();
 
-    @Input()
-    set placeholder(value: string) {
-        this._formFieldService.setElementPlaceholder(value);
-    }
-
-    get placeholder(): string {
-        return this._formFieldService.getElementPlaceholder();
-    }
+    readonly placeholder = input<string>();
 
     @HostBinding('class')
     className = className;
 
+    private _forwardedId: string | undefined;
+    private _forwardedPlaceholder: string | undefined;
+
+    constructor() {
+        effect(() => this._forwardInputs());
+    }
+
     ngOnInit() {
+        // Forward bound values synchronously before registering (as the former setter inputs did); the effect keeps them in sync afterwards.
+        this._forwardInputs();
+
         this._formFieldService.registerNgControl(this._ngControl, this._elementRef.nativeElement);
 
         setHostClassNames(
@@ -72,7 +70,7 @@ export class PuiInputDirective implements OnInit {
             const ariaDescribedByError = `${id}-error`;
             const ariaDescribedByCustom = `${id}-description`;
 
-            const ids = [this.ariaDescribedby, ariaDescribedByError, ariaDescribedByCustom].filter(Boolean).join(' ');
+            const ids = [this.ariaDescribedby(), ariaDescribedByError, ariaDescribedByCustom].filter(Boolean).join(' ');
             setHostAttr('aria-describedby', ids, this._elementRef);
         });
         const _subRequired$ = this._formFieldService.isRequired$
@@ -87,12 +85,13 @@ export class PuiInputDirective implements OnInit {
                 setHostClassNames({ [invalidClassNames]: invalid, [validClassNames]: !invalid }, this._elementRef);
             });
 
-        if (this.valueFormatter) {
+        if (this.valueFormatter()) {
             const _subValue$ = this._formFieldService.value$
                 .pipe(takeUntil(this._destroy$))
                 .subscribe((value: string) => {
-                    if (value) {
-                        const formattedValue = this.valueFormatter(value);
+                    const valueFormatter = this.valueFormatter();
+                    if (value && valueFormatter) {
+                        const formattedValue = valueFormatter(value);
                         if (value !== formattedValue) {
                             const cursorPos = this._elementRef.nativeElement.selectionStart;
 
@@ -106,7 +105,7 @@ export class PuiInputDirective implements OnInit {
                                 const substringBeforeCursor = value.substring(0, cursorPos);
                                 const newCursorPos =
                                     cursorPos +
-                                    this.valueFormatter(substringBeforeCursor).length -
+                                    valueFormatter(substringBeforeCursor).length -
                                     substringBeforeCursor.length;
 
                                 // set formattedValue
@@ -129,5 +128,19 @@ export class PuiInputDirective implements OnInit {
                 setHostAttr('placeholder', placeholder, this._elementRef);
             });
     }
-}
 
+    /** Only forwards values that were actually bound, so the form field keeps its generated id / no placeholder otherwise. */
+    private _forwardInputs() {
+        const id = this.id();
+        if (id !== undefined && id !== this._forwardedId) {
+            this._forwardedId = id;
+            this._formFieldService.setId(id);
+        }
+
+        const placeholder = this.placeholder();
+        if (placeholder !== undefined && placeholder !== this._forwardedPlaceholder) {
+            this._forwardedPlaceholder = placeholder;
+            this._formFieldService.setElementPlaceholder(placeholder);
+        }
+    }
+}

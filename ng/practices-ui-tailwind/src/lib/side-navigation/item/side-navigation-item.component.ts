@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, HostBinding, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
@@ -26,28 +26,26 @@ export class PuiSideNavigationItemComponent {
     @HostBinding('attr.role')
     readonly role = 'listitem';
 
-    @Input() routerLink: string | string[] = '';
+    readonly routerLink = input<string | string[]>('');
 
-    @Input() href: string | null = null;
+    readonly href = input<string | null>(null);
 
-    @Input() target: string | null = null;
+    readonly target = input<string | null>(null);
 
-    @Input() rel: string | null = null;
+    readonly rel = input<string | null>(null);
 
-    @Input() active = false;
+    readonly active = input(false);
 
-    @Input() expanded = false;
+    readonly expanded = input(false);
 
-    @Input() canExpand = false;
+    readonly canExpand = input(false);
 
-    @Input() autofocus = false;
+    readonly autofocus = input(false);
 
-    @Output() activate = new EventEmitter<Event>();
+    readonly activate = output<Event>();
 
     /** @internal For debugging and diagnostics only (Angular Dev tools)  */
-    @Input()
-    data: unknown;
+    readonly data = input<unknown>(undefined);
 
     isRouteActive = false;
 }
-

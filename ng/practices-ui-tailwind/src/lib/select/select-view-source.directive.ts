@@ -1,4 +1,14 @@
-import { AfterViewInit, ChangeDetectorRef, Directive, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import {
+    AfterViewInit,
+    ChangeDetectorRef,
+    Directive,
+    effect,
+    inject,
+    OnDestroy,
+    OnInit,
+    input,
+    untracked,
+} from '@angular/core';
 import { DestroyService, StatusProgressOptions, StatusService } from '@nexplore/practices-ui';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { BehaviorSubject, combineLatest, filter, map, startWith, Subject, switchMap, takeUntil } from 'rxjs';
@@ -27,51 +37,54 @@ export class PuiSelectViewSourceDirective<T = unknown> implements OnInit, OnDest
 
     private _searchInputSubject = new Subject<string>();
 
-    @Input('puiSelectViewSource')
-    set selectViewSource(value: SelectViewSource<T>) {
-        this._selectViewSourceSubject.next(this._statusService.registerListViewSource(value, this.statusOptions));
-    }
-    get selectViewSource() {
-        return this._selectViewSourceSubject.value;
-    }
+    readonly selectViewSource = input<SelectViewSource<T>>(undefined, { alias: 'puiSelectViewSource' });
 
     /**
      * Options for the status service, specifiying how `selectViewSource` is registered.
      *
      * By default, the status service will register the select view source with the `silent` option set to true, so it will not show a global loading message.
      */
-    @Input()
-    statusOptions: StatusProgressOptions = { silent: true };
+    readonly statusOptions = input<StatusProgressOptions>({ silent: true });
 
-    @Input()
-    set bindLabel(value: string) {
-        if (this.selectViewSource != null) {
-            (this.selectViewSource as any).label = value;
-        }
-    }
+    readonly bindLabel = input<string>();
 
-    @Input()
-    set bindValue(value: string) {
-        if (this.selectViewSource != null) {
-            (this.selectViewSource as any).value = value;
-        }
-    }
+    readonly bindValue = input<string>();
 
-    @Input()
-    set searchable(value: boolean) {
-        if (this.selectViewSource != null) {
-            this.selectViewSource.searchable = value;
-            this.setSearchMode(this.selectViewSource.searchable, this.selectViewSource.localSearch);
-        }
-    }
+    readonly searchable = input<boolean>();
+
+    /** The last input values that were applied, so each change is only applied once (in `ngOnInit` or by the effect). */
+    private readonly _applied: {
+        selectViewSource?: SelectViewSource<T>;
+        bindLabel?: string;
+        bindValue?: string;
+        searchable?: boolean;
+    } = {};
 
     constructor() {
         // This is a dangerous hack because it relies on the internals of ng-select. Prevents ng-select from trying to override items from ng-options
         (this._ngSelectComponent as any)['_itemsAreUsed'] = true;
         writeNgSelectProp(this._ngSelectComponent, 'items', []);
+
+        effect(() => {
+            const inputs = {
+                selectViewSource: this.selectViewSource(),
+                bindLabel: this.bindLabel(),
+                bindValue: this.bindValue(),
+                searchable: this.searchable(),
+            };
+            untracked(() => this._applyInputs(inputs));
+        });
     }
 
     ngOnInit() {
+        // Apply the bound inputs before subscribing, as the former setter inputs did; the effect applies later changes.
+        this._applyInputs({
+            selectViewSource: this.selectViewSource(),
+            bindLabel: this.bindLabel(),
+            bindValue: this.bindValue(),
+            searchable: this.searchable(),
+        });
+
         const _subSelectViewSource$ = this._selectViewSource$
             .pipe(takeUntil(this._destroy$))
             .subscribe((viewSource) => {
@@ -129,12 +142,13 @@ export class PuiSelectViewSourceDirective<T = unknown> implements OnInit, OnDest
     }
 
     ngAfterViewInit(): void {
-        if (this._selectDirective) {
+        const selectDirective = this._selectDirective;
+        if (selectDirective) {
             // Override readonly value function to provide a stream of updated data
             this._formFieldService.setReadonlyValueFunction(() =>
                 this._data$.pipe(
-                    map(() => this._selectDirective.getReadOnlyValue()),
-                    startWith(this._selectDirective.getReadOnlyValue()),
+                    map(() => selectDirective.getReadOnlyValue()),
+                    startWith(selectDirective.getReadOnlyValue()),
                 ),
             );
         }
@@ -143,6 +157,41 @@ export class PuiSelectViewSourceDirective<T = unknown> implements OnInit, OnDest
     ngOnDestroy() {
         this._selectViewSourceSubject.complete();
         this._searchInputSubject.complete();
+    }
+
+    private _applyInputs(inputs: typeof this._applied) {
+        const applied = this._applied;
+
+        if (inputs.selectViewSource !== undefined && inputs.selectViewSource !== applied.selectViewSource) {
+            applied.selectViewSource = inputs.selectViewSource;
+            this._selectViewSourceSubject.next(
+                this._statusService.registerListViewSource(inputs.selectViewSource, this.statusOptions()),
+            );
+        }
+
+        const viewSource = this._selectViewSourceSubject.value;
+
+        if (inputs.bindLabel !== undefined && inputs.bindLabel !== applied.bindLabel) {
+            applied.bindLabel = inputs.bindLabel;
+            if (viewSource != null) {
+                (viewSource as any).label = inputs.bindLabel;
+            }
+        }
+
+        if (inputs.bindValue !== undefined && inputs.bindValue !== applied.bindValue) {
+            applied.bindValue = inputs.bindValue;
+            if (viewSource != null) {
+                (viewSource as any).value = inputs.bindValue;
+            }
+        }
+
+        if (inputs.searchable !== undefined && inputs.searchable !== applied.searchable) {
+            applied.searchable = inputs.searchable;
+            if (viewSource != null) {
+                viewSource.searchable = inputs.searchable;
+                this.setSearchMode(viewSource.searchable, viewSource.localSearch);
+            }
+        }
     }
 
     private setSearchMode(searchable: boolean | undefined, localSearch: boolean | undefined) {
@@ -154,4 +203,3 @@ export class PuiSelectViewSourceDirective<T = unknown> implements OnInit, OnDest
         }
     }
 }
-

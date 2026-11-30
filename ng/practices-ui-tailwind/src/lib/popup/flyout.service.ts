@@ -62,7 +62,7 @@ export class PuiFlyoutService {
 
         if (buttonRef) {
             const arrowTipOffsetPx = 8; // The offset is needed as the arrow-tip is not part of the overlay itself. Value is based on the tailwindcss plugin configuration.
-            const offset = (config.showArrowTips ?? DEFAULT_CONFIG?.showArrowTips) ? arrowTipOffsetPx : 0;
+            const offset = (config?.showArrowTips ?? DEFAULT_CONFIG.showArrowTips) ? arrowTipOffsetPx : 0;
             positionStrategy =
                 config?.positionStrategy ??
                 this._overlay
@@ -149,11 +149,11 @@ export class PuiFlyoutService {
 
                     setHostClassNames(
                         {
-                            'arrowtip-bottom': flyoutConfig?.showArrowTips && verticalDirection === 'top-bottom',
+                            'arrowtip-bottom': !!flyoutConfig?.showArrowTips && verticalDirection === 'top-bottom',
                             'arrowtip-top shadow-[0_-10px_15px_rgba(0,0,0,0.1)]':
-                                flyoutConfig?.showArrowTips && verticalDirection === 'bottom-top',
-                            'arrowtip-right': flyoutConfig?.showArrowTips && horizontalDirection === 'start-end',
-                            'arrowtip-left': flyoutConfig?.showArrowTips && horizontalDirection === 'end-start',
+                                !!flyoutConfig?.showArrowTips && verticalDirection === 'bottom-top',
+                            'arrowtip-right': !!flyoutConfig?.showArrowTips && horizontalDirection === 'start-end',
+                            'arrowtip-left': !!flyoutConfig?.showArrowTips && horizontalDirection === 'end-start',
                         },
                         dialogContainer,
                     );

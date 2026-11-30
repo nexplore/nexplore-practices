@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, EventEmitter, inject, Input, Output, TemplateRef } from '@angular/core';
+import { Component, inject, TemplateRef, input, output } from '@angular/core';
 import { PuiFormularInvalidError } from '@nexplore/practices-ng-forms';
 import { StatusError, StatusEventExt } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -23,17 +23,18 @@ export class PuiStatusToastComponent {
     readonly IconSize = IconSize;
     readonly IconDirection = IconDirection;
 
-    @Input() status?: StatusEventExt & { error?: any; dismiss?: () => void };
+    readonly status = input<StatusEventExt | undefined>(undefined);
 
-    @Input() errorTemplate?: TemplateRef<StatusTemplateContext>;
+    readonly errorTemplate = input<TemplateRef<StatusTemplateContext> | undefined | null>(undefined);
 
-    @Output() dismissed = new EventEmitter<void>();
+    readonly dismissed = output<void>();
 
     showDetails = false;
 
     onDismiss(): void {
-        if (this.status?.dismiss) {
-            this.status?.dismiss();
+        const status = this.status();
+        if (status?.dismiss) {
+            status?.dismiss();
         }
 
         this.dismissed.emit();
@@ -57,12 +58,30 @@ export class PuiStatusToastComponent {
         return '';
     }
 
+    protected getErrorMessage(error: StatusError): unknown {
+        if (typeof error === 'object' && error !== null && 'message' in error && error.message != null) {
+            return error.message;
+        }
+        return error;
+    }
+
+    protected getErrorStack(error: StatusError): string | undefined {
+        if (typeof error === 'object' && error !== null && 'stack' in error && typeof error.stack === 'string') {
+            return error.stack;
+        }
+        return undefined;
+    }
+
     protected isFormularInvalidError(error: unknown): error is PuiFormularInvalidError {
         return error instanceof PuiFormularInvalidError;
     }
 
     private isDialogCloseResult(ev: StatusEventExt) {
-        return typeof ev.result === 'object' && (ev.result as any)?.representsDialogClose;
+        return (
+            typeof ev.result === 'object' &&
+            ev.result !== null &&
+            'representsDialogClose' in ev.result &&
+            !!ev.result.representsDialogClose
+        );
     }
 }
-

@@ -3,17 +3,16 @@ import {
     AfterViewInit,
     ChangeDetectionStrategy,
     Component,
-    ContentChild,
     HostBinding,
-    Input,
     computed,
+    contentChild,
     inject,
+    input,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { PuiFormFieldDirective, PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { TranslateModule } from '@ngx-translate/core';
 import {
-    BehaviorSubject,
     combineLatest,
     combineLatestWith,
     filter,
@@ -72,7 +71,7 @@ export class PuiFormFieldComponent implements AfterViewInit {
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
     isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
-    labelString: string;
+    labelString: string | undefined;
     protected readonly ngControlValueSignal = toSignal(this._formFieldService.readonlyValue$);
     protected readonly hasValueSignal = computed(() => {
         const value = this.ngControlValueSignal();
@@ -83,31 +82,25 @@ export class PuiFormFieldComponent implements AfterViewInit {
         return false;
     });
 
-    private readonly _hideOptionalSubject = new BehaviorSubject<boolean>(false);
     private readonly _inputEvent$ = this._formFieldService.element$.pipe(
         filter((el) => !!el),
         switchMap((el) => fromEvent<InputEvent>(el, 'input')),
     );
 
-    @Input()
-    useSmallTextForReadonlyLabel: boolean | null = null;
+    readonly useSmallTextForReadonlyLabel = input<boolean | null>(null);
 
-    @Input()
-    set hideOptional(value: boolean) {
-        this._hideOptionalSubject.next(value);
-    }
+    readonly hideOptional = input(false);
 
-    @Input()
-    readonlyEmptyValuePlaceholder: string;
+    readonly readonlyEmptyValuePlaceholder = input<string>();
 
-    @ContentChild(PuiLabelDirective) label: PuiLabelDirective;
+    readonly label = contentChild(PuiLabelDirective);
 
     @HostBinding('class')
     className = className;
 
     id$ = this._formFieldService.id$;
     isOptional$ = this._formFieldService.isRequired$.pipe(
-        combineLatestWith(this._hideOptionalSubject),
+        combineLatestWith(toObservable(this.hideOptional)),
         map(([isRequired, hideOptional]) => !isRequired && !hideOptional),
     );
     invalid$ = this._formFieldService.status$.pipe(map((status) => status === 'INVALID'));
@@ -118,7 +111,7 @@ export class PuiFormFieldComponent implements AfterViewInit {
         map(([status, loading]) => status === 'PENDING' || loading === true),
     );
 
-    iconComponent$ = this._formFieldService.icon$.pipe(map((cf) => cf?.component));
+    iconComponent$ = this._formFieldService.icon$.pipe(map((cf) => cf?.component ?? null));
 
     showCustomIcon$ = this._formFieldService.icon$.pipe(
         combineLatestWith(this.invalid$, this.pending$),
@@ -204,7 +197,7 @@ export class PuiFormFieldComponent implements AfterViewInit {
     );
 
     ngAfterViewInit() {
-        this.labelString = this.label?.getLabel();
+        this.labelString = this.label()?.getLabel();
     }
 
     onClear() {
@@ -223,7 +216,7 @@ export class PuiFormFieldComponent implements AfterViewInit {
         });
     }
 
-    private _getCustomIconClassName(invalid: boolean, disabled: boolean, cf?: FormFieldIconConfig): string {
+    private _getCustomIconClassName(invalid: boolean | null, disabled: boolean, cf?: FormFieldIconConfig): string {
         return (
             (cf?.className ?? '') +
             ' ' +
@@ -236,7 +229,11 @@ export class PuiFormFieldComponent implements AfterViewInit {
         );
     }
 
-    private _getIconContainerClassName(invalid: boolean, clickable: boolean, disabled: boolean): string {
+    private _getIconContainerClassName(
+        invalid: boolean | null,
+        clickable: boolean | undefined,
+        disabled: boolean,
+    ): string {
         return (
             iconContainerDefaultClassName +
             ' ' +
@@ -248,7 +245,12 @@ export class PuiFormFieldComponent implements AfterViewInit {
         );
     }
 
-    private _getOverlayTextClassName(invalid: boolean, disabled: boolean, focus: boolean, value: string): string {
+    private _getOverlayTextClassName(
+        invalid: boolean | null,
+        disabled: boolean,
+        focus: boolean | undefined,
+        value: string,
+    ): string {
         return (
             overlayTextDefaultClassName +
             ' ' +
@@ -268,4 +270,3 @@ export class PuiFormFieldComponent implements AfterViewInit {
         return value.charAt(0).toUpperCase() + value.slice(1);
     }
 }
-

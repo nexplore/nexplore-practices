@@ -1,6 +1,7 @@
 import { NgClass } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
+import { IconClassInput } from './icon.interface';
 
 @Component({
     standalone: true,
@@ -15,7 +16,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
     >
         <g transform="translate(82,50)">
             <g transform="rotate(0)">
-                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName" fill-opacity="1">
+                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName()" fill-opacity="1">
                     <animateTransform
                         attributeName="transform"
                         type="scale"
@@ -38,7 +39,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         </g>
         <g transform="translate(69.95167365947947,75.01860743897694)">
             <g transform="rotate(51.42857142857143)">
-                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName" fill-opacity="0.8571428571428571">
+                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName()" fill-opacity="0.8571428571428571">
                     <animateTransform
                         attributeName="transform"
                         type="scale"
@@ -61,7 +62,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         </g>
         <g transform="translate(42.87933011339794,81.19769318981835)">
             <g transform="rotate(102.85714285714286)">
-                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName" fill-opacity="0.7142857142857143">
+                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName()" fill-opacity="0.7142857142857143">
                     <animateTransform
                         attributeName="transform"
                         type="scale"
@@ -84,7 +85,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         </g>
         <g transform="translate(21.16899622712259,63.884279651761865)">
             <g transform="rotate(154.2857142857143)">
-                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName" fill-opacity="0.5714285714285714">
+                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName()" fill-opacity="0.5714285714285714">
                     <animateTransform
                         attributeName="transform"
                         type="scale"
@@ -107,7 +108,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         </g>
         <g transform="translate(21.168996227122587,36.11572034823814)">
             <g transform="rotate(205.71428571428572)">
-                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName" fill-opacity="0.42857142857142855">
+                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName()" fill-opacity="0.42857142857142855">
                     <animateTransform
                         attributeName="transform"
                         type="scale"
@@ -130,7 +131,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         </g>
         <g transform="translate(42.879330113397934,18.802306810181648)">
             <g transform="rotate(257.1428571428571)">
-                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName" fill-opacity="0.2857142857142857">
+                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName()" fill-opacity="0.2857142857142857">
                     <animateTransform
                         attributeName="transform"
                         type="scale"
@@ -153,7 +154,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         </g>
         <g transform="translate(69.95167365947947,24.981392561023043)">
             <g transform="rotate(308.5714285714286)">
-                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName" fill-opacity="0.14285714285714285">
+                <circle cx="0" cy="0" r="6" [ngClass]="fillClassName()" fill-opacity="0.14285714285714285">
                     <animateTransform
                         attributeName="transform"
                         type="scale"
@@ -181,7 +182,5 @@ export class PuiIconSpinnerComponent extends PuiIconDirectiveBase {
      * @deprecated
      * TODO: Remove (not needed)
      */
-    @Input()
-    fillClassName = '';
+    readonly fillClassName = input<IconClassInput>('');
 }
-

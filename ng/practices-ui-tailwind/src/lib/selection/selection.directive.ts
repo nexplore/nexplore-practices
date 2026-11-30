@@ -1,86 +1,79 @@
-import { Directive, EventEmitter, Input, OnDestroy, Output, inject } from '@angular/core';
-import { DestroyService } from '@nexplore/practices-ui';
-import { BehaviorSubject, distinctUntilChanged, map, skip, takeUntil } from 'rxjs';
+import { computed, DestroyRef, Directive, inject, input, linkedSignal, model, output } from '@angular/core';
+import { outputToObservable, toObservable } from '@angular/core/rxjs-interop';
+import { distinctUntilChanged } from 'rxjs';
 import { PuiSelectionMode } from './types';
+
+function toSelectionArray<T>(value: T | T[] | null | undefined): T[] {
+    return value instanceof Array ? value : value == null ? [] : [value];
+}
 
 @Directive({
     selector: '[puiSelectionMode], pui-table[selectionMode], pui-table[selectedItem], pui-table[selectedItems]',
     standalone: true,
 })
-export class PuiSelectionDirective implements OnDestroy {
-    private _selectionSubject = new BehaviorSubject<any[]>([]);
-    private _selectionModeSubject = new BehaviorSubject<PuiSelectionMode>('single');
+export class PuiSelectionDirective<T = unknown> {
+    /** The selected item (single selection mode). Supports two-way binding `[(selectedItem)]`. */
+    readonly selectedItem = model<T | null | undefined>(undefined);
 
-    @Input()
-    set selectedItem(val: any) {
-        this._selectionSubject.next(val instanceof Array ? val : [val]);
-    }
+    /** The selected items (multi selection mode). Supports two-way binding `[(selectedItems)]`. */
+    readonly selectedItems = model<T[] | null | undefined>(undefined);
 
-    get selectedItem() {
-        return this._selectionSubject.value[0];
-    }
+    /** The current selection, derived from whichever of `selectedItem` or `selectedItems` changed last */
+    readonly selection = linkedSignal<{ item: T | null | undefined; items: T[] | null | undefined }, T[]>({
+        source: () => ({ item: this.selectedItem(), items: this.selectedItems() }),
+        computation: (source, previous) => {
+            if (!previous) {
+                return source.items != null ? toSelectionArray(source.items) : toSelectionArray(source.item);
+            }
 
-    @Input()
-    set selectedItems(val: any[]) {
-        this._selectionSubject.next(val instanceof Array ? val : val == null ? [] : [val]);
-    }
+            if (source.items !== previous.source.items) {
+                return toSelectionArray(source.items);
+            }
 
-    get selectedItems() {
-        return this._selectionSubject.value;
-    }
+            if (source.item !== previous.source.item) {
+                return toSelectionArray(source.item);
+            }
 
-    readonly selectedItem$ = this._selectionSubject.pipe(map((s) => s[0]));
+            return previous.value;
+        },
+    });
 
-    readonly selectedItems$ = this._selectionSubject.asObservable();
+    readonly selectedItem$ = toObservable(computed(() => this.selection()[0]));
 
-    @Output()
-    readonly selectedItemChange = this.selectedItem$.pipe(skip(1));
+    readonly selectedItems$ = toObservable(this.selection);
 
-    @Output()
-    readonly selectedItemsChange = this.selectedItems$.pipe(skip(1));
+    readonly puiSelectionMode = input<PuiSelectionMode | undefined>(undefined);
 
-    @Input()
-    set puiSelectionMode(val: PuiSelectionMode) {
-        this.selectionMode = val;
-    }
+    readonly selectionMode = input<PuiSelectionMode | undefined>(undefined);
 
-    @Input()
-    set selectionMode(val: PuiSelectionMode) {
-        this._selectionModeSubject.next(val);
-    }
+    /** The selection mode currently in effect */
+    readonly currentSelectionMode = computed<PuiSelectionMode>(
+        () => this.selectionMode() ?? this.puiSelectionMode() ?? 'single',
+    );
 
-    get selectionMode() {
-        return this._selectionModeSubject.value;
-    }
+    readonly selectionMode$ = toObservable(this.currentSelectionMode);
 
-    readonly selectionMode$ = this._selectionModeSubject.asObservable();
+    readonly selectionChange = output<unknown>();
 
-    @Output()
-    selectionChange = new EventEmitter<any>();
+    readonly puiSelectionChange = output<unknown>();
 
-    @Output()
-    puiSelectionChange = this.selectionChange;
+    readonly selectAll = output<boolean>();
 
-    @Output()
-    selectAll = new EventEmitter<boolean>();
+    readonly selectAll$ = outputToObservable(this.selectAll);
 
     toggleAll(selected: boolean) {
         this.selectAll.emit(selected);
     }
 
-    toggle(item: any, requestSelect?: boolean) {
-        switch (this.selectionMode) {
+    toggle(item: T, requestSelect?: boolean) {
+        switch (this.currentSelectionMode()) {
             case 'single': {
-                requestSelect = requestSelect == null ? this.selectedItem !== item : requestSelect;
-                if (requestSelect) {
-                    this.selectedItem = item;
-                } else {
-                    this.selectedItem = null;
-                }
+                requestSelect = requestSelect == null ? this.selection()[0] !== item : requestSelect;
+                this._setSelection(requestSelect ? [item] : [], requestSelect ? item : null);
                 break;
             }
             case 'multi': {
-                let selection = this._selectionSubject.value;
+                let selection = this.selection();
                 const existingIndex = selection.indexOf(item);
                 if (existingIndex !== -1) {
                     if (requestSelect === false) {
@@ -92,71 +85,69 @@ export class PuiSelectionDirective implements OnDestroy {
                     selection = [...selection, item];
                 }
 
-                this.selectedItems = selection;
+                this._setSelection(selection, selection[0]);
                 break;
             }
         }
     }
 
-    ngOnDestroy(): void {
-        this._selectionSubject.complete();
-        this._selectionModeSubject.complete();
+    private _setSelection(selection: T[], selectedItem: T | null | undefined) {
+        this.selectedItem.set(selectedItem);
+        this.selectedItems.set(selection);
     }
 }
 
 @Directive({
     selector: '[puiSelectable], pui-table-row[selectable]',
     standalone: true,
-    providers: [DestroyService],
 })
-export class PuiSelectableDirective {
-    private _selection = inject(PuiSelectionDirective);
-    private _destroy$ = inject(DestroyService);
+export class PuiSelectableDirective<T = unknown> {
+    private _selection = inject<PuiSelectionDirective<T>>(PuiSelectionDirective);
 
-    private _selectableSubject = new BehaviorSubject<boolean | any>(false);
-    @Input()
-    set puiSelectable(val: boolean | any) {
-        this._selectableSubject.next(val);
-    }
+    readonly puiSelectable = input<boolean | T | undefined>(undefined);
 
-    @Input()
-    set selectable(val: boolean | any) {
-        this._selectableSubject.next(val);
-    }
+    readonly selectable = input<boolean | T | undefined>(undefined);
 
-    get selectable() {
-        return this._selectableSubject.value;
-    }
+    /** The selectable value currently in effect: `true` or the model to select */
+    readonly currentSelectable = computed<boolean | T>(() => {
+        const selectable = this.selectable();
+        if (selectable !== undefined) {
+            return selectable;
+        }
+        return this.puiSelectable() ?? false;
+    });
 
-    readonly selectable$ = this._selectableSubject.pipe(takeUntil(this._destroy$));
+    readonly selectable$ = toObservable(this.currentSelectable);
 
     // Fallback used when no model is assigned to the `selectable` binding
-    private _fallbackModel = {};
+    private _fallbackModel = {} as T;
 
-    readonly selected$ = this._selection.selectedItems$.pipe(
-        map((items) => this.selectable && items.includes(this.selectableModel)),
-        distinctUntilChanged(),
-        takeUntil(this._destroy$),
+    /** The model which is added to the selection */
+    readonly selectableModel = computed<T>(() => {
+        const selectable = this.currentSelectable();
+        return selectable === true ? this._fallbackModel : (selectable as T);
+    });
+
+    readonly isSelected = computed(
+        () => !!this.currentSelectable() && this._selection.selection().includes(this.selectableModel()),
     );
 
-    readonly selectionMode$ = this._selection.selectionMode$.pipe(takeUntil(this._destroy$));
+    readonly selected$ = toObservable(this.isSelected).pipe(distinctUntilChanged());
 
-    get selectionMode() {
-        return this._selection.selectionMode;
+    readonly selectionMode$ = this._selection.selectionMode$;
+
+    get selectionMode(): PuiSelectionMode {
+        return this._selection.currentSelectionMode();
     }
 
     constructor() {
-        this._selection.selectAll.pipe(takeUntil(this._destroy$)).subscribe((selectAll) => {
+        const subscription = this._selection.selectAll.subscribe((selectAll) => {
             this.toggle(selectAll);
         });
+        inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
     }
 
     toggle(select?: boolean) {
-        this._selection.toggle(this.selectableModel, select);
-    }
-
-    get selectableModel() {
-        return this.selectable === true ? this._fallbackModel : this.selectable;
+        this._selection.toggle(this.selectableModel(), select);
     }
 }
-

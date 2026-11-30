@@ -22,7 +22,7 @@ export class PuiModalService {
 
     open<R = unknown, C = unknown, D = unknown>(
         componentOrTemplateRef: ComponentType<C> | TemplateRef<unknown>,
-        config?: DialogConfig<D>,
+        config?: DialogConfig<D, R>,
     ): DialogRef<R, C> {
         const mergedConfig = { ...this._defaultConfig, ...config };
         // Use unknown generics to satisfy overload constraints; cast after

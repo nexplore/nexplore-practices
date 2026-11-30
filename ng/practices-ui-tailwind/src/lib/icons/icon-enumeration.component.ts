@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, HostBinding, input } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 import { IconSize } from './icon.interface';
 
@@ -21,8 +21,7 @@ import { IconSize } from './icon.interface';
     </svg>`,
 })
 export class PuiIconEnumerationComponent extends PuiIconDirectiveBase {
-    @Input()
-    color: 'highlight' | 'bgdark' | 'red' | 'green';
+    readonly color = input<'highlight' | 'bgdark' | 'red' | 'green' | undefined>(undefined);
 
     // TODO: Should default for all be inline-flex?
     override className = 'overflow-hidden text-ellipsis whitespace-nowrap inline-flex ';
@@ -30,7 +29,7 @@ export class PuiIconEnumerationComponent extends PuiIconDirectiveBase {
     @HostBinding('class')
     get computedClass() {
         let className = '';
-        switch (this.color) {
+        switch (this.color()) {
             default:
             case 'highlight':
                 className = 'fill-highlight text-black';
@@ -52,8 +51,7 @@ export class PuiIconEnumerationComponent extends PuiIconDirectiveBase {
     override getSizeClasses() {
         return {
             ...super.getSizeClasses(),
-            'h-8 w-8': this.size === IconSize.NONE,
+            'h-8 w-8': this.size() === IconSize.NONE,
         };
     }
 }
-

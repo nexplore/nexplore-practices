@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostBinding, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular/core';
 
 @Component({
     standalone: true,
@@ -10,8 +10,7 @@ import { ChangeDetectionStrategy, Component, HostBinding, Input } from '@angular
 })
 export class PuiStepBoxComponent {
     @HostBinding('class') public className = 'max-w-[50rem]';
-    @Input() public text = '';
-    @Input() public step = 0;
-    @Input() public inactive = false;
+    public readonly text = input('');
+    public readonly step = input(0);
+    public readonly inactive = input(false);
 }
-

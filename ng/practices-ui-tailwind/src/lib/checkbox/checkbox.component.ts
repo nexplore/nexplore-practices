@@ -7,8 +7,8 @@ import {
     forwardRef,
     inject,
     Injector,
-    Input,
     OnDestroy,
+    input,
 } from '@angular/core';
 import {
     AbstractControl,
@@ -20,7 +20,19 @@ import {
 import { PuiFormFieldDirective, PuiFormFieldService, PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject, combineLatest, delay, EMPTY, filter, map, merge, of, shareReplay, startWith, switchMap } from 'rxjs';
+import {
+    BehaviorSubject,
+    combineLatest,
+    delay,
+    EMPTY,
+    filter,
+    map,
+    merge,
+    of,
+    shareReplay,
+    startWith,
+    switchMap,
+} from 'rxjs';
 import { FormFieldStatus } from '../form-field/form-field.service';
 import { FORM_CONFIG, FormConfig } from '../form/form.config';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
@@ -51,7 +63,7 @@ export class PuiCheckboxComponent implements ControlValueAccessor, AfterViewInit
     private readonly _formFieldService = inject(PuiFormFieldService);
     private readonly _parent = inject(PuiCheckboxGroupComponent, { optional: true });
     private readonly _config = inject<FormConfig>(FORM_CONFIG, { optional: true });
-    private readonly _destroy$ = inject(DestroyService, { optional: true });
+    private readonly _destroy$ = inject(DestroyService);
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
     private _ngControlSubject = new BehaviorSubject<NgControl | null>(null);
@@ -67,20 +79,16 @@ export class PuiCheckboxComponent implements ControlValueAccessor, AfterViewInit
 
     readonly id = 'pui-checkbox-' + nextUniqueId++;
 
-    @Input()
-    useSmallTextForReadonlyLabel: boolean | null = null;
+    readonly useSmallTextForReadonlyLabel = input<boolean | null>(null);
 
-    @Input()
-    label: string;
+    readonly label = input<string>();
 
     /**
      * If true, the label will be aligned vertically to the start of the checkbox.
      */
-    @Input()
-    alignLabelStart = false;
+    readonly alignLabelStart = input(false);
 
-    @Input()
-    description: string;
+    readonly description = input<string>();
 
     readonly value$ = merge(this._valueChanges$, this._ngControl$.pipe(map((control) => control.value)));
     readonly checked$ = this.value$.pipe(map((value) => value === true));
@@ -173,7 +181,7 @@ export class PuiCheckboxComponent implements ControlValueAccessor, AfterViewInit
             this._ngControlSubject.next(this._ngControlSubject.value); // Emits the same reference, however triggers updates in the following subscriptions
         }
 
-        if (this.isInGroup) {
+        if (this._parent != null) {
             this._parent.markAsTouched();
         } else {
             this.markAsTouched();
@@ -216,4 +224,3 @@ export class PuiCheckboxComponent implements ControlValueAccessor, AfterViewInit
         return value.charAt(0).toUpperCase() + value.slice(1);
     }
 }
-

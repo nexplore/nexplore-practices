@@ -1,7 +1,7 @@
 import { DIALOG_DATA, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 
-import { Component, Inject, Input } from '@angular/core';
+import { Component, Inject, input } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { MODAL_PROVIDERS, PracticesTailwindDefaultModule } from '../../index';
 import { PuiButtonDirective } from '../button/button.directive';
@@ -42,13 +42,13 @@ type Args = {
         </pui-flyout>
     `,
     imports: [
-    DialogModule,
-    PuiFlyoutComponent,
-    PuiFlyoutContentDirective,
-    PuiFlyoutTitleDirective,
-    PuiFlyoutFooterActionDirective,
-    PuiButtonDirective
-],
+        DialogModule,
+        PuiFlyoutComponent,
+        PuiFlyoutContentDirective,
+        PuiFlyoutTitleDirective,
+        PuiFlyoutFooterActionDirective,
+        PuiButtonDirective,
+    ],
 })
 class AppFlyoutComponent {
     constructor(
@@ -95,16 +95,10 @@ class AppModalComponent {
         <button puiButton #btn2 (click)="openFlyout(btn2, true)" class="mr-6">open flyout with arrow-tips</button>
     </div>`,
     providers: [...FLYOUT_PROVIDERS, ...MODAL_PROVIDERS],
-    imports: [
-    PuiButtonDirective,
-    DialogModule,
-    AppFlyoutComponent,
-    AppModalComponent,
-    PracticesTailwindDefaultModule
-],
+    imports: [PuiButtonDirective, DialogModule, AppFlyoutComponent, AppModalComponent, PracticesTailwindDefaultModule],
 })
 class LaunchComponent {
-    @Input() public args: Args;
+    public readonly args = input<Args>(undefined);
 
     constructor(
         private readonly _modalService: PuiModalService,
@@ -113,19 +107,20 @@ class LaunchComponent {
 
     public openModal(): void {
         const ref = this._modalService.open(AppModalComponent, {
-            data: { name: 'diamonds', ...this.args },
+            data: { name: 'diamonds', ...this.args() },
         });
 
         ref.closed.subscribe((data) => console.log('Closed with data', data));
     }
 
     openFlyout(buttonRef: HTMLElement, showArrowTips: boolean): void {
+        const args = this.args();
         this._flyoutService.open(
             AppFlyoutComponent,
             {
-                data: { name: 'rubies', ...this.args },
-                overridePositions: this.args?.flyoutOverridePositions,
-                preferredPosition: this.args?.flyoutPreferredPosition,
+                data: { name: 'rubies', ...this.args() },
+                overridePositions: args?.flyoutOverridePositions,
+                preferredPosition: args?.flyoutPreferredPosition,
                 showArrowTips: showArrowTips,
             },
             buttonRef,
@@ -275,4 +270,3 @@ export const modalAndFlyoutService: StoryObj<Args> = {
         template: `<app-launcher [args]="args"></app-launcher>`,
     }),
 };
-

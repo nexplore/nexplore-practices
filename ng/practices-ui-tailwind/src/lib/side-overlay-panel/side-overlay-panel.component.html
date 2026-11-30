@@ -11,7 +11,7 @@
 >
     <h2 id="panelTitle" class="m-0 p-6 outline-hidden" tabindex="-1" cdkFocusInitial>{{ titleSignal() }}</h2>
     <div class="scrollbar-gutter-stable flex-1 overflow-auto p-6">
-        <ng-template [cdkPortalOutlet]="portal"></ng-template>
+        <ng-template [cdkPortalOutlet]="portal()"></ng-template>
     </div>
     <button (click)="close()" class="absolute right-6 top-6 h-min w-4" aria-label="">
         <pui-icon-close

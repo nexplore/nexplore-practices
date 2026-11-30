@@ -1,4 +1,4 @@
-import { Component, EventEmitter, ViewChild } from '@angular/core';
+import { Component, EventEmitter, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { A11yModule } from '@angular/cdk/a11y';
@@ -20,8 +20,7 @@ import { PuiCalendarToolbarItemDirective } from './presentation/calendar-toolbar
     providers: [],
 })
 export class PuiCalendarFlyoutComponent {
-    @ViewChild(PuiCalendarComponent, { static: true }) readonly calendar: PuiCalendarComponent;
+    readonly calendar = viewChild.required(PuiCalendarComponent);
 
     readonly cancelClick = new EventEmitter<void>();
 }
-

@@ -1,6 +1,6 @@
 import { animate, AnimationTriggerMetadata, style, transition, trigger } from '@angular/animations';
 import { A11yModule } from '@angular/cdk/a11y';
-import { Component, ElementRef, EventEmitter, inject, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconArrowComponent } from '../../icons/icon-arrow.component';
 import { PuiIconCloseComponent } from '../../icons/icon-close.component';
@@ -27,20 +27,20 @@ export const panelExpansionAnimation: AnimationTriggerMetadata = trigger('sidePa
 export class PuiSideNavigationPaneComponent {
     private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    @Input() heading = '';
-    @Input() open = false;
-    @Output() openChange = new EventEmitter<boolean>();
+    readonly heading = input('');
+    readonly open = input(false);
+    readonly openChange = output<boolean>();
 
-    @Output() backClick = new EventEmitter<void>();
+    readonly backClick = output<void>();
 
-    @Input() canClose = false;
-    @Input() canGoBack = false;
-    @Input() noHeader = false;
+    readonly canClose = input(false);
+    readonly canGoBack = input(false);
+    readonly noHeader = input(false);
 
-    @ViewChild('contentRef') contentRef?: ElementRef<HTMLDivElement>;
+    readonly contentRef = viewChild<ElementRef<HTMLDivElement>>('contentRef');
 
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
-    @Input() data: unknown;
+    readonly data = input<unknown>(undefined);
 
     close() {
         this.openChange.emit(false);
@@ -55,7 +55,8 @@ export class PuiSideNavigationPaneComponent {
     }
 
     focusFirstItem(selector?: string) {
-        this.contentRef?.nativeElement
+        this.contentRef()
+            ?.nativeElement
             .querySelector<HTMLElement>(`${selector ?? 'pui-side-navigation-item'} > [data-nav-btn]`)
             ?.focus();
     }
@@ -67,4 +68,3 @@ export class PuiSideNavigationPaneComponent {
         }
     }
 }
-

@@ -5,8 +5,8 @@ import {
     Component,
     HostBinding,
     inject,
-    Input,
     OnInit,
+    input,
 } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { DestroyService, TitleService } from '@nexplore/practices-ui';
@@ -41,21 +41,19 @@ export class PuiBreadcrumbComponent implements OnInit {
     @HostBinding('aria-label')
     readonly ariaLabel = this.translate?.instant('Practices.Labels_Navigation_Breadcrumbs') ?? 'Breadcrumbs';
 
-    @Input()
-    useRouterConfig?: boolean | PuiMetaRoutes;
+    readonly useRouterConfig = input<boolean | PuiMetaRoutes>();
 
-    @Input()
-    alwaysShowHome?: boolean;
+    readonly alwaysShowHome = input<boolean>();
 
-    @Input()
-    hideCurrentlyActiveItem?: boolean;
+    readonly hideCurrentlyActiveItem = input<boolean>();
 
     /* @internal For debugging and diagnostics only */
     data?: unknown;
 
     get routerConfig() {
-        if (typeof this.useRouterConfig === 'object') {
-            return this.useRouterConfig;
+        const useRouterConfig = this.useRouterConfig();
+        if (typeof useRouterConfig === 'object') {
+            return useRouterConfig;
         } else {
             return null;
         }
@@ -128,7 +126,7 @@ export class PuiBreadcrumbComponent implements OnInit {
             const fallbackAliasUrls = [
                 r.pathFromRoot, // Fallback 1: Search for url without query params
                 getHrefRelativePath(r.data?.link?.href, { includeQuery: true }), // Fallback 2: Search for redirect link
-            ].filter(Boolean);
+            ].filter((url): url is string => !!url);
 
             return this.titleService.getLocalizedBreadcrumbTitleForRoute$(relativeUrl, title, {
                 fallbackAliasUrls,
@@ -136,6 +134,11 @@ export class PuiBreadcrumbComponent implements OnInit {
         } else {
             return of(title);
         }
+    }
+
+    isHomePath(route: PuiMetaRouteMatch): boolean {
+        const path = route.pathFromRoot ?? route.path;
+        return path === '/' || path === '';
     }
 
     isActiveRoute(route: PuiMetaRouteMatch) {
@@ -170,4 +173,3 @@ export class PuiBreadcrumbComponent implements OnInit {
         return r.title as string;
     }
 }
-

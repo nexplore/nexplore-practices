@@ -1,28 +1,25 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
     selector: 'pui-calendar-row-label',
     templateUrl: './calendar-row-label.component.html',
     standalone: true,
     imports: [],
+    host: {
+        '[class]': 'className',
+        '[class.max-h-8]': 'restrictSizeToCircle()',
+        '[class.max-sm:max-h-9]': 'restrictSizeToCircle()',
+        '[class.font-light]': 'useFontLight()',
+    },
 })
 export class PuiCalendarRowLabelComponent {
-    @HostBinding('class')
     readonly className = 'min-w-8 min-h-7 flex flex-1 items-center justify-stretch font-light';
 
-    @HostBinding('class.max-h-8')
-    @HostBinding('class.max-sm:max-h-9')
-    @Input()
-    restrictSizeToCircle = false;
+    readonly restrictSizeToCircle = input(false);
 
-    @HostBinding('class.font-light')
-    @Input()
-    useFontLight = false;
+    readonly useFontLight = input(false);
 
-    @Input()
-    labelShort = '';
+    readonly labelShort = input<string | undefined>('');
 
-    @Input()
-    label = '';
+    readonly label = input<string | undefined>('');
 }
-

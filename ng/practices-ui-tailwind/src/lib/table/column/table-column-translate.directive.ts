@@ -1,4 +1,4 @@
-import { AfterViewInit, Directive, Input, inject } from '@angular/core';
+import { AfterViewInit, Directive, effect, inject, input, untracked } from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { takeUntil } from 'rxjs';
@@ -25,30 +25,38 @@ export class PuiTableColumnTranslateDirective implements AfterViewInit {
     private _translate = inject(TranslateService);
     private _destroy = inject(DestroyService);
 
-    @Input() translate: string;
+    readonly translate = input<string | undefined>(undefined);
 
-    @Input()
-    set translateParams(value: any) {
-        this._table?.patchColumn(this._columnComponent.field, { columnLabelKeyParams: value });
+    readonly translateParams = input<Record<string, unknown> | undefined>(undefined);
+
+    constructor() {
+        effect(() => {
+            const value = this.translateParams();
+            if (value !== undefined) {
+                untracked(() =>
+                    this._table?.patchColumn(this._columnComponent.columnItem, { columnLabelKeyParams: value }),
+                );
+            }
+        });
     }
 
     ngAfterViewInit(): void {
         // If the columnLabelKey is set to empty string, it means the `translate` input was set without an parameter, like
         // `<pui-table-column translate>Labels.xyz</pui-table-column>`.
         // This means we need to translate the content of the column.
-        if (this.translate === '' && this._columnComponent.content?.nativeElement?.textContent) {
+        const content = this._columnComponent.content().nativeElement;
+        if (this.translate() === '' && content.textContent) {
             // Set the translate key to the content of the column.
-            const columnLabelKey = this._columnComponent.content.nativeElement.textContent.trim();
+            const columnLabelKey = content.textContent.trim();
 
             this._translate
                 .get(columnLabelKey)
                 .pipe(takeUntil(this._destroy))
-                .subscribe((columnLabel) => {
-                    this._columnComponent.content.nativeElement.innerText = columnLabel;
+                .subscribe((columnLabel: string) => {
+                    content.innerText = columnLabel;
                 });
 
-            this._table?.patchColumn(this._columnComponent.field, { columnLabelKey });
+            this._table?.patchColumn(this._columnComponent.columnItem, { columnLabelKey });
         }
     }
 }
-

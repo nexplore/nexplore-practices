@@ -1,6 +1,6 @@
 import { Overlay } from '@angular/cdk/overlay';
 import { DatePipe } from '@angular/common';
-import { Directive, ElementRef, forwardRef, HostListener, inject, Input, OnInit } from '@angular/core';
+import { Directive, ElementRef, forwardRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, Validator } from '@angular/forms';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
@@ -67,12 +67,13 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
     private _onChangeHandler?: (date: DateInput) => void;
     private _onTouched?: () => void;
 
-    @Input() type: CalendarPeriodType = 'date';
+    // Configured by the input directives (date, month, year) via `configure`
+    readonly type = signal<CalendarPeriodType>('date');
 
-    @Input() helpDescriptionKey = 'Practices.Labels_DatePicker_HelpDescription';
+    readonly helpDescriptionKey = signal('Practices.Labels_DatePicker_HelpDescription');
 
     // eslint-disable-next-line @typescript-eslint/member-ordering
-    @Input() getModelValueHandler: (date: Date | null) => DateInput = (date) => date;
+    readonly getModelValueHandler = signal<(date: Date | null) => DateInput>((date) => date);
 
     constructor() {
         const _elementRef = this._elementRef;
@@ -89,26 +90,24 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
         getModelValueHandler?: (date: Date | null) => DateInput;
         calendarAllowedViewModes: AllowedViewModesArray;
     }) {
-        this.type = options.type;
-        this.helpDescriptionKey = options.helpDescriptionKey;
-        this.getModelValueHandler = options.getModelValueHandler ?? this.getModelValueHandler;
-        setTimeout(() => {
-            // Timeout is needed as the calendar picker directive initializes its inputs after the constructor
-            if (!this._calendarPicker.calendarAllowedViewModes) {
-                this._calendarPicker.calendarAllowedViewModes = options.calendarAllowedViewModes;
-            }
-        });
+        this.type.set(options.type);
+        this.helpDescriptionKey.set(options.helpDescriptionKey);
+        if (options.getModelValueHandler) {
+            this.getModelValueHandler.set(options.getModelValueHandler);
+        }
+        // Only used if `calendarAllowedViewModes` is not bound
+        this._calendarPicker.setDefaultCalendarAllowedViewModes(options.calendarAllowedViewModes);
     }
 
     ngOnInit(): void {
-        this._formFieldService.setFocusedPlaceholder(this._calendarPeriodService.getFormatPlaceholder(this.type));
+        this._formFieldService.setFocusedPlaceholder(this._calendarPeriodService.getFormatPlaceholder(this.type()));
 
         this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
 
         this._formFieldService.setIcon({
             component: PuiIconDatepickerComponent,
             fill: true,
-            clickable: !this._calendarPicker.disableCalendar,
+            clickable: !this._calendarPicker.disableCalendar(),
             invert: true,
             title: this._translate.instant('Practices.Labels_DatePicker_Open'),
         });
@@ -117,7 +116,7 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
             this._calendarPicker.openOverlay({ side: 'end', initiator: 'button' });
         });
 
-        const _calendarDateChangeSub = this._calendarPicker.calendarDateChange
+        const _calendarDateChangeSub = this._calendarPicker.calendarDateChange$
             .pipe(takeUntil(this._destroy$))
             .subscribe((date) => {
                 this._date = date;
@@ -125,7 +124,7 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
                 this._onChangeNgModel(date);
             });
 
-        const _calendarOpenChangeSub = this._calendarPicker.calendarOpenChange
+        const _calendarOpenChangeSub = this._calendarPicker.calendarOpenChange$
             .pipe(takeUntil(this._destroy$))
             .subscribe((_open) => {
                 // Timeout so the description is not read out, in case focus is shifting to the datepicker overlay
@@ -136,7 +135,7 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
     }
 
     getReadOnlyValue(): string {
-        const value = this.getModelValueHandler(this._date);
+        const value = this.getModelValueHandler()(this._date);
         if (value instanceof Date && isValid(value)) {
             return this._datepipe.transform(value) ?? '';
         }
@@ -150,7 +149,7 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
     }
 
     writeValue(date: DateInput): void {
-        this._date = this._calendarPeriodService.parse(this.type, date, { strict: true });
+        this._date = this._calendarPeriodService.parse(this.type(), date, { strict: true });
         this._setDatePickerValue(this._date ?? null);
         this._setInputValue(this._date ?? null);
     }
@@ -169,20 +168,21 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
     }
 
     validate() {
+        const type = this.type();
         return (
             this._validationService.validateInputForPartialValue(this._elementRef.nativeElement, {
-                periodType: this.type,
+                periodType: type,
             }) ??
             this._validationService.validateMinMax(this._date ?? undefined, {
-                periodType: this.type,
-                min: this._calendarPicker.min,
-                max: this._calendarPicker.max,
+                periodType: type,
+                min: this._calendarPicker.minDate(),
+                max: this._calendarPicker.maxDate(),
             })
         );
     }
 
     private _parseCurrentInputValue(): Date | null {
-        return this._calendarPeriodService.parse(this.type, this._elementRef.nativeElement.value, { strict: true });
+        return this._calendarPeriodService.parse(this.type(), this._elementRef.nativeElement.value, { strict: true });
     }
 
     private _updateAriaDescription() {
@@ -190,21 +190,21 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
         const descriptions = [
             this._elementRef.nativeElement.value,
             'Practices.Labels_DatePicker_Input_Format',
-            !this._calendarPicker.disableCalendar &&
-                !this._calendarPicker.disableCalendarKeyboardActivation &&
+            !this._calendarPicker.disableCalendar() &&
+                !this._calendarPicker.disableCalendarKeyboardActivation() &&
                 !this._calendarPicker.isOpen() &&
                 'Practices.Labels_DatePicker_Input_Keyboard',
-            !this._calendarPicker.disableCalendar &&
-                !this._calendarPicker.disableCalendarKeyboardActivation &&
+            !this._calendarPicker.disableCalendar() &&
+                !this._calendarPicker.disableCalendarKeyboardActivation() &&
                 this._calendarPicker.isOpen() &&
                 'Practices.Labels_DatePicker_KeyboardSubmit',
-            this._calendarPicker.isOpen() && this.helpDescriptionKey,
+            this._calendarPicker.isOpen() && this.helpDescriptionKey(),
         ];
 
         const description = descriptions
-            .filter(Boolean)
+            .filter((key): key is string => !!key)
             .map((key) =>
-                this._translate.instant(key, { format: this._calendarPeriodService.getFormatPlaceholder(this.type) }),
+                this._translate.instant(key, { format: this._calendarPeriodService.getFormatPlaceholder(this.type()) }),
             )
             .join('\n');
 
@@ -216,8 +216,8 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
             this._elementRef.nativeElement.value = '';
             return;
         }
-        const parsed = this._calendarPeriodService.parse(this.type, date, { strict: true });
-        this._elementRef.nativeElement.value = this._calendarPeriodService.format(this.type, parsed) ?? '';
+        const parsed = this._calendarPeriodService.parse(this.type(), date, { strict: true });
+        this._elementRef.nativeElement.value = this._calendarPeriodService.format(this.type(), parsed) ?? '';
     }
 
     private _setDatePickerValue(date: Date | null) {
@@ -239,8 +239,7 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
             return;
         }
         const validDate = date && isValid(date) ? date : null;
-        const modelValue = this.getModelValueHandler(validDate);
+        const modelValue = this.getModelValueHandler()(validDate);
         this._onChangeHandler(modelValue);
     }
 }
-

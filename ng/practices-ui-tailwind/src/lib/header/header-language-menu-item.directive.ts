@@ -2,14 +2,16 @@ import {
     AfterViewInit,
     Directive,
     ElementRef,
-    EventEmitter,
     HostBinding,
     HostListener,
-    Input,
     OnInit,
-    Output,
     Renderer2,
+    effect,
     inject,
+    input,
+    linkedSignal,
+    output,
+    untracked,
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -34,8 +36,8 @@ export class PuiHeaderLanguageMenuItemDirective implements OnInit, AfterViewInit
 
     @HostListener('click')
     onClick() {
-        if (!this.isActive) {
-            this.languageChanged.emit(this.language);
+        if (!this.isActive()) {
+            this.languageChanged.emit(this._language());
         }
 
         this.updateStylesAndAriaAttributes();
@@ -44,30 +46,32 @@ export class PuiHeaderLanguageMenuItemDirective implements OnInit, AfterViewInit
     @HostBinding('class')
     className: string = className;
 
-    private _isActive = false;
-    @Input()
-    set isActive(value: boolean) {
-        this._isActive = value;
-        this._elementRef.nativeElement.tabIndex = value ? -1 : 0;
-        this.updateStylesAndAriaAttributes();
-    }
-    get isActive(): boolean {
-        return this._isActive;
-    }
+    readonly isActive = input(false);
 
-    @Output()
-    languageChanged: EventEmitter<string> = new EventEmitter();
+    readonly languageChanged = output<string>();
 
-    private _language: PuiLocale = 'en' as PuiLocale;
+    /** The language of this item. If set, it is also rendered as the text content of the element. */
+    readonly language = input<PuiLocale | null>();
 
-    @Input()
-    set language(value: PuiLocale) {
-        this._elementRef.nativeElement.innerText = value;
-        this._language = value;
-    }
+    /** The effective language, falls back to `en` or to the text content of the element */
+    private readonly _language = linkedSignal<PuiLocale>(() => {
+        const language = this.language();
+        return (language === undefined ? 'en' : language) as PuiLocale;
+    });
 
-    get language(): PuiLocale {
-        return this._language;
+    constructor() {
+        effect(() => {
+            const isActive = this.isActive();
+            this._elementRef.nativeElement.tabIndex = isActive ? -1 : 0;
+            untracked(() => this.updateStylesAndAriaAttributes());
+        });
+
+        effect(() => {
+            const language = this.language();
+            if (language !== undefined) {
+                this._elementRef.nativeElement.innerText = language ?? '';
+            }
+        });
     }
 
     ngOnInit(): void {
@@ -81,8 +85,8 @@ export class PuiHeaderLanguageMenuItemDirective implements OnInit, AfterViewInit
     }
 
     ngAfterViewInit(): void {
-        if (!this.language) {
-            this._language = this._elementRef.nativeElement.innerText?.trim() as PuiLocale;
+        if (!this._language()) {
+            this._language.set(this._elementRef.nativeElement.innerText?.trim() as PuiLocale);
         }
 
         this.updateStylesAndAriaAttributes();
@@ -91,13 +95,13 @@ export class PuiHeaderLanguageMenuItemDirective implements OnInit, AfterViewInit
     private updateStylesAndAriaAttributes(): void {
         setHostClassNames(
             {
-                [activeClassNames]: this.isActive,
-                [inactiveClassNames]: !this.isActive,
+                [activeClassNames]: this.isActive(),
+                [inactiveClassNames]: !this.isActive(),
             },
             this._elementRef,
         );
 
-        applyLanguageAriaAttributes(this._elementRef, this.language);
+        applyLanguageAriaAttributes(this._elementRef, this._language());
     }
 
     private renderSeparator(): void {
@@ -113,4 +117,3 @@ export class PuiHeaderLanguageMenuItemDirective implements OnInit, AfterViewInit
         }
     }
 }
-

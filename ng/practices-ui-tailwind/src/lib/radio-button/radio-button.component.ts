@@ -1,5 +1,5 @@
 import { AsyncPipe, NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PuiFormFieldService } from '@nexplore/practices-ng-forms';
 import { map } from 'rxjs';
@@ -19,23 +19,19 @@ export class PuiRadioButtonComponent {
     private _radioButtonGroupService = inject(RadioButtonGroupService);
     private _formFieldService = inject(PuiFormFieldService);
 
-    @Input()
-    value: any;
+    readonly value = input<any>();
 
-    @Input()
-    label: string;
+    readonly label = input<string>();
 
-    @Input()
-    description: string;
+    readonly description = input<string>();
 
-    @Input()
-    descriptionAsTooltip = false;
+    readonly descriptionAsTooltip = input(false);
 
     uniqueId = `radio-button-${nextUniqueId++}`;
 
     name$ = this._radioButtonGroupService.name$;
     checked$ = this._formFieldService.value$.pipe(
-        map((v) => v != null && JSON.stringify(v) === JSON.stringify(this.value)),
+        map((v) => v != null && JSON.stringify(v) === JSON.stringify(this.value())),
     );
 
     isRequired$ = this._formFieldService.isRequired$;
@@ -49,6 +45,6 @@ export class PuiRadioButtonComponent {
     }
 
     setValueInGroup() {
-        this._radioButtonGroupService.setValue(this.value);
+        this._radioButtonGroupService.setValue(this.value());
     }
 }

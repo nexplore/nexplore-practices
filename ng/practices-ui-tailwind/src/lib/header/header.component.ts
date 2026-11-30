@@ -1,16 +1,6 @@
 import { DomPortal, PortalModule } from '@angular/cdk/portal';
 import { AsyncPipe, NgClass } from '@angular/common';
-import {
-    Component,
-    ElementRef,
-    EventEmitter,
-    Input,
-    OnInit,
-    Output,
-    TemplateRef,
-    ViewChild,
-    inject,
-} from '@angular/core';
+import { Component, ElementRef, OnInit, TemplateRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiSideNavigationComponent } from '../side-navigation/side-navigation.component';
 import { PuiHeaderLogoComponent } from './header-logo.component';
@@ -46,40 +36,36 @@ export class PuiHeaderComponent implements OnInit {
     private breakpointObserver = inject(BreakpointObserver);
     private shellService = inject(PuiShellService);
 
-    @Input()
-    logoLink = '/';
+    readonly logoLink = input('/');
 
-    @Input()
-    logoImage = '/assets/Kanton-Bern.svg';
+    readonly logoImage = input('/assets/Kanton-Bern.svg');
 
-    @Input()
-    logoCaption = '';
+    readonly logoCaption = input('');
 
-    @Input()
-    logoAltTitle = '';
+    readonly logoAltTitle = input('');
 
     /**
      * If `true`, the side navigation will be displayed in an opened state
      */
-    @Input()
-    openSideNav = false;
+    readonly openSideNav = input(false);
+
+    /** Current open state of the side navigation, follows `openSideNav` but can also be changed internally */
+    protected readonly isSideNavOpen = linkedSignal(() => this.openSideNav());
 
     /**
      * If `true`, populates the side menu by reading out the global route configuration.
      * Alternatively, the menu can be populated by passing in a custom `Routes` object.
      * If `false`, the side menu has to be manually populated (Using [puiSideNavigation] selector)
      */
-    @Input()
-    routerConfig: boolean | Routes = true;
+    readonly routerConfig = input<boolean | Routes>(true);
 
     /** Allows to customize the function, that is used to compare equality amongst route objects. By default, a partial subset of the route object is used. The result of this function is always JSON-serialized.*/
-    @Input() routeComparableFn: (route: PuiMetaRoute<unknown>) => unknown = () => undefined;
+    readonly routeComparableFn = input<(route: PuiMetaRoute<unknown>) => unknown>(() => undefined);
 
     /**
      * If `true`, the gap between the main menu items will be smaller, allowing for more items to fit.
      */
-    @Input()
-    narrowMainMenu = false;
+    readonly narrowMainMenu = input(false);
 
     /**
      * Allows to define a custom template that will be rendered for each item in the side navigation.
@@ -104,7 +90,7 @@ export class PuiHeaderComponent implements OnInit {
      * </ng-template>
      * ```
      */
-    @Input() sidemenuItemAfterTemplate: TemplateRef<unknown> | null = null;
+    readonly sidemenuItemAfterTemplate = input<TemplateRef<unknown> | null>(null);
 
     /**
      * Allows to define a custom footer template to be rendered inside the sidemenu (only visible in mobile view).
@@ -143,15 +129,13 @@ export class PuiHeaderComponent implements OnInit {
      * </ng-template>
      * ```
      */
-    @Input() sidemenuFooterTemplate: TemplateRef<unknown> | null = null;
+    readonly sidemenuFooterTemplate = input<TemplateRef<unknown> | null>(null);
 
-    @Output()
-    openSideNavChange = new EventEmitter<boolean>();
+    readonly openSideNavChange = output<boolean>();
 
-    @Output()
-    sideNavItemClick = new EventEmitter<PuiMetaRoute>();
+    readonly sideNavItemClick = output<PuiMetaRoute>();
 
-    @ViewChild('headerLogoWrapper', { static: true }) headerLogoWrapper!: ElementRef<HTMLElement>;
+    readonly headerLogoWrapper = viewChild.required<ElementRef<HTMLElement>>('headerLogoWrapper');
 
     headerLogoWrapperPortal: DomPortal | null = null;
 
@@ -162,12 +146,12 @@ export class PuiHeaderComponent implements OnInit {
     );
 
     ngOnInit() {
-        this.headerLogoWrapperPortal = new DomPortal(this.headerLogoWrapper);
+        this.headerLogoWrapperPortal = new DomPortal(this.headerLogoWrapper());
     }
 
     onOpenSideNavChange(open: boolean) {
         this.openSideNavChange.emit(open);
-        this.openSideNav = open;
+        this.isSideNavOpen.set(open);
     }
 
     onClickHamburgerMenu() {
@@ -176,7 +160,6 @@ export class PuiHeaderComponent implements OnInit {
     }
 
     onClickLogoLink() {
-        this.openSideNav = false;
+        this.isSideNavOpen.set(false);
     }
 }
-

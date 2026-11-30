@@ -1,4 +1,4 @@
-import { inject, Injectable, OnDestroy } from '@angular/core';
+import { effect, inject, Injectable, OnDestroy, Signal } from '@angular/core';
 import { IsActiveMatchOptions, NavigationEnd, Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, filter, map, Observable, startWith } from 'rxjs';
 
@@ -59,3 +59,25 @@ export class MenuItemService implements OnDestroy {
     }
 }
 
+
+/**
+ * Pushes the values of a menu-item directive's signal inputs into its `MenuItemService`.
+ * Must be called in an injection context (e.g. a directive constructor or field initializer).
+ */
+export function connectMenuItemInputs(
+    service: MenuItemService,
+    inputs: {
+        routerLink: Signal<string | null | undefined>;
+        routerLinkActiveOptions: Signal<IsActiveMatchOptions | undefined>;
+        isActive: Signal<boolean | null | undefined>;
+    },
+): void {
+    effect(() => service.setRouterLink(inputs.routerLink() ?? null));
+    effect(() => {
+        const options = inputs.routerLinkActiveOptions();
+        if (options) {
+            service.setRouterLinkActiveOptions(options);
+        }
+    });
+    effect(() => service.setIsActive(inputs.isActive() ?? null));
+}

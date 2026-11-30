@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
 import { TranslateModule } from '@ngx-translate/core';
 import { FORM_CONFIG } from '../form/form.config';
@@ -15,9 +15,7 @@ export class PuiReadonlyLabelValueComponent {
     readonly themeConfig = inject(FORM_CONFIG, { optional: true });
     readonly useSmallLabelFallback = this.themeConfig?.useSmallTextForReadonlyLabel;
 
-    @Input()
-    label: string;
+    readonly label = input<string>();
 
-    @Input()
-    useSmallLabel: boolean | null = null;
+    readonly useSmallLabel = input<boolean | null>(null);
 }

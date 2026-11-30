@@ -7,9 +7,12 @@ import {
     ElementRef,
     HostBinding,
     inject,
-    Input,
+    input,
+    model,
+    OnChanges,
     OnInit,
-    ViewChild,
+    SimpleChanges,
+    viewChild,
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
@@ -47,110 +50,95 @@ const bodyExpansionAnimation: AnimationTriggerMetadata = trigger('bodyExpansion'
     imports: [CdkAccordionModule, PuiIconArrowComponent, CommonModule, TranslateModule],
     animations: [bodyExpansionAnimation],
 })
-export class PuiExpansionPanelComponent implements OnInit {
+export class PuiExpansionPanelComponent implements OnInit, OnChanges {
     private elRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
     @HostBinding('class')
     className = 'block';
 
-    @ViewChild(CdkAccordionItem, { static: true })
-    accordionItem!: CdkAccordionItem;
+    readonly accordionItem = viewChild.required(CdkAccordionItem);
 
-    @ViewChild('content', { static: true })
-    contentRef!: ElementRef<HTMLElement>;
+    readonly contentRef = viewChild.required<ElementRef<HTMLElement>>('content');
 
-    private _id: string = (nextUniqueId++).toString();
-    @Input()
-    set id(value: string) {
-        this._id = value;
-    }
-    get id() {
-        return this._id;
-    }
+    readonly id = input<string>((nextUniqueId++).toString());
 
-    @Input() heading = '';
+    readonly heading = input('');
 
-    @Input() headingLevel = '2';
+    readonly headingLevel = input<string | number>('2');
 
-    @Input() caption = '';
+    readonly caption = input('');
 
-    @Input()
-    set isExpanded(value: boolean) {
-        if (this.isInitiallyCollapsed !== undefined) {
-            this.isInitiallyCollapsed = false;
-        }
-        this.accordionItem.expanded = value;
-    }
-    get isExpanded(): boolean {
-        return this.accordionItem.expanded;
-    }
+    /** Whether the panel is expanded. Supports two-way binding `[(isExpanded)]`. */
+    readonly isExpanded = model(false);
 
-    @Input()
-    variant: 'highlight' | 'white' | 'brand' | 'red' | 'very-light-secondary' = 'highlight';
+    readonly variant = input<'highlight' | 'white' | 'brand' | 'red' | 'very-light-secondary'>('highlight');
 
-    @Input()
-    addItemPadding = true;
+    readonly addItemPadding = input(true);
 
-    @Input()
-    compact = false;
+    readonly compact = input(false);
 
     /**
      * By default, when expanding a panel, it will automaticly scroll into view. Also, when toggling a already expanded panel which is only barely visible on the screen, it will scroll into view INSTEAD of collapsing.
      * Set to `true` to disable this behavior.
      */
-    @Input()
-    disableScrollIntoView = false;
+    readonly disableScrollIntoView = input(false);
 
     /**
      * If `true`, allows scrolling the panel content, when overflowing
      */
-    @Input()
-    enableContentScroll = false;
+    readonly enableContentScroll = input(false);
 
     get isHighlight(): boolean {
-        return this.variant === 'highlight';
+        return this.variant() === 'highlight';
     }
 
     get isLightHighlight(): boolean {
-        return this.variant === 'very-light-secondary';
+        return this.variant() === 'very-light-secondary';
     }
 
     get isWhite(): boolean {
-        return this.variant === 'white';
+        return this.variant() === 'white';
     }
 
     get isRed(): boolean {
-        return this.variant === 'red';
+        return this.variant() === 'red';
     }
 
     get isBrand(): boolean {
-        return this.variant === 'brand';
+        return this.variant() === 'brand';
     }
 
     // The idea of this property:
     // `isInitiallyCollapsed` is only true, if `isExpanded` is initially false. As soon `isExpanded` gets changed, `isInitiallyCollapsed` gets reset to false.
     isInitiallyCollapsed?: boolean = undefined;
 
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['isExpanded'] && this.isInitiallyCollapsed !== undefined) {
+            this.isInitiallyCollapsed = false;
+        }
+    }
+
     ngOnInit(): void {
-        this.isInitiallyCollapsed = !this.isExpanded;
+        this.isInitiallyCollapsed = !this.isExpanded();
     }
 
     _getExpandedState(): 'expanded' | 'collapsed' {
-        return this.accordionItem.expanded ? 'expanded' : 'collapsed';
+        return this.isExpanded() ? 'expanded' : 'collapsed';
     }
 
     toggle(accordionItem: CdkAccordionItem) {
+        const disableScrollIntoView = this.disableScrollIntoView();
         if (
-            !this.disableScrollIntoView &&
+            !disableScrollIntoView &&
             accordionItem.expanded &&
-            !isElementVisibleInVerticalScrollView(this.contentRef.nativeElement, 50)
+            !isElementVisibleInVerticalScrollView(this.contentRef().nativeElement, 50)
         ) {
             // Content is obstructed, instead of collapsing, keep expandend and scroll to content. Another click is required to collapse
             this.scrollIntoView();
         } else {
             accordionItem.toggle();
 
-            if (!this.disableScrollIntoView && accordionItem.expanded) {
+            if (!disableScrollIntoView && accordionItem.expanded) {
                 this.scrollIntoView(ANIMATION_DURATION_MS + 1);
             }
         }
@@ -164,4 +152,3 @@ export class PuiExpansionPanelComponent implements OnInit {
         }, timeout);
     }
 }
-

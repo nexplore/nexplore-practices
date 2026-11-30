@@ -6,8 +6,8 @@
         slot="left"
         puiCalendarToolbarItem
         class="px-2"
-        [clickable]="canClickPeriodHeader"
-        [disabled]="!canClickPeriodHeader"
+        [clickable]="canClickPeriodHeader()"
+        [disabled]="!canClickPeriodHeader()"
         (click)="clickPeriodHeader.emit()"
         [title]="'Practices.Labels_DatePicker_ChangeViewYear' | translate"
         [attr.aria-label]="periodLabelSignal() + ' - ' + ('Practices.Labels_DatePicker_ChangeViewYear' | translate)"
@@ -33,4 +33,3 @@
         </div>
     }
 </pui-calendar-grid-layout>
-

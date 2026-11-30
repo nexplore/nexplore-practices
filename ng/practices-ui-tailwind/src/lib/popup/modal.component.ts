@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, inject, Input, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, inject, ViewEncapsulation, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 import { PuiModalService } from './modal.service';
@@ -36,14 +36,13 @@ export class PuiModalComponent {
 
     private readonly config = inject<PuiModalConfig>(PUIBE_MODAL_CONFIG, { optional: true });
 
-    @Input() hideCloseButton = false;
+    readonly hideCloseButton = input(false, { transform: booleanAttribute });
 
-    @Input() hideDoubleDividerLine = false;
+    readonly hideDoubleDividerLine = input(false, { transform: booleanAttribute });
 
-    @Input() buttonsAlignment: 'start' | 'end' = this.config?.buttonsAlignment ?? 'start';
+    readonly buttonsAlignment = input<'start' | 'end'>(this.config?.buttonsAlignment ?? 'start');
 
     closeModal(): void {
         this._puiDialogService.closeRef();
     }
 }
-

@@ -1,4 +1,4 @@
-import { Component, Input, TemplateRef, ViewChild } from '@angular/core';
+import { Component, TemplateRef, ViewChild, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from '@jest/globals';
 import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
@@ -9,17 +9,19 @@ setupZoneTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true 
 @Component({
     selector: 'pui-test-content',
     standalone: true,
-    template: '<span class="from-component">{{ label }}</span>',
+    template: '<span class="from-component">{{ label() }}</span>',
 })
 class TestContentComponent {
-    @Input() label = '';
+    readonly label = input('');
 }
 
 @Component({
     standalone: true,
     imports: [DialogTemplateContentComponent],
     template: `
-        <ng-template #tpl let-inputs><span class="from-template">{{ inputs?.label }}</span></ng-template>
+        <ng-template #tpl let-inputs
+            ><span class="from-template">{{ inputs?.label }}</span></ng-template
+        >
         <pui-dialog-template-content [content]="content" [contentInputs]="inputs" />
     `,
 })

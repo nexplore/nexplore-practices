@@ -1,13 +1,16 @@
 import { AsyncPipe, NgClass } from '@angular/common';
 import {
     AfterViewInit,
+    booleanAttribute,
     ChangeDetectionStrategy,
     Component,
+    effect,
     ElementRef,
     HostBinding,
-    Input,
-    ViewChild,
     inject,
+    input,
+    untracked,
+    viewChild,
 } from '@angular/core';
 import { DestroyService, OrderDirection } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -35,7 +38,7 @@ import {
     imports: [NgClass, AsyncPipe, TranslateModule, PuiIconArrowComponent, PuiIconSpinnerComponent, A11yModule],
     providers: [DestroyService],
 })
-export class PuiTableColumnComponent implements TableColumnItem<any>, AfterViewInit {
+export class PuiTableColumnComponent implements AfterViewInit {
     private _table = inject(PuiTableComponent);
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private _translate = inject(TranslateService);
@@ -47,58 +50,38 @@ export class PuiTableColumnComponent implements TableColumnItem<any>, AfterViewI
     @HostBinding('attr.role')
     role = 'columnheader';
 
-    @ViewChild('contentWrapper', { static: false }) content: ElementRef<HTMLElement>;
+    readonly content = viewChild.required<ElementRef<HTMLElement>>('contentWrapper');
 
     private _column: TableColumnItem<any> | null = null;
 
-    @Input()
-    set field(value: TableColumnItem<any> | string | undefined) {
-        if (typeof value === 'string') {
-            this.fieldName = value;
-        } else if (typeof value === 'object') {
-            this._column = value;
-        }
-    }
+    readonly field = input<TableColumnItem<any> | string | undefined>(undefined);
 
-    get field(): TableColumnItem<any> {
+    readonly fieldName = input<string | number | symbol | undefined>(undefined);
+
+    readonly sortable = input<boolean | undefined, unknown>(undefined, {
+        transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+    });
+
+    readonly sortDir = input<OrderDirection | null | undefined>(undefined);
+
+    readonly columnLabel = input<string | undefined>(undefined);
+
+    readonly orderingFieldName = input<string | undefined>(undefined);
+
+    readonly align = input<'center' | 'right' | 'left'>('left');
+
+    readonly noPadding = input(false, { transform: booleanAttribute });
+
+    /** The table column item represented by this component */
+    get columnItem(): TableColumnItem<any> {
         if (!this._column) {
             this._column = {};
         }
         return this._column;
     }
 
-    @Input()
-    set fieldName(val: string | number | symbol) {
-        this._table?.patchColumn(this.field, { fieldName: val });
-    }
-
-    @Input()
-    set sortable(val: boolean) {
-        this._table?.patchColumn(this.field, { sortable: val });
-    }
-
-    @Input()
-    set sortDir(val: OrderDirection) {
-        this._table?.patchColumn(this.field, { sortDir: val });
-    }
-
-    @Input()
-    set columnLabel(val: string) {
-        this._table?.patchColumn(this.field, { columnLabel: val });
-    }
-
-    @Input()
-    set orderingFieldName(val: string) {
-        this._table?.patchColumn(this.field, { orderingFieldName: val });
-    }
-
-    @Input()
-    align: 'center' | 'right' | 'left' = 'left';
-
-    @Input() noPadding = false;
-
     private _column$ = this._table.columns$.pipe(
-        map((_) => (this._column ? this._table.getColumn(this._column) : this.field)),
+        map((_) => (this._column ? this._table.getColumn(this._column) : this.columnItem)),
         shareReplay({ refCount: true, bufferSize: 1 }),
     );
 
@@ -112,45 +95,84 @@ export class PuiTableColumnComponent implements TableColumnItem<any>, AfterViewI
 
     readonly clickToSortLabel$ = this._column$.pipe(map((column) => this._translateClickToSortLabel(column)));
 
+    constructor() {
+        // Notice: the effects are registered in the order the column properties need to be applied, and unset (`undefined`) inputs are ignored,
+        // so that column definitions of the table view source are not overridden.
+        effect(() => {
+            const value = this.field();
+            untracked(() => {
+                if (typeof value === 'string') {
+                    this._patchColumn({ fieldName: value });
+                } else if (typeof value === 'object') {
+                    this._column = value;
+                }
+            });
+        });
+        this._patchColumnOnChange(this.fieldName, (fieldName) => ({ fieldName: fieldName as string }));
+        this._patchColumnOnChange(this.sortable, (sortable) => ({ sortable }));
+        this._patchColumnOnChange(this.sortDir, (sortDir) => ({ sortDir }));
+        this._patchColumnOnChange(this.columnLabel, (columnLabel) => ({ columnLabel }));
+        this._patchColumnOnChange(this.orderingFieldName, (orderingFieldName) => ({ orderingFieldName }));
+    }
+
     ngAfterViewInit(): void {
         setHostClassNames(
             {
-                ['text-center']: this.align === 'center',
-                ['text-right']: this.align === 'right',
-                ['text-left']: this.align === 'left',
+                ['text-center']: this.align() === 'center',
+                ['text-right']: this.align() === 'right',
+                ['text-left']: this.align() === 'left',
             },
-            this.content,
+            this.content(),
         );
 
         setHostClassNames(
             {
-                ['p-3']: !this.noPadding,
+                ['p-3']: !this.noPadding(),
             },
             this._elementRef,
         );
 
         this._column$.pipe(takeUntil(this._destroy$)).subscribe((column) => {
             const ariaSort = sortDirToAriaSort(column?.sortDir);
-            setHostAttr('aria-sort', ariaSort, this._elementRef);
+            setHostAttr('aria-sort', ariaSort ?? false, this._elementRef);
         });
     }
 
     toggleDir() {
-        if (this._column.sortable) {
-            this.sortDir = this._column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;
+        const column = this.columnItem;
+        if (column.sortable) {
+            this._patchColumn({
+                sortDir: column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc,
+            });
             this._table.triggerInteractionEvent({ type: 'sort' });
         }
     }
 
-    private _translateTableColumnLabel(column: TableColumnItem<any>) {
+    private _patchColumnOnChange<T>(
+        value: () => T | undefined,
+        toPartialUpdate: (value: T) => Partial<TableColumnItem<any>>,
+    ) {
+        effect(() => {
+            const v = value();
+            if (v !== undefined) {
+                untracked(() => this._patchColumn(toPartialUpdate(v)));
+            }
+        });
+    }
+
+    private _patchColumn(partialUpdate: Partial<TableColumnItem<any>>) {
+        this._table?.patchColumn(this.columnItem, partialUpdate);
+    }
+
+    private _translateTableColumnLabel(column: TableColumnItem<any> | undefined) {
         if (this._column?.columnLabel) {
             return this._column.columnLabel;
         } else if (this._column?.columnLabelKey) {
             return this._translate.instant(this._column.columnLabelKey, this._column.columnLabelKeyParams);
         } else {
             const key = combineTranslationPrefixAndKey(
-                this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
-                column.fieldName as string,
+                this._table.columnTranslationPrefix() ?? this._table.currentTableViewSource?.columnTranslationPrefix,
+                column?.fieldName as string | undefined,
             );
 
             if (key) {
@@ -161,24 +183,19 @@ export class PuiTableColumnComponent implements TableColumnItem<any>, AfterViewI
         }
     }
 
-    private _translateSortDirLabel(column: TableColumnItem<any>): string | null {
-        if (column?.sortDir === undefined || column?.sortDir === null) {
-            return null;
-        }
-
-        return this._translate.instant(sortDirToLabelKey(column.sortDir));
+    private _translateSortDirLabel(column: TableColumnItem<any> | undefined): string | null {
+        const labelKey = sortDirToLabelKey(column?.sortDir);
+        return labelKey ? this._translate.instant(labelKey) : null;
     }
 
-    private _translateClickToSortLabel(column: TableColumnItem<any>): string {
-        return column?.sortable
+    private _translateClickToSortLabel(column: TableColumnItem<any> | undefined): string {
+        const labelKey = sortDirToLabelKey(
+            column?.sortDir === OrderDirection.Asc ? OrderDirection.Desc : OrderDirection.Asc,
+        );
+        return column?.sortable && labelKey
             ? this._translate.instant('Practices.Labels_Table_ClickToSort', {
-                  dir: this._translate.instant(
-                      sortDirToLabelKey(
-                          column?.sortDir === OrderDirection.Asc ? OrderDirection.Desc : OrderDirection.Asc,
-                      ),
-                  ),
+                  dir: this._translate.instant(labelKey),
               })
             : '';
     }
 }
-

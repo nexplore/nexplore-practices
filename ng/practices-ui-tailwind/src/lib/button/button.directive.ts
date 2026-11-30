@@ -1,7 +1,18 @@
-import { Directive, effect, ElementRef, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import {
+    booleanAttribute,
+    Directive,
+    effect,
+    ElementRef,
+    inject,
+    input,
+    linkedSignal,
+    OnInit,
+    signal,
+    untracked,
+} from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
 import { trace } from '@nexplore/practices-ng-logging';
-import { BehaviorSubject, combineLatest, Subscription } from 'rxjs';
 import { PuiMigratingClickCommandHostDirective } from '../command/migrating-click-command-host.directive';
 import { setHostAttr, setHostClassNames } from '../util/utils';
 
@@ -78,76 +89,36 @@ function sizeClassNames(size: Size) {
         },
     ],
 })
-export class PuiButtonDirective implements OnInit, OnDestroy {
+export class PuiButtonDirective implements OnInit {
     private _elementRef = inject<ElementRef<HTMLButtonElement | HTMLAnchorElement>>(ElementRef);
 
-    private _variantSubject = new BehaviorSubject<Variant>('neutral');
-    private _sizeSubject = new BehaviorSubject<Size>('default');
-    private _busySubject = new BehaviorSubject<boolean>(false);
-    private _scaleOnHoverSubject = new BehaviorSubject<boolean>(true);
-    private _disabled = false;
-    private _disabledOverride = false;
+    readonly variant = input<Variant>('neutral');
 
-    readonly variant$ = this._variantSubject.asObservable();
-    readonly size$ = this._sizeSubject.asObservable();
-    readonly busy$ = this._busySubject.asObservable();
+    readonly size = input<Size>('default');
 
-    @Input()
-    set variant(value: Variant) {
-        this._variantSubject.next(value);
-    }
+    readonly busy = input(false, { transform: booleanAttribute });
 
-    get variant() {
-        return this._variantSubject.value;
-    }
+    readonly scaleOnHover = input(true, { transform: booleanAttribute });
 
-    @Input()
-    set size(value: Size) {
-        this._sizeSubject.next(value);
-    }
+    readonly disabled = input(false, { transform: booleanAttribute });
 
-    get size() {
-        return this._sizeSubject.value;
-    }
-
-    @Input()
-    set busy(value: boolean) {
-        this._busySubject.next(value);
-    }
-
-    get busy() {
-        return this._busySubject.value;
-    }
-
-    @Input()
-    set scaleOnHover(value: boolean) {
-        this._scaleOnHoverSubject.next(value);
-    }
-
-    get scaleOnHover() {
-        return this._scaleOnHoverSubject.value;
-    }
-
-    @Input()
-    set disabled(value: boolean) {
-        this._disabled = value;
-        this._updateDisabledAttribute();
-    }
-
-    get disabled() {
-        return this._disabled;
-    }
-
-    @Input()
-    type?: string;
+    readonly type = input<string | undefined>(undefined);
 
     /**
      * If `true` disables the new default animation behavior, which somehwat smoothes out the scale animation, but may impact performance.
      *
      * @internal @deprecated This property is experimental, and might get removed in the future
      **/
-    @Input()
-    disableSmoothAnimationTransform = false;
+    readonly disableSmoothAnimationTransform = input(false, { transform: booleanAttribute });
+
+    /** The busy state currently in effect (bound via `busy` or derived from the click command). */
+    readonly isBusy = linkedSignal(() => this.busy());
+
+    private readonly _disabledOverride = signal(false);
+
+    readonly variant$ = toObservable(this.variant);
+    readonly size$ = toObservable(this.size);
+    readonly busy$ = toObservable(this.isBusy);
 
     constructor() {
         const clickCommandDirective = inject(PuiClickCommandDirective);
@@ -155,63 +126,51 @@ export class PuiButtonDirective implements OnInit, OnDestroy {
         effect(() => {
             const command = clickCommandDirective.commandSignal();
             if (command) {
-                trace(
-                    'puiClickCommand',
-                    this._elementRef.nativeElement,
-                    'Setting busy signal',
-                    command.busySignal(),
-                    this,
-                );
-                this.busy = command.busySignal();
+                const busy = command.busySignal();
+                untracked(() => {
+                    trace('puiClickCommand', this._elementRef.nativeElement, 'Setting busy signal', busy, this);
+                    this.isBusy.set(busy);
+                });
             }
+        });
+
+        effect(() => {
+            const scaleOnHover = this.scaleOnHover();
+            setHostClassNames(
+                {
+                    [className]: true,
+                    [variantClassNames(this.variant())]: true,
+                    [sizeClassNames(this.size())]: true,
+                    [scaleClassNames]: scaleOnHover === true,
+                    ['will-change-transform']: scaleOnHover && !this.disableSmoothAnimationTransform(),
+                },
+                this._elementRef,
+            );
+        });
+
+        effect(() => {
+            const disabled = this._disabledOverride() || this.disabled();
+            const busy = this.isBusy();
+            this._updateDisabledAttribute(disabled, busy);
         });
     }
 
-    private _classSub?: Subscription;
-    private _busySub?: Subscription;
-
     ngOnInit() {
-        this._classSub = combineLatest([this._variantSubject, this._sizeSubject, this._scaleOnHoverSubject]).subscribe(
-            ([variant, size, scaleOnHover]) =>
-                setHostClassNames(
-                    {
-                        [className]: true,
-                        [variantClassNames(variant)]: true,
-                        [sizeClassNames(size)]: true,
-                        [scaleClassNames]: scaleOnHover === true,
-                        ['will-change-transform']: scaleOnHover && !this.disableSmoothAnimationTransform,
-                    },
-                    this._elementRef,
-                ),
-        );
-        this._busySub = this._busySubject.subscribe(() => this._updateDisabledAttribute());
-
-        if (this._elementRef.nativeElement.tagName === 'BUTTON' && !this.type) {
-            this._elementRef.nativeElement.type = 'button';
+        if (this._elementRef.nativeElement.tagName === 'BUTTON' && !this.type()) {
+            (this._elementRef.nativeElement as HTMLButtonElement).type = 'button';
         }
     }
 
-    ngOnDestroy() {
-        this._variantSubject.complete();
-        this._sizeSubject.complete();
-        this._busySubject.complete();
-        this._scaleOnHoverSubject.complete();
-        this._classSub?.unsubscribe();
-        this._busySub?.unsubscribe();
-    }
-
     overrideDisabled(value: boolean) {
-        this._disabledOverride = value;
-        this._updateDisabledAttribute();
+        this._disabledOverride.set(value);
     }
 
-    private _updateDisabledAttribute() {
+    private _updateDisabledAttribute(disabled: boolean, busy: boolean) {
         setTimeout(() => {
-            setHostAttr('disabled', this._disabledOverride || this.disabled, this._elementRef);
+            setHostAttr('disabled', disabled, this._elementRef);
 
-            const ariaDisabled = this._busySubject.value ? 'true' : false;
+            const ariaDisabled = busy ? 'true' : false;
             setHostAttr('aria-disabled', ariaDisabled, this._elementRef);
         });
     }
 }
-

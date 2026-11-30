@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Component, HostListener, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -16,19 +16,13 @@ export class PuiHeaderLogoComponent {
         }
     }
 
-    @Input()
-    link = '/';
+    readonly link = input('/');
 
-    @Input()
-    image = '';
+    readonly image = input('');
 
-    @Input()
-    alt = '';
+    readonly alt = input('');
 
-    @Input()
-    caption = '';
+    readonly caption = input('');
 
-    @Output()
-    clickLink = new EventEmitter<MouseEvent>();
+    readonly clickLink = output<MouseEvent>();
 }
-

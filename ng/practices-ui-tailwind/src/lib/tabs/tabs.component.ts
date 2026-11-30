@@ -3,14 +3,14 @@ import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
-    EventEmitter,
-    Input,
     OnInit,
-    Output,
     Renderer2,
-    ViewChild,
     ViewEncapsulation,
     inject,
+    linkedSignal,
+    input,
+    output,
+    viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -36,45 +36,43 @@ export class PuiTabsComponent implements OnInit {
 
     activeClassNames = 'bg-bgdark text-white';
 
-    @Input()
-    items: PuiTabSelectionItem[] = [];
+    readonly items = input<PuiTabSelectionItem[]>([]);
 
-    @Input()
-    selectedItemId = '';
+    readonly selectedItemId = input('');
 
-    @Input()
-    ariaLabel = '';
+    readonly ariaLabel = input('');
 
-    @Input() showBorder = true;
+    readonly showBorder = input(true);
 
-    @Output()
-    selectedItemChange = new EventEmitter<string>();
+    readonly selectedItemChange = output<string>();
 
-    @ViewChild('arrow') ArrowIcon?: ElementRef<HTMLDivElement>;
+    readonly arrowIcon = viewChild<ElementRef<HTMLDivElement>>('arrow');
+
+    /** The currently selected item id (bound via selectedItemId or changed by user interaction). */
+    readonly currentSelectedItemId = linkedSignal(() => this.selectedItemId());
 
     ngOnInit() {
-        if (!this.selectedItemId && this.items.length > 0) {
-            this.onChange(this.items[0].id);
+        if (!this.currentSelectedItemId() && this.items().length > 0) {
+            this.onChange(this.items()[0].id);
         }
     }
 
     onOpen() {
-        if (!this.ArrowIcon) return;
-        this.renderer.removeClass(this.ArrowIcon.nativeElement, 'rotate-0');
-        this.renderer.addClass(this.ArrowIcon.nativeElement, 'rotate-180');
+        const arrowIcon = this.arrowIcon();
+        if (!arrowIcon) return;
+        this.renderer.removeClass(arrowIcon.nativeElement, 'rotate-0');
+        this.renderer.addClass(arrowIcon.nativeElement, 'rotate-180');
     }
 
     onClose() {
-        if (!this.ArrowIcon) return;
-        this.renderer.removeClass(this.ArrowIcon.nativeElement, 'rotate-180');
-        this.renderer.addClass(this.ArrowIcon.nativeElement, 'rotate-0');
+        const arrowIcon = this.arrowIcon();
+        if (!arrowIcon) return;
+        this.renderer.removeClass(arrowIcon.nativeElement, 'rotate-180');
+        this.renderer.addClass(arrowIcon.nativeElement, 'rotate-0');
     }
 
     onChange(selectedItemId: string) {
-        this.selectedItemId = selectedItemId;
-        if (this.selectedItemChange) {
-            this.selectedItemChange.emit(selectedItemId);
-        }
+        this.currentSelectedItemId.set(selectedItemId);
+        this.selectedItemChange.emit(selectedItemId);
     }
 }
-

@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, input, viewChild } from '@angular/core';
 
 @Component({
     standalone: true,
@@ -11,13 +11,13 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, Vie
 export class PuiTwoColumnLayoutComponent {
     @HostBinding('class') className = 'block';
 
-    @Input() mobileOrder: 'right first' | 'left first' = 'right first';
+    readonly mobileOrder = input<'right first' | 'left first'>('right first');
 
-    @Input() horizontalDistribution: '50/50' | '66/33' = '66/33';
+    readonly horizontalDistribution = input<'50/50' | '66/33'>('66/33');
 
-    @ViewChild('left') leftColumnContent: ElementRef<HTMLDivElement> | null = null;
+    readonly leftColumnContent = viewChild.required<ElementRef<HTMLDivElement>>('left');
 
-    @ViewChild('right') rightColumnContent: ElementRef<HTMLDivElement> | null = null;
+    readonly rightColumnContent = viewChild.required<ElementRef<HTMLDivElement>>('right');
 
     _mobileOrderMap = {
         'right first': {
@@ -32,4 +32,3 @@ export class PuiTwoColumnLayoutComponent {
         '66/33': { left: 'md:basis-8/12', right: 'md:basis-4/12' },
     };
 }
-

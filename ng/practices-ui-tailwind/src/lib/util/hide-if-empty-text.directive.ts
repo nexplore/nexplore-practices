@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, EventEmitter, inject, Output } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, inject, output } from '@angular/core';
 
 const EMPTY_TEXT_EVENT = 'puiHideIfEmptyText:empty-change';
 
@@ -14,8 +14,7 @@ const EMPTY_TEXT_EVENT = 'puiHideIfEmptyText:empty-change';
 export class PuiHideIfEmptyTextDirective {
     private readonly _elementRef = inject(ElementRef<HTMLElement>);
 
-    @Output()
-    emptyTextChange = new EventEmitter<boolean>();
+    readonly emptyTextChange = output<boolean>();
 
     constructor() {
         const destroyRef = inject(DestroyRef);

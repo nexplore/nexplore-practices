@@ -7,11 +7,12 @@ import {
     ElementRef,
     HostBinding,
     HostListener,
-    Input,
     OnInit,
     ViewContainerRef,
     ViewEncapsulation,
+    effect,
     inject,
+    input,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { DestroyService } from '@nexplore/practices-ui';
@@ -65,61 +66,66 @@ export class PuiSelectDirective implements OnInit, AfterViewInit {
 
     @HostListener('open')
     onOpen() {
-        if (!this.useSearchIconIfSearchable || !readNgSelectProp(this._ngSelectComponent, 'searchable')) {
+        if (!this.useSearchIconIfSearchable() || !readNgSelectProp(this._ngSelectComponent, 'searchable')) {
             this._formFieldService.updateIcon({ className: arrowUpIconClassName });
         }
     }
 
     @HostListener('close')
     onClose() {
-        if (!this.useSearchIconIfSearchable || !readNgSelectProp(this._ngSelectComponent, 'searchable')) {
+        if (!this.useSearchIconIfSearchable() || !readNgSelectProp(this._ngSelectComponent, 'searchable')) {
             this._formFieldService.updateIcon({ className: arrowDownIconClassName });
         }
     }
 
-    @Input()
-    set loading(value: boolean) {
-        this._formFieldService.setLoading(value);
+    readonly loading = input<boolean>();
+
+    readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
+
+    readonly placeholder = input<string>();
+
+    readonly useSearchIconIfSearchable = input<boolean>(this._config?.useSearchIconIfSelectSearchable ?? false);
+
+    private _forwardedLoading: boolean | undefined;
+    private _forwardedPlaceholder: string | undefined;
+
+    constructor() {
+        effect(() => this._forwardInputs());
     }
-
-    @Input('aria-describedby')
-    ariaDescribedby: string;
-
-    @Input()
-    set placeholder(value: string) {
-        this._formFieldService.setElementPlaceholder(value);
-    }
-
-    get placeholder(): string {
-        return this._formFieldService.getElementPlaceholder() ?? '';
-    }
-
-    @Input()
-    useSearchIconIfSearchable: boolean = this._config?.useSearchIconIfSelectSearchable ?? false;
 
     ngOnInit() {
+        // Forward bound values synchronously (as the former setter inputs did); the effect keeps them in sync afterwards.
+        this._forwardInputs();
+
         this._viewContainerRef.createComponent(PuiSelectDeepStyleComponent);
 
         this._formFieldService.registerNgControl(
             this._ngControl,
-            readNgSelectProp<ElementRef<HTMLInputElement> | undefined>(this._ngSelectComponent, 'searchInput')?.nativeElement ??
-                this._elementRef.nativeElement,
+            readNgSelectProp<ElementRef<HTMLInputElement> | undefined>(this._ngSelectComponent, 'searchInput')
+                ?.nativeElement ?? this._elementRef.nativeElement,
         );
         this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
 
         const _subId$ = this._formFieldService.id$.pipe(takeUntil(this._destroy$)).subscribe((id) => {
             writeNgSelectProp(this._ngSelectComponent, 'labelForId', id);
-            setAttr('autocomplete', 'off', this.ngSelectInputElement());
+            const input = this.ngSelectInputElement();
+            if (!input) return;
+            setAttr('autocomplete', 'off', input);
 
             const ariaDescribedByError = `${id}-error`;
             const ariaDescribedByCustom = `${id}-description`;
 
-            const ids = [this.ariaDescribedby, ariaDescribedByError, ariaDescribedByCustom].filter(Boolean).join(' ');
-            setAttr('aria-describedby', ids, this.ngSelectInputElement());
+            const ids = [this.ariaDescribedby(), ariaDescribedByError, ariaDescribedByCustom].filter(Boolean).join(' ');
+            setAttr('aria-describedby', ids, input);
         });
         const _subRequired$ = this._formFieldService.isRequired$
             .pipe(takeUntil(this._destroy$))
-            .subscribe((isRequired) => setAttr('required', isRequired, this.ngSelectInputElement()));
+            .subscribe((isRequired) => {
+                const input = this.ngSelectInputElement();
+                if (input) {
+                    setAttr('required', isRequired, input);
+                }
+            });
         const _subLoading$ = this._formFieldService.loading$
             .pipe(takeUntil(this._destroy$))
             .subscribe((loading) => setHostClassNames({ 'pui-loading': loading }, this._elementRef));
@@ -169,11 +175,13 @@ export class PuiSelectDirective implements OnInit, AfterViewInit {
         // This need to be done after view init, because the select-view-source directive set searchable at on init
         this._formFieldService.setIcon({
             component:
-                this.useSearchIconIfSearchable && readNgSelectProp(this._ngSelectComponent, 'searchable')
+                this.useSearchIconIfSearchable() && readNgSelectProp(this._ngSelectComponent, 'searchable')
                     ? PuiIconSearchComponent
                     : PuiIconArrowComponent,
             className:
-                this.useSearchIconIfSearchable && readNgSelectProp(this._ngSelectComponent, 'searchable') ? '' : arrowDownIconClassName,
+                this.useSearchIconIfSearchable() && readNgSelectProp(this._ngSelectComponent, 'searchable')
+                    ? ''
+                    : arrowDownIconClassName,
         });
 
         if (readNgSelectProp(this._ngSelectComponent, 'searchable')) {
@@ -193,8 +201,22 @@ export class PuiSelectDirective implements OnInit, AfterViewInit {
         return selectedValuesString;
     }
 
+    /** Only forwards values that were actually bound. */
+    private _forwardInputs() {
+        const loading = this.loading();
+        if (loading !== undefined && loading !== this._forwardedLoading) {
+            this._forwardedLoading = loading;
+            this._formFieldService.setLoading(loading);
+        }
+
+        const placeholder = this.placeholder();
+        if (placeholder !== undefined && placeholder !== this._forwardedPlaceholder) {
+            this._forwardedPlaceholder = placeholder;
+            this._formFieldService.setElementPlaceholder(placeholder);
+        }
+    }
+
     private ngSelectInputElement(): HTMLInputElement | null {
         return this._elementRef.nativeElement.querySelector('input');
     }
 }
-

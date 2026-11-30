@@ -1,16 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 
-import {
-    ChangeDetectionStrategy,
-    Component,
-    EventEmitter,
-    HostBinding,
-    Input,
-    Output,
-    computed,
-    inject,
-    signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { getSignalsFirstValue } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { getWeek } from 'date-fns';
@@ -28,6 +18,7 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
     templateUrl: './calendar-date-view.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
+    host: { '[class]': 'className' },
     imports: [
         PuiCalendarItemComponent,
         PuiCalendarRowLabelComponent,
@@ -42,7 +33,6 @@ export class PuiCalendarDateViewComponent {
     private _dateService = inject(DateService);
     private _translateService = inject(TranslateService);
 
-    @HostBinding('class')
     readonly className = 'flex flex-auto flex-col';
 
     readonly rowLabelsHeader = {
@@ -52,9 +42,13 @@ export class PuiCalendarDateViewComponent {
 
     readonly headers = this._dateService.getWeekdaysFormat();
 
-    readonly viewDateSignal = signal<Date | null>(null);
-    readonly selectedDateSignal = signal<Date | null>(null);
-    readonly focusedDateSignal = signal<Date | null>(null);
+    readonly view = input<Date | null | undefined>(null);
+    readonly selected = input<Date | null | undefined>(null);
+    readonly focused = input<Date | null | undefined>(null);
+
+    readonly viewDateSignal = computed(() => this.view() ?? null);
+    readonly selectedDateSignal = computed(() => this.selected() ?? null);
+    readonly focusedDateSignal = computed(() => this.focused() ?? null);
 
     readonly dateRowsSignal = computed(() => this._getDatesForMonth(this.viewDateSignal()));
 
@@ -70,48 +64,28 @@ export class PuiCalendarDateViewComponent {
         this._dateService.format(this.viewDateSignal(), DateFormat.MONTH_LONG_AND_YEAR),
     );
 
-    @Input()
-    set view(value: Date) {
-        this.viewDateSignal.set(value);
-    }
+    readonly disabled = input(false);
 
-    @Input()
-    set selected(value: Date) {
-        this.selectedDateSignal.set(value);
-    }
+    readonly hideWeekLabels = input(false);
 
-    @Input()
-    set focused(value: Date) {
-        this.focusedDateSignal.set(value);
-    }
+    readonly canClickPeriodHeader = input(false);
 
-    @Input()
-    disabled = false;
+    readonly itemDisabledHandler = input<(item: CalendarPeriodItem) => boolean>();
 
-    @Input()
-    hideWeekLabels = false;
+    readonly clickItem = output<CalendarPeriodItem>();
 
-    @Input()
-    canClickPeriodHeader = false;
-
-    @Input()
-    itemDisabledHandler?: (item: CalendarPeriodItem) => boolean;
-
-    @Output()
-    readonly clickItem = new EventEmitter<CalendarPeriodItem>();
-
-    @Output()
-    readonly clickPeriodHeader = new EventEmitter<void>();
+    readonly clickPeriodHeader = output<void>();
 
     trackByShortLabel = (_: number, item: CalendarPeriodItem) => item.labelShort;
 
     isItemDisabled(item: CalendarPeriodItem) {
-        if (this.disabled) {
+        if (this.disabled()) {
             return true;
         }
 
-        if (this.itemDisabledHandler) {
-            return this.itemDisabledHandler(item);
+        const itemDisabledHandler = this.itemDisabledHandler();
+        if (itemDisabledHandler) {
+            return itemDisabledHandler(item);
         }
 
         return false;
@@ -203,4 +177,3 @@ export class PuiCalendarDateViewComponent {
         return null;
     }
 }
-

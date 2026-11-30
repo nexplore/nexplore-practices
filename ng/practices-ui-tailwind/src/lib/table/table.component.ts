@@ -2,14 +2,18 @@ import { AsyncPipe, NgClass, NgComponentOutlet, NgTemplateOutlet } from '@angula
 import {
     ChangeDetectionStrategy,
     Component,
+    computed,
     ElementRef,
     forwardRef,
     HostBinding,
     inject,
-    Input,
+    input,
+    linkedSignal,
     TemplateRef,
     Type,
+    untracked,
 } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { DestroyService, StatusProgressOptions, StatusService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, combineLatest, filter, map, startWith, Subject, switchMap, takeUntil } from 'rxjs';
@@ -18,21 +22,20 @@ import { setHostClassNames } from '../util/utils';
 import { PuiTableColumnComponent } from './column/table-column.component';
 import { ClassNames } from './constants';
 import { PageService } from './pagination/page.service';
-import { patchTableColumn, TableColumnItem, TableViewSource, TableViewSourceConfig } from './table-view-source';
+import { patchTableColumn, TableColumnItem, TableViewSource } from './table-view-source';
 
 export interface ColumnTemplate {
-    componentType?: Type<any>;
-    template?: TemplateRef<any>;
+    componentType?: Type<unknown>;
+    template?: TemplateRef<unknown>;
     hideInRow?: boolean;
     hideInHeader?: boolean;
     noPadding?: boolean;
 }
 
 export type TableInteractionEvent =
-    | { type: 'sort' }
-    | { type: 'page'; number: number }
-    | { type: 'page-size'; number: number }
-    | { type: 'filter' };
+    { type: 'sort' } | { type: 'page'; number: number } | { type: 'page-size'; number: number } | { type: 'filter' };
+
+type ViewSourceWithOptions = [TableViewSource<any>, StatusProgressOptions | null | undefined];
 
 @Component({
     standalone: true,
@@ -49,66 +52,75 @@ export type TableInteractionEvent =
         PuiIconSpinnerComponent,
         forwardRef(() => PuiTableColumnComponent),
     ],
+    host: {
+        '[attr.role]': 'role()',
+    },
 })
-export class PuiTableComponent implements Partial<TableViewSourceConfig<any>> {
+export class PuiTableComponent {
     private _destroy$ = inject(DestroyService);
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private _statusService = inject(StatusService);
 
-    private _beforeColumnTemplate = new BehaviorSubject<ColumnTemplate | null>(null);
     private readonly _defaultTableColumnsSubject = new BehaviorSubject<Array<TableColumnItem<any>>>([]);
-    private readonly _tableViewSourceSubject = new BehaviorSubject<TableViewSource<any> | null>(null);
     private readonly _interactionEventsSubject = new Subject<TableInteractionEvent>();
-    private readonly _statusOptionsSubject = new BehaviorSubject<StatusProgressOptions | null>(null);
 
     @HostBinding('class')
     readonly className = 'table border-collapse border-spacing-0 transition-all duration-150';
 
     readonly headerCellClassName = ClassNames.TABLE_COLUMN;
 
-    @HostBinding('attr.role')
-    @Input()
-    role = 'table';
+    readonly role = input('table');
 
-    @Input()
-    columnTranslationPrefix = '';
+    readonly columnTranslationPrefix = input('');
 
-    @Input()
-    set beforeColumnTemplate(value: ColumnTemplate) {
-        this._beforeColumnTemplate.next(value);
-    }
+    readonly beforeColumnTemplate = input<ColumnTemplate | null | undefined>(null);
 
-    @Input()
-    set tableViewSource(value: TableViewSource<any>) {
-        if (this._defaultTableColumnsSubject.value?.length) {
-            value.columns = this._defaultTableColumnsSubject.value;
-        }
-        this._tableViewSourceSubject.next(value);
-    }
-
-    get tableViewSource() {
-        return this._tableViewSourceSubject.value;
-    }
+    readonly tableViewSource = input<TableViewSource<any> | null | undefined>(null);
 
     /**
      * Options for the status service, specifiying how `tableViewSource` is registered.
      */
-    @Input()
-    set statusOptions(value: StatusProgressOptions) {
-        this._statusOptionsSubject.next(value);
+    readonly statusOptions = input<StatusProgressOptions | null | undefined>(null);
+
+    readonly showBusyAnimation = input(true);
+
+    readonly noItemsMessage = input<string | undefined>(undefined);
+
+    /** The template rendered before the first column (bound via `beforeColumnTemplate` or set via `setBeforeColumnTemplate`). */
+    readonly currentBeforeColumnTemplate = linkedSignal<ColumnTemplate | null>(
+        () => this.beforeColumnTemplate() ?? null,
+    );
+
+    readonly beforeColumnTemplate$ = toObservable(this.currentBeforeColumnTemplate);
+
+    private readonly _tableViewSource = computed(() => {
+        const value = this.tableViewSource() ?? null;
+        if (value) {
+            untracked(() => {
+                // Columns defined in the template before the view source was available are applied to the view source
+                if (this._defaultTableColumnsSubject.value?.length) {
+                    value.columns = this._defaultTableColumnsSubject.value;
+                }
+            });
+        }
+        return value;
+    });
+
+    /** The currently assigned table view source */
+    get currentTableViewSource(): TableViewSource<any> | null {
+        return this._tableViewSource();
     }
 
-    @Input()
-    showBusyAnimation = true;
-
-    @Input()
-    noItemsMessage: string | undefined = undefined;
-
-    readonly beforeColumnTemplate$ = this._beforeColumnTemplate.asObservable();
-
-    readonly tableViewSource$ = combineLatest([this._tableViewSourceSubject, this._statusOptionsSubject]).pipe(
-        filter(([viewSource, _]) => !!viewSource),
-        switchMap(([viewSource, options]) => this._statusService.registerListViewSource$(viewSource, options)), // TODO: List view source should auto register using fluent builder api
+    readonly tableViewSource$ = toObservable(
+        computed<ViewSourceWithOptions | null>(() => {
+            const viewSource = this._tableViewSource();
+            return viewSource ? [viewSource, this.statusOptions()] : null;
+        }),
+    ).pipe(
+        filter((value): value is ViewSourceWithOptions => !!value),
+        switchMap(([viewSource, options]) =>
+            this._statusService.registerListViewSource$(viewSource, options ?? undefined),
+        ), // TODO: List view source should auto register using fluent builder api
     );
 
     readonly columns$ = combineLatest([
@@ -156,7 +168,7 @@ export class PuiTableComponent implements Partial<TableViewSourceConfig<any>> {
         this.busy$.pipe(takeUntil(this._destroy$)).subscribe((busy) => {
             setHostClassNames(
                 {
-                    'animate-pulse': busy && this.showBusyAnimation,
+                    'animate-pulse': busy && this.showBusyAnimation(),
                 },
                 this._elementRef,
             );
@@ -172,23 +184,29 @@ export class PuiTableComponent implements Partial<TableViewSourceConfig<any>> {
             });
     }
 
+    /** Sets the template rendered before the first column programmatically (e.g. by the selection directive) */
+    setBeforeColumnTemplate(value: ColumnTemplate | null) {
+        this.currentBeforeColumnTemplate.set(value);
+    }
+
     triggerInteractionEvent(event: TableInteractionEvent) {
         this._interactionEventsSubject.next(event);
     }
 
     patchColumn(column: TableColumnItem<any> | string, partialUpdate: Partial<TableColumnItem<any>>) {
-        this.tableViewSource?.patchColumn(column, partialUpdate);
+        this.currentTableViewSource?.patchColumn(column, partialUpdate);
         this._defaultTableColumnsSubject.next(
             patchTableColumn(this._defaultTableColumnsSubject.value, column, partialUpdate).updatedArray,
         );
     }
 
-    getColumn(column: TableColumnItem<any>) {
-        let existingColumn: TableColumnItem<any>;
-        if (this.tableViewSource) {
+    getColumn(column: TableColumnItem<any>): TableColumnItem<any> | undefined {
+        const tableViewSource = this.currentTableViewSource;
+        let existingColumn: TableColumnItem<any> | undefined;
+        if (tableViewSource) {
             existingColumn = column.fieldName
-                ? this.tableViewSource?.columns[column.fieldName as string]
-                : this.tableViewSource.columnsArray.find((c) => c === column);
+                ? tableViewSource.columns[column.fieldName as string]
+                : tableViewSource.columnsArray.find((c) => c === column);
         } else {
             existingColumn =
                 this._defaultTableColumnsSubject.value.find((c) => c === column) ??
@@ -196,11 +214,10 @@ export class PuiTableComponent implements Partial<TableViewSourceConfig<any>> {
                     (c) => column.fieldName && c.fieldName === column.fieldName,
                 );
             if (!existingColumn) {
-                return;
+                return undefined;
             }
         }
 
         return existingColumn ?? column;
     }
 }
-

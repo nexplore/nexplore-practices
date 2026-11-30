@@ -74,7 +74,10 @@ export function getScrollParent(node: Element) {
  * @param url The url to test
  * @param wildcardText a url string containing either `*` wildcards or positional parameters like `:id` (DO NOT COMBINE `*` and `:`-placeholders)
  */
-export function compareUrlWithWildcards(url: string | null, wildcardText: string | RegExp | null): boolean {
+export function compareUrlWithWildcards(
+    url: string | null | undefined,
+    wildcardText: string | RegExp | null | undefined,
+): boolean {
     if (!url) {
         return url === wildcardText;
     }

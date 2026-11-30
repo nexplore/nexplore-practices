@@ -1,6 +1,6 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
-import { Component, inject, Injector, Input, model, runInInjectionContext } from '@angular/core';
+import { Component, inject, Injector, input, runInInjectionContext, signal } from '@angular/core';
 import { Command, command, isCommand } from '@nexplore/practices-ng-commands';
 import { CombinedCommandInput } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
@@ -35,42 +35,29 @@ import { PuiModalComponent } from './modal.component';
 export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, TDialogData>, TDialogData = unknown> {
     private readonly _injector = inject(Injector);
 
-    @Input() title: DialogContent | null = null;
-    @Input() subtitle: DialogContent | null = null;
-    @Input() content: DialogContent | null = null;
-    @Input() contentInputs: unknown = {};
-    @Input() busy = false;
-    @Input() hideCloseButton = false;
+    readonly title = input<DialogContent | null>(null);
+    readonly subtitle = input<DialogContent | null>(null);
+    readonly content = input<DialogContent | null>(null);
+    readonly contentInputs = input<unknown>({});
+    readonly busy = input(false);
+    readonly hideCloseButton = input(false);
 
     data = inject<TDialogData>(DIALOG_DATA);
     dialogRef = inject(DialogRef);
 
-    @Input()
-    actions: DialogAction<TAction>[] = [];
+    /** The dialog actions. Action command inputs get normalized to commands when set. */
+    readonly actions = input<DialogAction<TAction>[], TAction[]>([], {
+        transform: (value: TAction[]) => this._normalizeActions(value),
+    });
 
-    public readonly commandInputSignal = model<CombinedCommandInput<TAction, any> | null>(null, { alias: 'command' });
+    public readonly commandInputSignal = input<CombinedCommandInput<TAction, any> | null>(null, { alias: 'command' });
     protected readonly commandSignal = command.fromInputSignal(this.commandInputSignal);
-
-    set command(value: CombinedCommandInput<TAction, any>) {
-        this.commandInputSignal.set(value);
-    }
 
     get command(): Command<TAction, any> | null {
         return this.commandSignal();
     }
 
-    protected isContentEmpty = false;
-
-    setActions(value: TAction[]) {
-        runInInjectionContext(this._injector, () => {
-            this.actions = value as any;
-            value.forEach((action) => {
-                if (action.command) {
-                    action.command = command.fromInput(action.command);
-                }
-            });
-        });
-    }
+    protected readonly isContentEmpty = signal(false);
 
     isActionSilent(action: TAction) {
         if (isCommand(action.command)) {
@@ -79,5 +66,15 @@ export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, 
             return true;
         }
     }
-}
 
+    private _normalizeActions(value: TAction[] | null | undefined): DialogAction<TAction>[] {
+        return runInInjectionContext(this._injector, () => {
+            (value ?? []).forEach((action) => {
+                if (action.command) {
+                    action.command = command.fromInput(action.command);
+                }
+            });
+            return (value ?? []) as DialogAction<TAction>[];
+        });
+    }
+}

@@ -1,4 +1,17 @@
-import { Directive, ElementRef, HostListener, inject, Input, OnInit } from '@angular/core';
+import {
+    computed,
+    Directive,
+    effect,
+    ElementRef,
+    HostListener,
+    inject,
+    input,
+    linkedSignal,
+    OnInit,
+    signal,
+    untracked,
+} from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import {
     DestroyService,
     ILegacyCommand,
@@ -7,7 +20,7 @@ import {
     LegacyCommandOptions,
     StatusService,
 } from '@nexplore/practices-ui';
-import { BehaviorSubject, combineLatest, shareReplay, Subscription, takeUntil, tap } from 'rxjs';
+import { combineLatest, shareReplay, Subscription, takeUntil, tap } from 'rxjs';
 
 import { setHostAttr } from '../util/utils';
 
@@ -22,7 +35,7 @@ import { setHostAttr } from '../util/utils';
 export class PuiLegacyClickCommandDirective<TArgs, TResult> implements OnInit {
     @HostListener('click')
     onClick() {
-        this.command?.trigger(this.commandArgs);
+        this.command?.trigger(this.currentCommandArgs() as TArgs);
     }
 
     @HostListener('keyup.enter')
@@ -30,77 +43,81 @@ export class PuiLegacyClickCommandDirective<TArgs, TResult> implements OnInit {
     onKeyupEnter() {
         if (!this._elementRef.nativeElement.matches('a, button')) {
             // If it is not a button, manually trigger the command
-            this.command?.trigger(this.commandArgs);
+            this.command?.trigger(this.currentCommandArgs() as TArgs);
         }
     }
 
-    private _legacyCommandSubject = new BehaviorSubject<LegacyCommandBase<TArgs, TResult>>(null);
-    private _legacyCommandOptions: LegacyCommandOptions<TArgs>;
-    private _currentCommandSubscription: Subscription;
+    private _currentCommandSubscription: Subscription | null = null;
 
     readonly destroy$ = inject(DestroyService);
     private _status = inject(StatusService);
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-
-    set command(v: ILegacyCommand<TArgs, TResult>) {
-        const newCommmand = LegacyCommand.from(v, this.commandOptions);
-        this._legacyCommandSubject.next(newCommmand);
-    }
-
-    get command(): LegacyCommandBase<TArgs, TResult> {
-        return this._legacyCommandSubject.value;
-    }
 
     /**
      * @deprecated
      *
      * Use `puiClickCommand` instead (from `@nexplore/practices-ng-commands`)
      **/
-    @Input()
-    set puiClickCommand(v: '' | ILegacyCommand<TArgs, TResult>) {
-        if (v !== '') {
-            // This check for empty string is needed to support the existing syntax that goes: `<element puiClickCommand [clickCommand]="command">`
-            this.command = v;
-        }
-    }
+    readonly puiClickCommand = input<'' | ILegacyCommand<TArgs, TResult> | undefined>(undefined);
 
     /**
      * @deprecated
      *
      * Use `puiClickCommand` instead (from `@nexplore/practices-ng-commands`), or directly `clickCommand` on [puiButton] or [puiTeaser].
      **/
-    @Input()
-    set clickCommand(v: '' | ILegacyCommand<TArgs, TResult>) {
-        if (v !== '') {
-            // This check for empty string is needed to support the existing syntax that goes: `<element puiClickCommand [clickCommand]="command">`
-            this.command = v;
-        }
+    readonly clickCommand = input<'' | ILegacyCommand<TArgs, TResult> | undefined>(undefined);
+
+    readonly commandArgs = input<TArgs | undefined | null>(undefined);
+
+    /**
+     * Default options for the passed in command */
+    readonly commandOptions = input<LegacyCommandOptions<TArgs> | undefined | null>(undefined);
+
+    /** The command args currently in effect (bound via `commandArgs` or set programmatically). */
+    readonly currentCommandArgs = linkedSignal<TArgs | undefined | null>(() => this.commandArgs());
+
+    /** The command options currently in effect (bound via `commandOptions` or set programmatically). */
+    readonly currentCommandOptions = linkedSignal<LegacyCommandOptions<TArgs> | undefined | null>(() =>
+        this.commandOptions(),
+    );
+
+    private readonly _commandSource = signal<ILegacyCommand<TArgs, TResult> | null>(null);
+
+    private readonly _command = computed<LegacyCommandBase<TArgs, TResult> | null>(() => {
+        const source = this._commandSource();
+        return source ? LegacyCommand.from(source, this.currentCommandOptions() ?? undefined) : null;
+    });
+
+    set command(v: ILegacyCommand<TArgs, TResult> | null) {
+        this._commandSource.set(v);
     }
 
-    readonly command$ = this._legacyCommandSubject.pipe(
+    get command(): LegacyCommandBase<TArgs, TResult> | null {
+        return this._command();
+    }
+
+    readonly command$ = toObservable(this._command).pipe(
         tap((c) => this._registerCommand(c)), // Make sure the command is first registered in the directive
         shareReplay({ refCount: true, bufferSize: 1 }),
     );
 
-    @Input() commandArgs: TArgs;
-
-    /**
-     *
-     *
-     * Default options for the passed in command */
-    @Input() set commandOptions(value: LegacyCommandOptions<TArgs>) {
-        this._legacyCommandOptions = value;
-
-        if (this.command) {
-            this._legacyCommandSubject.next(LegacyCommand.from(this.command, this.commandOptions));
-        }
+    constructor() {
+        // This check for empty string is needed to support the existing syntax that goes: `<element puiClickCommand [clickCommand]="command">`
+        effect(() => {
+            const v = this.puiClickCommand();
+            if (v !== '' && v !== undefined) {
+                untracked(() => (this.command = v));
+            }
+        });
+        effect(() => {
+            const v = this.clickCommand();
+            if (v !== '' && v !== undefined) {
+                untracked(() => (this.command = v));
+            }
+        });
     }
 
-    get commandOptions() {
-        return this._legacyCommandOptions;
-    }
-
-    private _registerCommand = (command: LegacyCommandBase<TArgs, TResult>) => {
+    private _registerCommand = (command: LegacyCommandBase<TArgs, TResult> | null) => {
         if (this._currentCommandSubscription) {
             this._currentCommandSubscription.unsubscribe();
         }
@@ -133,4 +150,3 @@ export class PuiLegacyClickCommandDirective<TArgs, TResult> implements OnInit {
         this._currentCommandSubscription?.add(sub);
     }
 }
-

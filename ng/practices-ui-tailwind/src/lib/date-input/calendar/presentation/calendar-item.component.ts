@@ -1,6 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgClass } from '@angular/common';
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { CalendarPeriodItem } from '../../services/calendar-period.service';
 
 @Component({
@@ -8,50 +8,45 @@ import { CalendarPeriodItem } from '../../services/calendar-period.service';
     templateUrl: './calendar-item.component.html',
     standalone: true,
     imports: [NgClass, A11yModule],
+    host: {
+        '[class]': 'className',
+        '[class.max-h-8]': 'restrictSizeToCircle()',
+        '[class.max-sm:max-h-9]': 'restrictSizeToCircle()',
+    },
 })
 export class PuiCalendarItemComponent {
-    @HostBinding('class')
     readonly className = 'min-w-8 min-h-7 flex flex-1 justify-stretch';
 
-    @HostBinding('class.max-h-8')
-    @HostBinding('class.max-sm:max-h-9')
-    @Input()
-    restrictSizeToCircle = false;
+    readonly restrictSizeToCircle = input(false);
 
-    @Input()
-    labelShort = '';
+    readonly labelShort = input('');
 
-    @Input()
-    label = '';
+    readonly label = input('');
 
-    @Input()
-    selected = false;
+    readonly selected = input(false);
 
-    @Input()
-    today = false;
+    readonly today = input(false);
 
-    @Input()
-    isOtherPeriod = false;
+    readonly isOtherPeriod = input(false);
 
-    @Input()
-    disabled = false;
+    readonly disabled = input(false);
 
-    @Input()
-    focused = false;
+    readonly focused = input(false);
 
-    @Input()
-    set periodItem(value: CalendarPeriodItem) {
-        this.labelShort = value.labelShort;
-        this.label = value.label;
-        this.isOtherPeriod = value.isOtherPeriod;
-    }
+    /** If set, provides `labelShort`, `label` and `isOtherPeriod` (taking precedence over the individual inputs). */
+    readonly periodItem = input<CalendarPeriodItem>();
+
+    readonly labelShortSignal = computed(() => this.periodItem()?.labelShort ?? this.labelShort());
+
+    readonly labelSignal = computed(() => this.periodItem()?.label ?? this.label());
+
+    readonly isOtherPeriodSignal = computed(() => this.periodItem()?.isOtherPeriod ?? this.isOtherPeriod());
 
     isFocusable(): boolean {
-        if (this.disabled) {
+        if (this.disabled()) {
             return false;
         }
 
-        return this.focused;
+        return this.focused();
     }
 }
-

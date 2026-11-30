@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, ElementRef, Input, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
 import { NavigationEnd, Router, Routes } from '@angular/router';
 import { PuiBreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
 
@@ -49,40 +49,34 @@ export class PuiShellComponent {
     readonly shellService = inject(PuiShellService);
     private _router = inject(Router, { optional: true });
 
-    @Input() hideBreadcrumbs = false;
+    readonly hideBreadcrumbs = input(false);
 
-    @Input()
-    breadcrumbsRouterConfig: boolean | Routes = true;
+    readonly breadcrumbsRouterConfig = input<boolean | Routes>(true);
 
-    @Input()
-    stickyBreadcrumbs = false;
+    readonly stickyBreadcrumbs = input(false);
 
-    @Input()
-    breadcrumbsAlwaysShowHome = false;
+    readonly breadcrumbsAlwaysShowHome = input(false);
 
-    @Input()
-    loading = false;
+    readonly loading = input(false);
 
     /**
      * Set `true` to automaticly focus the first element in the content, whenever a navigation occurs.
      *
      * Respects the attributes `autofocus` and `cdkFocusInitial`
      */
-    @Input()
-    autofocusContentOnRouterNavigation = false;
+    readonly autofocusContentOnRouterNavigation = input(false);
 
     /**
      * Only applies if `autofocusContentOnRouterNavigation` is set to `true`.
      * Configures the behavior of the autofocus.
      */
-    @Input()
-    autofocusContentOnRouterNavigationConfig: AutofocusContentOnRouterNavigationConfig = {
+    readonly autofocusContentOnRouterNavigationConfig = input<AutofocusContentOnRouterNavigationConfig>({
         skipFirst: true,
         focus: true,
         scrollIntoView: true,
-    };
+    });
 
-    @ViewChild('content') contentRef: ElementRef<HTMLElement> | null = null;
+    readonly contentRef = viewChild<ElementRef<HTMLElement>>('content');
 
     constructor() {
         const destroy$ = inject(DestroyService);
@@ -91,23 +85,26 @@ export class PuiShellComponent {
             const _routerEventsSub = this._router.events
                 .pipe(
                     debounceTime(10),
-                    skip(this.autofocusContentOnRouterNavigationConfig.skipFirst ? 1 : 0),
+                    skip(this.autofocusContentOnRouterNavigationConfig().skipFirst ? 1 : 0),
                     takeUntil(destroy$),
                 )
                 .subscribe((ev) => {
-                    if (this.autofocusContentOnRouterNavigation && this.contentRef && ev instanceof NavigationEnd) {
-                        const contentEl = this.contentRef.nativeElement;
+                    const contentRef = this.contentRef();
+                    if (this.autofocusContentOnRouterNavigation() && contentRef && ev instanceof NavigationEnd) {
+                        const contentEl = contentRef.nativeElement;
                         const elementToFocus =
                             contentEl.querySelector<HTMLElement>('[autofocus], [cdkfocusinitial]') ??
                             contentEl.querySelector<HTMLElement>(
                                 'main[tabindex], [tabindex]:not([tabindex^="-"]), a, button, input, textarea, select',
                             );
 
-                        if (elementToFocus && this.autofocusContentOnRouterNavigationConfig.focus) {
+                        const autofocusContentOnRouterNavigationConfig =
+                            this.autofocusContentOnRouterNavigationConfig();
+                        if (elementToFocus && autofocusContentOnRouterNavigationConfig.focus) {
                             elementToFocus.focus();
                         }
 
-                        if (this.autofocusContentOnRouterNavigationConfig.scrollIntoView) {
+                        if (autofocusContentOnRouterNavigationConfig.scrollIntoView) {
                             if (!elementToFocus || this._isElementInsideViewportFromDocumentTop(elementToFocus)) {
                                 document.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             } else {
@@ -124,4 +121,3 @@ export class PuiShellComponent {
         return elementToFocus && elementToFocus.getBoundingClientRect().top + window.scrollY < window.innerHeight;
     }
 }
-

@@ -1,6 +1,6 @@
 import { Directive } from '@angular/core';
 
-import { PuiHeaderLanguageMenuItemDirective } from '../..';
+import { PuiHeaderLanguageMenuItemDirective } from '../header/header-language-menu-item.directive';
 
 @Directive({
     standalone: true,

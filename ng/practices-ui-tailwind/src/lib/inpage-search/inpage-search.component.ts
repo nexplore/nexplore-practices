@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, forwardRef, input, output, untracked } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject } from 'rxjs';
@@ -21,30 +21,39 @@ import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
     ],
 })
 export class PuiInpageSearchComponent implements ControlValueAccessor {
-    @Input()
-    placeholder?: string;
+    readonly placeholder = input<string>();
 
-    @Input()
-    label?: string;
+    readonly label = input<string>();
 
-    @Input()
-    pending?: boolean;
+    readonly pending = input<boolean>();
 
-    @Input()
-    set searchTerm(searchTerm: string | undefined) {
-        this.searchTermSubject.next(searchTerm);
-        this.onSearchTermChange(searchTerm);
-    }
+    readonly searchTerm = input<string | undefined>();
 
-    @Output()
-    searchTermChange = new EventEmitter<string>();
+    readonly searchTermChange = output<string | undefined>();
 
-    onChange?: (searchTerm: string) => void;
+    onChange?: (searchTerm: string | undefined) => void;
 
     private searchTermSubject = new BehaviorSubject<string | undefined>(undefined);
     searchTerm$ = this.searchTermSubject.asObservable();
 
-    onSearchTermChange(searchTerm: string) {
+    constructor() {
+        let isInitialRun = true;
+        effect(() => {
+            const searchTerm = this.searchTerm();
+            untracked(() => {
+                // An unbound input initially reads as `undefined`; only react to values that were actually passed in.
+                if (isInitialRun && searchTerm === undefined) {
+                    isInitialRun = false;
+                    return;
+                }
+                isInitialRun = false;
+                this.searchTermSubject.next(searchTerm);
+                this.onSearchTermChange(searchTerm);
+            });
+        });
+    }
+
+    onSearchTermChange(searchTerm: string | undefined) {
         if (this.onChange) {
             this.onChange(searchTerm);
         }
@@ -55,9 +64,8 @@ export class PuiInpageSearchComponent implements ControlValueAccessor {
         this.searchTermSubject.next(value);
     }
 
-    registerOnChange(fn: (searchTerm: string) => void): void {
+    registerOnChange(fn: (searchTerm: string | undefined) => void): void {
         this.onChange = fn;
     }
     registerOnTouched(_fn: () => void): void {}
 }
-

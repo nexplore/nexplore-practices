@@ -1,7 +1,7 @@
-import { animate, state, style, transition, trigger } from '@angular/animations';
+import { animate, AnimationEvent, state, style, transition, trigger } from '@angular/animations';
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkPortalOutlet, ComponentPortal, ComponentType, Portal, PortalModule } from '@angular/cdk/portal';
-import { Component, EventEmitter, model, Output, ViewEncapsulation } from '@angular/core';
+import { Component, input, model, output, signal, ViewEncapsulation } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 
@@ -28,27 +28,25 @@ import { PuiIconCloseComponent } from '../icons/icon-close.component';
     ],
 })
 export class PuiSideOverlayPanelComponent {
+    /** Whether the panel is shown. Set to `false` by `close()`, which plays the leave animation and then emits `closed`. */
     public readonly isOpenSignal = model<boolean>(true);
-    public readonly titleSignal = model<string>('');
+    public readonly titleSignal = input<string>('');
 
-    // Converting the output to new output-syntax will result in NG0953 runtime error (https://github.com/angular/angular/issues/60110)
-    @Output()
-    closed = new EventEmitter<void>();
+    readonly closed = output<void>();
 
-    protected portal: Portal<unknown>;
+    protected readonly portal = signal<Portal<unknown> | null>(null);
 
     public loadContent(content: ComponentType<unknown>) {
-        this.portal = new ComponentPortal(content);
+        this.portal.set(new ComponentPortal(content));
     }
 
     public close() {
         this.isOpenSignal.set(false);
     }
 
-    protected onAnimationDone(event: AnimationEvent & { toState: string }) {
+    protected onAnimationDone(event: AnimationEvent) {
         if (event.toState === 'void') {
             this.closed.emit();
         }
     }
 }
-

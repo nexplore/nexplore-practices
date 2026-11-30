@@ -1,4 +1,14 @@
-import { Directive, ElementRef, HostListener, Input, OnInit, forwardRef, inject } from '@angular/core';
+import {
+    Directive,
+    ElementRef,
+    HostListener,
+    OnInit,
+    computed,
+    forwardRef,
+    inject,
+    input,
+    signal,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
@@ -29,7 +39,7 @@ export class PuiFileInputDirective implements OnInit, ControlValueAccessor {
 
     @HostListener('change')
     emitFiles() {
-        const file = this.inputElement.files[0];
+        const file = this.inputElement.files?.[0];
         this._onChange(file);
     }
 
@@ -62,12 +72,15 @@ export class PuiFileInputDirective implements OnInit, ControlValueAccessor {
         this._formFieldService.updateOverlayText({ isFocused: false });
     }
 
-    @Input()
-    placeholder?: string;
+    readonly placeholder = input<string>();
+
+    /** Fallback placeholder, resolved on init when no placeholder is bound. */
+    private readonly _defaultPlaceholder = signal<string | undefined>(undefined);
+    private readonly _placeholder = computed(() => this.placeholder() || this._defaultPlaceholder());
 
     private _fileDialogIsOpen = false;
     private _value: File | string | null = null;
-    private _onChange: (file: File) => void;
+    private _onChange: (file: File | undefined) => void = () => {};
 
     private inputElement: HTMLInputElement;
 
@@ -79,11 +92,11 @@ export class PuiFileInputDirective implements OnInit, ControlValueAccessor {
         this._value = value;
         this._formFieldService.updateOverlayText({ text: this._toOverlayText(value) });
         if (!value) {
-            this.inputElement.value = null;
+            this.inputElement.value = '';
         }
     }
 
-    registerOnChange(fn: (file: File) => void): void {
+    registerOnChange(fn: (file: File | undefined) => void): void {
         this._onChange = fn;
     }
 
@@ -95,8 +108,8 @@ export class PuiFileInputDirective implements OnInit, ControlValueAccessor {
 
     ngOnInit() {
         // If no placeholder is set, it will use the default placeholder for file inputs
-        if (!this.placeholder) {
-            this.placeholder = this._translate.instant('Practices.Labels_No_File_Selected');
+        if (!this.placeholder()) {
+            this._defaultPlaceholder.set(this._translate.instant('Practices.Labels_No_File_Selected'));
         }
 
         this._formFieldService.setIcon({
@@ -128,7 +141,6 @@ export class PuiFileInputDirective implements OnInit, ControlValueAccessor {
      */
     private _toOverlayText(value: File | string | null | undefined): string | undefined {
         const text = typeof value === 'string' ? value : value?.name;
-        return text || this.placeholder;
+        return text || this._placeholder();
     }
 }
-

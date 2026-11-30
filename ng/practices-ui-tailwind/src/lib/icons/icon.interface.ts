@@ -22,3 +22,6 @@ export enum IconSize {
 
 /** An icon size as enum member or as its string value, so that templates can use `size="m"`. */
 export type IconSizeInput = IconSize | `${IconSize}`;
+
+/** CSS classes for an icon, in any format supported by [ngClass] / [class] bindings. */
+export type IconClassInput = string | string[] | Set<string> | { [klass: string]: unknown } | null | undefined;

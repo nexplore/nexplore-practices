@@ -1,12 +1,11 @@
 import { animate, keyframes, style, transition, trigger } from '@angular/animations';
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { booleanAttribute, Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { A11yModule } from '@angular/cdk/a11y';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 import { PuiIconExplanationMarkComponent } from '../icons/icon-explanation-mark.component';
-
 
 export const toastAnimation = trigger('displayToastAnimation', [
     transition(':leave', [
@@ -51,13 +50,7 @@ export const toastAnimation = trigger('displayToastAnimation', [
     standalone: true,
     selector: 'pui-toast',
     templateUrl: './toast.component.html',
-    imports: [
-    NgClass,
-    PuiIconCloseComponent,
-    PuiIconExplanationMarkComponent,
-    TranslateModule,
-    A11yModule
-],
+    imports: [NgClass, PuiIconCloseComponent, PuiIconExplanationMarkComponent, TranslateModule, A11yModule],
     animations: [toastAnimation],
 })
 export class PuiToastComponent {
@@ -66,40 +59,34 @@ export class PuiToastComponent {
     /**
      * Whether the toast should be closeable by the user.
      */
-    @Input()
-    public closeable: boolean;
+    public readonly closeable = input(false, { transform: booleanAttribute });
 
     /**
      * The color-variant of the toast.
      *
      * By default, the toast will have dark-highlight background.
      */
-    @Input()
-    public variant?: 'default' | 'success' | 'error' | 'info' = 'default';
+    public readonly variant = input<'default' | 'success' | 'error' | 'info'>('default');
 
     /**
      *  Whether the toast should show an alert icon.
      */
-    @Input()
-    public showAlertIcon = false;
+    public readonly showAlertIcon = input(false, { transform: booleanAttribute });
 
     /**
      * Whether the toast should hide the screen reader hint.
      */
-    @Input()
-    public hideScreenReaderHint = false;
+    public readonly hideScreenReaderHint = input(false, { transform: booleanAttribute });
 
     /**
      * Additional hint text to be announced by screen readers. By default uses 'Practices.Labels_Hint'
      */
-    @Input()
-    public screenReaderHint: string | undefined;
+    public readonly screenReaderHint = input<string | undefined>(undefined);
 
     /**
      * Event emitted when the toast is dismissed.
      */
-    @Output()
-    public dismissed = new EventEmitter<void>();
+    public readonly dismissed = output<void>();
 
     /**
      * Closes the toast and emits the dismissed event.
@@ -109,4 +96,3 @@ export class PuiToastComponent {
         this.dismissed.emit();
     }
 }
-

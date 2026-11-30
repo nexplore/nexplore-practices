@@ -1,4 +1,13 @@
-import { AfterViewInit, Directive, ElementRef, HostBinding, Input, OnInit, inject } from '@angular/core';
+import {
+    AfterViewInit,
+    booleanAttribute,
+    Directive,
+    ElementRef,
+    HostBinding,
+    OnInit,
+    inject,
+    input,
+} from '@angular/core';
 import { setHostClassNames } from '../../util/utils';
 import { ClassNames } from '../constants';
 import { PuiTableFooterComponent } from '../footer/table-footer.component';
@@ -16,13 +25,13 @@ export class PuiTableCellDirective implements OnInit, AfterViewInit {
     @HostBinding('class')
     className = ClassNames.TABLE_CELL;
 
-    @Input() noPadding = false;
+    readonly noPadding = input(false, { transform: booleanAttribute });
 
     ngOnInit() {
         setHostClassNames(
             {
-                ['border-b']: this.parentRow === null || !!this.parentRow?.borderBottom,
-                ['border-t']: !!this.parentRow?.borderTop,
+                ['border-b']: this.parentRow === null || !!this.parentRow?.borderBottom(),
+                ['border-t']: !!this.parentRow?.borderTop(),
                 ['font-medium']: this.parentFooter !== null,
             },
             this._elementRef,
@@ -33,10 +42,9 @@ export class PuiTableCellDirective implements OnInit, AfterViewInit {
         // If this method is not called after view init, then the default class name would override this one.
         setHostClassNames(
             {
-                ['p-3']: !this.noPadding,
+                ['p-3']: !this.noPadding(),
             },
             this._elementRef,
         );
     }
 }
-

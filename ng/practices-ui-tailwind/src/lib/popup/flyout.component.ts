@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
-import { Component, Input, ViewEncapsulation, inject } from '@angular/core';
+import { booleanAttribute, Component, ViewEncapsulation, inject, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiFlyoutService } from './flyout.service';
 
@@ -30,12 +30,11 @@ export const FLYOUT_PROVIDERS = [PuiFlyoutService, Dialog];
 export class PuiFlyoutComponent {
     private readonly _puiFlyoutService = inject(PuiFlyoutService);
 
-    @Input() hideFooter = false;
+    readonly hideFooter = input(false, { transform: booleanAttribute });
 
-    @Input() buttonsAlignment: 'start' | 'end' = 'start';
+    readonly buttonsAlignment = input<'start' | 'end'>('start');
 
     closeFlyout(): void {
         this._puiFlyoutService.closeRef();
     }
 }
-

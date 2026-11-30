@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
     standalone: true,
@@ -7,13 +7,9 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuiSelectOptionComponent<T> {
-    @Input()
-    item!: T;
+    readonly item = input.required<T>();
 
-    @Input()
-    bindLabel!: keyof T;
+    readonly bindLabel = input.required<keyof T>();
 
-    @Input()
-    bindMetadata!: keyof T;
+    readonly bindMetadata = input.required<keyof T>();
 }
-

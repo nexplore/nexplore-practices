@@ -9,13 +9,14 @@ export class PuiTableRowActionTriggerDirective {
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
     @HostListener('click', ['$event.target'])
-    onClick(elem) {
+    onClick(elem: EventTarget | null) {
+        const target = elem instanceof Node ? elem : null;
         if (this.puiTableRowActionTriggerDisabledSignal()) {
             return;
         }
 
         const colActionsElement = this._elementRef.nativeElement.querySelector('pui-table-col-actions');
-        if (colActionsElement && colActionsElement.contains(elem)) {
+        if (colActionsElement && colActionsElement.contains(target)) {
             return;
         }
 
@@ -24,7 +25,7 @@ export class PuiTableRowActionTriggerDirective {
                 ':is(a, button)[puiTableRowAction], [puiTableRowAction] :is(a, button)',
             ) ?? this._elementRef.nativeElement.querySelector<HTMLElement>('[puiTableRowAction]');
 
-        if (rowActionElement && rowActionElement.contains(elem)) {
+        if (rowActionElement && rowActionElement.contains(target)) {
             return;
         }
 
@@ -49,4 +50,3 @@ export class PuiTableRowActionTriggerDirective {
         });
     }
 }
-

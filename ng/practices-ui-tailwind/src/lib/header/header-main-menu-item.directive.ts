@@ -1,10 +1,10 @@
-import { Directive, ElementRef, HostBinding, Input, OnDestroy, OnInit, Renderer2, inject } from '@angular/core';
+import { Directive, ElementRef, HostBinding, OnDestroy, OnInit, Renderer2, computed, inject, input } from '@angular/core';
 import { IsActiveMatchOptions } from '@angular/router';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { takeUntil } from 'rxjs';
 
-import { MenuItemService } from '../menu-item.service';
+import { MenuItemService, connectMenuItemInputs } from '../menu-item.service';
 import {
     createScreenReaderTextElement,
     removeParentElementFromDom,
@@ -40,39 +40,40 @@ export class PuiHeaderMainMenuItemDirective implements OnInit, OnDestroy {
     @HostBinding('class')
     className: string = classNames;
 
-    // eslint-disable-next-line @angular-eslint/no-input-rename
-    @Input('navLink')
-    @Input()
-    set routerLink(value: string) {
-        this._menuItemService.setRouterLink(value);
+    readonly routerLink = input<string | null>();
+
+    /** Alias for `routerLink` */
+    readonly navLink = input<string | null>();
+
+    readonly routerLinkActiveOptions = input<IsActiveMatchOptions>();
+
+    /** Alias for `routerLinkActiveOptions` */
+    readonly navLinkActiveOptions = input<IsActiveMatchOptions>();
+
+    readonly isActive = input<boolean | null>();
+
+    /** The effective router link, either from `navLink` or `routerLink` */
+    protected readonly effectiveRouterLink = computed(() => this.navLink() ?? this.routerLink());
+
+    constructor() {
+        connectMenuItemInputs(this._menuItemService, {
+            routerLink: this.effectiveRouterLink,
+            routerLinkActiveOptions: computed(() => this.navLinkActiveOptions() ?? this.routerLinkActiveOptions()),
+            isActive: this.isActive,
+        });
     }
 
-    // eslint-disable-next-line @angular-eslint/no-input-rename
-    @Input('navLinkActiveOptions')
-    @Input()
-    set routerLinkActiveOptions(value: IsActiveMatchOptions) {
-        this._menuItemService.setRouterLinkActiveOptions(value);
-    }
+    readonly withAnimation = input(true);
 
-    @Input()
-    set isActive(value: boolean) {
-        this._menuItemService.setIsActive(value);
-    }
+    readonly isSmall = input(false);
 
-    @Input()
-    withAnimation = true;
-
-    @Input()
-    isSmall = false;
-
-    @Input()
-    isIcon = false;
+    readonly isIcon = input(false);
 
     private screenReaderTextElement: HTMLSpanElement | null = null;
     private _activeSub: import('rxjs').Subscription | null = null;
 
     ngOnInit(): void {
-        const liClassNames = ['inline-block'].concat(this.isIcon ? (this.isSmall ? ['h-6'] : ['h-8']) : []);
+        const liClassNames = ['inline-block'].concat(this.isIcon() ? (this.isSmall() ? ['h-6'] : ['h-8']) : []);
         wrapHostWithListItemElement(this._elementRef, this._renderer, ...liClassNames);
         this.screenReaderTextElement = createScreenReaderTextElement(this._elementRef, this._renderer);
 
@@ -94,17 +95,16 @@ export class PuiHeaderMainMenuItemDirective implements OnInit, OnDestroy {
     private setClassNames(isActive: boolean) {
         setHostClassNames(
             {
-                [smallClassNames]: !this.isIcon && this.isSmall,
-                [bigClassNames]: !this.isIcon && !this.isSmall,
+                [smallClassNames]: !this.isIcon() && this.isSmall(),
+                [bigClassNames]: !this.isIcon() && !this.isSmall(),
                 [activeClassNames]: isActive,
                 [inactiveClassNames]: !isActive,
-                [iconClassNames]: this.isIcon,
-                [smallIconClassNames]: this.isIcon && this.isSmall,
-                [bigIconClassNames]: this.isIcon && !this.isSmall,
-                [withoutAnimationClassNames]: !this.withAnimation,
+                [iconClassNames]: this.isIcon(),
+                [smallIconClassNames]: this.isIcon() && this.isSmall(),
+                [bigIconClassNames]: this.isIcon() && !this.isSmall(),
+                [withoutAnimationClassNames]: !this.withAnimation(),
             },
             this._elementRef,
         );
     }
 }
-

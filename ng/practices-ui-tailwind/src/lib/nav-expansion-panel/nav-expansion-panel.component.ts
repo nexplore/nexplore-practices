@@ -1,5 +1,21 @@
 import { CommonModule, NgClass } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostBinding, HostListener, Input, Output, QueryList, Renderer2, ViewChild, ViewChildren, inject } from '@angular/core';
+import {
+    AfterViewInit,
+    ChangeDetectionStrategy,
+    ChangeDetectorRef,
+    Component,
+    ElementRef,
+    HostBinding,
+    HostListener,
+    Renderer2,
+    inject,
+    input,
+    output,
+    viewChild,
+    viewChildren,
+} from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.component';
 
 @Component({
@@ -19,21 +35,24 @@ export class PuiNavExpansionPanelComponent implements AfterViewInit {
 
     @HostBinding('class') className = 'block';
 
-    @ViewChild(PuiExpansionPanelComponent, { static: true }) expansionPanel: PuiExpansionPanelComponent;
+    readonly expansionPanel = viewChild.required(PuiExpansionPanelComponent);
 
-    @ViewChild('movingBar') movingBar: ElementRef<HTMLDivElement>;
+    readonly movingBar = viewChild.required<ElementRef<HTMLDivElement>>('movingBar');
 
-    @ViewChildren('navHeading') navHeadings: QueryList<ElementRef<HTMLAnchorElement>>;
+    readonly navHeadings = viewChildren<ElementRef<HTMLAnchorElement>>('navHeading');
 
-    @Input() navigationHeadings: string[];
+    readonly navigationHeadings = input<string[]>();
 
-    @Input() heading: string;
+    readonly heading = input<string>();
 
-    @Output() headingClicked: EventEmitter<number> = new EventEmitter<number>();
+    private readonly _headingClicked$ = new Subject<number>();
 
-    @Output() activeIndexChanged: EventEmitter<number> = new EventEmitter<number>();
+    /** Emits the index of a clicked heading. If nobody listens to this output, the clicked heading gets activated automatically. */
+    readonly headingClicked = outputFromObservable(this._headingClicked$);
 
-    private _activeIndex: number;
+    readonly activeIndexChanged = output<number>();
+
+    private _activeIndex = -1;
     get activeIndex() {
         return this._activeIndex;
     }
@@ -59,11 +78,11 @@ export class PuiNavExpansionPanelComponent implements AfterViewInit {
     onHeadingClick(index: number, event: MouseEvent) {
         event.preventDefault();
 
-        if (!this.headingClicked.observed) {
+        if (!this._headingClicked$.observed) {
             this.setActive(index);
         }
 
-        this.headingClicked.emit(index);
+        this._headingClicked$.next(index);
     }
 
     clearActive() {
@@ -75,15 +94,15 @@ export class PuiNavExpansionPanelComponent implements AfterViewInit {
         let targetTop = 0;
 
         if (this.activeIndex > -1) {
-            const headings = this.navHeadings.toArray();
+            const headings = this.navHeadings();
 
             const targetHeading = headings[this.activeIndex];
             targetHeight = targetHeading?.nativeElement?.offsetHeight || 0;
             targetTop = targetHeading?.nativeElement?.offsetTop || 0;
         }
 
-        this.renderer.setStyle(this.movingBar.nativeElement, 'height', `${targetHeight}px`);
-        this.renderer.setStyle(this.movingBar.nativeElement, 'top', `${targetTop}px`);
+        const movingBar = this.movingBar().nativeElement;
+        this.renderer.setStyle(movingBar, 'height', `${targetHeight}px`);
+        this.renderer.setStyle(movingBar, 'top', `${targetTop}px`);
     }
 }
-

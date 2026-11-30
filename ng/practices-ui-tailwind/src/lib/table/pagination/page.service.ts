@@ -56,8 +56,8 @@ export class PageService {
     get totalItems(): number {
         return this._totalItems || 0; // remains 0 if not set to avoid breaking change
     }
-    set totalItems(total: number) {
-        this._totalItems = total;
+    set totalItems(total: number | null | undefined) {
+        this._totalItems = total ?? undefined;
         // If we have less items than before, we might need to change the current page
         if (this.current > this.last) {
             this.current = this.last;
@@ -67,7 +67,7 @@ export class PageService {
     /**
      * Last page
      */
-    private _last: number;
+    private _last?: number;
     get last(): number {
         if (this._last) {
             return this._last;

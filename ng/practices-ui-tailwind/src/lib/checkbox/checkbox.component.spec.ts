@@ -3,22 +3,27 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 import { createEnvironmentInjector, ElementRef, runInInjectionContext } from '@angular/core';
 import { FormControl, NgControl, Validators } from '@angular/forms';
 import { BehaviorSubject, of } from 'rxjs';
+import { DestroyService } from '@nexplore/practices-ui';
 import { PuiFormFieldService } from '@nexplore/practices-ng-forms';
 import { FORM_CONFIG } from '../form/form.config';
 import { PuiCheckboxComponent } from './checkbox.component';
 
 function createCheckbox(control: FormControl<boolean | null> | null = new FormControl(false)) {
-    const injector = createEnvironmentInjector([
-        { provide: ElementRef, useValue: new ElementRef(document.createElement('input')) },
-        {
-            provide: PuiFormFieldService,
-            useValue: {
-                isRequired$: of(false),
-                registerNgControl: () => undefined,
+    const injector = createEnvironmentInjector(
+        [
+            { provide: ElementRef, useValue: new ElementRef(document.createElement('input')) },
+            {
+                provide: PuiFormFieldService,
+                useValue: {
+                    isRequired$: of(false),
+                    registerNgControl: () => undefined,
+                },
             },
-        },
-        { provide: FORM_CONFIG, useValue: { hideInvalidIfUntouched: true } },
-    ], null as never);
+            { provide: FORM_CONFIG, useValue: { hideInvalidIfUntouched: true } },
+            DestroyService,
+        ],
+        null as never,
+    );
 
     const checkbox = runInInjectionContext(injector, () => new PuiCheckboxComponent());
     const ngControl = {

@@ -1,4 +1,4 @@
-import { Directive, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Directive, ElementRef, effect, inject, input, OnDestroy, OnInit, output, untracked } from '@angular/core';
 
 export type ScreenPositionChange = { left: number; top: number; height: number; width: number };
 
@@ -12,11 +12,19 @@ export class ObserveScreenPositionDirective implements OnInit, OnDestroy {
     private prevVal: ScreenPositionChange | null = null;
 
     /** Observes the position on the screen. Checks continously every frame */
-    @Output()
-    puiObserveScreenPosition = new EventEmitter<ScreenPositionChange>();
+    readonly puiObserveScreenPosition = output<ScreenPositionChange>();
 
-    @Input()
-    set puiObserveScreenPositionEnabled(val: boolean) {
+    /** Enables or disables the observation. Default: `true` */
+    readonly puiObserveScreenPositionEnabled = input(true);
+
+    constructor() {
+        effect(() => {
+            const enabled = this.puiObserveScreenPositionEnabled();
+            untracked(() => this._setEnabled(enabled));
+        });
+    }
+
+    private _setEnabled(val: boolean) {
         if (val && !this.isActive) {
             this.isActive = true;
             requestAnimationFrame(this.observe);
@@ -61,4 +69,3 @@ export class ObserveScreenPositionDirective implements OnInit, OnDestroy {
         this.isActive = false;
     }
 }
-

@@ -5,17 +5,20 @@
  */
 
 import {
+    booleanAttribute,
+    ChangeDetectorRef,
     Component,
-    ContentChild,
+    contentChild,
+    effect,
     ElementRef,
-    EventEmitter,
     HostBinding,
     inject,
-    Input,
+    input,
     OnDestroy,
     OnInit,
-    Output,
-    ViewChild,
+    output,
+    untracked,
+    viewChild,
 } from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
@@ -38,18 +41,19 @@ import { PuiTablePageSizeComponent } from './table-page-size.component';
 export class PuiTablePaginationComponent implements OnDestroy, OnInit {
     private _table = inject(PuiTableComponent);
     private _destroy$ = inject(DestroyService);
+    private _changeDetectorRef = inject(ChangeDetectorRef);
     page = inject(PageService);
 
     /**
      * Subscription to the page service changes
      */
-    private _pageSubscription: Subscription;
+    private _pageSubscription: Subscription | null = null;
 
     @HostBinding('class')
     className = 'flex justify-between';
 
-    @ContentChild(PuiTablePageSizeComponent) _pageSizeComponent: PuiTablePageSizeComponent;
-    @ViewChild('currentPageInput') currentPageInputRef: ElementRef;
+    readonly _pageSizeComponent = contentChild(PuiTablePageSizeComponent);
+    readonly currentPageInputRef = viewChild<ElementRef<HTMLInputElement>>('currentPageInput');
 
     readonly commonStringsKeys = {
         firstPage: 'Practices.Labels_Table_FirstPage',
@@ -61,75 +65,51 @@ export class PuiTablePaginationComponent implements OnDestroy, OnInit {
         of: 'Practices.Labels_Table_Of',
     };
 
-    @Input()
-    disableCurrentPageInput: boolean;
+    readonly disableCurrentPageInput = input(false, { transform: booleanAttribute });
 
     /**
      * Page size
      */
-    get pageSize(): number | string {
-        return this.page.size;
-    }
-
-    @Input()
-    set pageSize(size: number | string) {
-        if (typeof size === 'number') {
-            this.page.size = size as number;
-        }
-    }
+    readonly pageSize = input<number | string | undefined>(undefined);
 
     /**
      * Total items (needed to guess the last page)
      */
-    get totalItems(): number | string {
-        return this.page.totalItems;
-    }
-
-    @Input()
-    set totalItems(total: number | string) {
-        if (typeof total === 'number') {
-            this.page.totalItems = total as number;
-        }
-    }
+    readonly totalItems = input<number | string | undefined>(undefined);
 
     /**
      * Last page
      */
-    get lastPage(): number | string {
-        return this.page.last;
-    }
-
-    @Input()
-    set lastPage(last: number | string) {
-        if (typeof last === 'number') {
-            this.page.last = last as number;
-        }
-    }
+    readonly lastPage = input<number | string | undefined>(undefined);
 
     /**
      * Current page
      */
-    get currentPage(): number | string {
-        return this.page.current;
+    readonly currentPage = input<number | string | undefined>(undefined);
+
+    readonly showFirstAndLastPageButton = input(false);
+
+    readonly currentPageChange = output<number>();
+
+    constructor() {
+        // Notice: the initial values are applied in ngOnInit, the effects only take care of subsequent changes
+        this._applyOnChange(this.pageSize, (size) => this._applyPageSize(size));
+        this._applyOnChange(this.totalItems, (total) => this._applyTotalItems(total));
+        this._applyOnChange(this.lastPage, (last) => this._applyLastPage(last));
+        this._applyOnChange(this.currentPage, (current) => this._applyCurrentPage(current));
     }
-
-    @Input()
-    set currentPage(page: number | string) {
-        if (typeof page === 'number') {
-            this.page.current = page as number;
-        }
-    }
-
-    @Input()
-    showFirstAndLastPageButton = false;
-
-    @Output() currentPageChange = new EventEmitter<number>(false);
 
     /*
      * Subscription to the Page service for page changes.
      * Note: this only emits after the datagrid is initialized/stabalized and the page changes.
      */
     ngOnInit() {
+        // Apply the initial input values, before hooking up with the view source
+        this._applyPageSize(this.pageSize());
+        this._applyTotalItems(this.totalItems());
+        this._applyLastPage(this.lastPage());
+        this._applyCurrentPage(this.currentPage());
+
         // Hook up with view source
         const _tableViewSourceSub = this._table.tableViewSource$
             .pipe(
@@ -154,6 +134,7 @@ export class PuiTablePaginationComponent implements OnDestroy, OnInit {
                         new Observable(() =>
                             viewSource.page$.subscribe((page) => {
                                 this.page.totalItems = page.total;
+                                this._changeDetectorRef.markForCheck();
                             }),
                         ),
                         new Observable(() =>
@@ -191,12 +172,53 @@ export class PuiTablePaginationComponent implements OnDestroy, OnInit {
             this.page.size = DEFAULT_PAGE_SIZE;
         }
         this._pageSubscription = this.page.change.subscribe((current) => this.currentPageChange.emit(current));
+
+        // The page state lives in the (non-reactive) PageService, make sure the view reflects its changes
+        merge(this.page.change, this.page.sizeChange)
+            .pipe(takeUntil(this._destroy$))
+            .subscribe(() => this._changeDetectorRef.markForCheck());
     }
 
     ngOnDestroy() {
         this.page.resetPageSize(true);
         if (this._pageSubscription) {
             this._pageSubscription.unsubscribe();
+        }
+    }
+
+    private _applyOnChange<T>(value: () => T, apply: (value: T) => void) {
+        let isFirstRun = true;
+        effect(() => {
+            const v = value();
+            if (isFirstRun) {
+                isFirstRun = false;
+                return;
+            }
+            untracked(() => apply(v));
+        });
+    }
+
+    private _applyPageSize(size: number | string | undefined) {
+        if (typeof size === 'number') {
+            this.page.size = size;
+        }
+    }
+
+    private _applyTotalItems(total: number | string | undefined) {
+        if (typeof total === 'number') {
+            this.page.totalItems = total;
+        }
+    }
+
+    private _applyLastPage(last: number | string | undefined) {
+        if (typeof last === 'number') {
+            this.page.last = last;
+        }
+    }
+
+    private _applyCurrentPage(page: number | string | undefined) {
+        if (typeof page === 'number') {
+            this.page.current = page;
         }
     }
 
@@ -266,7 +288,9 @@ export class PuiTablePaginationComponent implements OnDestroy, OnInit {
          * Set the input's value to the new current page. This is needed because the code
          * above may have changed the value from what the user entered in.
          */
-        this.currentPageInputRef.nativeElement.value = this.page.current;
+        const currentPageInput = this.currentPageInputRef();
+        if (currentPageInput) {
+            currentPageInput.nativeElement.value = String(this.page.current);
+        }
     }
 }
-

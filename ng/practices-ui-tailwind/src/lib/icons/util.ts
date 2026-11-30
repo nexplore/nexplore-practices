@@ -8,9 +8,9 @@ function circularAccess<T>(arr: Array<T>, i: number) {
 }
 
 export function applyIconDirection(
-    dir: IconDirectionInput,
+    dir: IconDirectionInput | null | undefined,
     defaultDir: IconDirectionInput,
-    elementRef: HTMLElement | ElementRef<HTMLElement>
+    elementRef: HTMLElement | ElementRef<HTMLElement>,
 ) {
     if (!defaultDir || !dir) {
         setHostClassNames(
@@ -21,7 +21,7 @@ export function applyIconDirection(
                 'rotate-180': false,
                 '-rotate-90': false,
             },
-            elementRef
+            elementRef,
         );
     } else {
         const order = [IconDirection.RIGHT, IconDirection.DOWN, IconDirection.LEFT, IconDirection.UP];
@@ -34,7 +34,7 @@ export function applyIconDirection(
                 'rotate-180': dir === circularAccess(order, start + 2),
                 '-rotate-90': dir === circularAccess(order, start + 3),
             },
-            elementRef
+            elementRef,
         );
     }
 }

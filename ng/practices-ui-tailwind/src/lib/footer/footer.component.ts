@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { NgClass } from '@angular/common';
@@ -14,7 +14,5 @@ export class PuiFooterComponent {
     /**
      * Sets the breakpoint for when the items should be aligned horizontally and not be wrapping anymore.
      */
-    @Input()
-    flexBreakpoint: 'md' | 'lg' = 'md';
+    readonly flexBreakpoint = input<'md' | 'lg'>('md');
 }
-

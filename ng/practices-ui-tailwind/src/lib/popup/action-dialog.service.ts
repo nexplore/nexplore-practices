@@ -148,24 +148,21 @@ export class PuiActionDialogService {
             options?: { status?: { blocking?: boolean } };
         };
 
-        if (dialogRef.componentInstance) {
-            if (actionConfig.command) {
-                (dialogRef.componentInstance as unknown as { command: CommandLike }).command =
-                    actionConfig.command as unknown as CommandLike;
-            } else {
-                (dialogRef.componentInstance as unknown as { command: (action: TAction) => TAction }).command = (
-                    action: TAction,
-                ) => action;
+        const componentRef = dialogRef.componentRef;
+        const component = dialogRef.componentInstance;
+
+        if (componentRef) {
+            componentRef.setInput(
+                'command',
+                actionConfig.command ?? ((action: TAction) => action),
+            );
+
+            if (actionConfig.hideCloseButton !== undefined) {
+                componentRef.setInput('hideCloseButton', actionConfig.hideCloseButton);
             }
-        }
 
-        if (actionConfig.hideCloseButton !== undefined && dialogRef.componentInstance) {
-            dialogRef.componentInstance.hideCloseButton = actionConfig.hideCloseButton;
-        }
-
-        if (dialogRef.componentInstance) {
             if (actionConfig.actions instanceof Array) {
-                dialogRef.componentInstance.setActions(actionConfig.actions);
+                componentRef.setInput('actions', actionConfig.actions);
             } else if (typeof actionConfig.actions === 'object') {
                 const templateMap = (actionConfig.actionTemplates ?? PUIBE_DIALOG_ACTIONS) as unknown as Record<
                     string,
@@ -178,48 +175,42 @@ export class PuiActionDialogService {
                         command: typeof action === 'function' || isCommand(action) ? action : () => action,
                     } as unknown as TAction;
                 });
-                dialogRef.componentInstance.setActions(built as TAction[]);
+                componentRef.setInput('actions', built);
             }
-        }
 
-        if (dialogRef.componentInstance) {
             if (actionConfig.title) {
-                dialogRef.componentInstance.title = actionConfig.title;
+                componentRef.setInput('title', actionConfig.title);
             } else if (actionConfig.titleKey) {
-                dialogRef.componentInstance.title = this._translate.instant(actionConfig.titleKey);
+                componentRef.setInput('title', this._translate.instant(actionConfig.titleKey));
             }
-        }
 
-        if (dialogRef.componentInstance) {
             if (actionConfig.subtitle) {
-                dialogRef.componentInstance.subtitle = actionConfig.subtitle;
+                componentRef.setInput('subtitle', actionConfig.subtitle);
             } else if (actionConfig.subtitleKey) {
-                dialogRef.componentInstance.subtitle = this._translate.instant(actionConfig.subtitleKey);
+                componentRef.setInput('subtitle', this._translate.instant(actionConfig.subtitleKey));
             }
-        }
 
-        if (dialogRef.componentInstance) {
             if (actionConfig.content) {
-                dialogRef.componentInstance.content = actionConfig.content;
+                componentRef.setInput('content', actionConfig.content);
             } else if (actionConfig.contentKey) {
-                dialogRef.componentInstance.content = this._translate.instant(actionConfig.contentKey);
+                componentRef.setInput('content', this._translate.instant(actionConfig.contentKey));
+            }
+
+            if (actionConfig.contentInputs) {
+                componentRef.setInput('contentInputs', actionConfig.contentInputs);
             }
         }
 
-        if (actionConfig.contentInputs && dialogRef.componentInstance) {
-            dialogRef.componentInstance.contentInputs = actionConfig.contentInputs;
-        }
-
-        const allCommands: CommandLike[] = dialogRef.componentInstance
+        const allCommands: CommandLike[] = component
             ? (
                   [
-                      dialogRef.componentInstance.command,
-                      ...(dialogRef.componentInstance.actions ?? []).map((a) => a.command),
+                      component.command,
+                      ...(component.actions() ?? []).map((a) => a.command),
                   ].filter(Boolean) as CommandLike[]
               ).filter((cmd) => isCommand(cmd))
             : [];
 
-        const closeAction = dialogRef.componentInstance?.actions?.find((a) => a?.representsDialogClose);
+        const closeAction = component?.actions()?.find((a) => a?.representsDialogClose);
         if (closeAction) {
             const closedSub = dialogRef.closed.subscribe(() => {
                 // Cancel all running commands
@@ -233,7 +224,7 @@ export class PuiActionDialogService {
                 if (closeAction.command) {
                     tryTriggerCommand(closeAction.command);
                 } else {
-                    dialogRef.componentInstance?.command?.trigger(closeAction);
+                    component?.command?.trigger(closeAction);
                 }
             });
             // Store subscription to avoid lint warning (could be managed for cleanup if needed)
@@ -250,11 +241,7 @@ export class PuiActionDialogService {
                 debounceTime(1),
                 takeUntil(dialogRef.closed),
             )
-            .subscribe((busy) => {
-                if (dialogRef.componentInstance) {
-                    dialogRef.componentInstance.busy = busy;
-                }
-            });
+            .subscribe((busy) => componentRef?.setInput('busy', busy));
         (dialogRef as unknown as { _busySub?: Subscription })._busySub = busySub;
 
         const errors$ = actionConfig.errorClosesDialog
@@ -280,4 +267,3 @@ export class PuiActionDialogService {
         return result;
     }
 }
-

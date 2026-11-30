@@ -1,7 +1,15 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, HostListener, inject } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    Directive,
+    effect,
+    ElementRef,
+    HostListener,
+    inject,
+    untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { combineLatest } from 'rxjs';
 import { PuiTableComponent } from '../table/table.component';
 import { setHostClassNames } from '../util/utils';
 import { PuiSelectableDirective, PuiSelectionDirective } from './selection.directive';
@@ -17,7 +25,7 @@ export class PuiTableSelectionCheckboxComponent {
     private _selectableRow = inject(PuiSelectableDirective, { optional: true });
     private _selectionTable = inject(PuiSelectionDirective);
 
-    readonly checked$ = this._selectableRow?.selected$ ?? this._selectionTable.selectAll;
+    readonly checked$ = this._selectableRow?.selected$ ?? this._selectionTable.selectAll$;
 
     onChange(checked: boolean) {
         if (this._selectableRow) {
@@ -37,12 +45,13 @@ export class PuiTableSelectionDirective {
         const table = inject(PuiTableComponent);
         const selection = inject(PuiSelectionDirective);
 
-        const _selectionModeSub = selection.selectionMode$.subscribe((selectionMode) => {
-            if (selectionMode === 'multi') {
-                table.beforeColumnTemplate = { componentType: PuiTableSelectionCheckboxComponent };
-            } else {
-                table.beforeColumnTemplate = null;
-            }
+        effect(() => {
+            const selectionMode = selection.currentSelectionMode();
+            untracked(() =>
+                table.setBeforeColumnTemplate(
+                    selectionMode === 'multi' ? { componentType: PuiTableSelectionCheckboxComponent } : null,
+                ),
+            );
         });
     }
 }
@@ -57,18 +66,16 @@ export class PuiTableSelectableDirective {
 
     @HostListener('click')
     onClick() {
-        if (this._host.selectable && this._host.selectionMode === 'single') {
+        if (this._host.currentSelectable() && this._host.selectionMode === 'single') {
             this._host.toggle();
         }
     }
 
     constructor() {
-        const _rowSelectableSub = combineLatest([
-            this._host.selected$,
-            this._host.selectable$,
-            this._host.selectionMode$,
-        ]).subscribe(([isSelected, isSelectable, selectionMode]) => {
-            const isSingleSelect = selectionMode === 'single';
+        effect(() => {
+            const isSelected = this._host.isSelected();
+            const isSelectable = !!this._host.currentSelectable();
+            const isSingleSelect = this._host.selectionMode === 'single';
             setHostClassNames(
                 {
                     ['transition-all duration-200 cursor-pointer active:scale-x-95']: isSelectable && isSingleSelect,
@@ -83,4 +90,3 @@ export class PuiTableSelectableDirective {
         });
     }
 }
-

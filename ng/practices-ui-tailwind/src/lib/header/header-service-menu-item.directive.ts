@@ -1,10 +1,10 @@
-import { Directive, ElementRef, HostBinding, Input, OnDestroy, OnInit, Renderer2, inject } from '@angular/core';
+import { Directive, ElementRef, HostBinding, OnDestroy, OnInit, Renderer2, computed, inject, input } from '@angular/core';
 import { IsActiveMatchOptions } from '@angular/router';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { takeUntil } from 'rxjs';
 
-import { MenuItemService } from '../menu-item.service';
+import { MenuItemService, connectMenuItemInputs } from '../menu-item.service';
 import {
     createScreenReaderTextElement,
     removeParentElementFromDom,
@@ -36,27 +36,30 @@ export class PuiHeaderServiceMenuItemDirective implements OnInit, OnDestroy {
     @HostBinding('class')
     className = className;
 
-    // eslint-disable-next-line @angular-eslint/no-input-rename
-    @Input('navLink')
-    @Input()
-    set routerLink(value: string) {
-        this._menuItemService.setRouterLink(value);
+    readonly routerLink = input<string | null>();
+
+    /** Alias for `routerLink` */
+    readonly navLink = input<string | null>();
+
+    readonly routerLinkActiveOptions = input<IsActiveMatchOptions>();
+
+    /** Alias for `routerLinkActiveOptions` */
+    readonly navLinkActiveOptions = input<IsActiveMatchOptions>();
+
+    readonly isActive = input<boolean | null>();
+
+    /** The effective router link, either from `navLink` or `routerLink` */
+    protected readonly effectiveRouterLink = computed(() => this.navLink() ?? this.routerLink());
+
+    constructor() {
+        connectMenuItemInputs(this._menuItemService, {
+            routerLink: this.effectiveRouterLink,
+            routerLinkActiveOptions: computed(() => this.navLinkActiveOptions() ?? this.routerLinkActiveOptions()),
+            isActive: this.isActive,
+        });
     }
 
-    // eslint-disable-next-line @angular-eslint/no-input-rename
-    @Input('navLinkActiveOptions')
-    @Input()
-    set routerLinkActiveOptions(value: IsActiveMatchOptions) {
-        this._menuItemService.setRouterLinkActiveOptions(value);
-    }
-
-    @Input()
-    set isActive(value: boolean) {
-        this._menuItemService.setIsActive(value);
-    }
-
-    @Input()
-    withAnimation = true;
+    readonly withAnimation = input(true);
 
     private screenReaderTextElement: HTMLSpanElement | null = null;
     private _activeSub: import('rxjs').Subscription | null = null;
@@ -83,13 +86,12 @@ export class PuiHeaderServiceMenuItemDirective implements OnInit, OnDestroy {
     private setClassNames(isActive: boolean) {
         setHostClassNames(
             {
-                [withAnimationClassNames]: this.withAnimation,
-                [withoutAnimationClassNames]: !this.withAnimation,
-                [inactiveClassNames]: this.withAnimation && !isActive,
-                [activeClassNames]: this.withAnimation && isActive,
+                [withAnimationClassNames]: this.withAnimation(),
+                [withoutAnimationClassNames]: !this.withAnimation(),
+                [inactiveClassNames]: this.withAnimation() && !isActive,
+                [activeClassNames]: this.withAnimation() && isActive,
             },
             this._elementRef,
         );
     }
 }
-

@@ -1,6 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostBinding, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, booleanAttribute, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
@@ -42,60 +42,54 @@ export class PuiBreadcrumbItemComponent {
 
     readonly classNamesActive = 'font-normal text-dark-gray-50-solid hover:cursor-text hover:text-dark-gray-50-solid';
 
-    @Input()
-    routerLink: string | string[] = '';
+    readonly routerLink = input<string | string[] | undefined>('');
 
-    @Input()
-    routerConfig: PuiMetaRoutes | null = null;
+    readonly routerConfig = input<PuiMetaRoutes | null>(null);
 
     /** If true, then on click, will open the side-navigation instead of navigating to the link */
-    @Input()
-    shouldOpenSideNav = false;
+    readonly shouldOpenSideNav = input(false, { transform: booleanAttribute });
 
-    @Input()
-    active = false;
+    readonly active = input(false);
 
-    @Input()
-    href: string | null = null;
+    readonly href = input<string | null | undefined>(null);
 
-    @Input()
-    target: string | null = null;
+    readonly target = input<string | null | undefined>(null);
 
-    @Input()
-    rel: string | null = null;
+    readonly rel = input<string | null | undefined>(null);
 
-    @Input()
-    hasHomeIcon: boolean | null = null;
+    readonly hasHomeIcon = input<boolean | null>(null);
 
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
-    @Input()
-    data: unknown;
+    readonly data = input<unknown>(undefined);
 
     get renderType() {
-        if (this.shouldOpenSideNav) {
+        const routerLink = this.routerLink();
+        if (this.shouldOpenSideNav()) {
             return 'sideNav';
-        } else if (this.href) {
+        } else if (this.href()) {
             return 'anchor';
-        } else if (this.routerLink || this.routerLink === '') {
+        } else if (routerLink || routerLink === '') {
             return 'routerLink';
         }
         return 'default';
     }
 
     get isHome() {
-        if (this.hasHomeIcon !== undefined) {
-            return this.hasHomeIcon;
+        const hasHomeIcon = this.hasHomeIcon();
+        if (hasHomeIcon !== undefined) {
+            return hasHomeIcon;
         }
 
-        if (this.routerLink instanceof Array) {
-            const tree = this.router?.createUrlTree(this.routerLink);
+        const routerLink = this.routerLink();
+        if (routerLink instanceof Array) {
+            const tree = this.router?.createUrlTree(routerLink);
             if (tree) {
                 return tree.toString() === '/';
             } else {
-                return this.routerLink.length === 0;
+                return routerLink.length === 0;
             }
         }
-        return this.routerLink === '/';
+        return routerLink === '/';
     }
 
     openSidenav() {
@@ -103,11 +97,10 @@ export class PuiBreadcrumbItemComponent {
             console.error('pui-breadcrumbs: Cannot call `openRouteInSideMenu` as PuiShellService not available!');
         } else {
             this.shellService.openRouteInSideMenu({
-                routerLink: this.href ?? this.routerLink,
-                routerConfig: this.routerConfig,
+                routerLink: this.href() ?? this.routerLink() ?? '',
+                routerConfig: this.routerConfig() ?? undefined,
                 disableExpandPathToCurrentUrl: true,
             });
         }
     }
 }
-

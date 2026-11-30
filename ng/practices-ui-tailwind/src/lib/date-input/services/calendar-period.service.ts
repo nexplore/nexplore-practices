@@ -57,7 +57,7 @@ export class PuiCalendarPeriodService {
         }
     }
 
-    format(type: CalendarPeriodType, date: Date) {
+    format(type: CalendarPeriodType, date: Date | null | undefined) {
         if (!date || isNaN(date.getTime())) {
             return '';
         }
@@ -72,7 +72,7 @@ export class PuiCalendarPeriodService {
         }
     }
 
-    formatLong(type: CalendarPeriodType, date: Date) {
+    formatLong(type: CalendarPeriodType, date: Date | null | undefined) {
         if (!date || isNaN(date.getTime())) {
             return '';
         }
@@ -283,4 +283,3 @@ export class PuiCalendarPeriodService {
         return year >= start && year <= end;
     }
 }
-

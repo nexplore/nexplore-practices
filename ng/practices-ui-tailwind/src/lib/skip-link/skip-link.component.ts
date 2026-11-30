@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
 
 @Component({
@@ -9,15 +9,14 @@ import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuiSkipLinkComponent {
-    @Input() href = '';
+    readonly href = input('');
 
     onClick(ev: Event) {
-        if (this.href?.startsWith('#')) {
+        if (this.href()?.startsWith('#')) {
             setTimeout(() => {
-                document.querySelector<HTMLElement>(this.href)?.focus();
+                document.querySelector<HTMLElement>(this.href())?.focus();
             });
             ev.preventDefault();
         }
     }
 }
-

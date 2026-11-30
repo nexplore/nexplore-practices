@@ -187,7 +187,7 @@ export {
     getHrefRelativePath,
     getWindowHrefRelativePath,
     normalizeUrlForComparision,
-    PuiMetaRouteMatch,
+    type PuiMetaRouteMatch,
 } from './lib/util/router.utils';
 
 export * from './lib/dirty-guard/types';

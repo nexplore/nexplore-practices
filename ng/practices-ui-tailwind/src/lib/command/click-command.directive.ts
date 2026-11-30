@@ -1,4 +1,4 @@
-import { Directive, inject, Input } from '@angular/core';
+import { Directive, effect, inject, input, untracked } from '@angular/core';
 import { CombinedCommandInput } from '@nexplore/practices-ui';
 
 import { PuiMigratingClickCommandHostDirective } from './migrating-click-command-host.directive';
@@ -17,15 +17,18 @@ import { PuiMigratingClickCommandHostDirective } from './migrating-click-command
     ],
 })
 export class PuiClickCommandDirective<TArgs, TResult, TCommandInput extends CombinedCommandInput<TArgs, TResult>> {
-    private readonly _migratingClickCommandHostDirective = inject(
-        PuiMigratingClickCommandHostDirective<TArgs, TResult, TCommandInput>,
-    );
+    private readonly _migratingClickCommandHostDirective = inject<
+        PuiMigratingClickCommandHostDirective<TArgs, TResult, TCommandInput>
+    >(PuiMigratingClickCommandHostDirective);
 
-    @Input()
-    set puiClickCommand(v: '' | TCommandInput) {
-        if (v !== '') {
-            this._migratingClickCommandHostDirective.clickCommand = v;
-        }
+    readonly puiClickCommand = input<'' | TCommandInput | undefined>(undefined);
+
+    constructor() {
+        effect(() => {
+            const v = this.puiClickCommand();
+            if (v !== '' && v !== undefined) {
+                untracked(() => this._migratingClickCommandHostDirective.setClickCommand(v));
+            }
+        });
     }
 }
-

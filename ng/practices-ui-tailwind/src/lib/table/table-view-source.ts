@@ -1,9 +1,7 @@
-export {
+export type {
     TableColumn,
     TableColumnDefinitions,
     TableColumnItem,
-    TableViewSource,
     TableViewSourceConfig,
-    patchTableColumn,
-    upsertTableColumn,
 } from '@nexplore/practices-ng-list-view-source';
+export { TableViewSource, patchTableColumn, upsertTableColumn } from '@nexplore/practices-ng-list-view-source';

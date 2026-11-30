@@ -1,16 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 
-import {
-    ChangeDetectionStrategy,
-    Component,
-    EventEmitter,
-    HostBinding,
-    Input,
-    Output,
-    computed,
-    inject,
-    signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CalendarPeriodItem, CalendarPeriodRow } from '../../services/calendar-period.service';
 import { PuiCalendarYearViewService } from '../../services/calendar-year-view.service';
@@ -24,6 +14,7 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
     templateUrl: './calendar-year-view.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
+    host: { '[class]': 'className' },
     imports: [
         PuiCalendarItemComponent,
         PuiCalendarGridLayoutComponent,
@@ -35,12 +26,15 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
 export class PuiCalendarYearViewComponent {
     private _viewService = inject(PuiCalendarYearViewService);
 
-    @HostBinding('class')
     readonly className = 'flex flex-auto flex-col';
 
-    readonly viewDateSignal = signal<Date | null>(null);
-    readonly selectedDateSignal = signal<Date | null>(null);
-    readonly focusedDateSignal = signal<Date | null>(null);
+    readonly view = input<Date | null | undefined>(null);
+    readonly selected = input<Date | null | undefined>(null);
+    readonly focused = input<Date | null | undefined>(null);
+
+    readonly viewDateSignal = computed(() => this.view() ?? null);
+    readonly selectedDateSignal = computed(() => this.selected() ?? null);
+    readonly focusedDateSignal = computed(() => this.focused() ?? null);
 
     readonly dateRowsSignal = computed(() => this._getYearsForDecade(this.viewDateSignal()));
 
@@ -54,39 +48,22 @@ export class PuiCalendarYearViewComponent {
         return view ? this._viewService.getYearRangeLabel(view.getFullYear()) : '';
     });
 
-    @Input()
-    set view(value: Date) {
-        this.viewDateSignal.set(value);
-    }
+    readonly disabled = input(false);
 
-    @Input()
-    set selected(value: Date) {
-        this.selectedDateSignal.set(value);
-    }
+    readonly itemDisabledHandler = input<(item: CalendarPeriodItem) => boolean>();
 
-    @Input()
-    set focused(value: Date) {
-        this.focusedDateSignal.set(value);
-    }
-
-    @Input()
-    disabled = false;
-
-    @Input()
-    itemDisabledHandler?: (item: CalendarPeriodItem) => boolean;
-
-    @Output()
-    readonly clickItem = new EventEmitter<CalendarPeriodItem>();
+    readonly clickItem = output<CalendarPeriodItem>();
 
     trackByShortLabel = (_: number, item: CalendarPeriodItem) => item.labelShort;
 
     isItemDisabled(item: CalendarPeriodItem) {
-        if (this.disabled) {
+        if (this.disabled()) {
             return true;
         }
 
-        if (this.itemDisabledHandler) {
-            return this.itemDisabledHandler(item);
+        const itemDisabledHandler = this.itemDisabledHandler();
+        if (itemDisabledHandler) {
+            return itemDisabledHandler(item);
         }
 
         return false;
@@ -135,4 +112,3 @@ export class PuiCalendarYearViewComponent {
         return null;
     }
 }
-

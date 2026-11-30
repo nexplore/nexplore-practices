@@ -1,5 +1,17 @@
 import { AsyncPipe, NgClass } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, ContentChildren, ElementRef, forwardRef, Injector, Input, QueryList, ViewEncapsulation, inject } from '@angular/core';
+import {
+    AfterViewInit,
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    forwardRef,
+    Injector,
+    ViewEncapsulation,
+    contentChildren,
+    effect,
+    inject,
+    input,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { PuiFormFieldDirective, PuiFormFieldService, PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { DestroyService } from '@nexplore/practices-ui';
@@ -18,13 +30,13 @@ import { PuiRadioButtonComponent } from './radio-button.component';
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-    NgClass,
-    PuiIconInvalidComponent,
-    AsyncPipe,
-    TranslateModule,
-    PuiIconSpinnerComponent,
-    PuiReadonlyLabelValueComponent
-],
+        NgClass,
+        PuiIconInvalidComponent,
+        AsyncPipe,
+        TranslateModule,
+        PuiIconSpinnerComponent,
+        PuiReadonlyLabelValueComponent,
+    ],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -54,50 +66,38 @@ export class PuiRadioButtonGroupComponent implements ControlValueAccessor, After
 
     private _touched = false;
 
-    @Input()
-    useSmallTextForReadonlyLabel: boolean | null = null;
+    readonly useSmallTextForReadonlyLabel = input<boolean | null>(null);
 
-    @Input()
-    set name(value: string) {
-        this._radioButtonGroupService.setName(value);
-    }
+    readonly name = input<string>();
 
-    @Input()
-    set hideOptional(value: boolean) {
-        this._radioButtonGroupService.setHideOptional(value);
-    }
+    readonly hideOptional = input(false);
 
-    @Input()
-    legend: string;
+    readonly legend = input<string>();
 
-    @Input()
-    isLegendSrOnly = false;
+    readonly isLegendSrOnly = input(false);
 
-    @Input()
-    legendAsLabel = false;
+    readonly legendAsLabel = input(false);
 
-    @Input()
-    hint: string;
+    readonly hint = input<string>();
 
-    @Input()
-    displayInline = false;
+    readonly displayInline = input(false);
 
-    @Input()
-    gapVariant: 'default' | 'large' = 'default';
+    readonly gapVariant = input<'default' | 'large'>('default');
 
-    @Input()
-    hideGroupBorder = false;
+    readonly hideGroupBorder = input(false);
 
-    @Input()
-    readonlyEmptyValuePlaceholder: string;
+    readonly readonlyEmptyValuePlaceholder = input<string>();
 
-    @ContentChildren(PuiRadioButtonComponent, { descendants: true })
-    private radioButtons: QueryList<PuiRadioButtonComponent>;
+    private readonly radioButtons = contentChildren(PuiRadioButtonComponent, { descendants: true });
 
     name$ = this._radioButtonGroupService.name$;
 
     readonly labelOfSelectedRadio$ = this._radioButtonGroupService.value$.pipe(
-        map((value) => this.radioButtons.find((item) => item.value === value)?.label),
+        map((value) =>
+            this.radioButtons()
+                .find((item) => item.value() === value)
+                ?.label(),
+        ),
     );
 
     // TODO: Rethink naming of all these observables. They are confusing in the sense that they are not affecting the underlying
@@ -114,6 +114,17 @@ export class PuiRadioButtonGroupComponent implements ControlValueAccessor, After
     pending$ = this._radioButtonGroupService.pending$;
 
     dirty$ = this._radioButtonGroupService.elementState$.pipe(map((state) => state.dirty));
+
+    constructor() {
+        effect(() => {
+            const name = this.name();
+            if (name != null) {
+                this._radioButtonGroupService.setName(name);
+            }
+        });
+
+        effect(() => this._radioButtonGroupService.setHideOptional(this.hideOptional()));
+    }
 
     errors$ = this._radioButtonGroupService.errors$.pipe(
         map((errors) => {
@@ -167,4 +178,3 @@ export class PuiRadioButtonGroupComponent implements ControlValueAccessor, After
         return value.charAt(0).toUpperCase() + value.slice(1);
     }
 }
-

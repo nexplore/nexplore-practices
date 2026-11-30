@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostBinding, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular/core';
 
 @Component({
     standalone: true,
@@ -12,16 +12,13 @@ export class PuiPanelComponent {
     @HostBinding('class')
     className = 'block';
 
-    @Input() heading: string | null = null;
+    readonly heading = input<string | null>(null);
 
-    @Input() headingLevel = '2';
+    readonly headingLevel = input('2');
 
-    @Input() caption: string | null = null;
+    readonly caption = input<string | null>(null);
 
-    @Input()
-    variant: 'highlight' | 'white' = 'highlight';
+    readonly variant = input<'highlight' | 'white'>('highlight');
 
-    @Input()
-    addItemPadding = true;
+    readonly addItemPadding = input(true);
 }
-

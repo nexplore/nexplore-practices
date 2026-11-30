@@ -1,5 +1,5 @@
 export {
-    FormFieldIconConfig,
+    type FormFieldIconConfig,
     PuiFormFieldService as FormFieldService,
-    FormFieldStatus,
+    type FormFieldStatus,
 } from '@nexplore/practices-ng-forms';

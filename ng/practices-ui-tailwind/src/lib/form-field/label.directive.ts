@@ -1,6 +1,7 @@
-import { Directive, ElementRef, HostBinding, Input, OnInit, inject } from '@angular/core';
+import { Directive, ElementRef, HostBinding, OnInit, booleanAttribute, inject, input } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { DestroyService } from '@nexplore/practices-ui';
-import { BehaviorSubject, combineLatest, Observable, takeUntil } from 'rxjs';
+import { combineLatest, Observable, takeUntil } from 'rxjs';
 import { combineLatestWith } from 'rxjs/operators';
 import { setHostAttr, setHostClassNames } from '../util/utils';
 import { PuiFormFieldComponent } from './form-field.component';
@@ -23,12 +24,9 @@ export class PuiLabelDirective implements OnInit {
     private _formFieldComponent = inject(PuiFormFieldComponent);
     private _destroy$ = inject(DestroyService);
 
-    private _alwaysVisibleSubject = new BehaviorSubject<boolean>(false);
+    readonly alwaysVisible = input(false, { transform: booleanAttribute });
 
-    @Input()
-    set alwaysVisible(value: boolean) {
-        this._alwaysVisibleSubject.next(value);
-    }
+    private readonly _alwaysVisible$ = toObservable(this.alwaysVisible);
 
     @HostBinding('class')
     className = className;
@@ -38,7 +36,7 @@ export class PuiLabelDirective implements OnInit {
             .pipe(takeUntil(this._destroy$))
             .subscribe((id) => setHostAttr('for', id, this._elementRef));
 
-        combineLatest([this._alwaysVisibleSubject, this._formFieldComponent.shouldShowLabelAboveField$])
+        combineLatest([this._alwaysVisible$, this._formFieldComponent.shouldShowLabelAboveField$])
             .pipe(takeUntil(this._destroy$))
             .subscribe(([alwaysVisible, shouldShowLabelAboveField]) => {
                 const hidden = !shouldShowLabelAboveField && !alwaysVisible;
@@ -48,16 +46,17 @@ export class PuiLabelDirective implements OnInit {
         this._formFieldService.displayAsInvalid$
             .pipe(takeUntil(this._destroy$))
             .subscribe((displayAsInvalid) =>
-                setHostClassNames({ [invalidClassName]: displayAsInvalid }, this._elementRef),
+                setHostClassNames({ [invalidClassName]: !!displayAsInvalid }, this._elementRef),
             );
 
         this._getLabelText$()
-            .pipe(combineLatestWith(this._alwaysVisibleSubject), takeUntil(this._destroy$))
+            .pipe(combineLatestWith(this._alwaysVisible$), takeUntil(this._destroy$))
             .subscribe(([labelText, alwaysVisible]) => {
                 if (!alwaysVisible) {
                     this._formFieldService.setLabelAsPlaceholder(labelText);
                 } else {
-                    this._formFieldService.setLabelAsPlaceholder(null);
+                    // An empty label is treated like no label by the placeholder logic
+                    this._formFieldService.setLabelAsPlaceholder('');
                 }
             });
     }
@@ -83,4 +82,3 @@ export class PuiLabelDirective implements OnInit {
         });
     }
 }
-

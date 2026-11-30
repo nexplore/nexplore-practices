@@ -4,8 +4,9 @@ import {
     Component,
     HostBinding,
     HostListener,
-    Input,
-    ViewChild,
+    input,
+    signal,
+    viewChild,
 } from '@angular/core';
 import { PuiTwoColumnLayoutComponent } from '../common/two-column-container.component';
 import { PuiNavExpansionPanelComponent } from '../nav-expansion-panel/nav-expansion-panel.component';
@@ -25,13 +26,13 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
         if (this.updateActiveOnScroll) {
             const verticalOffset = window.pageYOffset || document.documentElement.scrollTop || 0;
             const headingIndex = this.getHeadingIndexFromVerticalOffset(verticalOffset);
-            this.navExpansionPanel.setActive(headingIndex);
+            this.navExpansionPanel().setActive(headingIndex);
         }
     }
 
     @HostBinding('class') className = 'block';
 
-    @Input() heading: string;
+    readonly heading = input<string>();
 
     /**
      * An array of heading + id selectors (specific headings using '#' or all headings with ids using '[id]').
@@ -54,15 +55,18 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
      * @remark Since the ids of the heading elements will be appended to the current url hash,
      * they must be slugified.
      */
-    @Input() headingSelectors: HeadingSelector[] = ['h1[id]', 'h2[id]', 'h3[id]', 'h4[id]', 'h5[id]', 'h6[id]'];
+    readonly headingSelectors = input<HeadingSelector[]>(['h1[id]', 'h2[id]', 'h3[id]', 'h4[id]', 'h5[id]', 'h6[id]']);
 
-    @ViewChild(PuiNavExpansionPanelComponent, { static: true }) navExpansionPanel: PuiNavExpansionPanelComponent;
+    readonly navExpansionPanel = viewChild.required(PuiNavExpansionPanelComponent);
 
-    @ViewChild(PuiTwoColumnLayoutComponent, { static: true }) twoColumnLayout: PuiTwoColumnLayoutComponent;
+    readonly twoColumnLayout = viewChild.required(PuiTwoColumnLayoutComponent);
 
-    private headingElements: HTMLHeadingElement[];
+    /** The texts of the heading elements, displayed in the nav expansion panel */
+    protected readonly navigationHeadings = signal<string[]>([]);
 
-    private inhibitScroll: ReturnType<typeof setTimeout>;
+    private headingElements: HTMLHeadingElement[] = [];
+
+    private inhibitScroll?: ReturnType<typeof setTimeout>;
 
     private updateActiveOnScroll = true;
 
@@ -71,7 +75,7 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
 
         if (index >= 0 && index < this.headingElements.length) {
             this.updateActiveOnScroll = false;
-            this.navExpansionPanel.setActive(index);
+            this.navExpansionPanel().setActive(index);
             this.headingElements[index].scrollIntoView({ behavior: 'smooth' });
 
             clearTimeout(this.inhibitScroll);
@@ -84,20 +88,21 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
     updateLocationHash(index: number) {
         const url = new URL(window.location.href);
         url.hash = index >= 0 && index < this.headingElements.length ? this.headingElements[index].id : '';
-        window.history.replaceState(null, null, url);
+        window.history.replaceState(null, '', url);
     }
 
     ngAfterViewInit() {
         this.loadHeadingElements();
 
-        this.navExpansionPanel.navigationHeadings = this.headingElements.map((h) => h.innerText);
-        this.navExpansionPanel.expansionPanel.isExpanded = true;
-        this.navExpansionPanel.clearActive();
+        const navExpansionPanel = this.navExpansionPanel();
+        this.navigationHeadings.set(this.headingElements.map((h) => h.innerText));
+        navExpansionPanel.expansionPanel().isExpanded.set(true);
+        navExpansionPanel.clearActive();
     }
 
     private loadHeadingElements() {
         this.headingElements = Array.from(
-            this.twoColumnLayout.leftColumnContent.nativeElement.querySelectorAll(this.headingSelectors.join(',')),
+            this.twoColumnLayout().leftColumnContent().nativeElement.querySelectorAll(this.headingSelectors().join(',')),
         ) as HTMLHeadingElement[];
     }
 
@@ -111,4 +116,3 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
         return -1;
     }
 }
-

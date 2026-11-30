@@ -1,6 +1,7 @@
 import { AsyncPipe, NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, OnDestroy, inject, input } from '@angular/core';
 import { PuiMarkControlService, PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, combineLatest, combineLatestWith, map, of, switchMap, takeUntil } from 'rxjs';
@@ -24,10 +25,10 @@ export class PuiCheckboxGroupComponent implements OnDestroy {
     private readonly _markControlService = inject(PuiMarkControlService, { optional: true });
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
-    @Input()
-    readonlyEmptyValuePlaceholder: string;
+    readonly readonlyEmptyValuePlaceholder = input<string>();
 
-    private readonly _hideOptionalSubject = new BehaviorSubject<boolean>(false);
+    readonly hideOptional = input(false);
+
     private readonly _checkboxesSubject = new BehaviorSubject<PuiCheckboxComponent[]>([]);
     private readonly _checkboxes$ = this._checkboxesSubject.asObservable();
 
@@ -50,7 +51,7 @@ export class PuiCheckboxGroupComponent implements OnDestroy {
                 (...values) =>
                     values
                         .map((value, index) => {
-                            return { label: checkboxes[index].label, checked: value }; // map checked value to checkbox label
+                            return { label: checkboxes[index].label(), checked: value }; // map checked value to checkbox label
                         })
                         .filter((value) => value.checked === true), // only checked checkboxes
             ),
@@ -61,7 +62,7 @@ export class PuiCheckboxGroupComponent implements OnDestroy {
     //       form-controls, but rather the visual representation of the control. E.g. `isOptional$` should be `displayAsOptional$`
     //       At the same time, the `invalid$` observable maybe deleted, since it is not used anywhere.
     readonly isOptional$ = this._allCheckboxesOptional$.pipe(
-        combineLatestWith(this._hideOptionalSubject),
+        combineLatestWith(toObservable(this.hideOptional)),
         map(([allCheckboxesOptional, hideOptional]) => allCheckboxesOptional && !hideOptional),
     );
 
@@ -97,7 +98,7 @@ export class PuiCheckboxGroupComponent implements OnDestroy {
             combineLatest(
                 checkboxes.map((c) => c.errors$),
                 (...errorArrays) =>
-                    []
+                    ([] as { key: string; param: unknown }[])
                         .concat(...errorArrays)
                         .filter((value, index, array) => array.findIndex((v2) => v2.key === value.key) === index),
             ),
@@ -118,31 +119,20 @@ export class PuiCheckboxGroupComponent implements OnDestroy {
     @HostBinding('class')
     className = 'inline-block';
 
-    @Input()
-    legend: string;
+    readonly legend = input<string>();
 
-    @Input()
-    isLegendSrOnly = false;
+    readonly isLegendSrOnly = input(false);
 
-    @Input()
-    legendAsLabel = false;
+    readonly legendAsLabel = input(false);
 
-    @Input()
-    hint: string;
+    readonly hint = input<string>();
 
-    @Input()
-    displayInline = false;
+    readonly displayInline = input(false);
 
-    @Input()
-    gapVariant: 'default' | 'large' = 'default';
+    readonly gapVariant = input<'default' | 'large'>('default');
 
-    @Input()
-    hideGroupBorder = false;
+    readonly hideGroupBorder = input(false);
 
-    @Input()
-    set hideOptional(value: boolean) {
-        this._hideOptionalSubject.next(value);
-    }
     constructor() {
         this._markControlService?.touched$.pipe(takeUntil(this._destroy$)).subscribe(() => {
             this.markAsTouched();
@@ -173,4 +163,3 @@ export class PuiCheckboxGroupComponent implements OnDestroy {
         });
     }
 }
-

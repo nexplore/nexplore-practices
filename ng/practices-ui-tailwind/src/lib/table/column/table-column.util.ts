@@ -13,7 +13,7 @@ export function firstCharToLower(str: string | undefined | null) {
     return str.slice(0, 1).toLowerCase() + str.slice(1);
 }
 
-export function combineTranslationPrefixAndKey(prefix: string, key: string) {
+export function combineTranslationPrefixAndKey(prefix: string | null | undefined, key: string | null | undefined) {
     if (prefix && key) {
         return prefix + firstCharToUpper(key);
     } else {
@@ -53,4 +53,3 @@ export function sortDirToLabelKey(sortDir: OrderDirection | null | undefined): s
             return null;
     }
 }
-

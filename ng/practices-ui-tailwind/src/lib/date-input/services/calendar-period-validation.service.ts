@@ -19,8 +19,8 @@ export class PuiCalendarPeriodValidationService {
     private readonly _calendarPeriodService = inject(PuiCalendarPeriodService);
 
     validateMinMax(
-        value: Date,
-        config: { periodType: CalendarPeriodType; min?: Date; max?: Date },
+        value: Date | null | undefined,
+        config: { periodType: CalendarPeriodType; min?: Date | null; max?: Date | null },
     ): ValidationErrors | null {
         if (value) {
             if (config.min && value < config.min) {
@@ -66,4 +66,3 @@ export class PuiCalendarPeriodValidationService {
         return false === new RegExp(fullDateRegexPattern[periodType])?.test(inputValue);
     }
 }
-

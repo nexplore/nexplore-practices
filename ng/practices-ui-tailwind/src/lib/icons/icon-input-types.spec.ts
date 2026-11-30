@@ -27,7 +27,7 @@ describe('icon inputs', () => {
         const element = document.createElement('div');
         applyIconDirection('left', 'right', element);
 
-        applyIconDirection(undefined as unknown as IconDirectionInput, 'right', element);
+        applyIconDirection(undefined, 'right', element);
 
         expect(element.classList.contains('rotate-180')).toBe(false);
     });

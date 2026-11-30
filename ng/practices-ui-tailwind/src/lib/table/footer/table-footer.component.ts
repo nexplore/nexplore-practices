@@ -1,5 +1,4 @@
-
-import { ChangeDetectionStrategy, Component, ContentChildren, HostBinding, QueryList } from '@angular/core';
+import { ChangeDetectionStrategy, Component, contentChildren, HostBinding } from '@angular/core';
 import { PuiTableRowComponent } from '../row/table-row.component';
 
 @Component({
@@ -16,7 +15,5 @@ export class PuiTableFooterComponent {
     @HostBinding('attr.role')
     role = 'rowgroup';
 
-    @ContentChildren(PuiTableRowComponent)
-    rows: QueryList<PuiTableRowComponent>;
+    readonly rows = contentChildren(PuiTableRowComponent);
 }
-

@@ -76,9 +76,9 @@ export class PuiCalendarFlyoutService {
             closeHandler();
         });
 
-        const calendar = _calendarOverlayRef.instance.calendar;
+        const calendar = _calendarOverlayRef.instance.calendar();
 
-        calendar.blurHandler = () => setTimeout(() => closeHandler());
+        calendar.blurHandlerSignal.set(() => setTimeout(() => closeHandler()));
         configureCalendar(calendar);
 
         calendar.focus();
@@ -86,4 +86,3 @@ export class PuiCalendarFlyoutService {
         return { close: closeHandler, overlayRef, calendar };
     }
 }
-

@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
+import { IconClassInput } from './icon.interface';
 
 @Component({
     standalone: true,
@@ -12,7 +13,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         y="0px"
         viewBox="0 0 12 8"
         xml:space="preserve"
-        [class]="colorClass"
+        [class]="colorClass()"
     >
         <path d="M10.7,0.9L6,5.7L1.3,0.9L0.6,1.6L6,7.1l5.4-5.5L10.7,0.9z" />
     </svg>`,
@@ -22,7 +23,5 @@ export class PuiIconArrowComponent extends PuiIconDirectiveBase {
      * @deprecated
      * TODO: Remove (not needed)
      */
-    @Input()
-    colorClass = '';
+    readonly colorClass = input<IconClassInput>('');
 }
-

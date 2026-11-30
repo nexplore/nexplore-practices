@@ -1,6 +1,5 @@
-import { AsyncPipe, NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, OnInit, inject } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
+import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
 import { PuiIconGoBackComponent } from '../icons/icon-go-back.component';
 import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
 import { setHostClassNames } from '../util/utils';
@@ -16,42 +15,30 @@ const rightArrowClassNames = '-ml-10 -mr-3';
     selector: 'pui-button-arrows',
     templateUrl: './button-arrows.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconGoBackComponent, PuiIconGoNextComponent, NgClass, AsyncPipe],
+    imports: [PuiIconGoBackComponent, PuiIconGoNextComponent, NgClass],
 })
-export class PuiButtonArrowsComponent implements OnInit, OnDestroy {
+export class PuiButtonArrowsComponent {
     private _parentButtonDirective = inject(PuiButtonDirective);
     private _elementRef = inject(ElementRef);
 
-    private _variantSubject = new BehaviorSubject<Variant>('right-arrow');
+    readonly variant = input<Variant>('right-arrow');
 
-    readonly fillClassName$ = this._parentButtonDirective.variant$.pipe(map((variant) => this.fillClassName(variant)));
+    readonly fillClassName = computed(() => this._fillClassName(this._parentButtonDirective.variant()));
 
-    @Input()
-    set variant(value: Variant) {
-        this._variantSubject.next(value);
-    }
-
-    get variant() {
-        return this._variantSubject.getValue();
-    }
-
-    ngOnInit() {
-        this._variantSubject.subscribe((variant) =>
+    constructor() {
+        effect(() => {
+            const variant = this.variant();
             setHostClassNames(
                 {
                     [leftArrowClassNames]: variant === 'left-arrow',
                     [rightArrowClassNames]: variant === 'right-arrow',
                 },
                 this._elementRef,
-            ),
-        );
+            );
+        });
     }
 
-    ngOnDestroy() {
-        this._variantSubject.complete();
-    }
-
-    private fillClassName(variant: ButtonVariant) {
+    private _fillClassName(variant: ButtonVariant) {
         switch (variant) {
             case 'primary':
             case 'danger-primary':
@@ -68,4 +55,3 @@ export class PuiButtonArrowsComponent implements OnInit, OnDestroy {
         }
     }
 }
-

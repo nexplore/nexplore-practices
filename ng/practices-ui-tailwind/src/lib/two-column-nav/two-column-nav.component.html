@@ -5,7 +5,8 @@
     <div right-column class="sticky top-4 self-start">
         <ng-content select="[above-nav]"></ng-content>
         <pui-nav-expansion-panel
-            [heading]="heading"
+            [heading]="heading()"
+            [navigationHeadings]="navigationHeadings()"
             (headingClicked)="scrollIntoView($event)"
             (activeIndexChanged)="updateLocationHash($event)"
         ></pui-nav-expansion-panel>

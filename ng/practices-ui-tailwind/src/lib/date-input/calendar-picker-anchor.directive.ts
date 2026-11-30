@@ -1,4 +1,16 @@
-import { Directive, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, inject } from '@angular/core';
+import {
+    DestroyRef,
+    Directive,
+    ElementRef,
+    HostListener,
+    OnInit,
+    computed,
+    inject,
+    input,
+    output,
+    signal,
+} from '@angular/core';
+import { outputToObservable } from '@angular/core/rxjs-interop';
 import { DestroyService } from '@nexplore/practices-ui';
 import { EMPTY, Observable, filter, switchMap, takeUntil } from 'rxjs';
 import { setHostAttr } from '../util/utils';
@@ -17,7 +29,7 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
     onKeydown(ev: KeyboardEvent) {
         if (ev.code === 'Enter' || ev.code === 'Space') {
             ev.preventDefault();
-            if (!this.disableCalendarKeyboardActivation) {
+            if (!this.disableCalendarKeyboardActivation()) {
                 this.toggleOverlayAndApplyPreviewDate({ side: 'start', initiator: 'keyboard' });
             } else if (this._flyoutRef) {
                 this._applyPreviewDate();
@@ -42,9 +54,8 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
     private readonly _destroy$ = inject(DestroyService);
     private _previewDate: Date | null = null;
     private _date: Date | null = null;
-    private _minDate: Date | null = null;
-    private _maxDate: Date | null = null;
     private _flyoutRef: PuiCalendarFlyoutRef | null = null;
+    private _isDestroyed = false;
 
     static readonly HOST_DIRECTIVE_FOR_INPUT = {
         directive: PuiCalendarPickerAnchorDirective,
@@ -66,75 +77,85 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
      * By default, The calendar popup will toggle open and closed when pressing ENTER or SPACE.
      * Set `true` to disable this behavior.
      */
-    @Input()
-    disableCalendarKeyboardActivation = false;
+    readonly disableCalendarKeyboardActivation = input(false);
 
-    @Input()
-    calendarViewMode: CalendarViewMode | undefined;
+    readonly calendarViewMode = input<CalendarViewMode | undefined>();
 
-    @Input()
-    type: CalendarPeriodType = 'date';
+    readonly type = input<CalendarPeriodType>('date');
 
-    @Input()
-    calendarAllowedViewModes: AllowedViewModesArray | undefined;
+    readonly calendarAllowedViewModes = input<AllowedViewModesArray | undefined>();
 
-    @Input()
-    calendarHideWeekLabels: boolean | undefined;
+    /** Fallback for `calendarAllowedViewModes`, set by the input directives (date, month, year) */
+    private readonly _defaultCalendarAllowedViewModes = signal<AllowedViewModesArray | undefined>(undefined);
 
-    @Input()
-    calendarHideTodayButton: boolean | undefined;
+    /** The allowed view modes of the calendar: the bound `calendarAllowedViewModes`, or the default of the input type. */
+    readonly effectiveCalendarAllowedViewModes = computed(
+        () => this.calendarAllowedViewModes() || this._defaultCalendarAllowedViewModes(),
+    );
 
-    @Input()
-    calendarInitialDate: DateInput | undefined;
+    readonly calendarHideWeekLabels = input<boolean | undefined>();
+
+    readonly calendarHideTodayButton = input<boolean | undefined>();
+
+    readonly calendarInitialDate = input<DateInput | undefined>();
 
     /** Set `true` to completely disable the calendar popup. */
-    @Input()
-    disableCalendar = false;
+    readonly disableCalendar = input(false);
 
-    @Input()
-    set min(value: DateInput) {
-        this._minDate = this._calendarPeriodService.parse(this.type, value, { strict: true });
+    readonly min = input<DateInput>();
+
+    readonly max = input<DateInput>();
+
+    /** The parsed `min` date */
+    readonly minDate = computed(() =>
+        this._calendarPeriodService.parse(this.type(), this.min() ?? null, { strict: true }),
+    );
+
+    /** The parsed `max` date */
+    readonly maxDate = computed(() =>
+        this._calendarPeriodService.parse(this.type(), this.max() ?? null, { strict: true }),
+    );
+
+    readonly calendarOpenChange = output<boolean>();
+
+    readonly calendarDateChange = output<Date>();
+
+    /** `calendarOpenChange` as observable */
+    readonly calendarOpenChange$ = outputToObservable(this.calendarOpenChange);
+
+    /** `calendarDateChange` as observable */
+    readonly calendarDateChange$ = outputToObservable(this.calendarDateChange);
+
+    /** Sets the allowed view modes that are used, if `calendarAllowedViewModes` is not bound. */
+    setDefaultCalendarAllowedViewModes(value: AllowedViewModesArray) {
+        this._defaultCalendarAllowedViewModes.set(value);
     }
 
-    get min(): Date | null {
-        return this._minDate;
+    constructor() {
+        inject(DestroyRef).onDestroy(() => (this._isDestroyed = true));
     }
-
-    @Input()
-    set max(value: DateInput) {
-        this._maxDate = this._calendarPeriodService.parse(this.type, value, { strict: true });
-    }
-
-    get max(): Date | null {
-        return this._maxDate;
-    }
-
-    @Output()
-    readonly calendarOpenChange = new EventEmitter<boolean>();
-
-    @Output()
-    readonly calendarDateChange = new EventEmitter<Date>();
 
     ngOnInit() {
-        setHostAttr('autocomplete', !this.disableCalendar && 'off', this._elementRef);
-        setHostAttr('aria-haspopup', !this.disableCalendar && 'dialog', this._elementRef);
+        const disableCalendar = this.disableCalendar();
+        setHostAttr('autocomplete', !disableCalendar && 'off', this._elementRef);
+        setHostAttr('aria-haspopup', !disableCalendar && 'dialog', this._elementRef);
 
-        const overlayOpenChange$ = this.calendarOpenChange.pipe(takeUntil(this._destroy$));
+        const overlayOpenChange$ = this.calendarOpenChange$.pipe(takeUntil(this._destroy$));
 
         const _overlayOpenChangeSubscription = overlayOpenChange$
             .pipe(
                 switchMap((open) => {
                     const calendar = this._flyoutRef?.calendar;
 
-                    setHostAttr('aria-controls', open && calendar?.id, this._elementRef);
+                    setHostAttr('aria-controls', (open && calendar?.getNativeElement().id) ?? false, this._elementRef);
                     setHostAttr('aria-haspopup', open && 'dialog', this._elementRef);
                     setHostAttr('aria-expanded', open ? 'true' : 'false', this._elementRef);
                     setHostAttr('aria-label', open && '', this._elementRef);
 
                     if (open) {
                         if (calendar) {
-                            calendar.selectedDate = this.getDate() ?? undefined;
-                            calendar.id = this._elementRef.nativeElement.id + '-datepicker';
+                            calendar.setSelectedDate(this.getDate() ?? undefined);
+                            calendar.setId(this._elementRef.nativeElement.id + '-datepicker');
                         }
 
                         return new Observable(() => {
@@ -152,7 +173,7 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
                                           this._previewDate = date;
                                           setHostAttr(
                                               'aria-label',
-                                              this._calendarPeriodService.format(this.type, date),
+                                              this._calendarPeriodService.format(this.type(), date),
                                               this._elementRef,
                                           );
                                       }),
@@ -185,7 +206,7 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
     }
 
     openOverlay({ side, initiator }: { side: 'start' | 'end'; initiator: 'button' | 'keyboard' }) {
-        if (this._flyoutRef || this.disableCalendar) {
+        if (this._flyoutRef || this.disableCalendar()) {
             return;
         }
 
@@ -193,30 +214,36 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
             side,
             anchorRef: this._elementRef,
             configureCalendar: (calendar) => {
-                calendar.selectedDate = this.getDate() ?? undefined;
-                calendar.min = this.min;
-                calendar.max = this.max;
-                if (this.calendarAllowedViewModes) {
-                    calendar.allowedViewModes = this.calendarAllowedViewModes;
+                calendar.setSelectedDate(this.getDate() ?? undefined);
+                calendar.setMin(this.minDate());
+                calendar.setMax(this.maxDate());
+                const calendarAllowedViewModes = this.effectiveCalendarAllowedViewModes();
+                if (calendarAllowedViewModes) {
+                    calendar.allowedViewModesSignal.set(calendarAllowedViewModes);
                 }
-                if (this.calendarViewMode) {
-                    calendar.viewMode = this.calendarViewMode;
+                const calendarViewMode = this.calendarViewMode();
+                if (calendarViewMode) {
+                    calendar.setViewMode(calendarViewMode);
                 }
-                if (this.type) {
-                    calendar.selectionMode = this.type;
+                const type = this.type();
+                if (type) {
+                    calendar.setSelectionMode(type);
                 }
-                if (this.calendarHideWeekLabels !== undefined) {
-                    calendar.hideWeekLabels = this.calendarHideWeekLabels;
+                const calendarHideWeekLabels = this.calendarHideWeekLabels();
+                if (calendarHideWeekLabels !== undefined) {
+                    calendar.hideWeekLabelsSignal.set(calendarHideWeekLabels);
                 }
-                if (this.calendarHideTodayButton !== undefined) {
-                    calendar.hideTodayButton = this.calendarHideTodayButton;
+                const calendarHideTodayButton = this.calendarHideTodayButton();
+                if (calendarHideTodayButton !== undefined) {
+                    calendar.hideTodayButtonSignal.set(calendarHideTodayButton);
                 }
-                if (this.calendarInitialDate !== undefined) {
-                    calendar.initialDate = this.calendarInitialDate;
+                const calendarInitialDate = this.calendarInitialDate();
+                if (calendarInitialDate !== undefined) {
+                    calendar.setInitialDate(calendarInitialDate);
                 }
 
-                const _keyboardSubmitSubscription = calendar.keyboardSubmit
-                    .pipe(takeUntil(this.calendarOpenChange.pipe(filter((open) => !open))))
+                const _keyboardSubmitSubscription = outputToObservable(calendar.keyboardSubmit)
+                    .pipe(takeUntil(this.calendarOpenChange$.pipe(filter((open) => !open))))
                     .subscribe((date) => {
                         if (date) {
                             this._setNewDate(date);
@@ -232,7 +259,10 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
                     });
             },
             onClose: () => {
-                this.calendarOpenChange.emit(false);
+                // The flyout may outlive this directive, emitting on a destroyed output would throw
+                if (!this._isDestroyed) {
+                    this.calendarOpenChange.emit(false);
+                }
                 this._flyoutRef = null;
             },
         });
@@ -247,7 +277,7 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
     setDate(date: Date | null) {
         this._date = date;
         if (this._flyoutRef?.calendar) {
-            this._flyoutRef.calendar.selectedDate = date ?? undefined;
+            this._flyoutRef.calendar.setSelectedDate(date ?? undefined);
         }
     }
 
@@ -268,4 +298,3 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
         }
     }
 }
-

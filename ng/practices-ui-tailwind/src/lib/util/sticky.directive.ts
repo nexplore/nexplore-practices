@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Directive, ElementRef, OnChanges, OnDestroy, OnInit, SimpleChanges, inject, input } from '@angular/core';
 import { getScrollParent, setClassNames } from './utils';
 
 @Directive({
@@ -12,20 +12,15 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
 
     private scrollParent: Element | Document | null = null;
 
-    @Input()
-    puiSticky: boolean | undefined = undefined;
+    readonly puiSticky = input<boolean | undefined>(undefined);
 
-    @Input()
-    puiStickyClass = '';
+    readonly puiStickyClass = input('');
 
-    @Input()
-    puiStickyThresholdPx = 0;
+    readonly puiStickyThresholdPx = input(0);
 
-    @Input()
-    puiStickyDir: 'top' | 'left' | 'right' | 'bottom' = 'top';
+    readonly puiStickyDir = input<'top' | 'left' | 'right' | 'bottom'>('top');
 
-    @Input()
-    puiStickyOffClass = '';
+    readonly puiStickyOffClass = input('');
 
     toggleClass: () => void = () => {
         const el = this.elementRef.nativeElement;
@@ -33,13 +28,14 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
 
         const parentRect =
             this.scrollParent === document
-                ? { [this.puiStickyDir]: 0 }
-                : ((this.scrollParent as Element | null)?.getBoundingClientRect?.() ?? { [this.puiStickyDir]: 0 });
+                ? { [this.puiStickyDir()]: 0 }
+                : ((this.scrollParent as Element | null)?.getBoundingClientRect?.() ?? { [this.puiStickyDir()]: 0 });
 
         const isSticky =
-            rect.height > 0 && rect[this.puiStickyDir] - parentRect[this.puiStickyDir] <= this.puiStickyThresholdPx;
+            rect.height > 0 &&
+            rect[this.puiStickyDir()] - parentRect[this.puiStickyDir()] <= this.puiStickyThresholdPx();
         setClassNames(
-            { [this.puiStickyClass]: isSticky, [this.puiStickyOffClass]: !isSticky },
+            { [this.puiStickyClass()]: isSticky, [this.puiStickyOffClass()]: !isSticky },
             this.elementRef.nativeElement,
         );
     };
@@ -62,9 +58,10 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
     }
 
     private updateSticky() {
-        if (this.puiSticky || (this.puiStickyClass && this.puiSticky === undefined)) {
+        const puiSticky = this.puiSticky();
+        if (puiSticky || (this.puiStickyClass() && puiSticky === undefined)) {
             this.elementRef.nativeElement.style.position = 'sticky';
-            this.elementRef.nativeElement.style[this.puiStickyDir] = `${this.puiStickyThresholdPx}px`;
+            this.elementRef.nativeElement.style[this.puiStickyDir()] = `${this.puiStickyThresholdPx()}px`;
 
             this.resizeObserver?.observe(this.elementRef.nativeElement);
 
@@ -73,8 +70,9 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
             this.scrollParent?.addEventListener('scroll', this.toggleClass);
         } else {
             this.elementRef.nativeElement.style.removeProperty('position');
-            if (this.puiStickyDir) {
-                this.elementRef.nativeElement.style.removeProperty(this.puiStickyDir);
+            const puiStickyDir = this.puiStickyDir();
+            if (puiStickyDir) {
+                this.elementRef.nativeElement.style.removeProperty(puiStickyDir);
             }
 
             this.resizeObserver?.disconnect();
@@ -83,4 +81,3 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
         }
     }
 }
-

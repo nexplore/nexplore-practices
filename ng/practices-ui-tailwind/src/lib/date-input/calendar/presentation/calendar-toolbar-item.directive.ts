@@ -1,44 +1,35 @@
-import { Directive, HostBinding, Input } from '@angular/core';
+import { Directive, computed, input } from '@angular/core';
 
 @Directive({
     selector: '[puiCalendarToolbarItem]',
     standalone: true,
+    host: {
+        '[class]': 'className',
+        '[class.cursor-not-allowed]': 'disabled()',
+        '[class.opacity-25]': 'disabled()',
+        '[class.cursor-pointer]': 'isClickableAndNotDisabled()',
+        '[class.hover:bg-surface-hover]': 'isClickableAndNotDisabled()',
+        '[class.cursor-default]': 'readonly()',
+        '[attr.slot]': 'slot()',
+        '[class.rounded-full]': 'roundedFull()',
+        '[class.rounded-md]': 'roundedMd()',
+    },
 })
 export class PuiCalendarToolbarItemDirective {
-    @HostBinding('class')
     readonly className =
         'max-sm:text-h5 inline-flex p-1 transition duration-100 ease-in-out justify-center items-center';
 
-    @HostBinding('class.cursor-not-allowed')
-    @HostBinding('class.opacity-25')
-    @Input()
-    disabled = false;
+    readonly disabled = input(false);
 
-    @Input()
-    clickable = false;
+    readonly clickable = input(false);
 
-    @HostBinding('class.cursor-pointer')
-    @HostBinding('class.hover:bg-surface-hover')
-    get isClickableAndNotDisabled() {
-        return this.clickable && !this.disabled;
-    }
+    readonly isClickableAndNotDisabled = computed(() => this.clickable() && !this.disabled());
 
-    @HostBinding('class.cursor-default')
-    get readonly(): boolean {
-        return !this.clickable;
-    }
+    readonly readonly = computed(() => !this.clickable());
 
-    @HostBinding('attr.slot')
-    @Input()
-    slot: 'left' | 'right' | 'left-before' | 'left-after' = 'left';
+    readonly slot = input<'left' | 'right' | 'left-before' | 'left-after'>('left');
 
-    @HostBinding('class.rounded-full')
-    @Input()
-    roundedFull = false;
+    readonly roundedFull = input(false);
 
-    @HostBinding('class.rounded-md')
-    get roundedMd() {
-        return !this.roundedFull;
-    }
+    readonly roundedMd = computed(() => !this.roundedFull());
 }
-

@@ -2,7 +2,7 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { BlockScrollStrategy, ViewportRuler } from '@angular/cdk/overlay';
 import { AsyncPipe, NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, ContentChild, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, computed, contentChild, effect, inject, input, output, untracked } from '@angular/core';
 import {
     AggregatedStatusInfo,
     StatusCategory,
@@ -47,66 +47,59 @@ export class PuiStatusHubComponent {
     private _blockScroll = new BlockScrollStrategy(this._viewportRuler, document);
 
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
-    data: any = {};
+    data: Record<string, unknown> = {};
 
-    @ContentChild(PuiErrorStatusDirective, { static: true }) readonly statusError!: PuiErrorStatusDirective;
+    readonly statusError = contentChild(PuiErrorStatusDirective);
 
     /**
      * Allows to override the default configuration of the status hub service.
      */
-    @Input()
-    set statusHubConfig(value: Partial<StatusHubConfig>) {
-        this._statusHub.config = { ...this._statusHub.config, ...value };
-    }
-
-    get statusHubConfig(): StatusHubConfig {
-        return this._statusHub.config;
-    }
+    readonly statusHubConfig = input<Partial<StatusHubConfig> | undefined>(undefined);
 
     /**
      * Configures the time in milliseconds, that incoming message/error-alerts will be throttled, to prevent flickering and information-overload.
      */
-    @Input()
-    alertThrottleTimeMs = 100;
+    readonly alertThrottleTimeMs = input(100);
 
     /**
      * Configures the time in milliseconds, which the busy spinner will wait until shown, preventing flickering and information-overload.
      */
-    @Input()
-    spinnerThrottleTimeMs = 2000;
+    readonly spinnerThrottleTimeMs = input(2000);
 
-    @Input()
-    disableDefaultProgressMessage = false;
+    readonly disableDefaultProgressMessage = input(false);
 
-    @Input()
-    set position(value: ToastPosition) {
-        this.positionClasses = this._getPositionClasses(value);
+    readonly position = input<ToastPosition>('bottom-left');
+
+    readonly dismissed = output<StatusEventExt>();
+
+    readonly positionClasses = computed(() => this._getPositionClasses(this.position()));
+
+    constructor() {
+        effect(() => {
+            const config = this.statusHubConfig();
+            untracked(() => this._applyStatusHubConfig(config));
+        });
     }
 
-    @Output()
-    dismissed = new EventEmitter<StatusEventExt>();
-
-    positionClasses: string = this._getPositionClasses('bottom-left');
-
     readonly progressMessage$ = this._statusHub.status$.pipe(
-        tap((aggregatedStatus) => (this.data.aggregatedStatus = aggregatedStatus)),
+        tap((aggregatedStatus) => (this.data['aggregatedStatus'] = aggregatedStatus)),
         map((s) => this._getProgressMessage(s)),
         switchMap((message, i) =>
-            message && i > 0 ? of(message).pipe(delay(this.spinnerThrottleTimeMs)) : of(message),
+            message && i > 0 ? of(message).pipe(delay(this.spinnerThrottleTimeMs())) : of(message),
         ), // Notice the delay prevents flickering
     );
 
     readonly busyNoMessage$ = combineLatest([this._statusHub.status$, this.progressMessage$]).pipe(
         map(([status, message]) => (message ? false : status.busy)),
-        tap((busy) => (this.data.busyNoMessage = busy)),
+        tap((busy) => (this.data['busyNoMessage'] = busy)),
         switchMap((message, i) =>
-            message && i > 0 ? of(message).pipe(delay(this.spinnerThrottleTimeMs)) : of(message),
+            message && i > 0 ? of(message).pipe(delay(this.spinnerThrottleTimeMs())) : of(message),
         ), // Notice the delay prevents flickering of the spinner
     );
 
     readonly busyAndBlocking$ = this._statusHub.busyAndBlocking$.pipe(
         tap((busyAndBlocking) => {
-            this.data.busyAndBlocking = busyAndBlocking;
+            this.data['busyAndBlocking'] = busyAndBlocking;
             if (busyAndBlocking) {
                 this._blockScroll.enable();
             } else {
@@ -115,21 +108,34 @@ export class PuiStatusHubComponent {
         }),
     );
 
-    readonly statusToasts$ = defer(() => this._statusHub.getLatestStatusEventsWithConfig$(this.statusHubConfig)).pipe(
+    readonly statusToasts$ = defer(() => {
+        // Make sure the configuration passed via input is applied before subscribing
+        this._applyStatusHubConfig(this.statusHubConfig());
+        return this._statusHub
+            .getLatestStatusEventsWithConfig$(this._statusHub.config)
+            .pipe(debounceTime(this.alertThrottleTimeMs())); // Debounce to prevent extreme fast flickering
+    }).pipe(
         tap((evs) => {
-            this.data.statusToasts = evs;
+            this.data['statusToasts'] = evs;
         }),
-        debounceTime(this.alertThrottleTimeMs), // Debounce to prevent extreme fast flickering
     );
 
     readonly trackByFn = (i: number, item: StatusEvent): number | undefined => item.timestamp ?? i;
 
-    private _getProgressMessage(status: AggregatedStatusInfo): string | null {
+    private _applyStatusHubConfig(value: Partial<StatusHubConfig> | undefined) {
+        if (value) {
+            this._statusHub.config = { ...this._statusHub.config, ...value };
+        }
+    }
+
+    private _getProgressMessage(
+        status: Pick<AggregatedStatusInfo, 'statusCategory'> & { progressMessage?: string | null },
+    ): string | null {
         if (status.progressMessage) {
             return status.progressMessage;
         }
 
-        if (!this.disableDefaultProgressMessage && status.statusCategory) {
+        if (!this.disableDefaultProgressMessage() && status.statusCategory) {
             const key = this._getMessageKeyForStatusCategory(status.statusCategory);
             if (key) {
                 return this._translate.instant(key);
@@ -184,4 +190,3 @@ export class PuiStatusHubComponent {
         return className;
     }
 }
-

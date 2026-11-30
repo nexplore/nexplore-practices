@@ -24,7 +24,7 @@ export class PuiSideOverlayPanelService {
 
     private _overlayRef: OverlayRef | null = null;
     private _panelInstance: PuiSideOverlayPanelComponent | null = null;
-    private _subscriptions: Subscription;
+    private _subscriptions: Subscription | null = null;
 
     /**
      * Indicates whether a side overlay panel is currently open.
@@ -104,42 +104,44 @@ export class PuiSideOverlayPanelService {
 
         const panelPortal = new ComponentPortal(PuiSideOverlayPanelComponent);
         const panelRef = this._overlayRef.attach(panelPortal);
-        this._panelInstance = panelRef.instance;
+        const panelInstance = panelRef.instance;
+        this._panelInstance = panelInstance;
 
         if (title) {
-            this._panelInstance.titleSignal.set(title);
+            panelRef.setInput('titleSignal', title);
         }
 
         if (titleKey) {
-            this._panelInstance.titleSignal.set(this._translateService.instant(titleKey));
+            panelRef.setInput('titleSignal', this._translateService.instant(titleKey));
         }
 
         if (content) {
-            this._panelInstance.loadContent(content);
+            panelInstance.loadContent(content);
         }
 
-        this._subscriptions = new Subscription();
+        const subscriptions = new Subscription();
+        this._subscriptions = subscriptions;
 
-        this._subscriptions.add(
+        subscriptions.add(
             this._overlayRef
                 .keydownEvents()
                 .pipe(takeUntilDestroyed(this._destroyRef))
                 .subscribe((event: KeyboardEvent) => {
                     if (event.key === 'Escape') {
-                        this._panelInstance.close();
+                        panelInstance.close();
                     }
                 }),
         );
 
-        this._subscriptions.add(
+        subscriptions.add(
             this._overlayRef
                 .backdropClick()
                 .pipe(takeUntilDestroyed(this._destroyRef))
-                .subscribe(() => this._panelInstance.close()),
+                .subscribe(() => panelInstance.close()),
         );
 
-        this._subscriptions.add(
-            outputToObservable(this._panelInstance.closed)
+        subscriptions.add(
+            outputToObservable(panelInstance.closed)
                 .pipe(takeUntilDestroyed(this._destroyRef))
                 .subscribe(() => this._close()),
         );
@@ -168,10 +170,8 @@ export class PuiSideOverlayPanelService {
     }
 
     private _close() {
-        if (this._subscriptions) {
-            this._subscriptions.unsubscribe();
-            this._subscriptions = null;
-        }
+        this._subscriptions?.unsubscribe();
+        this._subscriptions = null;
 
         if (!this._overlayRef) return;
         this._overlayRef?.dispose();

@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, forwardRef, inject, Input, Output } from '@angular/core';
+import { Component, forwardRef, inject, input, output } from '@angular/core';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { PuiMigratingClickCommandHostDirective } from '../command/migrating-click-command-host.directive';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
@@ -22,49 +22,33 @@ export class PuiTeaserComponent {
     private readonly _router = inject(Router, { optional: true });
     private readonly _activatedRoute = inject(ActivatedRoute, { optional: true });
 
-    @Input()
-    title = '';
+    readonly title = input('');
 
-    @Input()
-    titleLevel = '5';
+    readonly titleLevel = input('5');
 
-    @Input()
-    subtitle = '';
+    readonly subtitle = input('');
 
-    @Input()
-    subtitleLevel = '6';
+    readonly subtitleLevel = input('6');
 
-    @Input()
-    teaserLink: string | string[] | null = null; // TODO: Refactor html to use a/button depending on type (for accessibility reasons)
+    readonly teaserLink = input<string | string[] | null>(null); // TODO: Refactor html to use a/button depending on type (for accessibility reasons)
 
-    @Input()
-    navigatable = false;
+    readonly navigatable = input(false);
 
-    @Output()
-    navigate = new EventEmitter<void>();
+    readonly navigate = output<void>();
 
-    @Input()
-    variant: 'highlight' | 'highlight-dark' | 'red' | 'brand' = 'highlight';
+    readonly variant = input<'highlight' | 'highlight-dark' | 'red' | 'brand'>('highlight');
 
-    @Input()
-    navigationExtras: NavigationExtras | null = null;
+    readonly navigationExtras = input<NavigationExtras | null>(null);
 
-    private _id: string = (nextUniqueId++).toString();
-    @Input()
-    set id(value: string) {
-        this._id = value;
-    }
-
-    get id() {
-        return this._id;
-    }
+    readonly id = input<string>((nextUniqueId++).toString());
 
     onNavigate() {
-        if (this.teaserLink && this._router) {
+        const teaserLink = this.teaserLink();
+        if (teaserLink && this._router) {
             this._router
                 .navigate(
-                    Array.isArray(this.teaserLink) ? this.teaserLink : [this.teaserLink],
-                    (this.navigationExtras as NavigationExtras) ?? { relativeTo: this._activatedRoute ?? undefined },
+                    Array.isArray(teaserLink) ? teaserLink : [teaserLink],
+                    (this.navigationExtras() as NavigationExtras) ?? { relativeTo: this._activatedRoute ?? undefined },
                 )
                 .catch(() => void 0);
         }
@@ -72,4 +56,3 @@ export class PuiTeaserComponent {
         this.navigate?.emit();
     }
 }
-

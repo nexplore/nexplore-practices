@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
 
@@ -10,10 +10,7 @@ import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
     imports: [PuiIconGoNextComponent, RouterLink],
 })
 export class PuiArrowLinkComponent {
-    @Input()
-    routerLink: string;
+    readonly routerLink = input<string | undefined>(undefined);
 
-    @Input()
-    label: string;
+    readonly label = input<string | undefined>(undefined);
 }
-
