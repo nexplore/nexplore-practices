@@ -45,8 +45,7 @@ import { PuibeModalComponent } from './modal.component';
 export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any, TDialogData>, TDialogData = unknown> {
     private readonly _injector = inject(Injector);
 
-    // Models instead of signal inputs: PuibeActionDialogService sets the values on the component instance.
-    // The property accessors below keep that API.
+    // model() instead of input(): PuibeActionDialogService sets the values on the component instance.
     readonly titleSignal = model<DialogContent>(undefined, { alias: 'title' });
     readonly subtitleSignal = model<DialogContent>(undefined, { alias: 'subtitle' });
     readonly contentSignal = model<DialogContent>(undefined, { alias: 'content' });
@@ -55,19 +54,15 @@ export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any
     readonly hideCloseButtonSignal = model<boolean | undefined>(undefined, { alias: 'hideCloseButton' });
     readonly actionsSignal = model<DialogAction<TAction>[] | undefined>(undefined, { alias: 'actions' });
 
-    /**
-     * Reported by puibeHideIfEmptyText (a signal, because it reports from a MutationObserver, possibly after the view was
-     * checked: NG0100). Reset when the content element is added or removed: the directive of a new content element only
-     * reports changes, so an old `true` would otherwise keep hiding the divider line for non-empty content.
-     */
-    private readonly _hasContent = computed(() => !!this.contentSignal());
-    protected readonly isContentEmpty = linkedSignal({
-        // A computed, so that only a change between content and no content resets the state, not new content.
-        source: this._hasContent,
+    private readonly _hasContentSignal = computed(() => !!this.contentSignal());
+    protected readonly isContentEmptySignal = linkedSignal({
+        source: this._hasContentSignal,
         computation: () => false,
     });
 
-    protected readonly hideDoubleDividerLine = computed(() => !this.contentSignal() || this.isContentEmpty());
+    protected readonly hideDoubleDividerLineSignal = computed(
+        () => !this._hasContentSignal() || this.isContentEmptySignal()
+    );
 
     set title(value: DialogContent) {
         this.titleSignal.set(value);
@@ -104,17 +99,17 @@ export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any
         return this.busySignal();
     }
 
-    set hideCloseButton(value: boolean | undefined) {
+    set hideCloseButton(value: boolean) {
         this.hideCloseButtonSignal.set(value);
     }
-    get hideCloseButton(): boolean | undefined {
+    get hideCloseButton(): boolean {
         return this.hideCloseButtonSignal();
     }
 
-    set actions(value: DialogAction<TAction>[] | undefined) {
+    set actions(value: DialogAction<TAction>[]) {
         this.actionsSignal.set(value);
     }
-    get actions(): DialogAction<TAction>[] | undefined {
+    get actions(): DialogAction<TAction>[] {
         return this.actionsSignal();
     }
 

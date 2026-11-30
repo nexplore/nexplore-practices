@@ -15,11 +15,11 @@ describe('ActionDialogComponent', () => {
     }
 
     function isContentEmpty(component: ActionDialogComponent<any>): boolean {
-        return (component as any).isContentEmpty();
+        return (component as any).isContentEmptySignal();
     }
 
     function reportEmptyContent(component: ActionDialogComponent<any>) {
-        (component as any).isContentEmpty.set(true);
+        (component as any).isContentEmptySignal.set(true);
     }
 
     it('should forget that the content was empty when the content is removed', () => {
