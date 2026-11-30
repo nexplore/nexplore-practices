@@ -34,32 +34,6 @@ namespace Nexplore.Practices.Tests.Unit.Core
         }
 
         [Test]
-        public void Today_WithDefault_IsOfKindLocal()
-        {
-            // Arrange
-            var clock = new LocalComputerClock();
-
-            // Act
-            var result = clock.Today;
-
-            // Assert
-            Assert.That(result.Kind, Is.EqualTo(DateTimeKind.Local));
-        }
-
-        [Test]
-        public void UtcToday_WithDefault_IsOfKindUtc()
-        {
-            // Arrange
-            var clock = new LocalComputerClock();
-
-            // Act
-            var result = clock.UtcToday;
-
-            // Assert
-            Assert.That(result.Kind, Is.EqualTo(DateTimeKind.Utc));
-        }
-
-        [Test]
         public void Now_WithDefault_ContainsTimeInformation()
         {
             // Arrange
@@ -86,29 +60,29 @@ namespace Nexplore.Practices.Tests.Unit.Core
         }
 
         [Test]
-        public void Today_WithDefault_DoesNotContainTimeInformation()
+        public void NowOffset_ContainsTimeInformation()
         {
             // Arrange
             var clock = new LocalComputerClock();
 
             // Act
-            var result = clock.Today;
+            var result = clock.NowOffset;
 
             // Assert
-            Assert.That(result.TimeOfDay, Is.EqualTo(TimeSpan.Zero));
+            Assert.That(result.TimeOfDay, Is.Not.EqualTo(TimeSpan.Zero));
         }
 
         [Test]
-        public void UtcToday_WithDefault_DoesNotContainTimeInformation()
+        public void UtcNowOffset_ContainsTimeInformation()
         {
             // Arrange
             var clock = new LocalComputerClock();
 
             // Act
-            var result = clock.UtcToday;
+            var result = clock.UtcNowOffset;
 
             // Assert
-            Assert.That(result.TimeOfDay, Is.EqualTo(TimeSpan.Zero));
+            Assert.That(result.TimeOfDay, Is.Not.EqualTo(TimeSpan.Zero));
         }
     }
 }
