@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Directive, inject } from '@angular/core';
+import { Directive, DoCheck, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { PuiFormFieldService } from './form-field.service';
@@ -14,7 +14,7 @@ import { PuiReadonlyDirective } from './readonly.directive';
     providers: [PuiFormFieldService, DecimalPipe],
     standalone: true,
 })
-export class PuiFormFieldDirective {
+export class PuiFormFieldDirective implements DoCheck {
     private readonly _formFieldService = inject(PuiFormFieldService);
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
@@ -27,5 +27,10 @@ export class PuiFormFieldDirective {
         markControlService?.touched$.pipe(takeUntilDestroyed()).subscribe(() => {
             this._formFieldService.markAsTouched();
         });
+    }
+
+    public ngDoCheck() {
+        // The form control behind the NgControl can change without an event, e.g. when a new FormGroup is bound to [formGroup].
+        this._formFieldService.checkBoundControl();
     }
 }

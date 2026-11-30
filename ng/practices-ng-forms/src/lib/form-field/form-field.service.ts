@@ -1,12 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { DestroyRef, EventEmitter, inject, Injectable, OnDestroy, Type } from '@angular/core';
-import { NgControl, PristineChangeEvent, TouchedChangeEvent } from '@angular/forms';
+import { AbstractControl, NgControl, PristineChangeEvent, TouchedChangeEvent } from '@angular/forms';
 import {
     BehaviorSubject,
     combineLatest,
     combineLatestWith,
     defer,
     delay,
+    distinctUntilChanged,
     EMPTY,
     filter,
     fromEvent,
@@ -17,6 +18,7 @@ import {
     of,
     shareReplay,
     startWith,
+    Subject,
     switchMap,
 } from 'rxjs';
 import { FORM_FIELD_CONFIG_DEFAULTS } from './form-field.provider';
@@ -81,11 +83,13 @@ export class PuiFormFieldService implements OnDestroy {
         inject<PuiFormFieldConfig>(PUI_FORM_FIELD_CONFIG, { optional: true }) ?? FORM_FIELD_CONFIG_DEFAULTS;
 
     private readonly _ngControlSubject = new BehaviorSubject<NgControl | null>(null);
+    private readonly _controlCheckSubject = new Subject<void>();
+    private _lastCheckedControl: AbstractControl | null = null;
     private readonly _elementSubject = new BehaviorSubject<HTMLElement | null>(null);
-    private readonly _valueChanges$ = defer(() => this.ngControl$).pipe(
+    private readonly _valueChanges$ = defer(() => this._boundNgControl$).pipe(
         switchMap((ngControl) => ngControl.valueChanges ?? EMPTY)
     );
-    private readonly _statusChanges$ = defer(() => this.ngControl$).pipe(
+    private readonly _statusChanges$ = defer(() => this._boundNgControl$).pipe(
         switchMap((ngControl) => ngControl.statusChanges ?? EMPTY)
     );
     private readonly _idSubject = new BehaviorSubject<string>(`pui-form-field-${nextUniqueId++}`);
@@ -105,9 +109,25 @@ export class PuiFormFieldService implements OnDestroy {
         delay(0) // this delay is needed to prevent issues with initial binding
     );
 
-    public readonly value$ = merge(this._valueChanges$, this.ngControl$.pipe(map((control) => control.value)));
+    /**
+     * Emits the registered `NgControl` again whenever it is bound to another form control,
+     * e.g. after the `FormGroup` of a `[formGroup]` was replaced. The `NgControl` instance stays the same in this case,
+     * so streams that subscribe to the control (value, status, ...) have to subscribe again.
+     */
+    private readonly _boundNgControl$ = this.ngControl$.pipe(
+        switchMap((ngControl) =>
+            this._controlCheckSubject.pipe(
+                startWith(undefined),
+                map(() => ngControl.control),
+                distinctUntilChanged(),
+                map(() => ngControl)
+            )
+        )
+    );
 
-    public readonly readonlyValue$ = this.ngControl$.pipe(
+    public readonly value$ = merge(this._valueChanges$, this._boundNgControl$.pipe(map((control) => control.value)));
+
+    public readonly readonlyValue$ = this._boundNgControl$.pipe(
         switchMap(
             (control) =>
                 control.valueChanges?.pipe(
@@ -125,23 +145,24 @@ export class PuiFormFieldService implements OnDestroy {
         )
     );
 
-    public readonly status$ = merge(this._statusChanges$, this.ngControl$.pipe(map((control) => control.status))).pipe(
-        map((s) => s as FormFieldStatus)
-    );
+    public readonly status$ = merge(
+        this._statusChanges$,
+        this._boundNgControl$.pipe(map((control) => control.status))
+    ).pipe(map((s) => s as FormFieldStatus));
 
-    public readonly dirty$ = this.ngControl$.pipe(
+    public readonly dirty$ = this._boundNgControl$.pipe(
         switchMap((ngControl) => ngControl.control?.events.pipe(startWith(ngControl.dirty)) ?? EMPTY),
         filter((event) => event instanceof PristineChangeEvent),
         map((event) => !event.pristine)
     );
 
-    public readonly touched$ = this.ngControl$.pipe(
+    public readonly touched$ = this._boundNgControl$.pipe(
         switchMap((ngControl) => ngControl.control?.events.pipe(startWith(ngControl?.touched)) ?? EMPTY),
         filter((event) => event instanceof TouchedChangeEvent),
         map((event) => !event.touched)
     );
 
-    public readonly displayAsInvalid$ = combineLatest([this.status$, this.ngControl$]).pipe(
+    public readonly displayAsInvalid$ = combineLatest([this.status$, this._boundNgControl$]).pipe(
         map(([status, ngControl]) => {
             const hideInvalidIfUntouched = this.config?.hideInvalidIfUntouched ?? false;
             const allowDisplayAsInvalid = hideInvalidIfUntouched ? ngControl.touched : true;
@@ -151,7 +172,7 @@ export class PuiFormFieldService implements OnDestroy {
         startWith(false)
     );
 
-    public readonly isRequired$ = this.ngControl$.pipe(
+    public readonly isRequired$ = this._boundNgControl$.pipe(
         switchMap((ngControl) =>
             this.status$.pipe(
                 map(
@@ -164,7 +185,7 @@ export class PuiFormFieldService implements OnDestroy {
         )
     );
 
-    public readonly errors$ = combineLatest([this.ngControl$, this.displayAsInvalid$]).pipe(
+    public readonly errors$ = combineLatest([this._boundNgControl$, this.displayAsInvalid$]).pipe(
         map(([ngControl, displayAsInvalid]) => {
             if (!displayAsInvalid) {
                 return null;
@@ -292,6 +313,21 @@ export class PuiFormFieldService implements OnDestroy {
                 ngControl.control?.updateValueAndValidity();
             }
         });
+    }
+
+    /**
+     * Checks whether the registered `NgControl` is bound to another form control than at the last check,
+     * e.g. because the `FormGroup` of a `[formGroup]` was replaced. If so, the value, status and readonly streams
+     * switch to the new control.
+     *
+     * Called by the `PuiFormFieldDirective` on every change detection run, so this has to stay cheap.
+     */
+    public checkBoundControl() {
+        const control = this._ngControlSubject.value?.control ?? null;
+        if (control !== this._lastCheckedControl) {
+            this._lastCheckedControl = control;
+            this._controlCheckSubject.next();
+        }
     }
 
     private _readOnlyValueFunction: (control?: NgControl) => undefined | string | Observable<string> = (
