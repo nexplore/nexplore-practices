@@ -1,4 +1,3 @@
-<!-- eslint-disable @angular-eslint/template/no-autofocus -- The side navigation deliberately focuses its active item when it opens (keyboard and screen reader users start there). -->
 <!-- TODO: For some reason, anchor with href does ignore mouseclick? -->
 @if (href) {
     <a
@@ -14,7 +13,29 @@
         (click)="activate.emit($event)"
         (keyup.space)="activate.emit($event)"
         (keyup.enter)="activate.emit($event)"
-        [autofocus]="autofocus"
+        [attr.cdkFocusInitial]="autofocus ? '' : undefined"
+        [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
+        [attr.aria-expanded]="expanded ? 'true' : 'false'"
+        class="group relative flex w-full items-center justify-between py-4 text-h6 no-underline outline-hidden"
+        data-nav-btn
+    >
+        <ng-container *ngTemplateOutlet="linkContent"></ng-container>
+    </a>
+} @else if (routerLink !== undefined && routerLink !== null) {
+    <a
+        [routerLink]="routerLink === '' ? '/' : routerLink"
+        [routerLinkActive]="'router-link-active'"
+        (isActiveChange)="isRouteActive = $event"
+        [ngClass]="{
+            'font-light hover:text-black': !expanded && !active && !isRouteActive,
+            'text-red': expanded || active || isRouteActive,
+            'bg-light-sand font-medium': active || isRouteActive,
+            'font-normal': expanded,
+        }"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="activate.emit($event)"
+        (keyup.space)="activate.emit($event)"
+        (keyup.enter)="activate.emit($event)"
         [attr.cdkFocusInitial]="autofocus ? '' : undefined"
         [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
         [attr.aria-expanded]="expanded ? 'true' : 'false'"
@@ -24,51 +45,24 @@
         <ng-container *ngTemplateOutlet="linkContent"></ng-container>
     </a>
 } @else {
-    @if (routerLink !== undefined && routerLink !== null) {
-        <a
-            [routerLink]="routerLink === '' ? '/' : routerLink"
-            [routerLinkActive]="'router-link-active'"
-            (isActiveChange)="isRouteActive = $event"
-            [ngClass]="{
-                'font-light hover:text-black': !expanded && !active && !isRouteActive,
-                'text-red': expanded || active || isRouteActive,
-                'bg-light-sand font-medium': active || isRouteActive,
-                'font-normal': expanded,
-            }"
-            [routerLinkActiveOptions]="{ exact: true }"
-            (click)="activate.emit($event)"
-            (keyup.space)="activate.emit($event)"
-            (keyup.enter)="activate.emit($event)"
-            [autofocus]="autofocus"
-            [attr.cdkFocusInitial]="autofocus ? '' : undefined"
-            [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
-            [attr.aria-expanded]="expanded ? 'true' : 'false'"
-            class="group relative flex w-full items-center justify-between py-4 text-h6 no-underline outline-hidden"
-            data-nav-btn
-        >
-            <ng-container *ngTemplateOutlet="linkContent"></ng-container>
-        </a>
-    } @else {
-        <button
-            [ngClass]="{
-                'font-light hover:text-black': !expanded && !active && !isRouteActive,
-                'text-red': expanded || active || isRouteActive,
-                'bg-light-sand font-medium': active || isRouteActive,
-                'font-normal': expanded,
-            }"
-            (click)="activate.emit($event)"
-            (keyup.space)="activate.emit($event)"
-            (keyup.enter)="activate.emit($event)"
-            [autofocus]="autofocus"
-            [attr.cdkFocusInitial]="autofocus ? '' : undefined"
-            [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
-            [attr.aria-expanded]="expanded ? 'true' : 'false'"
-            class="group relative flex w-full items-center justify-between py-4 text-left text-h6 no-underline outline-hidden"
-            data-nav-btn
-        >
-            <ng-container *ngTemplateOutlet="linkContent"></ng-container>
-        </button>
-    }
+    <button
+        [ngClass]="{
+            'font-light hover:text-black': !expanded && !active && !isRouteActive,
+            'text-red': expanded || active || isRouteActive,
+            'bg-light-sand font-medium': active || isRouteActive,
+            'font-normal': expanded,
+        }"
+        (click)="activate.emit($event)"
+        (keyup.space)="activate.emit($event)"
+        (keyup.enter)="activate.emit($event)"
+        [attr.cdkFocusInitial]="autofocus ? '' : undefined"
+        [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
+        [attr.aria-expanded]="expanded ? 'true' : 'false'"
+        class="group relative flex w-full items-center justify-between py-4 text-left text-h6 no-underline outline-hidden"
+        data-nav-btn
+    >
+        <ng-container *ngTemplateOutlet="linkContent"></ng-container>
+    </button>
 }
 
 <ng-template #linkContent>
@@ -77,7 +71,7 @@
     }
     <span class="grow basis-full overflow-hidden px-10 text-ellipsis">
         <span
-            class="inline-block after:block after:scale-x-0 after:border-b after:transition-all after:duration-300 after:ease-in-out group-hover:after:scale-x-100 group-focus:after:scale-x-100 group-active:after:scale-x-100"
+            class="inline-block after:block after:scale-x-0 after:border-b after:transition-all after:duration-300 after:ease-in-out group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100 group-active:after:scale-x-100"
             [ngClass]="{
                 'after:border-b-red': active || isRouteActive,
             }"
