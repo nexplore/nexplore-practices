@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 
-import { NgSelectModule } from '@ng-select/ng-select';
 import { PuiButtonDirective } from './lib/button/button.directive';
 import { PuiCheckboxGroupComponent } from './lib/checkbox/checkbox-group.component';
 import { PuiCheckboxComponent } from './lib/checkbox/checkbox.component';
@@ -19,7 +18,8 @@ import { PuiInputDirective } from './lib/input/input.directive';
 import { PuiRadioButtonGroupComponent } from './lib/radio-button/radio-button-group.component';
 import { PuiRadioButtonComponent } from './lib/radio-button/radio-button.component';
 import { PuiSelectOptionComponent } from './lib/select/select-option.component';
-import { PuiSelectViewSourceDirective } from './lib/select/select-view-source.directive';
+import { PuiComboboxOptionDirective } from './lib/combobox/combobox-option.directive';
+import { PuiComboboxComponent } from './lib/combobox/combobox.component';
 import { PuiSelectDirective } from './lib/select/select.directive';
 
 export const DEFAULT_FORM_COMPONENT_IMPORTS = [
@@ -40,10 +40,10 @@ export const DEFAULT_FORM_COMPONENT_IMPORTS = [
     PuiButtonDirective,
     PuiClickCommandDirective,
     PuiSelectDirective,
-    PuiSelectViewSourceDirective,
+    PuiComboboxComponent,
+    PuiComboboxOptionDirective,
     PuiSelectOptionComponent,
     PuiReadonlyDirective,
-    NgSelectModule,
 ];
 
 @NgModule({

@@ -84,7 +84,8 @@ export * from './lib/skip-link/skip-link.component';
 
 export * from './lib/select/select-option.component';
 export * from './lib/select/select-view-source';
-export * from './lib/select/select-view-source.directive';
+export * from './lib/combobox/combobox-option.directive';
+export * from './lib/combobox/combobox.component';
 export * from './lib/select/select.directive';
 
 export * from './lib/side-navigation/item/side-navigation-item.component';

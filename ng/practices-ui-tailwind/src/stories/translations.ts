@@ -72,6 +72,8 @@ export const translations = {
 
         Labels_Search: 'Suche',
         Labels_Select_SearchText: 'Suchtext eingeben oder auswählen',
+        Labels_Select_NotFound: 'Keine Einträge gefunden',
+        Labels_Select_Remove: 'Entfernen:',
         Labels_Input_NoInputValue: 'Keine Angaben',
         Labels_Input_CheckboxYes: 'Ausgewählt',
         Labels_Input_CheckboxNo: 'Nicht ausgewählt',

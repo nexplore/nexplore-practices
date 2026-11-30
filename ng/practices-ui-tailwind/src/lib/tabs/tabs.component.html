@@ -11,28 +11,21 @@
     }
 </div>
 
-<div class="tabs-component inline-block w-full sm:hidden">
-    <div class="pointer-events-none relative">
-        <div
-            #arrow
-            aria-hidden="true"
-            class="absolute right-0 top-0 z-10 mr-6 mt-5 flex h-4 w-4 flex-col justify-center transition-all duration-300 ease-in-out"
-        >
-            <pui-icon-arrow></pui-icon-arrow>
-        </div>
+<div class="tabs-component relative inline-block w-full sm:hidden">
+    <select
+        #mobileSelect
+        class="pui-select peer min-h-pui-controlsize border-dark-gray w-full border-0 border-b border-solid bg-white pl-6 pr-12 text-black focus-visible:rounded-sm focus-visible:border focus-visible:border-black focus-visible:outline-0"
+        [attr.aria-label]="ariaLabel() || null"
+        (change)="onChange(mobileSelect.value)"
+    >
+        @for (item of items(); track item.id) {
+            <option [value]="item.id" [selected]="item.id === currentSelectedItemId()">{{ item.label }}</option>
+        }
+    </select>
+    <div
+        aria-hidden="true"
+        class="pointer-events-none absolute right-0 top-0 mr-6 mt-5 flex h-4 w-4 rotate-0 flex-col justify-center transition-all duration-300 ease-in-out peer-open:rotate-180"
+    >
+        <pui-icon-arrow></pui-icon-arrow>
     </div>
-    @if (ariaLabel()) {
-        <span class="sr-only" id="ngselect-arialabel">{{ ariaLabel() }}</span>
-    }
-    <ng-select
-        [attr.aria-labelledby]="ariaLabel() ? 'ngselect-arialabel' : ''"
-        [items]="items()"
-        [searchable]="false"
-        bindLabel="label"
-        bindValue="id"
-        (open)="onOpen()"
-        (close)="onClose()"
-        [ngModel]="currentSelectedItemId()"
-        (ngModelChange)="onChange($event)"
-    ></ng-select>
 </div>
