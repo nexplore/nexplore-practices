@@ -24,9 +24,28 @@
             "type": "boolean",
             "description": "Rewrite library imports to relative paths",
             "default": true
+        },
+        "project": {
+            "type": "string",
+            "description": "Angular application to configure or generate into"
         }
     },
-    "oneOf": [{ "required": ["all"] }, { "required": ["names"] }, { "required": ["moduleExports"] }],
+    "oneOf": [
+        {
+            "required": [
+                "all"
+            ]
+        },
+        {
+            "required": [
+                "names"
+            ]
+        },
+        {
+            "required": [
+                "moduleExports"
+            ]
+        }
+    ],
     "additionalProperties": false
 }
-

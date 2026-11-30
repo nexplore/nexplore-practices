@@ -22,16 +22,23 @@
         },
         "apply": {
             "type": "string",
-            "enum": ["auto", "conflicts", "all"],
+            "enum": [
+                "auto",
+                "conflicts",
+                "all"
+            ],
             "default": "auto",
-            "description": "Update policy"
+            "description": "auto: update files without local changes and show a diff for files with local changes (kept). conflicts: replace only files with local changes. all: replace every file. Replaced local changes are printed as a diff."
         },
         "rewriteImports": {
             "type": "boolean",
             "description": "Rewrite library imports to relative paths",
             "default": true
+        },
+        "project": {
+            "type": "string",
+            "description": "Angular application to configure or generate into"
         }
     },
     "additionalProperties": false
 }
-

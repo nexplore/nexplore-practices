@@ -30,20 +30,23 @@ interface SeedOptions {
     devDependencies?: Record<string, string>;
 }
 
-function angularJson(styles: unknown[] | undefined) {
+function appProject(root: string, styles: unknown[] | undefined) {
+    const src = root ? root + '/src' : 'src';
     return {
-        version: 1,
-        projects: {
-            app: {
-                projectType: 'application',
-                root: '',
-                sourceRoot: 'src',
-                architect: {
-                    build: { builder: '@angular/build:application', options: styles ? { styles } : {} },
-                },
+        projectType: 'application',
+        root,
+        sourceRoot: src,
+        architect: {
+            build: {
+                builder: '@angular/build:application',
+                options: { browser: src + '/main.ts', ...(styles ? { styles } : {}) },
             },
         },
     };
+}
+
+function angularJson(styles: unknown[] | undefined) {
+    return { version: 1, projects: { app: appProject('', styles) } };
 }
 
 function seed(opts: SeedOptions = {}): UnitTestTree {
@@ -60,6 +63,11 @@ function seed(opts: SeedOptions = {}): UnitTestTree {
     Object.entries(styleFiles).forEach(([file, content]) => host.create(file, content));
     if (opts.postcss) host.create('/.postcssrc.json', JSON.stringify(opts.postcss));
 
+    seedSnapshot(host);
+    return new UnitTestTree(host);
+}
+
+function seedSnapshot(host: HostTree) {
     // Snapshot of the library as it is shipped with the schematics
     host.create(
         '/schematics/add-component/files/component-manifest.json',
@@ -81,7 +89,6 @@ function seed(opts: SeedOptions = {}): UnitTestTree {
     host.create('/schematics/add-component/files/src/theme.css', '@theme { --color-brand: red; }');
     host.create('/schematics/add-component/files/src/theme-nexplore.css', '@theme { --color-brand: blue; }');
     host.create('/schematics/add-component/files/src/tailwind.css', '@layer base { a { color: red; } }');
-    return new UnitTestTree(host);
 }
 
 const readJson = (tree: UnitTestTree, file: string) => JSON.parse(tree.readContent(file));
@@ -93,14 +100,15 @@ describe('ng-add schematic', () => {
     });
 
     describe('Tailwind CSS setup of an app with a CSS stylesheet', () => {
-        it('imports Tailwind, theme and library styles and registers the package as @source', async () => {
+        it('imports Tailwind, theme and library styles and registers the destination as @source', async () => {
             const tree = await runner.runSchematic('ng-add', {}, seed());
 
             const styles = tree.readContent('/src/styles.css');
             expect(styles).toContain("@import 'tailwindcss';");
             expect(styles).toContain("@import './practices-ui-tailwind/theme.css';");
             expect(styles).toContain("@import './practices-ui-tailwind/tailwind.css';");
-            expect(styles).toContain("@source '../node_modules/@nexplore/practices-ui-tailwind';");
+            expect(styles).toContain("@source './practices-ui-tailwind';");
+            expect(styles).not.toContain('node_modules');
             // Tailwind first, the app's own styles keep their place below
             expect(styles.indexOf("@import 'tailwindcss'")).toBeLessThan(styles.indexOf('/* global styles */'));
             expect(styles.indexOf("@import 'tailwindcss'")).toBeLessThan(styles.indexOf('theme.css'));
@@ -155,7 +163,7 @@ describe('ng-add schematic', () => {
             const second = await runner.runSchematic('ng-add', {}, first);
 
             expect(second.readContent('/src/styles.css')).toBe(styles);
-            expect(second.readContent('/src/app/app.config.ts')).toContain('../ui/lib/providers/');
+            expect(second.readContent('/src/styles.css')).toContain("@import './ui/theme.css';");
             expect(second.exists('/src/practices-ui-tailwind/theme.css')).toBe(false);
             expect(readJson(second, '/.practices-ui/schematics.hashdb.json').dest).toBe('src/ui');
         });
@@ -167,7 +175,7 @@ describe('ng-add schematic', () => {
                 seed({
                     styleFiles: {
                         '/src/styles.css':
-                            '@import "tailwindcss";\n@import "./practices-ui-tailwind/theme.css";\n@source "../node_modules/@nexplore/practices-ui-tailwind";\nbody { margin: 0; }\n',
+                            '@import "tailwindcss";\n@import "./practices-ui-tailwind/theme.css";\n@source "./practices-ui-tailwind";\nbody { margin: 0; }\n',
                     },
                 }),
             );
@@ -261,7 +269,7 @@ describe('ng-add schematic', () => {
             expect(entry).toContain("@import 'tailwindcss';");
             expect(entry).toContain("@import './theme.css';");
             expect(entry).toContain("@import './tailwind.css';");
-            expect(entry).toContain("@source '../../node_modules/@nexplore/practices-ui-tailwind';");
+            expect(entry).toContain("@source './';");
             expect(readJson(tree, '/angular.json').projects.app.architect.build.options.styles).toEqual([
                 'src/practices-ui-tailwind/styles.css',
                 'src/styles.scss',
@@ -290,19 +298,99 @@ describe('ng-add schematic', () => {
         });
     });
 
-    describe('features', () => {
-        it('adds the shell and the provider by default, also without a prompt (non-interactive)', async () => {
+    describe('setup only', () => {
+        it('copies no components and adds the provider from the package to the app config', async () => {
             const tree = await runner.runSchematic('ng-add', {}, seed());
 
-            expect(tree.exists('/src/practices-ui-tailwind/lib/shell/shell.ts')).toBe(true);
-            expect(tree.exists('/src/practices-ui-tailwind/lib/providers/practices-tailwind.providers.ts')).toBe(true);
-            expect(tree.readContent('/src/app/app.config.ts')).toContain('providePracticesTailwind()');
+            expect(tree.exists('/src/practices-ui-tailwind/lib/shell/shell.ts')).toBe(false);
+            expect(tree.getDir('/src/practices-ui-tailwind').subdirs).toEqual([]);
+            const config = tree.readContent('/src/app/app.config.ts');
+            expect(config).toContain('providePracticesTailwind()');
+            expect(config).toContain("from '@nexplore/practices-ui-tailwind'");
+            expect(tree.readContent('/src/main.ts')).toBe(MAIN_TS);
+        });
+
+        it('does not add the provider a second time', async () => {
+            const first = await runner.runSchematic('ng-add', {}, seed());
+            const second = await runner.runSchematic('ng-add', {}, first);
+
+            expect(second.readContent('/src/app/app.config.ts').match(/providePracticesTailwind\(/g)).toHaveLength(1);
         });
 
         it('does not touch the app config with skipProvider', async () => {
             const tree = await runner.runSchematic('ng-add', { skipProvider: true }, seed());
 
             expect(tree.readContent('/src/app/app.config.ts')).not.toContain('providePracticesTailwind');
+        });
+    });
+
+    describe('workspace with several applications', () => {
+        function multiAppWorkspace(): UnitTestTree {
+            const host = new HostTree();
+            host.create(
+                '/angular.json',
+                JSON.stringify({
+                    version: 1,
+                    projects: {
+                        admin: appProject('projects/admin', ['projects/admin/src/styles.css']),
+                        shop: appProject('projects/shop', ['projects/shop/src/styles.scss']),
+                        lib: { projectType: 'library', root: 'projects/lib', sourceRoot: 'projects/lib/src' },
+                    },
+                }),
+            );
+            host.create('/package.json', JSON.stringify({ name: 'ws', dependencies: {}, devDependencies: {} }));
+            for (const name of ['admin', 'shop']) {
+                host.create(`/projects/${name}/src/main.ts`, MAIN_TS);
+                host.create(`/projects/${name}/src/app/app.config.ts`, APP_CONFIG);
+            }
+            host.create('/projects/admin/src/styles.css', '');
+            host.create('/projects/shop/src/styles.scss', '');
+            seedSnapshot(host);
+            return new UnitTestTree(host);
+        }
+
+        it('asks for --project', async () => {
+            await expect(runner.runSchematic('ng-add', {}, multiAppWorkspace())).rejects.toThrow(/--project/);
+        });
+
+        it('only sets up the selected application', async () => {
+            const tree = await runner.runSchematic('ng-add', { project: 'shop' }, multiAppWorkspace());
+
+            expect(tree.exists('/projects/shop/src/practices-ui-tailwind/theme.css')).toBe(true);
+            expect(tree.readContent('/projects/shop/src/practices-ui-tailwind/styles.css')).toContain(
+                "@import 'tailwindcss';",
+            );
+            expect(readJson(tree, '/angular.json').projects.shop.architect.build.options.styles).toEqual([
+                'projects/shop/src/practices-ui-tailwind/styles.css',
+                'projects/shop/src/styles.scss',
+            ]);
+            expect(tree.readContent('/projects/shop/src/app/app.config.ts')).toContain('providePracticesTailwind()');
+
+            expect(tree.readContent('/projects/admin/src/styles.css')).toBe('');
+            expect(tree.readContent('/projects/admin/src/app/app.config.ts')).toBe(APP_CONFIG);
+            expect(readJson(tree, '/.practices-ui/shop.hashdb.json').dest).toBe(
+                'projects/shop/src/practices-ui-tailwind',
+            );
+            expect(tree.exists('/.practices-ui/schematics.hashdb.json')).toBe(false);
+        });
+
+        it('keeps the setups of both applications apart', async () => {
+            const shop = await runner.runSchematic('ng-add', { project: 'shop' }, multiAppWorkspace());
+            const both = await runner.runSchematic('ng-add', { project: 'admin' }, shop);
+
+            expect(both.readContent('/projects/admin/src/styles.css')).toContain("@source './practices-ui-tailwind';");
+            expect(readJson(both, '/.practices-ui/admin.hashdb.json').dest).toBe(
+                'projects/admin/src/practices-ui-tailwind',
+            );
+            expect(readJson(both, '/.practices-ui/shop.hashdb.json').dest).toBe(
+                'projects/shop/src/practices-ui-tailwind',
+            );
+        });
+
+        it('rejects a library project', async () => {
+            await expect(runner.runSchematic('ng-add', { project: 'lib' }, multiAppWorkspace())).rejects.toThrow(
+                /Unknown application: lib/,
+            );
         });
     });
 });

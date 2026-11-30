@@ -2,7 +2,7 @@
 
 Component library built with Angular and Tailwind CSS.
 
-**Add components as source to your own app** with the provided Angular schematic. Run `ng add @nexplore/practices-ui-tailwind` to be guided through selecting the components, styles, and supporting files you want to scaffold directly into your project.
+**Components are added as source to your own app**, like shadcn/ui: `ng add @nexplore/practices-ui-tailwind` sets up Tailwind CSS, the theme and the providers, `ng g @nexplore/practices-ui-tailwind:add-component --names <component>` copies the components you need. See [Installation](#installation).
 
 See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
@@ -90,24 +90,48 @@ The library includes a basic set of svg-based icons:
 
 ## Installation
 
+The library works like [shadcn/ui](https://ui.shadcn.com/docs/cli): `ng add` prepares the app, the components are then
+added one by one **as source code** into your app. The package itself only ships the foundation the copied code
+imports at runtime: `providePracticesTailwind()` and the configuration tokens (`FORM_CONFIG`, `PUIBE_MODAL_CONFIG`).
+No component is imported from the package.
+
 ```bash
 ng add @nexplore/practices-ui-tailwind
 ```
 
-`ng add` installs the package and then
+`ng add` copies no component. It
 
-1. copies the theme (`theme.css`, choose another one with `--theme theme-nexplore.css`) and the library styles
-   (`tailwind.css`) to `src/practices-ui-tailwind/`
-2. adds the Tailwind CSS setup to your global stylesheet: `@import 'tailwindcss'`, the theme, the library styles and a
-   `@source` for the installed package (Tailwind skips `node_modules`, without the `@source` the classes used by the
-   package would not be generated). If the app has no global stylesheet, one is created and registered in `angular.json`.
-   For a Sass/Less app a separate CSS entry (`src/practices-ui-tailwind/styles.css`) is added in front of your styles
+1. copies the theme (`theme.css`, choose another one with `--theme theme-nexplore.css`) and the base styles
+   (`tailwind.css`) to `src/practices-ui-tailwind/` (change it with `--dest`)
+2. adds the Tailwind CSS setup to your global stylesheet: `@import 'tailwindcss'`, the theme, the base styles and a
+   `@source` for the folder of the copied components. If the app has no global stylesheet, one is created and
+   registered in `angular.json`. For a Sass/Less app a separate CSS entry (`src/practices-ui-tailwind/styles.css`) is
+   added in front of your styles, because Tailwind CSS 4 does not process Sass/Less
 3. adds the `@tailwindcss/postcss` plugin to `.postcssrc.json` (created if needed) and `tailwindcss`,
    `@tailwindcss/postcss` and `postcss` to the `devDependencies`
-4. adds the shell and `providePracticesTailwind()` (features `shell` and `providers`, selected by default; pick more
-   components with the prompt, they are copied as source into your app)
+4. adds `providePracticesTailwind()` to the root providers (`app.config.ts`); skip it with `--skip-provider`
 
-On later runs, `ng add` reuses the destination from the first installation. Files you edited are left untouched.
+Running `ng add` again changes nothing that is already set up and keeps the destination of the first run.
+
+In a workspace with several applications, pass the application to every schematic with `--project <name>`. Each
+application keeps its own setup and its own record of the copied files (`.practices-ui/<project>.hashdb.json`).
+
+### Adding components
+
+```bash
+ng g @nexplore/practices-ui-tailwind:add-component --names button
+ng g @nexplore/practices-ui-tailwind:add-component --names header,footer,side-navigation
+ng g @nexplore/practices-ui-tailwind:add-component --all
+```
+
+Every selected component is copied with the files it depends on (other components, utilities, templates and
+styles); imports between them become relative paths. Missing npm packages the components need are added to the
+`dependencies`. A file that already exists is never overwritten. The copied sources use signal inputs and compile with
+the default `strict` and `strictTemplates` settings of a new Angular app.
+
+`providePracticesTailwind()` from the package confirms discarding unsaved changes with the browser dialog. Once the
+`popup` component is added, use `providePracticesTailwind()` from the copied `lib/providers` folder instead to get the
+styled confirmation dialog.
 
 ### Manual setup
 
@@ -121,13 +145,14 @@ npm install @nexplore/practices-ui-tailwind tailwindcss @tailwindcss/postcss pos
 { "plugins": { "@tailwindcss/postcss": {} } }
 ```
 
-`src/styles.css`
+`src/styles.css` (or import the package's aggregated stylesheet with `@import '@nexplore/practices-ui-tailwind/styles.css';`
+if you do not copy the theme)
 
 ```css
 @import 'tailwindcss';
-@import './practices-ui-tailwind/theme.css'; /* tokens, copy it from the package's schematics snapshot */
+@import './practices-ui-tailwind/theme.css'; /* tokens, copied from the package */
 @import './practices-ui-tailwind/tailwind.css';
-@source '../node_modules/@nexplore/practices-ui-tailwind';
+@source './practices-ui-tailwind';
 ```
 
 ### Keeping copied components up to date
@@ -135,19 +160,21 @@ npm install @nexplore/practices-ui-tailwind tailwindcss @tailwindcss/postcss pos
 ```bash
 ng g @nexplore/practices-ui-tailwind:update-components            # every component that was added before
 ng g @nexplore/practices-ui-tailwind:update-components --names header,footer
-ng g @nexplore/practices-ui-tailwind:update-components --apply all # overwrite local changes as well
+ng g @nexplore/practices-ui-tailwind:update-components --dry-run  # only show what would change
+ng g @nexplore/practices-ui-tailwind:update-components --apply all # replace local changes as well
 ```
 
-Components you changed are reported as conflicts and left untouched (`--apply auto`, the default).
-
-> **Known limitation:** the copied sources are written without `strict` TypeScript settings. In an app that has
-> `strict: true` (the default with TypeScript 6) they produce type errors; set `"strict": false` for now.
+Files you did not change are updated. Files you changed are kept (`--apply auto`, the default): the schematic prints
+the changes of the library as a diff, so you can merge them by hand. With `--apply all` your changes are replaced, and
+the replaced lines are printed as a diff as well.
 
 ## Usage
 
 ### Basic Setup
 
-To use the Nexplore Practices Tailwind UI library in your Angular application, you need to properly configure it in your application's bootstrap process:
+The examples below import components from `@nexplore/practices-ui-tailwind` for brevity. In an app, import them from the folder they were copied to (e.g. `./practices-ui-tailwind/lib/shell/shell.component`); only `providePracticesTailwind`, `FORM_CONFIG`, `providePuiFormConfig` and `PUIBE_MODAL_CONFIG` come from the package.
+
+Configure the library in your application's bootstrap process:
 
 ```typescript
 // main.ts

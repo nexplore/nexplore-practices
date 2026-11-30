@@ -1,5 +1,6 @@
 import { Tree } from '@angular-devkit/schematics';
 import * as crypto from 'crypto';
+import { Application } from './project';
 
 export interface HashDbFileEntry {
     hash: string;
@@ -20,8 +21,17 @@ export interface HashDb {
 const DB_PATH = '.practices-ui/schematics.hashdb.json';
 const SCHEMA_VERSION = '1.0.0';
 
-export function readHashDb(tree: Tree): HashDb {
-    const buf = tree.read(DB_PATH);
+function projectDbPath(app?: Application): string {
+    return app?.sharedWorkspace ? '.practices-ui/' + encodeURIComponent(app.name) + '.hashdb.json' : DB_PATH;
+}
+
+export function readHashDb(tree: Tree, app?: Application): HashDb {
+    let buf = tree.read(projectDbPath(app));
+    if (!buf && app?.sharedWorkspace) {
+        const legacy = readHashDb(tree);
+        // The old database belongs to the application whose source tree contains its destination.
+        if (legacy.dest?.replace(/^\//, '').startsWith(app.sourceRoot + '/')) return legacy;
+    }
     if (!buf) {
         return { schemaVersion: SCHEMA_VERSION, runs: [], files: {} };
     }
@@ -32,10 +42,11 @@ export function readHashDb(tree: Tree): HashDb {
     }
 }
 
-export function writeHashDb(tree: Tree, db: HashDb) {
+export function writeHashDb(tree: Tree, db: HashDb, app?: Application) {
+    const file = projectDbPath(app);
     const content = JSON.stringify(db, null, 2);
-    if (tree.exists(DB_PATH)) tree.overwrite(DB_PATH, content);
-    else tree.create(DB_PATH, content);
+    if (tree.exists(file)) tree.overwrite(file, content);
+    else tree.create(file, content);
 }
 
 export function sha256(content: string | Buffer): string {

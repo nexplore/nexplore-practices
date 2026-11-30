@@ -10,10 +10,12 @@ import {
     resolveSelectedComponents,
 } from '../_utils/manifest';
 import { expandPlan, readPackagedFile } from '../_utils/plan';
-import { findAndCacheGlobalStylesEntry, rewriteGlobalStylesReference } from '../_utils/styles-entry';
-import { isExcluded, isWhitelisted } from '../_utils/whitelist';
+import { defaultDestination, resolveApplication } from '../_utils/project';
+import { findGlobalStylesEntry, rewriteGlobalStylesReference } from '../_utils/styles-entry';
+import { isExcluded, isFoundationFile, isWhitelisted } from '../_utils/whitelist';
 
 type AddComponentOptions = JsonObject & {
+    project?: string;
     dest: string;
     names?: string;
     all?: boolean;
@@ -25,6 +27,7 @@ const LIB_PKG_NAME = '@nexplore/practices-ui-tailwind';
 
 export function addComponent(options: AddComponentOptions): Rule {
     return (tree: Tree, context: SchematicContext) => {
+        const app = resolveApplication(tree, options.project);
         const runId = Date.now().toString(36);
         const start = Date.now();
         const manifest = loadManifest(tree);
@@ -49,9 +52,9 @@ export function addComponent(options: AddComponentOptions): Rule {
         }
 
         // Default destination root when not provided
-        const globalStylesAbs = findAndCacheGlobalStylesEntry(tree);
-        const hashDb = readHashDb(tree);
-        const destRoot = normalizePath(options.dest || hashDb.dest || 'src/practices-ui-tailwind');
+        const hashDb = readHashDb(tree, app);
+        const globalStylesAbs = hashDb.globalStylesEntry ?? findGlobalStylesEntry(app);
+        const destRoot = normalizePath(options.dest || hashDb.dest || defaultDestination(app));
         if (!hashDb.dest) {
             hashDb.dest = destRoot;
         } else if (destRoot && hashDb.dest !== destRoot) {
@@ -76,7 +79,7 @@ export function addComponent(options: AddComponentOptions): Rule {
             const entry = manifest.components[comp];
             if (!entry) continue;
             componentToFiles.set(comp, entry.files);
-            entry.files.filter((f) => !isExcluded(f)).forEach((f) => planned.add(f));
+            entry.files.filter((f) => !isExcluded(f) && !isFoundationFile(f)).forEach((f) => planned.add(f));
         }
 
         // Import resolution context
@@ -135,14 +138,6 @@ export function addComponent(options: AddComponentOptions): Rule {
                     summary.skippedIdentical++;
                     continue;
                 } else if (existingBuf) {
-                    const existing = existingBuf.toString('utf8');
-                    const currentHash = contentHash(existing);
-                    hashDb.files[destPath] = {
-                        hash: currentHash,
-                        component: isComponentFile ? compName : 'shared',
-                        sourceVersion: pkgVersion,
-                        lastUpdatedByRunId: runId,
-                    };
                     summary.skippedConflict++;
                     context.logger.warn(`[add-component] Conflict (left untouched): ${destPath}`);
                     continue;
@@ -167,7 +162,7 @@ export function addComponent(options: AddComponentOptions): Rule {
             selection: { selected },
             summary,
         });
-        writeHashDb(tree, hashDb);
+        writeHashDb(tree, hashDb, app);
 
         // Patch root package.json with any missing external dependencies
         if (externalDeps.length) {

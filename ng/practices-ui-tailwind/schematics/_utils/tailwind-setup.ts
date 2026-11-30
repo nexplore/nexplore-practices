@@ -3,7 +3,8 @@ import { NodePackageInstallTask } from '@angular-devkit/schematics/tasks';
 import * as path from 'path';
 import { readHashDb, writeHashDb } from './hash-db';
 import { readPackagedFile } from './plan';
-import { findAndCacheGlobalStylesEntry } from './styles-entry';
+import { Application, readWorkspace } from './project';
+import { findGlobalStylesEntry } from './styles-entry';
 
 export const LIB_PKG_NAME = '@nexplore/practices-ui-tailwind';
 
@@ -109,47 +110,21 @@ export function ensureTailwindDependencies(tree: Tree, context: SchematicContext
     context.addTask(new NodePackageInstallTask());
 }
 
-interface WorkspaceTarget {
-    options?: { styles?: unknown[]; [key: string]: unknown };
-    [key: string]: unknown;
-}
-interface WorkspaceProject {
-    sourceRoot?: string;
-    root?: string;
-    architect?: Record<string, WorkspaceTarget>;
-    targets?: Record<string, WorkspaceTarget>;
-}
-interface Workspace {
-    projects?: Record<string, WorkspaceProject>;
-}
+function registerGlobalStyle(tree: Tree, app: Application, stylePath: string, prepend: boolean): boolean {
+    const workspace = readWorkspace(tree);
+    const project = workspace.projects?.[app.name];
+    const build = (project?.architect ?? project?.targets)?.build;
+    if (!build) return false;
 
-/** Adds a global stylesheet to the `styles` of the build target of the first application. */
-export function registerGlobalStyle(tree: Tree, stylePath: string, prepend: boolean): boolean {
-    const workspace = readJson<Workspace>(tree, '/angular.json');
-    if (!workspace?.projects) return false;
+    const options = (build.options ??= {});
+    const styles = (options.styles ??= []);
     const relative = stylePath.replace(/^\//, '');
-    for (const project of Object.values(workspace.projects)) {
-        const build = (project.architect ?? project.targets)?.['build'];
-        if (!build) continue;
-        const options = (build.options ??= {});
-        const styles = Array.isArray(options.styles) ? options.styles : (options.styles = []);
-        const alreadyRegistered = styles.some((s) => (typeof s === 'string' ? s : (s as { input?: string })?.input) === relative);
-        if (!alreadyRegistered) {
-            if (prepend) styles.unshift(relative);
-            else styles.push(relative);
-        }
+    if (!styles.some((style) => (typeof style === 'string' ? style : style.input) === relative)) {
+        if (prepend) styles.unshift(relative);
+        else styles.push(relative);
         writeJson(tree, '/angular.json', workspace);
-        return true;
     }
-    return false;
-}
-
-function firstSourceRoot(tree: Tree): string {
-    const workspace = readJson<Workspace>(tree, '/angular.json');
-    for (const project of Object.values(workspace?.projects ?? {})) {
-        if (project.sourceRoot) return toPosix(project.sourceRoot).replace(/\/$/, '');
-    }
-    return 'src';
+    return true;
 }
 
 /** The lines every Tailwind 4 setup needs in its entry stylesheet, with paths relative to `entryPath`. */
@@ -157,7 +132,6 @@ export function buildTailwindStyleLines(
     entryPath: string,
     destRoot: string,
     theme: string,
-    libraryPackageRoot = `node_modules/${LIB_PKG_NAME}`,
 ): { imports: string[]; sources: string[] } {
     const fromDir = path.posix.dirname(entryPath);
     const relativeTo = (target: string) => {
@@ -171,8 +145,7 @@ export function buildTailwindStyleLines(
             `@import '${relativeTo(`${dest}/${theme}`)}';`,
             `@import '${relativeTo(`${dest}/tailwind.css`)}';`,
         ],
-        // Tailwind ignores node_modules, so the classes used by the compiled package must be registered explicitly
-        sources: [`@source '${relativeTo('/' + libraryPackageRoot)}';`],
+        sources: [`@source '${relativeTo(dest)}';`],
     };
 }
 
@@ -213,8 +186,9 @@ export function setupGlobalStyles(
     context: SchematicContext,
     theme: string,
     destRoot: string,
+    app: Application,
 ): string | undefined {
-    let entry = findAndCacheGlobalStylesEntry(tree);
+    let entry = findGlobalStylesEntry(app);
     const normalizedDest = toPosix(destRoot).replace(/^\/|\/$/g, '');
 
     if (entry && !tree.exists(entry) && STYLE_PREEXISTING_EXTENSIONS.test(entry)) {
@@ -228,14 +202,14 @@ export function setupGlobalStyles(
         entry = undefined;
         const dedicated = `/${normalizedDest}/styles.css`;
         if (!tree.exists(dedicated)) tree.create(dedicated, '');
-        if (!registerGlobalStyle(tree, dedicated, true)) {
+        if (!registerGlobalStyle(tree, app, dedicated, true)) {
             context.logger.warn(`[ng-add] Could not register ${dedicated} in angular.json; add it to "styles".`);
         }
         entry = dedicated;
     } else if (!entry) {
-        const created = `/${firstSourceRoot(tree)}/styles.css`;
+        const created = `/${app.sourceRoot}/styles.css`;
         if (!tree.exists(created)) tree.create(created, '');
-        if (!registerGlobalStyle(tree, created, false)) {
+        if (!registerGlobalStyle(tree, app, created, false)) {
             context.logger.warn(`[ng-add] Could not register ${created} in angular.json; add it to "styles".`);
         }
         entry = created;
@@ -250,10 +224,10 @@ export function setupGlobalStyles(
     }
 
     // add-component rewrites `@reference` of the copied component styles to this file
-    const db = readHashDb(tree);
+    const db = readHashDb(tree, app);
     if (db.globalStylesEntry !== entry) {
         db.globalStylesEntry = entry;
-        writeHashDb(tree, db);
+        writeHashDb(tree, db, app);
     }
     return entry;
 }

@@ -10,30 +10,6 @@
             "default": "theme.css",
             "x-prompt": "Which theme file do you want to use?"
         },
-        "features": {
-            "type": "array",
-            "description": "List of features to add",
-            "default": ["shell", "providers"],
-            "items": {
-                "type": "string"
-            },
-            "x-prompt": {
-                "message": "Which features do you want to add?",
-                "type": "list",
-                "multiselect": true,
-                "items": [
-                    { "value": "shell", "label": "Add shell component and host it in the app." },
-                    { "value": "providers", "label": "Add `providePracticesTailwind()` to app config." }
-                    /* <Generate-Features-List> */
-                ],
-                "default": ["shell", "providers"]
-            }
-        },
-        "skipShell": {
-            "type": "boolean",
-            "description": "Skip creation of shell component",
-            "default": false
-        },
         "skipProvider": {
             "type": "boolean",
             "description": "Skip provider injection",
@@ -41,12 +17,13 @@
         },
         "dest": {
             "type": "string",
-            "description": "Destination root for generated library files (propagated to add-component)",
-            "default": "src/practices-ui-tailwind",
-            "x-prompt": "Where should the library files be created?"
+            "description": "Destination root for generated library files (propagated to add-component)"
+        },
+        "project": {
+            "type": "string",
+            "description": "Angular application to configure or generate into"
         }
     },
     "required": [],
     "additionalProperties": false
 }
-
