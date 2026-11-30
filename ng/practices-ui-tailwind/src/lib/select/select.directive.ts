@@ -9,7 +9,6 @@ import {
     HostListener,
     OnInit,
     ViewContainerRef,
-    ViewEncapsulation,
     effect,
     inject,
     input,
@@ -30,12 +29,11 @@ const baseArrowIconClassName = 'transition-transform duration-300 ease-in-out fl
 const arrowDownIconClassName = `${baseArrowIconClassName} rotate-0`;
 const arrowUpIconClassName = `${baseArrowIconClassName} -rotate-180`;
 
+/** The ng-select styles live in the global `tailwind.css` (section "Select"). */
 @Component({
     standalone: true,
     selector: 'pui-select-deep-style-component',
-    styleUrls: ['./select.directive.css'],
     template: '',
-    encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuiSelectDeepStyleComponent {

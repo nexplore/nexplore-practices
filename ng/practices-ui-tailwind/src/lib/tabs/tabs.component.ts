@@ -26,7 +26,7 @@ export interface PuiTabSelectionItem {
     standalone: true,
     selector: 'pui-tabs',
     templateUrl: './tabs.component.html',
-    styleUrls: ['./tabs.component.css', '../select/select.directive.css'],
+    styleUrls: ['./tabs.component.css'],
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgClass, NgSelectModule, FormsModule, PuiIconArrowComponent],
