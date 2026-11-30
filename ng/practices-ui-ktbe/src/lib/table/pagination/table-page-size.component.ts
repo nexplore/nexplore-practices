@@ -4,8 +4,7 @@
  * The full license information can be found in LICENSE in the root directory of https://github.com/vmware-clarity/ng-clarity.
  */
 
-import { NgFor } from '@angular/common';
-import { Component, ElementRef, Input, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from './config';
 
@@ -18,7 +17,8 @@ let nextUniqueId = 0;
     standalone: true,
     selector: 'puibe-table-page-size',
     templateUrl: './table-page-size.component.html',
-    imports: [FormsModule, NgFor, A11yModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormsModule, A11yModule],
 })
 export class PuibeTablePageSizeComponent implements OnInit {
     readonly page = inject(PageService);
@@ -33,7 +33,15 @@ export class PuibeTablePageSizeComponent implements OnInit {
         }
     }
 
+    /** The projected content labels the select. Reading the DOM text in a binding would also contain the options. */
+    protected get labelId() {
+        return this.pageSizeOptionsId + '-label';
+    }
+
+    /** @deprecated The projected content is referenced with `aria-labelledby`, this method is no longer used. */
     getLabel() {
-        return this._elementRef.nativeElement.innerText;
+        // Only the projected label, not the texts of the options.
+        const label = Array.from(this._elementRef.nativeElement.children).find((child) => child.id === this.labelId);
+        return (label as HTMLElement | undefined)?.innerText ?? '';
     }
 }

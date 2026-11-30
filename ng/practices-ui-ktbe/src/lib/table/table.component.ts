@@ -1,4 +1,4 @@
-import { AsyncPipe, NgClass, NgComponentOutlet, NgIf, NgTemplateOutlet } from '@angular/common';
+import { AsyncPipe, NgClass, NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -40,7 +40,6 @@ export type TableInteractionEvent =
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [PageService, DestroyService],
     imports: [
-        NgIf,
         NgClass,
         AsyncPipe,
         TranslateModule,
@@ -184,6 +183,10 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
     }
 
     getColumn(column: TableColumnItem<any>) {
+        if (!column) {
+            return column ?? {};
+        }
+
         let existingColumn: TableColumnItem<any>;
         if (this.tableViewSource) {
             existingColumn = column.fieldName

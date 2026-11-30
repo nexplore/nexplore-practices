@@ -1,6 +1,7 @@
 import { computed, effect, isSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
+import { firstValueFrom, of } from 'rxjs';
 import { createExtendedFormGroup } from './extensions';
 
 describe('formGroup', () => {
@@ -22,16 +23,81 @@ describe('formGroup', () => {
 
             results.push(formGroup.value.name);
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             results.push(formGroup.value.name);
 
             sourceSignal.set({ name: 'Indiana Jones' });
-            TestBed.flushEffects();
+            TestBed.tick();
 
             results.push(formGroup.value.name);
 
             expect(results).toEqual(['', 'Lara Croft', 'Indiana Jones']);
+        });
+    });
+
+    it('should reset nullable control to null', () => {
+        TestBed.runInInjectionContext(() => {
+            const formGroup = createExtendedFormGroup({ name: { value: '', nullable: true } });
+
+            formGroup.controls.name.setValue('Temp');
+            formGroup.reset();
+
+            const name: string | null = formGroup.value.name;
+            expect(name).toEqual(null);
+        });
+    });
+
+    it('should reset non-nullable control to initial value', () => {
+        TestBed.runInInjectionContext(() => {
+            const formGroup = createExtendedFormGroup({ name: { value: 'initial', nullable: false } });
+
+            formGroup.controls.name.setValue('Temp');
+            formGroup.reset();
+
+            const name: string | null = formGroup.value.name;
+            expect(name).toEqual('initial');
+        });
+    });
+
+    it('should reset non-nullable control to initial value by default', () => {
+        TestBed.runInInjectionContext(() => {
+            const formGroup = createExtendedFormGroup({ name: { value: 'initial' } });
+
+            formGroup.controls.name.setValue('Temp');
+            formGroup.reset();
+
+            const name: string | null = formGroup.value.name;
+            expect(name).toEqual('initial');
+        });
+    });
+
+    it('should apply all control option properties', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const asyncValidator = () => of(null);
+            const formGroup = createExtendedFormGroup({
+                name: {
+                    value: '',
+                    validators: [Validators.required],
+                    asyncValidators: [asyncValidator],
+                    updateOn: 'blur',
+                    nullable: false,
+                },
+            });
+
+            const control = formGroup.controls.name;
+            control.setValue('');
+            control.updateValueAndValidity();
+
+            expect(control.updateOn).toEqual('blur');
+            expect(control.hasError('required')).toEqual(true);
+
+            control.setValue('Temp');
+            formGroup.reset();
+            expect(control.value).toEqual('');
+            expect(control.asyncValidator).toBeDefined();
+            const asyncResult = await firstValueFrom((control.asyncValidator as any)(control));
+            expect(asyncResult).toEqual(null);
         });
     });
 
@@ -68,11 +134,11 @@ describe('formGroup', () => {
                 results.push(status);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.setValue({ name: '' });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual(['VALID', 'INVALID']);
         });
@@ -89,11 +155,11 @@ describe('formGroup', () => {
                 results.push(dirty);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.markAsDirty();
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual([false, true]);
         });
@@ -111,11 +177,11 @@ describe('formGroup', () => {
             });
 
             formGroup.markAsDirty();
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.markAsPristine();
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual([false, true]);
         });
@@ -132,11 +198,11 @@ describe('formGroup', () => {
                 results.push(touched);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.markAsTouched();
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual([false, true]);
         });
@@ -155,11 +221,11 @@ describe('formGroup', () => {
 
             formGroup.markAsTouched();
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.markAsUntouched();
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual([false, true]);
         });
@@ -176,11 +242,11 @@ describe('formGroup', () => {
                 results.push(valid);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.setValue({ name: '' });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual([true, false]);
         });
@@ -197,11 +263,11 @@ describe('formGroup', () => {
                 results.push(invalid);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.setValue({ name: '' });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual([false, true]);
         });
@@ -218,11 +284,11 @@ describe('formGroup', () => {
                 results.push(name);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.patchValue({ name: 'Jane Doe' });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual(['John Doe', 'Jane Doe']);
         });
@@ -231,7 +297,7 @@ describe('formGroup', () => {
     it('should return a value whose keys are not including the signal properties', () => {
         TestBed.runInInjectionContext(() => {
             const formGroup = createExtendedFormGroup({ name: 'John Doe' });
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(Object.keys(formGroup.value)).toEqual(['name']);
         });
@@ -240,7 +306,7 @@ describe('formGroup', () => {
     it('should return a value which can be used in Object.assign without the signal properties', () => {
         TestBed.runInInjectionContext(() => {
             const formGroup = createExtendedFormGroup({ name: 'John Doe' });
-            TestBed.flushEffects();
+            TestBed.tick();
 
             const obj = Object.assign({}, formGroup.value);
 
@@ -259,11 +325,11 @@ describe('formGroup', () => {
                 results.push(`${value.firstName} ${value.lastName}`);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.patchValue({ firstName: 'Lara', lastName: 'Croft' });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual(['John Doe', 'Lara Croft']);
         });
@@ -281,11 +347,11 @@ describe('formGroup', () => {
                 results.push(`${firstName} ${lastName}`);
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.patchValue({ firstName: 'Lara', lastName: 'Croft' });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual(['John Doe', 'Lara Croft']);
         });
@@ -309,11 +375,11 @@ describe('formGroup', () => {
                 results.push(fullName());
             });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             formGroup.patchValue({ firstName: 'Lara', lastName: 'Croft' });
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             expect(results).toEqual(['John Doe', 'Lara Croft']);
         });
@@ -329,7 +395,7 @@ describe('formGroup', () => {
 
             results.push(formGroup.valid);
 
-            TestBed.flushEffects();
+            TestBed.tick();
 
             results.push(formGroup.valid);
 

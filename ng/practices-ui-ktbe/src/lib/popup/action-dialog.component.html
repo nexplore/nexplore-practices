@@ -1,31 +1,40 @@
 <puibe-modal
-    [hideCloseButton]="!!dialogRef.disableClose || !!busy || !!hideCloseButton"
-    [hideDoubleDividerLine]="!content || isContentEmpty"
+    [hideCloseButton]="!!dialogRef.disableClose || busySignal() || !!hideCloseButtonSignal()"
+    [hideDoubleDividerLine]="hideDoubleDividerLineSignal()"
 >
-    <span *ngIf="title" puibeModalTitle class="flex items-center justify-center">
-        <h1 class="h4 mb-0 ml-1">
-            <puibe-dialog-template-content [content]="title" [contentInputs]="contentInputs ?? data"/>
-        </h1>
-    </span>
-    <div *ngIf="subtitle" class="mt-1" puibeModalSubtitle>
-        <puibe-dialog-template-content [content]="subtitle" [contentInputs]="contentInputs ?? data"/>
-    </div>
-    <div *ngIf="content" puibeModalContent puibeHideIfEmptyText (emptyTextChange)="isContentEmpty = $event">
-        <puibe-dialog-template-content [content]="content" [contentInputs]="contentInputs ?? data"/>
-    </div>
-    <button
-        puibeButton
-        *ngFor="let action of actions"
-        [variant]="action.variant ?? (action.primary ? 'primary' : 'secondary')"
-        [clickCommand]="action.command ?? command"
-        [commandOptions]="{ status: {silent: isActionSilent(action) } }"
-        [commandArgs]="action.command ? data : action"
-        [disabled]="busy"
-        puibeModalFooterAction
-        [shouldClose]="false"
-    >
-        {{ action.label ?? (action.labelKey | translate) }}
-    </button>
+    @if (titleSignal(); as title) {
+        <span puibeModalTitle class="flex items-center justify-center">
+            <h1 class="h4 mb-0 ml-1">
+                <puibe-dialog-template-content [content]="title" [contentInputs]="contentInputsSignal() ?? data" />
+            </h1>
+        </span>
+    }
+    @if (subtitleSignal(); as subtitle) {
+        <div class="mt-1" puibeModalSubtitle>
+            <puibe-dialog-template-content [content]="subtitle" [contentInputs]="contentInputsSignal() ?? data" />
+        </div>
+    }
+    @if (contentSignal(); as content) {
+        <div puibeModalContent puibeHideIfEmptyText (emptyTextChange)="isContentEmptySignal.set($event)">
+            <puibe-dialog-template-content [content]="content" [contentInputs]="contentInputsSignal() ?? data" />
+        </div>
+    }
+    @for (action of actionsSignal(); track action) {
+        <button
+            puibeButton
+            [variant]="action.variant ?? (action.primary ? 'primary' : 'secondary')"
+            [clickCommand]="action.command ?? command"
+            [commandOptions]="{ status: { silent: isActionSilent(action) } }"
+            [commandArgs]="action.command ? data : action"
+            [disabled]="busySignal()"
+            puibeModalFooterAction
+            [shouldClose]="false"
+        >
+            {{ action.label ?? (action.labelKey | translate) }}
+        </button>
+    }
 
-    <puibe-icon-spinner size="m" puibeModalFooterStatus *ngIf="busy"></puibe-icon-spinner>
+    @if (busySignal()) {
+        <puibe-icon-spinner size="m" puibeModalFooterStatus></puibe-icon-spinner>
+    }
 </puibe-modal>
