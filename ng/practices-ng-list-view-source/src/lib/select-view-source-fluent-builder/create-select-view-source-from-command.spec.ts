@@ -357,6 +357,33 @@ describe('createSelectViewSourceFromCommand', () => {
             expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
         });
 
+        it('should not show a result of the previous command that arrives before the reload', async () => {
+            const results: TestDto[][] = [];
+            const cmd1 = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) =>
+                    of(createDtos([`cmd1-${filter?.name ?? 'all'}`])).pipe(delay(200))
+                )
+            );
+            const commandSignal = signal(cmd1);
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            vs.filter({ name: 'A' });
+            // The load starts after the debounce, and cmd1 is still running when the command changes.
+            await jest.advanceTimersByTimeAsync(350);
+            const countBeforeSwitch = results.length;
+            commandSignal.set(createCommand([], 'cmd2'));
+            TestBed.tick();
+            await flush();
+
+            const namesAfterSwitch = results.slice(countBeforeSwitch).map((data) => data.map((d) => d.name));
+            expect(namesAfterSwitch).not.toContainEqual(['cmd1-A']);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
+        });
+
         it('should ignore results of the previous command', async () => {
             const results: TestDto[][] = [];
 

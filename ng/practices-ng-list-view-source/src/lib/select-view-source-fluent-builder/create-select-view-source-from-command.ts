@@ -3,7 +3,7 @@ import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
 import { asyncScheduler, concat, defer, from, merge, Observable, of, Subject } from 'rxjs';
-import { finalize, observeOn, switchMap, take, tap } from 'rxjs/operators';
+import { filter, finalize, observeOn, switchMap, take, tap } from 'rxjs/operators';
 import { IListResult, IQueryParamsWithFilter } from '../types';
 import { commandToListResultObservable } from '../utils/command-list-util';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
@@ -47,7 +47,8 @@ type AdditionalConfig = {
  * is triggered with the filter of the select view source instead.
  *
  * When `command` is a signal or getter and returns another command, the select view source loads again: it shows the result of the new command,
- * or triggers it with its filter, following the same rules.
+ * or triggers it with its filter, following the same rules. The switch is only detected if the getter reads a signal (e.g. a signal input);
+ * a getter over a plain property (e.g. a decorator `@Input`) uses the new command on the next load, but keeps listening to the results of the first one.
  *
  * A select view source ignores the results of runs that another select view source triggered with a different filter, e.g. one in a dialog
  * that was closed during a search. Still, each select view source should have its own command: select view sources sharing one command
@@ -114,8 +115,12 @@ export function createSelectViewSourceFromCommand<
             return toListResult(of([]), params);
         }
 
+        // After a command switch, the reload replaces this load only after the debounce. Until then, results of the previous command must not be shown.
+        const ofCurrentCommand = (result$: Observable<IListResult<TData>>) =>
+            result$.pipe(filter(() => cmd === unwrapSignalLike(command)));
+
         if (!options.triggerQueryCommandWithFilter) {
-            return commandToListResultObservable(cmd, params, options);
+            return ofCurrentCommand(commandToListResultObservable(cmd, params, options));
         }
 
         const isInitialFilter = isSameFilter(params.filter, initialFilter);
@@ -123,7 +128,7 @@ export function createSelectViewSourceFromCommand<
         // The arguments of an external result are unknown, so it only replaces the unfiltered data.
         if (hasExternalResult && isInitialFilter) {
             hasExternalResult = false;
-            return toListResult(of(cmd.result), params);
+            return ofCurrentCommand(toListResult(of(cmd.result), params));
         }
 
         // Triggering a running command would either be ignored or start later, when it is no longer recognizable as triggered by this select view source.
@@ -149,7 +154,7 @@ export function createSelectViewSourceFromCommand<
 
             // An external run may never complete (e.g. a store selection), so its latest result is shown in the meantime.
             return !isCommandRunOwn && hasCommandRunResult
-                ? concat(toListResult(of(cmd.result), params), waitForCommand$)
+                ? concat(ofCurrentCommand(toListResult(of(cmd.result), params)), waitForCommand$)
                 : waitForCommand$;
         }
 
@@ -184,7 +189,7 @@ export function createSelectViewSourceFromCommand<
                     resultsTriggeredBySelectViewSource.set(cmd, { result: r, filter: params.filter });
                 }
             }, endRun);
-            return toListResult(from(result), params);
+            return ofCurrentCommand(toListResult(from(result), params));
         } finally {
             isTriggeringCommand = false;
             startingSelectViewSourceRun = undefined;
