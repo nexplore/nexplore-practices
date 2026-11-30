@@ -3,10 +3,10 @@ import {
     Component,
     inject,
     Injector,
-    Input,
+    computed,
+    linkedSignal,
     model,
     runInInjectionContext,
-    signal,
     ChangeDetectionStrategy,
 } from '@angular/core';
 import { Command, command, isCommand } from '@nexplore/practices-ng-commands';
@@ -44,34 +44,81 @@ import { PuibeModalComponent } from './modal.component';
 export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any, TDialogData>, TDialogData = unknown> {
     private readonly _injector = inject(Injector);
 
-    // A signal: puibeHideIfEmptyText reports the change from a MutationObserver, possibly after the view was checked (NG0100)
-    protected readonly isContentEmpty = signal(false);
+    // Models instead of signal inputs: PuibeActionDialogService sets the values on the component instance.
+    // The property accessors below keep that API.
+    readonly titleSignal = model<DialogContent>(undefined, { alias: 'title' });
+    readonly subtitleSignal = model<DialogContent>(undefined, { alias: 'subtitle' });
+    readonly contentSignal = model<DialogContent>(undefined, { alias: 'content' });
+    readonly contentInputsSignal = model<unknown>(undefined, { alias: 'contentInputs' });
+    readonly busySignal = model(false, { alias: 'busy' });
+    readonly hideCloseButtonSignal = model<boolean | undefined>(undefined, { alias: 'hideCloseButton' });
+    readonly actionsSignal = model<DialogAction<TAction>[] | undefined>(undefined, { alias: 'actions' });
 
-    @Input() title: DialogContent;
-    @Input() subtitle: DialogContent;
-    @Input()
+    /**
+     * Reported by puibeHideIfEmptyText (a signal, because it reports from a MutationObserver, possibly after the view was
+     * checked: NG0100). Reset when the content element is added or removed: the directive of a new content element only
+     * reports changes, so an old `true` would otherwise keep hiding the divider line for non-empty content.
+     */
+    private readonly _hasContent = computed(() => !!this.contentSignal());
+    protected readonly isContentEmpty = linkedSignal({
+        // A computed, so that only a change between content and no content resets the state, not new content.
+        source: this._hasContent,
+        computation: () => false,
+    });
+
+    protected readonly hideDoubleDividerLine = computed(() => !this.contentSignal() || this.isContentEmpty());
+
+    set title(value: DialogContent) {
+        this.titleSignal.set(value);
+    }
+    get title(): DialogContent {
+        return this.titleSignal();
+    }
+
+    set subtitle(value: DialogContent) {
+        this.subtitleSignal.set(value);
+    }
+    get subtitle(): DialogContent {
+        return this.subtitleSignal();
+    }
+
     set content(value: DialogContent) {
-        this._content = value;
-        if (!value) {
-            // The @if removes the content element and its puibeHideIfEmptyText. The directive of new content only
-            // reports changes, so an old `true` would otherwise keep hiding the divider line for non-empty content.
-            this.isContentEmpty.set(false);
-        }
+        this.contentSignal.set(value);
     }
     get content(): DialogContent {
-        return this._content;
+        return this.contentSignal();
     }
-    private _content: DialogContent;
 
-    @Input() contentInputs: unknown;
-    @Input() busy = false;
-    @Input() hideCloseButton: boolean;
+    set contentInputs(value: unknown) {
+        this.contentInputsSignal.set(value);
+    }
+    get contentInputs(): unknown {
+        return this.contentInputsSignal();
+    }
+
+    set busy(value: boolean) {
+        this.busySignal.set(value);
+    }
+    get busy(): boolean {
+        return this.busySignal();
+    }
+
+    set hideCloseButton(value: boolean | undefined) {
+        this.hideCloseButtonSignal.set(value);
+    }
+    get hideCloseButton(): boolean | undefined {
+        return this.hideCloseButtonSignal();
+    }
+
+    set actions(value: DialogAction<TAction>[] | undefined) {
+        this.actionsSignal.set(value);
+    }
+    get actions(): DialogAction<TAction>[] | undefined {
+        return this.actionsSignal();
+    }
 
     data = inject<TDialogData>(DIALOG_DATA);
     dialogRef = inject(DialogRef);
-
-    @Input()
-    actions: DialogAction<TAction>[];
 
     public readonly commandInputSignal = model<CombinedCommandInput<TAction, any> | null>(null, { alias: 'command' });
     protected readonly commandSignal = command.fromInputSignal(this.commandInputSignal);
