@@ -422,6 +422,39 @@ describe('createSelectViewSourceFromCommand', () => {
             expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
         });
 
+        it('should not show the result of a run that another select view source started with a filter before it was closed', async () => {
+            const args: unknown[] = [];
+            const results: TestDto[][] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    args.push(filter);
+                    return of(createDtos([filter?.name ?? 'all'])).pipe(delay(filter?.name ? 2000 : 50));
+                })
+            );
+
+            // A dialog searches "foo" and is closed while the request is still running.
+            const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+            const first = injector.runInContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const firstSubscription = first.pageData$.subscribe();
+            await flush();
+            first.filter({ name: 'foo' });
+            await jest.advanceTimersByTimeAsync(500);
+            firstSubscription.unsubscribe();
+            injector.destroy();
+
+            // The dialog is opened again.
+            const second = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(cmd, { label: 'name' })
+            );
+            second.pageData$.subscribe((data) => results.push(data));
+            await flush();
+            await flush();
+
+            // The existing result was loaded without a filter, so it is shown without a request.
+            expect(args).toEqual([{}, { name: 'foo' }]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+        });
+
         it('should show that result if it was loaded with the same filter', async () => {
             const args: unknown[] = [];
             const results: TestDto[][] = [];
@@ -625,6 +658,31 @@ describe('createSelectViewSourceFromCommand', () => {
 
             expect(warn).toHaveBeenCalledTimes(1);
             expect(warn.mock.calls[0][0]).toContain('more than one select view source');
+        });
+
+        it('should not trigger each other endlessly with different filters', async () => {
+            const args: unknown[] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    args.push(filter);
+                    return of(createDtos([filter?.name ?? 'all'])).pipe(delay(50));
+                })
+            );
+            const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const b = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            a.pageData$.subscribe();
+            b.pageData$.subscribe();
+            await flush();
+
+            a.filter({ name: 'a' });
+            b.filter({ name: 'b' });
+            await flush();
+            const callsAfterFilter = args.length;
+
+            await jest.advanceTimersByTimeAsync(10_000);
+            TestBed.tick();
+
+            expect(args.length).toBe(callsAfterFilter);
         });
 
         it('should not warn for select view sources that do not trigger the command', async () => {

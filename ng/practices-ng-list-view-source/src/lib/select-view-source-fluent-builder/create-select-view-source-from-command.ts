@@ -49,8 +49,9 @@ type AdditionalConfig = {
  * When `command` is a signal or getter and returns another command, the select view source loads again: it shows the result of the new command,
  * or triggers it with its filter, following the same rules.
  *
- * Each select view source needs its own command. Select view sources sharing one command also share its `result`: each one treats the runs
- * of the others as external and triggers the command again with its own filter, so with different filters they trigger each other endlessly.
+ * A select view source ignores the results of runs that another select view source triggered with a different filter, e.g. one in a dialog
+ * that was closed during a search. Still, each select view source should have its own command: select view sources sharing one command
+ * also share its `result`, so each run replaces the result of the others.
  * In dev mode, a warning is logged when a command is used by more than one select view source at the same time.
  *
  * @param command The query command to use.
@@ -85,7 +86,13 @@ export function createSelectViewSourceFromCommand<
     let hasLoadedWithoutCommand = false;
     let hasHadCommand = false;
     let subscribedCommand: AbstractCommand<TArgs, TData[] | null | undefined> | undefined;
+    /** The run of the command in progress, if another select view source triggered it. */
+    let externalSelectViewSourceRun: SelectViewSourceRun | undefined;
     const externalResultWhileWaiting$ = new Subject<void>();
+
+    /** The result of such a run belongs to the filter of the other select view source, unless it is the initial filter of this one. */
+    const isExternalRunOfOtherFilter = () =>
+        externalSelectViewSourceRun !== undefined && !isSameFilter(externalSelectViewSourceRun.filter, initialFilter);
 
     const toListResult = (
         result$: Observable<TData[] | null | undefined>,
@@ -148,6 +155,8 @@ export function createSelectViewSourceFromCommand<
 
         hasExternalResult = false;
         isTriggeringCommand = true;
+        const run: SelectViewSourceRun = { filter: params.filter };
+        startingSelectViewSourceRun = run;
         try {
             const ownTriggerCountBefore = ownTriggerCount;
             const result = cmd.triggerAsync(params.filter as unknown as TArgs, {
@@ -155,23 +164,30 @@ export function createSelectViewSourceFromCommand<
             });
             // Without a run (e.g. `canExecute` is false), the promise returns the last result, which may belong to another filter.
             const hasStartedRun = ownTriggerCount !== ownTriggerCountBefore;
+            if (hasStartedRun) {
+                runningSelectViewSourceRuns.set(cmd, run);
+            }
+            const endRun = () => {
+                if (runningSelectViewSourceRuns.get(cmd) === run) {
+                    runningSelectViewSourceRuns.delete(cmd);
+                }
+            };
             // Recorded on the promise, because a newer load can unsubscribe this one before it settles.
-            result.then(
-                (r) => {
-                    // A late result of a previous command must not change the state of the current one.
-                    if (cmd === subscribedCommand) {
-                        lastKnownResult = r;
-                    }
-                    // `undefined` means the run was aborted.
-                    if (hasStartedRun && r !== undefined) {
-                        resultsTriggeredBySelectViewSource.set(cmd, { result: r, filter: params.filter });
-                    }
-                },
-                () => undefined
-            );
+            result.then((r) => {
+                endRun();
+                // A late result of a previous command must not change the state of the current one.
+                if (cmd === subscribedCommand) {
+                    lastKnownResult = r;
+                }
+                // `undefined` means the run was aborted.
+                if (hasStartedRun && r !== undefined) {
+                    resultsTriggeredBySelectViewSource.set(cmd, { result: r, filter: params.filter });
+                }
+            }, endRun);
             return toListResult(from(result), params);
         } finally {
             isTriggeringCommand = false;
+            startingSelectViewSourceRun = undefined;
         }
     };
 
@@ -218,15 +234,18 @@ export function createSelectViewSourceFromCommand<
                 !isSameFilter(resultTriggeredBySelectViewSource?.filter, initialFilter);
 
             isCommandRunOwn = false;
+            externalSelectViewSourceRun = cmd.busy ? runningSelectViewSourceRuns.get(cmd) : undefined;
             lastKnownResult = cmd.result;
             hasExternalResult = cmd.result !== undefined && !isResultOfOtherFilter;
-            hasCommandRunResult = cmd.result !== undefined;
+            hasCommandRunResult = cmd.result !== undefined && !isResultOfOtherFilter;
 
             const subscription = cmd.triggered$.subscribe(() => {
                 isCommandRunOwn = isTriggeringCommand;
                 if (isCommandRunOwn) {
                     ownTriggerCount++;
                 }
+                // Set while another select view source triggers the command, `undefined` for any other trigger.
+                externalSelectViewSourceRun = isCommandRunOwn ? undefined : startingSelectViewSourceRun;
                 hasCommandRunResult = false;
                 if (!isCommandRunOwn) {
                     // An external run may return the same array again, changed in place.
@@ -241,6 +260,13 @@ export function createSelectViewSourceFromCommand<
                     }
 
                     lastKnownResult = result;
+                    if (isExternalRunOfOtherFilter()) {
+                        // `cmd.result` no longer holds an earlier external result, so it must not be shown.
+                        hasExternalResult = false;
+                        hasCommandRunResult = false;
+                        return;
+                    }
+
                     hasCommandRunResult = true;
                     if (isCommandRunOwn && cmd.busy) {
                         return;
@@ -266,6 +292,14 @@ export function createSelectViewSourceFromCommand<
     return selectViewSource;
 }
 
+type SelectViewSourceRun = { filter: unknown };
+
+/** The run a select view source is starting at the moment. Set while it calls `triggerAsync`, so the others recognize it in `triggered$`. */
+let startingSelectViewSourceRun: SelectViewSourceRun | undefined;
+
+/** The run in progress of a command, if a select view source triggered it. Lets a select view source created during the run recognize it. */
+const runningSelectViewSourceRuns = new WeakMap<object, SelectViewSourceRun>();
+
 /**
  * The latest result a select view source triggered for a command, with its filter.
  * A new select view source (or one switching to the command) shows an existing result only if it was not loaded with another filter.
@@ -289,7 +323,7 @@ function registerCommandUsage(command: object): () => void {
     if (count === 2) {
         console.warn(
             'selectViewSource.fromCommand: the same query command is used by more than one select view source. ' +
-                'They share its result and trigger each other again with different filters. Create a command for each select view source.',
+                'They share its result, so each run replaces the result of the others. Create a command for each select view source.',
             command
         );
     }
