@@ -69,6 +69,8 @@ export function normalizeForCompare(content: string): string {
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/(^|[^:'"])\/\/[^\n]*/gm, '$1')
         .replace(/\s+/g, '')
+        // Prettier puts a leading `|` / `&` in front of multi-line union and intersection types
+        .replace(/([=:<(,])[|&](?![|&])/g, '$1')
         .replace(/"/g, "'")
         .replace(/,(?=[)\]}>])/g, '')
         .replace(/[();]/g, '');

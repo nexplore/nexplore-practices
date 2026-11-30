@@ -186,6 +186,14 @@ describe('formatting insensitive hashing', () => {
         expect(isSameContent(packaged, formatted.replace('height="17"', 'height="18"'))).toBe(false);
     });
 
+    it('ignores the leading | Prettier adds to multi-line union types', () => {
+        const packaged = 'type Options<T> =\n    CommandOptions<T> | LegacyOptions<T>;';
+        const formatted = 'type Options<T> =\n  | CommandOptions<T>\n  | LegacyOptions<T>;\n';
+
+        expect(isSameContent(packaged, formatted)).toBe(true);
+        expect(isSameContent('const a = b || c;', 'const a = b | c;')).toBe(false);
+    });
+
     it('ignores HTML comments', () => {
         expect(isSameContent('<p>a</p><!-- note -->', '<p>a</p>')).toBe(true);
     });
