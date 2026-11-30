@@ -66,7 +66,7 @@ const meta: Meta<Args> = {
         },
         template: `
         <puibe-form-field class="w-1/2" [formGroup]="formGroup" [puibeReadonly]="readonly">
-            ${args.labelText ? `<label puibeLabel alwaysVisible="{{labelAlwaysVisible}}">${args.labelText}</label>` : ''}
+            ${args.labelText ? `<label puibeLabel [alwaysVisible]="labelAlwaysVisible">${args.labelText}</label>` : ''}
             <input puibeInput type="file"
                    formControlName="value"
                    [placeholder]="placeholder"/>

@@ -1,5 +1,5 @@
-import { Directive, effect, ElementRef, inject, input, OnInit, signal } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { computed, Directive, effect, ElementRef, inject, input, OnInit, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DestroyService } from '@nexplore/practices-ui';
 import { Observable, shareReplay, takeUntil } from 'rxjs';
 import { combineLatestWith } from 'rxjs/operators';
@@ -35,7 +35,16 @@ export class PuibeLabelDirective implements OnInit {
 
     private readonly _shouldShowAboveFieldSignal = signal(false);
 
-    private readonly _alwaysVisible$ = toObservable(this.alwaysVisibleSignal);
+    /** Some controls (e.g. the file input) show their own text in the field and require the label to be always visible. */
+    private readonly _alwaysVisibleRequiredByControlSignal = toSignal(this._formFieldService.labelAlwaysVisible$, {
+        initialValue: false,
+    });
+
+    private readonly _isAlwaysVisibleSignal = computed(
+        () => this.alwaysVisibleSignal() || this._alwaysVisibleRequiredByControlSignal()
+    );
+
+    private readonly _alwaysVisible$ = toObservable(this._isAlwaysVisibleSignal);
 
     constructor() {
         effect(() => {
@@ -45,7 +54,7 @@ export class PuibeLabelDirective implements OnInit {
         });
 
         effect(() => {
-            const hidden = !this._shouldShowAboveFieldSignal() && !this.alwaysVisibleSignal();
+            const hidden = !this._shouldShowAboveFieldSignal() && !this._isAlwaysVisibleSignal();
             setHostClassNames({ [hiddenClassName]: hidden, [visibleClassName]: !hidden }, this._elementRef);
         });
     }

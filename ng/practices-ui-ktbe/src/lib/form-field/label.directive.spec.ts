@@ -1,0 +1,54 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { DecimalPipe } from '@angular/common';
+import { FormFieldService } from './form-field.service';
+import { PuibeLabelDirective } from './label.directive';
+
+@Component({
+    standalone: true,
+    imports: [PuibeLabelDirective],
+    providers: [FormFieldService, DecimalPipe],
+    template: `
+        <div>
+            <label puibeLabel [alwaysVisible]="alwaysVisible">Dokument</label>
+        </div>
+    `,
+})
+class TestHostComponent {
+    public alwaysVisible = false;
+}
+
+describe('PuibeLabelDirective', () => {
+    function setup(alwaysVisible = false) {
+        const fixture = TestBed.createComponent(TestHostComponent);
+        fixture.componentInstance.alwaysVisible = alwaysVisible;
+        fixture.detectChanges();
+        const service = fixture.debugElement.injector.get(FormFieldService);
+        const label = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
+        return { fixture, service, label };
+    }
+
+    it('should be hidden and act as placeholder by default', () => {
+        const { service, label } = setup();
+
+        expect(label.classList).toContain('opacity-0');
+        expect(service.getLabelAsPlaceholder()).toBe(label.innerText);
+    });
+
+    it('should be visible and not act as placeholder with alwaysVisible', () => {
+        const { service, label } = setup(true);
+
+        expect(label.classList).toContain('opacity-100');
+        expect(service.getLabelAsPlaceholder()).toBeNull();
+    });
+
+    it('should be visible and not act as placeholder if the control requires it', () => {
+        const { fixture, service, label } = setup();
+
+        service.setLabelAlwaysVisible(true);
+        fixture.detectChanges();
+
+        expect(label.classList).toContain('opacity-100');
+        expect(service.getLabelAsPlaceholder()).toBeNull();
+    });
+});

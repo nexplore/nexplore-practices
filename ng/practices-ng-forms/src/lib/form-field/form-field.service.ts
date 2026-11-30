@@ -103,6 +103,7 @@ export class PuiFormFieldService implements OnDestroy {
     private readonly _elementPlaceholderSubject = new BehaviorSubject<string | null>(null);
     private readonly _focusedPlaceholderSubject = new BehaviorSubject<string | null>(null);
     private readonly _labelAsPlaceholderSubject = new BehaviorSubject<string | null>(null);
+    private readonly _labelAlwaysVisibleSubject = new BehaviorSubject<boolean>(false);
 
     public readonly ngControl$ = this._ngControlSubject.pipe(
         filter((ngControl) => ngControl != null),
@@ -203,6 +204,12 @@ export class PuiFormFieldService implements OnDestroy {
     /** Represents the label of the field */
     public readonly labelAsPlaceholder$ = this._labelAsPlaceholderSubject.asObservable();
 
+    /**
+     * Emits `true` if the control requires the label to be always visible above the field,
+     * e.g. because the control shows its own text in the field (like the file input).
+     */
+    public readonly labelAlwaysVisible$ = this._labelAlwaysVisibleSubject.asObservable();
+
     /** A control-specific placeholder that should only be visible when focused (Used by directives such as date-input) */
     public readonly focusedPlaceholder$ = this._focusedPlaceholderSubject.asObservable();
 
@@ -300,6 +307,14 @@ export class PuiFormFieldService implements OnDestroy {
      **/
     public setLabelAsPlaceholder(value: string) {
         this._labelAsPlaceholderSubject.next(value);
+    }
+
+    /**
+     * Requires the label to be always visible above the field, regardless of its `alwaysVisible` setting.
+     * Used by controls that show their own text in the field, so the label cannot be displayed as a placeholder.
+     */
+    public setLabelAlwaysVisible(value: boolean) {
+        this._labelAlwaysVisibleSubject.next(value);
     }
 
     public registerNgControl(ngControl: NgControl, element: HTMLElement) {
@@ -438,6 +453,7 @@ export class PuiFormFieldService implements OnDestroy {
         this._overlayTextSubject.complete();
         this._elementPlaceholderSubject.complete();
         this._labelAsPlaceholderSubject.complete();
+        this._labelAlwaysVisibleSubject.complete();
         this._focusedPlaceholderSubject.complete();
     }
 

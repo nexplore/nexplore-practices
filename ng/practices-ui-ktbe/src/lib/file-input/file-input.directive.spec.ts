@@ -12,16 +12,19 @@ describe('PuibeFileInputDirective', () => {
     let directive: PuibeFileInputDirective;
     let updateOverlayText: jest.Mock;
     let setOverlayText: jest.Mock;
+    let setLabelAlwaysVisible: jest.Mock;
     let value$: Subject<File | string | null>;
 
     beforeEach(() => {
         updateOverlayText = jest.fn();
         setOverlayText = jest.fn();
+        setLabelAlwaysVisible = jest.fn();
         value$ = new Subject();
         const formFieldService = {
             updateOverlayText,
             setOverlayText,
             setIcon: jest.fn(),
+            setLabelAlwaysVisible,
             value$,
             iconClick$: EMPTY,
         } as unknown as FormFieldService;
@@ -107,6 +110,14 @@ describe('PuibeFileInputDirective', () => {
             value$.next(null);
 
             expect(updateOverlayText).toHaveBeenLastCalledWith({ text: defaultPlaceholder });
+        });
+    });
+
+    describe('label', () => {
+        it('requires the label to be always visible, since the field shows its own text', () => {
+            directive.ngOnInit();
+
+            expect(setLabelAlwaysVisible).toHaveBeenCalledWith(true);
         });
     });
 });
