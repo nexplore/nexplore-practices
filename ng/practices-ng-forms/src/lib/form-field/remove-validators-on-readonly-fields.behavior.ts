@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { AbstractControl, AsyncValidatorFn, ValidatorFn, Validators } from '@angular/forms';
-import { combineLatest, distinctUntilChanged, map, of, skipWhile } from 'rxjs';
+import { asapScheduler, combineLatest, distinctUntilChanged, map, observeOn, of, skipWhile } from 'rxjs';
 import { PuiFormFieldService } from './form-field.service';
 import { PuiReadonlyDirective } from './readonly.directive';
 
@@ -62,7 +62,9 @@ export const removeValidatorsOnReadonlyFieldsBehavior =
         };
 
         return combineLatest([
-            readonlyDirective?.isReadonly$ ?? of(false),
+            // The readonly input is set during change detection. Changing the validators right away would change the
+            // validity of the form after bindings to it were already checked (NG0100), so apply it after change detection.
+            (readonlyDirective?.isReadonly$ ?? of(false)).pipe(observeOn(asapScheduler)),
             formFieldService.ngControl$,
             formFieldService.status$,
         ])

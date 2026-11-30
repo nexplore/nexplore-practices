@@ -165,12 +165,13 @@ class FormControlHostComponent {
 @Component({
     standalone: true,
     imports: [ReactiveFormsModule, PuiFormFieldDirective, PuiReadonlyDirective, TestInputDirective],
+    // The button is checked before the readonly input and the form field, like a save button in a header.
     template: `
+        <button [disabled]="form().invalid">Save</button>
         <form [formGroup]="form()" [puiReadonly]="readonly()">
             <div puiFormField>
                 <input puiTestInput formControlName="name" />
             </div>
-            <button [disabled]="form().invalid">Save</button>
         </form>
     `,
 })
@@ -282,6 +283,8 @@ describe('PuiFormFieldDirective bound control', () => {
             const secondForm = new FormGroup({ name: new FormControl('too long', [maxLength]) });
             update(fixture, (host) => host.form.set(secondForm));
             expect(secondForm.controls.name.errors).toBeNull();
+            // The previous control gets its validators back with the swap, not only when readonly is turned off.
+            expect(firstForm.controls.name.hasValidator(Validators.required)).toBe(true);
 
             update(fixture, (host) => host.readonly.set(false));
             expect(firstForm.controls.name.hasValidator(Validators.required)).toBe(true);
@@ -314,6 +317,23 @@ describe('PuiFormFieldDirective bound control', () => {
 
             fixture.detectChanges();
             expect(button.disabled).toBe(false);
+        }));
+
+        it('should not change checked bindings during change detection when readonly is turned off', fakeAsync(() => {
+            const { fixture } = setup(ReadonlyHostComponent);
+            tick();
+            const form = fixture.componentInstance.form();
+            form.controls.name.setValue('');
+            fixture.detectChanges();
+            const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+            expect(button.disabled).toBe(false);
+
+            // Restoring the required validator makes the empty field invalid.
+            expect(() => update(fixture, (host) => host.readonly.set(false))).not.toThrow();
+            expect(form.invalid).toBe(true);
+
+            fixture.detectChanges();
+            expect(button.disabled).toBe(true);
         }));
     });
 });
