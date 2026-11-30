@@ -6,21 +6,27 @@ function splitLines(text: string): string[] {
     return lines;
 }
 
-/** Line operations that turn `a` into `b` (longest common subsequence; component sources are small). */
+/**
+ * Line operations that turn `a` into `b` (longest common subsequence; component sources are small). Lines that only
+ * differ in whitespace count as equal (the app's formatter re-indents the copied files); they are shown as in `a`.
+ */
 function diffLines(a: string[], b: string[]): Op[] {
+    const key = (line: string) => line.replace(/\s+/g, ' ').trim();
+    const ka = a.map(key);
+    const kb = b.map(key);
     const n = a.length;
     const m = b.length;
     const lcs: Uint32Array[] = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
     for (let i = n - 1; i >= 0; i--) {
         for (let j = m - 1; j >= 0; j--) {
-            lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+            lcs[i][j] = ka[i] === kb[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
         }
     }
     const ops: Op[] = [];
     let i = 0;
     let j = 0;
     while (i < n && j < m) {
-        if (a[i] === b[j]) {
+        if (ka[i] === kb[j]) {
             ops.push({ kind: ' ', line: a[i++] });
             j++;
         } else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
@@ -66,7 +72,9 @@ export function unifiedDiff(oldName: string, newName: string, oldText: string, n
         const hunk = ops.slice(start, stop);
         const oldCount = hunk.filter((op) => op.kind !== '+').length;
         const newCount = hunk.filter((op) => op.kind !== '-').length;
-        out.push(`@@ -${oldCount ? oldLine : oldLine - 1},${oldCount} +${newCount ? newLine : newLine - 1},${newCount} @@`);
+        out.push(
+            `@@ -${oldCount ? oldLine : oldLine - 1},${oldCount} +${newCount ? newLine : newLine - 1},${newCount} @@`,
+        );
         hunk.forEach((op) => out.push(op.kind + op.line));
         index = stop;
     }
