@@ -170,6 +170,7 @@ class FormControlHostComponent {
             <div puiFormField>
                 <input puiTestInput formControlName="name" />
             </div>
+            <button [disabled]="form().invalid">Save</button>
         </form>
     `,
 })
@@ -205,6 +206,7 @@ describe('PuiFormFieldDirective bound control', () => {
 
         fixture.componentInstance.form.set(createForm('second'));
         fixture.detectChanges();
+        tick();
 
         expect(values.at(-1)).toBe('second');
     }));
@@ -217,6 +219,7 @@ describe('PuiFormFieldDirective bound control', () => {
 
         fixture.componentInstance.control.set(new FormControl('second'));
         fixture.detectChanges();
+        tick();
 
         expect(values.at(-1)).toBe('second');
     }));
@@ -239,6 +242,7 @@ describe('PuiFormFieldDirective bound control', () => {
         touchedControl.markAsTouched();
         fixture.componentInstance.control.set(touchedControl);
         fixture.detectChanges();
+        tick();
         expect(dirty.at(-1)).toBe(false);
         expect(touched.at(-1)).toBe(true);
     }));
@@ -295,6 +299,21 @@ describe('PuiFormFieldDirective bound control', () => {
 
             update(fixture, (host) => host.readonly.set(false));
             expect(secondForm.controls.name.hasValidator(Validators.required)).toBe(true);
+        }));
+
+        it('should not change checked bindings during change detection when it removes the validators of the new control', fakeAsync(() => {
+            const { fixture } = setup(ReadonlyHostComponent);
+            tick();
+            fixture.detectChanges();
+            const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+            // Invalid until the behavior removes the required validator of the new control.
+            const secondForm = createForm('', true);
+            expect(() => update(fixture, (host) => host.form.set(secondForm))).not.toThrow();
+            expect(secondForm.valid).toBe(true);
+
+            fixture.detectChanges();
+            expect(button.disabled).toBe(false);
         }));
     });
 });

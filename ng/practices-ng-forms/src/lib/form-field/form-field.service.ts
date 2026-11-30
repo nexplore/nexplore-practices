@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { DestroyRef, EventEmitter, inject, Injectable, OnDestroy, Type } from '@angular/core';
 import { AbstractControl, NgControl, PristineChangeEvent, TouchedChangeEvent } from '@angular/forms';
 import {
+    asapScheduler,
     BehaviorSubject,
     combineLatest,
     combineLatestWith,
@@ -15,6 +16,7 @@ import {
     map,
     merge,
     Observable,
+    observeOn,
     of,
     shareReplay,
     startWith,
@@ -114,10 +116,14 @@ export class PuiFormFieldService implements OnDestroy {
      * Emits the registered `NgControl` again whenever it is bound to another form control,
      * e.g. after the `FormGroup` of a `[formGroup]` was replaced. The `NgControl` instance stays the same in this case,
      * so streams that subscribe to the control (value, status, ...) have to subscribe again.
+     *
+     * The check runs during change detection, so the re-emission is deferred until after it. Otherwise subscribers
+     * (e.g. the readonly behavior, which changes validators) would change bindings that were already checked (NG0100).
      */
     private readonly _boundNgControl$ = this.ngControl$.pipe(
         switchMap((ngControl) =>
             this._controlCheckSubject.pipe(
+                observeOn(asapScheduler),
                 startWith(undefined),
                 map(() => ngControl.control),
                 distinctUntilChanged(),
@@ -346,6 +352,11 @@ export class PuiFormFieldService implements OnDestroy {
      * switch to the new control.
      *
      * Called by the `PuiFormFieldDirective` on every change detection run, so this has to stay cheap.
+     *
+     * Limitation: a swap is only noticed when the view of the form field runs change detection after the control was
+     * rebound. Not covered are e.g. an input with `[formControl]` inside the template of a child component of the
+     * form field, or `FormGroup.setControl()` outside of change detection in an OnPush view that is not marked dirty.
+     * The field catches up with the next change detection run of its view.
      */
     public checkBoundControl() {
         const control = this._ngControlSubject.value?.control ?? null;
