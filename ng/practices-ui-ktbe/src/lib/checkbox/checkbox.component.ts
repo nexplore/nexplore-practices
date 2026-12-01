@@ -62,7 +62,6 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
     @Input()
     description: string;
 
-    // The form field service follows the control bound to the NgControl, e.g. after the FormGroup was replaced.
     readonly value$ = this._formFieldService.value$;
     readonly checked$ = this.value$.pipe(map((value) => value === true));
 
@@ -89,14 +88,16 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
 
     readonly disabled$ = this.status$.pipe(map((status) => status === 'DISABLED'));
 
+    // displayAsInvalid$ emits on every status change of the currently bound control (status$ follows a swapped control),
+    // which is exactly when its errors can change.
     readonly errors$ = this.displayAsInvalid$.pipe(
         map((displayAsInvalid) => {
-            const ngControl = this._ngControlSubject.value;
-            if (!displayAsInvalid || ngControl?.errors == null) {
+            const errors = this._ngControlSubject.value?.control?.errors;
+            if (!displayAsInvalid || errors == null) {
                 return [];
             }
 
-            return Object.entries(ngControl.errors)
+            return Object.entries(errors)
                 .map(([key, value]) => [this.capitalizeFirstLetter(key), value] as const)
                 .map(([key, value]) => ({
                     key: `Messages.Validation_${key}`,
