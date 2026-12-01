@@ -52,6 +52,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 
 const providers = [
     provideTranslateService(),
+    // List providePractices(...) after provideTranslateService(), otherwise
+    // ngx-translate's default MissingTranslationHandler takes precedence.
     providePractices({
         rewriteResourceConfig: {
             // "Practices.Labels_Save" is looked up as "App.Labels_Save", then as "Shared.Labels_Save"

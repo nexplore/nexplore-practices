@@ -22,13 +22,13 @@ How to install these libraries in your projects
 
 ## practices-ui
 
-- Make sure your project has the peer dependencies in `projects/practices-ui/package.json` installed
+- Make sure your project has the peer dependencies in `ng/practices-ui/package.json` installed
 - `npm install --save @nexplore/practices-ui`
 - Add `providePractices({...})` to the providers array in your main.ts
 
 ## practices-ui-clarity
 
-- Make sure your project has the peer dependencies in `projects/practices-ui-clarity/package.json` installed
+- Make sure your project has the peer dependencies in `ng/practices-ui-clarity/package.json` installed
 - Make sure to follow the official [Clarity Installation Guide](https://clarity.design/documentation/get-started) to install Clarity in your project
 - `npm install --save @nexplore/practices-ui-clarity`
 
@@ -37,12 +37,12 @@ How to install these libraries in your projects
 - practices-ui-ktbe is based on Tailwind CSS 4, which is installed through PostCSS (see the official [Tailwind CSS guide for Angular](https://tailwindcss.com/docs/installation/framework-guides/angular)):
   - `npm install --save-dev tailwindcss @tailwindcss/postcss postcss`
   - Create a `.postcssrc.json` in your project root with the content `{ "plugins": { "@tailwindcss/postcss": {} } }`
-- Make sure your project has the peer dependencies in `projects/practices-ui-ktbe/package.json` installed
+- Make sure your project has the peer dependencies in `ng/practices-ui-ktbe/package.json` installed
 - `npm install --save @nexplore/practices-ui-ktbe`
 - Adjust your styles and add the fonts:
   - Add `@import '@nexplore/practices-ui-ktbe/tailwind.css';` at the top of your projects main CSS. It loads Tailwind, the KTBE theme and the sources of the library, so no `tailwind.config.js` is needed in your project
-  - Copy the Roboto-Fonts in `projects/samples-ktbe/src/assets/fonts` into your project
-  - Copy the `@font-face` CSS in `projects/samples-ktbe/src/styles.css` into your projects main CSS and adjust the paths to the font files
+  - Copy the Roboto-Fonts in `ng/samples-ktbe/src/assets/fonts` into your project
+  - Copy the `@font-face` CSS in `ng/samples-ktbe/src/styles.css` into your projects main CSS and adjust the paths to the font files
 - If your project needs its own Tailwind customizations, create a `tailwind.config.js` with `presets: [require('@nexplore/practices-ui-ktbe/tailwind.config.js')]` and load it with `@config` instead of importing the shipped `tailwind.css` (see the [migration guide](./MigrationGuides.md#upgrading-to-1400))
 - Adjust your main.ts: Add `providePracticesKtbe({...}` to the providers array
 - You may also need the `provideAnimations()` from `@angular/platform-browser/animations`.
@@ -57,4 +57,3 @@ How to install these libraries in your projects
 - `npm install --save @nexplore/practices-ng-logging`
 - `npm install --save @nexplore/practices-ng-signals`
 - `npm install --save @nexplore/practices-ng-status`
-- `npm install --save @nexplore/practices-ng-status-types`

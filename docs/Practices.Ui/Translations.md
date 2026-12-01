@@ -14,8 +14,8 @@ Practices.UI utilizes these prefixes for the keys:
 
 ## Configuration
 
-If you want to rewrite the prefixes, you can do so by providing a `rewriteResourceConfig` to `providePractices()`.
-Its `rewriteTypeConfig` maps the prefix you want to rewrite to an object with a `rewriteTo` property and an optional
+If you want to rewrite the prefixes, you can do so by passing `rewriteResourceConfig` to `providePractices()`.
+Its `rewriteTypeConfig` maps each prefix you want to rewrite to an object with a `rewriteTo` property and an optional
 `fallbackTo` property:
 
 ```ts
@@ -34,25 +34,49 @@ bootstrapApplication(AppComponent, {
                         rewriteTo: 'MyMessages',
                     },
                 },
-                // Optional: how keys without any translation are displayed, e.g. `[Practices.Labels_Title]`
-                missingKeyTransformFn: (key) => `[${key}]`,
             },
         }),
     ],
 });
 ```
 
-This registers the `RewriteMissingTranslationHandler` as ngx-translate's `MissingTranslationHandler`. It is only used for keys
-which have **no translation**: if such a key starts with a prefix configured in `rewriteTypeConfig`, the handler tries the
-rewritten key.
+This configures `RewriteMissingTranslationHandler` as ngx-translate's `MissingTranslationHandler`. When ngx-translate
+cannot resolve a key, the handler checks its prefix against `rewriteTypeConfig` and tries the corresponding rewritten key.
+
+> **Note:** List `providePractices(...)` **after** `provideTranslateService()` (or `TranslateModule.forRoot()`).
+> ngx-translate registers its own default `MissingTranslationHandler`, and the provider registered last wins. If
+> `providePractices` comes first, the rewrite handler is replaced and missing keys are not rewritten.
 
 Some examples for the configuration above:
 
-- `Practices.Labels_Title` -> `MyApp.Labels_Title` -> `MyGeneral.Labels_Title`
-- `Messages.Labels_Title` -> `MyMessages.Labels_Title`
+- `Practices.Labels_Title` (if missing) -> `MyApp.Labels_Title` -> `MyGeneral.Labels_Title`
+- `Messages.Labels_Title` (if missing) -> `MyMessages.Labels_Title`
 
-If it fails to resolve the rewritten key for `rewriteTo`, it will try to resolve the key for `fallbackTo`.
-If that fails as well, it returns the original key, transformed by `missingKeyTransformFn` if one is configured.
+The original key is always tried first; the rewrite only applies when it cannot be resolved.
+
+If the handler cannot resolve the key configured by `rewriteTo`, it tries the key configured by `fallbackTo`, when
+present. If neither key resolves (or the original key has no configured prefix), it returns the original missing key.
+
+The prefixes used as `rewriteTo` or `fallbackTo` must not themselves be keys in `rewriteTypeConfig`. A missing rewritten
+key triggers the handler again, so a cycle such as `A -> B` and `B -> A` recurses until the stack overflows.
+
+You can optionally set `missingKeyTransformFn` alongside `rewriteTypeConfig` to transform that returned key:
+
+```ts
+providePractices({
+    rewriteResourceConfig: {
+        rewriteTypeConfig: {
+            Practices: {
+                rewriteTo: 'MyApp',
+                fallbackTo: 'MyGeneral',
+            },
+        },
+        missingKeyTransformFn: (key) => `[${key}]`,
+    },
+});
+```
+
+With this function, an unresolved `Practices.Labels_Title` is returned as `[Practices.Labels_Title]`.
 
 ## TitleService
 
