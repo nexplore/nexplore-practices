@@ -36,10 +36,7 @@ export type RewriteResourceConfig = {
     missingKeyTransformFn?: (key: string) => string;
 };
 
-/**
- * Maximum number of nested rewrites for one key. A cyclic config where the rewritten keys grow
- * (e.g. `A -> B.Sub` and `B -> A`) never repeats a key, so it is stopped by this limit instead.
- */
+/** Maximum number of nested rewrites for one key, see {@link RewriteMissingTranslationHandler.handle}. */
 const MAX_REWRITE_DEPTH = 10;
 
 export const REWRITE_RESOURCE_CONFIG = new InjectionToken<RewriteResourceConfig>('RewriteResourceTypesConfig');
@@ -50,12 +47,18 @@ export class RewriteMissingTranslationHandler extends MissingTranslationHandler 
         super();
     }
 
-    /**
-     * Keys that this handler is resolving at the moment. A rewritten key that is missing too calls the handler again,
-     * so a cyclic config (e.g. `A -> B -> A`) would recurse forever. Such a key is treated as missing instead.
-     */
+    /** Keys that this handler is resolving at the moment. */
     private readonly _keysInResolution = new Set<string>();
 
+    /**
+     * A rewritten key that is missing too calls the handler again, so a cyclic config would recurse forever.
+     * Two guards treat such a key as missing instead:
+     * - a key that is already being resolved stops a repeating cycle (e.g. `A -> B -> A`) right away.
+     * - {@link MAX_REWRITE_DEPTH} stops a cycle where the keys grow and never repeat
+     *   (e.g. `A -> B.Sub` and `B -> A`: `A.x -> B.Sub.x -> A.Sub.x -> B.Sub.Sub.x ...`).
+     *   A depth limit alone would also stop a repeating cycle, but only after up to ~2^10 lookups, since every level
+     *   tries both `rewriteTo` and `fallbackTo`.
+     */
     public override handle(params: MissingTranslationHandlerParams) {
         const key = params.key;
 

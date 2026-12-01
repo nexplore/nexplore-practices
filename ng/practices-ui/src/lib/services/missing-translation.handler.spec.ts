@@ -209,6 +209,33 @@ describe('MissingTranslationHandler', () => {
         expect(translate.instant('A.Sample_Title')).toEqual('A.Sample_Title');
     });
 
+    it('should still use the fallback, if the rewrite-to type is part of a cycle', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B', fallbackTo: 'Fallback' },
+                B: { rewriteTo: 'A' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Bar')).toEqual(mockTranslation.Fallback.Sample_Bar);
+    });
+
+    it('should stop a repeating cycle right away instead of at the maximum depth', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B', fallbackTo: 'B' },
+                B: { rewriteTo: 'A', fallbackTo: 'A' },
+            },
+        });
+        const handle = jest.spyOn(RewriteMissingTranslationHandler.prototype, 'handle');
+
+        expect(translate.instant('A.Sample_Title')).toEqual('A.Sample_Title');
+        // Every level tries both rewriteTo and fallbackTo, so stopping only at the maximum depth would take ~2^10 calls.
+        expect(handle.mock.calls.length).toBeLessThan(10);
+
+        handle.mockRestore();
+    });
+
     it('should still resolve chained rewrites without a cycle', async () => {
         await configureTestBed({
             rewriteTypeConfig: {
