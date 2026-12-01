@@ -130,7 +130,13 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         this._formFieldService.displayAsInvalid$
             .pipe(takeUntil(this._destroy$))
             .subscribe((displayAsInvalid) =>
-                setHostClassNames({ 'puibe-hide-invalid': !displayAsInvalid }, this._elementRef)
+                // ng-select 24 renders the panel in a CDK overlay and copies the host classes to it, except the
+                // ones managed by Angular forms (e.g. `ng-invalid`). `puibe-invalid` tells the panel styles that
+                // the select is displayed as invalid.
+                setHostClassNames(
+                    { 'puibe-hide-invalid': !displayAsInvalid, 'puibe-invalid': displayAsInvalid },
+                    this._elementRef
+                )
             );
 
         // Displays the label as placeholder, until focused, then switches to actual placeholder (if defined)

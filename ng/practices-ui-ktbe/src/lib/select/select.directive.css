@@ -86,29 +86,28 @@
 .ng-dropdown-panel {
     @apply left-0 border border-solid border-black bg-white;
 }
-.ng-select.ng-invalid:not(.puibe-hide-invalid) .ng-dropdown-panel {
+/* Since ng-select 24 the panel is rendered in a CDK overlay, outside of .ng-select. ng-select copies the
+   consumer classes of the host (puibe-invalid, puibe-loading) to the panel, but not ng-invalid. */
+.ng-dropdown-panel.puibe-invalid {
     @apply border-red;
 }
 .ng-dropdown-panel .ng-dropdown-panel-items {
     @apply max-h-80;
 }
-.ng-select.puibe-loading .ng-dropdown-panel .ng-dropdown-panel-items {
+.ng-dropdown-panel.puibe-loading .ng-dropdown-panel-items {
     @apply animate-pulse;
 }
-.ng-dropdown-panel.ng-select-top,
-.ng-select.ng-invalid:not(.puibe-hide-invalid) .ng-dropdown-panel.ng-select-top {
+/* After .puibe-invalid (same specificity), so the side towards the select stays white for an invalid select too */
+.ng-dropdown-panel.ng-select-top {
     @apply bottom-full -mb-[1px] border-b-white;
 }
-.ng-dropdown-panel.ng-select-right,
-.ng-select.ng-invalid:not(.puibe-hide-invalid) .ng-dropdown-panel.ng-select-right {
+.ng-dropdown-panel.ng-select-right {
     @apply left-full top-0 -mb-[1px] border-b-white;
 }
-.ng-dropdown-panel.ng-select-bottom,
-.ng-select.ng-invalid:not(.puibe-hide-invalid) .ng-dropdown-panel.ng-select-bottom {
+.ng-dropdown-panel.ng-select-bottom {
     @apply top-full -mt-[1px] border-t-white;
 }
-.ng-dropdown-panel.ng-select-left,
-.ng-select.ng-invalid:not(.puibe-hide-invalid) .ng-dropdown-panel.ng-select-left {
+.ng-dropdown-panel.ng-select-left {
     @apply -left-full top-0 -mb-[1px] border-b-white;
 }
 .ng-dropdown-panel .ng-dropdown-header {
