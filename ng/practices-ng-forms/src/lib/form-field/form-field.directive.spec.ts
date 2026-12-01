@@ -1,8 +1,8 @@
 import { Component, Directive, ElementRef, inject, OnInit, signal, Type } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormControl, FormGroup, NgControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AsyncValidatorFn, FormControl, FormGroup, NgControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, of, Subscription } from 'rxjs';
 import { PuiFormFieldDirective } from './form-field.directive';
 import { FORM_FIELD_CONFIG_DEFAULTS } from './form-field.provider';
 import { FormFieldStatus, PuiFormFieldService } from './form-field.service';
@@ -334,6 +334,76 @@ describe('PuiFormFieldDirective bound control', () => {
 
             fixture.detectChanges();
             expect(button.disabled).toBe(true);
+        }));
+
+        it('should give an async validator back as async validator', fakeAsync(() => {
+            const { fixture } = setup(ReadonlyHostComponent);
+            tick();
+
+            const asyncValidator: AsyncValidatorFn = () => of({ checked: true });
+            const form = new FormGroup({ name: new FormControl('value', { asyncValidators: [asyncValidator] }) });
+            update(fixture, (host) => host.form.set(form));
+            expect(form.controls.name.asyncValidator).toBeNull();
+            expect(form.controls.name.errors).toBeNull();
+
+            update(fixture, (host) => host.readonly.set(false));
+            expect(form.controls.name.asyncValidator).not.toBeNull();
+            expect(form.controls.name.validator).toBeNull();
+            expect(form.controls.name.errors).toEqual({ checked: true });
+        }));
+
+        it('should keep the validators intact when readonly is toggled several times', fakeAsync(() => {
+            const { fixture } = setup(ReadonlyHostComponent);
+            tick();
+            const control = fixture.componentInstance.form().controls.name;
+
+            update(fixture, (host) => host.readonly.set(false));
+            update(fixture, (host) => host.readonly.set(true));
+            expect(control.hasValidator(Validators.required)).toBe(false);
+            update(fixture, (host) => host.readonly.set(false));
+
+            expect(control.hasValidator(Validators.required)).toBe(true);
+            control.setValue('');
+            expect(control.errors).toEqual({ required: true });
+        }));
+    });
+
+    describe('with removeValidatorsOnReadonlyFieldsBehavior and an async validator to preserve', () => {
+        const asyncValidatorToPreserve: AsyncValidatorFn = () => of({ preserved: true });
+
+        beforeEach(() => {
+            TestBed.configureTestingModule({
+                providers: [
+                    {
+                        provide: PUI_FORM_FIELD_CONFIG,
+                        useValue: {
+                            ...FORM_FIELD_CONFIG_DEFAULTS,
+                            behaviors: [removeValidatorsOnReadonlyFieldsBehavior([asyncValidatorToPreserve])],
+                        },
+                    },
+                ],
+            });
+        });
+
+        it('should give a preserved async validator back as async validator', fakeAsync(() => {
+            const { fixture } = setup(ReadonlyHostComponent);
+            tick();
+
+            const form = new FormGroup({
+                name: new FormControl('value', { asyncValidators: [asyncValidatorToPreserve] }),
+            });
+            fixture.componentInstance.form.set(form);
+            fixture.detectChanges();
+            tick();
+            expect(form.controls.name.hasAsyncValidator(asyncValidatorToPreserve)).toBe(false);
+
+            fixture.componentInstance.readonly.set(false);
+            fixture.detectChanges();
+            tick();
+
+            expect(form.controls.name.hasAsyncValidator(asyncValidatorToPreserve)).toBe(true);
+            expect(form.controls.name.validator).toBeNull();
+            expect(form.controls.name.errors).toEqual({ preserved: true });
         }));
     });
 });

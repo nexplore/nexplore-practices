@@ -8,6 +8,8 @@ export const removeValidatorsOnReadonlyFieldsBehavior =
     (validatorsToPreserve: Array<ValidatorFn | AsyncValidatorFn> = [Validators.required, Validators.requiredTrue]) =>
     (formFieldService: PuiFormFieldService) => {
         const readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
+        // Sync and async validators cannot be told apart at runtime, so each one is looked up in both lists of the control.
+        const validatorsToLookUp = (validatorsToPreserve ?? []) as Array<ValidatorFn & AsyncValidatorFn>;
         let _cachedValidators: ValidatorFn[] = [];
         let _cachedAsyncValidators: AsyncValidatorFn[] = [];
         /** The control the cached validators were removed from. */
@@ -20,14 +22,14 @@ export const removeValidatorsOnReadonlyFieldsBehavior =
             if (control) {
                 _cachedControl = control;
 
-                (validatorsToPreserve ?? []).forEach((validator) => {
-                    if (control.hasValidator(validator as ValidatorFn)) {
-                        _cachedValidators.push(validator as ValidatorFn);
-                        control.removeValidators(validator as ValidatorFn);
+                validatorsToLookUp.forEach((validator) => {
+                    if (control.hasValidator(validator)) {
+                        _cachedValidators.push(validator);
+                        control.removeValidators(validator);
                     }
-                    if (control.hasAsyncValidator(validator as AsyncValidatorFn)) {
-                        _cachedAsyncValidators.push(validator as AsyncValidatorFn);
-                        control.removeAsyncValidators(validator as AsyncValidatorFn);
+                    if (control.hasAsyncValidator(validator)) {
+                        _cachedAsyncValidators.push(validator);
+                        control.removeAsyncValidators(validator);
                     }
                 });
 
