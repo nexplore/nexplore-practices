@@ -1,4 +1,14 @@
-import { Component, Directive, ElementRef, inject, OnInit, signal, Type } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    Directive,
+    ElementRef,
+    inject,
+    input,
+    OnInit,
+    signal,
+    Type,
+} from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AsyncValidatorFn, FormControl, FormGroup, NgControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -162,6 +172,31 @@ class FormControlHostComponent {
     public readonly control = signal(new FormControl('first'));
 }
 
+/** An input with its own [formControl] binding inside the template of a child component of the form field. */
+@Component({
+    selector: 'pui-test-child-input',
+    standalone: true,
+    imports: [ReactiveFormsModule, TestInputDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<input puiTestInput [formControl]="control()" />`,
+})
+class TestChildInputComponent {
+    public readonly control = input.required<FormControl<string | null>>();
+}
+
+@Component({
+    standalone: true,
+    imports: [TestFieldComponent, TestChildInputComponent],
+    template: `
+        <pui-test-field>
+            <pui-test-child-input [control]="control()" />
+        </pui-test-field>
+    `,
+})
+class ChildComponentHostComponent {
+    public readonly control = signal(new FormControl<string | null>('first'));
+}
+
 @Component({
     standalone: true,
     imports: [ReactiveFormsModule, PuiFormFieldDirective, PuiReadonlyDirective, TestInputDirective],
@@ -223,6 +258,22 @@ describe('PuiFormFieldDirective bound control', () => {
         tick();
 
         expect(values.at(-1)).toBe('second');
+    }));
+
+    it('should follow a new FormControl bound inside the template of a child component', fakeAsync(() => {
+        const { fixture, service } = setup(ChildComponentHostComponent);
+        const values = collect(service.value$);
+        tick();
+        expect(values.at(-1)).toBe('first');
+
+        const second = new FormControl<string | null>('second');
+        fixture.componentInstance.control.set(second);
+        fixture.detectChanges();
+        tick();
+        expect(values.at(-1)).toBe('second');
+
+        second.setValue('changed');
+        expect(values.at(-1)).toBe('changed');
     }));
 
     it('should emit the current dirty and touched state and follow their changes', fakeAsync(() => {
