@@ -104,7 +104,8 @@ export class PuiFormFieldService implements OnDestroy {
     private readonly _elementPlaceholderSubject = new BehaviorSubject<string | null>(null);
     private readonly _focusedPlaceholderSubject = new BehaviorSubject<string | null>(null);
     private readonly _labelAsPlaceholderSubject = new BehaviorSubject<string | null>(null);
-    private readonly _labelAlwaysVisibleSubject = new BehaviorSubject<boolean>(false);
+    /** Number of controls that currently require the label to be always visible. */
+    private readonly _labelAlwaysVisibleRequestsSubject = new BehaviorSubject<number>(0);
 
     public readonly ngControl$ = this._ngControlSubject.pipe(
         filter((ngControl) => ngControl != null),
@@ -226,7 +227,10 @@ export class PuiFormFieldService implements OnDestroy {
      * Emits `true` if the control requires the label to be always visible above the field,
      * e.g. because the control shows its own text in the field (like the file input).
      */
-    public readonly labelAlwaysVisible$ = this._labelAlwaysVisibleSubject.asObservable();
+    public readonly labelAlwaysVisible$ = this._labelAlwaysVisibleRequestsSubject.pipe(
+        map((requests) => requests > 0),
+        distinctUntilChanged()
+    );
 
     /** A control-specific placeholder that should only be visible when focused (Used by directives such as date-input) */
     public readonly focusedPlaceholder$ = this._focusedPlaceholderSubject.asObservable();
@@ -337,11 +341,21 @@ export class PuiFormFieldService implements OnDestroy {
     }
 
     /**
-     * Requires the label to be always visible above the field, regardless of its `alwaysVisible` setting.
+     * Requires the label to be always visible above the field, regardless of its `alwaysVisible` setting,
+     * until the returned function is called.
      * Used by controls that show their own text in the field, so the label cannot be displayed as a placeholder.
+     * Each control releases only its own request, so it does not matter in which order controls are created and destroyed.
      */
-    public setLabelAlwaysVisible(value: boolean) {
-        this._labelAlwaysVisibleSubject.next(value);
+    public requireLabelAlwaysVisible(): () => void {
+        this._labelAlwaysVisibleRequestsSubject.next(this._labelAlwaysVisibleRequestsSubject.value + 1);
+
+        let released = false;
+        return () => {
+            if (!released) {
+                released = true;
+                this._labelAlwaysVisibleRequestsSubject.next(this._labelAlwaysVisibleRequestsSubject.value - 1);
+            }
+        };
     }
 
     public registerNgControl(ngControl: NgControl, element: HTMLElement) {
@@ -466,7 +480,7 @@ export class PuiFormFieldService implements OnDestroy {
         this._overlayTextSubject.complete();
         this._elementPlaceholderSubject.complete();
         this._labelAsPlaceholderSubject.complete();
-        this._labelAlwaysVisibleSubject.complete();
+        this._labelAlwaysVisibleRequestsSubject.complete();
         this._focusedPlaceholderSubject.complete();
     }
 

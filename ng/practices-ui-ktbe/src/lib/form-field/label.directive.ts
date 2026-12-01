@@ -50,11 +50,12 @@ export class PuibeLabelDirective implements OnInit {
         initialValue: false,
     });
 
-    private readonly _isAlwaysVisibleSignal = computed(
+    /** Visible because of the `alwaysVisible` input or because the control requires it. */
+    private readonly _effectiveAlwaysVisibleSignal = computed(
         () => this.alwaysVisibleSignal() || this._alwaysVisibleRequiredByControlSignal()
     );
 
-    private readonly _alwaysVisible$ = toObservable(this._isAlwaysVisibleSignal);
+    private readonly _effectiveAlwaysVisible$ = toObservable(this._effectiveAlwaysVisibleSignal);
 
     constructor() {
         effect(() => {
@@ -64,7 +65,7 @@ export class PuibeLabelDirective implements OnInit {
         });
 
         effect(() => {
-            const hidden = !this._shouldShowAboveFieldSignal() && !this._isAlwaysVisibleSignal();
+            const hidden = !this._shouldShowAboveFieldSignal() && !this._effectiveAlwaysVisibleSignal();
             setHostClassNames({ [hiddenClassName]: hidden, [visibleClassName]: !hidden }, this._elementRef);
         });
     }
@@ -85,7 +86,7 @@ export class PuibeLabelDirective implements OnInit {
         labelText$.pipe(takeUntil(this._destroy$)).subscribe((labelText) => this._labelTextSignal.set(labelText));
 
         labelText$
-            .pipe(combineLatestWith(this._alwaysVisible$), takeUntil(this._destroy$))
+            .pipe(combineLatestWith(this._effectiveAlwaysVisible$), takeUntil(this._destroy$))
             .subscribe(([labelText, alwaysVisible]) => {
                 if (!alwaysVisible) {
                     this._formFieldService.setLabelAsPlaceholder(labelText);

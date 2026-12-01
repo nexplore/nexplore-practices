@@ -12,20 +12,22 @@ describe('PuibeFileInputDirective', () => {
     let directive: PuibeFileInputDirective;
     let updateOverlayText: jest.Mock;
     let setOverlayText: jest.Mock;
-    let setLabelAlwaysVisible: jest.Mock;
+    let requireLabelAlwaysVisible: jest.Mock;
+    let releaseLabel: jest.Mock;
     let value$: Subject<File | string | null>;
     let destroy$: Subject<void>;
 
     beforeEach(() => {
         updateOverlayText = jest.fn();
         setOverlayText = jest.fn();
-        setLabelAlwaysVisible = jest.fn();
+        releaseLabel = jest.fn();
+        requireLabelAlwaysVisible = jest.fn(() => releaseLabel);
         value$ = new Subject();
         const formFieldService = {
             updateOverlayText,
             setOverlayText,
             setIcon: jest.fn(),
-            setLabelAlwaysVisible,
+            requireLabelAlwaysVisible,
             value$,
             iconClick$: EMPTY,
         } as unknown as FormFieldService;
@@ -119,16 +121,16 @@ describe('PuibeFileInputDirective', () => {
         it('requires the label to be always visible, since the field shows its own text', () => {
             directive.ngOnInit();
 
-            expect(setLabelAlwaysVisible).toHaveBeenCalledWith(true);
+            expect(requireLabelAlwaysVisible).toHaveBeenCalledTimes(1);
+            expect(releaseLabel).not.toHaveBeenCalled();
         });
 
-        it('releases the label again when it is destroyed', () => {
+        it('releases its own request again when it is destroyed', () => {
             directive.ngOnInit();
-            setLabelAlwaysVisible.mockClear();
 
             destroy$.next();
 
-            expect(setLabelAlwaysVisible).toHaveBeenCalledWith(false);
+            expect(releaseLabel).toHaveBeenCalledTimes(1);
         });
     });
 });
