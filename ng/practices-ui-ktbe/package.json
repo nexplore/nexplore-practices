@@ -15,6 +15,9 @@
         "./tailwind-tooltip-arrow.plugin.cjs": {
             "default": "./tailwind-tooltip-arrow.plugin.cjs"
         },
+        "./tailwind-tooltip-arrow.plugin.js": {
+            "default": "./tailwind-tooltip-arrow.plugin.cjs"
+        },
         "./tailwind-scale.plugin.cjs": {
             "default": "./tailwind-scale.plugin.cjs"
         }
