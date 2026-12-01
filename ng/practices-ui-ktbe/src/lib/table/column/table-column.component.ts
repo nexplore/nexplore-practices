@@ -15,6 +15,7 @@ import { BehaviorSubject, combineLatest, map, shareReplay, Subscription, switchM
 
 import { A11yModule } from '@angular/cdk/a11y';
 import { PuibeIconArrowComponent } from '../../icons/icon-arrow.component';
+import { IconSize } from '../../icons/icon.interface';
 import { PuibeIconSpinnerComponent } from '../../icons/icon-spinner.component';
 import { setHostAttr, setHostClassNames } from '../../util/utils';
 import { ClassNames } from '../constants';
@@ -38,6 +39,8 @@ import { computedPipe, subscriptionEffect } from '@nexplore/practices-ng-signals
     providers: [DestroyService],
 })
 export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterViewInit {
+    readonly IconSize = IconSize;
+
     private _column: TableColumnItem<any>;
     private readonly _columnChangeSubject = new BehaviorSubject<TableColumnItem<any> | undefined>(undefined);
 

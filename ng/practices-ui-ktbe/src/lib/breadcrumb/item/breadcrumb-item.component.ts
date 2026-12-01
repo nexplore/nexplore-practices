@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PuibeIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
 import { PuibeIconHomeComponent } from '../../icons/icon-home.component';
+import { IconSize } from '../../icons/icon.interface';
 import { PuibeShellService } from '../../shell/shell.service';
 import { PuibeMetaRoutes } from '../../side-navigation/side-navigation.interface';
 import { A11yModule } from '@angular/cdk/a11y';
@@ -25,6 +26,8 @@ import { A11yModule } from '@angular/cdk/a11y';
     ],
 })
 export class PuibeBreadcrumbItemComponent {
+    readonly IconSize = IconSize;
+
     @HostBinding('attr.role')
     readonly role = 'listitem';
 
