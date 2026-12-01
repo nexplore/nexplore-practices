@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { DestroyRef, EventEmitter, inject, Injectable, OnDestroy, Type } from '@angular/core';
+import { afterEveryRender, DestroyRef, EventEmitter, inject, Injectable, OnDestroy, Type } from '@angular/core';
 import { AbstractControl, NgControl, PristineChangeEvent, TouchedChangeEvent } from '@angular/forms';
 import {
     asapScheduler,
@@ -20,7 +20,6 @@ import {
     of,
     shareReplay,
     startWith,
-    Subject,
     switchMap,
 } from 'rxjs';
 import { FORM_FIELD_CONFIG_DEFAULTS } from './form-field.provider';
@@ -85,8 +84,8 @@ export class PuiFormFieldService implements OnDestroy {
         inject<PuiFormFieldConfig>(PUI_FORM_FIELD_CONFIG, { optional: true }) ?? FORM_FIELD_CONFIG_DEFAULTS;
 
     private readonly _ngControlSubject = new BehaviorSubject<NgControl | null>(null);
-    private readonly _controlCheckSubject = new Subject<void>();
-    private _lastCheckedControl: AbstractControl | null = null;
+    /** The form control the registered `NgControl` was bound to at the last render. */
+    private readonly _boundControlSubject = new BehaviorSubject<AbstractControl | null>(null);
     private readonly _elementSubject = new BehaviorSubject<HTMLElement | null>(null);
     private readonly _valueChanges$ = defer(() => this._boundNgControl$).pipe(
         switchMap((ngControl) => ngControl.valueChanges ?? EMPTY)
@@ -117,12 +116,15 @@ export class PuiFormFieldService implements OnDestroy {
      * e.g. after the `FormGroup` of a `[formGroup]` was replaced. The `NgControl` instance stays the same in this case,
      * so streams that subscribe to the control (value, status, ...) have to subscribe again.
      *
-     * The check runs during change detection, so the re-emission is deferred until after it. Otherwise subscribers
-     * (e.g. the readonly behavior, which changes validators) would change bindings that were already checked (NG0100).
+     * The re-emission is deferred, so subscribers (e.g. the readonly behavior, which changes validators) never change
+     * bindings during change detection that were already checked (NG0100).
+     *
+     * Limitation: a swap is noticed after the next render of the application. E.g. `FormGroup.setControl()` outside
+     * of change detection is picked up with the next change detection run.
      */
     private readonly _boundNgControl$ = this.ngControl$.pipe(
         switchMap((ngControl) =>
-            this._controlCheckSubject.pipe(
+            this._boundControlSubject.pipe(
                 observeOn(asapScheduler),
                 startWith(undefined),
                 map(() => ngControl.control),
@@ -279,6 +281,15 @@ export class PuiFormFieldService implements OnDestroy {
     public readonly element$ = this._elementSubject.asObservable();
 
     constructor() {
+        // The form control behind the NgControl can change without an event, e.g. when a new FormGroup is bound to
+        // [formGroup]. The forms directives rebind it during change detection, so check it after every render.
+        afterEveryRender(() => {
+            const control = this._ngControlSubject.value?.control ?? null;
+            if (control !== this._boundControlSubject.value) {
+                this._boundControlSubject.next(control);
+            }
+        });
+
         if (this.config?.behaviors) {
             const destroyRef = inject(DestroyRef);
             for (const behavior of this.config.behaviors) {
@@ -344,26 +355,6 @@ export class PuiFormFieldService implements OnDestroy {
                 ngControl.control?.updateValueAndValidity();
             }
         });
-    }
-
-    /**
-     * Checks whether the registered `NgControl` is bound to another form control than at the last check,
-     * e.g. because the `FormGroup` of a `[formGroup]` was replaced. If so, the value, status and readonly streams
-     * switch to the new control.
-     *
-     * Called by the `PuiFormFieldDirective` on every change detection run, so this has to stay cheap.
-     *
-     * Limitation: a swap is only noticed when the view of the form field runs change detection after the control was
-     * rebound. Not covered are e.g. an input with `[formControl]` inside the template of a child component of the
-     * form field, or `FormGroup.setControl()` outside of change detection in an OnPush view that is not marked dirty.
-     * The field catches up with the next change detection run of its view.
-     */
-    public checkBoundControl() {
-        const control = this._ngControlSubject.value?.control ?? null;
-        if (control !== this._lastCheckedControl) {
-            this._lastCheckedControl = control;
-            this._controlCheckSubject.next();
-        }
     }
 
     private _readOnlyValueFunction: (control?: NgControl) => undefined | string | Observable<string> = (
@@ -468,7 +459,7 @@ export class PuiFormFieldService implements OnDestroy {
 
     public ngOnDestroy(): void {
         this._ngControlSubject.complete();
-        this._controlCheckSubject.complete();
+        this._boundControlSubject.complete();
         this._idSubject.complete();
         this._loadingSubject.complete();
         this._iconSubject.complete();
