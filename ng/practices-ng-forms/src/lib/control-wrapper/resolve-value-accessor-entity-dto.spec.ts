@@ -44,6 +44,29 @@ describe('resolveValueAccessorEntityDto', () => {
         ).toBe(provided);
     });
 
+    it('prefers a DTO written later (e.g. reset by the parent form) over the DTO of the signal', () => {
+        const fromSignal = dto('signal');
+        const written = dto('written by the parent');
+
+        expect(
+            resolveValueAccessorEntityDto(
+                { getValueAccessorEntityDtoSignalToAutoResetForm: () => signal(fromSignal) },
+                written
+            )
+        ).toBe(written);
+    });
+
+    it('uses the DTO of the signal if the last written value is not a DTO', () => {
+        const fromSignal = dto('signal');
+
+        expect(
+            resolveValueAccessorEntityDto(
+                { getValueAccessorEntityDtoSignalToAutoResetForm: () => signal(fromSignal) },
+                { name: 'plain object' }
+            )
+        ).toBe(fromSignal);
+    });
+
     it('falls back to the last written value if it is a DTO', () => {
         const written = dto('written');
 

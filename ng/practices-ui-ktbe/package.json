@@ -11,6 +11,12 @@
         },
         "./tailwind.config.js": {
             "default": "./tailwind.config.cjs"
+        },
+        "./tailwind-tooltip-arrow.plugin.cjs": {
+            "default": "./tailwind-tooltip-arrow.plugin.cjs"
+        },
+        "./tailwind-scale.plugin.cjs": {
+            "default": "./tailwind-scale.plugin.cjs"
         }
     },
     "peerDependencies": {

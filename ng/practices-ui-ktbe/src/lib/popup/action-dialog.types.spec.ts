@@ -59,6 +59,17 @@ describe('PUIBE_DIALOG_PRESETS', () => {
             expect(getActionCommandOptions(preset.actionCommandOptions, 'DELETE', ownDeleteCommand)).toBeUndefined();
         });
 
+        it('keeps the delete options to the delete action of the preset when actionCommandOptions is copied', () => {
+            const deleteAction = () => of(true);
+            const preset = PUIBE_DIALOG_PRESETS.confirmDelete(deleteAction);
+            const copiedOptions = { ...preset.actionCommandOptions };
+
+            expect(getActionCommandOptions(copiedOptions, 'DELETE', deleteAction)).toEqual({
+                status: { statusCategory: 'action-delete' },
+            });
+            expect(getActionCommandOptions(copiedOptions, 'DELETE', () => of(false))).toBeUndefined();
+        });
+
         it('applies command options that the caller set, to any action', () => {
             const action = () => of(true);
 

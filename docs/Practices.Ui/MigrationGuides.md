@@ -126,6 +126,8 @@ module.exports = {
 };
 ```
 
+The plugin files of the library are CommonJS files with the `.cjs` extension now (`tailwind-tooltip-arrow.plugin.js` is renamed to `tailwind-tooltip-arrow.plugin.cjs`). The preset already loads them; if you load a plugin yourself, use `require('@nexplore/practices-ui-ktbe/tailwind-tooltip-arrow.plugin.cjs')`.
+
 ### `@apply` and `theme()` in component styles need `@reference`
 
 Tailwind 4 compiles every stylesheet on its own, including the inline `styles` and `styleUrls` of Angular components. A component stylesheet that uses `@apply` or `theme()` has to reference the global stylesheet first, otherwise the build fails with `Cannot apply unknown utility class`. The path is relative to the component file.

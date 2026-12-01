@@ -6,8 +6,9 @@
  * focused and hovered buttons (`hover:scale-105`) look bolder. Applications should look the same after the update.
  *
  * Tailwind emits these utilities next to its own ones without a fixed order, so `scale: none` is important. The values
- * are the ones of Tailwind 3; arbitrary values (e.g. `scale-[1.2]`) are supported. Negative values (`-scale-*`) keep the
- * Tailwind 4 behaviour and must not be combined with these utilities on the same element.
+ * are the ones of Tailwind 3; arbitrary values (e.g. `scale-[1.2]`) are supported. Negative values (`-scale-*`),
+ * `scale-z-*` and `scale-3d` keep the Tailwind 4 behaviour and must not be combined with these utilities on the same
+ * element (like in Tailwind 3, which had neither of them).
  */
 const values = {
     0: '0',
@@ -22,9 +23,12 @@ const values = {
     150: '1.5',
 };
 
+// Composed with the transform variables of Tailwind 4 (rotate-x/y/z, skew-x/y), so that e.g. `skew-x-6 hover:scale-105`
+// keeps the skew as in Tailwind 3. `translate-*` and `rotate-*` use their own properties and are applied as well.
 const transform = {
     scale: 'none !important',
-    transform: 'scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))',
+    transform:
+        'var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))',
 };
 
 module.exports = function () {

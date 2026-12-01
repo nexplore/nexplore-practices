@@ -17,15 +17,24 @@ export function isActionCommandInput(value: unknown): value is CombinedCommandIn
 }
 
 /**
- * The actions a preset created its `actionCommandOptions` for, keyed by that options object. The options of a preset
- * only apply to the action it created: an action the caller replaced (e.g. `actions: { ...preset.actions, DELETE: myCommand }`)
- * is used as before 14.0.0, without the options of the preset.
+ * The action a preset created command options for, keyed by the options object of that action (e.g. the `DELETE` entry
+ * of `actionCommandOptions`). The options of a preset only apply to the action it created: an action the caller replaced
+ * (e.g. `actions: { ...preset.actions, DELETE: myCommand }`) is used as before 14.0.0, without the options of the preset.
+ * Keyed by the options of each action rather than by `actionCommandOptions` itself, so that a copy of
+ * `actionCommandOptions` (e.g. `{ ...preset.actionCommandOptions }`) keeps the registration.
  */
-const presetActionsByCommandOptions = new WeakMap<object, Readonly<Record<string, unknown>>>();
+const presetActionByCommandOptions = new WeakMap<object, unknown>();
 
 /** Registers the actions a preset created its `actionCommandOptions` for. Returns the options. */
-export function registerPresetCommandOptions<T extends object>(commandOptions: T, actions: Record<string, unknown>): T {
-    presetActionsByCommandOptions.set(commandOptions, actions);
+export function registerPresetCommandOptions<T extends Record<string, unknown>>(
+    commandOptions: T,
+    actions: Record<string, unknown>
+): T {
+    for (const [key, options] of Object.entries(commandOptions)) {
+        if (typeof options === 'object' && options !== null && key in actions) {
+            presetActionByCommandOptions.set(options, actions[key]);
+        }
+    }
     return commandOptions;
 }
 
@@ -35,12 +44,14 @@ export function getActionCommandOptions<T>(
     key: string,
     action: unknown
 ): T | undefined {
-    if (!actionCommandOptions) {
+    const options = actionCommandOptions?.[key];
+    if (
+        typeof options === 'object' &&
+        options !== null &&
+        presetActionByCommandOptions.has(options) &&
+        presetActionByCommandOptions.get(options) !== action
+    ) {
         return undefined;
     }
-    const presetActions = presetActionsByCommandOptions.get(actionCommandOptions);
-    if (presetActions && key in presetActions && presetActions[key] !== action) {
-        return undefined;
-    }
-    return actionCommandOptions[key];
+    return options;
 }
