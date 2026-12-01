@@ -5,7 +5,8 @@
         "./tailwind.css",
         "./tailwind.config.cjs",
         "./tailwind.config.js",
-        "./tailwind-tooltip-arrow.plugin.cjs"
+        "./tailwind-tooltip-arrow.plugin.cjs",
+        "./tailwind-scale.plugin.cjs"
     ],
     "lib": {
         "entryFile": "src/index.ts"

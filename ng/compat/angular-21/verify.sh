@@ -42,6 +42,11 @@ for class in bg-dark-sand outline-hidden; do
         exit 1
     fi
 done
+# The scale plugin of the preset renders scale-* with transform as in Tailwind 3 (e.g. hover:scale-105 of the buttons)
+if ! grep -Eq 'scale: ?none ?!important' "$styles"; then
+    echo "$styles does not contain the scale utilities of tailwind-scale.plugin.cjs (Tailwind CSS 4.1.0)" >&2
+    exit 1
+fi
 
 npx ng test
 

@@ -30,7 +30,7 @@
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             @for (component of category.components; track component) {
                 <puibe-teaser [teaserLink]="component.route" [title]="component.title" class="h-full">
-                    <p class="text-small">{{ component.description }}</p>
+                    <p>{{ component.description }}</p>
                 </puibe-teaser>
             }
         </div>
@@ -42,12 +42,12 @@
         <h2>Installation & Requirements</h2>
         <div>
             <p class="">Install with npm:</p>
-            <code class="mb-3 block rounded-sm bg-white px-3 py-2 font-mono text-small"
+            <code class="mb-3 block rounded-sm bg-white px-3 py-2 font-mono"
                 >npm install &#64;nexplore/practices-ui-ktbe</code
             >
 
             <p class="mt-4">Requirements:</p>
-            <ul class="mt-2 list-disc text-small">
+            <ul class="mt-2 list-disc">
                 <li>Angular 22</li>
                 <li>Tailwind CSS 4.x</li>
             </ul>
@@ -56,7 +56,7 @@
 </puibe-panel>
 
 <hr />
-<footer class="my-8 pt-4 text-center text-extra-small text-dark-gray">
+<footer class="my-8 text-center">
     <p>Kanton Bern UI Component Library - Sample Application</p>
     <p>
         Based on the

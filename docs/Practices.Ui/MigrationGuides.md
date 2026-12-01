@@ -172,6 +172,9 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 -   **Stacked variants** apply from left to right instead of right to left (e.g. `first:*:pt-0` becomes `*:first:pt-0`).
 -   **Default ring:** `ring` is 1px wide and uses `currentColor` (3px blue in Tailwind 3). The library does not use it.
 -   **Hover** styles only apply on devices that support hover.
+-   **Kept from Tailwind 3 by the KTBE preset**, so that applications look the same after the update:
+    -   `scale-*`, `scale-x-*` and `scale-y-*` scale with `transform` (Tailwind 4 uses the `scale` property, which renders the text of focused and hovered buttons bolder). Negative values (`-scale-*`) use the Tailwind 4 implementation; don't combine them with a positive scale utility on the same element.
+    -   The fallbacks of the `sans` font family after Roboto are the ones of Tailwind 3 (Tailwind 4.3 changed its default stack, so glyphs missing in Roboto, e.g. arrows, came from another font).
 
 ### Prettier
 

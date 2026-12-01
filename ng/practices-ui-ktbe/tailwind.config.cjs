@@ -2,8 +2,8 @@
 
 const path = require('path');
 const plugin = require('tailwindcss/plugin');
-const defaultTheme = require('tailwindcss/defaultTheme');
 const tooltipArrowPlugin = require('./tailwind-tooltip-arrow.plugin.cjs');
+const scalePlugin = require('./tailwind-scale.plugin.cjs');
 
 // Colors of the KTBE style guide, exposed as `text-*`, `bg-*`, `border-*`, ... utilities.
 const colors = {
@@ -116,7 +116,18 @@ module.exports = {
         screens,
         extend: {
             fontFamily: {
-                sans: ['Roboto', ...defaultTheme.fontFamily.sans],
+                // Fallbacks of Tailwind 3 (12.x). Tailwind 4.3 changed its default stack, so glyphs missing in Roboto
+                // (e.g. the arrow U+2192) would come from another font.
+                sans: [
+                    'Roboto',
+                    'ui-sans-serif',
+                    'system-ui',
+                    'sans-serif',
+                    '"Apple Color Emoji"',
+                    '"Segoe UI Emoji"',
+                    '"Segoe UI Symbol"',
+                    '"Noto Color Emoji"',
+                ],
             },
             lineHeight: lineHeights,
             spacing: {
@@ -174,6 +185,7 @@ module.exports = {
     },
     plugins: [
         tooltipArrowPlugin(),
+        scalePlugin(),
         plugin(function ({ addBase, addComponents, addUtilities }) {
             addBase({
                 h1: headingStylingRules().h1,
