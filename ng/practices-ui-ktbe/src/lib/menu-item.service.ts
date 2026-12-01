@@ -1,15 +1,14 @@
 import { inject, Injectable, OnDestroy } from '@angular/core';
-import { isActive, IsActiveMatchOptions, NavigationEnd, Router, RouterLink, UrlTree } from '@angular/router';
 import {
-    BehaviorSubject,
-    combineLatest,
-    distinctUntilChanged,
-    filter,
-    map,
-    Observable,
-    startWith,
-    Subject,
-} from 'rxjs';
+    isActive,
+    IsActiveMatchOptions,
+    NavigationEnd,
+    Router,
+    RouterLink,
+    UrlSerializer,
+    UrlTree,
+} from '@angular/router';
+import { BehaviorSubject, combineLatest, filter, map, Observable, startWith, Subject } from 'rxjs';
 
 /** Same value types as accepted by Angular's `RouterLink` input. */
 export type MenuItemRouterLink = readonly unknown[] | string | UrlTree | null | undefined;
@@ -37,7 +36,8 @@ const exactMatchOptions: IsActiveMatchOptions = {
 export class MenuItemService implements OnDestroy {
     private _routerLink: MenuItemRouterLink = null;
     private _routerLinkChangeSubject = new Subject<void>();
-    private _angularRouterLinkState: readonly unknown[] = [];
+    /** `null` until the first check, which always evaluates. */
+    private _angularRouterLinkState: readonly unknown[] | null = null;
     private _navLinkSubject = new BehaviorSubject<MenuItemRouterLink>(null);
     private _routerLinkActiveOptionsSubject = new BehaviorSubject<MenuItemRouterLinkActiveOptions>(null);
     private _navLinkActiveOptionsSubject = new BehaviorSubject<MenuItemRouterLinkActiveOptions>(null);
@@ -45,6 +45,7 @@ export class MenuItemService implements OnDestroy {
 
     /** Angular's `RouterLink` on the same element, if any. Its URL is the actual navigation target. */
     private readonly _angularRouterLink = inject(RouterLink, { self: true, optional: true });
+    private readonly _urlSerializer = inject(UrlSerializer);
 
     private _routerNavigationEnd$: Observable<NavigationEnd> = this._router.events.pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -69,14 +70,7 @@ export class MenuItemService implements OnDestroy {
             const urlTree = this._toUrlTree(navLink);
             const options = toMatchOptions(navLinkActiveOptions ?? routerLinkActiveOptions);
             return urlTree ? isActive(urlTree, this._router, options)() : false;
-        }),
-        // Inputs re-bound with equal values (e.g. a new commands array per change detection) must not rewrite the DOM.
-        // `hasLink` is part of the comparison, as the link styling depends on it.
-        map((isActiveResult) => ({ isActive: isActiveResult, hasLink: this.hasLink })),
-        distinctUntilChanged(
-            (previous, current) => previous.isActive === current.isActive && previous.hasLink === current.hasLink
-        ),
-        map((state) => state.isActive)
+        })
     );
 
     constructor(private _router: Router) {}
@@ -93,8 +87,10 @@ export class MenuItemService implements OnDestroy {
      * used for the active state. Otherwise the link is handled like a `navLink`. `''` and `[]` count as no link.
      */
     setRouterLink(value: MenuItemRouterLink) {
+        // A binding that creates an equal commands array on every change detection is no change.
+        const changed = !shallowEqual(value, this._routerLink);
         this._routerLink = value;
-        if (!this._angularRouterLink) {
+        if (changed && !this._angularRouterLink) {
             this._routerLinkChangeSubject.next();
         }
         // With `RouterLink`, `checkAngularRouterLink` re-evaluates once the `RouterLink` inputs are updated as well.
@@ -105,7 +101,9 @@ export class MenuItemService implements OnDestroy {
      * `''` and `[]` count as no link.
      */
     setNavLink(value: MenuItemRouterLink) {
-        this._navLinkSubject.next(value);
+        if (!shallowEqual(value, this._navLinkSubject.value)) {
+            this._navLinkSubject.next(value);
+        }
     }
 
     setRouterLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
@@ -134,7 +132,9 @@ export class MenuItemService implements OnDestroy {
             routerLink.preserveFragment,
             routerLink.relativeTo,
         ];
-        if (state.some((value, index) => value !== this._angularRouterLinkState[index])) {
+        // Compared shallowly, so that bindings creating equal arrays or objects on every change detection are no change.
+        const previousState = this._angularRouterLinkState;
+        if (!previousState || state.some((value, index) => !shallowEqual(value, previousState[index]))) {
             this._angularRouterLinkState = state;
             this._routerLinkChangeSubject.next();
         }
@@ -148,8 +148,8 @@ export class MenuItemService implements OnDestroy {
     }
 
     /**
-     * Links that cannot be resolved (e.g. `{ outlets }` not as last command) count as no link, so that the error
-     * does not end `routerLinkActive$` and freeze the active state for good.
+     * Links that cannot be resolved (e.g. `{ outlets }` not as last command, or a malformed URL string) count as no
+     * link, so that the error does not end `routerLinkActive$` and freeze the active state for good.
      */
     private _toUrlTree(navLink: MenuItemRouterLink): UrlTree | null {
         try {
@@ -170,7 +170,8 @@ export class MenuItemService implements OnDestroy {
         if (link instanceof UrlTree) {
             return link;
         }
-        return Array.isArray(link) ? this._router.createUrlTree(link) : this._router.parseUrl(link as string);
+        // `UrlSerializer.parse` throws on malformed URLs, unlike `Router.parseUrl`, which falls back to `/`.
+        return Array.isArray(link) ? this._router.createUrlTree(link) : this._urlSerializer.parse(link as string);
     }
 
     ngOnDestroy(): void {
@@ -198,4 +199,27 @@ function toMatchOptions(options: MenuItemRouterLinkActiveOptions): IsActiveMatch
         return { ...subsetMatchOptions, ...definedOptions };
     }
     return (options as { exact?: boolean }).exact ? exactMatchOptions : subsetMatchOptions;
+}
+
+/** Equal references, or arrays or plain objects with the same entries (compared by reference). */
+function shallowEqual(a: unknown, b: unknown): boolean {
+    if (a === b) {
+        return true;
+    }
+    if (Array.isArray(a) && Array.isArray(b)) {
+        return a.length === b.length && a.every((value, index) => value === b[index]);
+    }
+    if (isPlainObject(a) && isPlainObject(b)) {
+        const keys = Object.keys(a);
+        return keys.length === Object.keys(b).length && keys.every((key) => key in b && a[key] === b[key]);
+    }
+    return false;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+    if (value === null || typeof value !== 'object') {
+        return false;
+    }
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
 }

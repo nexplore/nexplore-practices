@@ -4,7 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { provideRouter, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 
 import { PuibeFooterMenuItemDirective } from './footer/footer-menu-item.directive';
 import { PuibeHeaderMainMenuItemDirective } from './header/header-main-menu-item.directive';
@@ -317,6 +318,27 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
         }
     );
 
+    it('treats a malformed navLink as no link instead of falling back to the root', async () => {
+        const button = await renderAt('/probe', 'navLink="/search?q=%"');
+
+        expect(button.classList).not.toContain(activeClassName);
+    });
+
+    it('refreshes the screen reader text on a navigation that keeps the item active', async () => {
+        const button = await renderAt('/probe', 'routerLink="probe"');
+        const screenReaderText = button.querySelector('.sr-only') as HTMLSpanElement;
+        expect(screenReaderText.innerText).toBe('Practices.Labels_Navigation_ActiveMenuItem');
+
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', { Practices: { Labels_Navigation_ActiveMenuItem: 'active' } });
+        await firstValueFrom(translate.use('en'));
+        await TestBed.inject(Router).navigateByUrl('/probe?x=1');
+        fixture.detectChanges();
+
+        expect(button.classList).toContain(activeClassName);
+        expect(screenReaderText.innerText).toBe('active');
+    });
+
     it('applies a changed withAnimation without navigation', async () => {
         const sortedClasses = (element: HTMLElement) => [...element.classList].sort();
         const withoutAnimation = sortedClasses(await renderAt('/probe', 'routerLink="probe" [withAnimation]="false"'));
@@ -343,6 +365,20 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
         );
         expect(subset.classList).toContain(activeClassName);
     });
+
+    if (directive === PuibeHeaderMainMenuItemDirective) {
+        it.each(['isSmall', 'isIcon'])('applies a changed %s without navigation', async (input) => {
+            const sortedClasses = (element: HTMLElement) => [...element.classList].sort();
+            const expected = sortedClasses(await renderAt('/other', `routerLink="probe" [${input}]="true"`));
+
+            TestBed.resetTestingModule();
+            const button = await renderAt('/other', `routerLink="probe" [${input}]="link() === 'on'"`);
+            expect(sortedClasses(button)).not.toEqual(expected);
+
+            setLink('on');
+            expect(sortedClasses(button)).toEqual(expected);
+        });
+    }
 
     if (directive === PuibeFooterMenuItemDirective) {
         it('styles a button with a routerLink as link', async () => {

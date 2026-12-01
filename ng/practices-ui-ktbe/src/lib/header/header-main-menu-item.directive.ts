@@ -64,9 +64,7 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
     @Input()
     set withAnimation(value: boolean) {
         this._withAnimation = value;
-        if (this._isActive != null) {
-            this.setClassNames(this._isActive);
-        }
+        this._reapplyClassNames();
     }
     get withAnimation(): boolean {
         return this._withAnimation;
@@ -77,10 +75,24 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
     private _isActive: boolean | null = null;
 
     @Input()
-    isSmall = false;
+    set isSmall(value: boolean) {
+        this._isSmall = value;
+        this._reapplyClassNames();
+    }
+    get isSmall(): boolean {
+        return this._isSmall;
+    }
+    private _isSmall = false;
 
     @Input()
-    isIcon = false;
+    set isIcon(value: boolean) {
+        this._isIcon = value;
+        this._reapplyClassNames();
+    }
+    get isIcon(): boolean {
+        return this._isIcon;
+    }
+    private _isIcon = false;
 
     private screenReaderTextElement: HTMLSpanElement;
 
@@ -110,6 +122,13 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
 
     ngOnDestroy(): void {
         removeParentElementFromDom(this._elementRef, this._renderer);
+    }
+
+    /** Re-applies the classes after a styling input changed, once the active state is known. */
+    private _reapplyClassNames() {
+        if (this._isActive != null) {
+            this.setClassNames(this._isActive);
+        }
     }
 
     private setClassNames(isActive: boolean) {
