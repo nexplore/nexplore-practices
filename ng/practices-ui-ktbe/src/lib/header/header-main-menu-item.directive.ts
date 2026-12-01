@@ -62,7 +62,19 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
     }
 
     @Input()
-    withAnimation = true;
+    set withAnimation(value: boolean) {
+        this._withAnimation = value;
+        if (this._isActive != null) {
+            this.setClassNames(this._isActive);
+        }
+    }
+    get withAnimation(): boolean {
+        return this._withAnimation;
+    }
+    private _withAnimation = true;
+
+    /** Last emitted active state, to re-apply the classes when a styling input changes. */
+    private _isActive: boolean | null = null;
 
     @Input()
     isSmall = false;
@@ -86,6 +98,7 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
         this.screenReaderTextElement = createScreenReaderTextElement(this._elementRef, this._renderer);
 
         this._menuItemService.routerLinkActive$.pipe(takeUntil(this._destroy$)).subscribe((isActive) => {
+            this._isActive = isActive;
             setScreenReaderText(isActive, this.screenReaderTextElement, this._translate);
             this.setClassNames(isActive);
         });

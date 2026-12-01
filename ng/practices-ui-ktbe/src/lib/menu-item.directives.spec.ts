@@ -293,6 +293,42 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
         expect(button.classList).toContain(activeClassName);
     });
 
+    it('ignores null values in the active options', async () => {
+        const button = await renderAt(
+            '/probe?x=1',
+            `routerLink="probe" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: null }"`
+        );
+
+        expect(button.classList).toContain(activeClassName);
+    });
+
+    it.each([
+        [`[navLink]="link() ? ['/', link()] : [{ outlets: { primary: 'x' } }, 'y']"`, true],
+        [`[routerLink]="link() ? ['/', link()] : [{ outlets: { primary: 'x' } }, 'y']"`, true],
+        [`[routerLink]="link() ? ['/', link()] : [{ outlets: { primary: 'x' } }, 'y']"`, false],
+    ])(
+        'treats an unresolvable link as no link and keeps updating: %s (RouterLink imported: %s)',
+        async (attributes, withRouterLink) => {
+            const button = await renderAt('/probe', attributes, { withRouterLink });
+            expect(button.classList).not.toContain(activeClassName);
+
+            setLink('probe');
+            expect(button.classList).toContain(activeClassName);
+        }
+    );
+
+    it('applies a changed withAnimation without navigation', async () => {
+        const sortedClasses = (element: HTMLElement) => [...element.classList].sort();
+        const withoutAnimation = sortedClasses(await renderAt('/probe', 'routerLink="probe" [withAnimation]="false"'));
+
+        TestBed.resetTestingModule();
+        const button = await renderAt('/probe', `routerLink="probe" [withAnimation]="link() !== 'off'"`);
+        expect(sortedClasses(button)).not.toEqual(withoutAnimation);
+
+        setLink('off');
+        expect(sortedClasses(button)).toEqual(withoutAnimation);
+    });
+
     it('prefers navLinkActiveOptions and falls back to routerLinkActiveOptions', async () => {
         const exact = await renderAt(
             '/probe?x=1',
@@ -320,6 +356,13 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
 
             expect(button.classList).toContain('hover:text-black');
             expect(button.classList).not.toContain('after:border-b-2');
+        });
+
+        it('shows the active underline on an item without link that is marked active', async () => {
+            const button = await renderAt('/other', '[isActive]="true"');
+
+            expect(button.classList).toContain(activeClassName);
+            expect(button.classList).toContain('after:border-b-2');
         });
 
         it('styles a button as link once its link is set', async () => {

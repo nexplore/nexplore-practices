@@ -62,7 +62,19 @@ export class PuibeFooterMenuItemDirective implements OnInit, DoCheck, OnDestroy 
     }
 
     @Input()
-    withAnimation = true;
+    set withAnimation(value: boolean) {
+        this._withAnimation = value;
+        if (this._isActive != null) {
+            this.setClassNames(this._isActive);
+        }
+    }
+    get withAnimation(): boolean {
+        return this._withAnimation;
+    }
+    private _withAnimation = true;
+
+    /** Last emitted active state, to re-apply the classes when a styling input changes. */
+    private _isActive: boolean | null = null;
 
     private screenReaderTextElement: HTMLSpanElement;
 
@@ -78,6 +90,7 @@ export class PuibeFooterMenuItemDirective implements OnInit, DoCheck, OnDestroy 
         this.screenReaderTextElement = createScreenReaderTextElement(this._elementRef, this._renderer);
 
         this._menuItemService.routerLinkActive$.pipe(takeUntil(this._destroy$)).subscribe((isActive) => {
+            this._isActive = isActive;
             setScreenReaderText(isActive, this.screenReaderTextElement, this._translate);
             this.setClassNames(isActive);
         });
@@ -100,7 +113,8 @@ export class PuibeFooterMenuItemDirective implements OnInit, DoCheck, OnDestroy 
             {
                 [linkClassNames]: this._isLink(),
                 // before the state classes, which then decide on the classes they share with the link animation
-                [linkAnimationClassNames]: this._isLink() && this.withAnimation,
+                // also for active items without a link, so that the active underline has a box to be drawn on
+                [linkAnimationClassNames]: this.withAnimation && (this._isLink() || isActive),
                 [withoutAnimationClassNames]: !this.withAnimation,
                 [inactiveClassNames]: this._isLink() && this.withAnimation && !isActive,
                 [activeClassNames]: this.withAnimation && isActive,
