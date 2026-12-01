@@ -1,4 +1,4 @@
-import { inject, Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable, isDevMode, OnDestroy } from '@angular/core';
 import {
     isActive,
     IsActiveMatchOptions,
@@ -107,12 +107,16 @@ export class MenuItemService implements OnDestroy {
     }
 
     setRouterLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
-        this._routerLinkActiveOptionsSubject.next(value);
+        if (!shallowEqual(value, this._routerLinkActiveOptionsSubject.value)) {
+            this._routerLinkActiveOptionsSubject.next(value);
+        }
     }
 
     /** Takes precedence over the `routerLinkActiveOptions`. */
     setNavLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
-        this._navLinkActiveOptionsSubject.next(value);
+        if (!shallowEqual(value, this._navLinkActiveOptionsSubject.value)) {
+            this._navLinkActiveOptionsSubject.next(value);
+        }
     }
 
     /**
@@ -160,7 +164,10 @@ export class MenuItemService implements OnDestroy {
                 return null;
             }
             return this._angularRouterLink?.urlTree ?? this._toAbsoluteUrlTree(this._routerLink);
-        } catch {
+        } catch (error) {
+            if (isDevMode()) {
+                console.warn('Menu item link cannot be resolved and counts as no link for the active state.', error);
+            }
             return null;
         }
     }

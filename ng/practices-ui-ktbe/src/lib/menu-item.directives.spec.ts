@@ -33,7 +33,10 @@ const directives: { name: string; selector: string; directive: Type<unknown> }[]
 describe.each(directives)('$name active state', ({ selector, directive }) => {
     beforeAll(() => {
         TestBed.resetTestEnvironment();
-        TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+        TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
+            errorOnUnknownElements: true,
+            errorOnUnknownProperties: true,
+        });
     });
 
     let fixture: ComponentFixture<{ link: WritableSignal<string | null> }>;
@@ -310,8 +313,11 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
     ])(
         'treats an unresolvable link as no link and keeps updating: %s (RouterLink imported: %s)',
         async (attributes, withRouterLink) => {
+            const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
             const button = await renderAt('/probe', attributes, { withRouterLink });
             expect(button.classList).not.toContain(activeClassName);
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('cannot be resolved'), expect.anything());
+            warn.mockRestore();
 
             setLink('probe');
             expect(button.classList).toContain(activeClassName);
@@ -319,9 +325,12 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
     );
 
     it('treats a malformed navLink as no link instead of falling back to the root', async () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
         const button = await renderAt('/probe', 'navLink="/search?q=%"');
 
         expect(button.classList).not.toContain(activeClassName);
+        expect(warn).toHaveBeenCalled();
+        warn.mockRestore();
     });
 
     it('refreshes the screen reader text on a navigation that keeps the item active', async () => {
