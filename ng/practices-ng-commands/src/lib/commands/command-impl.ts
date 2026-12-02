@@ -304,15 +304,10 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                                     run.cancelled = true;
                                 }
                             });
-                            this._onComplete(
-                                options,
-                                args,
-                                this._latestResult,
-                                undefined,
-                                completionReported,
-                                run.cancelled
-                            );
-                            resolve(this._latestResult);
+                            // A replaced run ends with what it delivered itself, not with the result of the later run.
+                            const result = run.cancelled ? (run.emitted?.value as TResult) : this._latestResult;
+                            this._onComplete(options, args, result, undefined, completionReported, run.cancelled);
+                            resolve(result);
                         },
                     });
                     // An observable that delivers synchronously can end or stop the run before `subscribe` returns.
@@ -335,11 +330,12 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 return res;
             }
         } catch (err) {
-            if (run.cancelled || run.stopped || isCommandRunCancelledError(err)) {
-                return this._endCancelledRun(run);
-            }
+            // Checked first: a replaced run that failed is marked cancelled when its error is reported, and still rejects.
             if (errorReported) {
                 throw err;
+            }
+            if (run.cancelled || run.stopped || isCommandRunCancelledError(err)) {
+                return this._endCancelledRun(run);
             }
             this._reportError(run, options, args, err);
             throw err;
@@ -519,7 +515,7 @@ type CommandRun = {
     /**
      * Set when the run was cancelled before it delivered a result, or never started (e.g. the command was busy).
      * Its `triggerAsync` call settles with `ABORTED`, or with the latest result (`whenNotTriggeredBehavior`).
-     * Also set when a later run replaced it (a command that is not cancellable): it then settles with its own outdated result.
+     * Also set when a later run replaced it (a command that is not cancellable): it then settles with its own outdated result, or rejects with its error.
      */
     cancelled: boolean;
     /** Set when `cancel()` stopped the run. */
@@ -548,7 +544,8 @@ const runsByTrigger = new WeakMap<Promise<unknown>, CommandRun>();
  * or with the latest result of the command (`whenNotTriggeredBehavior: 'return-last-result'`).
  *
  * Also `true` for a run that a later run replaced while it was running (a command that is not cancellable).
- * Its promise settles with its own result, which the command did not take over as its result.
+ * Its promise settles with its own result, which the command did not take over as its result, or rejects with its error
+ * (which `error$` did not report).
  *
  * @param trigger The promise returned by `triggerAsync`. Any other promise counts as not aborted.
  */

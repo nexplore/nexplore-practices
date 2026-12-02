@@ -117,6 +117,8 @@ describe('PuibeSelectDirective', () => {
                     rule.selectors.includes(`.ng-dropdown-panel.ng-select-${position}`)
                 );
 
+                expect(invalidPanel).toBeGreaterThanOrEqual(0);
+                expect(positionedPanel).toBeGreaterThanOrEqual(0);
                 expect(rules[positionedPanel].selectors).toContain(
                     `.ng-select.puibe-invalid .ng-dropdown-panel.ng-select-${position}`
                 );

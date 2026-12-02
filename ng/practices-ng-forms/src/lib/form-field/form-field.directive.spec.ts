@@ -495,6 +495,18 @@ describe('PuiFormFieldService displayAsInvalid$', () => {
             expect(errors.at(-1)).toBeNull();
         }));
 
+        it('should show a control as invalid that was marked as touched without an event, with the next status change', fakeAsync(() => {
+            const { fixture, service } = setup(InvalidHostComponent);
+            const displayAsInvalid = collect(service.displayAsInvalid$);
+            tick();
+
+            const control = fixture.componentInstance.form().controls.name;
+            control.markAsTouched({ emitEvent: false });
+            control.updateValueAndValidity();
+
+            expect(displayAsInvalid.at(-1)).toBe(true);
+        }));
+
         it('should follow the touched state of the new control after the FormGroup was replaced', fakeAsync(() => {
             const { fixture, service } = setup(InvalidHostComponent);
             const displayAsInvalid = collect(service.displayAsInvalid$);

@@ -192,10 +192,12 @@ export class PuiFormFieldService implements OnDestroy {
         // Per bound control, so the status and the touched state are never taken from different controls after a swap.
         switchMap((ngControl) => {
             const hideInvalidIfUntouched = this.config?.hideInvalidIfUntouched ?? false;
+            // The touched state is read from the control, since it can change without an event (`emitEvent: false`).
+            // Its events only trigger the evaluation.
             return combineLatest([
                 merge(of(ngControl.status), ngControl.statusChanges ?? EMPTY),
                 hideInvalidIfUntouched ? touchedOf(ngControl) : of(true),
-            ]).pipe(map(([status, allowDisplayAsInvalid]) => status === 'INVALID' && allowDisplayAsInvalid));
+            ]).pipe(map(([status]) => status === 'INVALID' && (!hideInvalidIfUntouched || !!ngControl.touched)));
         }),
         startWith(false)
     );

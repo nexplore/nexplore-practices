@@ -890,6 +890,58 @@ describe('createCommandWithSignalsAndStatus', () => {
         });
     });
 
+    it('should end a replaced observable run with its own result (not cancellable)', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const firstRun = new Subject<number>();
+            const afterExecuteHandler = jest.fn();
+            const cmd = createCommandWithSignalsAndStatus((n: number) => (n === 1 ? firstRun : of(n)), {
+                isCancellable: false,
+                concurrentTriggerBehavior: { type: 'cancelRunning' },
+                afterExecuteHandler,
+            });
+
+            const first = cmd.triggerAsync(1);
+            firstRun.next(1);
+            await cmd.triggerAsync(2);
+            firstRun.complete();
+
+            expect(await first).toBe(1);
+            expect(afterExecuteHandler).toHaveBeenLastCalledWith({
+                args: 1,
+                result: 1,
+                error: undefined,
+                cancelled: true,
+            });
+            expect(cmd.result).toBe(2);
+        });
+    });
+
+    it('should reject a replaced observable run that fails, and end it once (not cancellable)', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const firstRun = new Subject<number>();
+            const afterExecuteHandler = jest.fn();
+            const errors: unknown[] = [];
+            const cmd = createCommandWithSignalsAndStatus((n: number) => (n === 1 ? firstRun : of(n)), {
+                isCancellable: false,
+                concurrentTriggerBehavior: { type: 'cancelRunning' },
+                afterExecuteHandler,
+            });
+            cmd.error$.subscribe((e) => errors.push(e));
+
+            const first = cmd.triggerAsync(1);
+            await cmd.triggerAsync(2);
+            afterExecuteHandler.mockClear();
+            const error = new Error('first failed');
+            firstRun.error(error);
+
+            await expect(first).rejects.toBe(error);
+            expect(isTriggerAborted(first)).toBe(true);
+            expect(afterExecuteHandler).toHaveBeenCalledTimes(1);
+            expect(afterExecuteHandler).toHaveBeenCalledWith({ args: 1, result: undefined, error, cancelled: true });
+            expect(errors).toEqual([]);
+        });
+    });
+
     it('should end a run once when its synchronous handler cancels the command', async () => {
         await TestBed.runInInjectionContext(async () => {
             const afterExecuteHandler = jest.fn();
