@@ -846,6 +846,76 @@ describe('createCommandWithSignalsAndStatus', () => {
         });
     });
 
+    it('should mark the late result of a replaced run as aborted (not cancellable)', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            let resolveFirst: (n: number) => void = () => undefined;
+            const afterExecuteHandler = jest.fn();
+            const cmd = createCommandWithSignalsAndStatus(
+                (n: number) => (n === 1 ? new Promise<number>((r) => (resolveFirst = r)) : Promise.resolve(n)),
+                { isCancellable: false, concurrentTriggerBehavior: { type: 'cancelRunning' }, afterExecuteHandler }
+            );
+
+            const first = cmd.triggerAsync(1);
+            const second = cmd.triggerAsync(2);
+            await second;
+            resolveFirst(1);
+
+            expect(await first).toBe(1);
+            expect(isTriggerAborted(first)).toBe(true);
+            expect(isTriggerAborted(second)).toBe(false);
+            expect(afterExecuteHandler).toHaveBeenLastCalledWith({
+                args: 1,
+                result: 1,
+                error: undefined,
+                cancelled: true,
+            });
+        });
+    });
+
+    it('should mark the late completion of a replaced observable run as aborted (not cancellable)', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const firstRun = new Subject<number>();
+            const cmd = createCommandWithSignalsAndStatus((n: number) => (n === 1 ? firstRun : of(n)), {
+                isCancellable: false,
+                concurrentTriggerBehavior: { type: 'cancelRunning' },
+            });
+
+            const first = cmd.triggerAsync(1);
+            await cmd.triggerAsync(2);
+            firstRun.complete();
+            await first;
+
+            expect(isTriggerAborted(first)).toBe(true);
+            expect(cmd.result).toBe(2);
+        });
+    });
+
+    it('should end a run once when its synchronous handler cancels the command', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const afterExecuteHandler = jest.fn();
+            let completedCount = 0;
+            const cmd = createCommandWithSignalsAndStatus(
+                () => {
+                    cmd.cancel();
+                    return 1;
+                },
+                { isCancellable: true, afterExecuteHandler }
+            );
+            const results: number[] = [];
+            cmd.result$.subscribe((r) => results.push(r));
+            cmd.completed$.subscribe(() => completedCount++);
+
+            const result = cmd.triggerAsync();
+
+            await result;
+            expect(isTriggerAborted(result)).toBe(true);
+            expect(results).toEqual([]);
+            expect(completedCount).toBe(1);
+            expect(afterExecuteHandler).toHaveBeenCalledTimes(1);
+            expect(cmd.busy).toBe(false);
+        });
+    });
+
     it('should not report an error when an observable handler reports that an inner run was cancelled', async () => {
         await TestBed.runInInjectionContext(async () => {
             const cmd = createCommandWithSignalsAndStatus(() => throwError(() => new CommandRunCancelledError()));
