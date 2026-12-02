@@ -57,12 +57,13 @@ export function isEmptyFilter(filter: unknown): boolean {
 /**
  * Compares the arguments of a run with a filter, treating empty values (`undefined`, `null`, `''`) as not set.
  * - A filter that is a value (e.g. the number filter of a table) only matches the same value.
+ * - An empty filter that is not an object (`undefined`, `null`, `''`) only matches arguments that set nothing.
  * - Otherwise the objects are compared shallowly. Arguments that are not an object (e.g. an id passed by an external trigger)
- *   count as setting nothing, so they match every filter that sets nothing (`{}`, `undefined`, ...).
+ *   count as setting nothing, so they match an object filter that sets nothing (`{}`).
  */
 export function isSameFilter(a: unknown, b: unknown): boolean {
-    if (!isObject(b) && !isEmptyValue(b)) {
-        return a === b;
+    if (!isObject(b)) {
+        return isEmptyValue(b) ? isEmptyFilter(a) : a === b;
     }
     const x = setFilterValues(a);
     const y = setFilterValues(b);

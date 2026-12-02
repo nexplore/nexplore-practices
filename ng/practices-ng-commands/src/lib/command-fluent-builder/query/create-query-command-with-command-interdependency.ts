@@ -29,25 +29,25 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
     handler: CommandAsyncHandlerArg<TSourceResult, TResult>,
     options?: QueryOptions<TSourceArgs>
 ): QueryCommand<TSourceArgs, TResult> {
-    let overrideSourceResultState: { args: TSourceResult } | undefined;
-    /** The source result the handler was called with last. */
-    let handledSourceResult: { value: TSourceResult } | undefined;
-    /** The latest source result produced while the query command was busy. */
-    let missedSourceResult: { value: TSourceResult } | undefined;
+    let overrideSourceResultState: { args: TSourceResult; resultNumber: number } | undefined;
+    /** Counts the results of the source command, so a result counts even when it equals an earlier one (e.g. `void`). */
+    let sourceResultCount = 0;
+    let latestSourceResult: TSourceResult | undefined;
+    /** The number of the latest source result that the handler got. */
+    let handledSourceResultNumber = 0;
 
-    const callHandler = (sourceResult: TSourceResult, abortSignal: AbortSignal) => {
-        handledSourceResult = { value: sourceResult };
-        return firstOrDefaultFromMaybeAsync(handler(sourceResult, abortSignal), null);
-    };
     const innerHandler = (args: TSourceArgs, abortSignal: AbortSignal) => {
         if (overrideSourceResultState) {
-            const sourceResult = overrideSourceResultState.args;
+            const { args: sourceResult, resultNumber } = overrideSourceResultState;
             overrideSourceResultState = undefined;
-            return callHandler(sourceResult, abortSignal);
+            handledSourceResultNumber = resultNumber;
+            return firstOrDefaultFromMaybeAsync(handler(sourceResult, abortSignal), null);
         } else {
-            return resultOrThrowIfCancelled(sourceCommand.triggerAsync(args, { abortSignal })).then((sourceResult) =>
-                callHandler(sourceResult as TSourceResult, abortSignal)
-            );
+            return resultOrThrowIfCancelled(sourceCommand.triggerAsync(args, { abortSignal })).then((sourceResult) => {
+                // The latest source result is the one of this run.
+                handledSourceResultNumber = sourceResultCount;
+                return firstOrDefaultFromMaybeAsync(handler(sourceResult as TSourceResult, abortSignal), null);
+            });
         }
     };
     const queryCommand = createQueryCommand(innerHandler, options, {
@@ -61,18 +61,18 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
         },
     });
 
-    const triggerWithSourceResult = (sourceResult: TSourceResult) => {
-        overrideSourceResultState = { args: sourceResult };
-        trace('QueryCommand', 'Triggered by source command', { sourceResult, queryCommand, sourceCommand });
+    const triggerWithLatestSourceResult = () => {
+        overrideSourceResultState = { args: latestSourceResult as TSourceResult, resultNumber: sourceResultCount };
+        trace('QueryCommand', 'Triggered by source command', { latestSourceResult, queryCommand, sourceCommand });
         queryCommand.trigger(null as any); // Seems hacky, but we know that the sourceCommand is not triggered with any args
     };
 
     sourceCommand.result$.pipe(takeUntilDestroyed()).subscribe((sourceResult) => {
-        if (queryCommand.busy) {
-            // Handled once the query command is no longer busy, unless its own run handles it.
-            missedSourceResult = { value: sourceResult };
-        } else {
-            triggerWithSourceResult(sourceResult);
+        sourceResultCount++;
+        latestSourceResult = sourceResult;
+        // While busy, the result is handled once the query command is no longer busy, unless its own run handles it.
+        if (!queryCommand.busy) {
+            triggerWithLatestSourceResult();
         }
     });
 
@@ -80,14 +80,15 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
     const sourceCommandBusy$ = sourceCommand.busy$;
 
     queryCommandBusy$.pipe(takeUntilDestroyed()).subscribe((busy) => {
-        const missed = missedSourceResult;
-        if (busy || !missed) {
+        if (busy) {
             return;
         }
-        missedSourceResult = undefined;
-        if (!handledSourceResult || handledSourceResult.value !== missed.value) {
-            triggerWithSourceResult(missed.value);
-        }
+        // Deferred, so the run that just ended reports its completion first, and a run that starts meanwhile handles it.
+        queueMicrotask(() => {
+            if (!queryCommand.busy && handledSourceResultNumber < sourceResultCount) {
+                triggerWithLatestSourceResult();
+            }
+        });
     });
 
     enhance(queryCommand, {

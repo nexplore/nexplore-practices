@@ -428,6 +428,55 @@ describe('command', () => {
                 expect(handled).toEqual([1, 2]);
             });
 
+            it('should handle a source result that equals the one its handler is running with', async () => {
+                let handlerCalls = 0;
+                await TestBed.runInInjectionContext(async () => {
+                    const source = command.action(() => undefined);
+                    const handlerResults: Subject<number>[] = [];
+                    const cmd = command.query.withCommandInterdependency(source, () => {
+                        handlerCalls++;
+                        const handlerResult = new Subject<number>();
+                        handlerResults.push(handlerResult);
+                        return handlerResult.pipe(take(1));
+                    });
+
+                    source.trigger();
+                    source.trigger();
+                    handlerResults[0].next(1);
+                    await firstValueFrom(timer(1));
+                    handlerResults[1]?.next(2);
+                    await firstValueFrom(timer(1));
+
+                    expect(cmd.result).toBe(2);
+                });
+                expect(handlerCalls).toBe(2);
+            });
+
+            it('should report the end of a run before it handles a missed source result', async () => {
+                const events: string[] = [];
+                await TestBed.runInInjectionContext(async () => {
+                    let sourceValue = 1;
+                    const source = command.action(() => sourceValue);
+                    const handlerResults: Subject<string>[] = [];
+                    const cmd = command.query.withCommandInterdependency(source, (sourceResult: number) => {
+                        events.push(`handler ${sourceResult}`);
+                        const handlerResult = new Subject<string>();
+                        handlerResults.push(handlerResult);
+                        return handlerResult.pipe(take(1));
+                    });
+                    cmd.completed$.subscribe(() => events.push('completed'));
+
+                    source.trigger();
+                    sourceValue = 2;
+                    source.trigger();
+                    handlerResults[0].next('first');
+                    await firstValueFrom(timer(1));
+
+                    expect(cmd.busy).toBe(true);
+                });
+                expect(events).toEqual(['handler 1', 'completed', 'handler 2']);
+            });
+
             it('should not call the handler again for the source result of its own run', async () => {
                 const handled: unknown[] = [];
                 await TestBed.runInInjectionContext(async () => {

@@ -24,11 +24,22 @@ describe('command-list-util', () => {
             expect(isSameFilter({ name: 'a' }, {})).toBe(false);
         });
 
-        it.each([{}, undefined, null, '', { name: '' }])(
-            'should match arguments that are not an object with the empty filter %p',
+        it.each([{}, { name: '' }])(
+            'should match arguments that are not an object with the object filter %p',
             (filter) => {
                 expect(isSameFilter(5, filter)).toBe(true);
                 expect(isSameFilter(undefined, filter)).toBe(true);
+            }
+        );
+
+        it.each([undefined, null, ''])(
+            'should match only arguments that set nothing with the empty filter %p',
+            (filter) => {
+                expect(isSameFilter(5, filter)).toBe(false);
+                expect(isSameFilter({ name: 'a' }, filter)).toBe(false);
+                expect(isSameFilter(undefined, filter)).toBe(true);
+                expect(isSameFilter('', filter)).toBe(true);
+                expect(isSameFilter({ name: '' }, filter)).toBe(true);
             }
         );
     });

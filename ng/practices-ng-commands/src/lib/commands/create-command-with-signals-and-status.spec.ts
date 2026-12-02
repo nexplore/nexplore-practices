@@ -3,7 +3,7 @@ import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, jest } from '@jest/globals';
 import { StatusEvent, StatusHubService } from '@nexplore/practices-ng-status';
-import { distinctUntilChanged, Observable, Subject, Subscription, timer } from 'rxjs';
+import { distinctUntilChanged, Observable, of, Subject, Subscription, timer } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
 import { isTriggerAborted } from './command-impl';
 import { createCommandWithSignalsAndStatus } from './create-command-with-signals-and-status-util';
@@ -636,7 +636,9 @@ describe('createCommandWithSignalsAndStatus', () => {
             expect(await first).toBe(1);
             expect(cmd.busy).toBe(true);
             expect(completedCount).toBe(1);
-            expect(afterExecuteHandler).not.toHaveBeenCalled();
+            // Once for the stopped first run, with the result it delivered.
+            expect(afterExecuteHandler).toHaveBeenCalledTimes(1);
+            expect(afterExecuteHandler).toHaveBeenCalledWith({ args: undefined, result: 1, error: undefined });
         });
     });
 
@@ -757,6 +759,101 @@ describe('createCommandWithSignalsAndStatus', () => {
             expect(await result).toBe(1);
             expect(completedCount).toBe(1);
             expect(cmd.busy).toBe(false);
+        });
+    });
+
+    it('should keep a run busy that an error$ subscriber starts', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            let calls = 0;
+            const cmd = createCommandWithSignalsAndStatus(
+                () => {
+                    calls++;
+                    return calls === 1 ? Promise.reject(new Error('failed')) : new Promise<number>(() => undefined);
+                },
+                { isCancellable: true, concurrentTriggerBehavior: { type: 'cancelRunning' } }
+            );
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => completedCount++);
+            cmd.error$.subscribe(() => cmd.trigger());
+
+            await cmd.triggerAsync().catch(() => undefined);
+
+            expect(calls).toBe(2);
+            expect(cmd.busy).toBe(true);
+            // Reported once, by the trigger of the error$ subscriber.
+            expect(completedCount).toBe(1);
+        });
+    });
+
+    it('should not report a completion when an idle command with a synchronous observable handler is cancelled', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const cmd = createCommandWithSignalsAndStatus(() => of(1), { isCancellable: true });
+            await cmd.triggerAsync();
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => completedCount++);
+
+            cmd.cancel();
+
+            expect(completedCount).toBe(0);
+        });
+    });
+
+    it('should call afterExecuteHandler for a run that cancel() stops', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const afterExecuteHandler = jest.fn();
+            const cmd = createCommandWithSignalsAndStatus((n: number) => new Promise<number>(() => undefined), {
+                isCancellable: true,
+                afterExecuteHandler,
+            });
+
+            const result = cmd.triggerAsync(1);
+            cmd.cancel();
+            await result;
+
+            expect(afterExecuteHandler).toHaveBeenCalledTimes(1);
+            expect(afterExecuteHandler).toHaveBeenCalledWith({ args: 1, result: undefined, error: undefined });
+        });
+    });
+
+    describe('with onlyWhenParamsChanged and cancelRunning', () => {
+        function createCommand(handler: (n: number | undefined) => Promise<number>) {
+            return createCommandWithSignalsAndStatus(handler, {
+                isCancellable: true,
+                concurrentTriggerBehavior: { type: 'cancelRunning', onlyWhenParamsChanged: true },
+            });
+        }
+
+        it('should settle a trigger with the same arguments with the result of the running run', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                let resolveRun: (n: number) => void = () => undefined;
+                const handler = jest.fn(() => new Promise<number>((r) => (resolveRun = r)));
+                const cmd = createCommand(handler);
+
+                const first = cmd.triggerAsync(undefined);
+                const second = cmd.triggerAsync(undefined);
+                resolveRun(1);
+
+                expect(await first).toBe(1);
+                expect(await second).toBe(1);
+                expect(isTriggerAborted(second)).toBe(false);
+                expect(handler).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        it('should restart the run with other arguments', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const handler = jest.fn((n: number | undefined) =>
+                    n === 2 ? Promise.resolve(2) : new Promise<number>(() => undefined)
+                );
+                const cmd = createCommand(handler);
+
+                const first = cmd.triggerAsync(1);
+                const second = cmd.triggerAsync(2);
+
+                expect(await second).toBe(2);
+                expect(isTriggerAborted(first)).toBe(true);
+                expect(handler.mock.calls.map(([n]) => n)).toEqual([1, 2]);
+            });
         });
     });
 
