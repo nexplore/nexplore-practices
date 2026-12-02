@@ -18,6 +18,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
 
     private _subscription?: Unsubscribable;
     private _latestResult?: TResult;
+    private _latestResultArgs?: TArgs;
     private _latestError?: Error | unknown;
     private _busySignal?: Signal<boolean>;
     private _resultSignal?: Signal<TResult | undefined>;
@@ -41,6 +42,11 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
 
     get result(): TResult | undefined {
         return this._latestResult;
+    }
+
+    /** The arguments of the run that produced `result`. */
+    override get resultArgs(): TArgs | undefined {
+        return this._latestResultArgs;
     }
 
     get busy(): boolean {
@@ -176,6 +182,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 // If promise, await it
                 const result = await res;
                 this._latestResult = result;
+                this._latestResultArgs = args;
                 this._resultSubject.next(result);
                 this._busySubject.next(false);
                 this._onComplete(options, args, result, undefined);
@@ -185,8 +192,9 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 const result = await new Promise<TResult | undefined>((resolve, reject) => {
                     this._subscription = res.subscribe({
                         next: (res) => {
-                            this._resultSubject.next(res);
                             this._latestResult = res;
+                            this._latestResultArgs = args;
+                            this._resultSubject.next(res);
                         },
                         error: (error: unknown) => {
                             this._latestError = error;
@@ -207,6 +215,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
             } else {
                 // If the result was not an observable, directly complete with result
                 this._latestResult = res;
+                this._latestResultArgs = args;
                 this._resultSubject.next(res);
                 this._busySubject.next(false);
                 this._onComplete(options, args, res, undefined);

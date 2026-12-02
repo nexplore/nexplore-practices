@@ -38,6 +38,11 @@ export abstract class AbstractCommand<
     abstract readonly error: Error | unknown | undefined;
     abstract readonly result: TResult | undefined;
 
+    /** The arguments of the run that produced `result`, if the command tracks them. */
+    get resultArgs(): TArgs | undefined {
+        return undefined;
+    }
+
     abstract readonly options: TOptions;
 
     trigger(): void;
