@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { command } from '@nexplore/practices-ng-commands';
+import { command, QueryCommand } from '@nexplore/practices-ng-commands';
+import { delay, of } from 'rxjs';
+import { OrderDirection } from '../types';
 import { createTableViewSourceFromCommand } from './create-table-view-source-from-command';
 
 describe('fromCommand', () => {
@@ -152,6 +154,121 @@ describe('fromCommand', () => {
             TestBed.tick();
 
             expect(results.map((r) => r.length)).toEqual([0, 1, 3]);
+        });
+    });
+
+    describe('with triggerQueryCommandWithFilter', () => {
+        async function flush() {
+            for (let i = 0; i < 5; i++) {
+                await jest.advanceTimersByTimeAsync(500);
+                TestBed.tick();
+            }
+        }
+
+        type CountFilter = { count?: number };
+
+        function createQuery(handlerCalls: unknown[], delayMs = 50, autoTrigger = false) {
+            const handler = (filter: any) => {
+                handlerCalls.push(filter);
+                const count = filter?.count ?? 0;
+                return of(Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i))).pipe(delay(delayMs));
+            };
+            return TestBed.runInInjectionContext(() =>
+                autoTrigger ? command.query.withAutoTrigger(handler) : command.query.withManualTrigger(handler)
+            ) as QueryCommand<CountFilter, TestDto[]>;
+        }
+
+        async function createTable(cmd: QueryCommand<CountFilter, TestDto[]>, results: number[]) {
+            const vs = TestBed.runInInjectionContext(() =>
+                createTableViewSourceFromCommand<TestDto, CountFilter>(cmd, {
+                    columns: ['name', 'age'],
+                    orderBy: 'name',
+                    triggerQueryCommandWithFilter: true,
+                })
+            );
+            vs.pageData$.subscribe((data) => results.push(data.length));
+            await flush();
+            return vs;
+        }
+
+        it('should call the handler only once when the command is created withAutoTrigger', async () => {
+            const args: unknown[] = [];
+            await createTable(createQuery(args, 50, true), []);
+
+            expect(args).toEqual([undefined]);
+        });
+
+        it('should show the result of an external trigger with the same filter without calling the handler again', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const cmd = createQuery(args);
+            const vs = await createTable(cmd, results);
+            vs.filter({ count: 2 });
+            await flush();
+
+            cmd.trigger({ count: 2 });
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }, { count: 2 }]);
+            expect(results.at(-1)).toBe(2);
+        });
+
+        it('should trigger the command with its own filter when an external trigger used other arguments', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const cmd = createQuery(args);
+            const vs = await createTable(cmd, results);
+            vs.filter({ count: 2 });
+            await flush();
+
+            cmd.trigger({ count: 5 });
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }, { count: 5 }, { count: 2 }]);
+            expect(results.at(-1)).toBe(2);
+        });
+
+        it('should not lose a filter change while a slow run with another filter is still loading', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const vs = await createTable(createQuery(args, 1000), results);
+
+            vs.filter({ count: 1 });
+            await jest.advanceTimersByTimeAsync(400);
+            vs.filter({ count: 3 });
+            await flush();
+            await flush();
+
+            expect(args).toEqual([{}, { count: 1 }, { count: 3 }]);
+            expect(results.at(-1)).toBe(3);
+        });
+
+        it('should not trigger the command again when only the ordering changes', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const vs = await createTable(createQuery(args), results);
+            vs.filter({ count: 2 });
+            await flush();
+
+            vs.sort([{ field: 'age', direction: OrderDirection.Desc }]);
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }]);
+            expect(results.at(-1)).toBe(2);
+        });
+
+        it('should trigger the command again on refresh(), even though it holds the result for the filter', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const vs = await createTable(createQuery(args), results);
+            vs.filter({ count: 2 });
+            await flush();
+
+            vs.refresh();
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }, { count: 2 }]);
+            expect(results.at(-1)).toBe(2);
         });
     });
 });

@@ -1,26 +1,20 @@
-import { Signal, untracked } from '@angular/core';
+import { untracked } from '@angular/core';
 import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { trace } from '@nexplore/practices-ng-logging';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
-import { combineLatest, from, Observable, startWith, takeUntil } from 'rxjs';
+import { combineLatest, delay, from, Observable, of, startWith, switchMap, takeUntil } from 'rxjs';
 import { filter, map, take, tap } from 'rxjs/operators';
-import { ListViewSource } from '../implementation/list-view-source';
 import { IListResult, IQueryParamsWithFilter } from '../types';
 import { arrayToInMemorySortedListResult, arrayToListResult } from './list-result-util';
 
 export function commandToListResultObservable<TData, TArgs, TFilter = TArgs>(
     abstractCommand: AbstractCommand<TArgs, TData[] | null | undefined>,
     params: IQueryParamsWithFilter<TFilter>,
-    options: { sortInMemory: boolean; triggerQueryCommandWithFilter: boolean }
+    options: { sortInMemory: boolean; triggerQueryCommandWithFilter: boolean; mayShowLatestResult?: boolean }
 ): Observable<IListResult<TData>> {
     if (options.triggerQueryCommandWithFilter) {
-        trace('commandToListResultObservable', 'triggering query command with filter', abstractCommand, params);
-        return from(
-            abstractCommand.triggerAsync(params.filter as unknown as TArgs, {
-                whenNotTriggeredBehavior: 'return-last-result',
-            }) as Promise<TData[]>
-        ).pipe(
+        return loadFromCommandWithFilter(abstractCommand, params.filter, options.mayShowLatestResult ?? true).pipe(
             options.sortInMemory
                 ? arrayToInMemorySortedListResult<TData, TFilter>(params, { disableFiltering: true })
                 : arrayToListResult()
@@ -54,22 +48,90 @@ export function commandToListResultObservable<TData, TArgs, TFilter = TArgs>(
     }
 }
 
+/**
+ * Loads the result of a query command for the filter of a list view source:
+ * shows `command.result` if the command produced it for that filter, waits for a run with other arguments to complete,
+ * or triggers the command with the filter.
+ *
+ * @param mayShowLatestResult `false` to trigger the command even though it holds the result for the filter (e.g. on `refresh()`).
+ */
+export function loadFromCommandWithFilter<TData, TArgs>(
+    command: AbstractCommand<TArgs, TData[] | null | undefined>,
+    filter: unknown,
+    mayShowLatestResult: boolean
+): Observable<TData[] | null | undefined> {
+    if (mayShowLatestResult && holdsResultFor(command, filter)) {
+        trace('loadFromCommandWithFilter', 'showing the result of the command', command, filter);
+        return of(command.result);
+    }
+    if (command.busy && !cancelsRunning(command)) {
+        trace('loadFromCommandWithFilter', 'waiting for the running command', command, filter);
+        return command.completed$.pipe(
+            take(1),
+            // Lets triggers queued by `waitForRunning` start first.
+            delay(0),
+            switchMap(() => loadFromCommandWithFilter(command, filter, true))
+        );
+    }
+    trace('loadFromCommandWithFilter', 'triggering the command with the filter', command, filter);
+    return from(
+        command.triggerAsync(filter as TArgs, {
+            whenNotTriggeredBehavior: 'return-last-result',
+        })
+    );
+}
+
+/** Refreshes the list view source whenever the command (of the signal or getter) produces a result. */
 export function refreshListViewSourceWhenCommandTriggered(
-    viewSource: ListViewSource<any>,
     commandSignal: ValueOrGetter<AbstractCommand<any, any>>,
-    isBeingTriggerredByListViewSourceSignal?: Signal<boolean>
+    refresh: () => void
 ) {
     subscriptionEffect(() => {
         const commandValue = unwrapSignalLike(commandSignal);
-
-        if (commandValue) {
-            return untracked(() =>
-                commandValue.result$.pipe(filter(() => !isBeingTriggerredByListViewSourceSignal?.())).subscribe(() => {
-                    viewSource.refresh();
-                })
-            );
-        } else {
-            return undefined;
-        }
+        return commandValue ? untracked(() => commandValue.result$.subscribe(() => refresh())) : undefined;
     });
+}
+
+/** Whether the command produced its `result` for the filter, see `AbstractCommand.lastInvokedWithArgs`. */
+export function holdsResultFor<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>, filter: unknown): boolean {
+    return hasProducedResult(command) && isSameFilter(command.lastInvokedWithArgs, filter);
+}
+
+function hasProducedResult<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>): boolean {
+    return command.result !== undefined || command.lastInvokedWithArgs !== undefined;
+}
+
+export function cancelsRunning<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>): boolean {
+    return command.options?.concurrentTriggerBehavior?.type === 'cancelRunning';
+}
+
+/** Whether the filter object sets no value. Values that are not objects set none. */
+export function isEmptyFilter(filter: unknown): boolean {
+    return setFilterValues(filter).length === 0;
+}
+
+/**
+ * Compares two filters, treating empty values (`undefined`, `null`, `''`) as not set.
+ * Two values that are not objects (e.g. the number filter of a table) are compared with `===`.
+ * Otherwise the filter objects are compared shallowly, and a value that is not an object counts as a filter that sets nothing.
+ */
+export function isSameFilter(a: unknown, b: unknown): boolean {
+    if (!isObject(a) && !isObject(b)) {
+        return a === b || (isEmptyValue(a) && isEmptyValue(b));
+    }
+    const x = setFilterValues(a);
+    const y = setFilterValues(b);
+    return x.length === y.length && x.every(([key, value]) => y.some(([k, v]) => k === key && v === value));
+}
+
+function setFilterValues(filter: unknown): [string, unknown][] {
+    return isObject(filter) ? Object.entries(filter).filter(([, v]) => !isEmptyValue(v)) : [];
+}
+
+function isObject(value: unknown): value is object {
+    return value !== null && typeof value === 'object';
+}
+
+function isEmptyValue(value: unknown): boolean {
+    return value === undefined || value === null || value === '';
 }

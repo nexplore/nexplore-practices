@@ -1,8 +1,6 @@
-import { signal, untracked } from '@angular/core';
 import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter, ValueOrSignal } from '@nexplore/practices-ng-common-util';
 import { TypedFormGroup } from '@nexplore/practices-ng-forms';
-import { tap } from 'rxjs/operators';
 import { IListResult } from '../types';
 import { HasTypedQueryParams } from '../types-internal';
 import { commandToListResultObservable, refreshListViewSourceWhenCommandTriggered } from '../utils/command-list-util';
@@ -43,7 +41,9 @@ export function createTableViewSourceFromCommand<TData, TArgs>(
  *
  * Notice: By default does NOT trigger the query command automatically (unless the command was created with `withAutoTrigger`).
  *
- * This can be overridden by setting `config.triggerQueryCommandWithFilter` to `true`.
+ * This can be overridden by setting `config.triggerQueryCommandWithFilter` to `true`. The table view source then triggers the query command
+ * with its filter whenever it loads, unless the command already has a result for that filter (e.g. from `withAutoTrigger`, or after only the
+ * ordering or page changed). While the command runs with other arguments, it waits for that run first. `refresh()` always triggers it.
  *
  * @param command The query command to use.
  * @param config The configuration for the TableViewSource.
@@ -61,21 +61,31 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
         return createTableViewSourceFactoryFluentApi<TData, TArgs>(command);
     }
 
-    const isBeingTriggerredByListViewSourceSignal = signal(false);
+    const triggerQueryCommandWithFilter = config.triggerQueryCommandWithFilter ?? false;
+    let fetchOnNextLoad = false;
+
     const tableViewSource = createExtendableTableViewSource<TData, TFilter>(
         config,
         (params: any) => {
-            untracked(() => isBeingTriggerredByListViewSourceSignal.set(true));
+            const mayShowLatestResult = !fetchOnNextLoad;
+            fetchOnNextLoad = false;
             return commandToListResultObservable(unwrapSignalLike(command), params, {
                 sortInMemory: true,
-                triggerQueryCommandWithFilter: false,
                 ...config,
-            }).pipe(tap(() => setTimeout(() => isBeingTriggerredByListViewSourceSignal.set(false))));
+                triggerQueryCommandWithFilter,
+                mayShowLatestResult,
+            });
         },
         getDefaultQueryParams(config as unknown as HasTypedQueryParams<TFilter, TOrdering>)
     );
 
-    refreshListViewSourceWhenCommandTriggered(tableViewSource, command, isBeingTriggerredByListViewSourceSignal);
+    const reload = tableViewSource.refresh.bind(tableViewSource);
+    refreshListViewSourceWhenCommandTriggered(command, reload);
+
+    tableViewSource.refresh = () => {
+        fetchOnNextLoad = triggerQueryCommandWithFilter;
+        reload();
+    };
 
     return tableViewSource;
 }

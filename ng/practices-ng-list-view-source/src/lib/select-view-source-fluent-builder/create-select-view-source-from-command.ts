@@ -4,7 +4,13 @@ import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-u
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
 import { delay, filter, from, Observable, of, switchMap, take, tap } from 'rxjs';
 import { IListResult } from '../types';
-import { commandToListResultObservable } from '../utils/command-list-util';
+import {
+    cancelsRunning,
+    commandToListResultObservable,
+    holdsResultFor,
+    isEmptyFilter,
+    isSameFilter,
+} from '../utils/command-list-util';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { createSelectViewSourceInternal } from './extensions';
 import {
@@ -221,33 +227,4 @@ function reloadOnCommandChange<TCommand>(currentCommand: () => TCommand | undefi
         }
         previous = { command: cmd };
     });
-}
-
-function holdsResultFor<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>, filter: unknown): boolean {
-    return hasProducedResult(command) && isSameFilter(command.lastInvokedWithArgs, filter);
-}
-
-function hasProducedResult<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>): boolean {
-    return command.result !== undefined || command.lastInvokedWithArgs !== undefined;
-}
-
-function cancelsRunning<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>): boolean {
-    return command.options?.concurrentTriggerBehavior?.type === 'cancelRunning';
-}
-
-function isEmptyFilter(filter: unknown): boolean {
-    return setFilterValues(filter).length === 0;
-}
-
-/** Compares two filters shallowly, treating empty values (`undefined`, `null`, `''`) as not set. */
-function isSameFilter(a: unknown, b: unknown): boolean {
-    const x = setFilterValues(a);
-    const y = setFilterValues(b);
-    return x.length === y.length && x.every(([key, value]) => y.some(([k, v]) => k === key && v === value));
-}
-
-function setFilterValues(filter: unknown): [string, unknown][] {
-    return filter && typeof filter === 'object'
-        ? Object.entries(filter).filter(([, v]) => v !== undefined && v !== null && v !== '')
-        : [];
 }
