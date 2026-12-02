@@ -31,6 +31,7 @@ const exactMatchOptions: IsActiveMatchOptions = {
     fragment: 'ignored',
     matrixParams: 'ignored',
 };
+const noUnresolvableLink = Symbol('noUnresolvableLink');
 
 @Injectable()
 export class MenuItemService implements OnDestroy {
@@ -42,6 +43,8 @@ export class MenuItemService implements OnDestroy {
     private _routerLinkActiveOptionsSubject = new BehaviorSubject<MenuItemRouterLinkActiveOptions>(null);
     private _navLinkActiveOptionsSubject = new BehaviorSubject<MenuItemRouterLinkActiveOptions>(null);
     private _isActiveSubject = new BehaviorSubject<boolean>(null);
+    /** Last link that could not be resolved, so that the same link is reported only once. */
+    private _unresolvableLink: unknown = noUnresolvableLink;
 
     /** Angular's `RouterLink` on the same element, if any. Its URL is the actual navigation target. */
     private readonly _angularRouterLink = inject(RouterLink, { self: true, optional: true });
@@ -156,18 +159,22 @@ export class MenuItemService implements OnDestroy {
      * link, so that the error does not end `routerLinkActive$` and freeze the active state for good.
      */
     private _toUrlTree(navLink: MenuItemRouterLink): UrlTree | null {
+        const link = isEmptyLink(navLink) ? this._routerLink : navLink;
         try {
+            let urlTree: UrlTree | null = null;
             if (!isEmptyLink(navLink)) {
-                return this._toAbsoluteUrlTree(navLink);
+                urlTree = this._toAbsoluteUrlTree(navLink);
+            } else if (!isEmptyLink(this._routerLink)) {
+                urlTree = this._angularRouterLink?.urlTree ?? this._toAbsoluteUrlTree(this._routerLink);
             }
-            if (isEmptyLink(this._routerLink)) {
-                return null;
-            }
-            return this._angularRouterLink?.urlTree ?? this._toAbsoluteUrlTree(this._routerLink);
+            this._unresolvableLink = noUnresolvableLink;
+            return urlTree;
         } catch (error) {
-            if (isDevMode()) {
+            // Evaluated on every navigation, so the same unresolvable link is reported only once.
+            if (isDevMode() && !shallowEqual(link, this._unresolvableLink)) {
                 console.warn('Menu item link cannot be resolved and counts as no link for the active state.', error);
             }
+            this._unresolvableLink = link;
             return null;
         }
     }
@@ -208,7 +215,11 @@ function toMatchOptions(options: MenuItemRouterLinkActiveOptions): IsActiveMatch
     return (options as { exact?: boolean }).exact ? exactMatchOptions : subsetMatchOptions;
 }
 
-/** Equal references, or arrays or plain objects with the same entries (compared by reference). */
+/**
+ * Equal references, or arrays or plain objects with the same entries (compared by reference). Commands with inline
+ * objects (e.g. matrix params or `outlets`) therefore count as changed whenever the binding creates a new object,
+ * which only costs an additional evaluation of the active state.
+ */
 function shallowEqual(a: unknown, b: unknown): boolean {
     if (a === b) {
         return true;

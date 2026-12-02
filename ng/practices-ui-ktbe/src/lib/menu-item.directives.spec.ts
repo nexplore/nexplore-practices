@@ -324,6 +324,18 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
         }
     );
 
+    it('warns only once about the same unresolvable link', async () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        await renderAt('/probe', 'navLink="/search?q=%"');
+        await TestBed.inject(Router).navigateByUrl('/other');
+        fixture.detectChanges();
+        await TestBed.inject(Router).navigateByUrl('/probe');
+        fixture.detectChanges();
+
+        expect(warn).toHaveBeenCalledTimes(1);
+        warn.mockRestore();
+    });
+
     it('treats a malformed navLink as no link instead of falling back to the root', async () => {
         const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
         const button = await renderAt('/probe', 'navLink="/search?q=%"');
@@ -386,6 +398,26 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
 
             setLink('on');
             expect(sortedClasses(button)).toEqual(expected);
+        });
+
+        it('updates the height of the list item when isIcon or isSmall changes', async () => {
+            const button = await renderAt(
+                '/other',
+                `routerLink="probe" [isIcon]="link() !== 'text'" [isSmall]="link() === 'small'"`
+            );
+            await new Promise((resolve) => setTimeout(resolve));
+            const listItem = button.parentElement as HTMLLIElement;
+            expect(listItem.tagName).toBe('LI');
+            expect(listItem.classList).toContain('h-8');
+
+            setLink('small');
+            expect(listItem.classList).toContain('h-6');
+            expect(listItem.classList).not.toContain('h-8');
+
+            setLink('text');
+            expect(listItem.classList).not.toContain('h-6');
+            expect(listItem.classList).not.toContain('h-8');
+            expect(listItem.classList).toContain('inline-block');
         });
     }
 

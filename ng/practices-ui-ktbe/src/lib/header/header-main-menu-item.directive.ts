@@ -95,6 +95,9 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
     private _isIcon = false;
 
     private screenReaderTextElement: HTMLSpanElement;
+    /** The `li` wrapper, set once the host is wrapped. */
+    private _listItem: HTMLLIElement | null = null;
+    private _listItemHeightClassName: string | null = null;
 
     constructor(
         private _destroy$: DestroyService,
@@ -105,8 +108,10 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
     ) {}
 
     ngOnInit(): void {
-        const liClassNames = ['inline-block'].concat(this.isIcon ? (this.isSmall ? ['h-6'] : ['h-8']) : []);
-        wrapHostWithListItemElement(this._elementRef, this._renderer, ...liClassNames);
+        wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block').then((listItem) => {
+            this._listItem = listItem;
+            this._setListItemClassNames();
+        });
         this.screenReaderTextElement = createScreenReaderTextElement(this._elementRef, this._renderer);
 
         this._menuItemService.routerLinkActive$.pipe(takeUntil(this._destroy$)).subscribe((isActive) => {
@@ -124,8 +129,28 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
         removeParentElementFromDom(this._elementRef, this._renderer);
     }
 
+    /** Sets the height of the `li` wrapper of an icon, once the host is wrapped. */
+    private _setListItemClassNames() {
+        if (!this._listItem) {
+            return;
+        }
+        const heightClassName = this.isIcon ? (this.isSmall ? 'h-6' : 'h-8') : null;
+        if (heightClassName === this._listItemHeightClassName) {
+            return;
+        }
+        // Only the class set here is removed, as an existing `li` may have its own classes.
+        if (this._listItemHeightClassName) {
+            this._listItem.classList.remove(this._listItemHeightClassName);
+        }
+        if (heightClassName) {
+            this._listItem.classList.add(heightClassName);
+        }
+        this._listItemHeightClassName = heightClassName;
+    }
+
     /** Re-applies the classes after a styling input changed, once the active state is known. */
     private _reapplyClassNames() {
+        this._setListItemClassNames();
         if (this._isActive != null) {
             this.setClassNames(this._isActive);
         }
