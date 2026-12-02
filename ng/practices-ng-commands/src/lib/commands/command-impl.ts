@@ -45,7 +45,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     }
 
     /** The arguments of the run that produced `result`. */
-    override get resultArgs(): TArgs | undefined {
+    override get latestResultArgs(): TArgs | undefined {
         return this._latestResultArgs;
     }
 

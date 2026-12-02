@@ -654,11 +654,11 @@ describe('createCommandWithSignalsAndStatus', () => {
         expect(results).toEqual([undefined, new Error('error'), 'completed']);
     });
 
-    describe('resultArgs', () => {
+    describe('latestResultArgs', () => {
         it('should be undefined before the first result', () => {
             TestBed.runInInjectionContext(() => {
                 const cmd = createCommandWithSignalsAndStatus((args: string) => args);
-                expect(cmd.resultArgs).toBeUndefined();
+                expect(cmd.latestResultArgs).toBeUndefined();
             });
         });
 
@@ -674,7 +674,7 @@ describe('createCommandWithSignalsAndStatus', () => {
                 await pending;
 
                 expect(cmd.result).toBe('A!');
-                expect(cmd.resultArgs).toBe('A');
+                expect(cmd.latestResultArgs).toBe('A');
             });
         });
 
@@ -682,7 +682,7 @@ describe('createCommandWithSignalsAndStatus', () => {
             TestBed.runInInjectionContext(() => {
                 const cmd = createCommandWithSignalsAndStatus((args: string) => args);
                 const seen: (string | undefined)[] = [];
-                cmd.result$.subscribe(() => seen.push(cmd.resultArgs));
+                cmd.result$.subscribe(() => seen.push(cmd.latestResultArgs));
 
                 cmd.trigger('A');
                 cmd.trigger('B');
@@ -698,7 +698,7 @@ describe('createCommandWithSignalsAndStatus', () => {
                     source.pipe(map((r) => `${args}:${r}`))
                 );
                 const seen: (string | undefined)[] = [];
-                cmd.result$.subscribe((r) => seen.push(`${r} (${cmd.resultArgs})`));
+                cmd.result$.subscribe((r) => seen.push(`${r} (${cmd.latestResultArgs})`));
 
                 cmd.trigger('A');
                 source.next('1');
@@ -721,7 +721,7 @@ describe('createCommandWithSignalsAndStatus', () => {
                 await expect(cmd.triggerAsync('fail')).rejects.toThrow('error');
 
                 expect(cmd.result).toBe('A');
-                expect(cmd.resultArgs).toBe('A');
+                expect(cmd.latestResultArgs).toBe('A');
             });
         });
 
@@ -738,7 +738,7 @@ describe('createCommandWithSignalsAndStatus', () => {
                 jest.advanceTimersByTime(100);
 
                 expect(cmd.result).toBe('B!');
-                expect(cmd.resultArgs).toBe('B');
+                expect(cmd.latestResultArgs).toBe('B');
             });
         });
     });

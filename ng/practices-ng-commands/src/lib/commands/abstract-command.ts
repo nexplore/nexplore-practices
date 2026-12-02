@@ -38,8 +38,11 @@ export abstract class AbstractCommand<
     abstract readonly error: Error | unknown | undefined;
     abstract readonly result: TResult | undefined;
 
-    /** The arguments of the run that produced `result`, if the command tracks them. */
-    get resultArgs(): TArgs | undefined {
+    /**
+     * The arguments of the run that produced `result`, if the command tracks them.
+     * Unlike the arguments of the latest trigger, they do not change when a run fails or is ignored.
+     */
+    get latestResultArgs(): TArgs | undefined {
         return undefined;
     }
 
