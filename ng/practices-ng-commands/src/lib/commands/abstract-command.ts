@@ -39,10 +39,10 @@ export abstract class AbstractCommand<
     abstract readonly result: TResult | undefined;
 
     /**
-     * The arguments of the run that produced `result`, if the command tracks them.
-     * Unlike the arguments of the latest trigger, they do not change when a run fails or is ignored.
+     * The arguments of the invocation that produced `result`, if the command tracks them.
+     * They change together with `result`: an invocation that is still running, fails or is ignored does not change them.
      */
-    get latestResultArgs(): TArgs | undefined {
+    get lastInvokedWithArgs(): TArgs | undefined {
         return undefined;
     }
 

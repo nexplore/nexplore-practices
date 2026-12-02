@@ -143,11 +143,11 @@ function reloadOnNewResults<TArgs, TResult>(
 }
 
 function holdsResultFor<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>, filter: unknown): boolean {
-    return hasProducedResult(command) && isSameFilter(command.latestResultArgs, filter);
+    return hasProducedResult(command) && isSameFilter(command.lastInvokedWithArgs, filter);
 }
 
 function hasProducedResult<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>): boolean {
-    return command.result !== undefined || command.latestResultArgs !== undefined;
+    return command.result !== undefined || command.lastInvokedWithArgs !== undefined;
 }
 
 function cancelsRunning<TArgs, TResult>(command: AbstractCommand<TArgs, TResult>): boolean {
