@@ -2,7 +2,7 @@
 import { effect, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { distinctUntilChanged, firstValueFrom, Observable, Subject, take, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AbstractCommand } from '../commands/abstract-command';
@@ -283,6 +283,10 @@ describe('command', () => {
         });
 
         describe('withCommandInterdependency', () => {
+            afterEach(() => {
+                jest.useRealTimers();
+            });
+
             it('should trigger the command when source command got result', () => {
                 const handler = jest.fn();
                 TestBed.runInInjectionContext(() => {
@@ -373,6 +377,70 @@ describe('command', () => {
                 });
                 expect(handler).not.toHaveBeenCalled();
                 expect(errors).toEqual([]);
+            });
+
+            it('should handle the result of a source run that replaced its own source run synchronously', async () => {
+                const handled: unknown[] = [];
+                await TestBed.runInInjectionContext(async () => {
+                    const source = command.query.withManualTrigger(
+                        (args: string) => (args === 'external' ? 'external result' : new Subject<string>()),
+                        { concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                    );
+                    const cmd = command.query.withCommandInterdependency(source, (sourceResult: string) => {
+                        handled.push(sourceResult);
+                        return `handled ${sourceResult}`;
+                    });
+
+                    const ownRun = cmd.triggerAsync('own');
+                    source.trigger('external');
+                    await ownRun;
+                    await firstValueFrom(timer(1));
+
+                    expect(cmd.result).toBe('handled external result');
+                    expect(cmd.busy).toBe(false);
+                });
+                expect(handled).toEqual(['external result']);
+            });
+
+            it('should handle a source result that arrived while its handler was running', async () => {
+                const handled: unknown[] = [];
+                await TestBed.runInInjectionContext(async () => {
+                    let sourceValue = 1;
+                    const source = command.action(() => sourceValue);
+                    const handlerResults: Subject<string>[] = [];
+                    const cmd = command.query.withCommandInterdependency(source, (sourceResult: number) => {
+                        handled.push(sourceResult);
+                        const handlerResult = new Subject<string>();
+                        handlerResults.push(handlerResult);
+                        return handlerResult.pipe(take(1));
+                    });
+
+                    source.trigger();
+                    sourceValue = 2;
+                    source.trigger();
+                    handlerResults[0].next('first');
+                    await firstValueFrom(timer(1));
+                    handlerResults[1]?.next('second');
+                    await firstValueFrom(timer(1));
+
+                    expect(cmd.result).toBe('second');
+                });
+                expect(handled).toEqual([1, 2]);
+            });
+
+            it('should not call the handler again for the source result of its own run', async () => {
+                const handled: unknown[] = [];
+                await TestBed.runInInjectionContext(async () => {
+                    const source = command.action(() => timer(10).pipe(map(() => 'source result')));
+                    const cmd = command.query.withCommandInterdependency(source, (sourceResult: string) => {
+                        handled.push(sourceResult);
+                        return timer(10).pipe(map(() => 'handled'));
+                    });
+
+                    await cmd.triggerAsync();
+                    await firstValueFrom(timer(50));
+                });
+                expect(handled).toEqual(['source result']);
             });
         });
     });

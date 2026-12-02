@@ -65,8 +65,6 @@ export function createSelectViewSourceFromCommand<
     const currentCommand = () => unwrapSignalLike(command) as QueryCommand<TArgs, TData> | undefined;
     const loader = createCommandLoader(currentCommand);
 
-    let fetchOnNextLoad = false;
-
     const toListResult = (result$: Observable<TData[] | null | undefined>, params: any) =>
         result$.pipe(
             options.sortInMemory
@@ -82,9 +80,7 @@ export function createSelectViewSourceFromCommand<
                 const cmd = currentCommand();
                 return cmd ? commandToListResultObservable(cmd, params, options) : toListResult(of([]), params);
             }
-            const mayShowLatestResult = !fetchOnNextLoad;
-            fetchOnNextLoad = false;
-            return toListResult(loader.load(params.filter, mayShowLatestResult), params);
+            return toListResult(loader.load(params.filter), params);
         },
     } as TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>);
 
@@ -98,7 +94,9 @@ export function createSelectViewSourceFromCommand<
     reloadOnCommandChange(currentCommand, reload);
 
     selectViewSource.refresh = () => {
-        fetchOnNextLoad = options.triggerQueryCommandWithFilter;
+        if (options.triggerQueryCommandWithFilter) {
+            loader.requestFreshResult();
+        }
         reload();
     };
 

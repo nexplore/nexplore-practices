@@ -67,7 +67,6 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
     const sortInMemory = config.sortInMemory ?? true;
     const currentCommand = () => unwrapSignalLike(command);
     const loader = createCommandLoader(currentCommand);
-    let fetchOnNextLoad = false;
 
     const tableViewSource = createExtendableTableViewSource<TData, TFilter>(
         config,
@@ -77,10 +76,8 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
                 loader.setLoadedFilter(params.filter);
                 return cmd ? commandToListResultObservable(cmd, params, { sortInMemory }) : { data: [], total: 0 };
             }
-            const mayShowLatestResult = !fetchOnNextLoad;
-            fetchOnNextLoad = false;
             return loader
-                .load(params.filter, mayShowLatestResult)
+                .load(params.filter)
                 .pipe(
                     sortInMemory
                         ? arrayToInMemorySortedListResult<TData, TFilter>(params, { disableFiltering: true })
@@ -100,7 +97,9 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
     reloadOnCommandChange(currentCommand, reload);
 
     tableViewSource.refresh = () => {
-        fetchOnNextLoad = triggerQueryCommandWithFilter;
+        if (triggerQueryCommandWithFilter) {
+            loader.requestFreshResult();
+        }
         reload();
     };
 

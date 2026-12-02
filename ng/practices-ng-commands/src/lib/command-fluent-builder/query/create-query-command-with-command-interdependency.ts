@@ -14,6 +14,7 @@ import { createQueryCommand } from './command-query-util';
  * - When it is triggered, it will first trigger the source command with the provided arguments and await the result.
  * - After that, it will call the handler with the result of the source command.
  * - Alternatively, when the source command gets triggered by **someone else**, the query command will be triggered with the latest result of the source command.
+ *   If the query command is busy at that time, it is triggered with that result once it is no longer busy, unless its handler already got it.
  *
  * If triggered while already running, the command will be canceled and re-triggered with the new arguments, unless the arguments are the same.
  *
@@ -29,18 +30,24 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
     options?: QueryOptions<TSourceArgs>
 ): QueryCommand<TSourceArgs, TResult> {
     let overrideSourceResultState: { args: TSourceResult } | undefined;
+    /** The source result the handler was called with last. */
+    let handledSourceResult: { value: TSourceResult } | undefined;
+    /** The latest source result produced while the query command was busy. */
+    let missedSourceResult: { value: TSourceResult } | undefined;
+
+    const callHandler = (sourceResult: TSourceResult, abortSignal: AbortSignal) => {
+        handledSourceResult = { value: sourceResult };
+        return firstOrDefaultFromMaybeAsync(handler(sourceResult, abortSignal), null);
+    };
     const innerHandler = (args: TSourceArgs, abortSignal: AbortSignal) => {
         if (overrideSourceResultState) {
-            return firstOrDefaultFromMaybeAsync(handler(overrideSourceResultState.args, abortSignal), null).then(
-                (result) => {
-                    overrideSourceResultState = undefined;
-                    return result;
-                }
-            );
+            const sourceResult = overrideSourceResultState.args;
+            overrideSourceResultState = undefined;
+            return callHandler(sourceResult, abortSignal);
         } else {
-            return resultOrThrowIfCancelled(sourceCommand.triggerAsync(args, { abortSignal })).then((sourceResult) => {
-                return firstOrDefaultFromMaybeAsync(handler(sourceResult as TSourceResult, abortSignal), null);
-            });
+            return resultOrThrowIfCancelled(sourceCommand.triggerAsync(args, { abortSignal })).then((sourceResult) =>
+                callHandler(sourceResult as TSourceResult, abortSignal)
+            );
         }
     };
     const queryCommand = createQueryCommand(innerHandler, options, {
@@ -54,16 +61,34 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
         },
     });
 
-    sourceCommand.result$.pipe(takeUntilDestroyed()).subscribe((args) => {
-        if (!overrideSourceResultState && !queryCommand.busy) {
-            overrideSourceResultState = { args };
-            trace('QueryCommand', 'Triggered by source command', { args, queryCommand, sourceCommand });
-            queryCommand.trigger(null as any); // Seems hacky, but we know that the sourceCommand is not triggered with any args
+    const triggerWithSourceResult = (sourceResult: TSourceResult) => {
+        overrideSourceResultState = { args: sourceResult };
+        trace('QueryCommand', 'Triggered by source command', { sourceResult, queryCommand, sourceCommand });
+        queryCommand.trigger(null as any); // Seems hacky, but we know that the sourceCommand is not triggered with any args
+    };
+
+    sourceCommand.result$.pipe(takeUntilDestroyed()).subscribe((sourceResult) => {
+        if (queryCommand.busy) {
+            // Handled once the query command is no longer busy, unless its own run handles it.
+            missedSourceResult = { value: sourceResult };
+        } else {
+            triggerWithSourceResult(sourceResult);
         }
     });
 
     const queryCommandBusy$ = queryCommand.busy$;
     const sourceCommandBusy$ = sourceCommand.busy$;
+
+    queryCommandBusy$.pipe(takeUntilDestroyed()).subscribe((busy) => {
+        const missed = missedSourceResult;
+        if (busy || !missed) {
+            return;
+        }
+        missedSourceResult = undefined;
+        if (!handledSourceResult || handledSourceResult.value !== missed.value) {
+            triggerWithSourceResult(missed.value);
+        }
+    });
 
     enhance(queryCommand, {
         busy$: combineLatest([queryCommandBusy$, sourceCommandBusy$]).pipe(

@@ -272,6 +272,38 @@ describe('fromCommand', () => {
             expect(results.at(-1)).toBe(2);
         });
 
+        it('should trigger the command once on refresh() when a prefetch loads before the page', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const vs = await createTable(createQuery(args), results);
+            vs.filter({ count: 2 });
+            await flush();
+
+            vs.refresh();
+            vs.prefetchNextPage(0, 15).subscribe();
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }, { count: 2 }]);
+            expect(results.at(-1)).toBe(2);
+        });
+
+        it('should not lose refresh() to a prefetch that stops while waiting for a running run', async () => {
+            const args: unknown[] = [];
+            const cmd = createQuery(args, 1000);
+            const vs = await createTable(cmd, []);
+            vs.filter({ count: 2 });
+            await flush();
+            await flush();
+
+            cmd.trigger({ count: 2 });
+            vs.refresh();
+            vs.prefetchNextPage(0, 15).subscribe().unsubscribe();
+            await flush();
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }, { count: 2 }, { count: 2 }]);
+        });
+
         it('should trigger the command on refresh() even while a run with the same filter is still running', async () => {
             const args: unknown[] = [];
             const vs = await createTable(createQuery(args, 1000), []);

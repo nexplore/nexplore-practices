@@ -28,6 +28,8 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
 
     let runningOwnTrigger: { cmd: QueryCommand<TArgs, TData>; filter: unknown } | undefined;
     let loadedFilter: unknown;
+    /** Set by `refresh()`: the next load triggers the command even though it holds the result for the filter. */
+    let freshResultRequested = false;
     /** The result this list view source showed last, kept for when another list view source replaces it. */
     let shownResult: { cmd: QueryCommand<TArgs, TData>; filter: unknown; result: QueryResult<TData> } | undefined;
 
@@ -63,24 +65,17 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
     const mustWaitFor = (cmd: QueryCommand<TArgs, TData>, filter: unknown) =>
         cmd.busy && (isOwnTriggerRunningWith(cmd, filter) || !cancelsRunning(cmd) || isEmptyFilter(filter));
 
-    const loadAfterCompletionOf = (
-        cmd: QueryCommand<TArgs, TData>,
-        filter: unknown,
-        mayShowLatestResult: boolean
-    ): Observable<QueryResult<TData>> =>
+    const loadAfterCompletionOf = (cmd: QueryCommand<TArgs, TData>, filter: unknown): Observable<QueryResult<TData>> =>
         cmd.completed$.pipe(
             take(1),
             // Lets triggers queued by `waitForRunning` start first.
             delay(0),
-            switchMap(() => load(filter, mayShowLatestResult))
+            switchMap(() => load(filter))
         );
 
-    const triggerWithFilter = (
-        cmd: QueryCommand<TArgs, TData>,
-        filter: unknown,
-        mayShowLatestResult: boolean
-    ): Observable<QueryResult<TData>> => {
+    const triggerWithFilter = (cmd: QueryCommand<TArgs, TData>, filter: unknown): Observable<QueryResult<TData>> => {
         listViewSourceRuns.set(cmd, { owner, filter });
+        freshResultRequested = false;
         const ownTrigger = (runningOwnTrigger = { cmd, filter });
         const forgetOwnTrigger = () => {
             if (runningOwnTrigger === ownTrigger) {
@@ -98,13 +93,14 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
                     return of(result);
                 }
                 // Another run replaced it (`cancelRunning`): load again once that one completes. Otherwise keep the data.
-                return cmd.busy ? loadAfterCompletionOf(cmd, filter, mayShowLatestResult) : EMPTY;
+                return cmd.busy ? loadAfterCompletionOf(cmd, filter) : EMPTY;
             })
         );
     };
 
-    const load = (filter: unknown, mayShowLatestResult: boolean): Observable<QueryResult<TData>> => {
+    const load = (filter: unknown): Observable<QueryResult<TData>> => {
         const cmd = currentCommand();
+        const mayShowLatestResult = !freshResultRequested;
         if (!cmd) {
             return of([]);
         }
@@ -115,19 +111,23 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
             return of(shownResult?.result);
         }
         if (mustWaitFor(cmd, filter)) {
-            return loadAfterCompletionOf(cmd, filter, mayShowLatestResult);
+            return loadAfterCompletionOf(cmd, filter);
         }
-        return triggerWithFilter(cmd, filter, mayShowLatestResult);
+        return triggerWithFilter(cmd, filter);
     };
 
     return {
-        /**
-         * Loads the result for the filter.
-         * @param mayShowLatestResult `false` to trigger the command even though it holds the result for the filter (`refresh()`).
-         */
-        load(filter: unknown, mayShowLatestResult: boolean): Observable<QueryResult<TData>> {
+        /** Loads the result for the filter. */
+        load(filter: unknown): Observable<QueryResult<TData>> {
             loadedFilter = filter;
-            return load(filter, mayShowLatestResult);
+            return load(filter);
+        },
+        /**
+         * Lets the next load trigger the command even though it holds the result for the filter (`refresh()`).
+         * Every load shows the result of the command again once one of them triggered it, e.g. a prefetch before the page load.
+         */
+        requestFreshResult() {
+            freshResultRequested = true;
         },
         /** Records the filter of a load that doesn't go through `load()`, e.g. when the command is not triggered. */
         setLoadedFilter(filter: unknown) {
