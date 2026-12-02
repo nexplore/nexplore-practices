@@ -78,7 +78,15 @@ export function loadFromCommandWithFilter<TData, TArgs>(
         command.triggerAsync(filter as TArgs, {
             whenNotTriggeredBehavior: 'return-last-result',
         })
-    );
+    ).pipe(skipAbortedRun(command, filter));
+}
+
+/**
+ * Skips the `ABORTED` (`undefined`) of a run that produced no result for the filter, e.g. because it was cancelled.
+ * The list view source then keeps its data, and shows the result of the run that replaced it once it arrives.
+ */
+export function skipAbortedRun<T>(command: AbstractCommand<any, any>, args: unknown) {
+    return filter<T>((result) => result !== undefined || command.lastInvokedWithArgs === args);
 }
 
 /** Refreshes the list view source whenever the command (of the signal or getter) produces a result. */

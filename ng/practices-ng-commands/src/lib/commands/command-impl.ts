@@ -24,6 +24,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     private _resultSignal?: Signal<TResult | undefined>;
     private _errorSignal?: Signal<Error | undefined>;
     private _abortController?: AbortController;
+    private _runningRun?: CommandRun;
 
     /** Observable with the results of the handler function */
     readonly result$ = this._resultSubject.asObservable();
@@ -98,9 +99,20 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         super();
     }
 
-    readonly triggerAsync = async (
+    readonly triggerAsync = (
         args: TArgs,
         triggerOptions?: CommandTriggerOptions
+    ): Promise<TResult | typeof ABORTED> => {
+        const run: CommandRun = { cancelled: false };
+        const promise = this._triggerAsync(args, triggerOptions, run);
+        runsByTrigger.set(promise, run);
+        return promise;
+    };
+
+    private readonly _triggerAsync = async (
+        args: TArgs,
+        triggerOptions: CommandTriggerOptions | undefined,
+        run: CommandRun
     ): Promise<TResult | typeof ABORTED> => {
         if (this.busy) {
             if (
@@ -139,20 +151,40 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
             }
         }
 
-        if (triggerOptions?.abortSignal) {
-            if (triggerOptions.abortSignal.aborted) {
-                return ABORTED;
-            }
-
-            // Connect the abort signal to our cancel function
-            const cancel = (): void => {
-                this.cancel();
-                triggerOptions?.abortSignal?.removeEventListener('abort', cancel);
-            };
-
-            triggerOptions.abortSignal.addEventListener('abort', cancel);
+        const abortSignal = triggerOptions?.abortSignal;
+        if (abortSignal?.aborted) {
+            return ABORTED;
         }
 
+        // `cancel()` stops the handler, so a cancelled run would never settle by itself.
+        const cancelled = new Promise<typeof ABORTED>((resolve) => {
+            run.settleCancelled = () => resolve(ABORTED);
+        });
+        this._runningRun = run;
+
+        // The abort signal cancels this run only, not a later one.
+        const cancelOnAbort = (): void => {
+            if (this._runningRun === run) {
+                this.cancel();
+            }
+        };
+        abortSignal?.addEventListener('abort', cancelOnAbort);
+
+        try {
+            return await this._execute(args, run, cancelled);
+        } finally {
+            abortSignal?.removeEventListener('abort', cancelOnAbort);
+            if (this._runningRun === run) {
+                this._runningRun = undefined;
+            }
+        }
+    };
+
+    private async _execute(
+        args: TArgs,
+        run: CommandRun,
+        cancelled: Promise<typeof ABORTED>
+    ): Promise<TResult | typeof ABORTED> {
         this._abortController = new AbortController();
 
         let handlerFn: CommandAsyncHandlerFn<TArgs, TResult>;
@@ -165,6 +197,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         }
 
         const options = this.options;
+        let errorReported = false;
         try {
             this._latestError = undefined;
             this._triggeredSubject.next();
@@ -179,17 +212,20 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
             const res = handlerFn(args, this._abortController.signal);
 
             if (res instanceof Promise) {
-                // If promise, await it
-                const result = await res;
-                this._latestResult = result;
+                // If promise, await it. A cancelled run emits neither its late result nor its error (e.g. an `AbortError`).
+                const result = await Promise.race([res, cancelled]);
+                if (run.cancelled) {
+                    return ABORTED;
+                }
+                this._latestResult = result as TResult;
                 this._lastInvokedWithArgs = args;
-                this._resultSubject.next(result);
+                this._resultSubject.next(result as TResult);
                 this._busySubject.next(false);
                 this._onComplete(options, args, result, undefined);
                 return result;
             } else if (res instanceof Observable) {
                 // if we have an observable, subscribe to it
-                const result = await new Promise<TResult | undefined>((resolve, reject) => {
+                const completed = new Promise<TResult | undefined>((resolve, reject) => {
                     this._subscription = res.subscribe({
                         next: (res) => {
                             this._latestResult = res;
@@ -197,6 +233,8 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                             this._resultSubject.next(res);
                         },
                         error: (error: unknown) => {
+                            // Reported right away, and not again by the `catch` below.
+                            errorReported = true;
                             this._latestError = error;
                             this._busySubject.next(false);
                             this._errorSubject.next(error as Error);
@@ -211,7 +249,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                     });
                 });
 
-                return result!;
+                return (await Promise.race([completed, cancelled]))!;
             } else {
                 // If the result was not an observable, directly complete with result
                 this._latestResult = res;
@@ -222,17 +260,38 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 return res;
             }
         } catch (err) {
+            if (run.cancelled || isCommandRunCancelledError(err)) {
+                return this._endCancelledRun(run);
+            }
+            if (errorReported) {
+                throw err;
+            }
             this._latestError = err;
             this._errorSubject.next(err as Error);
             this._busySubject.next(false);
             this._onComplete(options, args, undefined, err);
             throw err;
         }
-    };
+    }
+
+    /** Ends a run whose handler reported that an inner command run was cancelled, as if the run itself was cancelled. */
+    private _endCancelledRun(run: CommandRun): typeof ABORTED {
+        if (!run.cancelled && this._runningRun === run) {
+            this.cancel();
+        }
+        return ABORTED;
+    }
 
     cancel = () => {
         if (this._subscription || this.busy) {
             if (this.options.isCancellable) {
+                // Marks the run as cancelled first, so an error the handler throws on abort is not reported.
+                const run = this._runningRun;
+                if (run) {
+                    run.cancelled = true;
+                    run.settleCancelled?.();
+                    this._runningRun = undefined;
+                }
                 this._subscription?.unsubscribe();
                 this._abortController?.abort();
             }
@@ -263,4 +322,47 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
 
         return true;
     }
+}
+
+/** A run of a command, started by `triggerAsync`. */
+type CommandRun = {
+    /** Set when `cancel()` stopped the run. */
+    cancelled: boolean;
+    /** Settles the promise of `triggerAsync` with `ABORTED`. */
+    settleCancelled?: () => void;
+};
+
+const runsByTrigger = new WeakMap<Promise<unknown>, CommandRun>();
+
+/**
+ * Whether `cancel()` stopped the run that the promise of `triggerAsync` belongs to.
+ * The promise then settles with `ABORTED`, which can't be told apart from an `undefined` result. Internal, not exported by the package.
+ */
+export function isTriggerCancelled(trigger: Promise<unknown>): boolean {
+    return runsByTrigger.get(trigger)?.cancelled ?? false;
+}
+
+/**
+ * Thrown by internal handlers that run another command when that run was cancelled.
+ * `CommandImpl` then ends its own run as cancelled instead of reporting an error. Internal, not exported by the package.
+ */
+export class CommandRunCancelledError extends Error {
+    constructor() {
+        super('The run of the inner command was cancelled');
+        this.name = 'CommandRunCancelledError';
+    }
+}
+
+function isCommandRunCancelledError(err: unknown): boolean {
+    return err instanceof CommandRunCancelledError;
+}
+
+/** Resolves with the result of a `triggerAsync` call, or rejects with `CommandRunCancelledError` when its run was cancelled. */
+export function resultOrThrowIfCancelled<T>(trigger: Promise<T>): Promise<T> {
+    return trigger.then((result) => {
+        if (isTriggerCancelled(trigger)) {
+            throw new CommandRunCancelledError();
+        }
+        return result;
+    });
 }

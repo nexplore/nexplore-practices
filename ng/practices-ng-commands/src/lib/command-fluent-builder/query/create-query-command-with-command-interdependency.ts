@@ -3,6 +3,7 @@ import { enhance, firstOrDefaultFromMaybeAsync } from '@nexplore/practices-ng-co
 import { trace } from '@nexplore/practices-ng-logging';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { resultOrThrowIfCancelled } from '../../commands/command-impl';
 import { Command, CommandAsyncHandlerArg, QueryCommand, QueryOptions } from '../../commands/command.types';
 import { createQueryCommand } from './command-query-util';
 
@@ -37,7 +38,7 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
                 }
             );
         } else {
-            return sourceCommand.triggerAsync(args, { abortSignal }).then((sourceResult) => {
+            return resultOrThrowIfCancelled(sourceCommand.triggerAsync(args, { abortSignal })).then((sourceResult) => {
                 return firstOrDefaultFromMaybeAsync(handler(sourceResult as TSourceResult, abortSignal), null);
             });
         }

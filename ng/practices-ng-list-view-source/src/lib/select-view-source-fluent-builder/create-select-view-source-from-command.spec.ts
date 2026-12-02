@@ -1070,6 +1070,32 @@ describe('createSelectViewSourceFromCommand', () => {
         });
     });
 
+    it('should end the busy state and keep its list when its own run is cancelled', async () => {
+        const results: TestDto[][] = [];
+        const busy: boolean[] = [];
+        let slow = false;
+        const cmd = TestBed.runInInjectionContext(() =>
+            command.query.withManualTrigger((filter: any) =>
+                slow ? NEVER : of(createDtos([filter?.name ?? 'all'])).pipe(delay(50))
+            )
+        );
+        const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+        vs.pageData$.subscribe((data) => results.push(data));
+        vs.busy$.subscribe((b) => busy.push(b));
+        await flush();
+
+        slow = true;
+        vs.filter({ name: 'A' });
+        await jest.advanceTimersByTimeAsync(400);
+        expect(busy.at(-1)).toBe(true);
+
+        cmd.cancel();
+        await flush();
+
+        expect(busy.at(-1)).toBe(false);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+    });
+
     describe('with a command shared by more than one select view source', () => {
         function createSharedCommand(handlerCalls: unknown[]) {
             return TestBed.runInInjectionContext(() =>

@@ -355,6 +355,24 @@ describe('command', () => {
                 });
                 expect(result).toEqual(['source', 'target']);
             });
+
+            it('should end the run without calling the handler when the run of the source command is cancelled', async () => {
+                const handler = jest.fn();
+                const errors: Error[] = [];
+                await TestBed.runInInjectionContext(async () => {
+                    const source = command.query.withManualTrigger(() => new Subject<number>());
+                    const cmd = command.query.withCommandInterdependency(source, handler);
+                    cmd.error$.subscribe((e) => errors.push(e));
+
+                    const result = cmd.triggerAsync();
+                    source.cancel();
+
+                    expect(await result).toBeUndefined();
+                    expect(cmd.busy).toBe(false);
+                });
+                expect(handler).not.toHaveBeenCalled();
+                expect(errors).toEqual([]);
+            });
         });
     });
 
@@ -446,6 +464,25 @@ describe('command', () => {
                 expect(cmd2).not.toBe(cmd);
                 expect(cmd.handler).toHaveBeenCalled();
             });
+        });
+
+        it('should end the run without a result or error when the run of the wrapped command is cancelled', async () => {
+            const results: unknown[] = [];
+            const errors: Error[] = [];
+            await TestBed.runInInjectionContext(async () => {
+                const inner = command.query.withManualTrigger((_: { id: number }) => new Subject<number>());
+                const cmd = command.fromInput(inner, { mapArguments: (id: number) => ({ id }) });
+                cmd.result$.subscribe((r) => results.push(r));
+                cmd.error$.subscribe((e) => errors.push(e));
+
+                const result = cmd.triggerAsync(1);
+                inner.cancel();
+
+                expect(await result).toBeUndefined();
+                expect(cmd.busy).toBe(false);
+            });
+            expect(results).toEqual([]);
+            expect(errors).toEqual([]);
         });
     });
 

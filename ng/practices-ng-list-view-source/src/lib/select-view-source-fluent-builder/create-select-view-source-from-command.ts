@@ -10,6 +10,7 @@ import {
     holdsResultFor,
     isEmptyFilter,
     isSameFilter,
+    skipAbortedRun,
 } from '../utils/command-list-util';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { createSelectViewSourceInternal } from './extensions';
@@ -77,7 +78,9 @@ export function createSelectViewSourceFromCommand<
     let fetchOnNextLoad = false;
     let loadedFilter: unknown;
     /** The result of the command this select view source showed last, kept for when another select view source replaces it. */
-    let shownResult: { cmd: QueryCommand<TArgs, TData>; filter: unknown; result: TData[] | null | undefined } | undefined;
+    let shownResult:
+        | { cmd: QueryCommand<TArgs, TData>; filter: unknown; result: TData[] | null | undefined }
+        | undefined;
 
     const remember = (cmd: QueryCommand<TArgs, TData>, filter: unknown, result: TData[] | null | undefined) => {
         shownResult = { cmd, filter, result };
@@ -119,6 +122,7 @@ export function createSelectViewSourceFromCommand<
         return toListResult(
             from(result).pipe(
                 whileCurrent(cmd),
+                skipAbortedRun(cmd, params.filter),
                 tap((r) => remember(cmd, params.filter, r))
             ),
             params
