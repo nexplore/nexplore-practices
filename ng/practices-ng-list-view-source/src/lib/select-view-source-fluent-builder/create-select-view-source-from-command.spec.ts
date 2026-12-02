@@ -579,11 +579,28 @@ describe('createSelectViewSourceFromCommand', () => {
                 command.query
                     .withManualTrigger((filter: any) => {
                         args.push(filter);
-                        return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
+                        return filter?.name === 'none'
+                            ? of(undefined).pipe(delay(1000))
+                            : of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
                     })
                     .withMutableResult()
             );
         }
+
+        it('should not keep the list of the previous filter when the command returns no result for the filter', async () => {
+            const args: unknown[] = [];
+            const results: TestDto[][] = [];
+            const cmd = createMutableCommand(args);
+            const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            vs.filter({ name: 'none' });
+            await flush();
+
+            expect(args).toEqual([{}, { name: 'none' }]);
+            expect(results.at(-1)).toEqual([]);
+        });
 
         it('should trigger the command once on the initial load', async () => {
             const args: unknown[] = [];
@@ -1094,6 +1111,24 @@ describe('createSelectViewSourceFromCommand', () => {
 
         expect(busy.at(-1)).toBe(false);
         expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+    });
+
+    it('should not show the list of the previous filter when the handler completes without a result', async () => {
+        const results: TestDto[][] = [];
+        const cmd = TestBed.runInInjectionContext(() =>
+            command.query.withManualTrigger((filter: any) =>
+                filter?.name === 'x' ? EMPTY : of(createDtos([filter?.name ?? 'all'])).pipe(delay(50))
+            )
+        );
+        const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+        vs.pageData$.subscribe((data) => results.push(data));
+        vs.filter({ name: 'foo' });
+        await flush();
+
+        vs.filter({ name: 'x' });
+        await flush();
+
+        expect(results.at(-1)).toEqual([]);
     });
 
     it('should keep its list and end the busy state when the run of refresh() is cancelled', async () => {

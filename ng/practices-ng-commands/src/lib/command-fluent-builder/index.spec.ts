@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { distinctUntilChanged, firstValueFrom, Observable, Subject, take, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AbstractCommand } from '../commands/abstract-command';
-import { isTriggerCancelled } from '../commands/command-impl';
+import { isTriggerAborted } from '../commands/command-impl';
 import { CommandInput, CommandOptions, CommandTriggerOptions } from '../commands/command.types';
 import * as command from './index';
 
@@ -563,7 +563,26 @@ describe('command', () => {
                 inner.cancel();
 
                 expect(await result).toBeUndefined();
-                expect(isTriggerCancelled(result)).toBe(true);
+                expect(isTriggerAborted(result)).toBe(true);
+            });
+        });
+
+        it('should end the run without a result when the inner command ignores the trigger while busy', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const inner = command.action((_: { id: number }) => new Subject<number>(), {
+                    concurrentTriggerBehavior: { type: 'ignore' },
+                });
+                const cmd = command.fromInput(inner, { mapArguments: (id: number) => ({ id }) });
+                const results: unknown[] = [];
+                cmd.result$.subscribe((r) => results.push(r));
+                inner.trigger({ id: 0 });
+
+                const result = cmd.triggerAsync(1);
+
+                expect(await result).toBeUndefined();
+                expect(isTriggerAborted(result)).toBe(true);
+                expect(results).toEqual([]);
+                expect(cmd.lastInvokedWithArgs).toBeUndefined();
             });
         });
     });

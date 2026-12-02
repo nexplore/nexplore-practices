@@ -1,5 +1,5 @@
 import { effect, untracked } from '@angular/core';
-import { AbstractCommand } from '@nexplore/practices-ng-commands';
+import { AbstractCommand, isTriggerAborted } from '@nexplore/practices-ng-commands';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
 import { delay, EMPTY, filter, from, Observable, of, switchMap, take } from 'rxjs';
 import { cancelsRunning, holdsResultFor, isEmptyFilter, isSameFilter } from './command-list-util';
@@ -86,14 +86,19 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
         run.then(forgetOwnTrigger, forgetOwnTrigger);
         return from(run).pipe(
             whileCurrent(cmd),
-            switchMap(({ result, produced }) => {
-                // Without a result of its own, `undefined` is `ABORTED`: the run was cancelled or never started.
-                if (produced || result !== undefined) {
-                    remember(cmd, filter, result);
-                    return of(result);
+            switchMap((outcome): Observable<QueryResult<TData>> => {
+                switch (outcome.kind) {
+                    case 'produced':
+                        remember(cmd, filter, outcome.result);
+                        return of(outcome.result);
+                    case 'none':
+                        // `command.result` belongs to other arguments.
+                        remember(cmd, filter, []);
+                        return of([]);
+                    case 'aborted':
+                        // Another run replaced it (`cancelRunning`): load again once that one completes. Otherwise keep the data.
+                        return cmd.busy ? loadAfterCompletionOf(cmd, filter) : EMPTY;
                 }
-                // Another run replaced it (`cancelRunning`): load again once that one completes. Otherwise keep the data.
-                return cmd.busy ? loadAfterCompletionOf(cmd, filter) : EMPTY;
             })
         );
     };
@@ -137,23 +142,42 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
     };
 }
 
+/** How a run that a list view source triggered ended. */
+type RunOutcome<TResult> =
+    /** The run was cancelled or never started: it has no result. */
+    | { kind: 'aborted' }
+    /** The run produced its result for the arguments. */
+    | { kind: 'produced'; result: TResult | undefined }
+    /** The run completed without a result for the arguments (e.g. an observable handler that completed without emitting). */
+    | { kind: 'none' };
+
 /**
- * Triggers the command and tells whether the run produced a result for the arguments.
- * `ABORTED` is `undefined` and can't be told apart from an `undefined` result, so the result is watched on `result$`.
+ * Triggers the command and tells how the run ended. `ABORTED` is `undefined`, so `isTriggerAborted` tells it apart.
+ * The run produced its result if `result$` emitted it for the arguments, or if `lastInvokedWithArgs` are the arguments when it ends
+ * (`withMutableResult()` emits `result$` later). For a command that doesn't track its arguments, the result counts as produced.
  */
 function triggerAndWatch<TArgs, TResult>(
     cmd: AbstractCommand<TArgs, TResult>,
     args: TArgs
-): Promise<{ result: TResult | undefined; produced: boolean }> {
-    let produced = false;
+): Promise<RunOutcome<TResult>> {
+    let emitted = false;
     const subscription = cmd.result$.subscribe(() => {
         if (cmd.lastInvokedWithArgs === args) {
-            produced = true;
+            emitted = true;
         }
     });
-    const result = cmd.triggerAsync(args, { whenNotTriggeredBehavior: 'return-last-result' });
-    result.finally(() => subscription.unsubscribe()).catch(() => undefined);
-    return result.then((r) => ({ result: r, produced }));
+    const trigger = cmd.triggerAsync(args);
+    trigger.finally(() => subscription.unsubscribe()).catch(() => undefined);
+    return trigger.then((result): RunOutcome<TResult> => {
+        if (isTriggerAborted(trigger)) {
+            return { kind: 'aborted' };
+        }
+        const lastArgs = cmd.lastInvokedWithArgs;
+        if (emitted || lastArgs === args || lastArgs === undefined) {
+            return { kind: 'produced', result };
+        }
+        return { kind: 'none' };
+    });
 }
 
 /**

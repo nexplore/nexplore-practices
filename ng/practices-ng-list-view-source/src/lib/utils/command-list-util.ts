@@ -49,24 +49,20 @@ export function cancelsRunning<TArgs, TResult>(command: AbstractCommand<TArgs, T
     return command.options?.concurrentTriggerBehavior?.type === 'cancelRunning';
 }
 
-/** Whether the filter object sets no value. Values that are not objects set none. */
+/** Whether the filter sets no value: an empty value (`undefined`, `null`, `''`), or an object without set values. */
 export function isEmptyFilter(filter: unknown): boolean {
-    return setFilterValues(filter).length === 0;
+    return isObject(filter) ? setFilterValues(filter).length === 0 : isEmptyValue(filter);
 }
 
 /**
  * Compares the arguments of a run with a filter, treating empty values (`undefined`, `null`, `''`) as not set.
- * - Two values that are not objects (e.g. the number filter of a table) are compared with `===`.
- * - A filter that is not an object (and not empty) only matches the same value.
+ * - A filter that is a value (e.g. the number filter of a table) only matches the same value.
  * - Otherwise the objects are compared shallowly. Arguments that are not an object (e.g. an id passed by an external trigger)
- *   count as setting nothing, so they match a filter that sets nothing.
+ *   count as setting nothing, so they match every filter that sets nothing (`{}`, `undefined`, ...).
  */
 export function isSameFilter(a: unknown, b: unknown): boolean {
-    if (!isObject(a) && !isObject(b)) {
-        return a === b || (isEmptyValue(a) && isEmptyValue(b));
-    }
     if (!isObject(b) && !isEmptyValue(b)) {
-        return false;
+        return a === b;
     }
     const x = setFilterValues(a);
     const y = setFilterValues(b);

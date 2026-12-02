@@ -5,7 +5,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { StatusEvent, StatusHubService } from '@nexplore/practices-ng-status';
 import { distinctUntilChanged, Observable, Subject, Subscription, timer } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
-import { isTriggerCancelled } from './command-impl';
+import { isTriggerAborted } from './command-impl';
 import { createCommandWithSignalsAndStatus } from './create-command-with-signals-and-status-util';
 
 function expectToBeCalledBefore(fn0: jest.Mock, fn1: jest.Mock) {
@@ -570,7 +570,7 @@ describe('createCommandWithSignalsAndStatus', () => {
             const first = cmd.triggerAsync(1);
 
             expect(await first).toBe(1);
-            expect(isTriggerCancelled(first)).toBe(false);
+            expect(isTriggerAborted(first)).toBe(false);
             expect(calls).toBe(2);
             expect(cmd.busy).toBe(true);
         });
@@ -591,7 +591,7 @@ describe('createCommandWithSignalsAndStatus', () => {
             subject.complete();
 
             expect(await waiting).toBeUndefined();
-            expect(isTriggerCancelled(waiting)).toBe(true);
+            expect(isTriggerAborted(waiting)).toBe(true);
         });
     });
 
@@ -605,7 +605,7 @@ describe('createCommandWithSignalsAndStatus', () => {
             cmd.cancel();
 
             expect(await result).toBe(1);
-            expect(isTriggerCancelled(result)).toBe(false);
+            expect(isTriggerAborted(result)).toBe(false);
         });
     });
 
@@ -671,11 +671,143 @@ describe('createCommandWithSignalsAndStatus', () => {
             const aborted = cmd.triggerAsync(undefined, { abortSignal: controller.signal });
 
             expect(await aborted).toBeUndefined();
-            expect(isTriggerCancelled(aborted)).toBe(true);
+            expect(isTriggerAborted(aborted)).toBe(true);
             expect(cmd.busy).toBe(true);
             subject.next(1);
             subject.complete();
             expect(await running).toBe(1);
+        });
+    });
+
+    it('should not count a finished run as cancelled when a completed$ subscriber cancels the command', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const subject = new Subject<number>();
+            const cmd = createCommandWithSignalsAndStatus(() => subject, { isCancellable: true });
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => {
+                completedCount++;
+                cmd.cancel();
+            });
+
+            const result = cmd.triggerAsync();
+            subject.complete();
+            await result;
+
+            expect(isTriggerAborted(result)).toBe(false);
+            expect(completedCount).toBe(1);
+        });
+    });
+
+    it('should report the completion once when a result$ subscriber cancels the command', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const afterExecuteHandler = jest.fn();
+            const cmd = createCommandWithSignalsAndStatus(() => Promise.resolve(1), {
+                isCancellable: true,
+                afterExecuteHandler,
+            });
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => completedCount++);
+            cmd.result$.subscribe(() => cmd.cancel());
+
+            const result = cmd.triggerAsync();
+
+            expect(await result).toBe(1);
+            expect(completedCount).toBe(1);
+            expect(cmd.busy).toBe(false);
+            expect(afterExecuteHandler).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    it('should keep the new run busy when a replaced run of a command that is not cancellable fails', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            let rejectFirst: (err: Error) => void = () => undefined;
+            const cmd = createCommandWithSignalsAndStatus(
+                (n: number) =>
+                    n === 1
+                        ? new Promise<number>((_, reject) => (rejectFirst = reject))
+                        : new Promise<number>(() => undefined),
+                { isCancellable: false, concurrentTriggerBehavior: { type: 'cancelRunning' } }
+            );
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => completedCount++);
+
+            const first = cmd.triggerAsync(1);
+            cmd.trigger(2);
+            rejectFirst(new Error('first failed'));
+            await first.catch(() => undefined);
+
+            expect(cmd.busy).toBe(true);
+            expect(completedCount).toBe(1);
+        });
+    });
+
+    it('should report the end of a run once when cancel() can not stop it', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            let resolveRun: (n: number) => void = () => undefined;
+            const cmd = createCommandWithSignalsAndStatus(() => new Promise<number>((r) => (resolveRun = r)), {
+                isCancellable: false,
+            });
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => completedCount++);
+
+            const result = cmd.triggerAsync();
+            cmd.cancel();
+            resolveRun(1);
+
+            expect(await result).toBe(1);
+            expect(completedCount).toBe(1);
+            expect(cmd.busy).toBe(false);
+        });
+    });
+
+    describe('when a trigger does not start a run', () => {
+        it('should count it as aborted when the command ignores triggers while busy', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const cmd = createCommandWithSignalsAndStatus(() => new Subject<number>(), {
+                    concurrentTriggerBehavior: { type: 'ignore' },
+                });
+                cmd.trigger();
+
+                const ignored = cmd.triggerAsync();
+
+                expect(await ignored).toBeUndefined();
+                expect(isTriggerAborted(ignored)).toBe(true);
+            });
+        });
+
+        it('should count it as aborted when beforeExecuteHandler returns false', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const cmd = createCommandWithSignalsAndStatus(() => 1, { beforeExecuteHandler: () => false });
+
+                const result = cmd.triggerAsync();
+
+                expect(await result).toBeUndefined();
+                expect(isTriggerAborted(result)).toBe(true);
+            });
+        });
+
+        it('should still run the replaced trigger when a queued trigger is aborted (waitForRunning)', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const subject = new Subject<number>();
+                const handler = jest.fn((n: number) => (n === 0 ? subject : n));
+                const cmd = createCommandWithSignalsAndStatus(handler, {
+                    concurrentTriggerBehavior: { type: 'waitForRunning' },
+                });
+                cmd.trigger(0);
+                const queued = cmd.triggerAsync(1);
+                const controller = new AbortController();
+                const aborted = cmd.triggerAsync(2, { abortSignal: controller.signal });
+
+                controller.abort();
+                expect(await aborted).toBeUndefined();
+                expect(isTriggerAborted(aborted)).toBe(true);
+
+                subject.next(0);
+                subject.complete();
+
+                expect(await queued).toBe(1);
+                expect(handler.mock.calls.map(([n]) => n)).toEqual([0, 1]);
+            });
         });
     });
 

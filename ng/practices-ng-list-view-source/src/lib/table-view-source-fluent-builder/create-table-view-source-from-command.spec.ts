@@ -343,6 +343,38 @@ describe('fromCommand', () => {
             expect(results.at(-1)).toBe(3);
         });
 
+        it('should cancel a slow run of a command that cancels running triggers when a filter that is not an object changes', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(
+                    (count: number) => {
+                        args.push(count);
+                        const data = Array.from({ length: count ?? 0 }, (_, i) => new TestDto(`Test ${i}`, i));
+                        return of(data).pipe(delay(count === 5 ? 100_000 : 50));
+                    },
+                    { concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                )
+            );
+            const vs = TestBed.runInInjectionContext(() =>
+                createTableViewSourceFromCommand<TestDto, number>(cmd, {
+                    columns: ['name', 'age'],
+                    orderBy: 'name',
+                    triggerQueryCommandWithFilter: true,
+                })
+            );
+            vs.pageData$.subscribe((data) => results.push(data.length));
+            await flush();
+
+            vs.filter(5);
+            await flush();
+            vs.filter(6);
+            await flush();
+
+            expect(args).toEqual([{}, 5, 6]);
+            expect(results.at(-1)).toBe(6);
+        });
+
         it('should show an empty list when the command getter provides no command', async () => {
             const results: number[] = [];
             const vs = TestBed.runInInjectionContext(() =>
