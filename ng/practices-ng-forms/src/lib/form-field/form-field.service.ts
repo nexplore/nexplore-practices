@@ -27,6 +27,17 @@ import { PUI_FORM_FIELD_CONFIG, PuiFormFieldConfig } from './pui-form-field.conf
 
 let nextUniqueId = 0;
 
+/** The touched state of the control, starting with the current one. */
+function touchedOf(ngControl: NgControl): Observable<boolean> {
+    return (
+        ngControl.control?.events.pipe(
+            filter((event) => event instanceof TouchedChangeEvent),
+            map((event) => event.touched),
+            startWith(!!ngControl.touched)
+        ) ?? of(!!ngControl.touched)
+    );
+}
+
 export type FormFieldStatus = 'VALID' | 'INVALID' | 'DISABLED' | 'PENDING' | 'NONE';
 
 export interface FormFieldIconConfig {
@@ -171,23 +182,20 @@ export class PuiFormFieldService implements OnDestroy {
         )
     );
 
-    public readonly touched$ = this._boundNgControl$.pipe(
-        switchMap(
-            (ngControl) =>
-                ngControl.control?.events.pipe(
-                    filter((event) => event instanceof TouchedChangeEvent),
-                    map((event) => event.touched),
-                    startWith(!!ngControl.touched)
-                ) ?? EMPTY
-        )
-    );
+    public readonly touched$ = this._boundNgControl$.pipe(switchMap((ngControl) => touchedOf(ngControl)));
 
-    public readonly displayAsInvalid$ = combineLatest([this.status$, this._boundNgControl$]).pipe(
-        map(([status, ngControl]) => {
+    /**
+     * Emits whether the field is shown as invalid, with every status change of the control (so `errors$` follows
+     * changed errors), and, with `hideInvalidIfUntouched`, when the control is marked as touched or untouched.
+     */
+    public readonly displayAsInvalid$ = this._boundNgControl$.pipe(
+        // Per bound control, so the status and the touched state are never taken from different controls after a swap.
+        switchMap((ngControl) => {
             const hideInvalidIfUntouched = this.config?.hideInvalidIfUntouched ?? false;
-            const allowDisplayAsInvalid = hideInvalidIfUntouched ? ngControl.touched : true;
-            const invalid = status === 'INVALID';
-            return invalid && allowDisplayAsInvalid;
+            return combineLatest([
+                merge(of(ngControl.status), ngControl.statusChanges ?? EMPTY),
+                hideInvalidIfUntouched ? touchedOf(ngControl) : of(true),
+            ]).pipe(map(([status, allowDisplayAsInvalid]) => status === 'INVALID' && allowDisplayAsInvalid));
         }),
         startWith(false)
     );

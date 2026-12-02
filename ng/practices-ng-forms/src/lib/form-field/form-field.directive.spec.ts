@@ -448,3 +448,98 @@ describe('PuiFormFieldDirective bound control', () => {
         }));
     });
 });
+
+describe('PuiFormFieldService displayAsInvalid$', () => {
+    @Component({
+        standalone: true,
+        imports: [ReactiveFormsModule, PuiFormFieldDirective, TestInputDirective],
+        template: `
+            <form [formGroup]="form()">
+                <div puiFormField>
+                    <input puiTestInput formControlName="name" />
+                </div>
+            </form>
+        `,
+    })
+    class InvalidHostComponent {
+        public readonly form = signal(createForm('', true));
+    }
+
+    describe('with hideInvalidIfUntouched', () => {
+        beforeEach(() => {
+            TestBed.configureTestingModule({
+                providers: [
+                    {
+                        provide: PUI_FORM_FIELD_CONFIG,
+                        useValue: { ...FORM_FIELD_CONFIG_DEFAULTS, hideInvalidIfUntouched: true },
+                    },
+                ],
+            });
+        });
+
+        it('should show an invalid control as invalid as soon as it is touched', fakeAsync(() => {
+            const { fixture, service } = setup(InvalidHostComponent);
+            const displayAsInvalid = collect(service.displayAsInvalid$);
+            const errors = collect(service.errors$);
+            tick();
+            expect(displayAsInvalid.at(-1)).toBe(false);
+            expect(errors.at(-1)).toBeNull();
+
+            // E.g. a blur without typing, the status doesn't change.
+            fixture.componentInstance.form().controls.name.markAsTouched();
+            expect(displayAsInvalid.at(-1)).toBe(true);
+            expect(errors.at(-1)).toEqual({ required: true });
+
+            fixture.componentInstance.form().controls.name.markAsUntouched();
+            expect(displayAsInvalid.at(-1)).toBe(false);
+            expect(errors.at(-1)).toBeNull();
+        }));
+
+        it('should follow the touched state of the new control after the FormGroup was replaced', fakeAsync(() => {
+            const { fixture, service } = setup(InvalidHostComponent);
+            const displayAsInvalid = collect(service.displayAsInvalid$);
+            const errors = collect(service.errors$);
+            const firstForm = fixture.componentInstance.form();
+            firstForm.controls.name.markAsTouched();
+            tick();
+            expect(displayAsInvalid.at(-1)).toBe(true);
+
+            const secondForm = createForm('', true);
+            update(fixture, (host) => host.form.set(secondForm));
+            expect(displayAsInvalid.at(-1)).toBe(false);
+            expect(errors.at(-1)).toBeNull();
+
+            firstForm.controls.name.markAsUntouched();
+            firstForm.controls.name.markAsTouched();
+            expect(displayAsInvalid.at(-1)).toBe(false);
+
+            secondForm.controls.name.markAsTouched();
+            expect(displayAsInvalid.at(-1)).toBe(true);
+            expect(errors.at(-1)).toEqual({ required: true });
+        }));
+    });
+
+    it('should show an untouched invalid control as invalid without hideInvalidIfUntouched', fakeAsync(() => {
+        const { fixture, service } = setup(InvalidHostComponent);
+        const displayAsInvalid = collect(service.displayAsInvalid$);
+        const errors = collect(service.errors$);
+        tick();
+        expect(displayAsInvalid.at(-1)).toBe(true);
+        expect(errors.at(-1)).toEqual({ required: true });
+
+        fixture.componentInstance.form().controls.name.setValue('filled');
+        expect(displayAsInvalid.at(-1)).toBe(false);
+        expect(errors.at(-1)).toBeNull();
+    }));
+
+    it('should follow changed errors while the control stays invalid', fakeAsync(() => {
+        const { fixture, service } = setup(InvalidHostComponent);
+        const errors = collect(service.errors$);
+        const control = fixture.componentInstance.form().controls.name;
+        control.addValidators(Validators.minLength(3));
+        tick();
+
+        control.setValue('ab');
+        expect(errors.at(-1)).toEqual({ minlength: { requiredLength: 3, actualLength: 2 } });
+    }));
+});
