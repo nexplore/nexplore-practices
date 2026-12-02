@@ -477,6 +477,49 @@ describe('command', () => {
                 expect(events).toEqual(['handler 1', 'completed', 'handler 2']);
             });
 
+            it('should not call the handler again when the source command emits the result of its own run later', async () => {
+                const handled: unknown[] = [];
+                await TestBed.runInInjectionContext(async () => {
+                    const source = command.query
+                        .withManualTrigger((id: number) => timer(10).pipe(map(() => ({ id }))))
+                        .withMutableResult();
+                    const cmd = command.query.withCommandInterdependency(source, (sourceResult: { id: number }) => {
+                        handled.push(sourceResult);
+                        return timer(10).pipe(map(() => 'handled'));
+                    });
+
+                    await cmd.triggerAsync(1);
+                    for (let i = 0; i < 5; i++) {
+                        TestBed.tick();
+                        await firstValueFrom(timer(20));
+                    }
+                });
+                expect(handled).toEqual([{ id: 1 }]);
+            });
+
+            it('should trigger the source command with its arguments after a source result it could not handle', async () => {
+                const sourceArgs: unknown[] = [];
+                const handled: unknown[] = [];
+                await TestBed.runInInjectionContext(async () => {
+                    const source = command.action((id: number) => {
+                        sourceArgs.push(id);
+                        return `source ${id}`;
+                    });
+                    const cmd = command.query.withCommandInterdependency(source, (sourceResult: string) => {
+                        handled.push(sourceResult);
+                        return sourceResult;
+                    });
+                    let enabled = false;
+                    cmd.addOnBeforeExecuteHandler(() => enabled);
+
+                    source.trigger(1);
+                    enabled = true;
+                    await cmd.triggerAsync(2);
+                });
+                expect(sourceArgs).toEqual([1, 2]);
+                expect(handled).toEqual(['source 2']);
+            });
+
             it('should not call the handler again for the source result of its own run', async () => {
                 const handled: unknown[] = [];
                 await TestBed.runInInjectionContext(async () => {
@@ -613,6 +656,31 @@ describe('command', () => {
 
                 expect(await result).toBeUndefined();
                 expect(isTriggerAborted(result)).toBe(true);
+            });
+        });
+
+        it('should call afterExecuteHandler when a run that is not cancellable ends because the inner command ignored it', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const inner = command.action((_: { id: number }) => new Subject<number>(), {
+                    concurrentTriggerBehavior: { type: 'ignore' },
+                });
+                const afterExecuteHandler = jest.fn();
+                const cmd = command.fromInput(inner, {
+                    mapArguments: (id: number) => ({ id }),
+                    isCancellable: false,
+                    afterExecuteHandler,
+                });
+                inner.trigger({ id: 0 });
+
+                await cmd.triggerAsync(1);
+
+                expect(cmd.busy).toBe(false);
+                expect(afterExecuteHandler).toHaveBeenCalledWith({
+                    args: 1,
+                    result: undefined,
+                    error: undefined,
+                    cancelled: true,
+                });
             });
         });
 

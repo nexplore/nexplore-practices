@@ -35,15 +35,26 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
     let latestSourceResult: TSourceResult | undefined;
     /** The number of the latest source result that the handler got. */
     let handledSourceResultNumber = 0;
+    /**
+     * The result of its own source run when `result$` of the source command did not emit it yet
+     * (e.g. `withMutableResult()` emits later). Its emission then counts as handled.
+     */
+    let ownSourceResultToCome: { value: TSourceResult } | undefined;
 
     const innerHandler = (args: TSourceArgs, abortSignal: AbortSignal) => {
+        ownSourceResultToCome = undefined;
         if (overrideSourceResultState) {
             const { args: sourceResult, resultNumber } = overrideSourceResultState;
             overrideSourceResultState = undefined;
             handledSourceResultNumber = resultNumber;
             return firstOrDefaultFromMaybeAsync(handler(sourceResult, abortSignal), null);
         } else {
+            const sourceResultCountBefore = sourceResultCount;
             return resultOrThrowIfCancelled(sourceCommand.triggerAsync(args, { abortSignal })).then((sourceResult) => {
+                const emitted = sourceResultCount > sourceResultCountBefore && latestSourceResult === sourceResult;
+                if (!emitted) {
+                    ownSourceResultToCome = { value: sourceResult as TSourceResult };
+                }
                 // The latest source result is the one of this run.
                 handledSourceResultNumber = sourceResultCount;
                 return firstOrDefaultFromMaybeAsync(handler(sourceResult as TSourceResult, abortSignal), null);
@@ -62,14 +73,27 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
     });
 
     const triggerWithLatestSourceResult = () => {
-        overrideSourceResultState = { args: latestSourceResult as TSourceResult, resultNumber: sourceResultCount };
+        const override = { args: latestSourceResult as TSourceResult, resultNumber: sourceResultCount };
+        overrideSourceResultState = override;
         trace('QueryCommand', 'Triggered by source command', { latestSourceResult, queryCommand, sourceCommand });
         queryCommand.trigger(null as any); // Seems hacky, but we know that the sourceCommand is not triggered with any args
+        // The run takes the override when it starts. A trigger that started no run (e.g. `beforeExecuteHandler`) leaves it.
+        if (overrideSourceResultState === override) {
+            overrideSourceResultState = undefined;
+        }
     };
 
     sourceCommand.result$.pipe(takeUntilDestroyed()).subscribe((sourceResult) => {
         sourceResultCount++;
         latestSourceResult = sourceResult;
+        if (ownSourceResultToCome && ownSourceResultToCome.value === sourceResult) {
+            ownSourceResultToCome = undefined;
+            // Handled, unless another source result came before it.
+            if (handledSourceResultNumber === sourceResultCount - 1) {
+                handledSourceResultNumber = sourceResultCount;
+                return;
+            }
+        }
         // While busy, the result is handled once the query command is no longer busy, unless its own run handles it.
         if (!queryCommand.busy) {
             triggerWithLatestSourceResult();

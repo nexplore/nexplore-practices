@@ -3,9 +3,9 @@ import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, jest } from '@jest/globals';
 import { StatusEvent, StatusHubService } from '@nexplore/practices-ng-status';
-import { distinctUntilChanged, Observable, of, Subject, Subscription, timer } from 'rxjs';
+import { distinctUntilChanged, Observable, of, Subject, Subscription, throwError, timer } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
-import { isTriggerAborted } from './command-impl';
+import { CommandRunCancelledError, isTriggerAborted } from './command-impl';
 import { createCommandWithSignalsAndStatus } from './create-command-with-signals-and-status-util';
 
 function expectToBeCalledBefore(fn0: jest.Mock, fn1: jest.Mock) {
@@ -638,7 +638,12 @@ describe('createCommandWithSignalsAndStatus', () => {
             expect(completedCount).toBe(1);
             // Once for the stopped first run, with the result it delivered.
             expect(afterExecuteHandler).toHaveBeenCalledTimes(1);
-            expect(afterExecuteHandler).toHaveBeenCalledWith({ args: undefined, result: 1, error: undefined });
+            expect(afterExecuteHandler).toHaveBeenCalledWith({
+                args: undefined,
+                result: 1,
+                error: undefined,
+                cancelled: true,
+            });
         });
     });
 
@@ -811,7 +816,48 @@ describe('createCommandWithSignalsAndStatus', () => {
             await result;
 
             expect(afterExecuteHandler).toHaveBeenCalledTimes(1);
-            expect(afterExecuteHandler).toHaveBeenCalledWith({ args: 1, result: undefined, error: undefined });
+            expect(afterExecuteHandler).toHaveBeenCalledWith({
+                args: 1,
+                result: undefined,
+                error: undefined,
+                cancelled: true,
+            });
+        });
+    });
+
+    it('should not replace the result of a later run with the late result of a replaced run (not cancellable)', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            let resolveFirst: (n: number) => void = () => undefined;
+            const cmd = createCommandWithSignalsAndStatus(
+                (n: number) => (n === 1 ? new Promise<number>((r) => (resolveFirst = r)) : Promise.resolve(n)),
+                { isCancellable: false, concurrentTriggerBehavior: { type: 'cancelRunning' } }
+            );
+            const results: number[] = [];
+            cmd.result$.subscribe((r) => results.push(r));
+
+            const first = cmd.triggerAsync(1);
+            await cmd.triggerAsync(2);
+            resolveFirst(1);
+            await first;
+
+            expect(results).toEqual([2]);
+            expect(cmd.result).toBe(2);
+            expect(cmd.lastInvokedWithArgs).toBe(2);
+        });
+    });
+
+    it('should not report an error when an observable handler reports that an inner run was cancelled', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const cmd = createCommandWithSignalsAndStatus(() => throwError(() => new CommandRunCancelledError()));
+            const errors: unknown[] = [];
+            cmd.error$.subscribe((e) => errors.push(e));
+
+            const result = cmd.triggerAsync();
+
+            expect(await result).toBeUndefined();
+            expect(isTriggerAborted(result)).toBe(true);
+            expect(errors).toEqual([]);
+            expect(cmd.busy).toBe(false);
         });
     });
 
@@ -836,6 +882,41 @@ describe('createCommandWithSignalsAndStatus', () => {
                 expect(await first).toBe(1);
                 expect(await second).toBe(1);
                 expect(isTriggerAborted(second)).toBe(false);
+                expect(handler).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        it('should settle a trigger that joins the running run with ABORTED when its own abort signal aborts', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const cmd = createCommand(() => new Promise<number>(() => undefined));
+                cmd.trigger(1);
+                const controller = new AbortController();
+
+                const joined = cmd.triggerAsync(1, { abortSignal: controller.signal });
+                controller.abort();
+
+                expect(await joined).toBeUndefined();
+                expect(isTriggerAborted(joined)).toBe(true);
+                expect(cmd.busy).toBe(true);
+            });
+        });
+
+        it('should join the running run when triggered with the same arguments while the run starts', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                let resolveRun: (n: number) => void = () => undefined;
+                let joined: Promise<number | undefined> | undefined;
+                const handler = jest.fn((): Promise<number> => {
+                    // Triggered again before the handler returned, so `triggerAsync` of the run has not returned yet.
+                    joined ??= cmd.triggerAsync(1);
+                    return new Promise<number>((r) => (resolveRun = r));
+                });
+                const cmd = createCommand(handler);
+
+                const first = cmd.triggerAsync(1);
+                resolveRun(1);
+
+                expect(await first).toBe(1);
+                expect(await joined).toBe(1);
                 expect(handler).toHaveBeenCalledTimes(1);
             });
         });

@@ -45,7 +45,10 @@ export function createTableViewSourceFromCommand<TData, TArgs>(
  *
  * This can be overridden by setting `config.triggerQueryCommandWithFilter` to `true`. The table view source then triggers the query command
  * with its filter whenever it loads, unless the command already has a result for that filter (e.g. from `withAutoTrigger`, or after only the
- * ordering or page changed). While the command runs with other arguments, it waits for that run first. `refresh()` always triggers it.
+ * ordering or page changed). While the command runs with other arguments, it waits for that run first, unless the command uses
+ * `cancelRunning` and the filter is set. So a command that never completes (e.g. a store) keeps the table view source busy when it
+ * needs another filter. `refresh()` always triggers it. Table view sources that share a command ignore the results that
+ * another one loaded for a different filter.
  *
  * @param command The query command to use.
  * @param config The configuration for the TableViewSource.

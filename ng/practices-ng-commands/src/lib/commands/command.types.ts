@@ -7,6 +7,8 @@ export interface CommandAfterExecuteResult<TArgs = void | never | undefined> {
     args: TArgs;
     result?: unknown;
     error?: unknown;
+    /** `true` when the run was cancelled. `result` is then the result it delivered before, if any. */
+    cancelled?: boolean;
 }
 
 export type ConcurrentTriggerBehaviorType = 'waitForRunning' | 'cancelRunning' | 'ignore';
