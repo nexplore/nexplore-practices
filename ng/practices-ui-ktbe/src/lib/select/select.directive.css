@@ -86,26 +86,37 @@
 .ng-dropdown-panel {
     @apply left-0 border border-solid border-black bg-white;
 }
-.ng-dropdown-panel.puibe-invalid {
+/*
+ * The panel gets the state classes of the select in two ways:
+ * - ng-select 24 renders it in the overlay and copies the host classes to it (`.ng-dropdown-panel.puibe-invalid`),
+ * - ng-select 21 renders it inside the ng-select, unless `appendTo` is set (`.ng-select.puibe-invalid .ng-dropdown-panel`).
+ */
+.ng-dropdown-panel.puibe-invalid,
+.ng-select.puibe-invalid .ng-dropdown-panel {
     @apply border-red;
 }
 .ng-dropdown-panel .ng-dropdown-panel-items {
     @apply max-h-80;
 }
-.ng-dropdown-panel.puibe-loading .ng-dropdown-panel-items {
+.ng-dropdown-panel.puibe-loading .ng-dropdown-panel-items,
+.ng-select.puibe-loading .ng-dropdown-panel .ng-dropdown-panel-items {
     @apply animate-pulse;
 }
-/* Must stay after .puibe-invalid */
-.ng-dropdown-panel.ng-select-top {
+/* Must stay after .puibe-invalid, and be as specific as `.ng-select.puibe-invalid .ng-dropdown-panel` */
+.ng-dropdown-panel.ng-select-top,
+.ng-select.puibe-invalid .ng-dropdown-panel.ng-select-top {
     @apply bottom-full -mb-[1px] border-b-white;
 }
-.ng-dropdown-panel.ng-select-right {
+.ng-dropdown-panel.ng-select-right,
+.ng-select.puibe-invalid .ng-dropdown-panel.ng-select-right {
     @apply left-full top-0 -mb-[1px] border-b-white;
 }
-.ng-dropdown-panel.ng-select-bottom {
+.ng-dropdown-panel.ng-select-bottom,
+.ng-select.puibe-invalid .ng-dropdown-panel.ng-select-bottom {
     @apply top-full -mt-[1px] border-t-white;
 }
-.ng-dropdown-panel.ng-select-left {
+.ng-dropdown-panel.ng-select-left,
+.ng-select.puibe-invalid .ng-dropdown-panel.ng-select-left {
     @apply -left-full top-0 -mb-[1px] border-b-white;
 }
 .ng-dropdown-panel .ng-dropdown-header {
