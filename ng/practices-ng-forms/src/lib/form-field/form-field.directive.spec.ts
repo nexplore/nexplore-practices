@@ -54,39 +54,42 @@ function createForm(name: string, required = false) {
     return new FormGroup({ name: new FormControl(name, required ? [Validators.required] : []) });
 }
 
+let subscription: Subscription;
+
+beforeEach(() => (subscription = new Subscription()));
+afterEach(() => subscription.unsubscribe());
+
+/** Creates the host and gets the form field service of its input. */
+function setup<T>(host: Type<T>) {
+    const fixture = TestBed.createComponent(host);
+    fixture.detectChanges();
+    const service = fixture.debugElement.query(By.directive(TestInputDirective)).injector.get(PuiFormFieldService);
+    return { fixture, service };
+}
+
+/** Collects the values the stream emits until the end of the test. */
+function collect<T>(stream: Observable<T>): T[] {
+    const values: T[] = [];
+    subscription.add(stream.subscribe((v) => values.push(v)));
+    return values;
+}
+
+/** Changes the host, then runs change detection and the timers, like a change in the application. */
+function update<T>(fixture: ComponentFixture<T>, change: (host: T) => void) {
+    change(fixture.componentInstance);
+    fixture.detectChanges();
+    tick();
+}
+
 describe('PuiFormFieldDirective', () => {
-    let fixture: ComponentFixture<TestHostComponent>;
-    let service: PuiFormFieldService;
-    let subscription: Subscription;
-
-    beforeEach(() => {
-        fixture = TestBed.createComponent(TestHostComponent);
-        service = fixture.debugElement.children[0].children[0].injector.get(PuiFormFieldService);
-        subscription = new Subscription();
-    });
-
-    afterEach(() => subscription.unsubscribe());
-
-    function collect<T>(name: 'readonlyValue$' | 'value$' | 'status$' | 'isRequired$') {
-        const values: T[] = [];
-        subscription.add(service[name].subscribe((v) => values.push(v as T)));
-        return values;
-    }
-
-    function swapForm(form: FormGroup) {
-        fixture.componentInstance.form.set(form);
-        fixture.detectChanges();
-        tick();
-    }
-
-    it('should show the value of the new control in readonly mode after the FormGroup was replaced', fakeAsync(() => {
-        fixture.detectChanges();
-        const readonlyValues = collect<string>('readonlyValue$');
+    it('should emit the readonly value of the new control after the FormGroup was replaced', fakeAsync(() => {
+        const { fixture, service } = setup(TestHostComponent);
+        const readonlyValues = collect(service.readonlyValue$);
         tick();
         expect(readonlyValues.at(-1)).toBe('first');
 
         const secondForm = createForm('second');
-        swapForm(secondForm);
+        update(fixture, (host) => host.form.set(secondForm));
         expect(readonlyValues.at(-1)).toBe('second');
 
         secondForm.controls.name.setValue('changed');
@@ -94,12 +97,12 @@ describe('PuiFormFieldDirective', () => {
     }));
 
     it('should ignore value changes of the replaced control', fakeAsync(() => {
+        const { fixture, service } = setup(TestHostComponent);
         const firstForm = fixture.componentInstance.form();
-        fixture.detectChanges();
-        const values = collect<string>('value$');
+        const values = collect(service.value$);
         tick();
 
-        swapForm(createForm('second'));
+        update(fixture, (host) => host.form.set(createForm('second')));
         const count = values.length;
 
         firstForm.controls.name.setValue('stale');
@@ -108,14 +111,14 @@ describe('PuiFormFieldDirective', () => {
     }));
 
     it('should follow the status and validators of the new control', fakeAsync(() => {
-        fixture.detectChanges();
-        const statuses = collect<FormFieldStatus>('status$');
-        const isRequired = collect<boolean>('isRequired$');
+        const { fixture, service } = setup(TestHostComponent);
+        const statuses = collect<FormFieldStatus>(service.status$);
+        const isRequired = collect(service.isRequired$);
         tick();
         expect(isRequired.at(-1)).toBe(false);
 
         const requiredForm = createForm('', true);
-        swapForm(requiredForm);
+        update(fixture, (host) => host.form.set(requiredForm));
         expect(statuses.at(-1)).toBe('INVALID');
         expect(isRequired.at(-1)).toBe(true);
 
@@ -124,16 +127,33 @@ describe('PuiFormFieldDirective', () => {
     }));
 
     it('should not re-emit if change detection runs without a new control', fakeAsync(() => {
-        fixture.detectChanges();
-        const readonlyValues = collect<string>('readonlyValue$');
+        const { fixture, service } = setup(TestHostComponent);
+        const readonlyValues = collect(service.readonlyValue$);
+        const values = collect(service.value$);
+        const statuses = collect(service.status$);
         tick();
-        const count = readonlyValues.length;
+        const counts = [readonlyValues.length, values.length, statuses.length];
 
         fixture.detectChanges();
         fixture.detectChanges();
         tick();
 
-        expect(readonlyValues.length).toBe(count);
+        expect([readonlyValues.length, values.length, statuses.length]).toEqual(counts);
+    }));
+
+    // Documented limitation: the form field checks for a new control after a render of the application.
+    it('should pick up a control set with FormGroup.setControl() outside of change detection with the next change detection run', fakeAsync(() => {
+        const { fixture, service } = setup(TestHostComponent);
+        const values = collect(service.value$);
+        tick();
+
+        fixture.componentInstance.form().setControl('name', new FormControl('second'));
+        tick();
+        expect(values.at(-1)).toBe('first');
+
+        fixture.detectChanges();
+        tick();
+        expect(values.at(-1)).toBe('second');
     }));
 });
 
@@ -216,24 +236,6 @@ class ReadonlyHostComponent {
 }
 
 describe('PuiFormFieldDirective bound control', () => {
-    let subscription: Subscription;
-
-    beforeEach(() => (subscription = new Subscription()));
-    afterEach(() => subscription.unsubscribe());
-
-    function setup<T>(host: Type<T>) {
-        const fixture = TestBed.createComponent(host);
-        fixture.detectChanges();
-        const service = fixture.debugElement.query(By.directive(TestInputDirective)).injector.get(PuiFormFieldService);
-        return { fixture, service };
-    }
-
-    function collect<T>(stream: Observable<T>) {
-        const values: T[] = [];
-        subscription.add(stream.subscribe((v) => values.push(v)));
-        return values;
-    }
-
     it('should follow a new FormGroup bound to the form field element itself', fakeAsync(() => {
         const { fixture, service } = setup(FormGroupOnFieldHostComponent);
         const values = collect(service.value$);
@@ -314,22 +316,14 @@ describe('PuiFormFieldDirective bound control', () => {
             });
         });
 
-        function update(
-            fixture: ComponentFixture<ReadonlyHostComponent>,
-            change: (host: ReadonlyHostComponent) => void
-        ) {
-            change(fixture.componentInstance);
-            fixture.detectChanges();
-            tick();
-        }
-
         it('should give each control its own validators back after the FormGroup was replaced', fakeAsync(() => {
             const { fixture } = setup(ReadonlyHostComponent);
             tick();
             const firstForm = fixture.componentInstance.form();
             expect(firstForm.controls.name.hasValidator(Validators.required)).toBe(false);
 
-            // The status changes with the swap, since the new control is invalid.
+            // The new control is invalid on its own, but its validators are removed while readonly, so its status
+            // changes with the swap. That status change is what makes the form field emit.
             const maxLength = Validators.maxLength(3);
             const secondForm = new FormGroup({ name: new FormControl('too long', [maxLength]) });
             update(fixture, (host) => host.form.set(secondForm));
@@ -339,6 +333,7 @@ describe('PuiFormFieldDirective bound control', () => {
 
             update(fixture, (host) => host.readonly.set(false));
             expect(firstForm.controls.name.hasValidator(Validators.required)).toBe(true);
+            // The cached validators of the first control don't end up on the second one.
             expect(secondForm.controls.name.hasValidator(Validators.required)).toBe(false);
             expect(secondForm.controls.name.errors).toEqual({ maxlength: { requiredLength: 3, actualLength: 8 } });
         }));
@@ -443,15 +438,10 @@ describe('PuiFormFieldDirective bound control', () => {
             const form = new FormGroup({
                 name: new FormControl('value', { asyncValidators: [asyncValidatorToPreserve] }),
             });
-            fixture.componentInstance.form.set(form);
-            fixture.detectChanges();
-            tick();
+            update(fixture, (host) => host.form.set(form));
             expect(form.controls.name.hasAsyncValidator(asyncValidatorToPreserve)).toBe(false);
 
-            fixture.componentInstance.readonly.set(false);
-            fixture.detectChanges();
-            tick();
-
+            update(fixture, (host) => host.readonly.set(false));
             expect(form.controls.name.hasAsyncValidator(asyncValidatorToPreserve)).toBe(true);
             expect(form.controls.name.validator).toBeNull();
             expect(form.controls.name.errors).toEqual({ preserved: true });
