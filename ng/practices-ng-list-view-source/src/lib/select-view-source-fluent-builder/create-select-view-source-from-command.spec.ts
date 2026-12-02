@@ -1,7 +1,7 @@
 import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { command } from '@nexplore/practices-ng-commands';
-import { BehaviorSubject, concat, delay, NEVER, of, switchMap, throwError, timer } from 'rxjs';
+import { BehaviorSubject, concat, delay, EMPTY, NEVER, of, switchMap, throwError, timer } from 'rxjs';
 import { createSelectViewSourceFromCommand } from './create-select-view-source-from-command';
 
 describe('createSelectViewSourceFromCommand', () => {
@@ -446,6 +446,104 @@ describe('createSelectViewSourceFromCommand', () => {
         expect(args1).toEqual([{}]);
         expect(args2).toEqual([{ name: 'A' }]);
         expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
+    });
+
+    it('should wait for the current command of a getter without signals when it is still running', async () => {
+        const args2: unknown[] = [];
+        const results: TestDto[][] = [];
+        const busy: boolean[] = [];
+
+        const host = {
+            command: TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(() => of(createDtos(['cmd1'])).pipe(delay(50)))
+            ),
+        };
+        const vs = TestBed.runInInjectionContext(() =>
+            createSelectViewSourceFromCommand(() => host.command, { label: 'name' })
+        );
+        vs.pageData$.subscribe((data) => results.push(data));
+        vs.busy$.subscribe((b) => busy.push(b));
+        await flush();
+
+        host.command = TestBed.runInInjectionContext(() =>
+            command.query.withManualTrigger((filter: any) => {
+                args2.push(filter);
+                return of(createDtos([`cmd2-${filter?.name ?? 'all'}`])).pipe(delay(1000));
+            })
+        );
+        host.command.trigger(undefined as any);
+        vs.filter({ name: 'A' });
+        await flush();
+
+        expect(args2).toEqual([undefined, { name: 'A' }]);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
+        expect(busy.at(-1)).toBe(false);
+    });
+
+    describe('when its own run fails or produces no result', () => {
+        it('should show the error and not trigger the command again', async () => {
+            let handlerCalls = 0;
+            const errors: unknown[] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(() => {
+                    handlerCalls++;
+                    return throwError(() => new Error('500')).pipe(delay(50));
+                })
+            );
+            const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+
+            vs.pageData$.subscribe();
+            vs.error$.subscribe((e) => errors.push(e));
+            await flush();
+            await flush();
+
+            expect(handlerCalls).toBe(1);
+            expect(errors.at(-1)).toEqual(new Error('500'));
+        });
+
+        it.each([
+            ['completes without a value', () => EMPTY.pipe(delay(50))],
+            ['resolves to undefined', () => Promise.resolve(undefined)],
+        ])('should not trigger the command again when the handler %s', async (_, handler) => {
+            let handlerCalls = 0;
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(() => {
+                    handlerCalls++;
+                    return handler() as any;
+                })
+            );
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(cmd as any, { label: 'name' })
+            );
+
+            vs.pageData$.subscribe();
+            await flush();
+            await flush();
+
+            expect(handlerCalls).toBe(1);
+        });
+    });
+
+    it('should trigger the command again on refresh(), even though it holds the result for the filter', async () => {
+        let handlerCalls = 0;
+        const results: TestDto[][] = [];
+        const cmd = TestBed.runInInjectionContext(() =>
+            command.query.withAutoTrigger(() => {
+                handlerCalls++;
+                return of(createDtos([`run ${handlerCalls}`])).pipe(delay(50));
+            })
+        );
+        const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+
+        vs.pageData$.subscribe((data) => results.push(data));
+        await flush();
+        expect(handlerCalls).toBe(1);
+
+        vs.refresh();
+        await flush();
+
+        expect(handlerCalls).toBe(2);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['run 2']);
     });
 
     it('should show the results of the command without triggering it when triggerQueryCommandWithFilter is false', async () => {

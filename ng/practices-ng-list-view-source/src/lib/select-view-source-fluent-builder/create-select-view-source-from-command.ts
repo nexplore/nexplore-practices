@@ -2,7 +2,8 @@ import { untracked } from '@angular/core';
 import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
-import { from, merge, NEVER, Observable, of } from 'rxjs';
+import { delay, from, Observable, of, switchMap, take } from 'rxjs';
+import { IListResult } from '../types';
 import { commandToListResultObservable } from '../utils/command-list-util';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { createSelectViewSourceInternal } from './extensions';
@@ -58,31 +59,45 @@ export function createSelectViewSourceFromCommand<
 
     /** The filter of the run this select view source started and that has not settled yet. */
     let ownRunFilter: unknown = NO_RUN;
+    /** Set by a `refresh()` of the caller: the next load requests the data even if the command holds a result for the filter. */
+    let refreshRequested = false;
+
+    const load = (params: any, useExistingResult: boolean): Observable<IListResult<TData>> => {
+        const cmd = unwrapSignalLike(command);
+        // The command already holds the result for this filter: show it instead of requesting it again.
+        // A run with arguments counts even if its result is `undefined`, so such a result does not re-trigger endlessly.
+        const hasResult = cmd.result !== undefined || cmd.resultArgs !== undefined;
+        if (useExistingResult && hasResult && isSameFilter(cmd.resultArgs, params.filter)) {
+            return toListResult(of(cmd.result), params);
+        }
+        // A running command would ignore or queue the trigger: wait for it, then decide again in a new macrotask,
+        // so that triggers queued by `waitForRunning` start first. A command that cancels running triggers takes a new filter right away.
+        if (
+            cmd.busy &&
+            (ownRunFilter === params.filter || !cancelsRunning(cmd) || isSameFilter(params.filter, undefined))
+        ) {
+            return cmd.completed$.pipe(
+                take(1),
+                delay(0),
+                switchMap(() => load(params, true))
+            );
+        }
+        const run = (ownRunFilter = params.filter);
+        const settle = () => ownRunFilter === run && (ownRunFilter = NO_RUN);
+        const result = cmd.triggerAsync(params.filter, { whenNotTriggeredBehavior: 'return-last-result' });
+        result.then(settle, settle);
+        return toListResult(from(result), params);
+    };
 
     const selectViewSource = createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter>({
         ...config,
         loadFn: (params: any) => {
-            const cmd = unwrapSignalLike(command);
             if (!options.triggerQueryCommandWithFilter) {
-                return commandToListResultObservable(cmd, params, options);
+                return commandToListResultObservable(unwrapSignalLike(command), params, options);
             }
-            // The command already holds the result for this filter: show it instead of requesting it again.
-            if (cmd.result !== undefined && isSameFilter(cmd.resultArgs, params.filter)) {
-                return toListResult(of(cmd.result), params);
-            }
-            // A running command would ignore or queue the trigger. Its completion reloads, and the load decides again.
-            // A command that cancels running triggers takes a new filter right away.
-            if (
-                cmd.busy &&
-                (ownRunFilter === params.filter || !cancelsRunning(cmd) || isSameFilter(params.filter, undefined))
-            ) {
-                return NEVER;
-            }
-            const run = (ownRunFilter = params.filter);
-            const settle = () => ownRunFilter === run && (ownRunFilter = NO_RUN);
-            const result = cmd.triggerAsync(params.filter, { whenNotTriggeredBehavior: 'return-last-result' });
-            result.then(settle, settle);
-            return toListResult(from(result), params);
+            const useExistingResult = !refreshRequested;
+            refreshRequested = false;
+            return load(params, useExistingResult);
         },
     } as TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>);
 
@@ -93,13 +108,18 @@ export function createSelectViewSourceFromCommand<
                 : arrayToListResult()
         );
 
+    // Reloads on new results of the command (the load shows them if they belong to the filter).
+    const reload = selectViewSource.refresh.bind(selectViewSource);
     subscriptionEffect(() => {
         const cmd = unwrapSignalLike(command);
-        // Every new result and every completion (also on error or cancel) reloads; the load decides whether a request is needed.
-        return cmd
-            ? untracked(() => merge(cmd.result$, cmd.completed$).subscribe(() => selectViewSource.refresh()))
-            : undefined;
+        return cmd ? untracked(() => cmd.result$.subscribe(() => reload())) : undefined;
     });
+
+    // A refresh of the caller (e.g. after a save) requests the data again.
+    selectViewSource.refresh = () => {
+        refreshRequested = options.triggerQueryCommandWithFilter;
+        reload();
+    };
 
     return selectViewSource;
 }
