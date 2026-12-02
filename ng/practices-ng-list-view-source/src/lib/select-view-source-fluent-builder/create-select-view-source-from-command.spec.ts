@@ -1369,4 +1369,93 @@ describe('createSelectViewSourceFromCommand', () => {
             expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd-all']);
         });
     });
+
+    describe('with its own run replaced or still running', () => {
+        it('should load its filter again when another select view source cancels its run (cancelRunning)', async () => {
+            const args: unknown[] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(
+                    (filter: any) => {
+                        args.push(filter);
+                        return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
+                    },
+                    { concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                )
+            );
+            const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const b = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const resultsA: TestDto[][] = [];
+            const resultsB: TestDto[][] = [];
+            a.pageData$.subscribe((data) => resultsA.push(data));
+            b.pageData$.subscribe((data) => resultsB.push(data));
+            await flush();
+            await flush();
+
+            a.filter({ name: 'a' });
+            await jest.advanceTimersByTimeAsync(400);
+            b.filter({ name: 'b' });
+            await flush();
+            await flush();
+
+            expect(resultsA.at(-1)?.map((d) => d.name)).toEqual(['a']);
+            expect(resultsB.at(-1)?.map((d) => d.name)).toEqual(['b']);
+            expect(args.slice(-3)).toEqual([{ name: 'a' }, { name: 'b' }, { name: 'a' }]);
+        });
+
+        it('should trigger the command on refresh() even while its own run with the same filter is still running', async () => {
+            const args: unknown[] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    args.push(filter);
+                    return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
+                })
+            );
+            const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            vs.pageData$.subscribe();
+            await flush();
+
+            vs.filter({ name: 'A' });
+            await jest.advanceTimersByTimeAsync(400);
+            vs.refresh();
+            await flush();
+            await flush();
+
+            expect(args).toEqual([{}, { name: 'A' }, { name: 'A' }]);
+        });
+
+        it('should trigger the new command when the command changes while its own run on the previous command is still running', async () => {
+            const args2: unknown[] = [];
+            const results: TestDto[][] = [];
+            const cmd1 = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) =>
+                    of(createDtos([`cmd1-${filter?.name ?? 'all'}`])).pipe(delay(1000))
+                )
+            );
+            const cmd2 = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(
+                    (filter: any) => {
+                        args2.push(filter);
+                        return filter?.name ? of(createDtos([`cmd2-${filter.name}`])).pipe(delay(50)) : NEVER;
+                    },
+                    { concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                )
+            );
+            cmd2.trigger(undefined as any);
+
+            const commandSignal = signal(cmd1);
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            vs.filter({ name: 'F' });
+            await jest.advanceTimersByTimeAsync(400);
+            commandSignal.set(cmd2);
+            await flush();
+
+            expect(args2).toEqual([undefined, { name: 'F' }]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-F']);
+        });
+    });
 });

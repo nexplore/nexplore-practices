@@ -153,6 +153,8 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
 
         const abortSignal = triggerOptions?.abortSignal;
         if (abortSignal?.aborted) {
+            // E.g. aborted while waiting for a running run (`waitForRunning`): the run counts as cancelled.
+            run.cancelled = true;
             return ABORTED;
         }
 
@@ -217,10 +219,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 if (run.cancelled) {
                     return ABORTED;
                 }
-                this._latestResult = result as TResult;
-                this._lastInvokedWithArgs = args;
-                this._resultSubject.next(result as TResult);
-                this._busySubject.next(false);
+                this._emitFinalResult(run, args, result as TResult);
                 this._onComplete(options, args, result, undefined);
                 return result;
             } else if (res instanceof Observable) {
@@ -252,10 +251,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 return (await Promise.race([completed, cancelled]))!;
             } else {
                 // If the result was not an observable, directly complete with result
-                this._latestResult = res;
-                this._lastInvokedWithArgs = args;
-                this._resultSubject.next(res);
-                this._busySubject.next(false);
+                this._emitFinalResult(run, args, res);
                 this._onComplete(options, args, res, undefined);
                 return res;
             }
@@ -271,6 +267,22 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
             this._busySubject.next(false);
             this._onComplete(options, args, undefined, err);
             throw err;
+        }
+    }
+
+    /**
+     * Emits the result that ends the run. The run is finished before, so a `result$` subscriber that cancels the command
+     * or triggers it again (`cancelRunning`) does not mark it cancelled, and its new run stays busy.
+     */
+    private _emitFinalResult(run: CommandRun, args: TArgs, result: TResult) {
+        if (this._runningRun === run) {
+            this._runningRun = undefined;
+        }
+        this._latestResult = result;
+        this._lastInvokedWithArgs = args;
+        this._resultSubject.next(result);
+        if (!this._runningRun) {
+            this._busySubject.next(false);
         }
     }
 

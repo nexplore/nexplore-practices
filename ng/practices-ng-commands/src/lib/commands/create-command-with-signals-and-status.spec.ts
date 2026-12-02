@@ -5,6 +5,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { StatusEvent, StatusHubService } from '@nexplore/practices-ng-status';
 import { distinctUntilChanged, Observable, Subject, Subscription, timer } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
+import { isTriggerCancelled } from './command-impl';
 import { createCommandWithSignalsAndStatus } from './create-command-with-signals-and-status-util';
 
 function expectToBeCalledBefore(fn0: jest.Mock, fn1: jest.Mock) {
@@ -551,6 +552,46 @@ describe('createCommandWithSignalsAndStatus', () => {
                 subject.complete();
                 expect(await result).toBe(42);
             });
+        });
+    });
+
+    it('should not count a run as cancelled when a result$ subscriber triggers the command again', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            let calls = 0;
+            const cmd = createCommandWithSignalsAndStatus(
+                (n: number) => {
+                    calls++;
+                    return n === 1 ? Promise.resolve(n) : new Promise<number>(() => undefined);
+                },
+                { isCancellable: true, concurrentTriggerBehavior: { type: 'cancelRunning' } }
+            );
+            cmd.result$.subscribe((r) => r === 1 && cmd.trigger(2));
+
+            const first = cmd.triggerAsync(1);
+
+            expect(await first).toBe(1);
+            expect(isTriggerCancelled(first)).toBe(false);
+            expect(calls).toBe(2);
+            expect(cmd.busy).toBe(true);
+        });
+    });
+
+    it('should count a run as cancelled when its abort signal aborts while it waits for the running run', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const subject = new Subject<number>();
+            const cmd = createCommandWithSignalsAndStatus(() => subject, {
+                isCancellable: true,
+                concurrentTriggerBehavior: { type: 'waitForRunning' },
+            });
+            cmd.trigger();
+            const controller = new AbortController();
+            const waiting = cmd.triggerAsync(undefined, { abortSignal: controller.signal });
+
+            controller.abort();
+            subject.complete();
+
+            expect(await waiting).toBeUndefined();
+            expect(isTriggerCancelled(waiting)).toBe(true);
         });
     });
 

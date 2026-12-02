@@ -3,7 +3,7 @@ import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { trace } from '@nexplore/practices-ng-logging';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
-import { combineLatest, delay, from, Observable, of, startWith, switchMap, takeUntil } from 'rxjs';
+import { combineLatest, delay, EMPTY, from, Observable, of, startWith, switchMap, takeUntil } from 'rxjs';
 import { filter, map, take, tap } from 'rxjs/operators';
 import { IListResult, IQueryParamsWithFilter } from '../types';
 import { arrayToInMemorySortedListResult, arrayToListResult } from './list-result-util';
@@ -64,29 +64,39 @@ export function loadFromCommandWithFilter<TData, TArgs>(
         trace('loadFromCommandWithFilter', 'showing the result of the command', command, filter);
         return of(command.result);
     }
-    if (command.busy && !cancelsRunning(command)) {
-        trace('loadFromCommandWithFilter', 'waiting for the running command', command, filter);
-        return command.completed$.pipe(
+    const loadAfterCompletion = () =>
+        command.completed$.pipe(
             take(1),
             // Lets triggers queued by `waitForRunning` start first.
             delay(0),
-            switchMap(() => loadFromCommandWithFilter(command, filter, true))
+            switchMap(() => loadFromCommandWithFilter(command, filter, mayShowLatestResult))
         );
+    if (command.busy && !cancelsRunning(command)) {
+        trace('loadFromCommandWithFilter', 'waiting for the running command', command, filter);
+        return loadAfterCompletion();
     }
     trace('loadFromCommandWithFilter', 'triggering the command with the filter', command, filter);
     return from(
         command.triggerAsync(filter as TArgs, {
             whenNotTriggeredBehavior: 'return-last-result',
         })
-    ).pipe(skipAbortedRun(command, filter));
+    ).pipe(
+        switchMap((result) => {
+            if (!isAbortedRun(command, filter, result)) {
+                return of(result);
+            }
+            // Another run replaced this one (`cancelRunning`): load again once it completes. Otherwise keep the data.
+            return command.busy ? loadAfterCompletion() : EMPTY;
+        })
+    );
 }
 
 /**
- * Skips the `ABORTED` (`undefined`) of a run that produced no result for the filter, e.g. because it was cancelled.
- * The list view source then keeps its data, and shows the result of the run that replaced it once it arrives.
+ * Whether the `triggerAsync` call with the filter settled with `ABORTED` (`undefined`) and produced no result for it,
+ * e.g. because its run was cancelled.
  */
-export function skipAbortedRun<T>(command: AbstractCommand<any, any>, args: unknown) {
-    return filter<T>((result) => result !== undefined || command.lastInvokedWithArgs === args);
+export function isAbortedRun(command: AbstractCommand<any, any>, filter: unknown, result: unknown): boolean {
+    return result === undefined && command.lastInvokedWithArgs !== filter;
 }
 
 /** Refreshes the list view source whenever the command (of the signal or getter) produces a result. */
@@ -119,13 +129,18 @@ export function isEmptyFilter(filter: unknown): boolean {
 }
 
 /**
- * Compares two filters, treating empty values (`undefined`, `null`, `''`) as not set.
- * Two values that are not objects (e.g. the number filter of a table) are compared with `===`.
- * Otherwise the filter objects are compared shallowly, and a value that is not an object counts as a filter that sets nothing.
+ * Compares the arguments of a run with a filter, treating empty values (`undefined`, `null`, `''`) as not set.
+ * - Two values that are not objects (e.g. the number filter of a table) are compared with `===`.
+ * - A filter that is not an object (and not empty) only matches the same value.
+ * - Otherwise the objects are compared shallowly. Arguments that are not an object (e.g. an id passed by an external trigger)
+ *   count as setting nothing, so they match a filter that sets nothing.
  */
 export function isSameFilter(a: unknown, b: unknown): boolean {
     if (!isObject(a) && !isObject(b)) {
         return a === b || (isEmptyValue(a) && isEmptyValue(b));
+    }
+    if (!isObject(b) && !isEmptyValue(b)) {
+        return false;
     }
     const x = setFilterValues(a);
     const y = setFilterValues(b);

@@ -270,5 +270,61 @@ describe('fromCommand', () => {
             expect(args).toEqual([{}, { count: 2 }, { count: 2 }]);
             expect(results.at(-1)).toBe(2);
         });
+
+        it('should trigger the command on refresh() even while a run with the same filter is still running', async () => {
+            const args: unknown[] = [];
+            const vs = await createTable(createQuery(args, 1000), []);
+            vs.filter({ count: 2 });
+            await jest.advanceTimersByTimeAsync(400);
+
+            vs.refresh();
+            await flush();
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }, { count: 2 }]);
+        });
+
+        it('should trigger the command with a filter that is not an object', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((count: number) => {
+                    args.push(count);
+                    return of(Array.from({ length: count ?? 0 }, (_, i) => new TestDto(`Test ${i}`, i)));
+                })
+            );
+            const vs = TestBed.runInInjectionContext(() =>
+                createTableViewSourceFromCommand<TestDto, number>(cmd, {
+                    columns: ['name', 'age'],
+                    orderBy: 'name',
+                    triggerQueryCommandWithFilter: true,
+                })
+            );
+            vs.pageData$.subscribe((data) => results.push(data.length));
+            await flush();
+
+            vs.filter(3);
+            await flush();
+
+            expect(args).toEqual([{}, 3]);
+            expect(results.at(-1)).toBe(3);
+        });
+
+        it('should show an empty list when the command getter provides no command', async () => {
+            const results: number[] = [];
+            const vs = TestBed.runInInjectionContext(() =>
+                createTableViewSourceFromCommand<TestDto, CountFilter>(
+                    () => undefined as unknown as QueryCommand<CountFilter, TestDto[]>,
+                    { columns: ['name', 'age'], orderBy: 'name', triggerQueryCommandWithFilter: true }
+                )
+            );
+            const errors: unknown[] = [];
+            vs.error$.subscribe((e) => e && errors.push(e));
+            vs.pageData$.subscribe((data) => results.push(data.length));
+            await flush();
+
+            expect(results.at(-1)).toBe(0);
+            expect(errors).toEqual([]);
+        });
     });
 });

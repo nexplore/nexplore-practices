@@ -69,7 +69,11 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
         (params: any) => {
             const mayShowLatestResult = !fetchOnNextLoad;
             fetchOnNextLoad = false;
-            return commandToListResultObservable(unwrapSignalLike(command), params, {
+            const cmd = unwrapSignalLike(command);
+            if (!cmd) {
+                return { data: [], total: 0 };
+            }
+            return commandToListResultObservable(cmd, params, {
                 sortInMemory: true,
                 ...config,
                 triggerQueryCommandWithFilter,

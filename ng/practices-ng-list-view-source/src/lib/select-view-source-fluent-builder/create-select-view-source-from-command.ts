@@ -2,15 +2,15 @@ import { effect, untracked } from '@angular/core';
 import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
-import { delay, filter, from, Observable, of, switchMap, take, tap } from 'rxjs';
+import { delay, EMPTY, filter, from, Observable, of, switchMap, take } from 'rxjs';
 import { IListResult } from '../types';
 import {
     cancelsRunning,
     commandToListResultObservable,
     holdsResultFor,
+    isAbortedRun,
     isEmptyFilter,
     isSameFilter,
-    skipAbortedRun,
 } from '../utils/command-list-util';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { createSelectViewSourceInternal } from './extensions';
@@ -74,7 +74,7 @@ export function createSelectViewSourceFromCommand<
     const currentCommand = () => unwrapSignalLike(command) as QueryCommand<TArgs, TData> | undefined;
     const owner = {};
 
-    let runningOwnTrigger: { filter: unknown } | undefined;
+    let runningOwnTrigger: { cmd: QueryCommand<TArgs, TData>; filter: unknown } | undefined;
     let fetchOnNextLoad = false;
     let loadedFilter: unknown;
     /** The result of the command this select view source showed last, kept for when another select view source replaces it. */
@@ -109,9 +109,13 @@ export function createSelectViewSourceFromCommand<
 
     const showNoCommand = (params: any) => toListResult(of([]), params);
 
-    const triggerWithFilter = (cmd: QueryCommand<TArgs, TData>, params: any) => {
+    const triggerWithFilter = (
+        cmd: QueryCommand<TArgs, TData>,
+        params: any,
+        mayShowLatestResult: boolean
+    ): Observable<IListResult<TData>> => {
         selectViewSourceRuns.set(cmd, { owner, filter: params.filter });
-        const ownTrigger = (runningOwnTrigger = { filter: params.filter });
+        const ownTrigger = (runningOwnTrigger = { cmd, filter: params.filter });
         const forgetOwnTrigger = () => {
             if (runningOwnTrigger === ownTrigger) {
                 runningOwnTrigger = undefined;
@@ -119,28 +123,36 @@ export function createSelectViewSourceFromCommand<
         };
         const result = cmd.triggerAsync(params.filter, { whenNotTriggeredBehavior: 'return-last-result' });
         result.then(forgetOwnTrigger, forgetOwnTrigger);
-        return toListResult(
-            from(result).pipe(
-                whileCurrent(cmd),
-                skipAbortedRun(cmd, params.filter),
-                tap((r) => remember(cmd, params.filter, r))
-            ),
-            params
+        return from(result).pipe(
+            whileCurrent(cmd),
+            switchMap((r) => {
+                if (!isAbortedRun(cmd, params.filter, r)) {
+                    remember(cmd, params.filter, r);
+                    return toListResult(of(r), params);
+                }
+                // Another run replaced this one (`cancelRunning`): load again once it completes. Otherwise keep the list.
+                return cmd.busy ? loadAfterCompletionOf(cmd, params, mayShowLatestResult) : EMPTY;
+            })
         );
     };
 
-    const isOwnTriggerRunningWith = (filter: unknown) => runningOwnTrigger?.filter === filter;
+    const isOwnTriggerRunningWith = (cmd: QueryCommand<TArgs, TData>, filter: unknown) =>
+        runningOwnTrigger?.cmd === cmd && runningOwnTrigger.filter === filter;
 
     const mustWaitFor = (cmd: QueryCommand<TArgs, TData>, filter: unknown) =>
-        cmd.busy && (isOwnTriggerRunningWith(filter) || !cancelsRunning(cmd) || isEmptyFilter(filter));
+        cmd.busy && (isOwnTriggerRunningWith(cmd, filter) || !cancelsRunning(cmd) || isEmptyFilter(filter));
 
     const letQueuedTriggersStartFirst = delay<void>(0);
 
-    const loadAfterCompletionOf = (cmd: QueryCommand<TArgs, TData>, params: any): Observable<IListResult<TData>> =>
+    const loadAfterCompletionOf = (
+        cmd: QueryCommand<TArgs, TData>,
+        params: any,
+        mayShowLatestResult: boolean
+    ): Observable<IListResult<TData>> =>
         cmd.completed$.pipe(
             take(1),
             letQueuedTriggersStartFirst,
-            switchMap(() => load(params, true))
+            switchMap(() => load(params, mayShowLatestResult))
         );
 
     const load = (params: any, mayShowLatestResult: boolean): Observable<IListResult<TData>> => {
@@ -155,9 +167,9 @@ export function createSelectViewSourceFromCommand<
             return showOwnResult(params);
         }
         if (mustWaitFor(cmd, params.filter)) {
-            return loadAfterCompletionOf(cmd, params);
+            return loadAfterCompletionOf(cmd, params, mayShowLatestResult);
         }
-        return triggerWithFilter(cmd, params);
+        return triggerWithFilter(cmd, params, mayShowLatestResult);
     };
 
     const selectViewSource = createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter>({
