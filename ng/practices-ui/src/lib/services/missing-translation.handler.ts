@@ -56,8 +56,7 @@ export class RewriteMissingTranslationHandler extends MissingTranslationHandler 
      * - a key that is already being resolved stops a repeating cycle (e.g. `A -> B -> A`) right away.
      * - {@link MAX_REWRITE_DEPTH} stops a cycle where the keys grow and never repeat
      *   (e.g. `A -> B.Sub` and `B -> A`: `A.x -> B.Sub.x -> A.Sub.x -> B.Sub.Sub.x ...`).
-     *   A depth limit alone would also stop a repeating cycle, but only after up to ~2^10 lookups, since every level
-     *   tries both `rewriteTo` and `fallbackTo`.
+     *   It counts distinct keys, so it cannot stop a repeating cycle on its own; both guards are needed.
      */
     public override handle(params: MissingTranslationHandlerParams) {
         const key = params.key;
