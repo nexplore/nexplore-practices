@@ -1,8 +1,8 @@
-import { untracked } from '@angular/core';
+import { effect, untracked } from '@angular/core';
 import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { subscriptionEffect } from '@nexplore/practices-ng-signals';
-import { delay, from, Observable, of, switchMap, take } from 'rxjs';
+import { delay, filter, from, Observable, of, switchMap, take, tap } from 'rxjs';
 import { IListResult } from '../types';
 import { commandToListResultObservable } from '../utils/command-list-util';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
@@ -42,6 +42,12 @@ type AdditionalConfig = {
  * A failed run is not triggered again until the filter changes or `refresh()` is called.
  * A command that never completes (e.g. a store) keeps the select view source busy when a filter is applied, unless it uses `cancelRunning`.
  *
+ * When `command` is a signal or getter that returns another command, the select view source loads again with the same rules.
+ * If it returns no command, the list is empty.
+ *
+ * Select view sources that share a command also share its `result`. A select view source ignores a result that another one
+ * loaded for a different filter, and keeps showing its own one. Still, give each select view source its own command where possible.
+ *
  * @param command The query command to use.
  * @param config The configuration for the SelectViewSource.
  * - `sortInMemory`: Optional flag to sort the data in memory. Default is `false`.
@@ -58,10 +64,18 @@ export function createSelectViewSourceFromCommand<
     config?: AdditionalConfig & Omit<TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>, 'loadFn'>
 ): SelectViewSourceWithSignals<TData, TFilter> {
     const options = { sortInMemory: false, triggerQueryCommandWithFilter: true, ...config };
-    const currentCommand = () => unwrapSignalLike(command);
+    const currentCommand = () => unwrapSignalLike(command) as QueryCommand<TArgs, TData> | undefined;
+    const owner = {};
 
     let runningOwnTrigger: { filter: unknown } | undefined;
     let fetchOnNextLoad = false;
+    let loadedFilter: unknown;
+    /** The result of the command this select view source showed last, kept for when another select view source replaces it. */
+    let shownResult: { cmd: QueryCommand<TArgs, TData>; filter: unknown; result: TData[] | null | undefined } | undefined;
+
+    const remember = (cmd: QueryCommand<TArgs, TData>, filter: unknown, result: TData[] | null | undefined) => {
+        shownResult = { cmd, filter, result };
+    };
 
     const toListResult = (result$: Observable<TData[] | null | undefined>, params: any) =>
         result$.pipe(
@@ -70,9 +84,24 @@ export function createSelectViewSourceFromCommand<
                 : arrayToListResult()
         );
 
-    const showLatestResult = (cmd: QueryCommand<TArgs, TData>, params: any) => toListResult(of(cmd.result), params);
+    /** Drops what a previous command delivers after the command changed, until the reload replaces the load. */
+    const whileCurrent = <T>(cmd: QueryCommand<TArgs, TData>) => filter<T>(() => currentCommand() === cmd);
+
+    const showLatestResult = (cmd: QueryCommand<TArgs, TData>, params: any) => {
+        remember(cmd, params.filter, cmd.result);
+        return toListResult(of(cmd.result), params);
+    };
+
+    /** Another select view source replaced the result of the command, while this one still shows its own result for the filter. */
+    const holdsOwnResultFor = (cmd: QueryCommand<TArgs, TData>, filter: unknown) =>
+        shownResult?.cmd === cmd && isSameFilter(shownResult.filter, filter) && isResultOfOtherSelectViewSource(cmd);
+
+    const showOwnResult = (params: any) => toListResult(of(shownResult?.result), params);
+
+    const showNoCommand = (params: any) => toListResult(of([]), params);
 
     const triggerWithFilter = (cmd: QueryCommand<TArgs, TData>, params: any) => {
+        selectViewSourceRuns.set(cmd, { owner, filter: params.filter });
         const ownTrigger = (runningOwnTrigger = { filter: params.filter });
         const forgetOwnTrigger = () => {
             if (runningOwnTrigger === ownTrigger) {
@@ -81,7 +110,13 @@ export function createSelectViewSourceFromCommand<
         };
         const result = cmd.triggerAsync(params.filter, { whenNotTriggeredBehavior: 'return-last-result' });
         result.then(forgetOwnTrigger, forgetOwnTrigger);
-        return toListResult(from(result), params);
+        return toListResult(
+            from(result).pipe(
+                whileCurrent(cmd),
+                tap((r) => remember(cmd, params.filter, r))
+            ),
+            params
+        );
     };
 
     const isOwnTriggerRunningWith = (filter: unknown) => runningOwnTrigger?.filter === filter;
@@ -100,8 +135,14 @@ export function createSelectViewSourceFromCommand<
 
     const load = (params: any, mayShowLatestResult: boolean): Observable<IListResult<TData>> => {
         const cmd = currentCommand();
+        if (!cmd) {
+            return showNoCommand(params);
+        }
         if (mayShowLatestResult && holdsResultFor(cmd, params.filter)) {
             return showLatestResult(cmd, params);
+        }
+        if (mayShowLatestResult && holdsOwnResultFor(cmd, params.filter)) {
+            return showOwnResult(params);
         }
         if (mustWaitFor(cmd, params.filter)) {
             return loadAfterCompletionOf(cmd, params);
@@ -112,8 +153,10 @@ export function createSelectViewSourceFromCommand<
     const selectViewSource = createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter>({
         ...config,
         loadFn: (params: any) => {
+            loadedFilter = params.filter;
             if (!options.triggerQueryCommandWithFilter) {
-                return commandToListResultObservable(currentCommand(), params, options);
+                const cmd = currentCommand();
+                return cmd ? commandToListResultObservable(cmd, params, options) : showNoCommand(params);
             }
             const mayShowLatestResult = !fetchOnNextLoad;
             fetchOnNextLoad = false;
@@ -121,8 +164,20 @@ export function createSelectViewSourceFromCommand<
         },
     } as TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>);
 
+    /** The result belongs to another select view source of the command, which loaded it for another filter. */
+    const isResultOfOtherSelectViewSource = (cmd: QueryCommand<TArgs, TData>) => {
+        const run = selectViewSourceRuns.get(cmd);
+        return (
+            run !== undefined &&
+            run.owner !== owner &&
+            run.filter === cmd.lastInvokedWithArgs &&
+            !isSameFilter(run.filter, loadedFilter)
+        );
+    };
+
     const reload = selectViewSource.refresh.bind(selectViewSource);
-    reloadOnNewResults(currentCommand, reload);
+    reloadOnNewResults(currentCommand, reload, isResultOfOtherSelectViewSource);
+    reloadOnCommandChange(currentCommand, reload);
 
     selectViewSource.refresh = () => {
         fetchOnNextLoad = options.triggerQueryCommandWithFilter;
@@ -132,13 +187,39 @@ export function createSelectViewSourceFromCommand<
     return selectViewSource;
 }
 
-function reloadOnNewResults<TArgs, TResult>(
-    currentCommand: () => AbstractCommand<TArgs, TResult> | undefined,
-    reload: () => void
+/**
+ * The latest run that a select view source started, per command.
+ * Lets the other select view sources of the same command recognize its result, so they don't trigger each other endlessly.
+ */
+const selectViewSourceRuns = new WeakMap<AbstractCommand<any, any>, { owner: object; filter: unknown }>();
+
+function reloadOnNewResults<TCommand extends AbstractCommand<any, any>>(
+    currentCommand: () => TCommand | undefined,
+    reload: () => void,
+    isResultOfOtherSelectViewSource: (cmd: TCommand) => boolean
 ) {
     subscriptionEffect(() => {
         const cmd = currentCommand();
-        return cmd ? untracked(() => cmd.result$.subscribe(() => reload())) : undefined;
+        return cmd
+            ? untracked(() =>
+                  cmd.result$.subscribe(() => {
+                      if (!isResultOfOtherSelectViewSource(cmd)) {
+                          reload();
+                      }
+                  })
+              )
+            : undefined;
+    });
+}
+
+function reloadOnCommandChange<TCommand>(currentCommand: () => TCommand | undefined, reload: () => void) {
+    let previous: { command: TCommand | undefined } | undefined;
+    effect(() => {
+        const cmd = currentCommand();
+        if (previous && previous.command !== cmd) {
+            untracked(reload);
+        }
+        previous = { command: cmd };
     });
 }
 

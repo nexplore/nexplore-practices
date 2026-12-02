@@ -1,7 +1,7 @@
 import { createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { command } from '@nexplore/practices-ng-commands';
-import { BehaviorSubject, concat, delay, EMPTY, NEVER, of, switchMap, throwError, timer } from 'rxjs';
+import { BehaviorSubject, concat, delay, EMPTY, map, NEVER, of, switchMap, throwError, timer } from 'rxjs';
 import { createSelectViewSourceFromCommand } from './create-select-view-source-from-command';
 
 describe('createSelectViewSourceFromCommand', () => {
@@ -336,8 +336,8 @@ describe('createSelectViewSourceFromCommand', () => {
             await flush();
             await flush();
 
-            // The result of the closed select view source belongs to "foo", so the unfiltered list is requested again.
-            expect(args).toEqual([{}, { name: 'foo' }, {}]);
+            // The unfiltered result is still there when the dialog opens again, and the later result of "foo" is ignored.
+            expect(args).toEqual([{}, { name: 'foo' }]);
             expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
         });
 
@@ -1008,6 +1008,339 @@ describe('createSelectViewSourceFromCommand', () => {
 
             expect(args).toEqual([undefined, { name: 'A' }]);
             expect(results.at(-1)?.map((d) => d.name)).toEqual(['A']);
+        });
+    });
+
+    describe('with its own run of a command that never completes', () => {
+        it('should show the emissions of its own run and end the busy state', async () => {
+            const results: TestDto[][] = [];
+            const busy: boolean[] = [];
+            const store = new BehaviorSubject(createDtos(['A']));
+
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(
+                    command.query.withManualTrigger(() => store.asObservable()),
+                    { label: 'name' }
+                )
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            vs.busy$.subscribe((b) => busy.push(b));
+            await flush();
+
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['A']);
+            expect(busy.at(-1)).toBe(false);
+
+            store.next(createDtos(['A', 'B']));
+            await flush();
+
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['A', 'B']);
+            expect(busy.at(-1)).toBe(false);
+        });
+
+        it('should show the emissions of its own run with a filter', async () => {
+            const args: unknown[] = [];
+            const results: TestDto[][] = [];
+            const busy: boolean[] = [];
+            const store = new BehaviorSubject(createDtos(['A', 'B']));
+
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(
+                    command.query.withManualTrigger(
+                        (filter: any) => {
+                            args.push(filter);
+                            return store.pipe(
+                                map((dtos) => dtos.filter((d) => !filter?.name || d.name === filter.name))
+                            );
+                        },
+                        { concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                    ),
+                    { label: 'name' }
+                )
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            vs.busy$.subscribe((b) => busy.push(b));
+            await flush();
+
+            vs.filter({ name: 'B' });
+            await flush();
+
+            expect(args).toEqual([{}, { name: 'B' }]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['B']);
+            expect(busy.at(-1)).toBe(false);
+        });
+    });
+
+    describe('with a command shared by more than one select view source', () => {
+        function createSharedCommand(handlerCalls: unknown[]) {
+            return TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    handlerCalls.push(filter);
+                    return of(createDtos([filter?.name ?? 'all'])).pipe(delay(50));
+                })
+            );
+        }
+
+        it('should not trigger each other endlessly with different filters', async () => {
+            const args: unknown[] = [];
+            const cmd = createSharedCommand(args);
+            const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const b = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const resultsA: TestDto[][] = [];
+            const resultsB: TestDto[][] = [];
+            a.pageData$.subscribe((data) => resultsA.push(data));
+            b.pageData$.subscribe((data) => resultsB.push(data));
+            await flush();
+
+            a.filter({ name: 'a' });
+            b.filter({ name: 'b' });
+            await flush();
+            const callsAfterFilter = args.length;
+
+            await jest.advanceTimersByTimeAsync(10_000);
+            TestBed.tick();
+
+            expect(args.length).toBe(callsAfterFilter);
+            expect(resultsA.at(-1)?.map((d) => d.name)).toEqual(['a']);
+            expect(resultsB.at(-1)?.map((d) => d.name)).toEqual(['b']);
+        });
+
+        it('should show the result of a run that another select view source started with the same filter', async () => {
+            const args: unknown[] = [];
+            const cmd = createSharedCommand(args);
+            const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const b = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const resultsB: TestDto[][] = [];
+            a.pageData$.subscribe();
+            b.pageData$.subscribe((data) => resultsB.push(data));
+            await flush();
+            const callsBefore = args.length;
+
+            b.filter({ name: 'x' });
+            await flush();
+            a.filter({ name: 'x' });
+            await flush();
+
+            expect(args.length).toBe(callsBefore + 1);
+            expect(resultsB.at(-1)?.map((d) => d.name)).toEqual(['x']);
+        });
+
+        it('should still trigger the command with its own filter after an external trigger with other arguments', async () => {
+            const args: unknown[] = [];
+            const cmd = createSharedCommand(args);
+            const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const b = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const resultsA: TestDto[][] = [];
+            a.pageData$.subscribe((data) => resultsA.push(data));
+            b.pageData$.subscribe();
+            await flush();
+
+            cmd.trigger({ name: 'external' });
+            await flush();
+
+            expect(args.at(-1)).toEqual({});
+            expect(resultsA.at(-1)?.map((d) => d.name)).toEqual(['all']);
+        });
+    });
+
+    describe('when the command changes', () => {
+        function createCommand(handlerCalls: unknown[], prefix: string) {
+            return TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    handlerCalls.push(filter);
+                    return of(createDtos([`${prefix}-${filter?.name ?? 'all'}`])).pipe(delay(50));
+                })
+            );
+        }
+
+        it('should show the existing result of the new command without triggering it', async () => {
+            const args1: unknown[] = [];
+            const args2: unknown[] = [];
+            const results: TestDto[][] = [];
+
+            const cmd2 = createCommand(args2, 'cmd2');
+            cmd2.trigger();
+            await flush();
+
+            const commandSignal = signal(createCommand(args1, 'cmd1'));
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd1-all']);
+
+            commandSignal.set(cmd2);
+            await flush();
+
+            expect(args1).toEqual([{}]);
+            expect(args2).toEqual([undefined]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-all']);
+        });
+
+        it('should trigger the new command with the filter when it has no result yet', async () => {
+            const args1: unknown[] = [];
+            const args2: unknown[] = [];
+            const results: TestDto[][] = [];
+
+            const commandSignal = signal(createCommand(args1, 'cmd1'));
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            vs.filter({ name: 'A' });
+            await flush();
+
+            commandSignal.set(createCommand(args2, 'cmd2'));
+            await flush();
+
+            expect(args1).toEqual([{}, { name: 'A' }]);
+            expect(args2).toEqual([{ name: 'A' }]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
+        });
+
+        it('should trigger the new command with the filter, even though it has a result for another filter', async () => {
+            const args2: unknown[] = [];
+            const results: TestDto[][] = [];
+
+            const cmd2 = createCommand(args2, 'cmd2');
+            cmd2.trigger();
+            await flush();
+
+            const commandSignal = signal(createCommand([], 'cmd1'));
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            vs.filter({ name: 'A' });
+            await flush();
+
+            commandSignal.set(cmd2);
+            await flush();
+
+            expect(args2).toEqual([undefined, { name: 'A' }]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
+        });
+
+        it('should trigger the new command with the filter when the command changes while a load waits for the previous one', async () => {
+            const args1: unknown[] = [];
+            const args2: unknown[] = [];
+            const results: TestDto[][] = [];
+
+            const createSlowCommand = (args: unknown[], prefix: string) =>
+                TestBed.runInInjectionContext(() =>
+                    command.query.withManualTrigger((filter: any) => {
+                        args.push(filter);
+                        return of(createDtos([`${prefix}-${filter?.name ?? 'all'}`])).pipe(delay(1000));
+                    })
+                );
+            const commandSignal = signal(createSlowCommand(args1, 'cmd1'));
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            vs.filter({ name: 'A' });
+            await jest.advanceTimersByTimeAsync(400);
+            vs.filter({ name: 'B' });
+            await jest.advanceTimersByTimeAsync(400);
+            commandSignal.set(createSlowCommand(args2, 'cmd2'));
+            await flush();
+
+            expect(args1).toEqual([{}, { name: 'A' }]);
+            expect(args2).toEqual([{ name: 'B' }]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-B']);
+        });
+
+        it('should not show a result of the previous command that arrives after the switch', async () => {
+            const results: TestDto[][] = [];
+            const cmd1 = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) =>
+                    of(createDtos([`cmd1-${filter?.name ?? 'all'}`])).pipe(delay(200))
+                )
+            );
+            const commandSignal = signal(cmd1);
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            vs.filter({ name: 'A' });
+            // The load starts after the debounce, and cmd1 is still running when the command changes.
+            await jest.advanceTimersByTimeAsync(350);
+            const countBeforeSwitch = results.length;
+            commandSignal.set(createCommand([], 'cmd2'));
+            TestBed.tick();
+            await flush();
+
+            const namesAfterSwitch = results.slice(countBeforeSwitch).map((data) => data.map((d) => d.name));
+            expect(namesAfterSwitch).not.toContainEqual(['cmd1-A']);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-A']);
+        });
+
+        it('should ignore results of the previous command', async () => {
+            const results: TestDto[][] = [];
+
+            const cmd1 = createCommand([], 'cmd1');
+            const commandSignal = signal(cmd1);
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(commandSignal, { label: 'name' })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+
+            commandSignal.set(createCommand([], 'cmd2'));
+            await flush();
+
+            cmd1.trigger({ name: 'stale' });
+            await flush();
+
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd2-all']);
+        });
+
+        it('should clear the list when the command getter no longer provides a command', async () => {
+            const results: TestDto[][] = [];
+            const commandSignal = signal<ReturnType<typeof createCommand> | undefined>(createCommand([], 'cmd1'));
+
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(() => commandSignal() as ReturnType<typeof createCommand>, {
+                    label: 'name',
+                })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd1-all']);
+
+            commandSignal.set(undefined);
+            await flush();
+
+            expect(results.at(-1)).toEqual([]);
+        });
+
+        it('should load once the command getter provides a command', async () => {
+            const args: unknown[] = [];
+            const results: TestDto[][] = [];
+            const commandSignal = signal<ReturnType<typeof createCommand> | undefined>(undefined);
+
+            const vs = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(() => commandSignal() as ReturnType<typeof createCommand>, {
+                    label: 'name',
+                })
+            );
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+            expect(results.at(-1)).toEqual([]);
+
+            commandSignal.set(createCommand(args, 'cmd'));
+            await flush();
+
+            expect(args).toEqual([{}]);
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['cmd-all']);
         });
     });
 });
