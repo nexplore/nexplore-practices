@@ -595,6 +595,90 @@ describe('createCommandWithSignalsAndStatus', () => {
         });
     });
 
+    it('should settle a stopped run of an observable handler with the result it already delivered', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const subject = new Subject<number>();
+            const cmd = createCommandWithSignalsAndStatus(() => subject, { isCancellable: true });
+            const result = cmd.triggerAsync();
+
+            subject.next(1);
+            cmd.cancel();
+
+            expect(await result).toBe(1);
+            expect(isTriggerCancelled(result)).toBe(false);
+        });
+    });
+
+    it('should keep the new run busy and report the completion once when a result$ subscriber triggers an observable handler again', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const subjects: Subject<number>[] = [];
+            const afterExecuteHandler = jest.fn();
+            const cmd = createCommandWithSignalsAndStatus(
+                () => {
+                    const subject = new Subject<number>();
+                    subjects.push(subject);
+                    return subject;
+                },
+                {
+                    isCancellable: true,
+                    concurrentTriggerBehavior: { type: 'cancelRunning' },
+                    afterExecuteHandler,
+                }
+            );
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => completedCount++);
+            cmd.result$.subscribe((r) => r === 1 && cmd.trigger());
+
+            const first = cmd.triggerAsync();
+            subjects[0].next(1);
+            subjects[0].complete();
+
+            expect(await first).toBe(1);
+            expect(cmd.busy).toBe(true);
+            expect(completedCount).toBe(1);
+            expect(afterExecuteHandler).not.toHaveBeenCalled();
+        });
+    });
+
+    it('should report the completion once when a result$ subscriber triggers a promise handler again', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const cmd = createCommandWithSignalsAndStatus(
+                (n: number) => (n === 1 ? Promise.resolve(n) : new Promise<number>(() => undefined)),
+                { isCancellable: true, concurrentTriggerBehavior: { type: 'cancelRunning' } }
+            );
+            let completedCount = 0;
+            cmd.completed$.subscribe(() => completedCount++);
+            cmd.result$.subscribe((r) => r === 1 && cmd.trigger(2));
+
+            await cmd.triggerAsync(1);
+
+            expect(completedCount).toBe(1);
+            expect(cmd.busy).toBe(true);
+        });
+    });
+
+    it('should not cancel the running run when triggered with an abort signal that already aborted', async () => {
+        await TestBed.runInInjectionContext(async () => {
+            const subject = new Subject<number>();
+            const cmd = createCommandWithSignalsAndStatus(() => subject, {
+                isCancellable: true,
+                concurrentTriggerBehavior: { type: 'cancelRunning' },
+            });
+            const running = cmd.triggerAsync();
+            const controller = new AbortController();
+            controller.abort();
+
+            const aborted = cmd.triggerAsync(undefined, { abortSignal: controller.signal });
+
+            expect(await aborted).toBeUndefined();
+            expect(isTriggerCancelled(aborted)).toBe(true);
+            expect(cmd.busy).toBe(true);
+            subject.next(1);
+            subject.complete();
+            expect(await running).toBe(1);
+        });
+    });
+
     describe('with an abort signal', () => {
         it('should cancel the run when the signal aborts', async () => {
             await TestBed.runInInjectionContext(async () => {

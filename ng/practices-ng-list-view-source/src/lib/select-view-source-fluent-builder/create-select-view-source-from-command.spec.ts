@@ -1096,7 +1096,53 @@ describe('createSelectViewSourceFromCommand', () => {
         expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
     });
 
+    it('should keep its list and end the busy state when the run of refresh() is cancelled', async () => {
+        const results: TestDto[][] = [];
+        const busy: boolean[] = [];
+        let slow = false;
+        const cmd = TestBed.runInInjectionContext(() =>
+            command.query.withManualTrigger((filter: any) =>
+                slow ? NEVER : of(createDtos([filter?.name ?? 'all'])).pipe(delay(50))
+            )
+        );
+        const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+        vs.pageData$.subscribe((data) => results.push(data));
+        vs.busy$.subscribe((b) => busy.push(b));
+        vs.filter({ name: 'A' });
+        await flush();
+
+        slow = true;
+        vs.refresh();
+        await jest.advanceTimersByTimeAsync(400);
+        expect(busy.at(-1)).toBe(true);
+
+        cmd.cancel();
+        await flush();
+
+        expect(busy.at(-1)).toBe(false);
+        expect(results.at(-1)?.map((d) => d.name)).toEqual(['A']);
+    });
+
     describe('with a command shared by more than one select view source', () => {
+        it('should show the results of another select view source when it does not trigger the command itself', async () => {
+            const args: unknown[] = [];
+            const cmd = createSharedCommand(args);
+            const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const b = TestBed.runInInjectionContext(() =>
+                createSelectViewSourceFromCommand(cmd, { label: 'name', triggerQueryCommandWithFilter: false })
+            );
+            const resultsB: TestDto[][] = [];
+            a.pageData$.subscribe();
+            b.pageData$.subscribe((data) => resultsB.push(data));
+            await flush();
+
+            a.filter({ name: 'a' });
+            await flush();
+
+            expect(args).toEqual([{}, { name: 'a' }]);
+            expect(resultsB.at(-1)?.map((d) => d.name)).toEqual(['a']);
+        });
+
         function createSharedCommand(handlerCalls: unknown[]) {
             return TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger((filter: any) => {

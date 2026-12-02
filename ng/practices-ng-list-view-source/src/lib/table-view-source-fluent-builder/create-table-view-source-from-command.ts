@@ -3,7 +3,9 @@ import { unwrapSignalLike, ValueOrGetter, ValueOrSignal } from '@nexplore/practi
 import { TypedFormGroup } from '@nexplore/practices-ng-forms';
 import { IListResult } from '../types';
 import { HasTypedQueryParams } from '../types-internal';
-import { commandToListResultObservable, refreshListViewSourceWhenCommandTriggered } from '../utils/command-list-util';
+import { commandToListResultObservable } from '../utils/command-list-util';
+import { createCommandLoader, reloadOnCommandChange, reloadOnNewResults } from '../utils/command-loader';
+import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { getDefaultQueryParams } from '../utils/internal-util';
 import { PersistParamsConfig } from './create-table-view-source-with-persisted-params';
 import { createExtendableTableViewSource, Extensions } from './extensions';
@@ -62,29 +64,40 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
     }
 
     const triggerQueryCommandWithFilter = config.triggerQueryCommandWithFilter ?? false;
+    const sortInMemory = config.sortInMemory ?? true;
+    const currentCommand = () => unwrapSignalLike(command);
+    const loader = createCommandLoader(currentCommand);
     let fetchOnNextLoad = false;
 
     const tableViewSource = createExtendableTableViewSource<TData, TFilter>(
         config,
         (params: any) => {
+            const cmd = currentCommand();
+            if (!triggerQueryCommandWithFilter) {
+                loader.setLoadedFilter(params.filter);
+                return cmd ? commandToListResultObservable(cmd, params, { sortInMemory }) : { data: [], total: 0 };
+            }
             const mayShowLatestResult = !fetchOnNextLoad;
             fetchOnNextLoad = false;
-            const cmd = unwrapSignalLike(command);
-            if (!cmd) {
-                return { data: [], total: 0 };
-            }
-            return commandToListResultObservable(cmd, params, {
-                sortInMemory: true,
-                ...config,
-                triggerQueryCommandWithFilter,
-                mayShowLatestResult,
-            });
+            return loader
+                .load(params.filter, mayShowLatestResult)
+                .pipe(
+                    sortInMemory
+                        ? arrayToInMemorySortedListResult<TData, TFilter>(params, { disableFiltering: true })
+                        : arrayToListResult()
+                );
         },
         getDefaultQueryParams(config as unknown as HasTypedQueryParams<TFilter, TOrdering>)
     );
 
     const reload = tableViewSource.refresh.bind(tableViewSource);
-    refreshListViewSourceWhenCommandTriggered(command, reload);
+    // Without triggering the command, the table view source shows any result of the command.
+    reloadOnNewResults(
+        currentCommand,
+        reload,
+        triggerQueryCommandWithFilter ? loader.isResultOfOtherListViewSource : undefined
+    );
+    reloadOnCommandChange(currentCommand, reload);
 
     tableViewSource.refresh = () => {
         fetchOnNextLoad = triggerQueryCommandWithFilter;

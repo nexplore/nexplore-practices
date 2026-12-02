@@ -6,6 +6,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { distinctUntilChanged, firstValueFrom, Observable, Subject, take, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AbstractCommand } from '../commands/abstract-command';
+import { isTriggerCancelled } from '../commands/command-impl';
 import { CommandInput, CommandOptions, CommandTriggerOptions } from '../commands/command.types';
 import * as command from './index';
 
@@ -483,6 +484,19 @@ describe('command', () => {
             });
             expect(results).toEqual([]);
             expect(errors).toEqual([]);
+        });
+
+        it('should count its run as cancelled when the run of the wrapped command is cancelled, even if it is not cancellable', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const inner = command.query.withManualTrigger((_: { id: number }) => new Subject<number>());
+                const cmd = command.fromInput(inner, { mapArguments: (id: number) => ({ id }), isCancellable: false });
+
+                const result = cmd.triggerAsync(1);
+                inner.cancel();
+
+                expect(await result).toBeUndefined();
+                expect(isTriggerCancelled(result)).toBe(true);
+            });
         });
     });
 

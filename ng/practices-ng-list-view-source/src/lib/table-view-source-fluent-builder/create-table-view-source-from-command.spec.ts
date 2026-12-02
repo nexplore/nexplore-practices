@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { command, QueryCommand } from '@nexplore/practices-ng-commands';
 import { delay, of } from 'rxjs';
@@ -325,6 +326,91 @@ describe('fromCommand', () => {
 
             expect(results.at(-1)).toBe(0);
             expect(errors).toEqual([]);
+        });
+
+        it('should not trigger each other endlessly when two table view sources share the command with different filters', async () => {
+            const args: unknown[] = [];
+            const resultsA: number[] = [];
+            const resultsB: number[] = [];
+            const cmd = createQuery(args);
+            const a = await createTable(cmd, resultsA);
+            const b = await createTable(cmd, resultsB);
+
+            a.filter({ count: 1 });
+            b.filter({ count: 2 });
+            await flush();
+            const callsAfterFilter = args.length;
+
+            await jest.advanceTimersByTimeAsync(10_000);
+            TestBed.tick();
+
+            expect(args.length).toBe(callsAfterFilter);
+            expect(resultsA.at(-1)).toBe(1);
+            expect(resultsB.at(-1)).toBe(2);
+        });
+
+        it('should keep its data and end the busy state when the run of refresh() is cancelled', async () => {
+            const args: unknown[] = [];
+            const results: number[] = [];
+            const busy: boolean[] = [];
+            let slow = false;
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger((filter: any) => {
+                    args.push(filter);
+                    const count = filter?.count ?? 0;
+                    const data = Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i));
+                    return of(data).pipe(delay(slow ? 100_000 : 50));
+                })
+            ) as QueryCommand<CountFilter, TestDto[]>;
+            const vs = await createTable(cmd, results);
+            vs.busy$.subscribe((b) => busy.push(b));
+            vs.filter({ count: 2 });
+            await flush();
+
+            slow = true;
+            vs.refresh();
+            await jest.advanceTimersByTimeAsync(400);
+            expect(busy.at(-1)).toBe(true);
+
+            cmd.cancel();
+            await flush();
+
+            expect(args).toEqual([{}, { count: 2 }, { count: 2 }]);
+            expect(busy.at(-1)).toBe(false);
+            expect(results.at(-1)).toBe(2);
+        });
+
+        it('should trigger the new command when the command changes and ignore a late result of the previous one', async () => {
+            const args1: unknown[] = [];
+            const args2: unknown[] = [];
+            const results: number[] = [];
+            const cmd1 = createQuery(args1, 1000);
+            const cmd2 = createQuery(args2);
+            const commandSignal = signal(cmd1);
+            const vs = TestBed.runInInjectionContext(() =>
+                createTableViewSourceFromCommand<TestDto, CountFilter>(commandSignal, {
+                    columns: ['name', 'age'],
+                    orderBy: 'name',
+                    triggerQueryCommandWithFilter: true,
+                })
+            );
+            vs.pageData$.subscribe((data) => results.push(data.length));
+            await flush();
+
+            vs.filter({ count: 1 });
+            await jest.advanceTimersByTimeAsync(400);
+            commandSignal.set(cmd2);
+            await flush();
+            await flush();
+
+            expect(args1).toEqual([{}, { count: 1 }]);
+            expect(args2).toEqual([{ count: 1 }]);
+            expect(results.at(-1)).toBe(1);
+
+            cmd1.trigger({ count: 5 });
+            await flush();
+
+            expect(results.at(-1)).toBe(1);
         });
     });
 });
