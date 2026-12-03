@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import type { IsActiveMatchOptions } from '@angular/router';
-import { provideRouter, RouterModule } from '@angular/router';
+import { provideRouter, RouterModule, withHashLocation } from '@angular/router';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
 
@@ -10,7 +10,7 @@ import { PuibeFooterComponent } from './footer.component';
 import { PuibeFooterLanguageMenuItemDirective } from './footer-language-menu-item.directive';
 import { PuibeSidenavFooterComponent } from './sidenav-footer.component';
 
-/** Target of the footer links, so a click navigates without NG04002. */
+/** Target of the footer links and of the initial navigation, so the router finds a route (no NG04002). */
 @Component({ selector: 'puibe-footer-story-empty-route', standalone: true, template: '' })
 class EmptyRouteComponent {}
 
@@ -68,10 +68,19 @@ const meta: Meta<Args> = {
         }),
         // The routes have to be registered with the router of the application. Routes of a module in moduleMetadata
         // are not seen by it, so a click failed with NG04002.
+        // - The wildcard route matches the initial navigation, whose URL has no route.
+        // - The hash location keeps that path when a link is clicked, so the story survives a reload of the iframe.
         applicationConfig({
             providers: [
                 provideRouter(
-                    ['kontakt', 'datenschutz', 'impressum'].map((path) => ({ path, component: EmptyRouteComponent }))
+                    [
+                        ...['kontakt', 'datenschutz', 'impressum'].map((path) => ({
+                            path,
+                            component: EmptyRouteComponent,
+                        })),
+                        { path: '**', component: EmptyRouteComponent },
+                    ],
+                    withHashLocation()
                 ),
             ],
         }),

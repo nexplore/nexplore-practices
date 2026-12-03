@@ -1,12 +1,12 @@
-import { signal, untracked } from '@angular/core';
 import type { AbstractCommand } from '@nexplore/practices-ng-commands';
 import type { ValueOrGetter, ValueOrSignal } from '@nexplore/practices-ng-common-util';
 import { unwrapSignalLike } from '@nexplore/practices-ng-common-util';
 import type { TypedFormGroup } from '@nexplore/practices-ng-forms';
-import { tap } from 'rxjs/operators';
 import type { IListResult } from '../types';
 import type { HasTypedQueryParams } from '../types-internal';
-import { commandToListResultObservable, refreshListViewSourceWhenCommandTriggered } from '../utils/command-list-util';
+import { commandToListResultObservable } from '../utils/command-list-util';
+import { createCommandLoader, reloadOnCommandChange, reloadOnNewResults } from '../utils/command-loader';
+import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { getDefaultQueryParams } from '../utils/internal-util';
 import type { PersistParamsConfig } from './create-table-view-source-with-persisted-params';
 import type { Extensions } from './extensions';
@@ -45,7 +45,12 @@ export function createTableViewSourceFromCommand<TData, TArgs>(
  *
  * Notice: By default does NOT trigger the query command automatically (unless the command was created with `withAutoTrigger`).
  *
- * This can be overridden by setting `config.triggerQueryCommandWithFilter` to `true`.
+ * This can be overridden by setting `config.triggerQueryCommandWithFilter` to `true`. The table view source then triggers the query command
+ * with its filter whenever it loads, unless the command already has a result for that filter (e.g. from `withAutoTrigger`, or after only the
+ * ordering or page changed). While the command runs with other arguments, it waits for that run first, unless the command uses
+ * `cancelRunning` and the filter is set. So a command that never completes (e.g. a store) keeps the table view source busy when it
+ * needs another filter. `refresh()` always triggers it. Table view sources that share a command ignore the results that
+ * another one loaded for a different filter.
  *
  * @param command The query command to use.
  * @param config The configuration for the TableViewSource.
@@ -63,21 +68,45 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
         return createTableViewSourceFactoryFluentApi<TData, TArgs>(command);
     }
 
-    const isBeingTriggerredByListViewSourceSignal = signal(false);
+    const triggerQueryCommandWithFilter = config.triggerQueryCommandWithFilter ?? false;
+    const sortInMemory = config.sortInMemory ?? true;
+    const currentCommand = () => unwrapSignalLike(command);
+    const loader = createCommandLoader(currentCommand);
+
     const tableViewSource = createExtendableTableViewSource<TData, TFilter>(
         config,
         (params: any) => {
-            untracked(() => isBeingTriggerredByListViewSourceSignal.set(true));
-            return commandToListResultObservable(unwrapSignalLike(command), params, {
-                sortInMemory: true,
-                triggerQueryCommandWithFilter: false,
-                ...config,
-            }).pipe(tap(() => setTimeout(() => isBeingTriggerredByListViewSourceSignal.set(false))));
+            const cmd = currentCommand();
+            if (!triggerQueryCommandWithFilter) {
+                loader.setLoadedFilter(params.filter);
+                return cmd ? commandToListResultObservable(cmd, params, { sortInMemory }) : { data: [], total: 0 };
+            }
+            return loader
+                .load(params.filter)
+                .pipe(
+                    sortInMemory
+                        ? arrayToInMemorySortedListResult<TData, TFilter>(params, { disableFiltering: true })
+                        : arrayToListResult()
+                );
         },
         getDefaultQueryParams(config as unknown as HasTypedQueryParams<TFilter, TOrdering>)
     );
 
-    refreshListViewSourceWhenCommandTriggered(tableViewSource, command, isBeingTriggerredByListViewSourceSignal);
+    const reload = tableViewSource.refresh.bind(tableViewSource);
+    // Without triggering the command, the table view source shows any result of the command.
+    reloadOnNewResults(
+        currentCommand,
+        reload,
+        triggerQueryCommandWithFilter ? loader.isResultOfOtherListViewSource : undefined
+    );
+    reloadOnCommandChange(currentCommand, reload);
+
+    tableViewSource.refresh = () => {
+        if (triggerQueryCommandWithFilter) {
+            loader.requestFreshResult();
+        }
+        reload();
+    };
 
     return tableViewSource;
 }

@@ -5,6 +5,18 @@ import { asapScheduler, combineLatest, distinctUntilChanged, map, observeOn, of,
 import type { PuiFormFieldService } from './form-field.service';
 import { PuiReadonlyDirective } from './readonly.directive';
 
+/**
+ * Removes the validators of a form field while it is readonly (`PuiReadonlyDirective`), so a readonly field doesn't make
+ * the form invalid, and puts them back when the field is editable again.
+ *
+ * @param validatorsToPreserve Validators (sync or async) that keep their identity: they are removed while readonly as well,
+ * but put back as the same functions, so e.g. `hasValidator(Validators.required)` is `true` again afterwards.
+ * Passing an own list replaces the default `[Validators.required, Validators.requiredTrue]`.
+ *
+ * All other validators are put back as **one** composed validator (the former `control.validator`, and
+ * `control.asyncValidator` for the async ones). After readonly → editable, e.g. `hasValidator(maxLength)` returns `false`
+ * and `removeValidators(maxLength)` does nothing; they still validate.
+ */
 export const removeValidatorsOnReadonlyFieldsBehavior =
     (validatorsToPreserve: Array<ValidatorFn | AsyncValidatorFn> = [Validators.required, Validators.requiredTrue]) =>
     (formFieldService: PuiFormFieldService) => {

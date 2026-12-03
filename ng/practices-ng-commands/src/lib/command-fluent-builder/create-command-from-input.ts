@@ -3,7 +3,7 @@ import { deepMerge } from '@nexplore/practices-ng-common-util';
 import { trace } from '@nexplore/practices-ng-logging';
 import { runWithoutStatus, StatusHubService } from '@nexplore/practices-ng-status';
 import { AbstractCommand } from '../commands/abstract-command';
-import { CommandImpl } from '../commands/command-impl';
+import { CommandImpl, resultOrThrowIfCancelled } from '../commands/command-impl';
 import type { ILegacyCommand } from '../commands/command-internal.types';
 import type { Command, CommandInput, CommandOptions } from '../commands/command.types';
 import { createCommandWithSignalsAndStatus } from '../commands/create-command-with-signals-and-status-util';
@@ -33,7 +33,9 @@ export function createCommandFromInput<TInnerArgs, TResult, TArgs = TInnerArgs>(
     if (options?.mapArguments) {
         return createCommandWithSignalsAndStatus((args: TArgs, abort: AbortSignal) => {
             if (commandInput instanceof AbstractCommand) {
-                return commandInput.triggerAsync(options.mapArguments!(args), { abortSignal: abort });
+                return resultOrThrowIfCancelled(
+                    commandInput.triggerAsync(options.mapArguments!(args), { abortSignal: abort })
+                );
             } else if (typeof commandInput === 'function') {
                 return commandInput(options.mapArguments!(args), abort);
             } else if (isLegacyCommandLike(commandInput)) {
@@ -50,7 +52,10 @@ export function createCommandFromInput<TInnerArgs, TResult, TArgs = TInnerArgs>(
             const statusHub = inject(StatusHubService);
             return createCommandWithSignalsAndStatus(
                 (args: TArgs, abort: AbortSignal) =>
-                    runWithoutStatus(() => commandInput.triggerAsync(args as any, { abortSignal: abort }), statusHub),
+                    runWithoutStatus(
+                        () => resultOrThrowIfCancelled(commandInput.triggerAsync(args as any, { abortSignal: abort })),
+                        statusHub
+                    ),
                 deepMerge(
                     { status: (commandInput.options as unknown as CommandOptions<TArgs>)?.status },
                     mergedOptions
