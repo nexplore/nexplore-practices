@@ -41,7 +41,7 @@ export function getLatestStatusEventsList$(aggregatedStatusMap$: Observable<Stat
                         isObjShallowEqual(
                             ev,
                             ev2,
-                            (key) => !key.startsWith('_') && key !== 'timestamp',
+                            (key) => !key.startsWith('_') && key !== 'timestamp' && key !== 'id',
                             config.eventPropertyComparator
                         )
                 );

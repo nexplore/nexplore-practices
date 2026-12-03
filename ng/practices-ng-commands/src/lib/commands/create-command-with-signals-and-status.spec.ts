@@ -653,4 +653,93 @@ describe('createCommandWithSignalsAndStatus', () => {
 
         expect(results).toEqual([undefined, new Error('error'), 'completed']);
     });
+
+    describe('lastInvokedWithArgs', () => {
+        it('should be undefined before the first result', () => {
+            TestBed.runInInjectionContext(() => {
+                const cmd = createCommandWithSignalsAndStatus((args: string) => args);
+                expect(cmd.lastInvokedWithArgs).toBeUndefined();
+            });
+        });
+
+        it.each([
+            ['a sync result', (args: string) => `${args}!`],
+            ['a promise', (args: string) => Promise.resolve(`${args}!`)],
+            ['an observable', (args: string) => timer(10).pipe(map(() => `${args}!`))],
+        ])('should hold the arguments of the run that produced the result for %s', async (_, handler) => {
+            await TestBed.runInInjectionContext(async () => {
+                const cmd = createCommandWithSignalsAndStatus<string, string>(handler);
+                const pending = cmd.triggerAsync('A');
+                jest.advanceTimersByTime(10);
+                await pending;
+
+                expect(cmd.result).toBe('A!');
+                expect(cmd.lastInvokedWithArgs).toBe('A');
+            });
+        });
+
+        it('should already hold the arguments when result$ emits', () => {
+            TestBed.runInInjectionContext(() => {
+                const cmd = createCommandWithSignalsAndStatus((args: string) => args);
+                const seen: (string | undefined)[] = [];
+                cmd.result$.subscribe(() => seen.push(cmd.lastInvokedWithArgs));
+
+                cmd.trigger('A');
+                cmd.trigger('B');
+
+                expect(seen).toEqual(['A', 'B']);
+            });
+        });
+
+        it('should hold the arguments of the run for every result of an observable', () => {
+            TestBed.runInInjectionContext(() => {
+                const source = new Subject<string>();
+                const cmd = createCommandWithSignalsAndStatus((args: string) =>
+                    source.pipe(map((r) => `${args}:${r}`))
+                );
+                const seen: (string | undefined)[] = [];
+                cmd.result$.subscribe((r) => seen.push(`${r} (${cmd.lastInvokedWithArgs})`));
+
+                cmd.trigger('A');
+                source.next('1');
+                source.next('2');
+
+                expect(seen).toEqual(['A:1 (A)', 'A:2 (A)']);
+            });
+        });
+
+        it('should keep the arguments of the previous result when a run fails', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const cmd = createCommandWithSignalsAndStatus((args: string) => {
+                    if (args === 'fail') {
+                        throw new Error('error');
+                    }
+                    return args;
+                });
+
+                await cmd.triggerAsync('A');
+                await expect(cmd.triggerAsync('fail')).rejects.toThrow('error');
+
+                expect(cmd.result).toBe('A');
+                expect(cmd.lastInvokedWithArgs).toBe('A');
+            });
+        });
+
+        it('should hold the arguments of the new run when a running run is cancelled', () => {
+            TestBed.runInInjectionContext(() => {
+                const cmd = createCommandWithSignalsAndStatus(
+                    (args: string) => timer(100).pipe(map(() => `${args}!`)),
+                    { isCancellable: true, concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                );
+
+                cmd.trigger('A');
+                jest.advanceTimersByTime(50);
+                cmd.trigger('B');
+                jest.advanceTimersByTime(100);
+
+                expect(cmd.result).toBe('B!');
+                expect(cmd.lastInvokedWithArgs).toBe('B');
+            });
+        });
+    });
 });

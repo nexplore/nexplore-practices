@@ -106,6 +106,11 @@ export class PuibeFileInputDirective implements OnInit, ControlValueAccessor {
             invert: true,
         });
 
+        // The field always shows the file name or the placeholder, so the label cannot be displayed as a placeholder.
+        // The form field can outlive this input (e.g. when switching to another input type), so release the label again.
+        const releaseLabel = this._formFieldService.requireLabelAlwaysVisible();
+        this._destroy$.subscribe(releaseLabel);
+
         // Hide native file input content to hide the default button and label
         setClassNames({ ['opacity-0']: true }, this.inputElement);
 

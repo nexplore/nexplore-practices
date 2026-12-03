@@ -124,7 +124,7 @@ export class PuibeStatusHubComponent {
         debounceTime(this.alertThrottleTimeMs) // Debounce to prevent extreme fast flickering
     );
 
-    readonly trackByFn = (i: number, item: StatusEvent): number | undefined => item.timestamp ?? i;
+    readonly trackByFn = (i: number, item: StatusEvent): number | undefined => item.id ?? item.timestamp ?? i;
 
     private _getProgressMessage(status: AggregatedStatusInfo): string | null {
         if (status.progressMessage) {

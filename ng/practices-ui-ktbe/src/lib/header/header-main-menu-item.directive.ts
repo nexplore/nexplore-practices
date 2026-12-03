@@ -1,10 +1,9 @@
-import { Directive, ElementRef, HostBinding, Input, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { IsActiveMatchOptions } from '@angular/router';
+import { Directive, DoCheck, ElementRef, HostBinding, Input, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { takeUntil } from 'rxjs';
 
-import { MenuItemService } from '../menu-item.service';
+import { MenuItemRouterLink, MenuItemRouterLinkActiveOptions, MenuItemService } from '../menu-item.service';
 import {
     createScreenReaderTextElement,
     removeParentElementFromDom,
@@ -30,20 +29,31 @@ const withoutAnimationClassNames = 'after:border-b-0';
     selector: 'a[puibeHeaderMainMenuItem], button[puibeHeaderMainMenuItem]',
     providers: [DestroyService, MenuItemService],
 })
-export class PuibeHeaderMainMenuItemDirective implements OnInit, OnDestroy {
+export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDestroy {
     @HostBinding('class')
     className: string = classNames;
 
-    @Input('navLink')
+    /** Link of the item. With Angular's `RouterLink` on the same element, its URL is used for the active state. */
     @Input()
-    set routerLink(value: string) {
+    set routerLink(value: MenuItemRouterLink) {
         this._menuItemService.setRouterLink(value);
     }
 
-    @Input('navLinkActiveOptions')
+    /** Marks the item as active for this URL, without Angular's `RouterLink`. Takes precedence over `routerLink`. */
     @Input()
-    set routerLinkActiveOptions(value: IsActiveMatchOptions) {
+    set navLink(value: MenuItemRouterLink) {
+        this._menuItemService.setNavLink(value);
+    }
+
+    @Input()
+    set routerLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
         this._menuItemService.setRouterLinkActiveOptions(value);
+    }
+
+    /** Options for `navLink`. Takes precedence over `routerLinkActiveOptions`. */
+    @Input()
+    set navLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
+        this._menuItemService.setNavLinkActiveOptions(value);
     }
 
     @Input()
@@ -52,15 +62,42 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, OnDestroy {
     }
 
     @Input()
-    withAnimation = true;
+    set withAnimation(value: boolean) {
+        this._withAnimation = value;
+        this._reapplyClassNames();
+    }
+    get withAnimation(): boolean {
+        return this._withAnimation;
+    }
+    private _withAnimation = true;
+
+    /** Last emitted active state, to re-apply the classes when a styling input changes. */
+    private _isActive: boolean | null = null;
 
     @Input()
-    isSmall = false;
+    set isSmall(value: boolean) {
+        this._isSmall = value;
+        this._reapplyClassNames();
+    }
+    get isSmall(): boolean {
+        return this._isSmall;
+    }
+    private _isSmall = false;
 
     @Input()
-    isIcon = false;
+    set isIcon(value: boolean) {
+        this._isIcon = value;
+        this._reapplyClassNames();
+    }
+    get isIcon(): boolean {
+        return this._isIcon;
+    }
+    private _isIcon = false;
 
     private screenReaderTextElement: HTMLSpanElement;
+    /** The `li` wrapper, set once the host is wrapped. */
+    private _listItem: HTMLLIElement | null = null;
+    private _listItemHeightClassName: string | null = null;
 
     constructor(
         private _destroy$: DestroyService,
@@ -71,18 +108,52 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, OnDestroy {
     ) {}
 
     ngOnInit(): void {
-        const liClassNames = ['inline-block'].concat(this.isIcon ? (this.isSmall ? ['h-6'] : ['h-8']) : []);
-        wrapHostWithListItemElement(this._elementRef, this._renderer, ...liClassNames);
+        wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block').then((listItem) => {
+            this._listItem = listItem;
+            this._setListItemClassNames();
+        });
         this.screenReaderTextElement = createScreenReaderTextElement(this._elementRef, this._renderer);
 
         this._menuItemService.routerLinkActive$.pipe(takeUntil(this._destroy$)).subscribe((isActive) => {
+            this._isActive = isActive;
             setScreenReaderText(isActive, this.screenReaderTextElement, this._translate);
             this.setClassNames(isActive);
         });
     }
 
+    ngDoCheck(): void {
+        this._menuItemService.checkAngularRouterLink();
+    }
+
     ngOnDestroy(): void {
         removeParentElementFromDom(this._elementRef, this._renderer);
+    }
+
+    /** Sets the height of the `li` wrapper of an icon, once the host is wrapped. */
+    private _setListItemClassNames() {
+        if (!this._listItem) {
+            return;
+        }
+        const heightClassName = this.isIcon ? (this.isSmall ? 'h-6' : 'h-8') : null;
+        if (heightClassName === this._listItemHeightClassName) {
+            return;
+        }
+        // Only the class set here is removed, as an existing `li` may have its own classes.
+        if (this._listItemHeightClassName) {
+            this._listItem.classList.remove(this._listItemHeightClassName);
+        }
+        if (heightClassName) {
+            this._listItem.classList.add(heightClassName);
+        }
+        this._listItemHeightClassName = heightClassName;
+    }
+
+    /** Re-applies the classes after a styling input changed, once the active state is known. */
+    private _reapplyClassNames() {
+        this._setListItemClassNames();
+        if (this._isActive != null) {
+            this.setClassNames(this._isActive);
+        }
     }
 
     private setClassNames(isActive: boolean) {

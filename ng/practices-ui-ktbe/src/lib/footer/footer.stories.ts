@@ -1,13 +1,18 @@
+import { Component } from '@angular/core';
 import type { IsActiveMatchOptions } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter, RouterModule } from '@angular/router';
 import type { Meta, StoryObj } from '@storybook/angular';
-import { moduleMetadata } from '@storybook/angular';
+import { applicationConfig, moduleMetadata } from '@storybook/angular';
 
 import { PuibeFooterCopyrightDirective } from './footer-copyright.directive';
 import { PuibeFooterMenuItemDirective } from './footer-menu-item.directive';
 import { PuibeFooterComponent } from './footer.component';
 import { PuibeFooterLanguageMenuItemDirective } from './footer-language-menu-item.directive';
 import { PuibeSidenavFooterComponent } from './sidenav-footer.component';
+
+/** Target of the footer links, so a click navigates without NG04002. */
+@Component({ selector: 'puibe-footer-story-empty-route', standalone: true, template: '' })
+class EmptyRouteComponent {}
 
 type Args = {
     copyright: string;
@@ -58,7 +63,16 @@ const meta: Meta<Args> = {
                 PuibeFooterCopyrightDirective,
                 PuibeFooterMenuItemDirective,
                 PuibeFooterLanguageMenuItemDirective,
-                RouterTestingModule,
+                RouterModule,
+            ],
+        }),
+        // The routes have to be registered with the router of the application. Routes of a module in moduleMetadata
+        // are not seen by it, so a click failed with NG04002.
+        applicationConfig({
+            providers: [
+                provideRouter(
+                    ['kontakt', 'datenschutz', 'impressum'].map((path) => ({ path, component: EmptyRouteComponent }))
+                ),
             ],
         }),
     ],
@@ -90,17 +104,17 @@ export const Footer: Story = {
         footerMenuItems: [
             {
                 label: 'Kontakt',
-                routerLink: '/?path=kontakt',
+                routerLink: '/kontakt',
                 withAnimation: true,
             },
             {
                 label: 'Datenschutz',
-                routerLink: '/?path=datenschutz',
+                routerLink: '/datenschutz',
                 withAnimation: true,
             },
             {
                 label: 'Impressum',
-                routerLink: '/?path=impressum',
+                routerLink: '/impressum',
             },
         ],
     },
@@ -113,17 +127,17 @@ export const FooterWithFlexBreakpointLg: Story = {
         footerMenuItems: [
             {
                 label: 'Kontakt',
-                routerLink: '/?path=kontakt',
+                routerLink: '/kontakt',
                 withAnimation: true,
             },
             {
                 label: 'Datenschutz',
-                routerLink: '/?path=datenschutz',
+                routerLink: '/datenschutz',
                 withAnimation: true,
             },
             {
                 label: 'Impressum',
-                routerLink: '/?path=impressum',
+                routerLink: '/impressum',
             },
         ],
     },
@@ -135,17 +149,17 @@ export const SidenavFooter: Story = {
         footerMenuItems: [
             {
                 label: 'Kontakt',
-                routerLink: '/?path=kontakt',
+                routerLink: '/kontakt',
                 withAnimation: true,
             },
             {
                 label: 'Datenschutz',
-                routerLink: '/?path=datenschutz',
+                routerLink: '/datenschutz',
                 withAnimation: true,
             },
             {
                 label: 'Impressum',
-                routerLink: '/?path=impressum',
+                routerLink: '/impressum',
             },
         ],
     },
