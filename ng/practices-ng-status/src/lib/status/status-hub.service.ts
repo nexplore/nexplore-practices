@@ -7,6 +7,8 @@ import { ErrorMessage, StatusProgressOptions, SuccessMessage } from './types';
 import { AggregatedStatusInfo, StatusEvent, StatusEventExt, StatusHubConfig } from './model';
 import { getLatestStatusEventsList$, StatusMap } from './status-hub.util-internal';
 
+let nextStatusEventId = 0;
+
 @Injectable({
     providedIn: 'root',
 })
@@ -318,6 +320,7 @@ export class StatusHubService {
             autohide: options?.autohide ?? statusEvent.success !== undefined,
             statusCategory: options?.statusCategory,
             timestamp: performance.now(),
+            id: ++nextStatusEventId,
             dismiss: this._aggregatedStatusMapSubject.value?.['dismiss'] ?? (() => this.removeStatus(operationId)),
         };
 

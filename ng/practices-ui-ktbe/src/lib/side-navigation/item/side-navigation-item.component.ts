@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, HostBinding, Input, O
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuibeIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
+import { IconSize } from '../../icons/icon.interface';
 
 @Component({
     standalone: true,
@@ -19,6 +20,8 @@ import { PuibeIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadc
     ],
 })
 export class PuibeSideNavigationItemComponent {
+    readonly IconSize = IconSize;
+
     @HostBinding('class')
     readonly className = 'flex gap-2 items-center outline-none bg-white';
 
