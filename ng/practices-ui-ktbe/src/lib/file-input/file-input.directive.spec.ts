@@ -12,25 +12,32 @@ describe('PuibeFileInputDirective', () => {
     let directive: PuibeFileInputDirective;
     let updateOverlayText: jest.Mock;
     let setOverlayText: jest.Mock;
+    let requireLabelAlwaysVisible: jest.Mock;
+    let releaseLabel: jest.Mock;
     let value$: Subject<File | string | null>;
+    let destroy$: Subject<void>;
 
     beforeEach(() => {
         updateOverlayText = jest.fn();
         setOverlayText = jest.fn();
+        releaseLabel = jest.fn();
+        requireLabelAlwaysVisible = jest.fn(() => releaseLabel);
         value$ = new Subject();
         const formFieldService = {
             updateOverlayText,
             setOverlayText,
             setIcon: jest.fn(),
+            requireLabelAlwaysVisible,
             value$,
             iconClick$: EMPTY,
         } as unknown as FormFieldService;
+        destroy$ = new Subject<void>();
         const translate = { instant: () => defaultPlaceholder } as unknown as TranslateService;
 
         directive = new PuibeFileInputDirective(
             new ElementRef(document.createElement('input')),
             formFieldService,
-            new Subject<void>() as unknown as DestroyService,
+            destroy$ as unknown as DestroyService,
             translate
         );
     });
@@ -107,6 +114,23 @@ describe('PuibeFileInputDirective', () => {
             value$.next(null);
 
             expect(updateOverlayText).toHaveBeenLastCalledWith({ text: defaultPlaceholder });
+        });
+    });
+
+    describe('label', () => {
+        it('requires the label to be always visible, since the field shows its own text', () => {
+            directive.ngOnInit();
+
+            expect(requireLabelAlwaysVisible).toHaveBeenCalledTimes(1);
+            expect(releaseLabel).not.toHaveBeenCalled();
+        });
+
+        it('releases its own request again when it is destroyed', () => {
+            directive.ngOnInit();
+
+            destroy$.next();
+
+            expect(releaseLabel).toHaveBeenCalledTimes(1);
         });
     });
 });

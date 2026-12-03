@@ -10,7 +10,6 @@ import { PuibeReadonlyDirective } from '../common/readonly.directive';
 
 type Args = {
     labelText: string;
-    labelAlwaysVisible: boolean;
     placeholder: string;
     value: string;
     required?: boolean;
@@ -26,7 +25,6 @@ const meta: Meta<Args> = {
     tags: ['autodocs'],
     argTypes: {
         labelText: { type: 'string' },
-        labelAlwaysVisible: { type: 'boolean', defaultValue: false },
         placeholder: { type: 'string' },
         value: {
             type: { name: 'enum', value: ['hallo.pdf', null] },
@@ -66,7 +64,7 @@ const meta: Meta<Args> = {
         },
         template: `
         <puibe-form-field class="w-1/2" [formGroup]="formGroup" [puibeReadonly]="readonly">
-            ${args.labelText ? `<label puibeLabel alwaysVisible="{{labelAlwaysVisible}}">${args.labelText}</label>` : ''}
+            ${args.labelText ? `<label puibeLabel>${args.labelText}</label>` : ''}
             <input puibeInput type="file"
                    formControlName="value"
                    [placeholder]="placeholder"/>

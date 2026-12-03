@@ -161,4 +161,89 @@ describe('MissingTranslationHandler', () => {
         const result = translate.instant('Base.Sample_Fallback');
         expect(result).toEqual(mockTranslation.Base.Sample_Fallback);
     });
+
+    it('should treat a key as missing instead of recursing, if two resource types rewrite to each other', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B' },
+                B: { rewriteTo: 'A' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Title')).toEqual('A.Sample_Title');
+        expect(translate.instant('B.Sample_Title')).toEqual('B.Sample_Title');
+    });
+
+    it('should treat a key as missing instead of recursing, if a resource type rewrites to itself', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'A' },
+            },
+            missingKeyTransformFn: (key: string) => `[${key}]`,
+        });
+
+        expect(translate.instant('A.Sample_Title')).toEqual('[A.Sample_Title]');
+    });
+
+    it('should treat a key as missing instead of recursing, if a resource type falls back to itself', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                Base: {
+                    rewriteTo: 'Other',
+                    fallbackTo: 'Base',
+                },
+            },
+        });
+
+        expect(translate.instant('Base.Sample_Title')).toEqual('Base.Sample_Title');
+    });
+
+    it('should treat a key as missing instead of recursing, if a cyclic rewrite makes the key longer each time', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B.Sub' },
+                B: { rewriteTo: 'A' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Title')).toEqual('A.Sample_Title');
+    });
+
+    it('should still use the fallback, if the rewrite-to type is part of a cycle', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B', fallbackTo: 'Fallback' },
+                B: { rewriteTo: 'A' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Bar')).toEqual(mockTranslation.Fallback.Sample_Bar);
+    });
+
+    it('should stop a repeating cycle right away instead of at the maximum depth', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'B', fallbackTo: 'B' },
+                B: { rewriteTo: 'A', fallbackTo: 'A' },
+            },
+        });
+        const handle = jest.spyOn(RewriteMissingTranslationHandler.prototype, 'handle');
+
+        expect(translate.instant('A.Sample_Title')).toEqual('A.Sample_Title');
+        // Every level tries both rewriteTo and fallbackTo, so stopping only at the maximum depth would take ~2^10 calls.
+        expect(handle.mock.calls.length).toBeLessThan(10);
+
+        handle.mockRestore();
+    });
+
+    it('should still resolve chained rewrites without a cycle', async () => {
+        await configureTestBed({
+            rewriteTypeConfig: {
+                A: { rewriteTo: 'Base' },
+                Base: { rewriteTo: 'Other' },
+            },
+        });
+
+        expect(translate.instant('A.Sample_Foo')).toEqual(mockTranslation.Other.Sample_Foo);
+    });
 });

@@ -3,7 +3,8 @@ import {
     Component,
     inject,
     Injector,
-    Input,
+    computed,
+    linkedSignal,
     model,
     runInInjectionContext,
     ChangeDetectionStrategy,
@@ -43,18 +44,76 @@ import { PuibeModalComponent } from './modal.component';
 export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any, TDialogData>, TDialogData = unknown> {
     private readonly _injector = inject(Injector);
 
-    @Input() title: DialogContent;
-    @Input() subtitle: DialogContent;
-    @Input() content: DialogContent;
-    @Input() contentInputs: unknown;
-    @Input() busy = false;
-    @Input() hideCloseButton: boolean;
+    // model() instead of input(): PuibeActionDialogService sets the values on the component instance.
+    readonly titleSignal = model<DialogContent>(undefined, { alias: 'title' });
+    readonly subtitleSignal = model<DialogContent>(undefined, { alias: 'subtitle' });
+    readonly contentSignal = model<DialogContent>(undefined, { alias: 'content' });
+    readonly contentInputsSignal = model<unknown>(undefined, { alias: 'contentInputs' });
+    readonly busySignal = model(false, { alias: 'busy' });
+    readonly hideCloseButtonSignal = model<boolean | undefined>(undefined, { alias: 'hideCloseButton' });
+    readonly actionsSignal = model<DialogAction<TAction>[] | undefined>(undefined, { alias: 'actions' });
+
+    private readonly _hasContentSignal = computed(() => !!this.contentSignal());
+    protected readonly isContentEmptySignal = linkedSignal({
+        source: this._hasContentSignal,
+        computation: () => false,
+    });
+
+    protected readonly hideDoubleDividerLineSignal = computed(
+        () => !this._hasContentSignal() || this.isContentEmptySignal()
+    );
+
+    set title(value: DialogContent) {
+        this.titleSignal.set(value);
+    }
+    get title(): DialogContent {
+        return this.titleSignal();
+    }
+
+    set subtitle(value: DialogContent) {
+        this.subtitleSignal.set(value);
+    }
+    get subtitle(): DialogContent {
+        return this.subtitleSignal();
+    }
+
+    set content(value: DialogContent) {
+        this.contentSignal.set(value);
+    }
+    get content(): DialogContent {
+        return this.contentSignal();
+    }
+
+    set contentInputs(value: unknown) {
+        this.contentInputsSignal.set(value);
+    }
+    get contentInputs(): unknown {
+        return this.contentInputsSignal();
+    }
+
+    set busy(value: boolean) {
+        this.busySignal.set(value);
+    }
+    get busy(): boolean {
+        return this.busySignal();
+    }
+
+    set hideCloseButton(value: boolean) {
+        this.hideCloseButtonSignal.set(value);
+    }
+    get hideCloseButton(): boolean {
+        return this.hideCloseButtonSignal();
+    }
+
+    set actions(value: DialogAction<TAction>[]) {
+        this.actionsSignal.set(value);
+    }
+    get actions(): DialogAction<TAction>[] {
+        return this.actionsSignal();
+    }
 
     data = inject<TDialogData>(DIALOG_DATA);
     dialogRef = inject(DialogRef);
-
-    @Input()
-    actions: DialogAction<TAction>[];
 
     public readonly commandInputSignal = model<CombinedCommandInput<TAction, any> | null>(null, { alias: 'command' });
     protected readonly commandSignal = command.fromInputSignal(this.commandInputSignal);
@@ -66,8 +125,6 @@ export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any
     get command(): Command<TAction, any> {
         return this.commandSignal();
     }
-
-    protected isContentEmpty: boolean;
 
     setActions(value: TAction[]) {
         runInInjectionContext(this._injector, () => {

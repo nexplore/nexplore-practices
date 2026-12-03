@@ -7,6 +7,6 @@
         "inlineSources": true,
         "types": []
     },
-    "exclude": ["src/test.ts", "**/*.spec.ts", "**/*.stories.ts"],
+    "exclude": ["src/test.ts", "src/test-setup.ts", "jest.config.ts", "**/*.spec.ts", "**/*.stories.ts"],
     "include": ["**/*.ts"]
 }

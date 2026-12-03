@@ -38,6 +38,14 @@ export abstract class AbstractCommand<
     abstract readonly error: Error | unknown | undefined;
     abstract readonly result: TResult | undefined;
 
+    /**
+     * The arguments of the invocation that produced `result`, if the command tracks them.
+     * They change together with `result`: an invocation that is still running, fails or is ignored does not change them.
+     */
+    get lastInvokedWithArgs(): TArgs | undefined {
+        return undefined;
+    }
+
     abstract readonly options: TOptions;
 
     trigger(): void;
