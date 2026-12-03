@@ -387,9 +387,9 @@ class TestLazyGuardShellComponent {
     imports: [RouterOutlet, PuiGlobalDirtyGuardDirective],
     template: `
         @if (showGuardedOutlet()) {
-        <router-outlet puiGlobalDirtyGuard [dirtyGuardHandler]="outletDialogHandler" />
+            <router-outlet puiGlobalDirtyGuard [dirtyGuardHandler]="outletDialogHandler" />
         } @else {
-        <router-outlet />
+            <router-outlet />
         }
     `,
 })

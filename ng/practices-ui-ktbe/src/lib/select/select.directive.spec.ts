@@ -1,78 +1,81 @@
-import { Component } from '@angular/core';
+import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DecimalPipe } from '@angular/common';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslateModule } from '@ngx-translate/core';
-import { FormFieldService } from '../form-field/form-field.service';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { providePractices } from '@nexplore/practices-ui';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { provideTranslateService } from '@ngx-translate/core';
+import { PuibeFormFieldComponent } from '../form-field/form-field.component';
+import { PuibeLabelDirective } from '../form-field/label.directive';
 import { PuibeSelectDirective } from './select.directive';
 
 @Component({
-    standalone: true,
-    imports: [NgSelectComponent, PuibeSelectDirective, ReactiveFormsModule],
-    providers: [FormFieldService, DecimalPipe],
-    template: `<ng-select puibeInput [items]="items" [formControl]="control" [loading]="loading"></ng-select>`,
+    imports: [ReactiveFormsModule, NgSelectModule, PuibeFormFieldComponent, PuibeLabelDirective, PuibeSelectDirective],
+    template: `
+        <puibe-form-field [formGroup]="formGroup">
+            <label puibeLabel>Food</label>
+            <ng-select puibeInput [items]="items" [panelClass]="panelClass" formControlName="value"></ng-select>
+        </puibe-form-field>
+    `,
 })
-class TestHostComponent {
-    items = ['A', 'B'];
-    control = new FormControl<string | null>(null, Validators.required);
-    loading = false;
+class HostComponent {
+    readonly ngSelect = viewChild.required(NgSelectComponent);
+    items = ['Pizza', 'Pasta'];
+    panelClass: unknown = { 'my-panel': true };
+    formGroup = new FormGroup({ value: new FormControl<string | null>(null, Validators.required) });
 }
 
 describe('PuibeSelectDirective', () => {
     beforeEach(() => {
-        TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+        TestBed.configureTestingModule({
+            providers: [provideTranslateService(), provideNoopAnimations(), providePractices()],
+        });
     });
 
-    async function setup() {
-        const fixture = TestBed.createComponent(TestHostComponent);
+    async function render() {
+        const fixture = TestBed.createComponent(HostComponent);
         fixture.detectChanges();
         await fixture.whenStable();
-        const ngSelect = fixture.debugElement.children[0].componentInstance as NgSelectComponent;
-        const openPanel = async () => {
-            await fixture.whenStable();
-            fixture.detectChanges();
-            ngSelect.open();
-            fixture.detectChanges();
-            // ng-select copies the host classes to the panel after rendering
-            fixture.detectChanges();
-            return document.querySelector('.cdk-overlay-container ng-dropdown-panel') as HTMLElement;
-        };
-        return { fixture, host: fixture.nativeElement.querySelector('ng-select') as HTMLElement, openPanel };
+        fixture.detectChanges();
+        return fixture;
     }
 
-    afterEach(() => document.querySelector('.cdk-overlay-container')?.remove());
+    const panelClasses = (host: HostComponent) => host.ngSelect().panelClasses().split(' ').filter(Boolean).sort();
 
-    it('marks the panel in the overlay as invalid when the select is displayed as invalid', async () => {
-        const { fixture, host, openPanel } = await setup();
-        fixture.componentInstance.control.markAsTouched();
-        fixture.detectChanges();
+    it('keeps the panelClass of the application, also as object', async () => {
+        const fixture = await render();
 
-        const panel = await openPanel();
-
-        expect(host.classList).toContain('puibe-invalid');
-        expect(panel).not.toBeNull();
-        expect(panel.classList).toContain('puibe-invalid');
+        expect(panelClasses(fixture.componentInstance)).toContain('my-panel');
+        expect(panelClasses(fixture.componentInstance).join(' ')).not.toContain('object');
     });
 
-    it('does not mark the panel as invalid for a valid select', async () => {
-        const { fixture, host, openPanel } = await setup();
-        fixture.componentInstance.control.setValue('A');
+    it('follows changes of a bound panelClass', async () => {
+        const fixture = await render();
+
+        fixture.componentInstance.panelClass = 'other-panel';
+        fixture.detectChanges();
+        await fixture.whenStable();
         fixture.detectChanges();
 
-        const panel = await openPanel();
-
-        expect(host.classList).not.toContain('puibe-invalid');
-        expect(panel.classList).not.toContain('puibe-invalid');
+        expect(panelClasses(fixture.componentInstance)).toContain('other-panel');
+        expect(panelClasses(fixture.componentInstance)).not.toContain('my-panel');
     });
 
-    it('marks the panel in the overlay as loading', async () => {
-        const { fixture, openPanel } = await setup();
-        fixture.componentInstance.loading = true;
+    it('adds the invalid state to the panel when the select is displayed as invalid', async () => {
+        const fixture = await render();
+        fixture.componentInstance.formGroup.controls.value.setValue('Pizza');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(panelClasses(fixture.componentInstance)).not.toContain('puibe-display-invalid');
+
+        fixture.componentInstance.formGroup.controls.value.setValue(null);
+        fixture.detectChanges();
+        await fixture.whenStable();
         fixture.detectChanges();
 
-        const panel = await openPanel();
-
-        expect(panel.classList).toContain('puibe-loading');
+        expect(panelClasses(fixture.componentInstance)).toEqual(
+            expect.arrayContaining(['my-panel', 'puibe-display-invalid'])
+        );
     });
 });

@@ -18,51 +18,56 @@ npm install @nexplore/practices-ui
 
 ### Title Management - [`TitleService`](./src/lib/services/title.service.ts)
 
-A service implementing Angular's `TitleStrategy` for managing the page title with breadcrumb support:
+A service implementing Angular's `TitleStrategy` for managing the page title (from the route `title`) and the title of the
+breadcrumb leaf (`breadcrumbTitle$`). `providePractices()` registers it as `TitleStrategy`.
 
 ```typescript
 import { TitleService } from '@nexplore/practices-ui';
 import { Component, inject } from '@angular/core';
 
 @Component({...})
-export class AppComponent {
+export class UserDetailComponent {
   private readonly _titleService = inject(TitleService);
 
   ngOnInit() {
-    // Set the application title
-    this._titleService.setTitle('My Application');
+    // Set a custom page title (localized by default, also sets the breadcrumb title)
+    this._titleService.setTitle('Users.Labels_Details');
 
-    // Override the breadcrumb title for the current route
-    this._titleService.setBreadcrumbTitle('User Details');
+    // Set only the title of the breadcrumb leaf, without localization
+    this._titleService.setBreadcrumbTitle('Anna Muster', { localize: false });
   }
 }
 ```
 
+See [Translations](../../docs/Practices.Ui/Translations.md#titleservice) for the configuration.
+
 ### Translation Support - [`RewriteMissingTranslationHandler`](./src/lib/services/missing-translation.handler.ts)
 
-A custom `MissingTranslationHandler` which rewrites resource types for translations to work well with .NET resource file format:
+A `MissingTranslationHandler` for ngx-translate which rewrites the prefix (resource type) of keys without translation, e.g. to
+use the translations of your application for the keys of the Practices components:
 
 ```typescript
 import { providePractices } from '@nexplore/practices-ui';
 import { provideTranslateService } from '@ngx-translate/core';
 
-// In your app providers
 const providers = [
     provideTranslateService(),
     // List providePractices(...) after provideTranslateService(), otherwise
     // ngx-translate's default MissingTranslationHandler takes precedence.
     providePractices({
         rewriteResourceConfig: {
+            // "Practices.Labels_Save" is looked up as "App.Labels_Save", then as "Shared.Labels_Save"
             rewriteTypeConfig: {
-                Common: { rewriteTo: 'Shared' },
+                Practices: { rewriteTo: 'App', fallbackTo: 'Shared' },
             },
+            // Optional: how keys without any translation are displayed
+            missingKeyTransformFn: (key) => `[${key}]`,
         },
     }),
 ];
-
-// If a "Common.*" key is missing, the handler tries the "Shared.*" key instead,
-// e.g. a missing "Common.Buttons_Save" falls back to "Shared.Buttons_Save".
 ```
+
+See [Translations](../../docs/Practices.Ui/Translations.md) for details.
 
 ### Component Lifecycle - [`DestroyService`](./src/lib/services/destroy.service.ts)
 
@@ -160,8 +165,8 @@ const saveCommand = command.action(() => saveUser(), {
 
 These features are now re-exported from dedicated packages and might be removed from this package in the future:
 
--   **ListViewSource**: Re-exported from [@nexplore/practices-ng-list-view-source](../practices-ng-list-view-source/README.md)
--   **StatusHubService**: Re-exported from [@nexplore/practices-ng-status](../practices-ng-status/README.md)
+- **ListViewSource**: Re-exported from [@nexplore/practices-ng-list-view-source](../practices-ng-list-view-source/README.md)
+- **StatusHubService**: Re-exported from [@nexplore/practices-ng-status](../practices-ng-status/README.md)
 
 For new code, it's recommended to import these directly from their respective packages.
 
@@ -169,8 +174,8 @@ For new code, it's recommended to import these directly from their respective pa
 
 This library complements the modern `practices-ng-*` packages and is used alongside:
 
--   **[@nexplore/practices-ui-ktbe](../practices-ui-ktbe/README.md)** - KTBE-styled UI component library
--   **[@nexplore/practices-ui-clarity](../practices-ui-clarity/README.md)** - Extensions for Clarity Design System
+- **[@nexplore/practices-ui-ktbe](../practices-ui-ktbe/README.md)** - KTBE-styled UI component library
+- **[@nexplore/practices-ui-clarity](../practices-ui-clarity/README.md)** - Extensions for Clarity Design System
 
 ## Running unit tests
 

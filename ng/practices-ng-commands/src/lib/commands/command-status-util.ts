@@ -1,11 +1,13 @@
 import { inject } from '@angular/core';
 import { deepMerge, enhance } from '@nexplore/practices-ng-common-util';
-import { StatusEvent, StatusHubService, StatusProgressOptions } from '@nexplore/practices-ng-status';
-import { combineLatest, Observable, Subscription } from 'rxjs';
+import type { StatusEvent, StatusProgressOptions } from '@nexplore/practices-ng-status';
+import { StatusHubService } from '@nexplore/practices-ng-status';
+import type { Observable } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 import { finalize, first, map, startWith, switchMap, takeUntil } from 'rxjs/operators';
 
-import { AbstractCommand } from './abstract-command';
-import { CommandOptions } from './command.types';
+import type { AbstractCommand } from './abstract-command';
+import type { CommandOptions } from './command.types';
 
 export type CommandWithStatusSubscription<TArgs, TResult> = AbstractCommand<TArgs, TResult> & {
     /**
@@ -43,6 +45,7 @@ export function enhanceCommandWithStatus<TArgs, TResult>(
     });
 
     command.addOnBeforeExecuteHandler(() => {
+        commandWithStatus._currentlyActiveStatusSubscription?.unsubscribe();
         commandWithStatus._currentlyActiveStatusSubscription = registerCommandOneTime(
             commandWithStatus,
             statusOptions,
@@ -51,8 +54,9 @@ export function enhanceCommandWithStatus<TArgs, TResult>(
     });
 
     command.addOnAfterExecuteHandler(() => {
-        if (commandWithStatus._currentlyActiveStatusSubscription) {
-            commandWithStatus._currentlyActiveStatusSubscription.unsubscribe();
+        // A run that ends after a newer run started (e.g. `cancelRunning`) leaves the status of the newer run.
+        if (!command.busy) {
+            commandWithStatus._currentlyActiveStatusSubscription?.unsubscribe();
         }
     });
 

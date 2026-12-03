@@ -1,6 +1,6 @@
-import { Observable } from 'rxjs';
-import { AbstractCommandOptions } from './command-internal.types';
-import { CommandAfterExecuteResult, CommandTriggerOptions } from './command.types';
+import type { Observable } from 'rxjs';
+import type { AbstractCommandOptions } from './command-internal.types';
+import type { CommandAfterExecuteResult, CommandTriggerOptions } from './command.types';
 
 export const ABORTED = undefined;
 
@@ -12,7 +12,7 @@ export const ABORTED = undefined;
 export abstract class AbstractCommand<
     TArgs,
     TResult,
-    TOptions extends AbstractCommandOptions<TArgs> = AbstractCommandOptions<TArgs>
+    TOptions extends AbstractCommandOptions<TArgs> = AbstractCommandOptions<TArgs>,
 > {
     /** Observable with the results of the handler function */
     abstract readonly result$: Observable<TResult>;
@@ -29,9 +29,16 @@ export abstract class AbstractCommand<
     /** Observable emitting whenever the handler throws an error */
     abstract readonly error$: Observable<Error>;
 
-    /** Triggers the command, returning a promise of the result or false if it was never triggered. */
+    /**
+     * Triggers the command, returning a promise of the result, or of `ABORTED` if it was never triggered or its run was cancelled.
+     * `ABORTED` is `undefined`: use `isTriggerAborted(promise)` to tell it apart from an `undefined` result.
+     */
     abstract triggerAsync: (args: TArgs, triggerOptions?: CommandTriggerOptions) => Promise<TResult | typeof ABORTED>;
 
+    /**
+     * Cancels the running run. For a cancellable command (e.g. a query), it stops the handler, ignores its late result or error,
+     * and settles the promise of its `triggerAsync` call with `ABORTED`.
+     */
     abstract cancel: () => void;
 
     abstract readonly busy: boolean;
