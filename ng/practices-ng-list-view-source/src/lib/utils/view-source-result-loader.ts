@@ -11,19 +11,19 @@ type QueryResult<TData> = TData[] | null | undefined;
  * The latest run that a list view source (select or table) started, per command.
  * Lets the other list view sources of the same command recognize its result, so they don't trigger each other endlessly.
  */
-const listViewSourceRuns = new WeakMap<AbstractCommand<any, any>, { owner: object; filter: unknown }>();
+const listViewSourceRuns = new WeakMap<
+    AbstractCommand<any, any>,
+    { owner: object; filter: unknown; running: boolean }
+>();
 
 /**
- * Loads the result of a query command for the filter of one list view source (`selectViewSource.fromCommand`, and
- * `tableViewSource.fromCommand` with `triggerQueryCommandWithFilter`):
- * - shows `command.result` when the command produced it for the filter (see `AbstractCommand.lastInvokedWithArgs`),
- * - keeps showing its own result when another list view source of the command replaced it with the result of another filter,
- * - waits for a running run, unless the command cancels running runs and the filter is set,
- * - and otherwise triggers the command with the filter.
- *
- * A run of its own that is cancelled without a result keeps the data, or loads again after the run that replaced it.
+ * Loads the result of a query command for the filter of one list view source (select, or table with `triggerQueryCommandWithFilter`).
+ * It shows a result the command already holds for the filter, skips results that another list view source of the command
+ * loaded (`isResultOfOtherListViewSource`), waits for a running run when needed (`mustWaitFor`), and otherwise triggers the command.
  */
-export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCommand<TArgs, TData> | undefined) {
+export function createViewSourceResultLoader<TArgs, TData>(
+    currentCommand: () => QueryCommand<TArgs, TData> | undefined
+) {
     const owner = {};
 
     let runningOwnTrigger: { cmd: QueryCommand<TArgs, TData>; filter: unknown } | undefined;
@@ -49,7 +49,7 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
     };
 
     /** Drops what a previous command delivers after the command changed, until the reload replaces the load. */
-    const whileCurrent = <T>(cmd: QueryCommand<TArgs, TData>) => filter<T>(() => currentCommand() === cmd);
+    const dropAfterCommandChanges = <T>(cmd: QueryCommand<TArgs, TData>) => filter<T>(() => currentCommand() === cmd);
 
     const showLatestResult = (cmd: QueryCommand<TArgs, TData>, filter: unknown) => {
         remember(cmd, filter, cmd.result);
@@ -62,8 +62,22 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
     const isOwnTriggerRunningWith = (cmd: QueryCommand<TArgs, TData>, filter: unknown) =>
         runningOwnTrigger?.cmd === cmd && runningOwnTrigger.filter === filter;
 
+    /** Whether the latest run that a list view source of the command started with a set filter still runs. */
+    const isListViewSourceRunWithFilterRunning = (cmd: QueryCommand<TArgs, TData>) => {
+        const run = listViewSourceRuns.get(cmd);
+        return run !== undefined && run.running && !isEmptyFilter(run.filter);
+    };
+
+    /**
+     * Whether to wait for the running run instead of triggering the command. A command that cancels running runs waits for
+     * an empty filter only when the running run is not one of a list view source with a set filter (e.g. it is the run of
+     * `withAutoTrigger`), so a search run that never completes doesn't keep the list view source busy.
+     */
     const mustWaitFor = (cmd: QueryCommand<TArgs, TData>, filter: unknown) =>
-        cmd.busy && (isOwnTriggerRunningWith(cmd, filter) || !cancelsRunning(cmd) || isEmptyFilter(filter));
+        cmd.busy &&
+        (isOwnTriggerRunningWith(cmd, filter) ||
+            !cancelsRunning(cmd) ||
+            (isEmptyFilter(filter) && !isListViewSourceRunWithFilterRunning(cmd)));
 
     const loadAfterCompletionOf = (cmd: QueryCommand<TArgs, TData>, filter: unknown): Observable<QueryResult<TData>> =>
         cmd.completed$.pipe(
@@ -74,10 +88,12 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
         );
 
     const triggerWithFilter = (cmd: QueryCommand<TArgs, TData>, filter: unknown): Observable<QueryResult<TData>> => {
-        listViewSourceRuns.set(cmd, { owner, filter });
+        const listViewSourceRun = { owner, filter, running: true };
+        listViewSourceRuns.set(cmd, listViewSourceRun);
         freshResultRequested = false;
         const ownTrigger = (runningOwnTrigger = { cmd, filter });
         const forgetOwnTrigger = () => {
+            listViewSourceRun.running = false;
             if (runningOwnTrigger === ownTrigger) {
                 runningOwnTrigger = undefined;
             }
@@ -85,7 +101,7 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
         const run = triggerAndWatch(cmd, filter as TArgs);
         run.then(forgetOwnTrigger, forgetOwnTrigger);
         return from(run).pipe(
-            whileCurrent(cmd),
+            dropAfterCommandChanges(cmd),
             switchMap((outcome): Observable<QueryResult<TData>> => {
                 switch (outcome.kind) {
                     case 'produced':
@@ -96,8 +112,13 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
                         remember(cmd, filter, []);
                         return of([]);
                     case 'aborted':
-                        // Another run replaced it (`cancelRunning`): load again once that one completes. Otherwise keep the data.
-                        return cmd.busy ? loadAfterCompletionOf(cmd, filter) : EMPTY;
+                        // Another run replaced it (`cancelRunning`): load again once that one completed, also when it already
+                        // completed (e.g. the run of another list view source, whose result this one skips).
+                        // A run that was only cancelled keeps the data.
+                        if (cmd.busy) {
+                            return loadAfterCompletionOf(cmd, filter);
+                        }
+                        return outcome.replaced ? load(filter) : EMPTY;
                 }
             })
         );
@@ -122,7 +143,6 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
     };
 
     return {
-        /** Loads the result for the filter. */
         load(filter: unknown): Observable<QueryResult<TData>> {
             loadedFilter = filter;
             return load(filter);
@@ -144,8 +164,8 @@ export function createCommandLoader<TArgs, TData>(currentCommand: () => QueryCom
 
 /** How a run that a list view source triggered ended. */
 type RunOutcome<TResult> =
-    /** The run was cancelled or never started: it has no result. */
-    | { kind: 'aborted' }
+    /** The run was cancelled or never started: it has no result. `replaced` when another run started after it. */
+    | { kind: 'aborted'; replaced: boolean }
     /** The run produced its result for the arguments. */
     | { kind: 'produced'; result: TResult | undefined }
     /** The run completed without a result for the arguments (e.g. an observable handler that completed without emitting). */
@@ -166,11 +186,14 @@ function triggerAndWatch<TArgs, TResult>(
             emitted = true;
         }
     });
+    // Counts the runs that start from now on: the own run, and the runs that start after it.
+    let startedRuns = 0;
+    subscription.add(cmd.triggered$.subscribe(() => startedRuns++));
     const trigger = cmd.triggerAsync(args);
     trigger.finally(() => subscription.unsubscribe()).catch(() => undefined);
     return trigger.then((result): RunOutcome<TResult> => {
         if (isTriggerAborted(trigger)) {
-            return { kind: 'aborted' };
+            return { kind: 'aborted', replaced: startedRuns > 1 };
         }
         const lastArgs = cmd.lastInvokedWithArgs;
         if (emitted || lastArgs === args || lastArgs === undefined) {
@@ -203,7 +226,6 @@ export function reloadOnNewResults<TCommand extends AbstractCommand<any, any>>(
     });
 }
 
-/** Reloads the list view source when the signal or getter returns another command. */
 export function reloadOnCommandChange<TCommand>(currentCommand: () => TCommand | undefined, reload: () => void) {
     let previous: { command: TCommand | undefined } | undefined;
     effect(() => {

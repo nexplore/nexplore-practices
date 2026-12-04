@@ -1109,6 +1109,90 @@ describe('createCommandWithSignalsAndStatus', () => {
                 expect(handler.mock.calls.map(([n]) => n)).toEqual([0, 1]);
             });
         });
+
+        it('should not give the place back to a queued trigger that was aborted before (waitForRunning)', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const subject = new Subject<string>();
+                const handler = jest.fn((args: string) => (args === 'running' ? subject : args));
+                const cmd = createCommandWithSignalsAndStatus(handler, {
+                    concurrentTriggerBehavior: { type: 'waitForRunning', onlyWhenParamsChanged: true },
+                });
+                cmd.trigger('running');
+                const controllerA = new AbortController();
+                const controllerB = new AbortController();
+                const a = cmd.triggerAsync('a', { abortSignal: controllerA.signal });
+                const b = cmd.triggerAsync('b', { abortSignal: controllerB.signal });
+                controllerA.abort();
+                controllerB.abort();
+                await a;
+                await b;
+
+                const again = cmd.triggerAsync('a');
+                subject.next('running');
+                subject.complete();
+
+                expect(await again).toBe('a');
+                expect(isTriggerAborted(again)).toBe(false);
+                expect(handler.mock.calls.map(([args]) => args)).toEqual(['running', 'a']);
+            });
+        });
+
+        it('should wait again when a run started before the queued trigger resumed (waitForRunning)', async () => {
+            await TestBed.runInInjectionContext(async () => {
+                const first = new Subject<number>();
+                const second = new Subject<number>();
+                const handler = jest.fn((n: number) => (n === 0 ? first : n === 2 ? second : n));
+                const cmd = createCommandWithSignalsAndStatus(handler, {
+                    concurrentTriggerBehavior: { type: 'waitForRunning' },
+                    afterExecuteHandler: ({ args }) => {
+                        if (args === 0) {
+                            // Starts right away, since the command is no longer busy.
+                            cmd.trigger(2);
+                        }
+                    },
+                });
+                cmd.trigger(0);
+                const queued = cmd.triggerAsync(1);
+
+                first.next(0);
+                first.complete();
+                await Promise.resolve();
+                await Promise.resolve();
+
+                expect(handler.mock.calls.map(([n]) => n)).toEqual([0, 2]);
+                expect(cmd.busy).toBe(true);
+
+                second.next(2);
+                second.complete();
+
+                expect(await queued).toBe(1);
+                expect(handler.mock.calls.map(([n]) => n)).toEqual([0, 2, 1]);
+            });
+        });
+    });
+
+    describe('when nobody awaits the run', () => {
+        it('should leave the error of trigger() unhandled, so it reaches the global error handler', async () => {
+            jest.useRealTimers();
+            const error = new Error('failed');
+            const unhandled: unknown[] = [];
+            // Zone.js reports an unhandled rejection to the zone it happened in, which `NgZone` forwards to the `ErrorHandler`.
+            const zone = (globalThis as any).Zone.current.fork({
+                name: 'unhandled-rejection',
+                onHandleError: (_parent: unknown, _current: unknown, _target: unknown, err: any) => {
+                    unhandled.push(err?.rejection ?? err);
+                    return false;
+                },
+            });
+            const cmd = TestBed.runInInjectionContext(() =>
+                createCommandWithSignalsAndStatus<void, void>(() => Promise.reject(error))
+            );
+
+            zone.run(() => cmd.trigger());
+            await new Promise((resolve) => setTimeout(resolve, 10));
+
+            expect(unhandled).toEqual([error]);
+        });
     });
 
     describe('with an abort signal', () => {

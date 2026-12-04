@@ -4,7 +4,11 @@ import { TypedFormGroup } from '@nexplore/practices-ng-forms';
 import { IListResult } from '../types';
 import { HasTypedQueryParams } from '../types-internal';
 import { commandToListResultObservable } from '../utils/command-list-util';
-import { createCommandLoader, reloadOnCommandChange, reloadOnNewResults } from '../utils/command-loader';
+import {
+    createViewSourceResultLoader,
+    reloadOnCommandChange,
+    reloadOnNewResults,
+} from '../utils/view-source-result-loader';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { getDefaultQueryParams } from '../utils/internal-util';
 import { PersistParamsConfig } from './create-table-view-source-with-persisted-params';
@@ -46,7 +50,8 @@ export function createTableViewSourceFromCommand<TData, TArgs>(
  * This can be overridden by setting `config.triggerQueryCommandWithFilter` to `true`. The table view source then triggers the query command
  * with its filter whenever it loads, unless the command already has a result for that filter (e.g. from `withAutoTrigger`, or after only the
  * ordering or page changed). While the command runs with other arguments, it waits for that run first, unless the command uses
- * `cancelRunning` and the filter is set. So a command that never completes (e.g. a store) keeps the table view source busy when it
+ * `cancelRunning` and either the filter is set, or the running run is one that a list view source started with a set filter.
+ * So a command that never completes (e.g. a store) keeps the table view source busy when it
  * needs another filter. `refresh()` always triggers it. Table view sources that share a command ignore the results that
  * another one loaded for a different filter.
  *
@@ -69,7 +74,7 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
     const triggerQueryCommandWithFilter = config.triggerQueryCommandWithFilter ?? false;
     const sortInMemory = config.sortInMemory ?? true;
     const currentCommand = () => unwrapSignalLike(command);
-    const loader = createCommandLoader(currentCommand);
+    const loader = createViewSourceResultLoader(currentCommand);
 
     const tableViewSource = createExtendableTableViewSource<TData, TFilter>(
         config,

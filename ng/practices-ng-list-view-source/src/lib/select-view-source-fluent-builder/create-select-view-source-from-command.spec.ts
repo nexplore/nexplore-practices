@@ -1483,6 +1483,73 @@ describe('createSelectViewSourceFromCommand', () => {
             expect(args.slice(-3)).toEqual([{ name: 'a' }, { name: 'b' }, { name: 'a' }]);
         });
 
+        it('should load its filter again when the run of another select view source replaced its run and completed first (not cancellable)', async () => {
+            const args: unknown[] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(
+                    (filter: any) => {
+                        args.push(filter);
+                        const name = filter?.name ?? 'all';
+                        return of(createDtos([name])).pipe(delay(name === 'a' ? 1000 : 50));
+                    },
+                    { isCancellable: false, concurrentTriggerBehavior: { type: 'cancelRunning' } } as any
+                )
+            );
+            const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const b = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            const resultsA: TestDto[][] = [];
+            const resultsB: TestDto[][] = [];
+            a.pageData$.subscribe((data) => resultsA.push(data));
+            b.pageData$.subscribe((data) => resultsB.push(data));
+            await flush();
+            await flush();
+
+            a.filter({ name: 'a' });
+            await jest.advanceTimersByTimeAsync(400);
+            // Replaces the run of `a` without stopping it, and completes before it.
+            b.filter({ name: 'b' });
+            await flush();
+            await flush();
+            await flush();
+
+            expect(resultsB.at(-1)?.map((d) => d.name)).toEqual(['b']);
+            expect(resultsA.at(-1)?.map((d) => d.name)).toEqual(['a']);
+            expect(args.slice(-3)).toEqual([{ name: 'a' }, { name: 'b' }, { name: 'a' }]);
+        });
+
+        it('should not stay busy when the search is cleared while a search run that never completes still runs (cancelRunning)', async () => {
+            const args: unknown[] = [];
+            const results: TestDto[][] = [];
+            const cmd = TestBed.runInInjectionContext(() =>
+                command.query.withManualTrigger(
+                    (filter: any) => {
+                        args.push(filter);
+                        // A store: a search keeps running and delivers updates.
+                        return filter?.name
+                            ? concat(of(createDtos([filter.name])), NEVER)
+                            : of(createDtos(['all'])).pipe(delay(50));
+                    },
+                    { concurrentTriggerBehavior: { type: 'cancelRunning' } }
+                )
+            );
+            const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
+            vs.pageData$.subscribe((data) => results.push(data));
+            await flush();
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+
+            vs.filter({ name: 'abc' });
+            await flush();
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['abc']);
+
+            // E.g. the dropdown closed after the search (`puibeSelectViewSource`).
+            vs.filter({ name: '' });
+            await flush();
+
+            expect(results.at(-1)?.map((d) => d.name)).toEqual(['all']);
+            expect(args.at(-1)).toEqual({ name: '' });
+            expect(cmd.busy).toBe(false);
+        });
+
         it('should trigger the command on refresh() even while its own run with the same filter is still running', async () => {
             const args: unknown[] = [];
             const cmd = TestBed.runInInjectionContext(() =>

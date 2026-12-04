@@ -2,7 +2,11 @@ import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { Observable, of } from 'rxjs';
 import { commandToListResultObservable } from '../utils/command-list-util';
-import { createCommandLoader, reloadOnCommandChange, reloadOnNewResults } from '../utils/command-loader';
+import {
+    createViewSourceResultLoader,
+    reloadOnCommandChange,
+    reloadOnNewResults,
+} from '../utils/view-source-result-loader';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { createSelectViewSourceInternal } from './extensions';
 import {
@@ -63,7 +67,7 @@ export function createSelectViewSourceFromCommand<
 ): SelectViewSourceWithSignals<TData, TFilter> {
     const options = { sortInMemory: false, triggerQueryCommandWithFilter: true, ...config };
     const currentCommand = () => unwrapSignalLike(command) as QueryCommand<TArgs, TData> | undefined;
-    const loader = createCommandLoader(currentCommand);
+    const loader = createViewSourceResultLoader(currentCommand);
 
     const toListResult = (result$: Observable<TData[] | null | undefined>, params: any) =>
         result$.pipe(
@@ -78,7 +82,9 @@ export function createSelectViewSourceFromCommand<
             if (!options.triggerQueryCommandWithFilter) {
                 loader.setLoadedFilter(params.filter);
                 const cmd = currentCommand();
-                return cmd ? commandToListResultObservable(cmd, params, options) : toListResult(of([]), params);
+                return cmd
+                    ? commandToListResultObservable(cmd, params, { sortInMemory: options.sortInMemory })
+                    : toListResult(of([]), params);
             }
             return toListResult(loader.load(params.filter), params);
         },
