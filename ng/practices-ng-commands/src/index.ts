@@ -12,6 +12,7 @@ export * from './lib/command-fluent-builder/create-save-form-command';
 export * from './lib/command-fluent-builder/create-command-from-input-signal';
 export * from './lib/command-fluent-builder/create-command-from-input';
 export * from './lib/commands/abstract-command';
+export { isTriggerAborted } from './lib/commands/command-impl';
 export * from './lib/commands/is-command-util';
 export * from './lib/commands/command.types';
 export * from './lib/directives/click-command.directive';

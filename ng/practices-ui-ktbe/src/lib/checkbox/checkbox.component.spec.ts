@@ -144,5 +144,17 @@ describe('PuibeCheckboxComponent', () => {
 
             expect(errorTexts()).toEqual([]);
         }));
+
+        it('should show the errors when the checkbox loses the focus without a change', fakeAsync(() => {
+            setup({ hideInvalidIfUntouched: true });
+            swapForm(createForm(false, true));
+            expect(errorTexts()).toEqual([]);
+
+            input().dispatchEvent(new FocusEvent('blur'));
+            render();
+
+            expect(fixture.componentInstance.form().controls.accepted.touched).toBe(true);
+            expect(errorTexts()).toEqual(['Messages.Validation_Required']);
+        }));
     });
 });
