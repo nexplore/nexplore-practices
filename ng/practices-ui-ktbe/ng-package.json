@@ -6,6 +6,7 @@
         "./tailwind.config.cjs",
         "./tailwind.config.js",
         "./tailwind-tooltip-arrow.plugin.cjs",
+        "./tailwind-tooltip-arrow.plugin.js",
         "./tailwind-scale.plugin.cjs"
     ],
     "lib": {
