@@ -1,7 +1,9 @@
 name: "labeler"
 
+# pull_request instead of pull_request_target: GitHub blocks pull_request_target on public
+# repositories by default. PRs from branches of this repository still get a write token.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -12,6 +14,8 @@ permissions:
 jobs:
   label:
     name: Label PRs
+    # PRs from forks only get a read-only token and could not set labels
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-slim
     steps:
       - name: Apply Labels Based on PR File Paths
