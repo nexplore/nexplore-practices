@@ -17,3 +17,11 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css';
 @config './tailwind.config.cjs';
+
+/*
+ * The preset replaces the breakpoints (xs to xl), but Tailwind 4 keeps the `2xl` breakpoint of its default theme.
+ * Remove it, so that `2xl:` classes do nothing, as with Tailwind 3 (13.x).
+ */
+@theme {
+    --breakpoint-2xl: initial;
+}

@@ -5,6 +5,8 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { providePractices } from '@nexplore/practices-ui';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { provideTranslateService } from '@ngx-translate/core';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { PuibeFormFieldComponent } from '../form-field/form-field.component';
 import { PuibeLabelDirective } from '../form-field/label.directive';
 import { PuibeSelectDirective } from './select.directive';
@@ -14,7 +16,13 @@ import { PuibeSelectDirective } from './select.directive';
     template: `
         <puibe-form-field [formGroup]="formGroup">
             <label puibeLabel>Food</label>
-            <ng-select puibeInput [items]="items" [panelClass]="panelClass" formControlName="value"></ng-select>
+            <ng-select
+                puibeInput
+                [items]="items"
+                [panelClass]="panelClass"
+                [loading]="loading"
+                formControlName="value"
+            ></ng-select>
         </puibe-form-field>
     `,
 })
@@ -22,6 +30,7 @@ class HostComponent {
     readonly ngSelect = viewChild.required(NgSelectComponent);
     items = ['Pizza', 'Pasta'];
     panelClass: unknown = { 'my-panel': true };
+    loading = false;
     formGroup = new FormGroup({ value: new FormControl<string | null>(null, Validators.required) });
 }
 
@@ -77,5 +86,47 @@ describe('PuibeSelectDirective', () => {
         expect(panelClasses(fixture.componentInstance)).toEqual(
             expect.arrayContaining(['my-panel', 'puibe-display-invalid'])
         );
+    });
+
+    it('adds the loading state to the panel', async () => {
+        const fixture = await render();
+        expect(panelClasses(fixture.componentInstance)).not.toContain('puibe-loading');
+
+        fixture.componentInstance.loading = true;
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(panelClasses(fixture.componentInstance)).toContain('puibe-loading');
+    });
+
+    // ng-select 21 (still allowed as peer dependency) renders the panel inside the ng-select and copies no host classes
+    // to it. The styles are not applied in Jest, so the rules are checked in the stylesheet.
+    describe('styles for a panel inside the ng-select (ng-select 21)', () => {
+        const css = readFileSync(join(__dirname, 'select.directive.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '');
+        const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selectors, body]) => ({
+            selectors: selectors.split(',').map((s) => s.trim()),
+            body,
+        }));
+        const selectorsOf = (declaration: string) =>
+            rules.filter((rule) => rule.body.includes(declaration)).flatMap((rule) => rule.selectors);
+
+        it('marks the panel as invalid', () => {
+            expect(selectorsOf('border-red')).toEqual(
+                expect.arrayContaining([
+                    '.ng-dropdown-panel.puibe-display-invalid',
+                    '.ng-select.puibe-display-invalid .ng-dropdown-panel',
+                ])
+            );
+        });
+
+        it('marks the panel as loading', () => {
+            expect(selectorsOf('animate-pulse')).toEqual(
+                expect.arrayContaining([
+                    '.ng-dropdown-panel.puibe-loading .ng-dropdown-panel-items',
+                    '.ng-select.puibe-loading .ng-dropdown-panel .ng-dropdown-panel-items',
+                ])
+            );
+        });
     });
 });

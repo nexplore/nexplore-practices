@@ -17,6 +17,7 @@ Version 14.0.0 builds `practices-ui-ktbe` with Tailwind CSS 4. The components lo
 -   [Behaviour changes](#behaviour-changes)
 -   [Prettier](#prettier)
 -   [Action dialog: the actions are no longer converted in place](#action-dialog-the-actions-are-no-longer-converted-in-place)
+-   [Select: the `puibe-invalid` class is renamed to `puibe-display-invalid`](#select-the-puibe-invalid-class-is-renamed-to-puibe-display-invalid)
 -   [Removed deprecated APIs](#removed-deprecated-apis)
 
 ### Before you start: create a visual baseline
@@ -104,7 +105,7 @@ Tailwind 4 is configured in CSS. The library now ships `tailwind.css`, which loa
 
 Tailwind 4 detects the sources of your application automatically (it ignores `node_modules` and everything in `.gitignore`). The sources of the library are registered by the preset, so the `content` entry for `@nexplore/practices-ui-ktbe` is not needed anymore.
 
-If your application has its own Tailwind customizations (theme values, plugins), keep a `tailwind.config.js` that uses the KTBE preset and load it with `@config` instead of importing the shipped stylesheet. Copy the imports from `node_modules/@nexplore/practices-ui-ktbe/tailwind.css` so that the utilities stay un-layered (see [Behaviour changes](#behaviour-changes)):
+If your application has its own Tailwind customizations (theme values, plugins), keep a `tailwind.config.js` that uses the KTBE preset and load it with `@config` instead of importing the shipped stylesheet. Copy the imports from `node_modules/@nexplore/practices-ui-ktbe/tailwind.css` so that the utilities stay un-layered (see [Behaviour changes](#behaviour-changes)), and the `@theme` block, which removes the `2xl` breakpoint that Tailwind 4 keeps from its default theme:
 
 ```css
 @layer theme, base, components, utilities;
@@ -112,6 +113,10 @@ If your application has its own Tailwind customizations (theme values, plugins),
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css';
 @config '../tailwind.config.js';
+
+@theme {
+    --breakpoint-2xl: initial;
+}
 ```
 
 ```js
@@ -177,6 +182,7 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 -   **Kept from Tailwind 3 by the KTBE preset**, so that applications look the same after the update:
     -   `scale-*`, `scale-x-*` and `scale-y-*` scale with `transform` (Tailwind 4 uses the `scale` property, which renders the text of focused and hovered buttons bolder). Negative values (`-scale-*`) use the Tailwind 4 implementation; don't combine them with a positive scale utility on the same element.
     -   The fallbacks of the `sans` font family after Roboto are the ones of Tailwind 3 (Tailwind 4.3 changed its default stack, so glyphs missing in Roboto, e.g. arrows, came from another font).
+    -   Only the breakpoints of the preset (`xs` to `xl`) exist. Tailwind 4 keeps the `2xl` breakpoint of its default theme, the shipped `tailwind.css` removes it, so `2xl:` classes still do nothing.
 
 ### Prettier
 
@@ -194,6 +200,10 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 `PuibeActionDialogService` no longer replaces the `command` of the action objects you pass in (e.g. a shared constant) with the created `Command`. It works on copies, so `action.command` stays the function or command you passed in. Read the commands from the dialog component if you need their state (e.g. `busy$`).
 
 `PUIBE_DIALOG_PRESETS.confirmDelete` can now be called outside of an injection context (e.g. in a click handler). It no longer converts the delete action into a `Command`: `config.actions.DELETE` is the function or command you passed in, and the `action-delete` status category is in the new `actionCommandOptions` of the configuration. The dialog creates the command when it opens. Nothing changes if you pass the preset to `PuibeActionDialogService`, also when you copy its `actions` or change its `actionTemplates`. As before, a `DELETE` action that you put in place of the one of the preset runs without the `action-delete` status category. If your code reads `config.actions.DELETE` as a `Command` (e.g. `busy$` or `trigger`), create the command yourself with `command.fromInput(...)`.
+
+### Select: the `puibe-invalid` class is renamed to `puibe-display-invalid`
+
+The select (`ng-select[puibeInput]`) marks itself as displayed invalid with the class `puibe-display-invalid` instead of `puibe-invalid` (13.2.0). ng-select copies it to the dropdown panel. Rename the class in your own styles, e.g. `.ng-dropdown-panel.puibe-invalid` becomes `.ng-dropdown-panel.puibe-display-invalid`.
 
 ### Removed deprecated APIs
 

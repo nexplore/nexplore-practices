@@ -43,6 +43,7 @@ How to install these libraries in your projects
   - Add `@import '@nexplore/practices-ui-ktbe/tailwind.css';` at the top of your projects main CSS. It loads Tailwind, the KTBE theme and the sources of the library, so no `tailwind.config.js` is needed in your project
   - Copy the Roboto-Fonts in `ng/samples-ktbe/src/assets/fonts` into your project
   - Copy the `@font-face` CSS in `ng/samples-ktbe/src/styles.css` into your projects main CSS and adjust the paths to the font files
+  - Add `@import '@angular/cdk/overlay-prebuilt.css';` to your projects main CSS (like `ng/samples-ktbe/src/styles.css`), the dialogs, flyouts and select panels are rendered in CDK overlays
 - If your project needs its own Tailwind customizations, create a `tailwind.config.js` with `presets: [require('@nexplore/practices-ui-ktbe/tailwind.config.js')]` and load it with `@config` instead of importing the shipped `tailwind.css` (see the [migration guide](./MigrationGuides.md#upgrading-to-1400))
 - Adjust your main.ts: Add `providePracticesKtbe({...}` to the providers array
 - You may also need the `provideAnimations()` from `@angular/platform-browser/animations`.
