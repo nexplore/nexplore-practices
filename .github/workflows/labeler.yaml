@@ -14,8 +14,8 @@ permissions:
 jobs:
   label:
     name: Label PRs
-    # PRs from forks only get a read-only token and could not set labels
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # PRs from forks and Dependabot only get a read-only token and could not set labels
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-slim
     steps:
       - name: Apply Labels Based on PR File Paths
