@@ -21,7 +21,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     private readonly _errorSubject = new Subject<Error>();
     private readonly _completedSubject = new Subject<void>();
     private readonly _triggeredSubject = new Subject<void>();
-    private readonly _triggeringSubject = new BehaviorSubject<{ args: TArgs } | null>(null);
+    private readonly _triggeringSubject = new BehaviorSubject<WaitingTrigger<TArgs> | null>(null);
 
     private _subscription?: Unsubscribable;
     private _latestResult?: TResult;
@@ -115,15 +115,33 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         triggerOptions?: CommandTriggerOptions
     ): Promise<TResult | typeof ABORTED> => {
         const run: CommandRun = { cancelled: false };
-        let settleDone: { resolve: (value: unknown) => void; reject: (err: unknown) => void } | undefined;
-        // Created first, so a trigger that joins the run (`onlyWhenParamsChanged`) finds it while the run still starts.
-        run.done = new Promise((resolve, reject) => (settleDone = { resolve, reject }));
-        run.done.catch(() => undefined);
-        const promise = this._triggerAsync(args, triggerOptions, run);
-        promise.then(settleDone?.resolve, settleDone?.reject);
+        const promise = this._triggerAndSettlePromise(args, triggerOptions, run);
         runsByTrigger.set(promise, run);
         return promise;
     };
+
+    /**
+     * Runs the trigger and settles `run.promise` like it. The returned promise gets no handler here,
+     * so the error of a run that nobody awaits (e.g. `trigger()`) still reaches the global error handler as an unhandled rejection.
+     */
+    private async _triggerAndSettlePromise(
+        args: TArgs,
+        triggerOptions: CommandTriggerOptions | undefined,
+        run: CommandRun
+    ): Promise<TResult | typeof ABORTED> {
+        let settlePromise: { resolve: (value: unknown) => void; reject: (err: unknown) => void } | undefined;
+        // Created first, so a trigger that joins the run (`onlyWhenParamsChanged`) finds it while the run still starts.
+        run.promise = new Promise((resolve, reject) => (settlePromise = { resolve, reject }));
+        run.promise.catch(() => undefined);
+        try {
+            const result = await this._triggerAsync(args, triggerOptions, run);
+            settlePromise?.resolve(result);
+            return result;
+        } catch (err) {
+            settlePromise?.reject(err);
+            throw err;
+        }
+    }
 
     private readonly _triggerAsync = async (
         args: TArgs,
@@ -147,10 +165,10 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                         run.cancelled = true;
                         return this.result;
                     }
-                } else if (this._runningRun?.done && this._runningRun.args === args) {
+                } else if (this._runningRun?.promise && this._runningRun.args === args) {
                     // The running run has the same arguments: its result is the result of this trigger.
                     const joined = this._runningRun;
-                    const outcome = await settledUnlessAborted(joined.done!, abortSignal);
+                    const outcome = await settledUnlessAborted(joined.promise!, abortSignal);
                     if (!('value' in outcome)) {
                         run.cancelled = true;
                         return ABORTED;
@@ -173,21 +191,33 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
 
             switch (this.options?.concurrentTriggerBehavior?.type) {
                 case 'waitForRunning': {
-                    const previousTrigger = this._triggeringSubject.value;
-                    const triggerInstance = { args };
+                    const triggerInstance: WaitingTrigger<TArgs> = {
+                        args,
+                        replaced: this._triggeringSubject.value ?? undefined,
+                    };
                     this._triggeringSubject.next(triggerInstance);
-                    if (await this._waitForCompletionUnlessAborted(abortSignal)) {
-                        // Gives the place back to the trigger it replaced, so that one still runs.
-                        if (this._triggeringSubject.value === triggerInstance) {
-                            this._triggeringSubject.next(previousTrigger);
+                    // Waits again while a run started in the meantime, e.g. by a trigger from an `afterExecuteHandler`.
+                    do {
+                        if (await this._waitForCompletionUnlessAborted(abortSignal)) {
+                            triggerInstance.gone = true;
+                            // Gives the place back to the latest trigger it replaced that still waits, so that one still runs.
+                            if (this._triggeringSubject.value === triggerInstance) {
+                                let replaced = triggerInstance.replaced;
+                                while (replaced?.gone) {
+                                    replaced = replaced.replaced;
+                                }
+                                this._triggeringSubject.next(replaced ?? null);
+                            }
+                            run.cancelled = true;
+                            return ABORTED;
                         }
-                        run.cancelled = true;
-                        return ABORTED;
-                    }
-                    if (this._triggeringSubject.value !== triggerInstance) {
-                        return getNotTriggeredValue();
-                    }
+                        if (this._triggeringSubject.value !== triggerInstance) {
+                            triggerInstance.gone = true;
+                            return getNotTriggeredValue();
+                        }
+                    } while (this.busy);
                     // It runs now, so no trigger waits anymore.
+                    triggerInstance.gone = true;
                     this._triggeringSubject.next(null);
                     break;
                 }
@@ -517,6 +547,15 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     }
 }
 
+/** A trigger that waits for the running run (`waitForRunning`). */
+type WaitingTrigger<TArgs> = {
+    args: TArgs;
+    /** The waiting trigger it replaced, which runs instead if this one is aborted. */
+    replaced?: WaitingTrigger<TArgs>;
+    /** Set when it no longer waits (aborted, replaced, or running). */
+    gone?: boolean;
+};
+
 /** A run of a command, started by `triggerAsync`. */
 type CommandRun = {
     /**
@@ -530,7 +569,7 @@ type CommandRun = {
     /** The arguments of the run, once it started. */
     args?: unknown;
     /** Settles like the promise of its `triggerAsync` call. Set before the run starts. */
-    done?: Promise<unknown>;
+    promise?: Promise<unknown>;
     /** The number of the run among the started runs of the command. */
     number?: number;
     /** Set when `cancel()` reported the end of a run it can't stop (the command is not cancellable). */

@@ -18,6 +18,7 @@
                 [disabled]="disabled$ | async"
                 [checked]="checked$ | async"
                 (change)="onChange()"
+                (blur)="onBlur()"
                 [attr.aria-describedby]="!isInGroup ? id + '-error' : groupId + '-error'"
             />
             <div

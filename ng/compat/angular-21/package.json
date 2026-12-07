@@ -26,8 +26,8 @@
         "zone.js": "0.16.0"
     },
     "devDependencies": {
-        "@angular/build": "21.2.0",
-        "@angular/cli": "21.2.0",
+        "@angular/build": "21.2.31",
+        "@angular/cli": "21.2.31",
         "@angular/compiler-cli": "21.2.0",
         "@tailwindcss/postcss": "4.1.0",
         "jsdom": "28.1.0",
