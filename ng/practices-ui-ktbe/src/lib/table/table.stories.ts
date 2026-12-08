@@ -124,6 +124,43 @@ export const StaticTable: Story = {
     }),
 };
 
+/**
+ * Columns, cells and rows can be hidden with `hidden` (also responsive, e.g. `max-md:hidden`):
+ * H2 is always hidden, H3 below the `md` breakpoint and the row C is hidden.
+ */
+export const StaticTableWithHiddenColumns: Story = {
+    render: (_args) => ({
+        template: `
+        <puibe-table>
+            <puibe-table-column>H1</puibe-table-column>
+            <puibe-table-column class="hidden">H2</puibe-table-column>
+            <puibe-table-column class="max-md:hidden">H3</puibe-table-column>
+            <puibe-table-column>H4</puibe-table-column>
+
+            <puibe-table-row>
+                <puibe-table-cell>A1</puibe-table-cell>
+                <puibe-table-cell class="hidden">A2</puibe-table-cell>
+                <puibe-table-cell class="max-md:hidden">A3</puibe-table-cell>
+                <puibe-table-cell>A4</puibe-table-cell>
+            </puibe-table-row>
+
+            <puibe-table-row>
+                <puibe-table-cell>B1</puibe-table-cell>
+                <puibe-table-cell [class.hidden]="true">B2</puibe-table-cell>
+                <puibe-table-cell class="max-md:hidden">B3</puibe-table-cell>
+                <puibe-table-cell>B4</puibe-table-cell>
+            </puibe-table-row>
+
+            <puibe-table-row class="hidden">
+                <puibe-table-cell>C1</puibe-table-cell>
+                <puibe-table-cell>C2</puibe-table-cell>
+                <puibe-table-cell>C3</puibe-table-cell>
+                <puibe-table-cell>C4</puibe-table-cell>
+            </puibe-table-row>
+        </puibe-table>`,
+    }),
+};
+
 export const StaticTableWithLongCellEntry: Story = {
     render: (_args) => ({
         template: `

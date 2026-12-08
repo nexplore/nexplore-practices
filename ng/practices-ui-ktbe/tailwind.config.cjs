@@ -253,8 +253,15 @@ module.exports = {
                 '.h4': headingStylingRules().h4,
                 '.h5': headingStylingRules().h5,
                 '.h6': headingStylingRules().h6,
-                '.scrollbar-thin': scrollbarThinRule(),
+                '.scrollbar-thin': {
+                    // Tailwind 4 has its own `scrollbar-thin` utility (`scrollbar-width: thin`), and as soon as `scrollbar-width` is set,
+                    // Chromium ignores the `::-webkit-scrollbar` styles. Reset it, so the KTBE scrollbar is shown as with Tailwind 3.
+                    scrollbarWidth: 'auto !important',
+                },
             });
+            // Base rules keep their flat selectors (Tailwind 4 nests the pseudo-element rules of a component, `&::-webkit-scrollbar`,
+            // which critical CSS inlining of production builds cannot read). They only apply to the plain `scrollbar-thin` class.
+            addBase(scrollbarThinPseudoElementRules('.scrollbar-thin'));
             addUtilities({
                 '.scrollbar-gutter-stable': {
                     'scrollbar-gutter': 'stable',
@@ -354,17 +361,16 @@ const headingStylingRules = () => {
     };
 };
 
-// TODO: Use `scrollbar-width: thin` once available in all browsers (https://caniuse.com/?search=scrollbar-width)
-const scrollbarThinRule = () => {
+const scrollbarThinPseudoElementRules = (selector) => {
     return {
-        '&::-webkit-scrollbar': {
+        [`${selector}::-webkit-scrollbar`]: {
             width: '.8rem',
             cursor: 'default',
         },
-        '&::-webkit-scrollbar-track': {
+        [`${selector}::-webkit-scrollbar-track`]: {
             background: colors['light-gray'],
         },
-        '&::-webkit-scrollbar-thumb': {
+        [`${selector}::-webkit-scrollbar-thumb`]: {
             background: colors['dark-gray-68'],
             transition: 'all 1s ease-in-out',
             border: '1px solid',
@@ -375,7 +381,7 @@ const scrollbarThinRule = () => {
             borderColor: 'transparent',
             clipPath: 'circle(40%)',
         },
-        '&::-webkit-scrollbar-thumb:hover': {
+        [`${selector}::-webkit-scrollbar-thumb:hover`]: {
             background: colors['dark-gray'],
             backgroundClip: 'padding-box',
         },

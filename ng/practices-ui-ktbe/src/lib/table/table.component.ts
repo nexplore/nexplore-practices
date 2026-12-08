@@ -35,6 +35,8 @@ export type TableInteractionEvent =
     standalone: true,
     selector: 'puibe-table',
     templateUrl: './table.component.html',
+    // In the `components` layer, so that utilities like `hidden` on the host override it (Tailwind 4 sorts `hidden` before `table`).
+    styles: '@layer components { :host { display: table; } }',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [PageService, DestroyService],
     imports: [
@@ -55,7 +57,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
     private readonly _statusOptionsSubject = new BehaviorSubject<StatusProgressOptions>(null);
 
     @HostBinding('class')
-    readonly className = 'table border-collapse border-spacing-0 transition-all duration-150';
+    readonly className = 'border-collapse border-spacing-0 transition-all duration-150';
 
     readonly headerCellClassName = ClassNames.TABLE_COLUMN;
 

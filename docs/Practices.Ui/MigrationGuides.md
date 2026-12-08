@@ -174,6 +174,9 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 -   **Base styles no longer win against utilities:** The base styles of the KTBE preset are in the `base` layer, so every utility overrides them, regardless of the selector specificity. In Tailwind 3 some base rules won because of their higher specificity:
     -   `a:hover` turned links red even with a text color utility (e.g. `<a class="text-black">`). Add `hover:text-red` where links should still turn red.
     -   `ul.list-none` and its `li` elements had no margin, even with a margin utility (e.g. `<ul class="list-none mt-4">`). These utilities are applied now, remove them if the margin is not wanted.
+-   **`hidden` no longer wins against every display utility:** Tailwind 4 sorts the display utilities alphabetically, so on the same element `hidden` loses against `inline`, `inline-*`, `list-item` and `table-*` (also with the same variant, e.g. `md:hidden md:table-cell`). In Tailwind 3 `hidden` came last. A variant still wins against a plain utility (`max-md:hidden` hides a `table-cell`). Check your own elements that combine such classes, or use `hidden!`.
+    -   The library components no longer set their display with a host class: `puibe-table`, `puibe-table-row`, `puibe-table-column`, `puibe-table-cell`, `puibe-table-footer`, `puibe-checkbox-group` and `puibe-icon-enumeration` set it in their component styles (`@layer components`), so `hidden` or `[class.hidden]` on them work as before. `puibe-tooltip-button` no longer has the class `inline` (custom elements are inline anyway).
+    -   The `puibeTableCell` directive no longer adds `table-cell`. Use it on `<td>` elements, which are table cells anyway.
 -   **Buttons:** Tailwind 4 no longer sets `cursor: pointer` on buttons. The KTBE preset restores it for enabled buttons.
 -   **Placeholders:** Placeholder text uses the current text color at 50% opacity instead of a fixed gray.
 -   **Stacked variants** apply from left to right instead of right to left (e.g. `first:*:pt-0` becomes `*:first:pt-0`).
@@ -182,11 +185,12 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 -   **Kept from Tailwind 3 by the KTBE preset**, so that applications look the same after the update:
     -   `scale-*`, `scale-x-*` and `scale-y-*` scale with `transform` (Tailwind 4 uses the `scale` property, which renders the text of focused and hovered buttons bolder). Negative values (`-scale-*`) use the Tailwind 4 implementation; don't combine them with a positive scale utility on the same element.
     -   The fallbacks of the `sans` font family after Roboto are the ones of Tailwind 3 (Tailwind 4.3 changed its default stack, so glyphs missing in Roboto, e.g. arrows, came from another font).
+    -   `scrollbar-thin` shows the KTBE scrollbar in Chrome and Edge. Tailwind 4 has its own `scrollbar-thin` utility (`scrollbar-width: thin`), which disables the `::-webkit-scrollbar` styles; the preset resets it. The KTBE scrollbar styles and the arrows of the `arrowtip-*` utilities only apply to the plain class, not with a variant (e.g. `md:scrollbar-thin`): they are flat base rules, so that critical CSS inlining of production builds can read them.
     -   Only the breakpoints of the preset (`xs` to `xl`) exist. Tailwind 4 keeps the `2xl` breakpoint of its default theme, the shipped `tailwind.css` removes it, so `2xl:` classes still do nothing.
 
 ### Prettier
 
-`prettier-plugin-tailwindcss` supports Tailwind 4 from version 0.6, which requires Prettier 3. Replace the `tailwindConfig` option by `tailwindStylesheet` pointing to your global stylesheet and list the plugin explicitly, because Prettier 3 does not load plugins automatically.
+`prettier-plugin-tailwindcss` supports Tailwind 4 with the `tailwindStylesheet` option from version 0.6.9, which requires Prettier 3. Replace the `tailwindConfig` option by `tailwindStylesheet` pointing to your global stylesheet and list the plugin explicitly, because Prettier 3 does not load plugins automatically.
 
 ```json
 {

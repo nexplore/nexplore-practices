@@ -9,6 +9,8 @@ import { PuibeTableCellComponent } from '../cell/table-cell.component';
     standalone: true,
     selector: 'puibe-table-row',
     templateUrl: './table-row.component.html',
+    // In the `components` layer, so that utilities like `hidden` on the host override it (Tailwind 4 sorts `hidden` before `table-row`).
+    styles: '@layer components { :host { display: table-row; } }',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AsyncPipe, NgTemplateOutlet, NgComponentOutlet, forwardRef(() => PuibeTableCellComponent)],
 })

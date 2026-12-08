@@ -79,9 +79,6 @@ let nextUniqueId = 0;
     providers: [DestroyService],
     templateUrl: './tooltip.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: {
-        class: 'inline',
-    },
 })
 export class PuibeTooltipButtonComponent implements AfterViewInit, OnDestroy {
     private readonly _document = inject<Document>(DOCUMENT);

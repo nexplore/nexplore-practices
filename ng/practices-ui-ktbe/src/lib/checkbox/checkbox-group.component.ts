@@ -1,6 +1,6 @@
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { AsyncPipe, NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, OnDestroy, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, Optional } from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BehaviorSubject, combineLatest, combineLatestWith, map, of, switchMap, takeUntil } from 'rxjs';
@@ -16,6 +16,8 @@ let nextUniqueId = 0;
     standalone: true,
     selector: 'puibe-checkbox-group',
     templateUrl: './checkbox-group.component.html',
+    // In the `components` layer, so that utilities like `hidden` on the host override it (Tailwind 4 sorts `hidden` before `inline-block`).
+    styles: '@layer components { :host { display: inline-block; } }',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgClass, PuibeIconInvalidComponent, AsyncPipe, TranslatePipe, PuibeIconSpinnerComponent],
     providers: [DestroyService],
@@ -111,9 +113,6 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
             )
         )
     );
-
-    @HostBinding('class')
-    className = 'inline-block';
 
     @Input()
     legend: string;
