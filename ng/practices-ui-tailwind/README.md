@@ -946,14 +946,3 @@ You can customize with additional options:
 
 For more examples, see the [In-page Search stories](./src/lib/inpage-search/inpage-search.stories.ts).
 
-#### Modules for Easy Import
-
-The library provides convenient modules for importing related components:
-
-- `PracticesTailwindShellModule` - Shell components for application layout
-- `PracticesTailwindFormComponentsModule` - All form-related components
-- `PracticesTailwindTableComponentsModule` - Table and data display components
-- `PracticesTailwindDialogModule` - Modal and dialog components
-- `PracticesTailwindFlyoutModule` - Flyout sidebar components
-
-All components are also available as standalone components, allowing for fine-grained imports when using Angular's standalone component pattern.
