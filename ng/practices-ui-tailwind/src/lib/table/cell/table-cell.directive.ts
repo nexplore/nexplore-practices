@@ -1,49 +1,25 @@
-import {
-    AfterViewInit,
-    booleanAttribute,
-    Directive,
-    ElementRef,
-    HostBinding,
-    OnInit,
-    inject,
-    input,
-} from '@angular/core';
-import { setHostClassNames } from '../../util/utils';
-import { ClassNames } from '../constants';
+import { booleanAttribute, computed, Directive, inject, input } from '@angular/core';
 import { PuiTableFooterComponent } from '../footer/table-footer.component';
 import { PuiTableRowComponent } from '../row/table-row.component';
 
 @Directive({
     selector: '[puiTableCell]',
+    host: {
+        class: 'border-dark-gray-68 table-cell overflow-hidden text-ellipsis align-middle leading-tight group-last-of-type:border-b-black',
+        '[class.p-3]': '!noPadding()',
+        '[class.border-b]': 'borderBottom()',
+        '[class.border-t]': 'borderTop()',
+        '[class.font-medium]': 'isFooterCell',
+    },
 })
-export class PuiTableCellDirective implements OnInit, AfterViewInit {
-    parentRow = inject(PuiTableRowComponent, { optional: true });
-    parentFooter = inject(PuiTableFooterComponent, { optional: true });
-    private _elementRef = inject(ElementRef);
+export class PuiTableCellDirective {
+    private readonly _parentRow = inject(PuiTableRowComponent, { optional: true });
 
-    @HostBinding('class')
-    className = ClassNames.TABLE_CELL;
+    readonly isFooterCell = inject(PuiTableFooterComponent, { optional: true }) !== null;
 
     readonly noPadding = input(false, { transform: booleanAttribute });
 
-    ngOnInit() {
-        setHostClassNames(
-            {
-                ['border-b']: this.parentRow === null || !!this.parentRow?.borderBottom(),
-                ['border-t']: !!this.parentRow?.borderTop(),
-                ['font-medium']: this.parentFooter !== null,
-            },
-            this._elementRef,
-        );
-    }
+    readonly borderBottom = computed(() => this._parentRow?.borderBottom() ?? true);
 
-    ngAfterViewInit(): void {
-        // If this method is not called after view init, then the default class name would override this one.
-        setHostClassNames(
-            {
-                ['p-3']: !this.noPadding(),
-            },
-            this._elementRef,
-        );
-    }
+    readonly borderTop = computed(() => !!this._parentRow?.borderTop());
 }

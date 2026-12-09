@@ -1,18 +1,20 @@
-import { AsyncPipe } from '@angular/common';
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
-    AfterViewInit,
     Component,
+    computed,
+    DestroyRef,
+    effect,
     ElementRef,
-    OnDestroy,
-    OnInit,
     inject,
     input,
+    signal,
+    untracked,
     viewChild,
 } from '@angular/core';
-import { DestroyService } from '@nexplore/practices-ui';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject, combineLatest, map, takeUntil, tap } from 'rxjs';
+import { EMPTY, switchMap } from 'rxjs';
 import { PuiIconSpinnerComponent } from '../../icons/icon-spinner.component';
 import { DEFAULT_PAGE_SIZE } from '../pagination/config';
 import { PuiTableComponent } from '../table.component';
@@ -21,110 +23,94 @@ import { PuiTableComponent } from '../table.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-pagination-infinite-scroll',
     templateUrl: './table-pagination-infinite-scroll.component.html',
-    imports: [AsyncPipe, TranslateModule, PuiIconSpinnerComponent],
-    providers: [DestroyService],
+    imports: [TranslateModule, PuiIconSpinnerComponent],
 })
-export class PuiTablePaginationInfiniteScrollComponent implements OnInit, AfterViewInit, OnDestroy {
-    private _table = inject(PuiTableComponent);
-    private _destroy$ = inject(DestroyService);
+export class PuiTablePaginationInfiniteScrollComponent {
+    private readonly _table = inject(PuiTableComponent);
+    private readonly _destroyRef = inject(DestroyRef);
 
     readonly pageSize = input<number>(DEFAULT_PAGE_SIZE);
 
-    private _totalCount = 0;
-
     private readonly _marker = viewChild.required<ElementRef<HTMLSpanElement>>('scrollingAnchor');
 
-    private _observer: IntersectionObserver | null = null; // will trigger reload on the end of the page
-    private _intersectionSubject = new BehaviorSubject<boolean>(false);
+    private _totalCount = 0;
     private _currentDataLength = 0;
 
-    private busySubject = new BehaviorSubject(true);
-    private busyCountSubject = new BehaviorSubject(0);
-    private hasMoreDataSubject = new BehaviorSubject(true);
-    private hasPagedOnceSubject = new BehaviorSubject(false);
+    private readonly _intersecting = signal(false);
+    private readonly _busy = signal(true);
+    private readonly _busyCount = signal(0);
+    private readonly _hasMoreData = signal(true);
+    private readonly _hasPagedOnce = signal(false);
 
-    readonly busy$ = this.busySubject.asObservable();
-    readonly busyCount$ = this.busyCountSubject.asObservable();
-    readonly noMoreData$ = combineLatest([this.hasMoreDataSubject, this.hasPagedOnceSubject]).pipe(
-        map(([hasMoreData, hasPagedOnce]) => hasPagedOnce && !hasMoreData),
-    );
+    /** Whether a next page is currently being loaded */
+    readonly loading = computed(() => this._busyCount() > 0);
 
-    readonly tableNoItems$ = this._table.noItems$;
+    readonly noMoreData = computed(() => this._hasPagedOnce() && !this._hasMoreData());
 
-    ngOnInit() {
-        // Hook up with view source -> to reset prefetched in case the params get updated.
-        const tableViewSource = this._table.currentTableViewSource;
-        if (!tableViewSource) {
-            throw new Error(
-                'pui-table-pagination-infinite-scroll requires a tableViewSource to be set on the pui-table',
-            );
-        }
+    readonly tableNoItems = this._table.noItems;
 
-        const _pageSub = tableViewSource.page$.pipe(takeUntil(this._destroy$)).subscribe((page) => {
-            this._totalCount = page.total ?? 0;
-            this._currentDataLength = page.data.length;
-            if (this._currentDataLength < this._totalCount) {
-                this.loadNextPage();
-                this.hasPagedOnceSubject.next(true);
-            } else {
-                this.busySubject.next(false);
-                this.busyCountSubject.next(this.busyCountSubject.value - 1);
-            }
-        });
-
-        // register Observer
-        this._observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
-                this._intersectionSubject.next(true);
-            } else {
-                this._intersectionSubject.next(false);
-            }
-        });
-
-        const _intersectionSub = combineLatest([this._intersectionSubject, this.busySubject])
+    constructor() {
+        // Reset the prefetched data whenever the view source loads a page (e.g. when the query params are updated)
+        this._table.currentTableViewSource$
             .pipe(
-                tap(([isIntesecting, isBusy]) => {
-                    if (isIntesecting && !isBusy && this.hasMoreDataSubject.value) {
-                        if (this._currentDataLength < this._totalCount) {
-                            this._currentDataLength += this.pageSize();
-                            this.loadNextPage();
-                        }
-                    }
-                }),
-                takeUntil(this._destroy$),
+                switchMap((viewSource) => viewSource?.page$ ?? EMPTY),
+                takeUntilDestroyed(),
             )
-            .subscribe();
+            .subscribe((page) => {
+                this._totalCount = page.total ?? 0;
+                this._currentDataLength = page.data.length;
+                if (this._currentDataLength < this._totalCount) {
+                    this._loadNextPage();
+                    this._hasPagedOnce.set(true);
+                } else {
+                    this._busy.set(false);
+                    this._busyCount.update((count) => Math.max(0, count - 1));
+                }
+            });
+
+        // Load the next page when the end of the table is scrolled into view
+        effect(() => {
+            if (this._intersecting() && !this._busy() && this._hasMoreData()) {
+                untracked(() => {
+                    if (this._currentDataLength < this._totalCount) {
+                        this._currentDataLength += this.pageSize();
+                        this._loadNextPage();
+                    }
+                });
+            }
+        });
+
+        afterNextRender(() => {
+            if (typeof IntersectionObserver === 'undefined') {
+                return;
+            }
+
+            const observer = new IntersectionObserver(([entry]) => this._intersecting.set(entry.isIntersecting));
+            observer.observe(this._marker().nativeElement);
+            this._destroyRef.onDestroy(() => observer.disconnect());
+        });
     }
 
-    ngAfterViewInit(): void {
-        this._observer?.observe(this._marker().nativeElement);
-    }
-
-    ngOnDestroy(): void {
-        this._observer?.disconnect();
-    }
-
-    private loadNextPage() {
-        this.busySubject.next(true);
-        this.busyCountSubject.next(this.busyCountSubject.value + 1);
-        const skip = this._currentDataLength;
-        const take = this.pageSize();
-        const isLastFetch = skip + take >= this._totalCount;
-
-        if (isLastFetch) {
-            this.hasMoreDataSubject.next(false);
-        } else {
-            this.hasMoreDataSubject.next(true);
-        }
-
-        const tableViewSource = this._table.currentTableViewSource;
+    private _loadNextPage() {
+        const tableViewSource = this._table.currentTableViewSource();
         if (!tableViewSource) {
             return;
         }
 
-        const _prefetchSub = tableViewSource.prefetchNextPage(skip, take, isLastFetch).subscribe(() => {
-            this.busySubject.next(false);
-            this.busyCountSubject.next(this.busyCountSubject.value - 1);
-        });
+        const skip = this._currentDataLength;
+        const take = this.pageSize();
+        const isLastFetch = skip + take >= this._totalCount;
+
+        this._busy.set(true);
+        this._busyCount.update((count) => count + 1);
+        this._hasMoreData.set(!isLastFetch);
+
+        tableViewSource
+            .prefetchNextPage(skip, take, isLastFetch)
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe(() => {
+                this._busy.set(false);
+                this._busyCount.update((count) => Math.max(0, count - 1));
+            });
     }
 }

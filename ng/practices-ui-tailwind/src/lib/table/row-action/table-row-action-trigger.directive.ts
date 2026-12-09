@@ -1,51 +1,40 @@
-import { Directive, effect, ElementRef, HostListener, input, inject } from '@angular/core';
-import { setHostClassNames } from '../../util/utils';
+import { booleanAttribute, Directive, ElementRef, inject, input } from '@angular/core';
 
+/**
+ * Clicking anywhere on the row triggers the row action (the element marked with `puiTableRowAction`).
+ */
 @Directive({
     selector: 'pui-table-row[puiTableRowActionTrigger]',
+    host: {
+        '[class.cursor-pointer]': '!disabled()',
+        '[class.hover:bg-very-light-secondary]': '!disabled()',
+        '(click)': 'onClick($event.target)',
+    },
 })
 export class PuiTableRowActionTriggerDirective {
-    private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    @HostListener('click', ['$event.target'])
-    onClick(elem: EventTarget | null) {
-        const target = elem instanceof Node ? elem : null;
-        if (this.puiTableRowActionTriggerDisabledSignal()) {
+    readonly disabled = input(false, { alias: 'puiTableRowActionTriggerDisabled', transform: booleanAttribute });
+
+    onClick(target: EventTarget | null) {
+        if (this.disabled()) {
             return;
         }
 
-        const colActionsElement = this._elementRef.nativeElement.querySelector('pui-table-col-actions');
-        if (colActionsElement && colActionsElement.contains(target)) {
+        const host = this._elementRef.nativeElement;
+        const targetNode = target instanceof Node ? target : null;
+
+        const colActionsElement = host.querySelector('pui-table-col-actions');
+        if (colActionsElement?.contains(targetNode)) {
             return;
         }
 
         const rowActionElement =
-            this._elementRef.nativeElement.querySelector<HTMLAnchorElement | HTMLButtonElement>(
-                ':is(a, button)[puiTableRowAction], [puiTableRowAction] :is(a, button)',
-            ) ?? this._elementRef.nativeElement.querySelector<HTMLElement>('[puiTableRowAction]');
+            host.querySelector<HTMLElement>(':is(a, button)[puiTableRowAction], [puiTableRowAction] :is(a, button)') ??
+            host.querySelector<HTMLElement>('[puiTableRowAction]');
 
-        if (rowActionElement && rowActionElement.contains(target)) {
-            return;
-        }
-
-        if (rowActionElement) {
+        if (rowActionElement && !rowActionElement.contains(targetNode)) {
             rowActionElement.click();
         }
-    }
-
-    public readonly puiTableRowActionTriggerDisabledSignal = input<boolean>(false, {
-        alias: 'puiTableRowActionTriggerDisabled',
-    });
-
-    constructor() {
-        effect(() => {
-            const className = 'cursor-pointer hover:bg-very-light-secondary';
-            setHostClassNames(
-                {
-                    [className]: !this.puiTableRowActionTriggerDisabledSignal(),
-                },
-                this._elementRef,
-            );
-        });
     }
 }

@@ -162,9 +162,9 @@ export const EmptyTable: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full" noItemsMessage="No Items Found">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>Actions</pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
@@ -212,9 +212,9 @@ export const TableWithViewSource: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" align="right" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" align="right" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>Actions</pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
@@ -241,9 +241,9 @@ export const SelectableTable: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource" class="w-full" [selectionMode]="'single'" [(selectedItem)]="selectedItem">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>Actions</pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async" [selectable]="item">
@@ -273,9 +273,9 @@ export const TableMultiSelect: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource" class="w-full" [selectionMode]="'multi'" [(selectedItems)]="selectedItems">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>Actions</pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async" [selectable]="item">
@@ -306,9 +306,9 @@ export const TableWithPaging: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>Actions</pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
@@ -341,9 +341,9 @@ export const TableWithPagingEndArrows: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>Actions</pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
@@ -375,9 +375,9 @@ export const TableWithInfiniteScroll: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>Actions</pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
@@ -531,9 +531,9 @@ export const TableWithColActions: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>                 
                 <pui-table-col-actions>
                     <button puiButton variant="secondary" size="small" type="button" title="Alle Akzeptieren" aria-label="Alle Akzeptieren" (click)="onActionClick('accept', item.id)">✓</button>
@@ -573,9 +573,9 @@ export const TableWithColActionsMenu: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column>
                 <pui-table-col-actions [showOptionsMenu]="${args.showOptionsMenu}">
                     <button (click)="onActionClick('accept', item.id)"><span class="font-bold mr-2">✓</span>Alle Akzeptieren</button>
@@ -613,9 +613,9 @@ export const TableWithRowAction: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
             <pui-table-column></pui-table-column>
 
             <pui-table-row puiTableRowActionTrigger *ngFor="let item of tableSource.pageData$ | async">
@@ -651,9 +651,9 @@ export const TableWithToggleRowActionTrigger: Story = {
         template: `
         <button puiButton variant="danger" type="button" title="Toggle" aria-label="Toggle" (click)="puiTableRowActionTriggerDisabled = !puiTableRowActionTriggerDisabled">Toggle action trigger</button>
         <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
 
             <pui-table-row puiTableRowActionTrigger [puiTableRowActionTriggerDisabled]="puiTableRowActionTriggerDisabled" *ngFor="let item of tableSource.pageData$ | async">
                 <pui-table-cell>
@@ -679,9 +679,9 @@ export const RightSortableAlignmentTable: Story = {
         },
         template: `
         <pui-table [tableViewSource]="tableSource" class="w-full">
-            <pui-table-column [fieldName]="tableSource.columns.id" [sortable]='true'></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.name" align='right' [sortable]='true'></pui-table-column>
-            <pui-table-column [fieldName]="tableSource.columns.created"></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.id" [sortable]='true'></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.name" align='right' [sortable]='true'></pui-table-column>
+            <pui-table-column [field]="tableSource.columns.created"></pui-table-column>
 
             <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
                 <pui-table-cell>{{item.id}}</pui-table-cell>

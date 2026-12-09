@@ -1,14 +1,32 @@
-import { computed, DestroyRef, Directive, inject, input, linkedSignal, model, output } from '@angular/core';
-import { outputToObservable, toObservable } from '@angular/core/rxjs-interop';
-import { distinctUntilChanged } from 'rxjs';
+import {
+    computed,
+    contentChildren,
+    Directive,
+    forwardRef,
+    inject,
+    input,
+    linkedSignal,
+    model,
+    output,
+} from '@angular/core';
 import { PuiSelectionMode } from './types';
 
 function toSelectionArray<T>(value: T | T[] | null | undefined): T[] {
     return value instanceof Array ? value : value == null ? [] : [value];
 }
 
+/**
+ * Manages the selection of the selectable elements (`puiSelectable`) within the host.
+ *
+ * ```html
+ * <pui-table [tableViewSource]="source" selectionMode="multi" [(selectedItems)]="selected">...</pui-table>
+ * <ul puiSelection selectionMode="single" [(selectedItem)]="selected">
+ *     <li puiSelectable [selectable]="item">...</li>
+ * </ul>
+ * ```
+ */
 @Directive({
-    selector: '[puiSelectionMode], pui-table[selectionMode], pui-table[selectedItem], pui-table[selectedItems]',
+    selector: '[puiSelection], pui-table[selectionMode], pui-table[selectedItem], pui-table[selectedItems]',
 })
 export class PuiSelectionDirective<T = unknown> {
     /** The selected item (single selection mode). Supports two-way binding `[(selectedItem)]`. */
@@ -16,6 +34,14 @@ export class PuiSelectionDirective<T = unknown> {
 
     /** The selected items (multi selection mode). Supports two-way binding `[(selectedItems)]`. */
     readonly selectedItems = model<T[] | null | undefined>(undefined);
+
+    readonly selectionMode = input<PuiSelectionMode | undefined>(undefined);
+
+    /** Emits when all items are selected or deselected (e.g. by the select all checkbox of the table) */
+    readonly selectAll = output<boolean>();
+
+    /** The selection mode currently in effect */
+    readonly currentSelectionMode = computed<PuiSelectionMode>(() => this.selectionMode() ?? 'single');
 
     /** The current selection, derived from whichever of `selectedItem` or `selectedItems` changed last */
     readonly selection = linkedSignal<{ item: T | null | undefined; items: T[] | null | undefined }, T[]>({
@@ -37,54 +63,46 @@ export class PuiSelectionDirective<T = unknown> {
         },
     });
 
-    readonly selectedItem$ = toObservable(computed(() => this.selection()[0]));
-
-    readonly selectedItems$ = toObservable(this.selection);
-
-    readonly puiSelectionMode = input<PuiSelectionMode | undefined>(undefined);
-
-    readonly selectionMode = input<PuiSelectionMode | undefined>(undefined);
-
-    /** The selection mode currently in effect */
-    readonly currentSelectionMode = computed<PuiSelectionMode>(
-        () => this.selectionMode() ?? this.puiSelectionMode() ?? 'single',
+    private readonly _selectables = contentChildren<PuiSelectableDirective<T>>(
+        forwardRef(() => PuiSelectableDirective),
+        { descendants: true },
     );
 
-    readonly selectionMode$ = toObservable(this.currentSelectionMode);
+    /** Whether all selectable elements are selected */
+    readonly allSelected = computed(() => {
+        const selectables = this._selectables().filter((s) => !!s.currentSelectable());
+        return selectables.length > 0 && selectables.every((s) => s.isSelected());
+    });
 
-    readonly selectionChange = output<unknown>();
-
-    readonly puiSelectionChange = output<unknown>();
-
-    readonly selectAll = output<boolean>();
-
-    readonly selectAll$ = outputToObservable(this.selectAll);
-
+    /** Selects or deselects all selectable elements */
     toggleAll(selected: boolean) {
+        const models = this._selectables()
+            .filter((s) => !!s.currentSelectable())
+            .map((s) => s.selectableModel());
+        const selection = this.selection();
+        const newSelection = selected
+            ? [...selection, ...models.filter((m) => !selection.includes(m))]
+            : selection.filter((m) => !models.includes(m));
+
+        this._setSelection(newSelection, newSelection[0]);
         this.selectAll.emit(selected);
     }
 
     toggle(item: T, requestSelect?: boolean) {
         switch (this.currentSelectionMode()) {
             case 'single': {
-                requestSelect = requestSelect == null ? this.selection()[0] !== item : requestSelect;
+                requestSelect = requestSelect ?? this.selection()[0] !== item;
                 this._setSelection(requestSelect ? [item] : [], requestSelect ? item : null);
                 break;
             }
             case 'multi': {
-                let selection = this.selection();
-                const existingIndex = selection.indexOf(item);
-                if (existingIndex !== -1) {
-                    if (requestSelect === false) {
-                        const newSelection = [...selection];
-                        newSelection.splice(existingIndex, 1);
-                        selection = newSelection;
-                    }
-                } else if (requestSelect !== false) {
-                    selection = [...selection, item];
+                const selection = this.selection();
+                const isSelected = selection.includes(item);
+                const select = requestSelect ?? !isSelected;
+                if (select !== isSelected) {
+                    const newSelection = select ? [...selection, item] : selection.filter((s) => s !== item);
+                    this._setSelection(newSelection, newSelection[0]);
                 }
-
-                this._setSelection(selection, selection[0]);
                 break;
             }
         }
@@ -96,29 +114,23 @@ export class PuiSelectionDirective<T = unknown> {
     }
 }
 
+/**
+ * Marks an element as selectable within a `puiSelection` host.
+ * The `selectable` input is either the model which is added to the selection, or a boolean.
+ */
 @Directive({
     selector: '[puiSelectable], pui-table-row[selectable]',
 })
 export class PuiSelectableDirective<T = unknown> {
-    private _selection = inject<PuiSelectionDirective<T>>(PuiSelectionDirective);
-
-    readonly puiSelectable = input<boolean | T | undefined>(undefined);
+    private readonly _selection = inject<PuiSelectionDirective<T>>(PuiSelectionDirective);
 
     readonly selectable = input<boolean | T | undefined>(undefined);
 
     /** The selectable value currently in effect: `true` or the model to select */
-    readonly currentSelectable = computed<boolean | T>(() => {
-        const selectable = this.selectable();
-        if (selectable !== undefined) {
-            return selectable;
-        }
-        return this.puiSelectable() ?? false;
-    });
-
-    readonly selectable$ = toObservable(this.currentSelectable);
+    readonly currentSelectable = computed<boolean | T>(() => this.selectable() ?? false);
 
     // Fallback used when no model is assigned to the `selectable` binding
-    private _fallbackModel = {} as T;
+    private readonly _fallbackModel = {} as T;
 
     /** The model which is added to the selection */
     readonly selectableModel = computed<T>(() => {
@@ -130,20 +142,7 @@ export class PuiSelectableDirective<T = unknown> {
         () => !!this.currentSelectable() && this._selection.selection().includes(this.selectableModel()),
     );
 
-    readonly selected$ = toObservable(this.isSelected).pipe(distinctUntilChanged());
-
-    readonly selectionMode$ = this._selection.selectionMode$;
-
-    get selectionMode(): PuiSelectionMode {
-        return this._selection.currentSelectionMode();
-    }
-
-    constructor() {
-        const subscription = this._selection.selectAll.subscribe((selectAll) => {
-            this.toggle(selectAll);
-        });
-        inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
-    }
+    readonly selectionMode = this._selection.currentSelectionMode;
 
     toggle(select?: boolean) {
         this._selection.toggle(this.selectableModel(), select);

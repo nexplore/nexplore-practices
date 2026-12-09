@@ -1,18 +1,15 @@
-import { ChangeDetectionStrategy, Component, contentChildren, HostBinding } from '@angular/core';
+import { ChangeDetectionStrategy, Component, contentChildren } from '@angular/core';
 import { PuiTableRowComponent } from '../row/table-row.component';
 
 @Component({
     selector: 'pui-table-footer',
     templateUrl: './table-footer.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [],
+    host: {
+        class: 'table-footer-group',
+        role: 'rowgroup',
+    },
 })
 export class PuiTableFooterComponent {
-    @HostBinding('class')
-    className = 'table-footer-group';
-
-    @HostBinding('attr.role')
-    role = 'rowgroup';
-
     readonly rows = contentChildren(PuiTableRowComponent);
 }

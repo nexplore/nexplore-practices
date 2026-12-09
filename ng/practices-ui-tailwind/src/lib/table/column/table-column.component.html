@@ -1,43 +1,38 @@
 <button
+    type="button"
     class="flex w-full items-center justify-items-stretch"
-    [class]="{
-        'flex-row-reverse': align() === 'right',
-        'justify-center': align() === 'center',
-        'justify-start': align() === 'right' || align() === 'left',
-        'cursor-pointer': columnItem.sortable,
-    }"
-    [disabled]="!columnItem.sortable"
+    [class.flex-row-reverse]="align() === 'right'"
+    [class.justify-center]="align() === 'center'"
+    [class.justify-start]="align() !== 'center'"
+    [class.cursor-pointer]="isSortable()"
+    [disabled]="!isSortable()"
     (click)="toggleDir()"
-    [ariaDescription]="clickToSortLabel$ | async"
+    [attr.aria-description]="clickToSortLabel() || null"
 >
-    <span #contentWrapper>
+    <span
+        [class.text-center]="align() === 'center'"
+        [class.text-right]="align() === 'right'"
+        [class.text-left]="align() === 'left'"
+    >
         <span #content><ng-content /></span>
         @if (content.children.length === 0) {
-            <span
-                [class]="{
-                    'text-center': align() === 'center',
-                    'text-right': align() === 'right',
-                    'text-left': align() === 'left',
-                }"
-            >
-                {{ label$ | async }}</span
-            >
+            <span>{{ label() }}</span>
         }
     </span>
-    @if (columnItem.sortable) {
+    @if (isSortable()) {
         <div class="relative flex h-5 w-7">
-            @if (!(busy$ | async)) {
+            @if (!busy()) {
                 <pui-icon-arrow
                     class="group-hover:bg-surface-hover absolute ml-1 mr-1 flex h-5 w-5 items-center rounded-full p-1 transition-all duration-150 hover:!opacity-100"
-                    [ngClass]="
-                        columnItem.sortDir != null
+                    [class]="
+                        currentSortDir() != null
                             ? 'opacity-100 group-hover:opacity-100'
                             : 'opacity-0 group-hover:opacity-50'
                     "
-                    [direction]="iconDir$ | async"
+                    [direction]="iconDir()"
                 />
             }
-            @if (columnItem.sortDir != null && (busy$ | async)) {
+            @if (currentSortDir() != null && busy()) {
                 <pui-icon-spinner
                     class="absolute ml-1 mr-1 h-5 w-5 items-center rounded-full p-1 transition-all duration-150 group-hover:flex"
                 />

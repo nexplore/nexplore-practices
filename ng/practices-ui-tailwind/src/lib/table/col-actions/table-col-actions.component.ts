@@ -1,18 +1,15 @@
-import { CdkMenuModule, CdkMenuTrigger } from '@angular/cdk/menu';
+import { CdkMenuModule } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import {
-    AfterViewInit,
     ChangeDetectionStrategy,
     Component,
-    HostBinding,
-    TemplateRef,
-    ViewContainerRef,
-    inject,
+    effect,
     input,
+    TemplateRef,
+    untracked,
     viewChild,
+    ViewContainerRef,
 } from '@angular/core';
-import { DestroyService } from '@nexplore/practices-ui';
-import { startWith, takeUntil } from 'rxjs';
 import { PuiIconOptionsComponent } from '../../icons/icon-options.component';
 
 @Component({
@@ -20,30 +17,34 @@ import { PuiIconOptionsComponent } from '../../icons/icon-options.component';
     templateUrl: 'table-col-actions.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgTemplateOutlet, PuiIconOptionsComponent, CdkMenuModule],
+    host: {
+        class: 'flex gap-1',
+    },
 })
-export class PuiTableColActionsComponent implements AfterViewInit {
-    private readonly _destroyService = inject(DestroyService);
-
-    @HostBinding('class')
-    className = 'flex gap-1';
-
+export class PuiTableColActionsComponent {
     readonly showOptionsMenu = input(false);
 
-    readonly cdkMenuTriggerFor = viewChild(CdkMenuTrigger);
-    readonly contentTemplate = viewChild<TemplateRef<unknown>>('contentTemplate');
-    readonly menuItemsSlot = viewChild('menuItemsSlot', { read: ViewContainerRef });
+    private readonly _contentTemplate = viewChild.required<TemplateRef<unknown>>('contentTemplate');
+    private readonly _hiddenContentSlot = viewChild('hiddenContentSlot', { read: ViewContainerRef });
 
-    ngAfterViewInit(): void {
-        if (this.showOptionsMenu()) {
-            /* if the menu is closed the template ref has to be inserted in a hidden field for the rowAction to work properly */
-            const contentTemplate = this.contentTemplate();
-            this.cdkMenuTriggerFor()
-                ?.closed.pipe(startWith(true), takeUntil(this._destroyService))
-                .subscribe(() => {
-                    if (contentTemplate) {
-                        this.menuItemsSlot()?.insert(contentTemplate.createEmbeddedView({}));
-                    }
-                });
+    constructor() {
+        effect(() => {
+            const slot = this._hiddenContentSlot();
+            if (slot) {
+                untracked(() => this.renderHiddenContent());
+            }
+        });
+    }
+
+    /**
+     * While the options menu is closed, the content is rendered in a hidden element,
+     * so that the row action (`puiTableRowAction`) can be triggered by clicking the row.
+     */
+    renderHiddenContent() {
+        const slot = this._hiddenContentSlot();
+        if (slot) {
+            slot.clear();
+            slot.createEmbeddedView(this._contentTemplate());
         }
     }
 }

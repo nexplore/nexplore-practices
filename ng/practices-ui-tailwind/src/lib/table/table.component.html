@@ -1,7 +1,7 @@
 <thead>
     <tr>
         @if (currentBeforeColumnTemplate(); as tmpl) {
-            <pui-table-column [ngClass]="headerCellClassName" [noPadding]="tmpl.noPadding">
+            <pui-table-column [noPadding]="!!tmpl.noPadding">
                 @if (!tmpl.hideInHeader && tmpl.template) {
                     <ng-container *ngTemplateOutlet="tmpl.template" />
                 }
@@ -16,16 +16,14 @@
 
 <tbody>
     <ng-content select="pui-table-row" />
-    @if (busyAndNoItems$ | async) {
+    @if (busyAndNoItems()) {
         <tr>
             <td colspan="100">
                 <pui-icon-spinner class="m-auto my-6 flex w-6 justify-stretch" />
             </td>
         </tr>
     }
-    @if (
-        (busy$ | async) === false && (noItems$ | async) === true && (noItemsMessage() || noItemsMessage() === undefined)
-    ) {
+    @if (busy() === false && noItems() === true && noItemsMessage() !== '') {
         <tr>
             <td colspan="100" class="p-2 text-center">
                 <i>{{ noItemsMessage() ?? ('Practices.Labels_Table_NoEntries' | translate) }}</i>
@@ -36,18 +34,15 @@
 
 <ng-content select="pui-table-footer" />
 <span class="sr-only" aria-live="polite">
-    @if (eventNotificationTranslationKeys$ | async; as event) {
-        @if (busy$ | async) {
-            {{ event.key | translate: event }}
+    @if (busy()) {
+        @if (interactionNotification(); as notification) {
+            {{ notification.key | translate: notification }}
         }
-    }
-    @if (itemsCount$ | async; as count) {
-        @if ((busy$ | async) === false) {
+    } @else if (busy() === false) {
+        @if (itemsCount(); as count) {
             {{ 'Practices.Labels_Table_NumberOfEntries' | translate: { count } }}
         }
-    }
-    @if ((noItems$ | async) === true) {
-        @if ((busy$ | async) === false) {
+        @if (noItems() === true) {
             {{ noItemsMessage() ?? ('Practices.Labels_Table_NoEntries' | translate) }}
         }
     }

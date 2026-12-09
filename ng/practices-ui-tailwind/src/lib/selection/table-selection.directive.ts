@@ -1,42 +1,39 @@
-import { AsyncPipe } from '@angular/common';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    Directive,
-    effect,
-    ElementRef,
-    HostListener,
-    inject,
-    untracked,
-} from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, Directive, effect, inject, untracked } from '@angular/core';
 import { PuiTableComponent } from '../table/table.component';
-import { setHostClassNames } from '../util/utils';
 import { PuiSelectableDirective, PuiSelectionDirective } from './selection.directive';
 
+/**
+ * The checkbox rendered in the selection column of a table in multi selection mode.
+ * In the header it selects or deselects all rows, in a row it selects or deselects the row.
+ */
 @Component({
     selector: 'pui-table-selection-checkbox',
-    template: `<input type="checkbox" [ngModel]="checked$ | async" (ngModelChange)="onChange($event)" />`,
-    imports: [FormsModule, AsyncPipe],
+    template: `<input type="checkbox" [checked]="checked()" (change)="onChange($event)" />`,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuiTableSelectionCheckboxComponent {
-    private _selectableRow = inject(PuiSelectableDirective, { optional: true });
-    private _selectionTable = inject(PuiSelectionDirective);
+    private readonly _selectableRow = inject(PuiSelectableDirective, { optional: true });
+    private readonly _selection = inject(PuiSelectionDirective);
 
-    readonly checked$ = this._selectableRow?.selected$ ?? this._selectionTable.selectAll$;
+    readonly checked = computed(() =>
+        this._selectableRow ? this._selectableRow.isSelected() : this._selection.allSelected(),
+    );
 
-    onChange(checked: boolean) {
+    onChange(event: Event) {
+        const checked = (event.target as HTMLInputElement).checked;
         if (this._selectableRow) {
             this._selectableRow.toggle(checked);
         } else {
-            this._selectionTable.toggleAll(checked);
+            this._selection.toggleAll(checked);
         }
     }
 }
 
+/**
+ * Adds a checkbox column to the table in multi selection mode.
+ */
 @Directive({
-    selector: 'pui-table[puiSelectionMode], pui-table[selectionMode]',
+    selector: 'pui-table[selectionMode]',
 })
 export class PuiTableSelectionDirective {
     constructor() {
@@ -54,36 +51,40 @@ export class PuiTableSelectionDirective {
     }
 }
 
+/**
+ * Selects the row on click in single selection mode, and highlights the selected row.
+ */
 @Directive({
     selector: 'pui-table-row[puiSelectable], pui-table-row[selectable]',
+    host: {
+        '[class]': 'hostClasses()',
+        '(click)': 'onClick()',
+    },
 })
 export class PuiTableSelectableDirective {
-    private _host = inject(PuiSelectableDirective);
-    private _elementRef = inject(ElementRef);
+    private readonly _selectable = inject(PuiSelectableDirective);
 
-    @HostListener('click')
+    private readonly _isSingleSelectable = computed(
+        () => !!this._selectable.currentSelectable() && this._selectable.selectionMode() === 'single',
+    );
+
+    protected readonly hostClasses = computed(() => {
+        const singleSelectable = this._isSingleSelectable();
+        const isSelected = this._selectable.isSelected();
+        return {
+            'transition-all': singleSelectable,
+            'duration-200': singleSelectable,
+            'cursor-pointer': singleSelectable,
+            'active:scale-x-95': singleSelectable,
+            'hover:bg-very-light-secondary': singleSelectable && !isSelected,
+            'hover:bg-surface-hover': singleSelectable && isSelected,
+            'bg-dark-highlight': isSelected && this._selectable.selectionMode() === 'single',
+        };
+    });
+
     onClick() {
-        if (this._host.currentSelectable() && this._host.selectionMode === 'single') {
-            this._host.toggle();
+        if (this._isSingleSelectable()) {
+            this._selectable.toggle();
         }
-    }
-
-    constructor() {
-        effect(() => {
-            const isSelected = this._host.isSelected();
-            const isSelectable = !!this._host.currentSelectable();
-            const isSingleSelect = this._host.selectionMode === 'single';
-            setHostClassNames(
-                {
-                    ['transition-all duration-200 cursor-pointer active:scale-x-95']: isSelectable && isSingleSelect,
-
-                    ['hover:bg-very-light-secondary']: !isSelected && isSelectable && isSingleSelect,
-                    ['hover:bg-surface-hover']: isSelected && isSelectable && isSingleSelect,
-
-                    ['bg-dark-highlight ']: isSelected && isSingleSelect,
-                },
-                this._elementRef,
-            );
-        });
     }
 }

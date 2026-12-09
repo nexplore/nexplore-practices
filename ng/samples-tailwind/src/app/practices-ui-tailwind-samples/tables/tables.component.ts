@@ -1,5 +1,5 @@
 import { AsyncPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IQueryParamsWithFilter, OrderDirection } from '@nexplore/practices-ui';
 import {
     PuiIconArrowComponent,
@@ -89,29 +89,29 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     selector: 'app-tables',
     templateUrl: './tables.component.html',
     imports: [
-    PuiTableComponent,
-    PuiTableColumnComponent,
-    PuiTableRowComponent,
-    PuiTableFooterComponent,
-    PuiTableCellComponent,
-    PuiTableHoverEmphasisDirective,
-    PuiSelectionDirective,
-    PuiSelectableDirective,
-    PuiTableSelectableDirective,
-    PuiTableSelectionDirective,
-    PuiTablePaginationComponent,
-    PuiTablePageSizeComponent,
-    PuiTablePaginationInfiniteScrollComponent,
-    PuiTableRowActionTriggerDirective,
-    PuiTableRowActionDirective,
-    PuiTableColActionsComponent,
-    PuiIconArrowComponent,
-    PuiTableCellDirective,
-    PuiTwoColumnNavComponent,
-    TableExampleComponent,
-    AsyncPipe,
-    DatePipe
-],
+        PuiTableComponent,
+        PuiTableColumnComponent,
+        PuiTableRowComponent,
+        PuiTableFooterComponent,
+        PuiTableCellComponent,
+        PuiTableHoverEmphasisDirective,
+        PuiSelectionDirective,
+        PuiSelectableDirective,
+        PuiTableSelectableDirective,
+        PuiTableSelectionDirective,
+        PuiTablePaginationComponent,
+        PuiTablePageSizeComponent,
+        PuiTablePaginationInfiniteScrollComponent,
+        PuiTableRowActionTriggerDirective,
+        PuiTableRowActionDirective,
+        PuiTableColActionsComponent,
+        PuiIconArrowComponent,
+        PuiTableCellDirective,
+        PuiTwoColumnNavComponent,
+        TableExampleComponent,
+        AsyncPipe,
+        DatePipe,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablesComponent {
@@ -128,7 +128,7 @@ export class TablesComponent {
         },
         (params) => tableSampleLoadFn(params, 5),
     );
-    selectedItem2 = null;
+    readonly selectedItem2 = signal<SampleModel | null | undefined>(null);
 
     tableSource3 = new TableViewSource<SampleModel>(
         {
@@ -136,7 +136,7 @@ export class TablesComponent {
         },
         (params) => tableSampleLoadFn(params, 5),
     );
-    selectedItems3 = null;
+    readonly selectedItems3 = signal<SampleModel[] | null | undefined>(null);
 
     tableSource4 = new TableViewSource<SampleModel>(
         {
@@ -200,4 +200,3 @@ export class TablesComponent {
         (params) => tableSampleLoadFn(params, 5),
     );
 }
-

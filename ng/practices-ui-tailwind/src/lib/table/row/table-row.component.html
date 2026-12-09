@@ -1,5 +1,5 @@
 @if (beforeColumnTemplate(); as tmpl) {
-    <pui-table-cell [noPadding]="tmpl.noPadding">
+    <pui-table-cell [noPadding]="!!tmpl.noPadding">
         @if (!tmpl.hideInRow && tmpl.template) {
             <ng-container *ngTemplateOutlet="tmpl.template" />
         }

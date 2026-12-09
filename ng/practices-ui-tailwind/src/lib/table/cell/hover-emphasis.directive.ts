@@ -1,8 +1,9 @@
-import { Directive, HostBinding } from '@angular/core';
+import { Directive } from '@angular/core';
+
 @Directive({
     selector: 'pui-table-cell[hoverEmphasis]',
+    host: {
+        class: 'group-hover:decoration-brand group-hover:underline',
+    },
 })
-export class PuiTableHoverEmphasisDirective {
-    @HostBinding('class')
-    className = 'group-hover:decoration-brand group-hover:underline';
-}
+export class PuiTableHoverEmphasisDirective {}

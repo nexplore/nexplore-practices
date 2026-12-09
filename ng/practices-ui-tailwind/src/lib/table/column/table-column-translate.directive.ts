@@ -1,61 +1,53 @@
-import { AfterViewInit, Directive, effect, inject, input, untracked } from '@angular/core';
-import { DestroyService } from '@nexplore/practices-ui';
-import { TranslateService } from '@ngx-translate/core';
-import { takeUntil } from 'rxjs';
-import { PuiTableComponent } from '../table.component';
+import { afterNextRender, Directive, effect, inject, input, signal, untracked } from '@angular/core';
 import { PuiTableColumnComponent } from './table-column.component';
 
 /**
- * The directive adds the ability to translate the column label by its content.
+ * Translates the column label, either by the key given as attribute value or by the key given as content.
  * Example:
  * ```
  * <pui-table-column translate>Labels.xyz</pui-table-column>
+ * <pui-table-column translate="Labels.xyz" [translateParams]="{ count: 1 }"></pui-table-column>
  * ```
  *
- * Notice: This directive is a workaround for the fact that the ngx translate directive does not properly work on the slotted content of a component.
+ * The key is applied as `columnLabelKey` to the column, which is translated by the column component.
  */
 @Directive({
     selector: 'pui-table-column[translate]',
-    providers: [DestroyService],
 })
-export class PuiTableColumnTranslateDirective implements AfterViewInit {
-    private _table = inject(PuiTableComponent);
-    private _columnComponent = inject(PuiTableColumnComponent);
-    private _translate = inject(TranslateService);
-    private _destroy = inject(DestroyService);
+export class PuiTableColumnTranslateDirective {
+    private readonly _column = inject(PuiTableColumnComponent);
 
+    /** The translation key, if empty the content of the column is used as key */
     readonly translate = input<string | undefined>(undefined);
 
     readonly translateParams = input<Record<string, unknown> | undefined>(undefined);
 
+    // The key read from the content of the column (rendered after the first render)
+    private readonly _contentKey = signal<string | undefined>(undefined);
+
     constructor() {
+        afterNextRender({
+            write: () => {
+                if (this.translate()) {
+                    return;
+                }
+
+                // The content is replaced by the translated label, which the column renders when it has no content elements
+                const content = this._column.content().nativeElement;
+                const key = content.textContent?.trim();
+                if (key) {
+                    content.textContent = '';
+                    this._contentKey.set(key);
+                }
+            },
+        });
+
         effect(() => {
-            const value = this.translateParams();
-            if (value !== undefined) {
-                untracked(() =>
-                    this._table?.patchColumn(this._columnComponent.columnItem, { columnLabelKeyParams: value }),
-                );
+            const columnLabelKey = this.translate() || this._contentKey();
+            const columnLabelKeyParams = this.translateParams();
+            if (columnLabelKey) {
+                untracked(() => this._column.patchColumn({ columnLabelKey, columnLabelKeyParams }));
             }
         });
-    }
-
-    ngAfterViewInit(): void {
-        // If the columnLabelKey is set to empty string, it means the `translate` input was set without an parameter, like
-        // `<pui-table-column translate>Labels.xyz</pui-table-column>`.
-        // This means we need to translate the content of the column.
-        const content = this._columnComponent.content().nativeElement;
-        if (this.translate() === '' && content.textContent) {
-            // Set the translate key to the content of the column.
-            const columnLabelKey = content.textContent.trim();
-
-            this._translate
-                .get(columnLabelKey)
-                .pipe(takeUntil(this._destroy))
-                .subscribe((columnLabel: string) => {
-                    content.innerText = columnLabel;
-                });
-
-            this._table?.patchColumn(this._columnComponent.columnItem, { columnLabelKey });
-        }
     }
 }
