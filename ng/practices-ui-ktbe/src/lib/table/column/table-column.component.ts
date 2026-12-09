@@ -97,6 +97,23 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         this._table?.patchColumn(this.field, { columnLabel: val });
     }
 
+    /**
+     * Translation key of the column label, e.g. `<puibe-table-column columnLabelKey="Labels.Name" />`.
+     * Use it instead of `translate`, which collides with the `translate` directive of ngx-translate.
+     */
+    @Input()
+    set columnLabelKey(val: string) {
+        this._table?.patchColumn(this.field, { columnLabelKey: val });
+    }
+
+    /**
+     * Interpolation parameters of the `columnLabelKey` translation.
+     */
+    @Input()
+    set columnLabelKeyParams(val: Record<string, unknown>) {
+        this._table?.patchColumn(this.field, { columnLabelKeyParams: val });
+    }
+
     @Input()
     set orderingFieldName(val: string) {
         this._table?.patchColumn(this.field, { orderingFieldName: val });

@@ -18,6 +18,7 @@ Version 14.0.0 builds `practices-ui-ktbe` with Tailwind CSS 4. The components lo
 -   [Prettier](#prettier)
 -   [Action dialog: the actions are no longer converted in place](#action-dialog-the-actions-are-no-longer-converted-in-place)
 -   [Select: the `puibe-invalid` class is renamed to `puibe-display-invalid`](#select-the-puibe-invalid-class-is-renamed-to-puibe-display-invalid)
+-   [Table column: `columnLabelKey` instead of `translate`](#table-column-columnlabelkey-instead-of-translate)
 -   [Removed deprecated APIs](#removed-deprecated-apis)
 
 ### Before you start: create a visual baseline
@@ -208,6 +209,20 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 ### Select: the `puibe-invalid` class is renamed to `puibe-display-invalid`
 
 The select (`ng-select[puibeInput]`) marks itself as displayed invalid with the class `puibe-display-invalid` instead of `puibe-invalid` (13.2.0). ng-select copies it to the dropdown panel. Rename the class in your own styles, e.g. `.ng-dropdown-panel.puibe-invalid` becomes `.ng-dropdown-panel.puibe-display-invalid`.
+
+### Table column: `columnLabelKey` instead of `translate`
+
+`puibe-table-column` has the new inputs `columnLabelKey` and `columnLabelKeyParams`. Use them to translate a column label instead of the `translate` attribute, which collides with the `translate` directive of ngx-translate: `translate` without a key (`<puibe-table-column translate>Labels.Name</puibe-table-column>`) is deprecated in ngx-translate 18 and removed in 19, and with ngx-translate 18 `translate="Labels.Name"` replaces the whole content of the column, including the sort button. `PuibeTableColumnTranslateDirective` is deprecated.
+
+```html
+<!-- before -->
+<puibe-table-column translate>Labels.Name</puibe-table-column>
+<puibe-table-column translate="Labels.Count" [translateParams]="{ max: 10 }"></puibe-table-column>
+
+<!-- after -->
+<puibe-table-column columnLabelKey="Labels.Name" />
+<puibe-table-column columnLabelKey="Labels.Count" [columnLabelKeyParams]="{ max: 10 }" />
+```
 
 ### Removed deprecated APIs
 

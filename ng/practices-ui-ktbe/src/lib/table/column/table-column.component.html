@@ -1,7 +1,9 @@
+<!-- Right aligned: no gap, so that an empty right slot does not indent the label; the slot content gets the margin instead. -->
 <div
-    class="grid items-center gap-2"
+    class="grid items-center"
+    [class.gap-2]="align !== 'right'"
     [ngClass]="{
-        'grid-cols-[1fr_auto]': this.align === 'right',
+        'grid-cols-[1fr_auto] [&>[slot=right]]:ml-2': this.align === 'right',
         'grid-cols-[auto_1fr]': this.align === 'left',
         'grid-cols-[auto_auto] justify-center': align === 'center',
     }"

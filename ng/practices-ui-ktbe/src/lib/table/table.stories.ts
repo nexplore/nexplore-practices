@@ -224,8 +224,8 @@ export const StaticTableWithTranslatedColumns: Story = {
         template: `
         <puibe-table>    
             <puibe-table-column translate>Practices.Labels_ByContent</puibe-table-column>
-            <puibe-table-column translate="Practices.Labels_ByAttr"/>
-            <puibe-table-column translate="Practices.Labels_WithParams" [translateParams]="{wusa: 1}"></puibe-table-column>
+            <puibe-table-column columnLabelKey="Practices.Labels_ByAttr"/>
+            <puibe-table-column columnLabelKey="Practices.Labels_WithParams" [columnLabelKeyParams]="{wusa: 1}" align="right"></puibe-table-column>
             <puibe-table-row>
                 <puibe-table-cell>A1</puibe-table-cell>
                 <puibe-table-cell>A2</puibe-table-cell>
