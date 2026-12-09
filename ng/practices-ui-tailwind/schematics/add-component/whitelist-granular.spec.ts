@@ -87,4 +87,3 @@ describe('whitelist granular', () => {
         expect(result.exists('/src/practices-ui-tailwind/styles.css')).toBe(true);
     });
 });
-

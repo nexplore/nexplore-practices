@@ -116,4 +116,3 @@ export function resolveSelectedComponents(manifest: ComponentManifest, opts: Sel
     base.forEach((c) => visit(c));
     return Array.from(resolved).sort();
 }
-

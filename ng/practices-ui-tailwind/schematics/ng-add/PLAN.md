@@ -66,4 +66,3 @@ After chain completes log:
 - Hash DB integration for theme assets.
 - Dry-run mode.
 - Interactive prompt for theme selection.
-

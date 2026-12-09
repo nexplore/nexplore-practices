@@ -37,4 +37,3 @@ describe('add-component schematic (all selection)', () => {
         expect(tree.exists('/src/app/ui/lib/card/card.component.ts')).toBe(true);
     });
 });
-

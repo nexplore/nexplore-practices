@@ -38,17 +38,25 @@ function writeJson(tree: Tree, file: string, value: unknown) {
 }
 
 /** Copies a stylesheet of the library snapshot (`src/<fileName>`) below `destRoot` unless it is already there. */
-export function copyLibraryStyle(tree: Tree, context: SchematicContext, fileName: string, destRoot: string): boolean {
+/** Copies a stylesheet of the package to the destination unless it exists. Returns the file and the packaged content. */
+export function copyLibraryStyle(
+    tree: Tree,
+    context: SchematicContext,
+    fileName: string,
+    destRoot: string,
+): { destPath: string; content: string } | undefined {
     const buf = readPackagedFile(tree, 'src/' + fileName);
     if (!buf) {
         context.logger.warn(`[ng-add] ${fileName} not found in the package; skipping copy.`);
-        return false;
+        return undefined;
     }
     const destPath = `/${toPosix(destRoot)}/${fileName}`.replace(/\/+/g, '/');
-    if (tree.exists(destPath)) return true;
-    tree.create(destPath, buf);
-    context.logger.info(`[ng-add] Copied ${fileName} to ${destPath}`);
-    return true;
+    const content = buf.toString('utf8');
+    if (!tree.exists(destPath)) {
+        tree.create(destPath, content);
+        context.logger.info(`[ng-add] Copied ${fileName} to ${destPath}`);
+    }
+    return { destPath, content };
 }
 
 /** Adds the PostCSS plugin of Tailwind 4 to the PostCSS configuration of the workspace (creates it if needed). */

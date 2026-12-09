@@ -85,4 +85,3 @@ export function resolveAndRewriteImport(
     rel = rel.replace(/\.ts$/i, '');
     return rel;
 }
-

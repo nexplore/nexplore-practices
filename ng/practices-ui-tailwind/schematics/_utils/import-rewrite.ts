@@ -27,4 +27,3 @@ export function rewriteImports(filePath: string, content: string, cfg: ImportRew
     });
     return newLines.join('\n');
 }
-

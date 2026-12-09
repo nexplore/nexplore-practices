@@ -2,4 +2,3 @@
 export function getExtractionLayoutConfig() {
     return {} as const;
 }
-

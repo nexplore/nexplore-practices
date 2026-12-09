@@ -80,4 +80,3 @@ describe('add-component whitelist behavior', () => {
         expect(dbFiles.includes('/src/practices-ui-tailwind/button.stories.ts')).toBe(false);
     });
 });
-

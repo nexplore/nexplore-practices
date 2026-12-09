@@ -103,4 +103,3 @@ describe('add-component schematic', () => {
         expect(file).toBeTruthy();
     });
 });
-

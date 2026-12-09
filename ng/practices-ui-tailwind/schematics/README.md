@@ -123,4 +123,3 @@ Pattern matching relies on `minimatch` (declared as an allowed non-peer dependen
 ---
 
 Maintained as part of `@nexplore/practices-ui-tailwind`. Update this README whenever schematic behavior or options change.
-

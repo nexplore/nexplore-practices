@@ -15,4 +15,3 @@ export function rewriteGlobalStylesReference(content: string, filePath: string, 
         return '@reference ' + quote + specifier + quote + ';';
     });
 }
-

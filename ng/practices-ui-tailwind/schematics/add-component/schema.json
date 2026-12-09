@@ -32,19 +32,13 @@
     },
     "oneOf": [
         {
-            "required": [
-                "all"
-            ]
+            "required": ["all"]
         },
         {
-            "required": [
-                "names"
-            ]
+            "required": ["names"]
         },
         {
-            "required": [
-                "moduleExports"
-            ]
+            "required": ["moduleExports"]
         }
     ],
     "additionalProperties": false

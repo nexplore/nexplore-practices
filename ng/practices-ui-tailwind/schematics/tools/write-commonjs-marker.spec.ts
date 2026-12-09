@@ -16,9 +16,12 @@ describe('writeCommonJsMarker', () => {
         fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'pkg', type: 'module' }));
         fs.writeFileSync(
             path.join(schematics, 'index.js'),
-            ['"use strict";', 'Object.defineProperty(exports, "__esModule", { value: true });', 'exports.value = 42;', ''].join(
-                '\n'
-            )
+            [
+                '"use strict";',
+                'Object.defineProperty(exports, "__esModule", { value: true });',
+                'exports.value = 42;',
+                '',
+            ].join('\n'),
         );
         // `node -e` exposes a global `exports` and would hide the problem, so load through a script file.
         // process.stdout.write: console.log colors numbers when the environment forces colors (e.g. Nx runs)

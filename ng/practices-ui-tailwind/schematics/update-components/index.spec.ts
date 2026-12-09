@@ -64,7 +64,7 @@ describe('update-components schematic', () => {
         // Without modifying packaged snapshot run update
         tree = await runner.runSchematic('update-components', { names: 'button' }, tree);
         const db = readJson(tree as any, '/.practices-ui/schematics.hashdb.json');
-        expect(db.runs.length).toBe(2);
+        expect(db.runs.length).toBe(1); // a run that changes nothing is not recorded
         // Verify file content still original
         const content = tree.readContent('/src/app/ui/lib/button/button.directive.ts');
         expect(content).toContain('BTN = 1');
@@ -81,7 +81,10 @@ describe('update-components schematic', () => {
         );
         tree.overwrite(snapshot, 'export const css = "@reference \'../../styles.css\'; .button { color: red; }";');
         const installed = await runner.runSchematic('add-component', { names: 'button', dest: 'src/app/ui' }, tree);
-        installed.overwrite(snapshot, 'export const css = "@reference \'../../styles.css\'; .button { color: blue; }";');
+        installed.overwrite(
+            snapshot,
+            'export const css = "@reference \'../../styles.css\'; .button { color: blue; }";',
+        );
 
         const updated = await runner.runSchematic('update-components', {}, installed);
 
@@ -90,4 +93,3 @@ describe('update-components schematic', () => {
         );
     });
 });
-

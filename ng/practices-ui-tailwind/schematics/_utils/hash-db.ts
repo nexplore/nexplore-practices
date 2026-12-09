@@ -6,8 +6,13 @@ export interface HashDbFileEntry {
     hash: string;
     component: string;
     sourceVersion?: string;
+    /** Path in the package for files outside of the components (theme and base styles copied by ng add). */
+    source?: string;
     lastUpdatedByRunId: string;
 }
+
+/** `component` of the theme and base styles ng add copies. */
+export const STYLES_COMPONENT = 'styles';
 export interface HashDb {
     schemaVersion: string;
     manifestVersion?: string;
@@ -56,20 +61,39 @@ export function sha256(content: string | Buffer): string {
 /**
  * Normalizes source text so that two files compare equal when they only differ in formatting.
  *
- * The Angular CLI formats every file a schematic creates with the Prettier of the workspace: whitespace, quotes,
- * trailing commas, semicolons, parentheses around multi-line expressions and the layout of comments change. A plain
- * hash of the packaged content would therefore never match the file on disk. The normalized text is only used to
- * detect local modifications, it is never written anywhere.
+ * The Angular CLI formats every file a schematic creates with the Prettier of the workspace: indentation, line breaks,
+ * quotes, trailing commas, semicolons and parentheses around multi-line expressions change. A plain hash of the packaged
+ * content would therefore never match the file on disk. The normalized text is only used to detect changes, it is never
+ * written anywhere.
  *
- * Trade-off: parentheses and comments are ignored, a change that consists only of those is not detected.
+ * Whitespace between words (e.g. between class names) and the text of comments still count: a change of the library
+ * that only touches them is delivered. Changes that only add or remove parentheses are not detected.
  */
 export function normalizeForCompare(content: string): string {
+    return (
+        content
+            // The leading * of block comment lines; Prettier (with plugins) may rewrap comments
+            .replace(/\n\s*\*(?!\/)/g, ' ')
+            .replace(/\s+/g, ' ')
+            // Prettier puts a leading `|` / `&` in front of multi-line union and intersection types
+            .replace(/([=:<(,])\s*[|&](?![|&])/g, '$1')
+            .replace(/"/g, "'")
+            .replace(/,(?=\s*[)\]}>])/g, '')
+            .replace(/[();]/g, ' ')
+            // Whitespace next to punctuation is up to the formatter
+            .replace(/\s*([{}[\]<>=:,.'`|&?!+*/-])\s*/g, '$1')
+            .replace(/\s+/g, ' ')
+            .trim()
+    );
+}
+
+/** The normalization of earlier versions, which ignored all whitespace and comments (to read old hash dbs). */
+function legacyNormalizeForCompare(content: string): string {
     return content
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/(^|[^:'"])\/\/[^\n]*/gm, '$1')
         .replace(/\s+/g, '')
-        // Prettier puts a leading `|` / `&` in front of multi-line union and intersection types
         .replace(/([=:<(,])[|&](?![|&])/g, '$1')
         .replace(/"/g, "'")
         .replace(/,(?=[)\]}>])/g, '')
@@ -89,6 +113,9 @@ export function isSameContent(a: string, b: string): boolean {
  * True if `current` is what was recorded in the hash db (also for entries recorded as plain hash by earlier versions).
  */
 export function matchesRecordedHash(current: string, recordedHash: string): boolean {
-    return contentHash(current) === recordedHash || sha256(current) === recordedHash;
+    return (
+        contentHash(current) === recordedHash ||
+        sha256(legacyNormalizeForCompare(current)) === recordedHash ||
+        sha256(current) === recordedHash
+    );
 }
-

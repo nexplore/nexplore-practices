@@ -9,7 +9,7 @@ const collectionPath = path.join(__dirname, '..', 'collection.json');
 const PACKAGED_V1 = [
     "import { signal } from '@angular/core';",
     'export const COUNT = signal(1);',
-    "export const NAMES = ['a', \"b\"];",
+    'export const NAMES = [\'a\', "b"];',
     '',
 ].join('\n');
 
@@ -180,7 +180,8 @@ describe('formatting insensitive hashing', () => {
 
     it('does not mistake the // of a URL for a comment', () => {
         const packaged = 'const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="17"></svg>`;';
-        const formatted = 'const svg = `<svg\n  xmlns="http://www.w3.org/2000/svg"\n  width="16"\n  height="17"\n></svg>`;';
+        const formatted =
+            'const svg = `<svg\n  xmlns="http://www.w3.org/2000/svg"\n  width="16"\n  height="17"\n></svg>`;';
 
         expect(isSameContent(packaged, formatted)).toBe(true);
         expect(isSameContent(packaged, formatted.replace('height="17"', 'height="18"'))).toBe(false);
@@ -194,13 +195,13 @@ describe('formatting insensitive hashing', () => {
         expect(isSameContent('const a = b || c;', 'const a = b | c;')).toBe(false);
     });
 
-    it('ignores HTML comments', () => {
-        expect(isSameContent('<p>a</p><!-- note -->', '<p>a</p>')).toBe(true);
+    it('detects a changed HTML comment', () => {
+        expect(isSameContent('<p>a</p><!-- note -->', '<p>a</p>')).toBe(false);
     });
 
     it('detects real changes', () => {
         expect(isSameContent(PACKAGED_V1, PACKAGED_V1.replace('signal(1)', 'signal(2)'))).toBe(false);
-        expect(normalizeForCompare('a b')).toBe(normalizeForCompare('ab'));
+        expect(normalizeForCompare('a b')).not.toBe(normalizeForCompare('ab'));
     });
 
     it('still accepts plain hashes recorded by earlier versions', () => {

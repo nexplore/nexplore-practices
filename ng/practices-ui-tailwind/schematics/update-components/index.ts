@@ -1,7 +1,16 @@
 import { JsonObject } from '@angular-devkit/core';
 import { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
 import { unifiedDiff } from '../_utils/diff';
-import { contentHash, HashDb, isSameContent, matchesRecordedHash, readHashDb, writeHashDb } from '../_utils/hash-db';
+import { formatLikeApp } from '../_utils/format';
+import {
+    contentHash,
+    HashDb,
+    isSameContent,
+    matchesRecordedHash,
+    readHashDb,
+    STYLES_COMPONENT,
+    writeHashDb,
+} from '../_utils/hash-db';
 import { ImportResolutionContext, mapOriginalToNew, resolveAndRewriteImport } from '../_utils/import-resolver';
 import { loadManifest, resolveSelectedComponents } from '../_utils/manifest';
 import { expandPlan, readPackagedFile } from '../_utils/plan';
@@ -20,7 +29,7 @@ type UpdateComponentsOptions = JsonObject & {
 };
 
 export function updateComponents(options: UpdateComponentsOptions): Rule {
-    return (tree: Tree, context: SchematicContext) => {
+    return async (tree: Tree, context: SchematicContext) => {
         const app = resolveApplication(tree, options.project);
         const runId = Date.now().toString(36);
         const start = Date.now();
@@ -47,6 +56,7 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
             updated: 0,
             unchanged: 0,
             skipped: 0,
+            recorded: 0,
             conflicts: [] as string[],
             overwritten: [] as string[],
         };
@@ -79,7 +89,71 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
         // The plan is complete, rewriting import specifiers below must not add files to it anymore
         ctxResolve.ensureFilePlanned = () => undefined;
 
-        // Now iterate all planned originals and perform update logic
+        /** Updates one file of the app to `packagedContent` unless the app changed it (then a diff is shown). */
+        const updateFile = async (destPath: string, packagedContent: string, component: string, source?: string) => {
+            const dbEntry = hashDb.files[destPath];
+            const currentContent = tree.exists(destPath) ? tree.readText(destPath) : undefined;
+            const record = () =>
+                (hashDb.files[destPath] = {
+                    hash: contentHash(packagedContent),
+                    component,
+                    ...(source ? { source } : {}),
+                    sourceVersion: hashDb.libVersion,
+                    lastUpdatedByRunId: runId,
+                });
+
+            if (currentContent === undefined) {
+                tree.create(destPath, packagedContent);
+                record();
+                summary.added++;
+                context.logger.info(`[update-components] Added ${destPath}`);
+                return;
+            }
+            if (isSameContent(currentContent, packagedContent)) {
+                if (!dbEntry || !matchesRecordedHash(currentContent, dbEntry.hash)) {
+                    record();
+                    summary.recorded++;
+                }
+                summary.unchanged++;
+                return;
+            }
+
+            // The file differs from the new version: either an update of the library or a local edit (or both)
+            const untouched = !!dbEntry && matchesRecordedHash(currentContent, dbEntry.hash);
+            if (untouched) {
+                if (applyMode === 'conflicts') {
+                    summary.skipped++;
+                    return;
+                }
+                tree.overwrite(destPath, packagedContent);
+                record();
+                summary.updated++;
+                context.logger.info(`[update-components] Updated ${destPath}`);
+                return;
+            }
+
+            // Local edits are never replaced without showing what is lost. The app formats its copies, so the library
+            // version is formatted the same way before diffing; otherwise the diff is mostly formatting.
+            const diff = unifiedDiff(
+                `${destPath} (yours)`,
+                `${destPath} (library ${hashDb.libVersion ?? ''})`,
+                currentContent,
+                await formatLikeApp(packagedContent, destPath),
+            );
+            const reason = dbEntry ? 'has local changes' : 'was not added by add-component';
+            if (applyMode === 'auto') {
+                summary.conflicts.push(destPath);
+                context.logger.warn(`[update-components] Kept ${destPath}: it ${reason}. Changes of the library:
+${diff}`);
+                return;
+            }
+            tree.overwrite(destPath, packagedContent);
+            record();
+            summary.overwritten.push(destPath);
+            context.logger.warn(`[update-components] Overwrote ${destPath} (it ${reason}). Replaced:
+${diff}`);
+        };
+
         for (const originalRel of planned) {
             const compName = originalRel.startsWith('src/lib/') ? originalRel.split('/')[2] : undefined;
             const isComponentFile = compName ? selected.includes(compName) : false;
@@ -99,65 +173,31 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
                 });
             }
             packagedContent = rewriteGlobalStylesReference(packagedContent, destPath, hashDb.globalStylesEntry);
-            const dbEntry = hashDb.files[destPath];
-            const currentContent = tree.exists(destPath) ? tree.readText(destPath) : undefined;
-            const record = () =>
-                (hashDb.files[destPath] = {
-                    hash: contentHash(packagedContent),
-                    component: isComponentFile && compName ? compName : 'shared',
-                    sourceVersion: hashDb.libVersion,
-                    lastUpdatedByRunId: runId,
-                });
-
-            if (currentContent === undefined) {
-                tree.create(destPath, packagedContent);
-                record();
-                summary.added++;
-                context.logger.info(`[update-components] Added ${destPath}`);
-                continue;
-            }
-            if (isSameContent(currentContent, packagedContent)) {
-                if (!dbEntry || !matchesRecordedHash(currentContent, dbEntry.hash)) record();
-                summary.unchanged++;
-                continue;
-            }
-
-            // The file differs from the new version: either an update of the library or a local edit (or both)
-            const untouched = !!dbEntry && matchesRecordedHash(currentContent, dbEntry.hash);
-            if (untouched) {
-                if (applyMode === 'conflicts') {
-                    summary.skipped++;
-                    continue;
-                }
-                tree.overwrite(destPath, packagedContent);
-                record();
-                summary.updated++;
-                context.logger.info(`[update-components] Updated ${destPath}`);
-                continue;
-            }
-
-            // Local edits are never replaced without showing what is lost
-            const diff = unifiedDiff(`${destPath} (yours)`, `${destPath} (library ${hashDb.libVersion ?? ''})`, currentContent, packagedContent);
-            const reason = dbEntry ? 'has local changes' : 'was not added by add-component';
-            if (applyMode === 'auto') {
-                summary.conflicts.push(destPath);
-                context.logger.warn(`[update-components] Kept ${destPath}: it ${reason}. Changes of the library:\n${diff}`);
-                continue;
-            }
-            tree.overwrite(destPath, packagedContent);
-            record();
-            summary.overwritten.push(destPath);
-            context.logger.warn(`[update-components] Overwrote ${destPath} (it ${reason}). Replaced:\n${diff}`);
+            await updateFile(destPath, packagedContent, isComponentFile && compName ? compName : 'shared');
         }
 
-        hashDb.runs.push({
-            runId,
-            timestamp: new Date().toISOString(),
-            action: 'update',
-            selection: { selected, apply: applyMode },
-            summary,
-        });
-        writeHashDb(tree, hashDb, app);
+        // Theme and base styles copied by ng add
+        for (const [destPath, entry] of Object.entries(hashDb.files)) {
+            if (entry.component !== STYLES_COMPONENT || !entry.source) continue;
+            const packagedBuf = readPackagedFile(tree, entry.source);
+            if (!packagedBuf) continue;
+            await updateFile(destPath, packagedBuf.toString('utf8'), STYLES_COMPONENT, entry.source);
+        }
+
+        // A run is recorded when it changed files or found local changes, not when everything was up to date
+        const changed =
+            summary.added + summary.updated + summary.recorded + summary.overwritten.length + summary.conflicts.length >
+            0;
+        if (changed) {
+            hashDb.runs.push({
+                runId,
+                timestamp: new Date().toISOString(),
+                action: 'update',
+                selection: { selected, apply: applyMode },
+                summary,
+            });
+            writeHashDb(tree, hashDb, app);
+        }
         context.logger.info(
             `[update-components] Completed in ${Date.now() - start}ms. Added=${summary.added} Updated=${summary.updated} Unchanged=${summary.unchanged} Conflicts=${summary.conflicts.length} Overwritten=${summary.overwritten.length}`,
         );
@@ -175,10 +215,9 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
 function installedComponents(hashDb: HashDb): string[] {
     const names = new Set<string>();
     Object.values(hashDb.files).forEach((entry) => {
-        if (entry.component && entry.component !== 'shared') names.add(entry.component);
+        if (entry.component && entry.component !== 'shared' && entry.component !== STYLES_COMPONENT) {
+            names.add(entry.component);
+        }
     });
     return Array.from(names).sort();
 }
-
-// Removed legacy helpers (rewriteImports path-based update logic now inlined above)
-

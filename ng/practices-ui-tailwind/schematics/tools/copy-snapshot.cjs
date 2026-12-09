@@ -74,4 +74,3 @@ try {
     console.error('[copy-snapshot] Failed copying collection/schema files:', e);
     process.exitCode = 1;
 }
-

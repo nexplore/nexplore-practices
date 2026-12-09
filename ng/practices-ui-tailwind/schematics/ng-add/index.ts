@@ -3,7 +3,7 @@ import { chain, noop, Rule, SchematicContext, Tree } from '@angular-devkit/schem
 import { addRootProvider } from '@schematics/angular/utility';
 import * as fs from 'fs';
 import * as path from 'path';
-import { readHashDb, writeHashDb } from '../_utils/hash-db';
+import { contentHash, isSameContent, readHashDb, STYLES_COMPONENT, writeHashDb } from '../_utils/hash-db';
 import { MANIFEST_RELATIVE_PREFIX } from '../_utils/plan';
 import { Application, defaultDestination, resolveApplication } from '../_utils/project';
 import {
@@ -41,8 +41,19 @@ export function ngAdd(options: NgAddOptions): Rule {
             writeHashDb(tree, db, app);
         }
 
-        copyLibraryStyle(tree, context, theme, dest);
-        copyLibraryStyle(tree, context, 'tailwind.css', dest);
+        for (const file of [theme, 'tailwind.css']) {
+            const copied = copyLibraryStyle(tree, context, file, dest);
+            // Recorded so that update-components keeps them up to date (unless the app changes them)
+            if (copied && !db.files[copied.destPath] && isSameContent(tree.readText(copied.destPath), copied.content)) {
+                db.files[copied.destPath] = {
+                    hash: contentHash(copied.content),
+                    component: STYLES_COMPONENT,
+                    source: 'src/' + file,
+                    lastUpdatedByRunId: 'ng-add',
+                };
+                writeHashDb(tree, db, app);
+            }
+        }
         setupGlobalStyles(tree, context, theme, dest, app);
         ensurePostcssConfig(tree, context);
         ensureTailwindDependencies(tree, context);

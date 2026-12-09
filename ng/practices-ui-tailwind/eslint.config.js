@@ -14,8 +14,9 @@ module.exports = [
                 {
                     // The schematics count: they use the devkit, ts-morph and minimatch at runtime
                     ignoredFiles: ['{projectRoot}/**/*.spec.ts', '{projectRoot}/eslint.config.{js,cjs,mjs}'],
-                    // The app's CSS build uses it for the shipped stylesheets, no code imports it
-                    ignoredDependencies: ['tailwindcss'],
+                    // tailwindcss: the app's CSS build uses it for the shipped stylesheets, no code imports it.
+                    // prettier: update-components uses the app's Prettier if there is one.
+                    ignoredDependencies: ['tailwindcss', 'prettier'],
                 },
             ],
         },

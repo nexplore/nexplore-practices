@@ -42,4 +42,3 @@ describe('add-component schematic (import rewrite)', () => {
         expect(content).toMatch(/from ['"]\.{1,2}\//);
     });
 });
-
