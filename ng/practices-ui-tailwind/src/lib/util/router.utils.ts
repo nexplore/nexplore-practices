@@ -1,6 +1,6 @@
 import { ActivatedRouteSnapshot, Params, Router } from '@angular/router';
 
-import { PuiMetaRoute } from '../side-navigation/side-navigation.interface';
+import { PuiMetaRoute } from './meta-route';
 import { compareUrlWithWildcards, trimChars } from '../util/utils';
 
 export function getActivatedRouteSnapshotJoinedPath(snapshot: ActivatedRouteSnapshot): string {
@@ -541,4 +541,3 @@ export function collectRouteParams(root: ActivatedRouteSnapshot): Params {
     }
     return params;
 }
-

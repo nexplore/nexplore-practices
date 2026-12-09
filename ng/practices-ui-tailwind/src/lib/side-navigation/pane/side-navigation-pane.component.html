@@ -1,6 +1,7 @@
 @if (open()) {
     <div
-        @sidePanelAnim
+        animate.enter="pui-anim-width-in"
+        animate.leave="pui-anim-width-out"
         class="border-r-gray relative flex min-h-full w-screen min-w-60 flex-col gap-2 border-r bg-white lg:w-[33vw] xl:w-[25vw]"
     >
         <div class="absolute top-3 w-full min-w-60 px-11">

@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PracticesTailwindTableComponentsModule } from '../../index';
 import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
@@ -25,7 +24,6 @@ const meta: Meta<Args> = {
                 PuiIconGoNextComponent,
                 PuiIconSearchComponent,
                 PuiIconHomeComponent,
-                BrowserAnimationsModule,
                 PracticesTailwindTableComponentsModule,
             ],
         }),
@@ -610,4 +608,3 @@ export const AnimationSmoothing: Story = {
         `,
     }),
 };
-

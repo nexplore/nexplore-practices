@@ -580,3 +580,133 @@
         @apply animate-pulse;
     }
 }
+
+/*
+ * Enter and leave animations of the components (`animate.enter` / `animate.leave`).
+ * The classes are referenced by name from the component templates.
+ */
+@keyframes pui-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes pui-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes pui-scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-scale-out {
+    to {
+        opacity: 0;
+        transform: scale(0);
+    }
+}
+@keyframes pui-pop-in {
+    0%,
+    50% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-pop-out {
+    50%,
+    100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-slide-in-right {
+    from {
+        transform: translateX(100%);
+    }
+}
+@keyframes pui-slide-out-right {
+    to {
+        transform: translateX(100%);
+    }
+}
+@keyframes pui-width-in {
+    from {
+        width: 0;
+        min-width: 0;
+    }
+}
+@keyframes pui-width-out {
+    to {
+        width: 0;
+        min-width: 0;
+    }
+}
+
+@layer components {
+    .pui-anim-fade-in-slow {
+        animation: pui-fade-in 2000ms;
+    }
+    .pui-anim-fade-out {
+        animation: pui-fade-out 150ms forwards;
+    }
+    .pui-anim-scale-in {
+        animation: pui-scale-in 150ms;
+    }
+    .pui-anim-scale-out {
+        animation: pui-scale-out 150ms forwards;
+    }
+    .pui-anim-pop-in {
+        transform-origin: center;
+        animation: pui-pop-in 350ms;
+    }
+    .pui-anim-pop-out {
+        transform-origin: bottom center;
+        animation: pui-pop-out 250ms forwards;
+    }
+    .pui-anim-slide-in {
+        animation: pui-slide-in-right 300ms ease-in;
+    }
+    .pui-anim-slide-out {
+        animation: pui-slide-out-right 300ms ease-out forwards;
+    }
+    .pui-anim-width-in,
+    .pui-anim-width-out {
+        overflow: hidden;
+        interpolate-size: allow-keywords;
+    }
+    .pui-anim-width-in {
+        animation: pui-width-in 225ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .pui-anim-width-out {
+        animation: pui-width-out 225ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* Body of an expansion panel: animates its height between collapsed (display: none) and expanded */
+    .pui-collapsible {
+        interpolate-size: allow-keywords;
+        transition:
+            height 225ms cubic-bezier(0.4, 0, 0.2, 1),
+            visibility 225ms allow-discrete,
+            display 225ms allow-discrete;
+        @starting-style {
+            height: 0;
+        }
+    }
+    .pui-collapsible.pui-collapsed {
+        display: none;
+        visibility: hidden;
+        height: 0;
+        padding-block: 0;
+        overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [class*='pui-anim-'],
+        .pui-collapsible {
+            animation: none;
+            transition: none;
+        }
+    }
+}

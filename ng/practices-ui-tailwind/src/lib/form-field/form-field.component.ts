@@ -41,13 +41,14 @@ const iconFilledClassName =
 const iconInvertedClassName = 'bg-controlbutton-inverted fill-white';
 
 const overlayTextDefaultClassName =
-    'pr-pui-controlsize pl-6 h-pui-controlsize border border-bordercontrol w-full flex items-center pointer-events-none cursor-default absolute top-0 text-foreground';
+    'pr-pui-controlsize pl-6 h-pui-controlsize border w-full flex items-center pointer-events-none cursor-default absolute top-0';
 const overlayTextInvalidClassName = 'border-red border-l-pui-controlinvalidbordersize';
+const overlayTextValidClassName = 'border-bordercontrol';
 const overlayTextDisabledClassName = 'bg-light-gray';
 const overlayTextFocusClassName = 'border-2 rounded';
-const overlayTextEmptyUntouchedAndValidClassName = 'border-opacity-60';
-const overlayTextFilledClassName = 'border-l-pui-controlinvalidbordersize';
-const overlayTextEmptyClassName = 'text-opacity-60';
+const overlayTextEmptyUntouchedAndValidClassName = 'border-bordercontrol/60';
+const overlayTextFilledClassName = 'border-l-pui-controlinvalidbordersize text-foreground';
+const overlayTextEmptyClassName = 'text-foreground/60';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -254,13 +255,15 @@ export class PuiFormFieldComponent implements AfterViewInit {
         return (
             overlayTextDefaultClassName +
             ' ' +
-            (invalid ? overlayTextInvalidClassName : '') +
+            (invalid
+                ? overlayTextInvalidClassName
+                : !value && !focus
+                  ? overlayTextEmptyUntouchedAndValidClassName
+                  : overlayTextValidClassName) +
             ' ' +
             (disabled ? overlayTextDisabledClassName : '') +
             ' ' +
             (focus ? overlayTextFocusClassName : '') +
-            ' ' +
-            (!value && !focus && !invalid ? overlayTextEmptyUntouchedAndValidClassName : '') +
             ' ' +
             (value ? overlayTextFilledClassName : overlayTextEmptyClassName)
         );

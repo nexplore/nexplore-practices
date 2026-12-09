@@ -18,7 +18,8 @@
         @if (openedSidePanes$ | async; as openedSidePanes) {
             @for (pane of openedSidePanes; track trackyByFn($index, pane); let last = $last) {
                 <pui-side-navigation-pane
-                    @sidePanelAnim
+                    animate.enter="pui-anim-width-in"
+                    animate.leave="pui-anim-width-out"
                     [heading]="getLocalizedTitle$(pane.route) | async"
                     [open]="true"
                     (openChange)="onOpenChange($event)"

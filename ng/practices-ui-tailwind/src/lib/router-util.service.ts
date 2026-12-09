@@ -1,7 +1,7 @@
 import { LocationStrategy } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Params, Router, Routes } from '@angular/router';
-import { PuiMetaRoute } from './side-navigation/side-navigation.interface';
+import { PuiMetaRoute } from './util/meta-route';
 import {
     collectRouteParams,
     getActivatedRouteSnapshotRouterTreeUrl,
@@ -15,7 +15,6 @@ import { trimChars } from './util/utils';
 export class RouterUtilService {
     private router = inject(Router);
     private locationStrategy = inject(LocationStrategy);
-
 
     /** Returns a list of route segments for the given url */
     getRoutesForUrl(
@@ -91,4 +90,3 @@ export class RouterUtilService {
         return collectRouteParams(this.router.routerState.snapshot.root);
     }
 }
-

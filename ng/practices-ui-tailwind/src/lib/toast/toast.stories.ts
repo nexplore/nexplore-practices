@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 import { PuiToastComponent } from './toast.component';
@@ -18,7 +17,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [PuiToastComponent, BrowserAnimationsModule],
+            imports: [PuiToastComponent],
         }),
     ],
     render: (args) => ({
@@ -163,4 +162,3 @@ export const AlertToastDefaultCloseable: Story = {
         showAlertIcon: true,
     },
 };
-

@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiTwoColumnNavComponent } from './two-column-nav.component';
 
@@ -18,7 +17,7 @@ const meta: Meta = {
     },
     decorators: [
         moduleMetadata({
-            imports: [PuiTwoColumnNavComponent, BrowserAnimationsModule],
+            imports: [PuiTwoColumnNavComponent],
         }),
     ],
     render: (args) => ({
@@ -124,4 +123,3 @@ export const MobileTwoColumnLayout: Story = {
         ],
     },
 };
-

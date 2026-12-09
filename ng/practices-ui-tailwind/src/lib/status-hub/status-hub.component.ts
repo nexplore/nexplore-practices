@@ -17,7 +17,6 @@ import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { IconSize } from '../icons/icon.interface';
 import { PuiStatusToastComponent } from '../status-toast/status-toast.component';
 import { PuiToastComponent } from '../toast/toast.component';
-import { listEntryAnimation, scaleAnimation, slowFadeAnimation } from './animations';
 import { PuiErrorStatusDirective } from './status-error.directive';
 
 type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom' | 'bottom-right';
@@ -36,7 +35,6 @@ type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom'
         TranslateModule,
         A11yModule,
     ],
-    animations: [listEntryAnimation, scaleAnimation, slowFadeAnimation],
 })
 export class PuiStatusHubComponent {
     readonly IconSize = IconSize;

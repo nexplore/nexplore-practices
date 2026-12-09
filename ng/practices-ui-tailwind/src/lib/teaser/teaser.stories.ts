@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiTeaserComponent } from './teaser.component';
@@ -20,7 +19,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [PuiTeaserComponent, BrowserAnimationsModule, RouterTestingModule, CommonModule],
+            imports: [PuiTeaserComponent, RouterTestingModule, CommonModule],
         }),
     ],
     render: (args) => ({
@@ -65,4 +64,3 @@ export const teaserDefaultCloseableWithSubtitle: Story = {
         teaserLink: '/',
     },
 };
-

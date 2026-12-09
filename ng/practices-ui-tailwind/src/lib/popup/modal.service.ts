@@ -4,7 +4,7 @@ import { Injectable, TemplateRef, inject } from '@angular/core';
 
 export type PuiModalConfig<D = unknown> = DialogConfig<D>;
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class PuiModalService {
     private readonly _dialog = inject(Dialog);
 
@@ -40,4 +40,3 @@ export class PuiModalService {
         }
     }
 }
-

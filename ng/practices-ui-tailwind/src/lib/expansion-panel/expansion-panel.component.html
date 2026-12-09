@@ -55,7 +55,7 @@
         </div>
         <div
             #content
-            class="rounded-b-surface-md"
+            class="pui-collapsible rounded-b-surface-md"
             [ngClass]="{
                 'bg-highlight': isHighlight,
                 'bg-light-secondary': isLightHighlight,
@@ -70,7 +70,7 @@
             role="region"
             [attr.id]="'accordion-body-' + id()"
             [attr.aria-hidden]="!isExpanded()"
-            [@bodyExpansion]="_getExpandedState()"
+            [class.pui-collapsed]="!isExpanded()"
         >
             <ng-content></ng-content>
         </div>

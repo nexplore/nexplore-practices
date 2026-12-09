@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 import { Size } from '../button/button.directive';
@@ -79,7 +78,6 @@ const meta: Meta<Args> = {
                 PuiIconHamburgerComponent,
                 PuiIconHomeComponent,
                 PuiDropdownButtonComponent,
-                BrowserAnimationsModule,
             ],
         }),
     ],
@@ -162,4 +160,3 @@ export const CustomizedOptionsDropdown: Story = {
         },
     },
 };
-

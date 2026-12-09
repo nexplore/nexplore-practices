@@ -49,7 +49,7 @@ import {
 } from '../util/router.utils';
 import { compareUrlWithWildcards } from '../util/utils';
 import { PuiSideNavigationItemComponent } from './item/side-navigation-item.component';
-import { PuiSideNavigationPaneComponent, panelExpansionAnimation } from './pane/side-navigation-pane.component';
+import { PuiSideNavigationPaneComponent } from './pane/side-navigation-pane.component';
 import { PuiMetaRoute, PuiMetaRoutes } from './side-navigation.interface';
 
 const className = 'flex justify-start bg-[rgba(255,255,255,0.84)]';
@@ -83,7 +83,6 @@ type NavPane = { route: PuiMetaRouteExt; parents: PuiMetaRoute[]; comparableKey:
             }
         `,
     ],
-    animations: [panelExpansionAnimation],
     imports: [
         NgClass,
         NgTemplateOutlet,
@@ -300,7 +299,8 @@ export class PuiSideNavigationComponent implements OnChanges {
         const expandedPathLink = filteredExpandedPath.map((r) => r.path).join('/');
 
         return pathToCheck.every(
-            (r, i) => filteredExpandedPath[i]?.path === r?.path || this._routeHasMatchingChildRedirects(r, expandedPathLink),
+            (r, i) =>
+                filteredExpandedPath[i]?.path === r?.path || this._routeHasMatchingChildRedirects(r, expandedPathLink),
         );
     }
 

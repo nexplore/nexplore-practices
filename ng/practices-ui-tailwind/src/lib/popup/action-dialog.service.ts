@@ -18,7 +18,7 @@ type PUIBE_DEFAULT_DIALOG_ACTION = (typeof PUIBE_DIALOG_ACTIONS)[keyof typeof PU
 
 type ValueOrGetter<T, TArgs> = T | ((args: TArgs) => T);
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class PuiActionDialogService {
     private readonly _modalService = inject(PuiModalService);
     private readonly _translate = inject(TranslateService);
@@ -152,10 +152,7 @@ export class PuiActionDialogService {
         const component = dialogRef.componentInstance;
 
         if (componentRef) {
-            componentRef.setInput(
-                'command',
-                actionConfig.command ?? ((action: TAction) => action),
-            );
+            componentRef.setInput('command', actionConfig.command ?? ((action: TAction) => action));
 
             if (actionConfig.hideCloseButton !== undefined) {
                 componentRef.setInput('hideCloseButton', actionConfig.hideCloseButton);
@@ -203,10 +200,9 @@ export class PuiActionDialogService {
 
         const allCommands: CommandLike[] = component
             ? (
-                  [
-                      component.command,
-                      ...(component.actions() ?? []).map((a) => a.command),
-                  ].filter(Boolean) as CommandLike[]
+                  [component.command, ...(component.actions() ?? []).map((a) => a.command)].filter(
+                      Boolean,
+                  ) as CommandLike[]
               ).filter((cmd) => isCommand(cmd))
             : [];
 

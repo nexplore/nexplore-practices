@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiTabsComponent, PuiTabSelectionItem } from './tabs.component';
@@ -15,7 +14,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [PuiTabsComponent, BrowserAnimationsModule, RouterTestingModule],
+            imports: [PuiTabsComponent, RouterTestingModule],
         }),
     ],
     render: (args) => ({

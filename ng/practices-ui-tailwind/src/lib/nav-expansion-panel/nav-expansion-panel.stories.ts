@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiNavExpansionPanelComponent } from './nav-expansion-panel.component';
 
@@ -16,7 +15,7 @@ const meta: Meta<Args> = {
     },
     decorators: [
         moduleMetadata({
-            imports: [PuiNavExpansionPanelComponent, BrowserAnimationsModule],
+            imports: [PuiNavExpansionPanelComponent],
         }),
     ],
 
@@ -53,4 +52,3 @@ export const EmptyNavExpansionPanel: Story = {
         navigationHeadings: [],
     },
 };
-

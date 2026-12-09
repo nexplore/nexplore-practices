@@ -1,6 +1,5 @@
 import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from '@jest/globals';
 import { TranslateModule } from '@ngx-translate/core';
@@ -19,7 +18,7 @@ describe('PuiSideOverlayPanelService', () => {
     it('shows the title and content and disposes the overlay when closed', async () => {
         TestBed.configureTestingModule({
             imports: [TranslateModule.forRoot()],
-            providers: [provideNoopAnimations(), provideRouter([])],
+            providers: [provideRouter([])],
         });
         const service = TestBed.inject(PuiSideOverlayPanelService);
         const appRef = TestBed.inject(ApplicationRef);
@@ -34,7 +33,8 @@ describe('PuiSideOverlayPanelService', () => {
 
         service.closeOpenPanel();
         appRef.tick();
-        await new Promise((resolve) => setTimeout(resolve, 10));
+        // closed is emitted once the leave animation is over
+        await new Promise((resolve) => setTimeout(resolve, 350));
         appRef.tick();
 
         expect(service.isOpen).toBe(false);

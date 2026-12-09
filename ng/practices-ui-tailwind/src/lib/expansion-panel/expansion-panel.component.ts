@@ -1,4 +1,3 @@
-import { animate, AnimationTriggerMetadata, state, style, transition, trigger } from '@angular/animations';
 import { CdkAccordionItem, CdkAccordionModule } from '@angular/cdk/accordion';
 import { CommonModule } from '@angular/common';
 import {
@@ -22,33 +21,12 @@ let nextUniqueId = 0;
 
 const ANIMATION_DURATION_MS = 225;
 
-const bodyExpansionAnimation: AnimationTriggerMetadata = trigger('bodyExpansion', [
-    state(
-        'collapsed',
-        style({
-            height: '0px',
-            visibility: 'hidden',
-            paddingTop: '0px',
-            paddingBottom: '0px',
-            overflow: 'hidden',
-            display: 'none',
-        }),
-    ),
-    state('expanded', style({ height: '*', visibility: 'visible' })),
-    transition('expanded <=> collapsed', [
-        animate(`0ms`, style({ overflow: 'hidden' })),
-        animate(`${ANIMATION_DURATION_MS}ms cubic-bezier(0.4,0.0,0.2,1)`),
-        animate(`0ms`, style({ overflow: 'hidden' })),
-    ]),
-]);
-
 @Component({
     standalone: true,
     selector: 'pui-expansion-panel',
     templateUrl: './expansion-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CdkAccordionModule, PuiIconArrowComponent, CommonModule, TranslateModule],
-    animations: [bodyExpansionAnimation],
 })
 export class PuiExpansionPanelComponent implements OnInit, OnChanges {
     private elRef = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -120,10 +98,6 @@ export class PuiExpansionPanelComponent implements OnInit, OnChanges {
 
     ngOnInit(): void {
         this.isInitiallyCollapsed = !this.isExpanded();
-    }
-
-    _getExpandedState(): 'expanded' | 'collapsed' {
-        return this.isExpanded() ? 'expanded' : 'collapsed';
     }
 
     toggle(accordionItem: CdkAccordionItem) {

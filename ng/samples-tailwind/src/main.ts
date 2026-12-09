@@ -2,7 +2,6 @@ import { registerLocaleData } from '@angular/common';
 import localeDECH from '@angular/common/locales/de-CH';
 import { APP_INITIALIZER, importProvidersFrom, LOCALE_ID } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
 import { providePractices } from '@nexplore/practices-ui';
@@ -31,7 +30,7 @@ bootstrapApplication(AppComponent, {
         { provide: APP_INITIALIZER, useFactory: InitializeAppFactory, deps: [TranslateService], multi: true },
         provideConsoleLogging(),
         provideRouter(APP_ROUTES),
-        importProvidersFrom(TranslateModule.forRoot(), BrowserAnimationsModule, PracticesTailwindShellModule),
+        importProvidersFrom(TranslateModule.forRoot(), PracticesTailwindShellModule),
         providePractices({
             rewriteResourceConfig: {
                 rewriteTypeConfig: {
@@ -54,4 +53,3 @@ bootstrapApplication(AppComponent, {
         }),
     ],
 });
-

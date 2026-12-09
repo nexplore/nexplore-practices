@@ -46,7 +46,7 @@ const DEFAULT_CONFIG: PuiFlyoutConfig = {
     showArrowTips: false,
 };
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class PuiFlyoutService {
     private readonly _dialog = inject(Dialog);
     private readonly _overlay = inject(Overlay);
@@ -182,4 +182,3 @@ export class PuiFlyoutService {
         }
     }
 }
-

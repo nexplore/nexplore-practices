@@ -163,11 +163,11 @@ npm install @nexplore/practices-ui-tailwind tailwindcss @tailwindcss/postcss pos
 @source './practices-ui-tailwind';
 ```
 
-To use the theme of the package without copying it, import it from the package instead:
+To use the theme of the package without copying it, import the package's complete stylesheet instead of `tailwindcss`
+(it imports Tailwind CSS itself):
 
 ```css
-@import 'tailwindcss';
-@import '@nexplore/practices-ui-tailwind/styles.css'; /* or theme-nexplore.css / theme-ktbe.css plus tailwind.css */
+@import '@nexplore/practices-ui-tailwind/styles.css';
 @source './practices-ui-tailwind';
 ```
 

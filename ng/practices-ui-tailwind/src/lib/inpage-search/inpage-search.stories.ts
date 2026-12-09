@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiInpageSearchComponent } from './inpage-search.component';
 
@@ -15,7 +14,7 @@ const meta: Meta<Args> = {
     argTypes: { placeholder: { type: 'string' }, label: { type: 'string' }, pending: { type: 'boolean' } },
     decorators: [
         moduleMetadata({
-            imports: [PuiInpageSearchComponent, BrowserAnimationsModule],
+            imports: [PuiInpageSearchComponent],
         }),
     ],
     render: (args) => ({
@@ -47,4 +46,3 @@ export const SearchboxPendig: Story = {
         pending: true,
     },
 };
-

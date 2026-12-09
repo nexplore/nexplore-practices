@@ -1,7 +1,6 @@
 import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 import { describe, expect, it, jest } from '@jest/globals';
 import { TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { StatusEventExt } from '@nexplore/practices-ui';
 import { provideTranslateService } from '@ngx-translate/core';
 import { PuiStatusToastComponent } from './status-toast.component';
@@ -13,7 +12,7 @@ function createStatus(partial: Partial<StatusEventExt>): StatusEventExt {
 }
 
 function render(status: StatusEventExt | undefined) {
-    TestBed.configureTestingModule({ providers: [provideTranslateService(), provideNoopAnimations()] });
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
     const fixture = TestBed.createComponent(PuiStatusToastComponent);
     fixture.componentRef.setInput('status', status);
     fixture.detectChanges();

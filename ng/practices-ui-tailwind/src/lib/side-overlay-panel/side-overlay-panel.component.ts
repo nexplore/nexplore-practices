@@ -1,9 +1,11 @@
-import { animate, AnimationEvent, state, style, transition, trigger } from '@angular/animations';
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkPortalOutlet, ComponentPortal, ComponentType, Portal, PortalModule } from '@angular/cdk/portal';
-import { Component, input, model, output, signal, ViewEncapsulation } from '@angular/core';
+import { Component, effect, input, model, output, signal, ViewEncapsulation } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
+
+/** Duration of `pui-anim-slide-out` in tailwind.css */
+const LEAVE_ANIMATION_MS = 300;
 
 @Component({
     selector: 'pui-side-overlay-panel',
@@ -19,13 +21,6 @@ import { PuiIconCloseComponent } from '../icons/icon-close.component';
         `,
     ],
     encapsulation: ViewEncapsulation.None,
-    animations: [
-        trigger('slideInOut', [
-            state('in', style({ transform: 'translateX(0%)' })),
-            transition(':enter', [style({ transform: 'translateX(100%)' }), animate('300ms ease-in')]),
-            transition(':leave', [animate('300ms ease-out', style({ transform: 'translateX(100%)' }))]),
-        ]),
-    ],
 })
 export class PuiSideOverlayPanelComponent {
     /** Whether the panel is shown. Set to `false` by `close()`, which plays the leave animation and then emits `closed`. */
@@ -40,13 +35,19 @@ export class PuiSideOverlayPanelComponent {
         this.portal.set(new ComponentPortal(content));
     }
 
-    public close() {
-        this.isOpenSignal.set(false);
+    constructor() {
+        let wasOpen = false;
+        effect(() => {
+            const isOpen = this.isOpenSignal();
+            if (wasOpen && !isOpen) {
+                // The panel stays in the DOM while its leave animation (pui-anim-slide-out) plays
+                setTimeout(() => this.closed.emit(), LEAVE_ANIMATION_MS);
+            }
+            wasOpen = isOpen;
+        });
     }
 
-    protected onAnimationDone(event: AnimationEvent) {
-        if (event.toState === 'void') {
-            this.closed.emit();
-        }
+    public close() {
+        this.isOpenSignal.set(false);
     }
 }

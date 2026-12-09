@@ -3,7 +3,6 @@ import { applicationConfig, componentWrapperDecorator, moduleMetadata } from '@s
 import { CommonModule } from '@angular/common';
 import { Injectable, importProvidersFrom } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { providePractices } from '@nexplore/practices-ui';
 import { MissingTranslationHandler, MissingTranslationHandlerParams, TranslateModule } from '@ngx-translate/core';
 import type { Decorator, Parameters } from '@storybook/angular';
@@ -34,7 +33,7 @@ export class PuiSBMissingTranslationHandler implements MissingTranslationHandler
 
 export const decorators: Decorator[] = [
     moduleMetadata({
-        imports: [StorybookWrapperComponent, BrowserAnimationsModule, CommonModule, FormsModule, ReactiveFormsModule],
+        imports: [StorybookWrapperComponent, CommonModule, FormsModule, ReactiveFormsModule],
     }),
     applicationConfig({
         providers: [
@@ -52,4 +51,3 @@ export const decorators: Decorator[] = [
     }),
     componentWrapperDecorator((story) => `<pui-storybook-wrapper>${story}</pui-storybook-wrapper>`),
 ];
-

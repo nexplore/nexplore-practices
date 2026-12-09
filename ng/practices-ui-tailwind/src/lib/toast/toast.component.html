@@ -9,7 +9,8 @@
             'text-white': variant() === 'error' || variant() === 'info',
         }"
         class="flex min-w-0 flex-auto flex-row flex-wrap items-baseline justify-between p-6 sm:flex-row sm:flex-nowrap"
-        @displayToastAnimation
+        animate.enter="pui-anim-pop-in"
+        animate.leave="pui-anim-pop-out"
     >
         @if (!hideScreenReaderHint()) {
             <span class="sr-only">

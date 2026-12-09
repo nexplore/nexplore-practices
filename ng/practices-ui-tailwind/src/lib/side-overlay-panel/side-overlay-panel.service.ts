@@ -196,4 +196,3 @@ export class PuiSideOverlayPanelService {
 }
 
 export const SIDE_OVERLAY_PANEL_PROVIDERS = [PuiSideOverlayPanelService];
-

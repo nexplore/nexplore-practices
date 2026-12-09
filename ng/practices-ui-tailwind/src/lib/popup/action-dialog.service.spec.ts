@@ -5,14 +5,13 @@ import { TranslateModule } from '@ngx-translate/core';
 import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 import { PuiActionDialogService } from './action-dialog.service';
 import { PUIBE_DIALOG_ACTIONS, PUIBE_DIALOG_PRESETS } from './action-dialog.types';
-import { MODAL_PROVIDERS } from './providers';
 
 setupZoneTestEnv();
 
 function setup() {
     TestBed.configureTestingModule({
+        // The services are provided in the root injector, no providers needed
         imports: [TranslateModule.forRoot()],
-        providers: [...MODAL_PROVIDERS],
     });
     const service = TestBed.inject(PuiActionDialogService);
     const injector = TestBed.inject(Injector);

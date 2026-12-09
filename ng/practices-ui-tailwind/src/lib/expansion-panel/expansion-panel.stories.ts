@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiIconEditComponent } from '../icons/icon-edit.component';
 import { PuiIconInvalidComponent } from '../icons/icon-invalid.component';
@@ -33,12 +32,7 @@ const meta: Meta<Args> = {
     },
     decorators: [
         moduleMetadata({
-            imports: [
-                PuiExpansionPanelComponent,
-                BrowserAnimationsModule,
-                PuiIconInvalidComponent,
-                PuiIconEditComponent,
-            ],
+            imports: [PuiExpansionPanelComponent, PuiIconInvalidComponent, PuiIconEditComponent],
         }),
     ],
     render: (args) => ({
@@ -165,4 +159,3 @@ export const ScrollIntoView: Story = {
         `,
     }),
 };
-

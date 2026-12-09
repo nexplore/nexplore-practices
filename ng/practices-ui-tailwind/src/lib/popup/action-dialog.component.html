@@ -19,7 +19,7 @@
             <pui-dialog-template-content [content]="content()" [contentInputs]="contentInputs() ?? data" />
         </div>
     }
-    @for (action of actions(); track action) {
+    @for (action of actions(); track $index) {
         <button
             puiButton
             [variant]="action.variant ?? (action.primary ? 'primary' : 'secondary')"
