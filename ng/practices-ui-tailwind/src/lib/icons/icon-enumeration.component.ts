@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
-import { IconSize } from './icon.interface';
+import { IconSize, IconSizeInput } from './icon.interface';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,35 +23,27 @@ import { IconSize } from './icon.interface';
 export class PuiIconEnumerationComponent extends PuiIconDirectiveBase {
     readonly color = input<'highlight' | 'bgdark' | 'red' | 'green' | undefined>(undefined);
 
-    // TODO: Should default for all be inline-flex?
-    override className = 'overflow-hidden text-ellipsis whitespace-nowrap inline-flex ';
+    protected override readonly hostClass = computed(
+        () => `${colorClassNames(this.color())} overflow-hidden text-ellipsis whitespace-nowrap inline-flex`,
+    );
 
-    @HostBinding('class')
-    get computedClass() {
-        let className = '';
-        switch (this.color()) {
-            default:
-            case 'highlight':
-                className = 'fill-highlight text-black';
-                break;
-            case 'bgdark':
-                className = 'fill-bgdark text-white';
-                break;
-            case 'red':
-                className = 'fill-brand text-white';
-                break;
-            case 'green':
-                className = 'fill-green text-white';
-                break;
-        }
-
-        return className + ' ' + this.className;
-    }
-
-    override getSizeClasses() {
+    protected override getSizeClasses(size: IconSizeInput) {
         return {
-            ...super.getSizeClasses(),
-            'h-8 w-8': this.size() === IconSize.NONE,
+            ...super.getSizeClasses(size),
+            'h-8 w-8': size === IconSize.NONE,
         };
+    }
+}
+
+function colorClassNames(color: 'highlight' | 'bgdark' | 'red' | 'green' | undefined): string {
+    switch (color) {
+        case 'bgdark':
+            return 'fill-bgdark text-white';
+        case 'red':
+            return 'fill-brand text-white';
+        case 'green':
+            return 'fill-green text-white';
+        default:
+            return 'fill-highlight text-black';
     }
 }

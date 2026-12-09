@@ -1,7 +1,6 @@
-import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, forwardRef, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
-import { PuiMigratingClickCommandHostDirective } from '../command/migrating-click-command-host.directive';
+import { PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
 
 let nextUniqueId = 0;
@@ -10,11 +9,11 @@ let nextUniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-teaser',
     templateUrl: './teaser.component.html',
-    imports: [PuiIconArrowComponent, NgClass],
+    imports: [PuiIconArrowComponent],
     hostDirectives: [
         {
-            directive: forwardRef(() => PuiMigratingClickCommandHostDirective),
-            inputs: ['clickCommand', 'commandOptions', 'commandArgs'],
+            directive: PuiClickCommandDirective,
+            inputs: ['puiClickCommand: clickCommand', 'commandOptions', 'commandArgs'],
         },
     ],
 })
@@ -42,6 +41,21 @@ export class PuiTeaserComponent {
 
     readonly id = input<string>((nextUniqueId++).toString());
 
+    protected readonly isNavigatable = computed(() => !!this.teaserLink() || this.navigatable());
+
+    protected readonly variantClass = computed(() => {
+        switch (this.variant()) {
+            case 'red':
+                return 'bg-red hover:bg-red-hover text-white';
+            case 'brand':
+                return 'bg-brand hover:bg-brand-hover text-white';
+            case 'highlight-dark':
+                return 'bg-dark-highlight hover:bg-surface-hover text-black';
+            default:
+                return 'bg-highlight hover:bg-surface-hover text-black';
+        }
+    });
+
     onNavigate() {
         const teaserLink = this.teaserLink();
         if (teaserLink && this._router) {
@@ -53,6 +67,6 @@ export class PuiTeaserComponent {
                 .catch(() => void 0);
         }
 
-        this.navigate?.emit();
+        this.navigate.emit();
     }
 }

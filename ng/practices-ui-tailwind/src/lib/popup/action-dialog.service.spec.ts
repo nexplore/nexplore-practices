@@ -2,11 +2,11 @@ import { ApplicationRef, Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from '@jest/globals';
 import { TranslateModule } from '@ngx-translate/core';
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { PuiActionDialogService } from './action-dialog.service';
 import { PUIBE_DIALOG_ACTIONS, PUIBE_DIALOG_PRESETS } from './action-dialog.types';
 
-setupZoneTestEnv();
+setupZonelessTestEnv();
 
 function setup() {
     TestBed.configureTestingModule({

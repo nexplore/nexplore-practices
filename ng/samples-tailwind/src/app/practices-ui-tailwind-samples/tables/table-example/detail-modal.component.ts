@@ -21,17 +21,17 @@ import { SampleListEntry, SampleType } from './table-example.component';
     selector: 'app-table-detail-modal',
     templateUrl: 'detail-modal.component.html',
     imports: [
-    PuiModalComponent,
-    PuiModalContentDirective,
-    PuiModalTitleDirective,
-    PuiModalSubtitleDirective,
-    PuiModalFooterActionDirective,
-    PuiButtonDirective,
-    PuiIconEnumerationComponent,
-    PracticesTailwindDefaultModule,
-    PracticesTailwindFormComponentsModule,
-    PuiSelectDirective
-],
+        PuiModalComponent,
+        PuiModalContentDirective,
+        PuiModalTitleDirective,
+        PuiModalSubtitleDirective,
+        PuiModalFooterActionDirective,
+        PuiButtonDirective,
+        PuiIconEnumerationComponent,
+        PracticesTailwindDefaultModule,
+        PracticesTailwindFormComponentsModule,
+        PuiSelectDirective,
+    ],
 })
 export class AppTableDetailModalComponent {
     dialogRef = inject(DialogRef);
@@ -56,4 +56,3 @@ export class AppTableDetailModalComponent {
         { label: 'Type 3', value: SampleType.Type3 },
     ];
 }
-

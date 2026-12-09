@@ -13,7 +13,6 @@
         (click)="activate.emit($event)"
         (keyup.space)="activate.emit($event)"
         (keyup.enter)="activate.emit($event)"
-       
         [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
         [ariaCurrent]="active() || isRouteActive ? 'page' : undefined"
         [attr.aria-expanded]="expanded() ? 'true' : 'false'"
@@ -38,7 +37,6 @@
             (click)="activate.emit($event)"
             (keyup.space)="activate.emit($event)"
             (keyup.enter)="activate.emit($event)"
-           
             [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
             [ariaCurrent]="active() || isRouteActive ? 'page' : undefined"
             [attr.aria-expanded]="expanded() ? 'true' : 'false'"
@@ -58,7 +56,6 @@
             (click)="activate.emit($event)"
             (keyup.space)="activate.emit($event)"
             (keyup.enter)="activate.emit($event)"
-           
             [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
             [ariaCurrent]="active() || isRouteActive ? 'page' : undefined"
             [attr.aria-expanded]="expanded() ? 'true' : 'false'"

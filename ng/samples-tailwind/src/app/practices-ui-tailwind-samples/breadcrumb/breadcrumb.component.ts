@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { TitleService } from '@nexplore/practices-ui';
@@ -50,4 +49,3 @@ export class Breadcrumb2Component {
 export class Breadcrumb3Component {
     canOpenSubRoute = false;
 }
-

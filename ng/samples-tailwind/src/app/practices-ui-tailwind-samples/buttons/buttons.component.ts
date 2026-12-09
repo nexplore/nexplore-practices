@@ -8,7 +8,6 @@ import {
     PuiIconLoginComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { CommandsComponent } from './commands/commands.component';
-import { LegacyCommandsComponent } from './legacy-commands/commands.component';
 
 @Component({
     standalone: true,
@@ -21,7 +20,6 @@ import { LegacyCommandsComponent } from './legacy-commands/commands.component';
         PuiButtonSpinnerComponent,
         PuiDropdownButtonComponent,
         CommandsComponent,
-        LegacyCommandsComponent,
     ],
 })
 export class ButtonsComponent {
@@ -82,4 +80,3 @@ export class ButtonsComponent {
         console.log('Very custom dropdown option clicked');
     }
 }
-

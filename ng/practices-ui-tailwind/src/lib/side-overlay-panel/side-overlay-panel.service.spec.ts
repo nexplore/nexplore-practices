@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from '@jest/globals';
 import { TranslateModule } from '@ngx-translate/core';
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { PuiSideOverlayPanelService } from './side-overlay-panel.service';
 
-setupZoneTestEnv();
+setupZonelessTestEnv();
 
 @Component({
     standalone: true,
@@ -29,7 +29,7 @@ describe('PuiSideOverlayPanelService', () => {
         const panel = document.querySelector('pui-side-overlay-panel') as HTMLElement;
         expect(panel.querySelector('h2')?.textContent).toBe('Panel title');
         expect(panel.querySelector('.panel-content')?.textContent).toBe('Panel content');
-        expect(service.isOpen).toBe(true);
+        expect(service.isOpen()).toBe(true);
 
         service.closeOpenPanel();
         appRef.tick();
@@ -37,7 +37,7 @@ describe('PuiSideOverlayPanelService', () => {
         await new Promise((resolve) => setTimeout(resolve, 350));
         appRef.tick();
 
-        expect(service.isOpen).toBe(false);
+        expect(service.isOpen()).toBe(false);
         expect(document.querySelector('pui-side-overlay-panel')).toBeNull();
     });
 });

@@ -1,10 +1,5 @@
-
 import { Component } from '@angular/core';
-import {
-  PuiIconLoginComponent,
-  PuiToastActionDirective,
-  PuiToastComponent
-} from '@nexplore/practices-ui-tailwind';
+import { PuiIconLoginComponent, PuiToastActionDirective, PuiToastComponent } from '@nexplore/practices-ui-tailwind';
 
 @Component({
     standalone: true,
@@ -23,4 +18,3 @@ export class ToastsComponent {
         console.log('implement custom closing logic here!');
     }
 }
-

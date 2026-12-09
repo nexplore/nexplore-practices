@@ -1,18 +1,10 @@
 <div
     class="h-full w-full p-6 rounded-surface-md"
-    [ngClass]="[
-        variant() === 'red'
-            ? 'bg-red hover:bg-red-hover text-white'
-            : variant() === 'brand'
-              ? 'bg-brand hover:bg-brand-hover text-white'
-              : variant() === 'highlight-dark'
-                ? 'bg-dark-highlight hover:bg-surface-hover text-black'
-                : 'bg-highlight hover:bg-surface-hover text-black',
-        teaserLink() || navigatable() ? 'cursor-pointer' : '',
-    ]"
+    [class]="variantClass()"
+    [class.cursor-pointer]="isNavigatable()"
     [attr.aria-describedby]="'teaser-title-' + id() + ' teaser-subtitle-' + id()"
-    [attr.role]="teaserLink() || navigatable() ? 'link' : undefined"
-    [attr.tabindex]="teaserLink() || navigatable() ? 0 : undefined"
+    [attr.role]="isNavigatable() ? 'link' : undefined"
+    [attr.tabindex]="isNavigatable() ? 0 : undefined"
     (keyup.enter)="onNavigate()"
     (click)="onNavigate()"
 >
@@ -25,7 +17,7 @@
         >
             <ng-content select="[slot='title']" />{{ title() }}
         </div>
-        @if (teaserLink() || navigatable()) {
+        @if (isNavigatable()) {
             <pui-icon-arrow
                 direction="right"
                 class="h-4 w-6"

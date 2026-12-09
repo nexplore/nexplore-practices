@@ -5,7 +5,6 @@ import { formGroup } from '@nexplore/practices-ng-forms';
 import { tableViewSource } from '@nexplore/practices-ng-list-view-source';
 import { DestroyService } from '@nexplore/practices-ui';
 import {
-    MODAL_PROVIDERS,
     PracticesTailwindDefaultModule,
     PracticesTailwindFormComponentsModule,
     PracticesTailwindTableComponentsModule,
@@ -49,7 +48,7 @@ interface SampleListFilter {
     ],
     templateUrl: './table-example.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [DestroyService, ...MODAL_PROVIDERS],
+    providers: [DestroyService],
 })
 export class TableExampleComponent {
     private readonly _modalService = inject(PuiModalService);
@@ -92,4 +91,3 @@ export class TableExampleComponent {
         });
     }
 }
-

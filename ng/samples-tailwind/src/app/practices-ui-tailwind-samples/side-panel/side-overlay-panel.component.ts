@@ -14,4 +14,3 @@ export class AppSideOverlayPanelComponent {
         this._sideOverlayPanelService.closeOpenPanel();
     }
 }
-

@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { PuiPanelComponent, PuiTeaserComponent } from '@nexplore/practices-ui-tailwind';
@@ -153,4 +152,3 @@ export class HomeComponent {
         },
     ];
 }
-

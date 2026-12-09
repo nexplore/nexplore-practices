@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, HostBinding, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LegacyCommand, StatusCategory, StatusHubConfig, StatusService } from '@nexplore/practices-ui';
+import { command } from '@nexplore/practices-ng-commands';
+import { StatusCategory, StatusHubConfig, StatusService } from '@nexplore/practices-ui';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { BehaviorSubject, map, merge, Observable, takeWhile, timer } from 'rxjs';
 import { PuiComboboxComponent } from '../combobox/combobox.component';
@@ -38,10 +39,9 @@ type Args = {} & StatusHubConfig;
         </div>
     `,
     imports: [PuiButtonDirective, PuiFormFieldComponent, PuiComboboxComponent, PuiLabelDirective, FormsModule],
+    host: { class: 'flex flex-col gap-4' },
 })
 class StatusHubStoryComponent {
-    @HostBinding('class')
-    className = 'flex flex-col gap-4';
     statusService = inject(StatusService);
 
     categories = ['query', 'query-list', 'action', 'action-save', 'action-delete'];
@@ -49,7 +49,7 @@ class StatusHubStoryComponent {
 
     busyS = new BehaviorSubject<boolean>(false);
 
-    doubleErrorCommand = LegacyCommand.create(() => {
+    doubleErrorCommand = command.action(() => {
         return this.statusService.registerAction(
             new Observable((s) => {
                 setTimeout(() => s.error(new Error('Test error 2')), 100);
@@ -137,9 +137,11 @@ const meta: Meta<Args> = {
         <pui-status-hub [statusHubConfig]="config">
         <ng-container *puiIfErrorStatus="let status;">
             Etwas ist schief gelaufen!
-            <pui-expansion-panel *ngIf="status.error?.stack" caption="Details" class="text-black flex-grow-0" [enableContentScroll]="true">
-                <code *ngIf="status.error.stack" class="whitespace-pre">{{ status?.error.stack }}</code>
-            </pui-expansion-panel>
+            @if (status.error?.stack) {
+                <pui-expansion-panel caption="Details" class="text-black flex-grow-0" [enableContentScroll]="true">
+                    <code class="whitespace-pre">{{ status.error.stack }}</code>
+                </pui-expansion-panel>
+            }
         </ng-container>
         </pui-status-hub>`,
     }),

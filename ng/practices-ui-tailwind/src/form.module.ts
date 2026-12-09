@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { PuiButtonDirective } from './lib/button/button.directive';
 import { PuiCheckboxGroupComponent } from './lib/checkbox/checkbox-group.component';
 import { PuiCheckboxComponent } from './lib/checkbox/checkbox.component';
-import { PuiClickCommandDirective } from './lib/command/click-command.directive';
+import { PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiCalendarComponent } from './lib/date-input/calendar/calendar.component';
 import { PuiDateInputDirective } from './lib/date-input/date-input.directive';

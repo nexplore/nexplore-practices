@@ -1,16 +1,12 @@
-import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
     selector: 'pui-panel',
     templateUrl: './panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgClass],
+    host: { class: 'block' },
 })
 export class PuiPanelComponent {
-    @HostBinding('class')
-    className = 'block';
-
     readonly heading = input<string | null>(null);
 
     readonly headingLevel = input('2');

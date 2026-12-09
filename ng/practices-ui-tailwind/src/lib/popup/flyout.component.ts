@@ -1,10 +1,8 @@
-import { Dialog } from '@angular/cdk/dialog';
-
+import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, booleanAttribute, Component, ViewEncapsulation, inject, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiFlyoutService } from './flyout.service';
-
-export const FLYOUT_PROVIDERS = [PuiFlyoutService, Dialog];
+import { closeDialog } from './modal.service';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,12 +27,13 @@ export const FLYOUT_PROVIDERS = [PuiFlyoutService, Dialog];
 })
 export class PuiFlyoutComponent {
     private readonly _puiFlyoutService = inject(PuiFlyoutService);
+    private readonly _dialogRef = inject(DialogRef, { optional: true });
 
     readonly hideFooter = input(false, { transform: booleanAttribute });
 
     readonly buttonsAlignment = input<'start' | 'end'>('start');
 
     closeFlyout(): void {
-        this._puiFlyoutService.closeRef();
+        closeDialog(this._dialogRef, () => this._puiFlyoutService.closeRef());
     }
 }

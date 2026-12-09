@@ -1,6 +1,7 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LegacyCommand, StatusCategory, StatusService } from '@nexplore/practices-ui';
+import { command } from '@nexplore/practices-ng-commands';
+import { StatusCategory, StatusService } from '@nexplore/practices-ui';
 import {
     PracticesTailwindDefaultModule,
     PuiButtonDirective,
@@ -44,55 +45,29 @@ export class StatusHubComponent implements OnDestroy {
     categories = ['query', 'query-list', 'action', 'action-save', 'action-delete'];
     statusCategory: StatusCategory;
 
-    simpleCommand = LegacyCommand.create(() => {
-        return timer(3000);
-    });
-    successCommand = LegacyCommand.create(
-        () => {
-            return timer(1000);
-        },
-        { successMessage: 'Yeah it worked!' },
-    );
-    blockingCommand = LegacyCommand.create(
-        () => {
-            return timer(4000);
-        },
-        { blocking: true },
-    );
-    msgCommand = LegacyCommand.create(
-        () => {
-            return timer(6000);
-        },
-        {
-            progressMessage: 'Please wait...',
-        },
-    );
-    blockingMsgCommand = LegacyCommand.create(
-        () => {
-            return timer(6000);
-        },
-        {
+    simpleCommand = command.action(() => timer(3000));
+    successCommand = command.action(() => timer(1000), { status: { successMessage: 'Yeah it worked!' } });
+    blockingCommand = command.action(() => timer(4000), { status: { blocking: true } });
+    msgCommand = command.action(() => timer(6000), { status: { progressMessage: 'Please wait...' } });
+    blockingMsgCommand = command.action(() => timer(6000), {
+        status: {
             blocking: true,
             progressMessage: 'Please wait...',
             successMessage: 'The long blocking operation is finally finished!',
         },
-    );
-    errorCommand = LegacyCommand.create(() => {
+    });
+    errorCommand = command.action(() => {
         throw new Error('I threw immedeately! ' + Math.random());
     });
-    saveCommand = LegacyCommand.create(() => {
-        return timer(6000);
-    });
-    deleteCommand = LegacyCommand.create(() => {
-        return timer(6000);
-    });
-    errorAsyncCommand = LegacyCommand.create(() => {
-        return timer(1000).pipe(
+    saveCommand = command.action(() => timer(6000));
+    deleteCommand = command.actionDelete(() => timer(6000));
+    errorAsyncCommand = command.action(() =>
+        timer(1000).pipe(
             map((_) => {
                 throw new Error('Here is your error!');
             }),
-        );
-    });
+        ),
+    );
 
     constructor() {
         const appComponent = this.appComponent;
@@ -164,4 +139,3 @@ export class StatusHubComponent implements OnDestroy {
             .subscribe();
     }
 }
-

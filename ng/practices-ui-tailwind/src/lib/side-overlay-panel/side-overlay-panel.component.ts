@@ -1,25 +1,24 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { CdkPortalOutlet, ComponentPortal, ComponentType, Portal, PortalModule } from '@angular/cdk/portal';
+import { CdkPortalOutlet, ComponentPortal, ComponentType } from '@angular/cdk/portal';
 import {
     ChangeDetectionStrategy,
     Component,
-    effect,
+    computed,
+    ElementRef,
     input,
-    model,
     output,
-    signal,
+    viewChild,
     ViewEncapsulation,
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 
-/** Duration of `pui-anim-slide-out` in tailwind.css */
-const LEAVE_ANIMATION_MS = 300;
+const SLIDE_DURATION_MS = 300;
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-overlay-panel',
-    imports: [CdkPortalOutlet, PortalModule, PuiIconCloseComponent, A11yModule, TranslateModule],
+    imports: [CdkPortalOutlet, PuiIconCloseComponent, A11yModule, TranslateModule],
     templateUrl: './side-overlay-panel.component.html',
     styles: [
         `
@@ -27,36 +26,55 @@ const LEAVE_ANIMATION_MS = 300;
             :where(pui-side-overlay-panel) {
                 @apply h-full w-full;
             }
+
+            .pui-side-overlay-panel-enter {
+                animation: pui-side-overlay-panel-slide-in ${SLIDE_DURATION_MS}ms ease-in;
+            }
+
+            @keyframes pui-side-overlay-panel-slide-in {
+                from {
+                    transform: translateX(100%);
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .pui-side-overlay-panel-enter {
+                    animation: none;
+                }
+            }
         `,
     ],
     encapsulation: ViewEncapsulation.None,
 })
 export class PuiSideOverlayPanelComponent {
-    /** Whether the panel is shown. Set to `false` by `close()`, which plays the leave animation and then emits `closed`. */
-    public readonly isOpenSignal = model<boolean>(true);
-    public readonly titleSignal = input<string>('');
+    readonly title = input<string>('');
 
+    /** The component to render as content of the panel. */
+    readonly content = input<ComponentType<unknown> | null>(null);
+
+    /** Emits after `close()` has played the leave animation. */
     readonly closed = output<void>();
 
-    protected readonly portal = signal<Portal<unknown> | null>(null);
+    protected readonly portal = computed(() => {
+        const content = this.content();
+        return content ? new ComponentPortal(content) : null;
+    });
 
-    public loadContent(content: ComponentType<unknown>) {
-        this.portal.set(new ComponentPortal(content));
-    }
+    private readonly _panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 
-    constructor() {
-        let wasOpen = false;
-        effect(() => {
-            const isOpen = this.isOpenSignal();
-            if (wasOpen && !isOpen) {
-                // The panel stays in the DOM while its leave animation (pui-anim-slide-out) plays
-                setTimeout(() => this.closed.emit(), LEAVE_ANIMATION_MS);
-            }
-            wasOpen = isOpen;
-        });
-    }
-
+    /** Plays the leave animation, then emits `closed`. */
     public close() {
-        this.isOpenSignal.set(false);
+        const panel = this._panel().nativeElement;
+        const reduceMotion = panel.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const animation =
+            reduceMotion || typeof panel.animate !== 'function'
+                ? null
+                : panel.animate([{ transform: 'translateX(0%)' }, { transform: 'translateX(100%)' }], {
+                      duration: SLIDE_DURATION_MS,
+                      easing: 'ease-out',
+                      fill: 'forwards',
+                  });
+
+        (animation?.finished ?? Promise.resolve()).then(() => this.closed.emit());
     }
 }

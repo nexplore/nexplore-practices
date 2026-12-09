@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { PuiGlobalDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard';
 import {
-    MODAL_PROVIDERS,
     PuiBreadcrumbComponent,
     PuiFooterComponent,
     PuiFooterCopyrightDirective,
@@ -31,6 +30,5 @@ const SHELL_COMPONENT_IMPORTS = [
 @NgModule({
     imports: SHELL_COMPONENT_IMPORTS,
     exports: SHELL_COMPONENT_IMPORTS,
-    providers: [...MODAL_PROVIDERS],
 })
 export class PracticesTailwindShellModule {}

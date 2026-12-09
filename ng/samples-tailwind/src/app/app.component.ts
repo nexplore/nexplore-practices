@@ -126,4 +126,3 @@ export class AppComponent {
         this._shellService.openRouteInSideMenu({ routePath: [] });
     }
 }
-

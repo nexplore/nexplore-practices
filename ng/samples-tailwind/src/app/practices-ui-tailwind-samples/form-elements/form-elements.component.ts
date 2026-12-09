@@ -197,4 +197,3 @@ export class FormElementsComponent implements OnInit {
         return (10 - (sum % 10)) % 10 === lastDigit ? null : { svNumberIsNotValid: true };
     }
 }
-

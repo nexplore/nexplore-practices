@@ -36,4 +36,3 @@ export class CommandsComponent {
         { status: { blocking: true } },
     );
 }
-

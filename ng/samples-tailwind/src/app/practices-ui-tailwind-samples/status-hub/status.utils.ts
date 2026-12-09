@@ -59,4 +59,3 @@ export function registerStatusForNavigation(ev: NavigationStart, injector: Injec
             .subscribe();
     });
 }
-

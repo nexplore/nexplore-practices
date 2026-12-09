@@ -23,7 +23,7 @@
         <button
             puiButton
             [variant]="action.variant ?? (action.primary ? 'primary' : 'secondary')"
-            [clickCommand]="action.command ?? command"
+            [clickCommand]="action.command ?? command()"
             [commandOptions]="{ status: { silent: isActionSilent(action) } }"
             [commandArgs]="action.command ? data : action"
             [disabled]="busy()"

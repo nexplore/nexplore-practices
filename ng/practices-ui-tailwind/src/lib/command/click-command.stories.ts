@@ -1,5 +1,4 @@
-import { command } from '@nexplore/practices-ng-commands';
-import { LegacyCommand } from '@nexplore/practices-ui';
+import { command, PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
 import { PuiButtonArrowsComponent } from '../button/button-arrows.component';
@@ -9,7 +8,6 @@ import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
 import { PuiIconLoginComponent } from '../icons/icon-login.component';
 import { PuiIconSearchComponent } from '../icons/icon-search.component';
 import { PuiStatusHubComponent } from '../status-hub/status-hub.component';
-import { PuiClickCommandDirective } from './click-command.directive';
 
 type Args = {
     enableStatusHub: boolean;
@@ -47,10 +45,11 @@ const defaultTmpl = (args: Args) => `${args.enableStatusHub ? `<pui-status-hub><
 export const SimpleClickCommand: Story = {
     render: (args) => ({
         props: {
-            command: LegacyCommand.create(() => timer(1500)),
+            command: command.action(() => timer(1500)),
         },
         template: `${defaultTmpl(args)}
-        <button type="button" puiButton [clickCommand]="command">Button</button>`,
+        <button type="button" puiButton [clickCommand]="command">Button</button>
+        <span role="button" tabindex="0" [puiClickCommand]="command">Plain element with [puiClickCommand]</span>`,
     }),
 };
 
@@ -58,59 +57,30 @@ export const WithStatus: Story = {
     args: { enableStatusHub: true },
     render: (args) => ({
         props: {
-            simpleCommand: command.action(() => {
-                return timer(3000);
-            }),
-            successCommand: command.action(
-                () => {
-                    return timer(1000);
-                },
-                { status: { successMessage: 'Yeah it worked!' } },
-            ),
-            blockingCommand: LegacyCommand.create(
-                () => {
-                    return timer(4000);
-                },
-                { blocking: true },
-            ),
-            msgCommand: LegacyCommand.create(
-                () => {
-                    return timer(6000);
-                },
-                {
-                    progressMessage: 'Please wait...',
-                },
-            ),
-            blockingMsgCommand: LegacyCommand.create(
-                () => {
-                    return timer(6000);
-                },
-                {
+            simpleCommand: command.action(() => timer(3000)),
+            successCommand: command.action(() => timer(1000), { status: { successMessage: 'Yeah it worked!' } }),
+            blockingCommand: command.action(() => timer(4000), { status: { blocking: true } }),
+            msgCommand: command.action(() => timer(6000), { status: { progressMessage: 'Please wait...' } }),
+            blockingMsgCommand: command.action(() => timer(6000), {
+                status: {
                     blocking: true,
                     progressMessage: 'Please wait...',
                     successMessage: 'The long blocking operation is finally finished!',
                 },
-            ),
-            errorCommand: LegacyCommand.create(() => {
+            }),
+            errorCommand: command.action(() => {
                 throw new Error('I threw immedeately! ' + Math.random());
             }),
-            errorAsyncCommand: LegacyCommand.create(() => {
-                return timer(1000).pipe(
+            errorAsyncCommand: command.action(() =>
+                timer(1000).pipe(
                     map((_) => {
                         throw new Error('Here is your error!');
                     }),
-                );
-            }),
-
-            withParam: LegacyCommand.create(
-                (params: { text: string }) =>
-                    timer(1000).pipe(
-                        map((_) => {
-                            return params.text;
-                        }),
-                    ),
-                { successMessage: (text) => `The result is "${text}"` },
+                ),
             ),
+            withParam: command.action((params: { text: string }) => timer(1000).pipe(map((_) => params.text)), {
+                status: { successMessage: (text: string) => `The result is "${text}"` },
+            }),
         },
         template: `${defaultTmpl(args)}
         <button type="button" puiButton [clickCommand]="simpleCommand">Simple Progress</button>

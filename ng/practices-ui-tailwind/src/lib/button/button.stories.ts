@@ -599,12 +599,3 @@ export const AcceptPrimaryLargeRoundButtonBusy: Story = {
     </button>`,
     }),
 };
-
-export const AnimationSmoothing: Story = {
-    render: (_) => ({
-        template: `
-        <p>Without smooth animation transform: <button type="button" puiButton variant="primary" [disableSmoothAnimationTransform]="true">   <pui-icon-login class="w-5 h-4"></pui-icon-login> Button</button></p>
-        <p class="pt-1">With smooth animation transform: <button type="button" puiButton variant="primary">   <pui-icon-login class="w-5 h-4"></pui-icon-login> Button</button></p>
-        `,
-    }),
-};

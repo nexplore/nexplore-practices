@@ -1,11 +1,8 @@
 import { DialogConfig } from '@angular/cdk/dialog';
 import { Overlay, OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import { DestroyRef, inject, Injectable } from '@angular/core';
-import { outputToObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { inject, Injectable, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
 import { PuiSideOverlayPanelComponent } from './side-overlay-panel.component';
 
 export type PuiSideOverlayPanelOptions = {
@@ -17,78 +14,39 @@ export type PuiSideOverlayPanelOptions = {
 
 @Injectable({ providedIn: 'root' })
 export class PuiSideOverlayPanelService {
-    private readonly _destroyRef = inject(DestroyRef);
     private readonly _translateService = inject(TranslateService);
     private readonly _overlay = inject(Overlay);
-    private readonly _router = inject(Router);
 
     private _overlayRef: OverlayRef | null = null;
     private _panelInstance: PuiSideOverlayPanelComponent | null = null;
-    private _subscriptions: Subscription | null = null;
+    private readonly _isOpen = signal(false);
 
     /**
      * Indicates whether a side overlay panel is currently open.
      *
-     * Returns `true` if an `OverlayRef` is active, otherwise `false`.
      * Useful for conditional logic, guards, or template binding.
      *
      * Usage example:
      * ```ts
-     * if (this.sideOverlayService.isOpen) {
+     * if (this.sideOverlayService.isOpen()) {
      *   // Maybe prevent reopening
      * }
      * ```
      */
-    public get isOpen(): boolean {
-        return !!this._overlayRef;
-    }
+    readonly isOpen = this._isOpen.asReadonly();
 
     /**
-     * Opens a side overlay panel with customizable content, configuration, and localization.
+     * Opens a side overlay panel, anchored to the right of the screen, with the given title and content component.
      *
-     * This method dynamically creates and displays a side panel anchored to the right of the screen.
-     * It is safe to call multiple times: if a panel is already open, it will close the previous one first.
+     * If a panel is already open, it gets closed first. The panel closes on Escape, on backdrop click,
+     * via its close button or via `closeOpenPanel()`, and gets disposed after its leave animation.
      *
-     * ---
-     * ✅ Features:
-     * - Dynamic content loading via `ComponentPortal`
-     * - Optional title translation
-     * - Backdrop and Escape key support for closing
-     * - Reactive closing via panel component's `closed` event
-     * - Scroll reposition strategy to maintain positioning
-     *
-     * ---
-     * 📦 Parameters:
-     * @param options - An object containing:
-     * - `title`: The panel header text
+     * - `title`: The panel header text (or `titleKey` for a translation key)
      * - `content`: (Optional) Angular component to render inside the panel
-     * - `dialogConfig`: (Optional) Custom `DialogConfig` values to override default layout
-     * - `localize`: (Optional) Whether to pass the `title` through `TranslateService`. default: true
+     * - `dialogConfig`: (Optional) Overlay config values overriding the default layout
      *
-     * ---
-     * 🔁 Behavior:
-     * - Destroys and replaces any existing overlay
-     * - Attaches `PuiSideOverlayPanelComponent` via portal
-     * - Loads custom content if provided
-     * - Listens for:
-     *   - Escape key → closes panel
-     *   - Backdrop click → closes panel
-     *   - `closed` output → disposes overlay and cleans up
-     *
-     * ---
-     * 🧠 Notes:
-     * - `title` is set via a `Signal<string>` on the panel component.
-     * - The `overlayRef` is reused for full lifecycle control.
-     * - Cleanup is managed with `takeUntilDestroyed` and `DestroyRef`.
-     *
-     * ---
-     * 💡 Example:
      * ```ts
-     * this.sideOverlayService.open({
-     *   title: 'Settings',
-     *   content: SettingsComponent,
-     *   localize: false
-     * });
+     * this.sideOverlayService.open({ titleKey: 'Settings', content: SettingsComponent });
      * ```
      *
      * @returns The active `OverlayRef` instance for additional control if needed.
@@ -102,49 +60,42 @@ export class PuiSideOverlayPanelService {
 
         this._overlayRef = this._overlay.create(this._createOverlayConfig(dialogConfig));
 
-        const panelPortal = new ComponentPortal(PuiSideOverlayPanelComponent);
-        const panelRef = this._overlayRef.attach(panelPortal);
+        const overlayRef = this._overlayRef;
+        this._isOpen.set(true);
+        const panelRef = overlayRef.attach(new ComponentPortal(PuiSideOverlayPanelComponent));
         const panelInstance = panelRef.instance;
         this._panelInstance = panelInstance;
 
-        if (title) {
-            panelRef.setInput('titleSignal', title);
-        }
-
         if (titleKey) {
-            panelRef.setInput('titleSignal', this._translateService.instant(titleKey));
+            panelRef.setInput('title', this._translateService.instant(titleKey));
+        } else if (title) {
+            panelRef.setInput('title', title);
         }
 
         if (content) {
-            panelInstance.loadContent(content);
+            panelRef.setInput('content', content);
         }
 
-        const subscriptions = new Subscription();
-        this._subscriptions = subscriptions;
-
-        subscriptions.add(
-            this._overlayRef
-                .keydownEvents()
-                .pipe(takeUntilDestroyed(this._destroyRef))
-                .subscribe((event: KeyboardEvent) => {
-                    if (event.key === 'Escape') {
-                        panelInstance.close();
-                    }
-                }),
-        );
-
-        subscriptions.add(
-            this._overlayRef
-                .backdropClick()
-                .pipe(takeUntilDestroyed(this._destroyRef))
-                .subscribe(() => panelInstance.close()),
-        );
-
-        subscriptions.add(
-            outputToObservable(panelInstance.closed)
-                .pipe(takeUntilDestroyed(this._destroyRef))
-                .subscribe(() => this._close()),
-        );
+        // The overlay completes these streams and destroys the panel (with its output) when it gets disposed
+        overlayRef.keydownEvents().subscribe((event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                panelInstance.close();
+            }
+        });
+        overlayRef.backdropClick().subscribe(() => panelInstance.close());
+        // E.g. `disposeOnNavigation` detaches the overlay without going through the panel
+        overlayRef.detachments().subscribe(() => {
+            if (this._overlayRef === overlayRef) {
+                this._overlayRef = null;
+                this._panelInstance = null;
+                this._isOpen.set(false);
+            }
+        });
+        panelInstance.closed.subscribe(() => {
+            if (this._overlayRef === overlayRef) {
+                this._close();
+            }
+        });
 
         return this._overlayRef;
     }
@@ -170,13 +121,10 @@ export class PuiSideOverlayPanelService {
     }
 
     private _close() {
-        this._subscriptions?.unsubscribe();
-        this._subscriptions = null;
-
-        if (!this._overlayRef) return;
         this._overlayRef?.dispose();
         this._overlayRef = null;
         this._panelInstance = null;
+        this._isOpen.set(false);
     }
 
     private _createOverlayConfig(dialogConfig?: DialogConfig): OverlayConfig {
@@ -194,5 +142,3 @@ export class PuiSideOverlayPanelService {
         };
     }
 }
-
-export const SIDE_OVERLAY_PANEL_PROVIDERS = [PuiSideOverlayPanelService];

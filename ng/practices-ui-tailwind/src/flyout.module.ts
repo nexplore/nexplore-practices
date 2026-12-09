@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import {
-    FLYOUT_PROVIDERS,
     PuiFlyoutComponent,
     PuiFlyoutContentDirective,
     PuiFlyoutFooterActionDirective,
@@ -17,7 +16,6 @@ const DEFAULT_FLYOUT_COMPONENTS = [
 ];
 
 @NgModule({
-    providers: FLYOUT_PROVIDERS,
     imports: DEFAULT_FLYOUT_COMPONENTS,
     exports: DEFAULT_FLYOUT_COMPONENTS,
 })

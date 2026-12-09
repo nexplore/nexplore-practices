@@ -1,21 +1,8 @@
 <div class="flex flex-wrap justify-between">
-    <div
-        #left
-        class="basis-full"
-        [ngClass]="
-            _mobileOrderMap[mobileOrder()]?.left + ' ' + _horizontalDistributionMap[horizontalDistribution()]?.left
-        "
-    >
+    <div #left class="basis-full" [class]="leftClass()">
         <ng-content select="[left-column]" />
     </div>
-    <div
-        #right
-        class="basis-full"
-        [ngClass]="
-            _mobileOrderMap[mobileOrder()]?.right + ' ' + _horizontalDistributionMap[horizontalDistribution()]?.right
-        "
-    >
+    <div #right class="basis-full" [class]="rightClass()">
         <ng-content select="[right-column]" />
-        <div></div>
     </div>
 </div>

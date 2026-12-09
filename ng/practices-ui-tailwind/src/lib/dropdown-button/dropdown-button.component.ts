@@ -1,17 +1,16 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ConnectedPosition } from '@angular/cdk/overlay';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
-    AfterContentChecked,
-    AfterViewInit,
     ChangeDetectionStrategy,
     Component,
+    computed,
     ElementRef,
-    TemplateRef,
     inject,
     input,
     output,
     signal,
+    TemplateRef,
     viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -50,7 +49,7 @@ let nextUniqueId = 0;
     templateUrl: './dropdown-button.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        CommonModule,
+        NgTemplateOutlet,
         PuiButtonDirective,
         PuiIconArrowComponent,
         CdkMenu,
@@ -59,20 +58,15 @@ let nextUniqueId = 0;
         TranslateModule,
     ],
 })
-export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentChecked {
-    private _router = inject(Router);
+export class PuiDropdownButtonComponent {
+    private readonly _router = inject(Router);
 
-    private readonly _menuMinWidth = signal('');
-    private readonly _buttonPaddingLeftPx = signal(0);
-    private readonly _buttonPaddingRightPx = signal(0);
+    readonly uniqueIdTrigger = `dropdown-trigger-${nextUniqueId++}`;
 
-    readonly uniqueId = nextUniqueId++;
-    readonly uniqueIdTrigger = `dropdown-trigger-${this.uniqueId}`;
-    readonly menuMinWidth = this._menuMinWidth.asReadonly();
-    readonly buttonPaddingLeftPx = this._buttonPaddingLeftPx.asReadonly();
-    readonly buttonPaddingRightPx = this._buttonPaddingRightPx.asReadonly();
+    /** The min-width and horizontal padding of the menu, matching the trigger button (measured when the menu opens). */
+    protected readonly menuStyles = signal({ minWidth: '', paddingLeftPx: 0, paddingRightPx: 0 });
 
-    readonly triggerButton = viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
+    private readonly _triggerButton = viewChild.required<ElementRef<HTMLButtonElement>>('triggerButton');
 
     readonly options = input<DropdownMenuOption[]>([]);
 
@@ -89,30 +83,28 @@ export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentCh
     readonly menuClose = output<void>();
 
     // CdkMenu menu should handle this aria state, but it doesn't set to false when closing via click outside of menu, so we do it manually
-    isExpanded = false;
+    protected readonly isExpanded = signal(false);
 
-    ngAfterViewInit(): void {
-        this.computeMenuStyles();
-    }
+    protected readonly effectiveMenuPositions = computed<ConnectedPosition[]>(
+        () =>
+            this.menuPositions() ?? [
+                this.menuAlignment() === 'right' ? RIGHT_ALIGNED_MENU_POSITION : LEFT_ALIGNED_MENU_POSITION,
+            ],
+    );
 
-    ngAfterContentChecked(): void {
-        this.computeMenuStyles();
-    }
-
-    handleOpen(): void {
+    protected handleOpen(): void {
+        this._measureMenuStyles();
+        this.isExpanded.set(true);
         this.menuOpen.emit();
-        this.isExpanded = true;
     }
 
-    handleClose(): void {
+    protected handleClose(): void {
+        this.isExpanded.set(false);
         this.menuClose.emit();
-        this.isExpanded = false;
     }
 
-    handleMenuItemTriggered(option: DropdownMenuOption): void {
-        if (option.onClickHandler) {
-            option.onClickHandler(option);
-        }
+    protected handleMenuItemTriggered(option: DropdownMenuOption): void {
+        option.onClickHandler?.(option);
 
         // setting on button directly is not compatible with cdkMenuItem
         if (option.routerLink) {
@@ -120,33 +112,14 @@ export class PuiDropdownButtonComponent implements AfterViewInit, AfterContentCh
         }
     }
 
-    getMenuPositions(): ConnectedPosition[] {
-        const menuPositions = this.menuPositions();
-        if (menuPositions) {
-            return menuPositions;
-        }
-
-        switch (this.menuAlignment()) {
-            case 'left':
-                return [LEFT_ALIGNED_MENU_POSITION];
-            case 'right':
-                return [RIGHT_ALIGNED_MENU_POSITION];
-            default:
-                return [LEFT_ALIGNED_MENU_POSITION];
-        }
-    }
-
     // match the menu's width and padding with the button triggering it
-    private computeMenuStyles(): void {
-        const triggerButton = this.triggerButton()?.nativeElement;
-        if (triggerButton == null) {
-            return;
-        }
-
-        this._menuMinWidth.set(`${triggerButton.clientWidth}px`);
-
-        const computedStyles = window.getComputedStyle(triggerButton);
-        this._buttonPaddingLeftPx.set(parseInt(computedStyles.paddingLeft));
-        this._buttonPaddingRightPx.set(parseInt(computedStyles.paddingRight));
+    private _measureMenuStyles(): void {
+        const triggerButton = this._triggerButton().nativeElement;
+        const computedStyles = getComputedStyle(triggerButton);
+        this.menuStyles.set({
+            minWidth: `${triggerButton.clientWidth}px`,
+            paddingLeftPx: parseInt(computedStyles.paddingLeft),
+            paddingRightPx: parseInt(computedStyles.paddingRight),
+        });
     }
 }

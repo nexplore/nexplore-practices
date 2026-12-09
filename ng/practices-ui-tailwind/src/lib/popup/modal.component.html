@@ -1,12 +1,13 @@
 <div class="flex justify-between" part="title-bar">
     <ng-content select="[puiModalTitle], pui-modal-title" />
     @if (!hideCloseButton()) {
-        <button class="hover:animate-pop focus:animate-pop mr-6 mt-6 w-4">
-            <pui-icon-close
-                [colorClass]="'fill-black'"
-                (click)="closeModal()"
-                [attr.aria-label]="'Practices.Labels_Modal_Close' | translate"
-            />
+        <button
+            type="button"
+            class="hover:animate-pop focus:animate-pop mr-6 mt-6 w-4"
+            [attr.aria-label]="'Practices.Labels_Modal_Close' | translate"
+            (click)="closeModal()"
+        >
+            <pui-icon-close [colorClass]="'fill-black'" />
         </button>
     }
 </div>
@@ -25,12 +26,7 @@
     }"
 >
     <ng-content select="[puiModalFooterAction]" />
-    <div
-        [ngClass]="{
-            '-order-1 mr-auto': buttonsAlignment() === 'end',
-            'ml-auto': buttonsAlignment() === 'start',
-        }"
-    >
+    <div [class]="buttonsAlignment() === 'end' ? '-order-1 mr-auto' : 'ml-auto'">
         <ng-content select="[puiModalFooterStatus]" />
     </div>
 </div>

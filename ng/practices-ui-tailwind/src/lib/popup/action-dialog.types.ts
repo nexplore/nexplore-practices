@@ -1,6 +1,5 @@
 import { TemplateRef, Type } from '@angular/core';
 import { CommandInput, command } from '@nexplore/practices-ng-commands';
-import { CombinedCommandInput } from '@nexplore/practices-ui';
 import { Variant } from '../button/button.directive';
 
 export type DialogAction<TAction> = TAction & { command?: CommandInput<void, any> };
@@ -12,7 +11,7 @@ export interface PuiDialogActionTemplate<TResult = any, TArgs = void> {
     labelKey?: string;
     primary?: boolean;
     variant?: Variant;
-    command?: CombinedCommandInput<TArgs, TResult>;
+    command?: CommandInput<TArgs, TResult>;
     representsDialogClose?: boolean;
 }
 
@@ -36,11 +35,11 @@ export type PuiDialogActionMap<
     TResult,
     TArgs = void,
 > = {
-    [key in keyof TActionTemplates]?: CombinedCommandInput<TArgs, TResult> | TResult | false;
+    [key in keyof TActionTemplates]?: CommandInput<TArgs, TResult> | TResult | false;
 };
 
 export type PuiDialogActionMapUntyped = {
-    [key: string | symbol | number]: CombinedCommandInput<any, any> | unknown;
+    [key: string | symbol | number]: CommandInput<any, any> | unknown;
 };
 
 export type PuiActionDialogConfigBasics = {
@@ -90,7 +89,7 @@ export type PuiActionDialogConfigUntyped = PuiActionDialogConfigBasics & {
 
     actions?: PuiDialogActionMapUntyped | PuiDialogActionTemplate<any, any>[];
 
-    command?: CombinedCommandInput<any, any>;
+    command?: CommandInput<any, any>;
 };
 
 export interface PuiActionDialogConfig<
@@ -107,12 +106,12 @@ export interface PuiActionDialogConfig<
 
     actions?: TActions;
 
-    command?: CombinedCommandInput<TAction, TResult>;
+    command?: CommandInput<TAction, TResult>;
 }
 
 export const PUIBE_DIALOG_PRESETS = {
     confirmDelete: <TResult, TArgs = void>(
-        deleteAction: CombinedCommandInput<TArgs, TResult>,
+        deleteAction: CommandInput<TArgs, TResult>,
         overrideConfig?: Partial<PuiActionDialogConfigBasics>,
     ): NoInfer<
         PuiActionDialogConfig<
@@ -132,7 +131,7 @@ export const PUIBE_DIALOG_PRESETS = {
     }),
 
     confirmDiscardUnsavedChanges: <TResult, TArgs = void>(
-        discardAction: CombinedCommandInput<TArgs, TResult> | TResult,
+        discardAction: CommandInput<TArgs, TResult> | TResult,
         overrideConfig?: Partial<PuiActionDialogConfigBasics>,
     ): NoInfer<
         PuiActionDialogConfig<

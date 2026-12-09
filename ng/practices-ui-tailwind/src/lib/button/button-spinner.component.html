@@ -2,10 +2,9 @@
     <pui-icon-spinner
         [fillClassName]="fillClassName()"
         class="block"
-        [ngClass]="{
-            'h-8 w-8': buttonSize() === 'large',
-            'w-full': buttonSize() === 'small',
-        }"
+        [class.h-8]="buttonSize() === 'large'"
+        [class.w-8]="buttonSize() === 'large'"
+        [class.w-full]="buttonSize() === 'small'"
     />
 } @else {
     <ng-content />

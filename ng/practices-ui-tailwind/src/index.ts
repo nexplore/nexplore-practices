@@ -40,9 +40,7 @@ export * from './lib/button/button-arrows.component';
 export * from './lib/button/button-spinner.component';
 export * from './lib/button/button.directive';
 
-export * from './lib/command/click-command.directive';
-export * from './lib/command/legacy-click-command.directive';
-export * from './lib/command/migrating-click-command-host.directive';
+export { PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
 
 export * from './lib/link/arrow-link.component';
 
@@ -91,7 +89,7 @@ export * from './lib/select/select.directive';
 export * from './lib/side-navigation/item/side-navigation-item.component';
 export * from './lib/side-navigation/pane/side-navigation-pane.component';
 export * from './lib/side-navigation/side-navigation.component';
-export * from './lib/side-navigation/side-navigation.interface';
+export * from './lib/util/meta-route';
 
 export * from './lib/tabs/tabs.component';
 
@@ -157,7 +155,6 @@ export * from './lib/popup/modal-subtitle.directive';
 export * from './lib/popup/modal-title.directive';
 export * from './lib/popup/modal.component';
 export * from './lib/popup/modal.service';
-export * from './lib/popup/providers';
 export * from './lib/side-overlay-panel/side-overlay-panel.service';
 
 export * from './lib/status-hub/status-error.directive';
@@ -191,13 +188,10 @@ export {
     type PuiMetaRouteMatch,
 } from './lib/util/router.utils';
 
-export * from './lib/dirty-guard/types';
-
 export * from './default.module';
 export * from './dialog.module';
 export * from './flyout.module';
 export * from './form.module';
-export * from './lib/command/command-from-legacy-command-util';
 export * from './select.module';
 export * from './shell.module';
 export * from './table.module';

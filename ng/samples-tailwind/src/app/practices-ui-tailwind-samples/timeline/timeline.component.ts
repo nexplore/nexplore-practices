@@ -12,4 +12,3 @@ import {
     imports: [PuiExpansionPanelComponent, PuiTimelineItemComponent, PuiTimelineComponent],
 })
 export class TimelineExampleComponent {}
-

@@ -1,13 +1,4 @@
-import {
-    AfterViewInit,
-    Directive,
-    ElementRef,
-    HostBinding,
-    OnChanges,
-    SimpleChanges,
-    inject,
-    input,
-} from '@angular/core';
+import { afterRenderEffect, computed, Directive, ElementRef, inject, input } from '@angular/core';
 import { setHostClassNames } from '../util/utils';
 import { puiIconDefaults } from './defaults';
 import { IconDirection, IconDirectionInput, IconSize, IconSizeInput } from './icon.interface';
@@ -16,14 +7,16 @@ import { applyIconDirection } from './util';
 /**
  * Common base directive for all icons
  */
-@Directive({})
-export class PuiIconDirectiveBase implements OnChanges, AfterViewInit {
-    protected _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+@Directive({
+    host: { '[class]': 'hostClass()' },
+})
+export class PuiIconDirectiveBase {
+    protected readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    protected baseDirection = IconDirection.DOWN;
+    protected baseDirection: IconDirectionInput = IconDirection.DOWN;
 
-    @HostBinding('class')
-    className = puiIconDefaults.className;
+    /** The classes of the host element. */
+    protected readonly hostClass = computed(() => puiIconDefaults.className);
 
     /**
      * Rotates the icon into the specified direction
@@ -35,35 +28,33 @@ export class PuiIconDirectiveBase implements OnChanges, AfterViewInit {
      */
     readonly size = input<IconSizeInput>(IconSize.NONE);
 
-    ngOnChanges(_changes: SimpleChanges): void {
-        this.applyChanges();
+    constructor() {
+        let isFirstRender = true;
+        afterRenderEffect(() => {
+            const element = this.getHostElement();
+            applyIconDirection(this.direction(), this.baseDirection, element);
+            setHostClassNames(this.getSizeClasses(this.size()), element);
 
-        setHostClassNames(this.getSizeClasses(), this.getHostElement());
+            if (isFirstRender) {
+                // Set transition only after initial render, so there is no weird initial animation
+                element.classList.add('transition-all');
+                isFirstRender = false;
+            }
+        });
     }
 
-    protected getSizeClasses(): { [key: string]: boolean } {
+    protected getSizeClasses(size: IconSizeInput): { [key: string]: boolean } {
         return {
-            'h-full w-full': this.size() === IconSize.FIT,
-            'w-2': this.size() === IconSize.XXS,
-            'w-4': this.size() === IconSize.XS,
-            'w-6': this.size() === IconSize.S,
-            'w-8': this.size() === IconSize.M,
-            'w-16': this.size() === IconSize.L,
+            'h-full w-full': size === IconSize.FIT,
+            'w-2': size === IconSize.XXS,
+            'w-4': size === IconSize.XS,
+            'w-6': size === IconSize.S,
+            'w-8': size === IconSize.M,
+            'w-16': size === IconSize.L,
         };
     }
 
-    ngAfterViewInit() {
-        // Set transition only after initial load, so there is no weird initial animations
-        this.getHostElement().classList.add('transition-all');
-
-        setHostClassNames(this.getSizeClasses(), this.getHostElement());
-    }
-
-    private applyChanges() {
-        applyIconDirection(this.direction(), this.baseDirection, this.getHostElement());
-    }
-
     protected getHostElement(): HTMLElement {
-        return this._elementRef.nativeElement.querySelector<HTMLElement>('svg') ?? this._elementRef?.nativeElement;
+        return this._elementRef.nativeElement.querySelector<HTMLElement>('svg') ?? this._elementRef.nativeElement;
     }
 }

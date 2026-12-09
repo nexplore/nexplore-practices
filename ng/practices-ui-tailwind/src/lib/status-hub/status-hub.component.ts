@@ -1,28 +1,28 @@
- 
 import { A11yModule } from '@angular/cdk/a11y';
 import { BlockScrollStrategy, ViewportRuler } from '@angular/cdk/overlay';
-import { AsyncPipe, NgClass, NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
     computed,
     contentChild,
+    DestroyRef,
     effect,
     inject,
     input,
     output,
-    untracked,
+    Signal,
 } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
     AggregatedStatusInfo,
     StatusCategory,
-    StatusEvent,
     StatusEventExt,
     StatusHubConfig,
     StatusHubService,
-} from '@nexplore/practices-ui';
+} from '@nexplore/practices-ng-status';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { combineLatest, debounceTime, defer, delay, map, of, switchMap, tap } from 'rxjs';
+import { debounceTime, delay, of, switchMap } from 'rxjs';
 import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { IconSize } from '../icons/icon.interface';
 import { PuiStatusToastComponent } from '../status-toast/status-toast.component';
@@ -39,23 +39,17 @@ type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom'
         PuiStatusToastComponent,
         PuiToastComponent,
         PuiIconSpinnerComponent,
-        NgClass,
         NgTemplateOutlet,
-        AsyncPipe,
         TranslateModule,
         A11yModule,
     ],
 })
 export class PuiStatusHubComponent {
-    readonly IconSize = IconSize;
+    protected readonly IconSize = IconSize;
 
-    private _statusHub = inject(StatusHubService);
-    private _viewportRuler = inject(ViewportRuler);
-    private _translate = inject(TranslateService);
-    private _blockScroll = new BlockScrollStrategy(this._viewportRuler, document);
-
-    /** @internal For debugging and diagnostics only (Angular Dev tools) */
-    data: Record<string, unknown> = {};
+    private readonly _statusHub = inject(StatusHubService);
+    private readonly _translate = inject(TranslateService);
+    private readonly _blockScroll = new BlockScrollStrategy(inject(ViewportRuler), inject(DOCUMENT));
 
     readonly statusError = contentChild(PuiErrorStatusDirective);
 
@@ -80,60 +74,62 @@ export class PuiStatusHubComponent {
 
     readonly dismissed = output<StatusEventExt>();
 
-    readonly positionClasses = computed(() => this._getPositionClasses(this.position()));
+    protected readonly positionClasses = computed(() => getPositionClasses(this.position()));
+
+    // The aggregated status is not available synchronously in every setup, null until the first emission
+    private readonly _status = toSignal(this._statusHub.status$, { initialValue: null });
+
+    /** `true` while a blocking operation is running. */
+    readonly busyAndBlocking = toSignal(this._statusHub.busyAndBlocking$, { initialValue: false });
+
+    /** The progress message of the running operations, delayed by `spinnerThrottleTimeMs` to prevent flickering. */
+    readonly progressMessage = this._delayTruthy(computed(() => {
+            const status = this._status();
+            return status ? this._getProgressMessage(status) : null;
+        }));
+
+    /** `true` while busy without a progress message, delayed by `spinnerThrottleTimeMs` to prevent flickering of the spinner. */
+    readonly busyNoMessage = this._delayTruthy(computed(() => !this.progressMessage() && !!this._status()?.busy));
+
+    /** The latest status events (success messages and errors) to show as toasts. */
+    readonly statusToasts = toSignal(
+        toObservable(this.statusHubConfig).pipe(
+            switchMap((config) => {
+                // Make sure the configuration passed via input is applied before subscribing
+                if (config) {
+                    this._statusHub.config = { ...this._statusHub.config, ...config };
+                }
+
+                return this._statusHub
+                    .getLatestStatusEventsWithConfig$(this._statusHub.config)
+                    .pipe(debounceTime(this.alertThrottleTimeMs())); // Debounce to prevent extreme fast flickering
+            }),
+        ),
+        { initialValue: [] as StatusEventExt[] },
+    );
 
     constructor() {
         effect(() => {
-            const config = this.statusHubConfig();
-            untracked(() => this._applyStatusHubConfig(config));
-        });
-    }
-
-    readonly progressMessage$ = this._statusHub.status$.pipe(
-        tap((aggregatedStatus) => (this.data['aggregatedStatus'] = aggregatedStatus)),
-        map((s) => this._getProgressMessage(s)),
-        switchMap((message, i) =>
-            message && i > 0 ? of(message).pipe(delay(this.spinnerThrottleTimeMs())) : of(message),
-        ), // Notice the delay prevents flickering
-    );
-
-    readonly busyNoMessage$ = combineLatest([this._statusHub.status$, this.progressMessage$]).pipe(
-        map(([status, message]) => (message ? false : status.busy)),
-        tap((busy) => (this.data['busyNoMessage'] = busy)),
-        switchMap((message, i) =>
-            message && i > 0 ? of(message).pipe(delay(this.spinnerThrottleTimeMs())) : of(message),
-        ), // Notice the delay prevents flickering of the spinner
-    );
-
-    readonly busyAndBlocking$ = this._statusHub.busyAndBlocking$.pipe(
-        tap((busyAndBlocking) => {
-            this.data['busyAndBlocking'] = busyAndBlocking;
-            if (busyAndBlocking) {
+            if (this.busyAndBlocking()) {
                 this._blockScroll.enable();
             } else {
                 this._blockScroll.disable();
             }
-        }),
-    );
+        });
 
-    readonly statusToasts$ = defer(() => {
-        // Make sure the configuration passed via input is applied before subscribing
-        this._applyStatusHubConfig(this.statusHubConfig());
-        return this._statusHub
-            .getLatestStatusEventsWithConfig$(this._statusHub.config)
-            .pipe(debounceTime(this.alertThrottleTimeMs())); // Debounce to prevent extreme fast flickering
-    }).pipe(
-        tap((evs) => {
-            this.data['statusToasts'] = evs;
-        }),
-    );
+        inject(DestroyRef).onDestroy(() => this._blockScroll.disable());
+    }
 
-    readonly trackByFn = (i: number, item: StatusEvent): number | undefined => item.timestamp ?? i;
-
-    private _applyStatusHubConfig(value: Partial<StatusHubConfig> | undefined) {
-        if (value) {
-            this._statusHub.config = { ...this._statusHub.config, ...value };
-        }
+    /** Passes falsy values immediately, but truthy values (except the initial one) only after `spinnerThrottleTimeMs`. */
+    private _delayTruthy<T>(source: Signal<T>): Signal<T> {
+        return toSignal(
+            toObservable(source).pipe(
+                switchMap((value, i) =>
+                    value && i > 0 ? of(value).pipe(delay(this.spinnerThrottleTimeMs())) : of(value),
+                ),
+            ),
+            { initialValue: source() },
+        );
     }
 
     private _getProgressMessage(
@@ -144,7 +140,7 @@ export class PuiStatusHubComponent {
         }
 
         if (!this.disableDefaultProgressMessage() && status.statusCategory) {
-            const key = this._getMessageKeyForStatusCategory(status.statusCategory);
+            const key = getMessageKeyForStatusCategory(status.statusCategory);
             if (key) {
                 return this._translate.instant(key);
             }
@@ -152,49 +148,40 @@ export class PuiStatusHubComponent {
 
         return null;
     }
+}
 
-    private _getMessageKeyForStatusCategory(statusCategory: StatusCategory): string | null {
-        switch (statusCategory) {
-            case 'action':
-                return 'Practices.Labels_Status_Action';
-            case 'action-delete':
-                return 'Practices.Labels_Status_Action_Delete';
-            case 'action-save':
-                return 'Practices.Labels_Status_Action_Save';
-            case 'query':
-                return 'Practices.Labels_Status_Query';
-            case 'query-list':
-                return 'Practices.Labels_Status_Query_List';
-            default:
-                return null;
-        }
+function getMessageKeyForStatusCategory(statusCategory: StatusCategory): string | null {
+    switch (statusCategory) {
+        case 'action':
+            return 'Practices.Labels_Status_Action';
+        case 'action-delete':
+            return 'Practices.Labels_Status_Action_Delete';
+        case 'action-save':
+            return 'Practices.Labels_Status_Action_Save';
+        case 'query':
+            return 'Practices.Labels_Status_Query';
+        case 'query-list':
+            return 'Practices.Labels_Status_Query_List';
+        default:
+            return null;
     }
+}
 
-    private _getPositionClasses(position: ToastPosition) {
-        let className = '';
-        switch (position) {
-            case 'bottom':
-                className = 'items-center bottom-0 left-0 right-0 md:bottom-5 lg:bottom-10';
-                break;
-            case 'bottom-left':
-                className = 'items-start bottom-0 left-0 md:bottom-5 md:left-5 lg:bottom-10 lg:left-10';
-                break;
-            case 'bottom-right':
-                className = 'items-end bottom-0 right-0 md:bottom-5 md:right-5 lg:bottom-10 lg:right-10';
-                break;
-            case 'top':
-                className = 'items-center top-0 left-0 right-0 md:top-5 lg:top-10';
-                break;
-            case 'top-left':
-                className = 'items-start top-0 left-0  md:top-5 md:left-5 lg:top-10 lg:left-10';
-                break;
-            case 'top-right':
-                className = 'items-end top-0 right-0 md:top-5 md:right-5 lg:top-10 lg:right-10';
-                break;
-            default:
-                className = '';
-                break;
-        }
-        return className;
+function getPositionClasses(position: ToastPosition): string {
+    switch (position) {
+        case 'bottom':
+            return 'items-center bottom-0 left-0 right-0 md:bottom-5 lg:bottom-10';
+        case 'bottom-left':
+            return 'items-start bottom-0 left-0 md:bottom-5 md:left-5 lg:bottom-10 lg:left-10';
+        case 'bottom-right':
+            return 'items-end bottom-0 right-0 md:bottom-5 md:right-5 lg:bottom-10 lg:right-10';
+        case 'top':
+            return 'items-center top-0 left-0 right-0 md:top-5 lg:top-10';
+        case 'top-left':
+            return 'items-start top-0 left-0  md:top-5 md:left-5 lg:top-10 lg:left-10';
+        case 'top-right':
+            return 'items-end top-0 right-0 md:top-5 md:right-5 lg:top-10 lg:right-10';
+        default:
+            return '';
     }
 }

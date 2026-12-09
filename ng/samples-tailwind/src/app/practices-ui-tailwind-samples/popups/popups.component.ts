@@ -2,8 +2,6 @@ import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, ElementRef, HostBinding, inject, ViewChild } from '@angular/core';
 import { StatusService } from '@nexplore/practices-ui';
 import {
-    FLYOUT_PROVIDERS,
-    MODAL_PROVIDERS,
     PracticesTailwindDialogModule,
     PuiActionDialogConfig,
     PuiActionDialogService,
@@ -25,7 +23,6 @@ import { AppModalComponent } from './modal.component';
     selector: 'app-popups',
     templateUrl: 'popups.component.html',
     imports: [PracticesTailwindDialogModule, PuiStatusHubComponent, PuiTeaserComponent],
-    providers: [...MODAL_PROVIDERS, ...FLYOUT_PROVIDERS], // TODO: Normally you would probably `importProvidersFrom(PracticesTailwindDialogModule)` in the bootstrap module
 })
 export class AppPopupsComponent {
     private readonly _modalService = inject(PuiModalService);
@@ -168,4 +165,3 @@ export class AppPopupsComponent {
 class AnswerToEverythingComponent {
     data = inject<{ answer: string }>(DIALOG_DATA);
 }
-

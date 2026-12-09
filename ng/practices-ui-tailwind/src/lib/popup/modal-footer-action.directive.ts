@@ -1,6 +1,7 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { booleanAttribute, Directive, inject, input } from '@angular/core';
 
-import { PuiModalService } from './modal.service';
+import { closeDialog, PuiModalService } from './modal.service';
 
 @Directive({
     selector: 'button[puiModalFooterAction], a[puiModalFooterAction]',
@@ -10,10 +11,11 @@ import { PuiModalService } from './modal.service';
 })
 export class PuiModalFooterActionDirective {
     private readonly _puiModalService = inject(PuiModalService);
+    private readonly _dialogRef = inject(DialogRef, { optional: true });
 
     onClick() {
         if (this.shouldClose()) {
-            this._puiModalService.closeRef();
+            closeDialog(this._dialogRef, () => this._puiModalService.closeRef());
         }
     }
 

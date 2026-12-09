@@ -33,10 +33,23 @@ export class PuiModalService {
         return this._dialogRef as unknown as DialogRef<R, C>;
     }
 
+    /** Closes the dialog that was opened last through this service. */
     closeRef(): void {
         if (this._dialogRef) {
             this._dialogRef.close(this._dialogRef.config.data);
             this._dialogRef = null;
         }
+    }
+}
+
+/**
+ * Closes the dialog a modal or flyout is rendered in (with its config data as result),
+ * or falls back to the service's last opened dialog when it is not rendered inside a CDK dialog.
+ */
+export function closeDialog(dialogRef: DialogRef<unknown, unknown> | null, fallback: () => void): void {
+    if (dialogRef) {
+        dialogRef.close(dialogRef.config.data);
+    } else {
+        fallback();
     }
 }

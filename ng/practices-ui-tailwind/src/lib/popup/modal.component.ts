@@ -1,15 +1,15 @@
-import { NgClass } from '@angular/common';
+import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, booleanAttribute, Component, inject, ViewEncapsulation, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
-import { PuiModalService } from './modal.service';
+import { closeDialog, PuiModalService } from './modal.service';
 import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './types';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-modal',
     templateUrl: 'modal.component.html',
-    imports: [NgClass, TranslateModule, PuiIconCloseComponent],
+    imports: [TranslateModule, PuiIconCloseComponent],
     encapsulation: ViewEncapsulation.None,
     styles: [
         // The following rule uses the :where() pseudo-class to match attribute selector, but keeping the low specificity, so it can be easily overriden.
@@ -33,6 +33,7 @@ import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './types';
 })
 export class PuiModalComponent {
     private readonly _puiDialogService = inject(PuiModalService);
+    private readonly _dialogRef = inject(DialogRef, { optional: true });
 
     private readonly config = inject<PuiModalConfig>(PUIBE_MODAL_CONFIG, { optional: true });
 
@@ -43,6 +44,6 @@ export class PuiModalComponent {
     readonly buttonsAlignment = input<'start' | 'end'>(this.config?.buttonsAlignment ?? 'start');
 
     closeModal(): void {
-        this._puiDialogService.closeRef();
+        closeDialog(this._dialogRef, () => this._puiDialogService.closeRef());
     }
 }

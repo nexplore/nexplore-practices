@@ -5,11 +5,11 @@
     puiButton
     [size]="size()"
     [scaleOnHover]="false"
-    [cdkMenuPosition]="getMenuPositions()"
+    [cdkMenuPosition]="effectiveMenuPositions()"
     [cdkMenuTriggerFor]="dropdownMenu"
     (cdkMenuOpened)="handleOpen()"
     (cdkMenuClosed)="handleClose()"
-    [attr.aria-expanded]="isExpanded"
+    [attr.aria-expanded]="isExpanded()"
 >
     <ng-content />
     @if (!hideArrows()) {
@@ -21,13 +21,13 @@
 </button>
 
 <ng-template #dropdownMenu>
-    <div [style.minWidth]="menuMinWidth()" class="inline-flex flex-col bg-white drop-shadow-lg" cdkMenu>
+    <div [style.min-width]="menuStyles().minWidth" class="inline-flex flex-col bg-white drop-shadow-lg" cdkMenu>
         @for (option of options(); track option) {
             <button
                 cdkMenuItem
                 class="hover:bg-very-light-gray active:bg-light-gray flex h-12 min-w-[64px] flex-1 select-none items-center border-none py-3"
-                [style.padding-left.px]="buttonPaddingLeftPx()"
-                [style.padding-right.px]="buttonPaddingRightPx()"
+                [style.padding-left.px]="menuStyles().paddingLeftPx"
+                [style.padding-right.px]="menuStyles().paddingRightPx"
                 (cdkMenuItemTriggered)="handleMenuItemTriggered(option)"
             >
                 <ng-container *ngTemplateOutlet="option.iconTemplate" />

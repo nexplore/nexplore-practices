@@ -1,10 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, TemplateRef, input, output } from '@angular/core';
 import { PuiFormularInvalidError } from '@nexplore/practices-ng-forms';
-import { StatusError, StatusEventExt } from '@nexplore/practices-ui';
+import { StatusError, StatusEventExt } from '@nexplore/practices-ng-status';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.component';
-import { IconDirection, IconSize } from '../icons/icon.interface';
 import { PuiToastComponent } from '../toast/toast.component';
 
 export type StatusTemplateContext<TError = StatusError> = {
@@ -18,10 +17,7 @@ export type StatusTemplateContext<TError = StatusError> = {
     imports: [PuiToastComponent, NgTemplateOutlet, PuiExpansionPanelComponent, TranslateModule],
 })
 export class PuiStatusToastComponent {
-    private _translate = inject(TranslateService);
-
-    readonly IconSize = IconSize;
-    readonly IconDirection = IconDirection;
+    private readonly _translate = inject(TranslateService);
 
     readonly status = input<StatusEventExt | undefined>(undefined);
 
@@ -29,18 +25,14 @@ export class PuiStatusToastComponent {
 
     readonly dismissed = output<void>();
 
-    showDetails = false;
-
     onDismiss(): void {
         const status = this.status();
-        if (status?.dismiss) {
-            status?.dismiss();
-        }
+        status?.dismiss?.();
 
         this.dismissed.emit();
     }
 
-    getSuccessMessage(ev: StatusEventExt) {
+    protected getSuccessMessage(ev: StatusEventExt) {
         if (typeof ev.success === 'string') {
             return ev.success;
         }

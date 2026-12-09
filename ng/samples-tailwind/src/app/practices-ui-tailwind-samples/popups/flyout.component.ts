@@ -29,4 +29,3 @@ export class AppFlyoutComponent {
     dialogRef = inject(DialogRef);
     data = inject<Data>(DIALOG_DATA);
 }
-

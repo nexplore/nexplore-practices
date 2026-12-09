@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiTeaserComponent } from './teaser.component';
@@ -19,7 +18,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [PuiTeaserComponent, RouterTestingModule, CommonModule],
+            imports: [PuiTeaserComponent, RouterTestingModule],
         }),
     ],
     render: (args) => ({
@@ -28,7 +27,7 @@ const meta: Meta<Args> = {
         },
         template: `
         <pui-teaser [title]="title" [titleLevel]="titleLevel" [subtitleLevel]="subtitleLevel" [subtitle]="subtitle" [teaserLink]="teaserLink">
-            <ng-container *ngIf="text">${args.text}</ng-container>
+            @if (text) {${args.text}}
         </pui-teaser>`,
     }),
 };

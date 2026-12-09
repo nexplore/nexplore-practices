@@ -1,7 +1,4 @@
-<div
-    [ngClass]="{ 'border-gray border bg-white': variant() === 'white', 'bg-highlight': variant() === 'highlight' }"
-    class="rounded-surface-md"
->
+<div [class]="variant() === 'white' ? 'border-gray border bg-white' : 'bg-highlight'" class="rounded-surface-md">
     @if (heading() || caption()) {
         <div class="p-6" role="heading" [attr.aria-level]="headingLevel()">
             <div class="text-h4 font-light">{{ heading() }}</div>

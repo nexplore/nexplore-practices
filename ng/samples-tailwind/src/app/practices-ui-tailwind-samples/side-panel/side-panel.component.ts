@@ -1,9 +1,5 @@
 import { Component, inject } from '@angular/core';
-import {
-    PuiButtonDirective,
-    PuiSideOverlayPanelService,
-    SIDE_OVERLAY_PANEL_PROVIDERS,
-} from '@nexplore/practices-ui-tailwind';
+import { PuiButtonDirective, PuiSideOverlayPanelService } from '@nexplore/practices-ui-tailwind';
 import { AppSideOverlayPanelComponent } from './side-overlay-panel.component';
 
 @Component({
@@ -11,7 +7,6 @@ import { AppSideOverlayPanelComponent } from './side-overlay-panel.component';
     selector: 'app-side-panel',
     templateUrl: './side-panel.component.html',
     imports: [PuiButtonDirective],
-    providers: [...SIDE_OVERLAY_PANEL_PROVIDERS],
 })
 export class SidePanelExampleComponent {
     private readonly _sideOverlayPanelService = inject(PuiSideOverlayPanelService);
@@ -24,4 +19,3 @@ export class SidePanelExampleComponent {
         });
     }
 }
-

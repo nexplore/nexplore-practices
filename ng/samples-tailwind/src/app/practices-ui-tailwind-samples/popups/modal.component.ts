@@ -16,4 +16,3 @@ export class AppModalComponent {
     dialogRef = inject(DialogRef);
     data = inject<Data>(DIALOG_DATA);
 }
-

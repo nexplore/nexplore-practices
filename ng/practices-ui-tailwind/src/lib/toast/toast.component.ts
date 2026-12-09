@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, booleanAttribute, Component, input, output } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-
 import { A11yModule } from '@angular/cdk/a11y';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 import { PuiIconExplanationMarkComponent } from '../icons/icon-explanation-mark.component';
 
@@ -15,7 +14,7 @@ import { PuiIconExplanationMarkComponent } from '../icons/icon-explanation-mark.
     imports: [PuiIconCloseComponent, PuiIconExplanationMarkComponent, TranslateModule, A11yModule],
 })
 export class PuiToastComponent {
-    protected currentShowState = true;
+    protected readonly isShown = signal(true);
 
     /**
      * Whether the toast should be closeable by the user.
@@ -53,7 +52,7 @@ export class PuiToastComponent {
      * Closes the toast and emits the dismissed event.
      */
     public close() {
-        this.currentShowState = false;
+        this.isShown.set(false);
         this.dismissed.emit();
     }
 }

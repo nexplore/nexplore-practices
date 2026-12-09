@@ -1,11 +1,11 @@
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 import { describe, expect, it, jest } from '@jest/globals';
 import { TestBed } from '@angular/core/testing';
-import { StatusEventExt } from '@nexplore/practices-ui';
+import { StatusEventExt } from '@nexplore/practices-ng-status';
 import { provideTranslateService } from '@ngx-translate/core';
 import { PuiStatusToastComponent } from './status-toast.component';
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 
-setupZoneTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
+setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
 function createStatus(partial: Partial<StatusEventExt>): StatusEventExt {
     return { busy: false, autohide: false, dismiss: jest.fn(), ...partial };

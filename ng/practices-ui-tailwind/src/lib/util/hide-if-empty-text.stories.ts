@@ -9,8 +9,7 @@ const meta: Meta<Args> = {
     title: 'PUIBE/hide-if-empty-text',
     decorators: [
         moduleMetadata({
-            imports: [PuiHideIfEmptyTextDirective, FormsModule],
-            declarations: [ComponentWithEntraceAnimation],
+            imports: [PuiHideIfEmptyTextDirective, FormsModule, ComponentWithEntraceAnimation],
         }),
     ],
     render: (args) => {

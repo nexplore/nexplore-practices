@@ -1,8 +1,8 @@
 import { DialogModule } from '@angular/cdk/dialog';
 
-import { ChangeDetectionStrategy, Component, inject, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, TemplateRef, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LegacyCommand } from '@nexplore/practices-ui';
+import { command } from '@nexplore/practices-ng-commands';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
 import { PracticesTailwindFormComponentsModule } from '../../form.module';
@@ -10,7 +10,6 @@ import { PuiButtonDirective } from '../button/button.directive';
 import { PuiActionDialogService } from './action-dialog.service';
 import { PUIBE_DIALOG_ACTIONS, PUIBE_DIALOG_PRESETS } from './action-dialog.types';
 import { PuiFlyoutService } from './flyout.service';
-import { MODAL_PROVIDERS } from './providers';
 
 /* Component to open modals from buttons */
 @Component({
@@ -37,14 +36,12 @@ import { MODAL_PROVIDERS } from './providers';
                 </pui-form-field>
             </form>
         </ng-template>`,
-    providers: [...MODAL_PROVIDERS],
     imports: [PuiButtonDirective, DialogModule, ReactiveFormsModule, PracticesTailwindFormComponentsModule],
 })
 class LaunchComponent {
     private readonly _actionDialog = inject(PuiActionDialogService);
 
-    @ViewChild('formDlgTmpl', { static: true })
-    protected readonly formDlgTmpl: TemplateRef<any>;
+    protected readonly formDlgTmpl = viewChild.required<TemplateRef<unknown>>('formDlgTmpl');
 
     protected readonly form = new FormGroup({
         name: new FormControl(''),
@@ -54,16 +51,18 @@ class LaunchComponent {
     protected readonly formDialogCommand = this._actionDialog.createShowCommand<void>(() => ({
         title: 'Form dialog',
         actions: [PUIBE_DIALOG_ACTIONS.SAVE, PUIBE_DIALOG_ACTIONS.CANCEL],
-        content: this.formDlgTmpl,
+        content: this.formDlgTmpl(),
     }));
 
-    protected readonly openConfirmDelete = LegacyCommand.create(
-        () => {
-            return this._actionDialog.showAsync(
-                PUIBE_DIALOG_PRESETS.confirmDelete(() => timer(1000).pipe(map(() => true))),
-            );
+    protected readonly openConfirmDelete = command.action(
+        () => this._actionDialog.showAsync(PUIBE_DIALOG_PRESETS.confirmDelete(() => timer(1000).pipe(map(() => true)))),
+        {
+            status: {
+                silent: true,
+                successMessage: (result) =>
+                    result === true ? 'Successfully deleted the item!' : 'Nothing was deleted.',
+            },
         },
-        { successMessage: (result) => (result === true ? 'Successfully deleted the item!' : null) },
     );
 
     protected async confirmation() {

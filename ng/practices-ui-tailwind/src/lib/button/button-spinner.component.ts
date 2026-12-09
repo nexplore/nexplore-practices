@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { PuiButtonDirective, Variant } from './button.directive';
@@ -7,7 +6,7 @@ import { PuiButtonDirective, Variant } from './button.directive';
     selector: 'pui-button-spinner',
     templateUrl: './button-spinner.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconSpinnerComponent, NgClass],
+    imports: [PuiIconSpinnerComponent],
 })
 export class PuiButtonSpinnerComponent {
     private _parentButtonDirective = inject(PuiButtonDirective);

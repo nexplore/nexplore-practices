@@ -1,9 +1,8 @@
 import { DialogConfig } from '@angular/cdk/dialog';
 import { inject, Injectable, Injector, runInInjectionContext } from '@angular/core';
 import { Command, command, CommandOptions, isCommand } from '@nexplore/practices-ng-commands';
-import { tryTriggerCommand } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
-import { combineLatest, debounceTime, firstValueFrom, map, merge, Observable, of, Subscription, takeUntil } from 'rxjs';
+import { firstValueFrom, map, merge, Observable } from 'rxjs';
 import { ActionDialogComponent } from './action-dialog.component';
 import {
     PuiActionDialogConfig,
@@ -138,16 +137,6 @@ export class PuiActionDialogService {
             ActionDialogComponent,
             dialogConfig,
         );
-        type CommandLike = {
-            trigger?: (payload?: unknown) => void;
-            cancel?: () => void;
-            busy?: boolean;
-            busy$?: Observable<boolean>;
-            result$?: Observable<TResult>;
-            error$?: Observable<unknown>;
-            options?: { status?: { blocking?: boolean } };
-        };
-
         const componentRef = dialogRef.componentRef;
         const component = dialogRef.componentInstance;
 
@@ -198,64 +187,42 @@ export class PuiActionDialogService {
             }
         }
 
-        const allCommands: CommandLike[] = component
-            ? (
-                  [component.command, ...(component.actions() ?? []).map((a) => a.command)].filter(
-                      Boolean,
-                  ) as CommandLike[]
-              ).filter((cmd) => isCommand(cmd))
-            : [];
+        const allCommands: Command<any, any>[] = component?.allCommands() ?? [];
 
-        const closeAction = component?.actions()?.find((a) => a?.representsDialogClose);
+        const closeAction = component?.actions().find((a) => a.representsDialogClose);
         if (closeAction) {
-            const closedSub = dialogRef.closed.subscribe(() => {
+            dialogRef.closed.subscribe(() => {
                 // Cancel all running commands
                 allCommands.forEach((cmd) => {
-                    if (closeAction.command && cmd !== (closeAction.command as CommandLike) && cmd.busy) {
-                        cmd.cancel?.();
+                    if (closeAction.command && cmd !== closeAction.command && cmd.busy) {
+                        cmd.cancel();
                     }
                 });
 
                 // Trigger the cancel command
-                if (closeAction.command) {
-                    tryTriggerCommand(closeAction.command);
+                if (isCommand(closeAction.command)) {
+                    closeAction.command.trigger();
                 } else {
-                    component?.command?.trigger(closeAction);
+                    component?.command()?.trigger(closeAction);
                 }
             });
-            // Store subscription to avoid lint warning (could be managed for cleanup if needed)
-            (dialogRef as unknown as { _closedSub?: Subscription })._closedSub = closedSub;
         } else {
             dialogRef.disableClose = true;
         }
 
-        const busySub = combineLatest(
-            allCommands.map((cmd) => (cmd?.options?.status?.blocking ? of(false) : (cmd.busy$ ?? of(false)))),
-        )
-            .pipe(
-                map((values) => values.some((v) => v === true)),
-                debounceTime(1),
-                takeUntil(dialogRef.closed),
-            )
-            .subscribe((busy) => componentRef?.setInput('busy', busy));
-        (dialogRef as unknown as { _busySub?: Subscription })._busySub = busySub;
-
+        // Resolve with the first result of any command, or reject with the first error if `errorClosesDialog` is set
         const errors$ = actionConfig.errorClosesDialog
-            ? allCommands.map(
-                  (cmd) =>
-                      (cmd.error$?.pipe(
-                          map((err: unknown) => {
-                              throw err;
-                          }),
-                      ) as Observable<never>) ?? of(),
+            ? allCommands.map((cmd) =>
+                  cmd.error$.pipe(
+                      map((err: unknown) => {
+                          throw err;
+                      }),
+                  ),
               )
             : [];
 
         const result = await firstValueFrom(
-            merge(
-                ...allCommands.map((cmd) => (cmd.result$ as Observable<TResult>) ?? of(undefined as TResult)),
-                ...errors$,
-            ) as Observable<TResult>,
+            merge(...allCommands.map((cmd) => cmd.result$ as Observable<TResult>), ...errors$),
         );
 
         dialogRef.close(result);

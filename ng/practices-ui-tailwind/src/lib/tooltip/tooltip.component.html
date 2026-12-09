@@ -5,7 +5,7 @@
     (click)="toggle()"
     [attr.aria-describedby]="tooltipId"
     [attr.aria-label]="ariaLabel()"
-    [attr.aria-expanded]="isOpen"
+    [attr.aria-expanded]="isOpen()"
 >
     ?
 </button>
@@ -15,7 +15,7 @@
         role="tooltip"
         [id]="tooltipId"
         class="z-50 border border-gray bg-white p-3 text-small font-normal text-foreground shadow-sidepane"
-        [ngClass]="[overlayMaxWidthClass(), arrowClass]"
+        [class]="overlayMaxWidthClass() + ' ' + arrowClass()"
         aria-live="polite"
     >
         <ng-content />

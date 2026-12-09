@@ -12,13 +12,6 @@ export type PracticesTailwindConfig = {
     forms?: FormConfig;
 
     /**
-     * The config to use for the FormFieldServices.
-     *
-     * @deprecated Use `forms`
-     */
-    formFieldServiceConfig?: FormConfig;
-
-    /**
      * Configure theme and functionality aspects of modal related components and services
      */
     modals?: PuiModalConfig;
@@ -34,14 +27,14 @@ export const providePracticesTailwind = (config?: PracticesTailwindConfig): Prov
         }),
     ];
 
-    if (config?.forms ?? config?.formFieldServiceConfig) {
+    if (config?.forms) {
         providers.push({
             provide: FORM_CONFIG,
-            useValue: config.forms ?? config.formFieldServiceConfig,
+            useValue: config.forms,
         });
     }
 
-    if (config?.forms && (config?.forms.invalidElementSelector || config?.forms.dirtyElementSelector)) {
+    if (config?.forms && (config.forms.invalidElementSelector || config.forms.dirtyElementSelector)) {
         providers.push(provideFormStateConfig(config.forms));
     }
 

@@ -1,5 +1,5 @@
 <div role="status" aria-live="polite">
-    @if (busyAndBlocking$ | async; as busyAndBlocking) {
+    @if (busyAndBlocking()) {
         <div
             animate.enter="pui-anim-fade-in-slow"
             animate.leave="pui-anim-fade-out"
@@ -7,47 +7,47 @@
         ></div>
     }
 
-    @if (progressMessage$ | async; as message) {
-        @if (busyAndBlocking$ | async; as busyAndBlocking) {
+    @if (progressMessage(); as message) {
+        @if (busyAndBlocking()) {
             <div class="fixed bottom-10 left-10 right-10 top-10 z-[1002] flex items-center justify-center align-middle">
                 <ng-container *ngTemplateOutlet="progressMessageTmpl; context: { $implicit: message }" />
             </div>
         }
-    } @else {
-        @if (busyAndBlocking$ | async) {
-            <span class="sr-only" role="status" translate>Practices.Labels_Pending</span>
-        }
+    } @else if (busyAndBlocking()) {
+        <span class="sr-only" role="status" translate>Practices.Labels_Pending</span>
     }
 </div>
-@if (busyNoMessage$ | async; as busy) {
+@if (busyNoMessage()) {
     <div
         animate.enter="pui-anim-scale-in"
         animate.leave="pui-anim-scale-out"
         class="pointer-events-none fixed bottom-0 left-0 z-50 flex w-screen justify-center align-middle"
-        [class]="{ 'h-screen': busyAndBlocking$ | async, 'h-20': !(busyAndBlocking$ | async) }"
+        [class.h-screen]="busyAndBlocking()"
+        [class.h-20]="!busyAndBlocking()"
     >
         <pui-icon-spinner [size]="IconSize.L" class="flex" />
     </div>
 }
 <div
     class="fixed z-[1002] m-auto flex w-fit flex-col justify-start overflow-visible bg-none align-middle md:gap-2"
-    [ngClass]="positionClasses()"
+    [class]="positionClasses()"
     aria-live="polite"
     role="status"
 >
-    @for (status of statusToasts$ | async; track trackByFn($index, status)) {
+    @for (status of statusToasts(); track status.timestamp ?? $index) {
         <pui-status-toast
             [errorTemplate]="statusError()?.templateRef"
             animate.enter="pui-anim-pop-in"
             animate.leave="pui-anim-pop-out"
             class="drop-shadow-md"
+            [errorTemplate]="statusError()?.templateRef"
             [status]="status"
             (dismissed)="dismissed.emit(status)"
         />
     }
     <ng-content select="pui-status-toast, pui-toast" />
-    @if (progressMessage$ | async; as message) {
-        @if (!(busyAndBlocking$ | async)) {
+    @if (progressMessage(); as message) {
+        @if (!busyAndBlocking()) {
             <ng-container *ngTemplateOutlet="progressMessageTmpl; context: { $implicit: message }" />
         }
     }

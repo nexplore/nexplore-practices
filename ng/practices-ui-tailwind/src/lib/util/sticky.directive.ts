@@ -1,13 +1,13 @@
-import { Directive, ElementRef, OnChanges, OnDestroy, OnInit, SimpleChanges, inject, input } from '@angular/core';
+import { DestroyRef, Directive, effect, ElementRef, inject, input, untracked } from '@angular/core';
 import { getScrollParent, setClassNames } from './utils';
 
 @Directive({
     selector: '[puiSticky], [puiStickyClass]',
 })
-export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
-    private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+export class PuiStickyDirective {
+    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    private resizeObserver: ResizeObserver | null = null;
+    private readonly resizeObserver = new ResizeObserver(() => this.toggleClass());
 
     private scrollParent: Element | Document | null = null;
 
@@ -39,21 +39,21 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
         );
     };
 
-    ngOnChanges(_changes: SimpleChanges): void {
-        if (this.resizeObserver) {
-            this.updateSticky();
-        }
-    }
+    constructor() {
+        effect(() => {
+            // Track all inputs, so the sticky state gets updated whenever one of them changes
+            this.puiSticky();
+            this.puiStickyClass();
+            this.puiStickyThresholdPx();
+            this.puiStickyDir();
+            this.puiStickyOffClass();
+            untracked(() => this.updateSticky());
+        });
 
-    ngOnInit(): void {
-        this.resizeObserver = new ResizeObserver(() => this.toggleClass());
-
-        this.updateSticky();
-    }
-
-    ngOnDestroy(): void {
-        this.resizeObserver?.disconnect();
-        this.scrollParent?.removeEventListener('scroll', this.toggleClass);
+        inject(DestroyRef).onDestroy(() => {
+            this.resizeObserver.disconnect();
+            this.scrollParent?.removeEventListener('scroll', this.toggleClass);
+        });
     }
 
     private updateSticky() {
@@ -62,7 +62,7 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
             this.elementRef.nativeElement.style.position = 'sticky';
             this.elementRef.nativeElement.style[this.puiStickyDir()] = `${this.puiStickyThresholdPx()}px`;
 
-            this.resizeObserver?.observe(this.elementRef.nativeElement);
+            this.resizeObserver.observe(this.elementRef.nativeElement);
 
             this.scrollParent = getScrollParent(this.elementRef.nativeElement);
 
@@ -74,7 +74,7 @@ export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {
                 this.elementRef.nativeElement.style.removeProperty(puiStickyDir);
             }
 
-            this.resizeObserver?.disconnect();
+            this.resizeObserver.disconnect();
 
             this.scrollParent?.removeEventListener('scroll', this.toggleClass);
         }

@@ -71,7 +71,6 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
 
     readonly helpDescriptionKey = signal('Practices.Labels_DatePicker_HelpDescription');
 
-     
     readonly getModelValueHandler = signal<(date: Date | null) => DateInput>((date) => date);
 
     constructor() {

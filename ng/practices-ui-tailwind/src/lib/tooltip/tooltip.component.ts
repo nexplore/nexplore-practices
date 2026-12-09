@@ -1,20 +1,17 @@
 import { CdkOverlayOrigin, ConnectedPosition, Overlay, OverlayModule, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
-    AfterViewInit,
     ChangeDetectionStrategy,
-    ChangeDetectorRef,
     Component,
-    OnDestroy,
-    TemplateRef,
-    ViewContainerRef,
+    DestroyRef,
     inject,
     input,
+    signal,
+    TemplateRef,
     viewChild,
+    ViewContainerRef,
 } from '@angular/core';
-import { DestroyService } from '@nexplore/practices-ui';
-import { takeUntil } from 'rxjs';
 
 type TooltipDirection = 'top' | 'bottom' | 'left' | 'right';
 
@@ -53,37 +50,33 @@ let nextUniqueId = 0;
 
 @Component({
     selector: 'pui-tooltip-button',
-    imports: [CommonModule, OverlayModule],
-    providers: [DestroyService],
+    imports: [OverlayModule],
     templateUrl: './tooltip.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'inline-flex align-middle',
-        '(document:keydown.escape)': 'onEscape()',
+        '(document:keydown.escape)': 'close()',
     },
 })
-export class PuiTooltipButtonComponent implements AfterViewInit, OnDestroy {
-    private readonly _document = inject<Document>(DOCUMENT);
+export class PuiTooltipButtonComponent {
+    private readonly _document = inject(DOCUMENT);
     private readonly _overlayService = inject(Overlay);
-    private readonly _destroy$ = inject(DestroyService);
     private readonly _viewContainerRef = inject(ViewContainerRef);
-    private readonly _cdr = inject(ChangeDetectorRef);
 
     public readonly ariaLabel = input('More information');
     public readonly overlayMaxWidthClass = input('max-w-md');
 
-    private readonly _originSignal = viewChild(CdkOverlayOrigin);
-    private readonly _tooltipRefSignal = viewChild(TemplateRef<HTMLDivElement>);
+    private readonly _origin = viewChild.required(CdkOverlayOrigin);
+    private readonly _tooltipTemplate = viewChild.required(TemplateRef<unknown>);
 
     protected readonly tooltipId = `pui-tooltip-${nextUniqueId++}`;
-    protected arrowClass = 'arrowtip-bottom arrowtip-center';
-    protected isOpen = false;
+    protected readonly arrowClass = signal('arrowtip-bottom arrowtip-center');
+    protected readonly isOpen = signal(false);
 
     private _overlayRef: OverlayRef | undefined;
-    private _templatePortal: TemplatePortal<HTMLDivElement> | undefined;
 
-    onEscape() {
-        this.close();
+    constructor() {
+        inject(DestroyRef).onDestroy(() => this._overlayRef?.dispose());
     }
 
     public toggle() {
@@ -92,84 +85,59 @@ export class PuiTooltipButtonComponent implements AfterViewInit, OnDestroy {
             return;
         }
 
-        if (!this._overlayRef || !this._templatePortal) {
-            return;
-        }
-
-        this._overlayRef.attach(this._templatePortal);
-        this.isOpen = true;
-        this.setOverlayDirection();
-        this._cdr.markForCheck();
+        const overlayRef = this._getOrCreateOverlayRef();
+        overlayRef.attach(new TemplatePortal(this._tooltipTemplate(), this._viewContainerRef));
+        this.isOpen.set(true);
+        this._setOverlayDirection(overlayRef);
     }
 
-    public ngAfterViewInit(): void {
-        const tooltipRef = this._tooltipRefSignal();
-        const origin = this._originSignal();
-        if (!tooltipRef || !origin) {
-            return;
-        }
-
-        this._templatePortal = new TemplatePortal(tooltipRef, this._viewContainerRef);
-        this._overlayRef = this._overlayService.create({
-            hasBackdrop: true,
-            backdropClass: 'cdk-overlay-transparent-backdrop',
-            positionStrategy: this.createPositionStrategy(origin, 'top'),
-            scrollStrategy: this._overlayService.scrollStrategies.close(),
-        });
-
-        this._overlayRef
-            .backdropClick()
-            .pipe(takeUntil(this._destroy$))
-            .subscribe(() => this.close());
-
-        this._overlayRef
-            .detachments()
-            .pipe(takeUntil(this._destroy$))
-            .subscribe(() => {
-                this.isOpen = false;
-                this._cdr.markForCheck();
-            });
-    }
-
-    public ngOnDestroy(): void {
-        this._overlayRef?.dispose();
-    }
-
-    private close() {
+    public close() {
         this._overlayRef?.detach();
-        this.isOpen = false;
-        this._cdr.markForCheck();
+        this.isOpen.set(false);
     }
 
-    private setOverlayDirection() {
-        const origin = this._originSignal();
-        if (!origin || !this._overlayRef?.hasAttached()) {
-            return;
+    private _getOrCreateOverlayRef(): OverlayRef {
+        if (!this._overlayRef) {
+            const overlayRef = this._overlayService.create({
+                hasBackdrop: true,
+                backdropClass: 'cdk-overlay-transparent-backdrop',
+                positionStrategy: this._createPositionStrategy('top'),
+                scrollStrategy: this._overlayService.scrollStrategies.close(),
+            });
+
+            // The overlay ref completes these streams when disposed
+            overlayRef.backdropClick().subscribe(() => this.close());
+            overlayRef.detachments().subscribe(() => this.isOpen.set(false));
+            this._overlayRef = overlayRef;
         }
 
-        const direction = this.findOverlayDirection(origin, this._overlayRef);
-        this.arrowClass = this.getArrowClass(direction);
-        this._overlayRef.updatePositionStrategy(this.createPositionStrategy(origin, direction));
-        this._overlayRef.updatePosition();
+        return this._overlayRef;
     }
 
-    private createPositionStrategy(origin: CdkOverlayOrigin, direction: TooltipDirection) {
+    private _setOverlayDirection(overlayRef: OverlayRef) {
+        const direction = this._findOverlayDirection(overlayRef);
+        this.arrowClass.set(getArrowClass(direction));
+        overlayRef.updatePositionStrategy(this._createPositionStrategy(direction));
+        overlayRef.updatePosition();
+    }
+
+    private _createPositionStrategy(direction: TooltipDirection) {
         return this._overlayService
             .position()
-            .flexibleConnectedTo(origin.elementRef)
+            .flexibleConnectedTo(this._origin().elementRef)
             .withFlexibleDimensions(true)
             .withPush(true)
             .withGrowAfterOpen(true)
             .withPositions([OVERLAY_POSITIONS[direction]]);
     }
 
-    private findOverlayDirection(origin: CdkOverlayOrigin, overlayRef: OverlayRef): TooltipDirection {
+    private _findOverlayDirection(overlayRef: OverlayRef): TooltipDirection {
         const defaultWindow = this._document.defaultView;
         if (!defaultWindow) {
             return 'top';
         }
 
-        const { top, left, width, height } = origin.elementRef.nativeElement.getBoundingClientRect();
+        const { top, left, width, height } = this._origin().elementRef.nativeElement.getBoundingClientRect();
         const { width: overlayWidth, height: overlayHeight } = overlayRef.overlayElement.getBoundingClientRect();
         const spaceTop = top;
         const spaceLeft = left;
@@ -194,13 +162,13 @@ export class PuiTooltipButtonComponent implements AfterViewInit, OnDestroy {
 
         return 'top';
     }
+}
 
-    private getArrowClass(direction: TooltipDirection): string {
-        return {
-            top: 'arrowtip-bottom arrowtip-center',
-            bottom: 'arrowtip-top arrowtip-center',
-            left: 'arrowtip-right arrowtip-center',
-            right: 'arrowtip-left arrowtip-center',
-        }[direction];
-    }
+function getArrowClass(direction: TooltipDirection): string {
+    return {
+        top: 'arrowtip-bottom arrowtip-center',
+        bottom: 'arrowtip-top arrowtip-center',
+        left: 'arrowtip-right arrowtip-center',
+        right: 'arrowtip-left arrowtip-center',
+    }[direction];
 }

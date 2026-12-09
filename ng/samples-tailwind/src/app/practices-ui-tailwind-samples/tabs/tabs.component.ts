@@ -23,4 +23,3 @@ export class TabsComponent {
         this.selectedElement$.next(found);
     }
 }
-

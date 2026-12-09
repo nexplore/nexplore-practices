@@ -40,4 +40,3 @@ export const LAZY_LOADING_SAMPLE_ROUTES: Routes = [
         ],
     },
 ];
-

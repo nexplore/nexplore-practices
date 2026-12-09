@@ -1,14 +1,14 @@
 import { DIALOG_DATA, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 
-import { ChangeDetectionStrategy, Component, Inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { MODAL_PROVIDERS, PracticesTailwindDefaultModule } from '../../index';
+import { PracticesTailwindDefaultModule } from '../../index';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiFlyoutContentDirective } from './flyout-content.directive';
 import { PuiFlyoutFooterActionDirective } from './flyout-footer-action.directive';
 import { PuiFlyoutTitleDirective } from './flyout-title.directive';
-import { FLYOUT_PROVIDERS, PuiFlyoutComponent } from './flyout.component';
+import { PuiFlyoutComponent } from './flyout.component';
 import { PuiFlyoutService } from './flyout.service';
 import { PuiModalContentDirective } from './modal-content.directive';
 import { PuiModalFooterActionDirective } from './modal-footer-action.directive';
@@ -51,10 +51,8 @@ type Args = {
     ],
 })
 class AppFlyoutComponent {
-    constructor(
-        public dialogRef: DialogRef,
-        @Inject(DIALOG_DATA) public data: Args,
-    ) {}
+    readonly dialogRef = inject(DialogRef);
+    readonly data = inject<Args>(DIALOG_DATA);
 }
 
 @Component({
@@ -79,10 +77,8 @@ class AppFlyoutComponent {
     ],
 })
 class AppModalComponent {
-    constructor(
-        public dialogRef: DialogRef,
-        @Inject(DIALOG_DATA) public data: Args,
-    ) {}
+    readonly dialogRef = inject(DialogRef);
+    readonly data = inject<Args>(DIALOG_DATA);
 }
 /* Component to open modals from buttons */
 @Component({
@@ -94,16 +90,13 @@ class AppModalComponent {
         <button puiButton #btn1 (click)="openFlyout(btn1, false)" class="mr-6">open flyout</button>
         <button puiButton #btn2 (click)="openFlyout(btn2, true)" class="mr-6">open flyout with arrow-tips</button>
     </div>`,
-    providers: [...FLYOUT_PROVIDERS, ...MODAL_PROVIDERS],
     imports: [PuiButtonDirective, DialogModule, AppFlyoutComponent, AppModalComponent, PracticesTailwindDefaultModule],
 })
 class LaunchComponent {
     public readonly args = input<Args>(undefined);
 
-    constructor(
-        private readonly _modalService: PuiModalService,
-        private readonly _flyoutService: PuiFlyoutService,
-    ) {}
+    private readonly _modalService = inject(PuiModalService);
+    private readonly _flyoutService = inject(PuiFlyoutService);
 
     public openModal(): void {
         const ref = this._modalService.open(AppModalComponent, {
@@ -150,7 +143,6 @@ const meta: Meta<Args> = {
                 PuiButtonDirective,
                 LaunchComponent,
             ],
-            providers: [...FLYOUT_PROVIDERS, ...MODAL_PROVIDERS],
         }),
     ],
     argTypes: {
@@ -232,11 +224,6 @@ const meta: Meta<Args> = {
 export default meta;
 
 export const flyout: StoryObj<Args> = {
-    decorators: [
-        moduleMetadata({
-            providers: [...FLYOUT_PROVIDERS],
-        }),
-    ],
     args: {
         controlType: 'flyout',
         title: 'Flyout Title',
@@ -246,11 +233,6 @@ export const flyout: StoryObj<Args> = {
 };
 
 export const modal: StoryObj<Args> = {
-    decorators: [
-        moduleMetadata({
-            providers: [...MODAL_PROVIDERS],
-        }),
-    ],
     args: {
         controlType: 'modal',
         title: 'Modal Title',
