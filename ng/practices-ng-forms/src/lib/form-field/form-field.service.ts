@@ -1,12 +1,14 @@
 import { DecimalPipe } from '@angular/common';
-import { DestroyRef, EventEmitter, inject, Injectable, OnDestroy, Type } from '@angular/core';
-import { NgControl, PristineChangeEvent, TouchedChangeEvent } from '@angular/forms';
+import { afterEveryRender, DestroyRef, EventEmitter, inject, Injectable, OnDestroy, Type } from '@angular/core';
+import { AbstractControl, NgControl, PristineChangeEvent, TouchedChangeEvent } from '@angular/forms';
 import {
+    asapScheduler,
     BehaviorSubject,
     combineLatest,
     combineLatestWith,
     defer,
     delay,
+    distinctUntilChanged,
     EMPTY,
     filter,
     fromEvent,
@@ -14,6 +16,7 @@ import {
     map,
     merge,
     Observable,
+    observeOn,
     of,
     shareReplay,
     startWith,
@@ -23,6 +26,17 @@ import { FORM_FIELD_CONFIG_DEFAULTS } from './form-field.provider';
 import { PUI_FORM_FIELD_CONFIG, PuiFormFieldConfig } from './pui-form-field.config';
 
 let nextUniqueId = 0;
+
+/** The touched state of the control, starting with the current one. */
+function touchedOf(ngControl: NgControl): Observable<boolean> {
+    return (
+        ngControl.control?.events.pipe(
+            filter((event) => event instanceof TouchedChangeEvent),
+            map((event) => event.touched),
+            startWith(!!ngControl.touched)
+        ) ?? of(!!ngControl.touched)
+    );
+}
 
 export type FormFieldStatus = 'VALID' | 'INVALID' | 'DISABLED' | 'PENDING' | 'NONE';
 
@@ -81,11 +95,13 @@ export class PuiFormFieldService implements OnDestroy {
         inject<PuiFormFieldConfig>(PUI_FORM_FIELD_CONFIG, { optional: true }) ?? FORM_FIELD_CONFIG_DEFAULTS;
 
     private readonly _ngControlSubject = new BehaviorSubject<NgControl | null>(null);
+    /** The form control the registered `NgControl` was bound to at the last render. */
+    private readonly _boundControlSubject = new BehaviorSubject<AbstractControl | null>(null);
     private readonly _elementSubject = new BehaviorSubject<HTMLElement | null>(null);
-    private readonly _valueChanges$ = defer(() => this.ngControl$).pipe(
+    private readonly _valueChanges$ = defer(() => this._boundNgControl$).pipe(
         switchMap((ngControl) => ngControl.valueChanges ?? EMPTY)
     );
-    private readonly _statusChanges$ = defer(() => this.ngControl$).pipe(
+    private readonly _statusChanges$ = defer(() => this._boundNgControl$).pipe(
         switchMap((ngControl) => ngControl.statusChanges ?? EMPTY)
     );
     private readonly _idSubject = new BehaviorSubject<string>(`pui-form-field-${nextUniqueId++}`);
@@ -99,15 +115,40 @@ export class PuiFormFieldService implements OnDestroy {
     private readonly _elementPlaceholderSubject = new BehaviorSubject<string | null>(null);
     private readonly _focusedPlaceholderSubject = new BehaviorSubject<string | null>(null);
     private readonly _labelAsPlaceholderSubject = new BehaviorSubject<string | null>(null);
+    /** Number of controls that currently require the label to be always visible. */
+    private readonly _labelAlwaysVisibleRequestsSubject = new BehaviorSubject<number>(0);
 
     public readonly ngControl$ = this._ngControlSubject.pipe(
         filter((ngControl) => ngControl != null),
         delay(0) // this delay is needed to prevent issues with initial binding
     );
 
-    public readonly value$ = merge(this._valueChanges$, this.ngControl$.pipe(map((control) => control.value)));
+    /**
+     * Emits the registered `NgControl` again whenever it is bound to another form control,
+     * e.g. after the `FormGroup` of a `[formGroup]` was replaced. The `NgControl` instance stays the same in this case,
+     * so streams that subscribe to the control (value, status, ...) have to subscribe again.
+     *
+     * The re-emission is deferred, so subscribers (e.g. the readonly behavior, which changes validators) never change
+     * bindings during change detection that were already checked (NG0100).
+     *
+     * Limitation: a swap is noticed after the next render of the application. E.g. `FormGroup.setControl()` outside
+     * of change detection is picked up with the next change detection run.
+     */
+    private readonly _boundNgControl$ = this.ngControl$.pipe(
+        switchMap((ngControl) =>
+            this._boundControlSubject.pipe(
+                observeOn(asapScheduler),
+                startWith(undefined),
+                map(() => ngControl.control),
+                distinctUntilChanged(),
+                map(() => ngControl)
+            )
+        )
+    );
 
-    public readonly readonlyValue$ = this.ngControl$.pipe(
+    public readonly value$ = merge(this._valueChanges$, this._boundNgControl$.pipe(map((control) => control.value)));
+
+    public readonly readonlyValue$ = this._boundNgControl$.pipe(
         switchMap(
             (control) =>
                 control.valueChanges?.pipe(
@@ -125,33 +166,43 @@ export class PuiFormFieldService implements OnDestroy {
         )
     );
 
-    public readonly status$ = merge(this._statusChanges$, this.ngControl$.pipe(map((control) => control.status))).pipe(
-        map((s) => s as FormFieldStatus)
+    public readonly status$ = merge(
+        this._statusChanges$,
+        this._boundNgControl$.pipe(map((control) => control.status))
+    ).pipe(map((s) => s as FormFieldStatus));
+
+    public readonly dirty$ = this._boundNgControl$.pipe(
+        switchMap(
+            (ngControl) =>
+                ngControl.control?.events.pipe(
+                    filter((event) => event instanceof PristineChangeEvent),
+                    map((event) => !event.pristine),
+                    startWith(!!ngControl.dirty)
+                ) ?? EMPTY
+        )
     );
 
-    public readonly dirty$ = this.ngControl$.pipe(
-        switchMap((ngControl) => ngControl.control?.events.pipe(startWith(ngControl.dirty)) ?? EMPTY),
-        filter((event) => event instanceof PristineChangeEvent),
-        map((event) => !event.pristine)
-    );
+    public readonly touched$ = this._boundNgControl$.pipe(switchMap((ngControl) => touchedOf(ngControl)));
 
-    public readonly touched$ = this.ngControl$.pipe(
-        switchMap((ngControl) => ngControl.control?.events.pipe(startWith(ngControl?.touched)) ?? EMPTY),
-        filter((event) => event instanceof TouchedChangeEvent),
-        map((event) => !event.touched)
-    );
-
-    public readonly displayAsInvalid$ = combineLatest([this.status$, this.ngControl$]).pipe(
-        map(([status, ngControl]) => {
+    /**
+     * Emits whether the field is shown as invalid, with every status change of the control (so `errors$` follows
+     * changed errors), and, with `hideInvalidIfUntouched`, when the control is marked as touched or untouched.
+     */
+    public readonly displayAsInvalid$ = this._boundNgControl$.pipe(
+        // Per bound control, so the status and the touched state are never taken from different controls after a swap.
+        switchMap((ngControl) => {
             const hideInvalidIfUntouched = this.config?.hideInvalidIfUntouched ?? false;
-            const allowDisplayAsInvalid = hideInvalidIfUntouched ? ngControl.touched : true;
-            const invalid = status === 'INVALID';
-            return invalid && allowDisplayAsInvalid;
+            // The touched state is read from the control, since it can change without an event (`emitEvent: false`).
+            // Its events only trigger the evaluation.
+            return combineLatest([
+                merge(of(ngControl.status), ngControl.statusChanges ?? EMPTY),
+                hideInvalidIfUntouched ? touchedOf(ngControl) : of(true),
+            ]).pipe(map(([status]) => status === 'INVALID' && (!hideInvalidIfUntouched || !!ngControl.touched)));
         }),
         startWith(false)
     );
 
-    public readonly isRequired$ = this.ngControl$.pipe(
+    public readonly isRequired$ = this._boundNgControl$.pipe(
         switchMap((ngControl) =>
             this.status$.pipe(
                 map(
@@ -164,7 +215,7 @@ export class PuiFormFieldService implements OnDestroy {
         )
     );
 
-    public readonly errors$ = combineLatest([this.ngControl$, this.displayAsInvalid$]).pipe(
+    public readonly errors$ = combineLatest([this._boundNgControl$, this.displayAsInvalid$]).pipe(
         map(([ngControl, displayAsInvalid]) => {
             if (!displayAsInvalid) {
                 return null;
@@ -181,6 +232,15 @@ export class PuiFormFieldService implements OnDestroy {
 
     /** Represents the label of the field */
     public readonly labelAsPlaceholder$ = this._labelAsPlaceholderSubject.asObservable();
+
+    /**
+     * Emits `true` if the control requires the label to be always visible above the field,
+     * e.g. because the control shows its own text in the field (like the file input).
+     */
+    public readonly labelAlwaysVisible$ = this._labelAlwaysVisibleRequestsSubject.pipe(
+        map((requests) => requests > 0),
+        distinctUntilChanged()
+    );
 
     /** A control-specific placeholder that should only be visible when focused (Used by directives such as date-input) */
     public readonly focusedPlaceholder$ = this._focusedPlaceholderSubject.asObservable();
@@ -235,6 +295,15 @@ export class PuiFormFieldService implements OnDestroy {
     public readonly element$ = this._elementSubject.asObservable();
 
     constructor() {
+        // The form control behind the NgControl can change without an event, e.g. when a new FormGroup is bound to
+        // [formGroup]. The forms directives rebind it during change detection, so check it after every render.
+        afterEveryRender(() => {
+            const control = this._ngControlSubject.value?.control ?? null;
+            if (control !== this._boundControlSubject.value) {
+                this._boundControlSubject.next(control);
+            }
+        });
+
         if (this.config?.behaviors) {
             const destroyRef = inject(DestroyRef);
             for (const behavior of this.config.behaviors) {
@@ -279,6 +348,24 @@ export class PuiFormFieldService implements OnDestroy {
      **/
     public setLabelAsPlaceholder(value: string) {
         this._labelAsPlaceholderSubject.next(value);
+    }
+
+    /**
+     * Requires the label to be always visible above the field, regardless of its `alwaysVisible` setting,
+     * until the returned function is called.
+     * Used by controls that show their own text in the field, so the label cannot be displayed as a placeholder.
+     * Each control releases only its own request, so it does not matter in which order controls are created and destroyed.
+     */
+    public requireLabelAlwaysVisible(): () => void {
+        this._labelAlwaysVisibleRequestsSubject.next(this._labelAlwaysVisibleRequestsSubject.value + 1);
+
+        let released = false;
+        return () => {
+            if (!released) {
+                released = true;
+                this._labelAlwaysVisibleRequestsSubject.next(this._labelAlwaysVisibleRequestsSubject.value - 1);
+            }
+        };
     }
 
     public registerNgControl(ngControl: NgControl, element: HTMLElement) {
@@ -396,12 +483,14 @@ export class PuiFormFieldService implements OnDestroy {
 
     public ngOnDestroy(): void {
         this._ngControlSubject.complete();
+        this._boundControlSubject.complete();
         this._idSubject.complete();
         this._loadingSubject.complete();
         this._iconSubject.complete();
         this._overlayTextSubject.complete();
         this._elementPlaceholderSubject.complete();
         this._labelAsPlaceholderSubject.complete();
+        this._labelAlwaysVisibleRequestsSubject.complete();
         this._focusedPlaceholderSubject.complete();
     }
 

@@ -29,14 +29,29 @@ export abstract class AbstractCommand<
     /** Observable emitting whenever the handler throws an error */
     abstract readonly error$: Observable<Error>;
 
-    /** Triggers the command, returning a promise of the result or false if it was never triggered. */
+    /**
+     * Triggers the command, returning a promise of the result, or of `ABORTED` if it was never triggered or its run was cancelled.
+     * `ABORTED` is `undefined`: use `isTriggerAborted(promise)` to tell it apart from an `undefined` result.
+     */
     abstract triggerAsync: (args: TArgs, triggerOptions?: CommandTriggerOptions) => Promise<TResult | typeof ABORTED>;
 
+    /**
+     * Cancels the running run. For a cancellable command (e.g. a query), it stops the handler, ignores its late result or error,
+     * and settles the promise of its `triggerAsync` call with `ABORTED`.
+     */
     abstract cancel: () => void;
 
     abstract readonly busy: boolean;
     abstract readonly error: Error | unknown | undefined;
     abstract readonly result: TResult | undefined;
+
+    /**
+     * The arguments of the invocation that produced `result`, if the command tracks them.
+     * They change together with `result`: an invocation that is still running, fails or is ignored does not change them.
+     */
+    get lastInvokedWithArgs(): TArgs | undefined {
+        return undefined;
+    }
 
     abstract readonly options: TOptions;
 

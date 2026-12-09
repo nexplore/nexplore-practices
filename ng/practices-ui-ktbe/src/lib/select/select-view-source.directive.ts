@@ -2,7 +2,8 @@ import { AfterViewInit, ChangeDetectorRef, Directive, Input, OnDestroy, OnInit, 
 import { SIGNAL, signalSetFn } from '@angular/core/primitives/signals';
 import { DestroyService, StatusProgressOptions, StatusService } from '@nexplore/practices-ui';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { BehaviorSubject, combineLatest, filter, map, startWith, Subject, switchMap, takeUntil } from 'rxjs';
+import { outputToObservable } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, combineLatest, filter, map, merge, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { FormFieldService } from '../form-field/form-field.service';
 import { SelectViewSource } from './select-view-source';
 import { PuibeSelectDirective } from './select.directive';
@@ -19,6 +20,8 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
     private _data$ = this._selectViewSource$.pipe(switchMap((viewSource) => viewSource.pageData$));
 
     private _searchInputSubject = new Subject<string>();
+    /** The search term the view source was filtered with last. */
+    private _searchedTerm: string | null = null;
 
     @Input('puibeSelectViewSource')
     set selectViewSource(value: SelectViewSource<any>) {
@@ -125,12 +128,23 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
                 filter(([_, viewSource]) => viewSource.searchable && !viewSource.localSearch),
                 takeUntil(this._destroy$)
             )
-            .subscribe(([searchInput, viewSource]) =>
+            .subscribe(([searchInput, viewSource]) => {
+                this._searchedTerm = searchInput;
                 viewSource.filter({
                     [this._readComponentProp<string | undefined>('bindLabel') ?? viewSource.label ?? 'label']:
                         searchInput,
-                })
-            );
+                });
+            });
+
+        // ng-select drops the search term when it closes, and when an item is added (`clearSearchOnAdd`), without
+        // passing the empty term to `typeahead`. The view source would keep the filter of the dropped term, so the list
+        // stays filtered when it is opened again.
+        merge(
+            outputToObservable(this._ngSelectComponent.closeEvent),
+            outputToObservable(this._ngSelectComponent.addEvent)
+        )
+            .pipe(takeUntil(this._destroy$))
+            .subscribe(() => this._resetSearchIfDropped());
     }
 
     ngAfterViewInit(): void {
@@ -175,6 +189,14 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
         }
 
         (this._ngSelectComponent as any)[prop] = value;
+    }
+
+    /** Filters with an empty term again, when ng-select dropped the term the view source is filtered with. */
+    private _resetSearchIfDropped() {
+        const searchTerm = this._readComponentProp<string | null>('searchTerm');
+        if (this._searchedTerm && !searchTerm) {
+            this._searchInputSubject.next('');
+        }
     }
 
     private setSearchMode(searchable: boolean, localSearch: boolean) {

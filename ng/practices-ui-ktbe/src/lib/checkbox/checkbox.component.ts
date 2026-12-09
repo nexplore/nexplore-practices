@@ -11,17 +11,11 @@ import {
     OnDestroy,
     Optional,
 } from '@angular/core';
-import {
-    AbstractControl,
-    ControlValueAccessor,
-    NG_VALUE_ACCESSOR,
-    NgControl,
-    TouchedChangeEvent,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { PuiFormFieldDirective, PuiFormFieldService } from '@nexplore/practices-ng-forms';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject, combineLatest, delay, filter, map, merge, of, shareReplay, startWith, switchMap } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, of, shareReplay, startWith } from 'rxjs';
 import { PuibeReadonlyDirective } from '../common/readonly.directive';
 import { FormFieldStatus } from '../form-field/form-field.service';
 import { FORM_CONFIG, FormConfig } from '../form/form.config';
@@ -49,15 +43,7 @@ let nextUniqueId = 0;
 })
 export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
     private _ngControlSubject = new BehaviorSubject<NgControl>(null);
-    private _innerControlSubject = new BehaviorSubject<AbstractControl>(null);
     private _onChange: (value: any) => void = null;
-
-    private _ngControl$ = this._ngControlSubject.pipe(
-        filter((ngControl) => ngControl != null),
-        delay(0) // this delay is needed to prevent issues with initial binding
-    );
-    private _valueChanges$ = this._ngControl$.pipe(switchMap((ngControl) => ngControl.valueChanges));
-    private _statusChanges$ = this._ngControl$.pipe(switchMap((ngControl) => ngControl.statusChanges));
 
     readonly id = 'puibe-checkbox-' + nextUniqueId++;
 
@@ -76,31 +62,21 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
     @Input()
     description: string;
 
-    readonly value$ = merge(this._valueChanges$, this._ngControl$.pipe(map((control) => control.value)));
+    readonly value$ = this._formFieldService.value$;
     readonly checked$ = this.value$.pipe(map((value) => value === true));
 
-    readonly status$ = merge(this._statusChanges$, this._ngControl$.pipe(map((control) => control.status))).pipe(
-        map((s) => s as FormFieldStatus)
-    );
+    readonly status$: Observable<FormFieldStatus> = this._formFieldService.status$;
 
     readonly isRequired$ = this._formFieldService.isRequired$;
 
-    readonly touched$ = this._ngControl$.pipe(
-        switchMap((ngControl) =>
-            ngControl.control.events.pipe(
-                filter((event) => event instanceof TouchedChangeEvent),
-                map((event) => event.touched),
-                startWith(ngControl.touched)
-            )
-        )
-    );
+    readonly touched$ = this._formFieldService.touched$;
 
     readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
 
     readonly invalid$ = this.status$.pipe(map((status) => status === 'INVALID'));
 
-    readonly displayAsInvalid$ = combineLatest([this.invalid$, this.touched$, this._ngControl$]).pipe(
-        map(([invalid, touched, _]) => {
+    readonly displayAsInvalid$ = combineLatest([this.invalid$, this.touched$]).pipe(
+        map(([invalid, touched]) => {
             const hideInvalidIfUntouched = this._config?.hideInvalidIfUntouched ?? false;
             const allowDisplayAsInvalid = hideInvalidIfUntouched ? touched : true;
             return invalid && allowDisplayAsInvalid;
@@ -112,13 +88,16 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
 
     readonly disabled$ = this.status$.pipe(map((status) => status === 'DISABLED'));
 
-    readonly errors$ = combineLatest([this._ngControl$, this.displayAsInvalid$]).pipe(
-        map(([ngControl, displayAsInvalid]) => {
-            if (!displayAsInvalid || ngControl.errors == null) {
+    // displayAsInvalid$ emits on every status change of the currently bound control (status$ follows a swapped control),
+    // which is exactly when its errors can change.
+    readonly errors$ = this.displayAsInvalid$.pipe(
+        map((displayAsInvalid) => {
+            const errors = this._ngControlSubject.value?.control?.errors;
+            if (!displayAsInvalid || errors == null) {
                 return [];
             }
 
-            return Object.entries(ngControl.errors)
+            return Object.entries(errors)
                 .map(([key, value]) => [this.capitalizeFirstLetter(key), value] as const)
                 .map(([key, value]) => ({
                     key: `Messages.Validation_${key}`,
@@ -157,7 +136,6 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         const ngControl = this._injector.get(NgControl);
         this._formFieldService.registerNgControl(ngControl, this._elementRef.nativeElement);
         this._ngControlSubject.next(ngControl);
-        this._innerControlSubject.next(ngControl.control);
 
         // This is a hack to fix the initial pending state: https://github.com/angular/angular/issues/41519
         // Potential cause of future problems...
@@ -169,11 +147,6 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
     }
 
     onChange() {
-        if (this._innerControlSubject.value !== this._ngControlSubject.value.control) {
-            this._innerControlSubject.next(this._ngControlSubject.value.control);
-            this._ngControlSubject.next(this._ngControlSubject.value); // Emits the same reference, however triggers updates in the following subscriptions
-        }
-
         if (this.isInGroup) {
             this._parent.markAsTouched();
         } else {
@@ -184,6 +157,11 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         if (ngControl != null && this._onChange != null) {
             this._onChange(!ngControl.value);
         }
+    }
+
+    /** Marks the control as touched when the checkbox loses the focus, like the value accessors of Angular do for an input. */
+    onBlur() {
+        this._onTouched();
     }
 
     markAsTouched() {

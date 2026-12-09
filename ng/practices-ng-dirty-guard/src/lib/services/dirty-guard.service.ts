@@ -178,7 +178,7 @@ export class PuiDirtyGuardService implements OnDestroy {
             // share one automatic dirty guard across all outlets observing this route.
             if (
                 !canDeactivateGuards.some(
-                    (guard) => typeof guard === 'function' && PuiDirtyGuardService._registeredDirtyGuards.has(guard)
+                    (guard) => typeof guard !== 'string' && PuiDirtyGuardService._registeredDirtyGuards.has(guard)
                 )
             ) {
                 trace('PuiDirtyGuardService', 'ensureCanDeactivateGuards', 'registering guard', {
