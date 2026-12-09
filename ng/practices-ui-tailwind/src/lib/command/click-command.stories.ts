@@ -79,7 +79,7 @@ export const WithStatus: Story = {
                 ),
             ),
             withParam: command.action((params: { text: string }) => timer(1000).pipe(map((_) => params.text)), {
-                status: { successMessage: (text: string) => `The result is "${text}"` },
+                status: { successMessage: (text) => `The result is "${String(text)}"` },
             }),
         },
         template: `${defaultTmpl(args)}
