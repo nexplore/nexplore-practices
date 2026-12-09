@@ -134,8 +134,8 @@ const meta: Meta<Args> = {
                         <pui-icon-login class="inline-block w-5 mr-1"></pui-icon-login>
                         Login
                     </button>
-                    <button type="button" puiHeaderServiceMenuItem navLink="/">Home</button>
-                    <button type="button" puiHeaderServiceMenuItem navLink="/practices-ui-tailwind-samples">Subnav</button>
+                    <button type="button" puiHeaderServiceMenuItem routerLink="/">Home</button>
+                    <button type="button" puiHeaderServiceMenuItem routerLink="/practices-ui-tailwind-samples">Subnav</button>
                     <div puiHeaderServiceMenuItem [withAnimation]="false">
                         <span>Mandat:</span>
                         <select class="cursor-pointer font-bold">
@@ -145,7 +145,7 @@ const meta: Meta<Args> = {
                     </div>
                     <a puiHeaderServiceMenuItem routerLink="/practices-ui-tailwind-samples/header">Header</a>
 
-                    <button type="button" puiHeaderLanguageMenuItem *ngFor="let language of languages" (languageChanged)="onLanguageChange($event)" [isActive]="language.isActive">{{language.language}}</button>
+                    <button type="button" puiHeaderLanguageMenuItem *ngFor="let language of languages" [language]="language.language" (languageChanged)="onLanguageChange($event)" [isActive]="language.isActive">{{language.language}}</button>
 
                     <a puiHeaderMainMenuItem *ngFor="let mainMenuItem of mainMenuItems" [isSmall]="mainMenuItem.isSmall" [routerLink]="mainMenuItem.routerLink">{{mainMenuItem.label}}</a>
                     <button type="button" puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false" *ngIf="showSearchIcon">

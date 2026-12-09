@@ -1,13 +1,4 @@
-import {
-    AfterViewInit,
-    ChangeDetectionStrategy,
-    Component,
-    HostBinding,
-    HostListener,
-    input,
-    signal,
-    viewChild,
-} from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, input, signal, viewChild } from '@angular/core';
 import { PuiTwoColumnLayoutComponent } from '../common/two-column-container.component';
 import { PuiNavExpansionPanelComponent } from '../nav-expansion-panel/nav-expansion-panel.component';
 
@@ -19,17 +10,19 @@ type HeadingSelector = `${HeadingTagNames}#${string}` | `${HeadingTagNames}[id]`
     templateUrl: './two-column-nav.component.html',
     imports: [PuiTwoColumnLayoutComponent, PuiNavExpansionPanelComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        class: 'block',
+        '(window:scroll)': 'onWindowScroll()',
+    },
 })
 export class PuiTwoColumnNavComponent implements AfterViewInit {
-    @HostListener('window:scroll', []) onWindowScroll() {
+    protected onWindowScroll() {
         if (this.updateActiveOnScroll) {
-            const verticalOffset = window.pageYOffset || document.documentElement.scrollTop || 0;
+            const verticalOffset = window.scrollY || document.documentElement.scrollTop || 0;
             const headingIndex = this.getHeadingIndexFromVerticalOffset(verticalOffset);
             this.navExpansionPanel().setActive(headingIndex);
         }
     }
-
-    @HostBinding('class') className = 'block';
 
     readonly heading = input<string>();
 
@@ -94,9 +87,9 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
         this.loadHeadingElements();
 
         const navExpansionPanel = this.navExpansionPanel();
+
         this.navigationHeadings.set(this.headingElements.map((h) => h.innerText));
         navExpansionPanel.expansionPanel().isExpanded.set(true);
-        navExpansionPanel.clearActive();
     }
 
     private loadHeadingElements() {

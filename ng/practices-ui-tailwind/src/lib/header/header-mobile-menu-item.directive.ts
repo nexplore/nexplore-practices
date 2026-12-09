@@ -1,17 +1,13 @@
-import { Directive, ElementRef, HostBinding, OnDestroy, OnInit, Renderer2, inject } from '@angular/core';
+import { Directive, ElementRef, OnDestroy, OnInit, Renderer2, inject } from '@angular/core';
 import { removeParentElementFromDom, wrapHostWithListItemElement } from '../util/menu-item-utils';
-
-const className = 'cursor-pointer w-8 h-8 hover:animate-pop focus:animate-pop hover:text-black';
 
 @Directive({
     selector: 'a[puiHeaderMobileMenuItem], button[puiHeaderMobileMenuItem]',
+    host: { class: 'cursor-pointer w-8 h-8 hover:animate-pop focus:animate-pop hover:text-black' },
 })
 export class PuiHeaderMobileMenuItemDirective implements OnInit, OnDestroy {
     private _renderer = inject(Renderer2);
     private _elementRef = inject(ElementRef);
-
-    @HostBinding('class')
-    className: string = className;
 
     ngOnInit(): void {
         wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block', 'mr-6', 'last-of-type:mr-0');

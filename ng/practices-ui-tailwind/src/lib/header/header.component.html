@@ -19,7 +19,7 @@
                 />
             }
         </div>
-        @if (isSideNavOpen()) {
+        @if (openSideNav()) {
             <div #headerLogoPlaceholder style="width: var(--logoWidth)">
                 <!-- Placeholder retaining the logo-width, for when the logo moved to the sidenav using cdkPortal-->
             </div>
@@ -33,10 +33,7 @@
                 >
                     <ul
                         class="flex list-none"
-                        [ngClass]="{
-                            'flex-col gap-y-[1.875rem]': (isMobileBreakpoint$ | async),
-                            'flex-row gap-x-10': false === (isMobileBreakpoint$ | async),
-                        }"
+                        [class]="isMobileBreakpoint() ? 'flex-col gap-y-[1.875rem]' : 'flex-row gap-x-10'"
                     >
                         <ng-content select="[puiHeaderServiceMenuItem]" />
                     </ul>
@@ -56,7 +53,7 @@
                         type="button"
                         puiHeaderMobileMenuItem
                         class="h-8 w-8"
-                        [attr.aria-expanded]="isSideNavOpen() ? 'true' : 'false'"
+                        [attr.aria-expanded]="openSideNav() ? 'true' : 'false'"
                         (click)="onClickHamburgerMenu()"
                     >
                         <pui-icon-hamburger />
@@ -69,9 +66,8 @@
                     [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | translate"
                 >
                     <ul
-                        class="inline-block"
                         class="flex list-none flex-wrap items-center"
-                        [ngClass]="narrowMainMenu() ? ' gap-x-9' : 'gap-x-14'"
+                        [class]="narrowMainMenu() ? 'gap-x-9' : 'gap-x-14'"
                     >
                         <ng-content select="[puiHeaderMainMenuItem]" />
                     </ul>
@@ -82,8 +78,7 @@
 </div>
 
 <pui-side-navigation
-    [open]="isSideNavOpen()"
-    (openChange)="onOpenSideNavChange($event)"
+    [(open)]="openSideNav"
     (itemClick)="sideNavItemClick.emit($event)"
     [useRouterConfig]="routerConfig()"
     [routeComparableFn]="routeComparableFn()"
@@ -92,8 +87,8 @@
 >
     <ng-container ngProjectAs="pui-header-logo">
         <div>
-            @if (isSideNavOpen()) {
-                <ng-container *cdkPortalOutlet="headerLogoWrapperPortal" />
+            @if (openSideNav()) {
+                <ng-container *cdkPortalOutlet="headerLogoWrapperPortal()" />
             }
         </div>
     </ng-container>

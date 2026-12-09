@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { Route, Router } from '@angular/router';
-import { Subject } from 'rxjs';
 import { getRoutesForUrl, routerLinkToString } from '../util/router.utils';
 
 type RequestOpenRouteInSideMenuOptionsParam = ({ routePath: Route[] } | { routerLink: string | string[] }) & {
@@ -20,7 +19,10 @@ type RequestOpenRouteInSideMenuOptionsParam = ({ routePath: Route[] } | { router
     disableExpandPathToCurrentUrl?: boolean;
 };
 
-type RequestOpenRouteInSideMenuConfig = Omit<RequestOpenRouteInSideMenuOptionsParam, 'routerLink' | 'routerConfig'> & {
+export type RequestOpenRouteInSideMenuConfig = Omit<
+    RequestOpenRouteInSideMenuOptionsParam,
+    'routerLink' | 'routerConfig'
+> & {
     routePath: Route[];
 };
 
@@ -28,8 +30,16 @@ type RequestOpenRouteInSideMenuConfig = Omit<RequestOpenRouteInSideMenuOptionsPa
 export class PuiShellService {
     private router = inject(Router);
 
-    private requestOpenRouteInSideMenuSubject = new Subject<RequestOpenRouteInSideMenuConfig>();
-    readonly requestOpenRouteInSideMenu$ = this.requestOpenRouteInSideMenuSubject.asObservable();
+    private readonly _sideMenuHandlers = new Set<(config: RequestOpenRouteInSideMenuConfig) => void>();
+
+    /**
+     * @internal Registers the side menu that handles `openRouteInSideMenu` requests.
+     * @returns A function to unregister the handler
+     */
+    registerSideMenu(handler: (config: RequestOpenRouteInSideMenuConfig) => void): () => void {
+        this._sideMenuHandlers.add(handler);
+        return () => this._sideMenuHandlers.delete(handler);
+    }
 
     openRouteInSideMenu(options: RequestOpenRouteInSideMenuOptionsParam): void;
     openRouteInSideMenu(route: Route[] | string, routerConfig?: Route[]): void;
@@ -57,6 +67,6 @@ export class PuiShellService {
             config = { routePath: [] };
         }
 
-        this.requestOpenRouteInSideMenuSubject.next(config);
+        this._sideMenuHandlers.forEach((handler) => handler(config));
     }
 }

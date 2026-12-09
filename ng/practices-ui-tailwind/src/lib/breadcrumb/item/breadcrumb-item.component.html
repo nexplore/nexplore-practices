@@ -1,10 +1,9 @@
-@switch (renderType) {
+@switch (renderType()) {
     @case ('sideNav') {
         <a
             (click)="openSidenav()"
-            [class]="classNamesAnchor"
-            [ngClass]="active() ? [classNamesActive] : []"
-            [ariaLabel]="isHome ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
+            [class]="active() ? classNamesAnchor + ' ' + classNamesActive : classNamesAnchor"
+            [ariaLabel]="isHome() ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
             tabindex="0"
         >
             <ng-container *ngTemplateOutlet="homeIcon" />
@@ -22,7 +21,7 @@
                 matrixParams: 'ignored',
             }"
             [class]="classNamesAnchor"
-            [ariaLabel]="isHome ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
+            [ariaLabel]="isHome() ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
             tabindex="0"
         >
             <ng-container *ngTemplateOutlet="homeIcon" />
@@ -33,20 +32,19 @@
         <a
             [attr.href]="href()"
             [attr.target]="target()"
-            [ngClass]="active() ? [classNamesActive] : []"
             [attr.rel]="rel()"
-            [class]="classNamesAnchor"
-            [ariaLabel]="isHome ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
+            [class]="active() ? classNamesAnchor + ' ' + classNamesActive : classNamesAnchor"
+            [ariaLabel]="isHome() ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
             tabindex="0"
         >
-            @if (isHome) {
+            @if (isHome()) {
                 <pui-icon-home [class]="classNamesHomeIcon" />
             }
             <ng-container *ngTemplateOutlet="content" />
         </a>
     }
     @case ('default') {
-        <span [class]="classNamesFallback" [ngClass]="active() ? [classNamesActive] : []">
+        <span [class]="active() ? classNamesFallback + ' ' + classNamesActive : classNamesFallback">
             <ng-container *ngTemplateOutlet="homeIcon" />
             <ng-container *ngTemplateOutlet="content"
         /></span>
@@ -58,7 +56,7 @@
 </ng-template>
 
 <ng-template #homeIcon>
-    @if (isHome) {
+    @if (isHome()) {
         <pui-icon-home
             [title]="'Practices.Labels_Navigation_Home' | translate"
             [attr.aria-label]="'Practices.Labels_Navigation_Home' | translate"

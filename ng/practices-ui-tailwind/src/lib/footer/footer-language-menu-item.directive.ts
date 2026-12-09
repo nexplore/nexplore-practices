@@ -8,7 +8,6 @@ import { PuiHeaderLanguageMenuItemDirective } from '../header/header-language-me
         {
             directive: PuiHeaderLanguageMenuItemDirective,
             inputs: ['isActive', 'language'],
-
             outputs: ['languageChanged'],
         },
     ],

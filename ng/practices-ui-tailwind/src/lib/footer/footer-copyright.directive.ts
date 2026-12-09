@@ -1,11 +1,7 @@
-import { Directive, HostBinding } from '@angular/core';
-
-const className = 'text-very-small font-light leading-normal';
+import { Directive } from '@angular/core';
 
 @Directive({
     selector: '[puiFooterCopyright]',
+    host: { class: 'text-very-small font-light leading-normal' },
 })
-export class PuiFooterCopyrightDirective {
-    @HostBinding('class')
-    className = className;
-}
+export class PuiFooterCopyrightDirective {}

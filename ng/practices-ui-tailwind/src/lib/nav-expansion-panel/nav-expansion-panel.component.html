@@ -16,14 +16,15 @@
         ></div>
         <ul class="list-none">
             @for (navHeading of navigationHeadings(); track navHeading; let i = $index) {
-                <li [attr.aria-selected]="activeIndex === i">
+                <li [attr.aria-selected]="activeIndex() === i">
                     <a
                         #navHeading
                         class="text-h5 block p-4 pl-6 font-light no-underline transition-colors duration-150 ease-in-out hover:text-black"
-                        [ngClass]="{
-                            'text-brand bg-very-light-secondary hover:text-brand': activeIndex === i,
-                            '[&:hover>span]:text-brand': activeIndex !== i,
-                        }"
+                        [class]="
+                            activeIndex() === i
+                                ? 'text-brand bg-very-light-secondary hover:text-brand'
+                                : '[&:hover>span]:text-brand'
+                        "
                         (click)="onHeadingClick(i, $event)"
                     >
                         <span class="inline-block select-none transition-colors">{{ navHeading }}</span>

@@ -21,5 +21,6 @@ export type Alignment = 'right' | 'left';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuiTimelineComponent {
-    public readonly alignmentSignal = input<Alignment>('left', { alias: 'alignment' });
+    /** Default alignment of the timeline items */
+    readonly alignment = input<Alignment>('left');
 }

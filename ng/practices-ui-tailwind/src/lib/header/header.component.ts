@@ -1,17 +1,17 @@
 import { DomPortal, PortalModule } from '@angular/cdk/portal';
-import { AsyncPipe, NgClass } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
-    OnInit,
     TemplateRef,
+    computed,
     inject,
     input,
-    linkedSignal,
+    model,
     output,
     viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiSideNavigationComponent } from '../side-navigation/side-navigation.component';
 import { PuiHeaderLogoComponent } from './header-logo.component';
@@ -31,8 +31,6 @@ import { PuiHeaderMobileMenuItemDirective } from './header-mobile-menu-item.dire
     selector: 'pui-header',
     templateUrl: './header.component.html',
     imports: [
-        NgClass,
-        AsyncPipe,
         TranslateModule,
         PuiSideNavigationComponent,
         PuiHeaderLogoComponent,
@@ -43,25 +41,21 @@ import { PuiHeaderMobileMenuItemDirective } from './header-mobile-menu-item.dire
         PuiObserveSizeDirective,
     ],
 })
-export class PuiHeaderComponent implements OnInit {
+export class PuiHeaderComponent {
     private breakpointObserver = inject(BreakpointObserver);
     private shellService = inject(PuiShellService);
 
     readonly logoLink = input('/');
 
-    readonly logoImage = input('/assets/Kanton-Bern.svg');
+    /** Url of the logo image. No image is rendered if empty. */
+    readonly logoImage = input('');
 
     readonly logoCaption = input('');
 
     readonly logoAltTitle = input('');
 
-    /**
-     * If `true`, the side navigation will be displayed in an opened state
-     */
-    readonly openSideNav = input(false);
-
-    /** Current open state of the side navigation, follows `openSideNav` but can also be changed internally */
-    protected readonly isSideNavOpen = linkedSignal(() => this.openSideNav());
+    /** Whether the side navigation is opened. Supports two-way binding `[(openSideNav)]`, `openSideNavChange` emits when it is opened or closed internally. */
+    readonly openSideNav = model(false);
 
     /**
      * If `true`, populates the side menu by reading out the global route configuration.
@@ -71,7 +65,7 @@ export class PuiHeaderComponent implements OnInit {
     readonly routerConfig = input<boolean | Routes>(true);
 
     /** Allows to customize the function, that is used to compare equality amongst route objects. By default, a partial subset of the route object is used. The result of this function is always JSON-serialized.*/
-    readonly routeComparableFn = input<(route: PuiMetaRoute<unknown>) => unknown>(() => undefined);
+    readonly routeComparableFn = input<((route: PuiMetaRoute<unknown>) => unknown) | null>(null);
 
     /**
      * If `true`, the gap between the main menu items will be smaller, allowing for more items to fit.
@@ -128,6 +122,7 @@ export class PuiHeaderComponent implements OnInit {
      *         <button
      *             type="button"
      *             puiFooterLanguageMenuItem
+     *             [language]="language"
      *             *ngFor="let language of availableLanguages"
      *             (languageChanged)="onLanguageChange($event)"
      *             [isActive]="isLanguageActive(language)"
@@ -142,35 +137,27 @@ export class PuiHeaderComponent implements OnInit {
      */
     readonly sidemenuFooterTemplate = input<TemplateRef<unknown> | null>(null);
 
-    readonly openSideNavChange = output<boolean>();
-
     readonly sideNavItemClick = output<PuiMetaRoute>();
 
-    readonly headerLogoWrapper = viewChild.required<ElementRef<HTMLElement>>('headerLogoWrapper');
+    private readonly _headerLogoWrapper = viewChild<ElementRef<HTMLElement>>('headerLogoWrapper');
 
-    headerLogoWrapperPortal: DomPortal | null = null;
+    /** Moves the logo into the side navigation while it is open */
+    protected readonly headerLogoWrapperPortal = computed(() => {
+        const headerLogoWrapper = this._headerLogoWrapper();
+        return headerLogoWrapper ? new DomPortal(headerLogoWrapper) : null;
+    });
 
-    readonly isMobileBreakpoint$ = this.breakpointObserver.observe(PUIBE_BREAKPOINT_MAX_W_LG).pipe(
-        map((state) => {
-            return state.matches;
-        }),
+    protected readonly isMobileBreakpoint = toSignal(
+        this.breakpointObserver.observe(PUIBE_BREAKPOINT_MAX_W_LG).pipe(map((state) => state.matches)),
+        { initialValue: false },
     );
 
-    ngOnInit() {
-        this.headerLogoWrapperPortal = new DomPortal(this.headerLogoWrapper());
-    }
-
-    onOpenSideNavChange(open: boolean) {
-        this.openSideNavChange.emit(open);
-        this.isSideNavOpen.set(open);
-    }
-
-    onClickHamburgerMenu() {
+    protected onClickHamburgerMenu() {
         // Open current route by default
         this.shellService.openRouteInSideMenu({ routePath: [] });
     }
 
-    onClickLogoLink() {
-        this.isSideNavOpen.set(false);
+    protected onClickLogoLink() {
+        this.openSideNav.set(false);
     }
 }

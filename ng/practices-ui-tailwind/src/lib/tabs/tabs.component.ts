@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, input, linkedSignal, output } from '@angular/core';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
 
@@ -11,11 +10,9 @@ export interface PuiTabSelectionItem {
     selector: 'pui-tabs',
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgClass, PuiIconArrowComponent],
+    imports: [PuiIconArrowComponent],
 })
 export class PuiTabsComponent implements OnInit {
-    activeClassNames = 'bg-bgdark text-white';
-
     readonly items = input<PuiTabSelectionItem[]>([]);
 
     readonly selectedItemId = input('');
@@ -35,7 +32,7 @@ export class PuiTabsComponent implements OnInit {
         }
     }
 
-    onChange(selectedItemId: string) {
+    protected onChange(selectedItemId: string) {
         this.currentSelectedItemId.set(selectedItemId);
         this.selectedItemChange.emit(selectedItemId);
     }

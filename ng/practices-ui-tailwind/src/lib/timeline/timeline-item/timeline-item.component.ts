@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Alignment, PuiTimelineComponent } from '../timeline.component';
 
 @Component({
@@ -9,9 +9,8 @@ import { Alignment, PuiTimelineComponent } from '../timeline.component';
 export class PuiTimelineItemComponent {
     private readonly _timeline = inject(PuiTimelineComponent, { optional: true });
 
-    public readonly alignmentSignal = input<Alignment | null>(null, { alias: 'alignment' });
+    /** Overrides the alignment set on the parent `pui-timeline` */
+    readonly alignment = input<Alignment | null>(null);
 
-    protected get alignment(): Alignment {
-        return this.alignmentSignal() ?? this._timeline?.alignmentSignal() ?? 'left';
-    }
+    protected readonly effectiveAlignment = computed(() => this.alignment() ?? this._timeline?.alignment() ?? 'left');
 }

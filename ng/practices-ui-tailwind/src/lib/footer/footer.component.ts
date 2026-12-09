@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { NgClass } from '@angular/common';
 import { PuiContainerDirective } from '../common/container.directive';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-footer',
     templateUrl: './footer.component.html',
-    imports: [PuiContainerDirective, TranslateModule, NgClass],
+    imports: [PuiContainerDirective, TranslateModule],
 })
 export class PuiFooterComponent {
     /**

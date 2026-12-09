@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -6,12 +6,13 @@ import { RouterLink } from '@angular/router';
     selector: 'pui-header-logo',
     templateUrl: './header-logo.component.html',
     imports: [RouterLink],
+    host: {
+        '(click)': 'onItemClick($event)',
+    },
 })
 export class PuiHeaderLogoComponent {
-    @HostListener('click', ['$event'])
-    onItemClick(ev: MouseEvent) {
-        const element = ev.composedPath().find((t) => t instanceof HTMLAnchorElement) as HTMLAnchorElement;
-        if (element) {
+    protected onItemClick(ev: MouseEvent) {
+        if (ev.composedPath().some((t) => t instanceof HTMLAnchorElement)) {
             this.clickLink.emit(ev);
         }
     }

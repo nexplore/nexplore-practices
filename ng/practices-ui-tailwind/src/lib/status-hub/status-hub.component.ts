@@ -83,10 +83,12 @@ export class PuiStatusHubComponent {
     readonly busyAndBlocking = toSignal(this._statusHub.busyAndBlocking$, { initialValue: false });
 
     /** The progress message of the running operations, delayed by `spinnerThrottleTimeMs` to prevent flickering. */
-    readonly progressMessage = this._delayTruthy(computed(() => {
+    readonly progressMessage = this._delayTruthy(
+        computed(() => {
             const status = this._status();
             return status ? this._getProgressMessage(status) : null;
-        }));
+        }),
+    );
 
     /** `true` while busy without a progress message, delayed by `spinnerThrottleTimeMs` to prevent flickering of the spinner. */
     readonly busyNoMessage = this._delayTruthy(computed(() => !this.progressMessage() && !!this._status()?.busy));

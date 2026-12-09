@@ -26,6 +26,7 @@
             <button
                 type="button"
                 puiHeaderLanguageMenuItem
+                [language]="language"
                 (languageChanged)="onLanguageChange($event)"
                 [isActive]="isLanguageActive(language)"
             >
@@ -75,6 +76,7 @@
             <button
                 type="button"
                 puiFooterLanguageMenuItem
+                [language]="language"
                 (languageChanged)="onLanguageChange($event)"
                 [isActive]="isLanguageActive(language)"
             >

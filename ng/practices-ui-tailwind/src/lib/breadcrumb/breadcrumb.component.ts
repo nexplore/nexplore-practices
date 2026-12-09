@@ -1,44 +1,36 @@
-import { AsyncPipe } from '@angular/common';
-import {
-    ChangeDetectionStrategy,
-    ChangeDetectorRef,
-    Component,
-    HostBinding,
-    inject,
-    OnInit,
-    input,
-} from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { DestroyService, TitleService } from '@nexplore/practices-ui';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { EMPTY, filter, map, of, startWith, takeUntil } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { TitleService } from '@nexplore/practices-ui';
+import { TranslateService } from '@ngx-translate/core';
+import { Observable, combineLatest, filter, map, of, startWith, switchMap } from 'rxjs';
 import { RouterUtilService } from '../router-util.service';
 import { PuiMetaRoute, PuiMetaRoutes } from '../side-navigation/side-navigation.interface';
 import { getHrefRelativePath, getWindowHrefRelativePath, PuiMetaRouteMatch } from '../util/router.utils';
-import { compareUrlWithWildcards, trimChars } from '../util/utils';
+import { compareUrlWithWildcards } from '../util/utils';
 import { PuiBreadcrumbItemComponent } from './item/breadcrumb-item.component';
+
+type PuiBreadcrumb = { route: PuiMetaRouteMatch & { active: boolean }; title: string | null };
 
 @Component({
     selector: 'pui-breadcrumb',
     templateUrl: './breadcrumb.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [AsyncPipe, TranslateModule, PuiBreadcrumbItemComponent],
-    providers: [DestroyService],
+    imports: [PuiBreadcrumbItemComponent],
+    host: {
+        role: 'navigation',
+        '[attr.aria-label]': 'ariaLabel',
+    },
 })
-export class PuiBreadcrumbComponent implements OnInit {
+export class PuiBreadcrumbComponent {
     private router = inject(Router, { optional: true });
     private activatedRoute = inject(ActivatedRoute, { optional: true });
-    readonly titleService = inject(TitleService, { optional: true });
-    readonly translate = inject(TranslateService, { optional: true });
-    private _cdr = inject(ChangeDetectorRef);
-    private _destroy$ = inject(DestroyService);
+    private titleService = inject(TitleService, { optional: true });
+    private translate = inject(TranslateService, { optional: true });
     private routerUtilService = inject(RouterUtilService);
 
-    @HostBinding('attr.role')
-    readonly role = 'navigation';
-
-    @HostBinding('aria-label')
-    readonly ariaLabel = this.translate?.instant('Practices.Labels_Navigation_Breadcrumbs') ?? 'Breadcrumbs';
+    protected readonly ariaLabel: string =
+        this.translate?.instant('Practices.Labels_Navigation_Breadcrumbs') ?? 'Breadcrumbs';
 
     readonly useRouterConfig = input<boolean | PuiMetaRoutes>();
 
@@ -46,48 +38,57 @@ export class PuiBreadcrumbComponent implements OnInit {
 
     readonly hideCurrentlyActiveItem = input<boolean>();
 
-    /* @internal For debugging and diagnostics only */
-    data?: unknown;
-
-    get routerConfig() {
+    /** The custom routes passed via `useRouterConfig`, `null` if the global router configuration is used */
+    readonly routerConfig = computed(() => {
         const useRouterConfig = this.useRouterConfig();
-        if (typeof useRouterConfig === 'object') {
-            return useRouterConfig;
-        } else {
-            return null;
-        }
-    }
+        return typeof useRouterConfig === 'object' ? useRouterConfig : null;
+    });
 
-    // Returns the current Route[] path
-    routePath$ = this.router?.events
-        ? this.router.events.pipe(
-              filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd),
-              startWith(undefined as unknown as NavigationEnd),
-              map((_ev) => this.getRoutePath()),
-              filter((routes) => !!routes.length),
-          )
-        : EMPTY;
+    private readonly _navigationEnd = toSignal(
+        this.router?.events.pipe(filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd)) ?? of(null),
+    );
 
-    ngOnInit(): void {
-        this.titleService?.breadcrumbTitles$.pipe(takeUntil(this._destroy$)).subscribe(() => this._cdr.markForCheck());
-    }
+    /** The route path for the current url */
+    private readonly _routePath = computed(() => {
+        this._navigationEnd();
+        return this.router && this.useRouterConfig() ? this.getRoutePath(this.routerConfig()) : [];
+    });
 
-    private getRoutePath() {
-        const routerUrl = '/' + trimChars(this.router?.url ?? '', '/');
+    /**
+     * The breadcrumbs for the current url, with their (localized) titles.
+     * `switchMap` drops the title streams of the previous url, `combineLatest` keeps all titles of the path up to date.
+     */
+    protected readonly breadcrumbs = toSignal(
+        toObservable(this._routePath).pipe(
+            // Keep the previous breadcrumbs while no route matches
+            filter((routes) => routes.length > 0),
+            switchMap((routes) =>
+                combineLatest(
+                    routes.map((route) =>
+                        this.getLocalizedTitle$(route).pipe(
+                            startWith(null),
+                            map((title): PuiBreadcrumb => ({ route, title: title ?? null })),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        { initialValue: [] },
+    );
 
-        const rootSnapshot = this.activatedRoute?.snapshot.root as unknown;
+    private getRoutePath(routerConfig: PuiMetaRoutes | null) {
+        const rootSnapshot = this.activatedRoute?.snapshot.root as ActivatedRouteSnapshot;
         const routesForCurrentUrl = this.routerUtilService.getSegmentsForActivatedRouteSnapshot(
-            rootSnapshot as unknown as import('@angular/router').ActivatedRouteSnapshot,
-            this.routerConfig ?? undefined,
+            rootSnapshot,
+            routerConfig ?? undefined,
         );
 
-        // Filter out empty titles and duplicates
-        const filteredRoutes = (routesForCurrentUrl as PuiMetaRouteMatch[])
+        // Filter out excluded routes and duplicates
+        return (routesForCurrentUrl as PuiMetaRouteMatch[])
             .filter((r) => !r.data?.breadcrumb?.excludeFromBreadcrumb)
             .reduce(
                 (arr: PuiMetaRouteMatch[], r) => [
                     ...arr,
-                    // Filter out duplicates
                     ...(!arr.some(
                         (r2) =>
                             this.getRouteTitleKey(r2) === this.getRouteTitleKey(r) &&
@@ -103,18 +104,9 @@ export class PuiBreadcrumbComponent implements OnInit {
                 ...r,
                 active: this.isActiveRoute(r),
             }));
-
-        // Set data property for debugging/diagnostic purposes
-        this.data = {
-            routesForCurrentUrl,
-            routerUrl,
-            filteredRoutes,
-        };
-
-        return filteredRoutes;
     }
 
-    getLocalizedTitle$(r: PuiMetaRouteMatch) {
+    private getLocalizedTitle$(r: PuiMetaRouteMatch): Observable<string | null | undefined> {
         const title = r.data?.breadcrumb?.title ?? (r.title as string);
         if (this.titleService) {
             // Add the search query to the path
@@ -135,12 +127,12 @@ export class PuiBreadcrumbComponent implements OnInit {
         }
     }
 
-    isHomePath(route: PuiMetaRouteMatch): boolean {
+    protected isHomePath(route: PuiMetaRouteMatch): boolean {
         const path = route.pathFromRoot ?? route.path;
         return path === '/' || path === '';
     }
 
-    isActiveRoute(route: PuiMetaRouteMatch) {
+    private isActiveRoute(route: PuiMetaRouteMatch) {
         const url = route.pathFromRoot;
         const currentHrefPath = getWindowHrefRelativePath();
 

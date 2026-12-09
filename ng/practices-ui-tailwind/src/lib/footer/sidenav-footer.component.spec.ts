@@ -13,7 +13,7 @@ describe('PuiSidenavFooterComponent', () => {
 
         const injector = Injector.create({ providers: [{ provide: ElementRef, useValue: new ElementRef(host) }] });
         const component = runInInjectionContext(injector, () => new PuiSidenavFooterComponent());
-        // Mirrors the @HostListener('click') binding.
+        // Mirrors the host (click) listener.
         host.addEventListener('click', (event) => component.onItemClick(event as MouseEvent));
 
         openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);

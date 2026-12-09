@@ -1,6 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostBinding, booleanAttribute, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
@@ -13,7 +13,6 @@ import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
     templateUrl: './breadcrumb-item.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        NgClass,
         TranslateModule,
         PuiIconHomeComponent,
         PuiIconArrowBreadcrumbComponent,
@@ -22,24 +21,23 @@ import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
         NgTemplateOutlet,
         A11yModule,
     ],
+    host: {
+        role: 'listitem',
+        class: 'flex gap-3 items-center group text-small fill-dark-gray-50-solid',
+    },
 })
 export class PuiBreadcrumbItemComponent {
     private router = inject(Router, { optional: true });
-    readonly shellService = inject(PuiShellService, { optional: true });
+    private shellService = inject(PuiShellService, { optional: true });
 
-    @HostBinding('attr.role')
-    readonly role = 'listitem';
+    protected readonly classNamesHomeIcon = 'mb-0.5 h-5 w-5 inline-flex items-center';
 
-    @HostBinding('class')
-    readonly className = 'flex gap-3 items-center group text-small  fill-dark-gray-50-solid ';
+    protected readonly classNamesAnchor = 'text-small gap-1 flex items-center no-underline hover:fill-black';
 
-    readonly classNamesHomeIcon = 'mb-0.5 h-5 w-5 inline-flex items-center';
+    protected readonly classNamesFallback = 'text-dark-gray-50-solid text-small flex items-center no-underline';
 
-    readonly classNamesAnchor = 'text-small gap-1 flex items-center no-underline hover:fill-black';
-
-    readonly classNamesFallback = 'text-dark-gray-50-solid text-small flex items-center no-underline';
-
-    readonly classNamesActive = 'font-normal text-dark-gray-50-solid hover:cursor-text hover:text-dark-gray-50-solid';
+    protected readonly classNamesActive =
+        'font-normal text-dark-gray-50-solid hover:cursor-text hover:text-dark-gray-50-solid';
 
     readonly routerLink = input<string | string[] | undefined>('');
 
@@ -61,7 +59,7 @@ export class PuiBreadcrumbItemComponent {
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
     readonly data = input<unknown>(undefined);
 
-    get renderType() {
+    protected readonly renderType = computed(() => {
         const routerLink = this.routerLink();
         if (this.shouldOpenSideNav()) {
             return 'sideNav';
@@ -71,11 +69,11 @@ export class PuiBreadcrumbItemComponent {
             return 'routerLink';
         }
         return 'default';
-    }
+    });
 
-    get isHome() {
+    protected readonly isHome = computed(() => {
         const hasHomeIcon = this.hasHomeIcon();
-        if (hasHomeIcon !== undefined) {
+        if (hasHomeIcon !== null && hasHomeIcon !== undefined) {
             return hasHomeIcon;
         }
 
@@ -89,9 +87,9 @@ export class PuiBreadcrumbItemComponent {
             }
         }
         return routerLink === '/';
-    }
+    });
 
-    openSidenav() {
+    protected openSidenav() {
         if (!this.shellService) {
             console.error('pui-breadcrumbs: Cannot call `openRouteInSideMenu` as PuiShellService not available!');
         } else {

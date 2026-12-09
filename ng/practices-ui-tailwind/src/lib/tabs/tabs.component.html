@@ -2,7 +2,7 @@
     @for (item of items(); track item) {
         <button
             type="button"
-            [ngClass]="item.id === currentSelectedItemId() ? activeClassNames : ''"
+            [class]="item.id === currentSelectedItemId() ? 'bg-bgdark text-white' : ''"
             (click)="onChange(item.id)"
             class="mb-3 mr-5 h-12 items-center justify-center overflow-hidden rounded-full px-5 py-3 font-medium transition-all duration-200 ease-linear last:mr-0 hover:scale-105 focus:scale-105 disabled:scale-100"
         >

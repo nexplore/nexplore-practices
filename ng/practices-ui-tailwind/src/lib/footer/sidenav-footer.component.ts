@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PuiContainerDirective } from '../common/container.directive';
@@ -8,13 +8,14 @@ import { PuiContainerDirective } from '../common/container.directive';
     selector: 'pui-sidenav-footer',
     templateUrl: './sidenav-footer.component.html',
     imports: [PuiContainerDirective, TranslateModule],
+    host: {
+        '(click)': 'onItemClick($event)',
+    },
 })
 export class PuiSidenavFooterComponent {
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    /** This is a workaround for somehow href won't trigger page load */
-    // TODO: Find out why this does not work
-    @HostListener('click', ['$event'])
+    /** Plain `href` links inside the sidenav footer don't trigger a page load by themselves, so they are opened here */
     onItemClick(event: MouseEvent) {
         // Leave modified clicks (open in new tab/window) to the browser.
         const isModifiedClick = event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;

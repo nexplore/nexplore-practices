@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
     selector: 'pui-step-box',
     templateUrl: './step-box.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'max-w-[50rem]' },
 })
 export class PuiStepBoxComponent {
-    @HostBinding('class') public className = 'max-w-[50rem]';
-    public readonly text = input('');
-    public readonly step = input(0);
-    public readonly inactive = input(false);
+    readonly text = input('');
+    readonly step = input(0);
+    readonly inactive = input(false);
 }

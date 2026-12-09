@@ -1,107 +1,84 @@
-import { CommonModule, NgClass } from '@angular/common';
 import {
-    AfterViewInit,
     ChangeDetectionStrategy,
-    ChangeDetectorRef,
     Component,
     ElementRef,
-    HostBinding,
-    HostListener,
-    Renderer2,
-    inject,
+    afterRenderEffect,
     input,
     output,
+    signal,
     viewChild,
     viewChildren,
 } from '@angular/core';
-import { outputFromObservable } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
 import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.component';
 
 @Component({
     selector: 'pui-nav-expansion-panel',
     templateUrl: './nav-expansion-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiExpansionPanelComponent, CommonModule, NgClass],
+    imports: [PuiExpansionPanelComponent],
+    host: {
+        class: 'block',
+        '(window:resize)': 'updateBar()',
+    },
 })
-export class PuiNavExpansionPanelComponent implements AfterViewInit {
-    private readonly renderer = inject(Renderer2);
-    private readonly cdr = inject(ChangeDetectorRef);
-
-    @HostListener('window:resize', []) onWindowResize() {
-        this.updateBar();
-    }
-
-    @HostBinding('class') className = 'block';
-
+export class PuiNavExpansionPanelComponent {
     readonly expansionPanel = viewChild.required(PuiExpansionPanelComponent);
 
-    readonly movingBar = viewChild.required<ElementRef<HTMLDivElement>>('movingBar');
+    private readonly _movingBar = viewChild.required<ElementRef<HTMLDivElement>>('movingBar');
 
-    readonly navHeadings = viewChildren<ElementRef<HTMLAnchorElement>>('navHeading');
+    private readonly _navHeadings = viewChildren<ElementRef<HTMLAnchorElement>>('navHeading');
 
     readonly navigationHeadings = input<string[]>();
 
     readonly heading = input<string>();
 
-    private readonly _headingClicked$ = new Subject<number>();
+    /** Emits the index of a clicked heading. The clicked heading is activated as well. */
+    readonly headingClicked = output<number>();
 
-    /** Emits the index of a clicked heading. If nobody listens to this output, the clicked heading gets activated automatically. */
-    readonly headingClicked = outputFromObservable(this._headingClicked$);
-
+    /** Emits the new index whenever the active heading changes */
     readonly activeIndexChanged = output<number>();
 
-    private _activeIndex = -1;
-    get activeIndex() {
-        return this._activeIndex;
-    }
-    private set activeIndex(value: number) {
-        this._activeIndex = value;
-        this.cdr.detectChanges();
-        this.updateBar();
-        this.activeIndexChanged.emit(value);
-    }
+    private readonly _activeIndex = signal(-1);
 
-    ngAfterViewInit() {
-        this.clearActive(); // Reset initially, so the bar has it's height and top set.
+    /** Index of the active heading, `-1` if none is active */
+    readonly activeIndex = this._activeIndex.asReadonly();
+
+    constructor() {
+        // Moves the bar to the active heading, once the headings are rendered
+        afterRenderEffect({
+            write: () => {
+                this._activeIndex();
+                this._navHeadings();
+                this.updateBar();
+            },
+        });
     }
 
     setActive(index: number) {
-        if (index === this.activeIndex) {
+        if (index === this._activeIndex()) {
             return;
         }
 
-        this.activeIndex = index;
-    }
-
-    onHeadingClick(index: number, event: MouseEvent) {
-        event.preventDefault();
-
-        if (!this._headingClicked$.observed) {
-            this.setActive(index);
-        }
-
-        this._headingClicked$.next(index);
+        this._activeIndex.set(index);
+        this.activeIndexChanged.emit(index);
     }
 
     clearActive() {
-        this.activeIndex = -1;
+        this.setActive(-1);
     }
 
-    private updateBar() {
-        let targetHeight = 0;
-        let targetTop = 0;
+    protected onHeadingClick(index: number, event: MouseEvent) {
+        event.preventDefault();
+        this.setActive(index);
+        this.headingClicked.emit(index);
+    }
 
-        if (this.activeIndex > -1) {
-            const headings = this.navHeadings();
+    protected updateBar() {
+        const activeIndex = this._activeIndex();
+        const targetHeading = activeIndex > -1 ? this._navHeadings()[activeIndex]?.nativeElement : undefined;
 
-            const targetHeading = headings[this.activeIndex];
-            targetHeight = targetHeading?.nativeElement?.offsetHeight || 0;
-            targetTop = targetHeading?.nativeElement?.offsetTop || 0;
-        }
-
-        const movingBar = this.movingBar().nativeElement;
-        this.renderer.setStyle(movingBar, 'height', `${targetHeight}px`);
-        this.renderer.setStyle(movingBar, 'top', `${targetTop}px`);
+        const movingBar = this._movingBar().nativeElement;
+        movingBar.style.height = `${targetHeading?.offsetHeight ?? 0}px`;
+        movingBar.style.top = `${targetHeading?.offsetTop ?? 0}px`;
     }
 }

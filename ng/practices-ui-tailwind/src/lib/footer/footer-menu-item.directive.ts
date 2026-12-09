@@ -1,26 +1,24 @@
 import {
     Directive,
     ElementRef,
-    HostBinding,
     OnDestroy,
     OnInit,
     Renderer2,
     computed,
+    effect,
     inject,
     input,
+    signal,
 } from '@angular/core';
 import { IsActiveMatchOptions } from '@angular/router';
-import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
-import { takeUntil } from 'rxjs';
 
-import { MenuItemService, connectMenuItemInputs } from '../menu-item.service';
+import { menuItemActive } from '../menu-item.service';
 import {
     createScreenReaderTextElement,
     removeParentElementFromDom,
     setScreenReaderText,
 } from '../util/menu-item-utils';
-import { setHostClassNames } from '../util/utils';
 
 const className =
     'font-sans font-normal text-small leading-normal no-underline inline-block h-5 outline-hidden mr-9 last-of-type:mr-0 last:mb-0';
@@ -33,80 +31,67 @@ const withoutAnimationClassNames = 'after:border-b-0';
 
 @Directive({
     selector: '[puiFooterMenuItem]',
-    providers: [DestroyService, MenuItemService],
+    host: {
+        class: className,
+        role: 'listitem',
+        '[class]': 'stateClassNames()',
+    },
 })
 export class PuiFooterMenuItemDirective implements OnInit, OnDestroy {
-    private _destroy$ = inject(DestroyService);
-    private _menuItemService = inject(MenuItemService);
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private _renderer = inject(Renderer2);
     private _translate = inject(TranslateService);
 
-    @HostBinding('class')
-    readonly className = className;
-
-    @HostBinding('attr.role')
-    readonly role = 'listitem';
-
     readonly routerLink = input<string | null>();
 
-    /** Alias for `routerLink` */
-    readonly navLink = input<string | null>();
+    readonly routerLinkActiveOptions = input<Partial<IsActiveMatchOptions>>();
 
-    readonly routerLinkActiveOptions = input<IsActiveMatchOptions>();
-
-    /** Alias for `routerLinkActiveOptions` */
-    readonly navLinkActiveOptions = input<IsActiveMatchOptions>();
-
+    /** Overrides the active state, which is otherwise derived from `routerLink` */
     readonly isActive = input<boolean | null>();
-
-    /** The effective router link, either from `navLink` or `routerLink` */
-    protected readonly effectiveRouterLink = computed(() => this.navLink() ?? this.routerLink());
-
-    constructor() {
-        connectMenuItemInputs(this._menuItemService, {
-            routerLink: this.effectiveRouterLink,
-            routerLinkActiveOptions: computed(() => this.navLinkActiveOptions() ?? this.routerLinkActiveOptions()),
-            isActive: this.isActive,
-        });
-    }
 
     readonly withAnimation = input(true);
 
-    private screenReaderTextElement!: HTMLSpanElement;
+    /** Whether the item is active, either set by `isActive` or derived from `routerLink` */
+    readonly active = menuItemActive({
+        routerLink: this.routerLink,
+        routerLinkActiveOptions: this.routerLinkActiveOptions,
+        isActive: this.isActive,
+    });
+
+    private readonly _isAnchor = this._elementRef.nativeElement.matches('a');
+
+    private readonly _isLink = computed(() => !!this.routerLink() || this._isAnchor);
+
+    protected readonly stateClassNames = computed(() => {
+        const active = this.active();
+        const withAnimation = this.withAnimation();
+        const isLink = this._isLink();
+        return [
+            isLink ? linkClassNames : '',
+            withAnimation ? '' : withoutAnimationClassNames,
+            isLink && withAnimation && !active ? inactiveClassNames : '',
+            withAnimation && active ? activeClassNames : '',
+        ]
+            .filter(Boolean)
+            .join(' ');
+    });
+
+    private readonly _screenReaderTextElement = signal<HTMLSpanElement | null>(null);
+
+    constructor() {
+        effect(() => {
+            const screenReaderTextElement = this._screenReaderTextElement();
+            if (screenReaderTextElement) {
+                setScreenReaderText(this.active(), screenReaderTextElement, this._translate);
+            }
+        });
+    }
 
     ngOnInit(): void {
-        this.screenReaderTextElement = createScreenReaderTextElement(this._elementRef, this._renderer);
-
-        this._menuItemService.routerLinkActive$.pipe(takeUntil(this._destroy$)).subscribe((isActive) => {
-            setScreenReaderText(isActive, this.screenReaderTextElement, this._translate);
-            this.setClassNames(isActive);
-        });
-
-        setHostClassNames(
-            {
-                [linkClassNames]: this._isLink(),
-            },
-            this._elementRef,
-        );
+        this._screenReaderTextElement.set(createScreenReaderTextElement(this._elementRef, this._renderer));
     }
 
     ngOnDestroy(): void {
         removeParentElementFromDom(this._elementRef, this._renderer);
-    }
-
-    private _isLink(): boolean {
-        return !!this.effectiveRouterLink() || this._elementRef.nativeElement.matches('a');
-    }
-
-    private setClassNames(isActive: boolean) {
-        setHostClassNames(
-            {
-                [withoutAnimationClassNames]: !this.withAnimation(),
-                [inactiveClassNames]: this._isLink() && this.withAnimation() && !isActive,
-                [activeClassNames]: this.withAnimation() && isActive,
-            },
-            this._elementRef,
-        );
     }
 }

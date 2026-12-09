@@ -1,32 +1,23 @@
-import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostBinding, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-navigation-item',
     templateUrl: './side-navigation-item.component.html',
-    imports: [
-        NgClass,
-        TranslateModule,
-        TranslateModule,
-        PuiIconArrowBreadcrumbComponent,
-        RouterLink,
-        RouterLinkActive,
-        NgTemplateOutlet,
-    ],
+    imports: [PuiIconArrowBreadcrumbComponent, RouterLink, RouterLinkActive, NgTemplateOutlet],
+    host: {
+        class: 'flex gap-2 items-center outline-hidden bg-white',
+        role: 'listitem',
+    },
 })
 export class PuiSideNavigationItemComponent {
-    @HostBinding('class')
-    readonly className = 'flex gap-2 items-center outline-hidden bg-white';
+    /** Renders a router link, or a button if `null` */
+    readonly routerLink = input<string | string[] | null>('');
 
-    @HostBinding('attr.role')
-    readonly role = 'listitem';
-
-    readonly routerLink = input<string | string[]>('');
-
+    /** Renders an anchor with this href instead of a router link */
     readonly href = input<string | null>(null);
 
     readonly target = input<string | null>(null);
@@ -46,5 +37,21 @@ export class PuiSideNavigationItemComponent {
     /** @internal For debugging and diagnostics only (Angular Dev tools)  */
     readonly data = input<unknown>(undefined);
 
-    isRouteActive = false;
+    /** Whether the router link matches the current url */
+    protected readonly isRouteActive = signal(false);
+
+    protected readonly isActive = computed(() => this.active() || this.isRouteActive());
+
+    protected readonly stateClassNames = computed(() => {
+        const expanded = this.expanded();
+        const isActive = this.isActive();
+        return [
+            !expanded && !isActive ? 'font-light hover:text-black' : '',
+            expanded || isActive ? 'text-brand' : '',
+            isActive ? 'bg-very-light-secondary font-medium' : '',
+            expanded ? 'font-normal' : '',
+        ]
+            .filter(Boolean)
+            .join(' ');
+    });
 }
