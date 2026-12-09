@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-datepicker',
     template: `<svg
         version="1.1"
@@ -45,4 +45,3 @@ import { PuiIconDirectiveBase } from './icon.directive';
     </svg> `,
 })
 export class PuiIconDatepickerComponent extends PuiIconDirectiveBase {}
-

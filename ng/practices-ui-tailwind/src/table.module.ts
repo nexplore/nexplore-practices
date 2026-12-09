@@ -38,4 +38,3 @@ const DEFAULT_TABLE_COMPONENT_IMPORTS = [
     exports: DEFAULT_TABLE_COMPONENT_IMPORTS,
 })
 export class PracticesTailwindTableComponentsModule {}
-

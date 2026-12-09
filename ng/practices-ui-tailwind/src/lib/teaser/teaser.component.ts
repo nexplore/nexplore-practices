@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, forwardRef, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, inject, input, output } from '@angular/core';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { PuiMigratingClickCommandHostDirective } from '../command/migrating-click-command-host.directive';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
@@ -7,7 +7,7 @@ import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
 let nextUniqueId = 0;
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-teaser',
     templateUrl: './teaser.component.html',
     imports: [PuiIconArrowComponent, NgClass],

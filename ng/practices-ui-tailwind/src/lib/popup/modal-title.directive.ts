@@ -1,7 +1,6 @@
-import { Component, Directive } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 
 @Directive({
-    standalone: true,
     selector: '[puiModalTitle]',
     host: {
         role: 'heading',
@@ -11,10 +10,9 @@ import { Component, Directive } from '@angular/core';
 export class PuiModalTitleDirective {}
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-modal-title',
-    template: `<ng-content></ng-content>`,
+    template: `<ng-content />`,
     hostDirectives: [PuiModalTitleDirective],
 })
 export class PuiModalTitleComponent {}
-

@@ -16,9 +16,7 @@ import { applyIconDirection } from './util';
 /**
  * Common base directive for all icons
  */
-@Directive({
-    standalone: true,
-})
+@Directive({})
 export class PuiIconDirectiveBase implements OnChanges, AfterViewInit {
     protected _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 

@@ -1,6 +1,17 @@
 import { DomPortal, PortalModule } from '@angular/cdk/portal';
 import { AsyncPipe, NgClass } from '@angular/common';
-import { Component, ElementRef, OnInit, TemplateRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    OnInit,
+    TemplateRef,
+    inject,
+    input,
+    linkedSignal,
+    output,
+    viewChild,
+} from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiSideNavigationComponent } from '../side-navigation/side-navigation.component';
 import { PuiHeaderLogoComponent } from './header-logo.component';
@@ -16,7 +27,7 @@ import { PUIBE_BREAKPOINT_MAX_W_LG } from '../util/constants';
 import { PuiHeaderMobileMenuItemDirective } from './header-mobile-menu-item.directive';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-header',
     templateUrl: './header.component.html',
     imports: [

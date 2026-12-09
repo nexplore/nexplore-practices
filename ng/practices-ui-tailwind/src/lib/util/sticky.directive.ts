@@ -2,7 +2,6 @@ import { Directive, ElementRef, OnChanges, OnDestroy, OnInit, SimpleChanges, inj
 import { getScrollParent, setClassNames } from './utils';
 
 @Directive({
-    standalone: true,
     selector: '[puiSticky], [puiStickyClass]',
 })
 export class PuiStickyDirective implements OnInit, OnDestroy, OnChanges {

@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-file',
     template: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="25" viewBox="0 0  24 25">
         <path
@@ -16,4 +16,3 @@ import { PuiIconDirectiveBase } from './icon.directive';
     </svg> `,
 })
 export class PuiIconFileComponent extends PuiIconDirectiveBase {}
-

@@ -34,4 +34,3 @@ const SHELL_COMPONENT_IMPORTS = [
     providers: [...MODAL_PROVIDERS],
 })
 export class PracticesTailwindShellModule {}
-

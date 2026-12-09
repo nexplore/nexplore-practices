@@ -15,7 +15,6 @@ import { PuiCalendarPeriodValidationService } from './services/calendar-period-v
 import { CalendarPeriodType, DateInput, PuiCalendarPeriodService } from './services/calendar-period.service';
 
 @Directive({
-    standalone: true,
     selector: 'input[puiCalendarPickerInput]',
     providers: [
         DestroyService,
@@ -72,7 +71,7 @@ export class PuiCalendarPickerInputDirective implements OnInit, ControlValueAcce
 
     readonly helpDescriptionKey = signal('Practices.Labels_DatePicker_HelpDescription');
 
-    // eslint-disable-next-line @typescript-eslint/member-ordering
+     
     readonly getModelValueHandler = signal<(date: Date | null) => DateInput>((date) => date);
 
     constructor() {

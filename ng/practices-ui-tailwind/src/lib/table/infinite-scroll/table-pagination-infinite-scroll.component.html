@@ -2,7 +2,7 @@
 <div class="flex justify-center">
     @if ((tableNoItems$ | async) === false) {
         @if (((busyCount$ | async) ?? 0) > 0) {
-            <pui-icon-spinner #busy class="block h-6 w-6"></pui-icon-spinner>
+            <pui-icon-spinner #busy class="block h-6 w-6" />
         } @else {
             @if (noMoreData$ | async) {
                 <p>

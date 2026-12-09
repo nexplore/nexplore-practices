@@ -15,7 +15,6 @@ const validClassNames =
 const invalidClassNames = 'border-red placeholder-shown:border-l-pui-controlinvalidbordersize placeholder-shown:pl-6';
 
 @Directive({
-    standalone: true,
     selector: 'input[puiInput], textarea[puiInput], [puiInputGeneric]',
     providers: [DestroyService],
 })

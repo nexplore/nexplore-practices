@@ -16,7 +16,7 @@
     (keyup.enter)="onNavigate()"
     (click)="onNavigate()"
 >
-    <div class="flex items-center justify-between" [ngClass]="{ 'mb-4': !subtitle() && ref.children.length }">
+    <div class="flex items-center justify-between" [class.mb-4]="!subtitle() && ref.children.length">
         <div
             role="heading"
             [attr.aria-level]="titleLevel()"
@@ -30,11 +30,11 @@
                 direction="right"
                 class="h-4 w-6"
                 [colorClass]="variant() === 'red' || variant() === 'brand' ? 'fill-white' : 'fill-action-icon'"
-            ></pui-icon-arrow>
+            />
         }
     </div>
     @if (subtitle()) {
-        <div [ngClass]="{ 'mb-4': ref.children.length }">
+        <div [class.mb-4]="ref.children.length">
             <div
                 role="heading"
                 [attr.aria-level]="subtitleLevel()"
@@ -46,6 +46,6 @@
         </div>
     }
     <div #ref>
-        <ng-content></ng-content>
+        <ng-content />
     </div>
 </div>

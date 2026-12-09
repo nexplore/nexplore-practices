@@ -1,6 +1,15 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkPortalOutlet, ComponentPortal, ComponentType, Portal, PortalModule } from '@angular/cdk/portal';
-import { Component, effect, input, model, output, signal, ViewEncapsulation } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    effect,
+    input,
+    model,
+    output,
+    signal,
+    ViewEncapsulation,
+} from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 
@@ -8,8 +17,8 @@ import { PuiIconCloseComponent } from '../icons/icon-close.component';
 const LEAVE_ANIMATION_MS = 300;
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-overlay-panel',
-    standalone: true,
     imports: [CdkPortalOutlet, PortalModule, PuiIconCloseComponent, A11yModule, TranslateModule],
     templateUrl: './side-overlay-panel.component.html',
     styles: [

@@ -1,4 +1,4 @@
-<ng-content></ng-content>
+<ng-content />
 <select [id]="pageSizeOptionsId()" [(ngModel)]="page.size" class="border" [ariaLabel]="getLabel()">
     @for (option of currentPageSizeOptions(); track option) {
         <option [ngValue]="option">{{ option }}</option>

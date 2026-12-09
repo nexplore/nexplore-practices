@@ -9,7 +9,6 @@ const EMPTY_TEXT_EVENT = 'puiHideIfEmptyText:empty-change';
  */
 @Directive({
     selector: '[puiHideIfEmptyText]',
-    standalone: true,
 })
 export class PuiHideIfEmptyTextDirective {
     private readonly _elementRef = inject(ElementRef<HTMLElement>);

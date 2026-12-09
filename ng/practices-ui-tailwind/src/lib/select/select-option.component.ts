@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
-    standalone: true,
     selector: 'pui-select-option',
     templateUrl: './select-option.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

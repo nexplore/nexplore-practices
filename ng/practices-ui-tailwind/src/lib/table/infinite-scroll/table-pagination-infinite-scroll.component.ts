@@ -1,5 +1,15 @@
 import { AsyncPipe } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, input, viewChild } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    AfterViewInit,
+    Component,
+    ElementRef,
+    OnDestroy,
+    OnInit,
+    inject,
+    input,
+    viewChild,
+} from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, combineLatest, map, takeUntil, tap } from 'rxjs';
@@ -8,7 +18,7 @@ import { DEFAULT_PAGE_SIZE } from '../pagination/config';
 import { PuiTableComponent } from '../table.component';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-pagination-infinite-scroll',
     templateUrl: './table-pagination-infinite-scroll.component.html',
     imports: [AsyncPipe, TranslateModule, PuiIconSpinnerComponent],

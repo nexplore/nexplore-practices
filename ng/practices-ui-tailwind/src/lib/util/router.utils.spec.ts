@@ -871,4 +871,3 @@ describe('applyParameterizedUrlSegmentToPathTemplate', () => {
         expect(appliedMatch.pathWithAppliedParams).toEqual(expectedResult);
     });
 });
-

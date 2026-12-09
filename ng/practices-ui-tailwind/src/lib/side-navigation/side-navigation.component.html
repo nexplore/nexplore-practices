@@ -12,7 +12,7 @@
         data-subtle-scroll-container
     >
         @if (!useRouterConfig()) {
-            <ng-content></ng-content>
+            <ng-content />
         }
 
         @if (openedSidePanes$ | async; as openedSidePanes) {
@@ -40,7 +40,7 @@
                 >
                     @if (pane.parents.length === 0) {
                         <div puiHeader class="sticky top-4">
-                            <ng-content select="pui-header-logo, [puiHeader]"></ng-content>
+                            <ng-content select="pui-header-logo, [puiHeader]" />
                         </div>
                     }
                     @if (pane.route; as route) {
@@ -51,7 +51,7 @@
                                     recursiveSubchildrenTmpl;
                                     context: { $implicit: child, route, parents: pane.parents, first }
                                 "
-                            ></ng-container>
+                            />
                             <ng-template
                                 #recursiveSubchildrenTmpl
                                 let-child
@@ -72,7 +72,7 @@
                                                 itemTmpl;
                                                 context: { $implicit: child, route, parents, first }
                                             "
-                                        ></ng-container>
+                                        />
                                     }
                                     @if (!child.title && child.children?.length) {
                                         <!-- Expand subchildren for entries with no title -->
@@ -87,7 +87,7 @@
                                                         first,
                                                     }
                                                 "
-                                            ></ng-container>
+                                            />
                                         }
                                     }
                                 }
@@ -113,7 +113,7 @@
                                     @if (itemAfterTemplate()) {
                                         <ng-container
                                             *ngTemplateOutlet="itemAfterTemplate(); context: { $implicit: child }"
-                                        ></ng-container>
+                                        />
                                     }
                                 </pui-side-navigation-item>
                             }
@@ -121,7 +121,7 @@
                     }
                     @if (sidemenuFooterTemplate() && (isMobileBreakpoint$ | async)) {
                         <ng-container ngProjectAs="[puiFooter]">
-                            <ng-container *ngTemplateOutlet="sidemenuFooterTemplate()"></ng-container>
+                            <ng-container *ngTemplateOutlet="sidemenuFooterTemplate()" />
                         </ng-container>
                     }
                 </pui-side-navigation-pane>

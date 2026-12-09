@@ -46,7 +46,6 @@ const RIGHT_ALIGNED_MENU_POSITION: ConnectedPosition = {
 let nextUniqueId = 0;
 
 @Component({
-    standalone: true,
     selector: 'pui-dropdown-button',
     templateUrl: './dropdown-button.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

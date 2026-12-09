@@ -19,7 +19,6 @@ import { compareUrlWithWildcards, trimChars } from '../util/utils';
 import { PuiBreadcrumbItemComponent } from './item/breadcrumb-item.component';
 
 @Component({
-    standalone: true,
     selector: 'pui-breadcrumb',
     templateUrl: './breadcrumb.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

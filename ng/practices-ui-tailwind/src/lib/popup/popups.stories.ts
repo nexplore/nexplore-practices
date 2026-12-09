@@ -1,7 +1,7 @@
 import { DIALOG_DATA, DialogModule, DialogRef } from '@angular/cdk/dialog';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 
-import { Component, Inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, input } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { MODAL_PROVIDERS, PracticesTailwindDefaultModule } from '../../index';
 import { PuiButtonDirective } from '../button/button.directive';
@@ -31,7 +31,7 @@ type Args = {
 };
 /* example Component for flyout*/
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-flyout',
     template: `
         <pui-flyout class="block min-w-[400px]">
@@ -58,7 +58,7 @@ class AppFlyoutComponent {
 }
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-modal',
     template: `
         <pui-modal [hideCloseButton]="data.hideCloseButton" class="block min-w-[400px]">
@@ -86,7 +86,7 @@ class AppModalComponent {
 }
 /* Component to open modals from buttons */
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-launcher',
     template: `<div>
         <p class="text-h4 mb-2">Click the buttons to see Modal & Flyout in action!</p>

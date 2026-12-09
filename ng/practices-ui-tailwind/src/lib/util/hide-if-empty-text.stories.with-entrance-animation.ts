@@ -1,10 +1,11 @@
 /* eslint-disable */
 
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { delay } from 'rxjs';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'component-with-entrace-animation',
     template: ` @if (showDelayed()) {
         <div

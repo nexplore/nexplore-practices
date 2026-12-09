@@ -13,7 +13,6 @@ import { ClassNames } from '../constants';
 import { PuiTableComponent } from '../table.component';
 
 @Component({
-    standalone: true,
     selector: 'pui-table-row',
     templateUrl: './table-row.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

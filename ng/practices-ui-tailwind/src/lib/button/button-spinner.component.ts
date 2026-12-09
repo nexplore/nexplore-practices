@@ -4,7 +4,6 @@ import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { PuiButtonDirective, Variant } from './button.directive';
 
 @Component({
-    standalone: true,
     selector: 'pui-button-spinner',
     templateUrl: './button-spinner.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -31,7 +31,6 @@ import {
 } from './table-column.util';
 
 @Component({
-    standalone: true,
     selector: 'pui-table-column',
     templateUrl: './table-column.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

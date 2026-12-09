@@ -1,6 +1,6 @@
 import { DialogModule } from '@angular/cdk/dialog';
 
-import { Component, inject, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LegacyCommand } from '@nexplore/practices-ui';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
@@ -14,7 +14,7 @@ import { MODAL_PROVIDERS } from './providers';
 
 /* Component to open modals from buttons */
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-launcher',
     template: ` <div class="flex flex-col gap-4">
             <button puiButton (click)="confirmation()">open confirmation</button>
@@ -38,12 +38,7 @@ import { MODAL_PROVIDERS } from './providers';
             </form>
         </ng-template>`,
     providers: [...MODAL_PROVIDERS],
-    imports: [
-    PuiButtonDirective,
-    DialogModule,
-    ReactiveFormsModule,
-    PracticesTailwindFormComponentsModule
-],
+    imports: [PuiButtonDirective, DialogModule, ReactiveFormsModule, PracticesTailwindFormComponentsModule],
 })
 class LaunchComponent {
     private readonly _actionDialog = inject(PuiActionDialogService);
@@ -109,4 +104,3 @@ const meta: Meta<Args> = {
 
 export default meta;
 export const actionDialog: StoryObj = {};
-

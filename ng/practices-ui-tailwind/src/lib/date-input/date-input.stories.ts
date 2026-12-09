@@ -315,4 +315,3 @@ export const MonthEndOfMonth: Story = {
 export const MonthEndOfMonthReadonly: Story = {
     args: { label: 'month-input', value: new Date(), type: 'month', endOfMonth: true, readonly: true },
 };
-

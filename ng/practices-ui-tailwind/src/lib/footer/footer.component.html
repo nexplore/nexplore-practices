@@ -7,7 +7,7 @@
             'lg:flex lg:flex-initial lg:flex-row-reverse lg:items-center lg:justify-between': flexBreakpoint() === 'lg',
         }"
     >
-        <ng-content></ng-content>
+        <ng-content />
         <nav [attr.aria-label]="'Practices.Labels_Navigation_FooterNavigation' | translate">
             <ul
                 class="flex list-none flex-wrap gap-x-10"
@@ -16,7 +16,7 @@
                     'lg:flex-row lg:pb-0': flexBreakpoint() === 'lg',
                 }"
             >
-                <ng-content select="[puiFooterMenuItem], pui-footer-menu-item"></ng-content>
+                <ng-content select="[puiFooterMenuItem], pui-footer-menu-item" />
             </ul>
         </nav>
         <div
@@ -26,8 +26,8 @@
                 'flex-col lg:flex-row-reverse lg:pt-0': flexBreakpoint() === 'lg',
             }"
         >
-            <div #languageMenuContent><ng-content select="[puiFooterLanguageMenuItem]"></ng-content></div>
-            <ng-content select="[puiFooterCopyright], pui-footer-copyright"></ng-content>
+            <div #languageMenuContent><ng-content select="[puiFooterLanguageMenuItem]" /></div>
+            <ng-content select="[puiFooterCopyright], pui-footer-copyright" />
         </div>
     </div>
 </footer>

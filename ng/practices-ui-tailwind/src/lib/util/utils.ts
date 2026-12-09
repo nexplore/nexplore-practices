@@ -160,4 +160,3 @@ export function isDefinedAndNotEmptyArray(value: any): boolean {
         return true;
     }
 }
-

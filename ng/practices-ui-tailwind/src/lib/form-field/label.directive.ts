@@ -14,7 +14,6 @@ const visibleClassName = 'translate-y-2 opacity-100';
 const hiddenClassName = 'translate-y-7 opacity-0';
 
 @Directive({
-    standalone: true,
     selector: 'label[puiLabel]',
     providers: [DestroyService],
 })

@@ -33,12 +33,12 @@
                 ></div>
                 <div
                     class="check-target absolute left-2 top-2 box-border h-3 w-3 bg-black opacity-0 transition-all duration-150 ease-in-out"
-                    [ngClass]="{ '!opacity-50': (disabled$ | async) && (checked$ | async) }"
+                    [class.!opacity-50]="(disabled$ | async) && (checked$ | async)"
                 ></div>
             </div>
         </div>
         <div class="flex flex-col">
-            {{ label() }}<ng-content></ng-content>
+            {{ label() }}<ng-content />
             @if (description()) {
                 <span class="text-very-small">{{ description() }}</span>
             }

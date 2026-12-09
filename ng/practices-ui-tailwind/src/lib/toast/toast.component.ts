@@ -1,5 +1,4 @@
-import { NgClass } from '@angular/common';
-import { booleanAttribute, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, booleanAttribute, Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { A11yModule } from '@angular/cdk/a11y';
@@ -10,10 +9,10 @@ import { PuiIconExplanationMarkComponent } from '../icons/icon-explanation-mark.
  * Render a toast message with optional close button and actions.
  */
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-toast',
     templateUrl: './toast.component.html',
-    imports: [NgClass, PuiIconCloseComponent, PuiIconExplanationMarkComponent, TranslateModule, A11yModule],
+    imports: [PuiIconCloseComponent, PuiIconExplanationMarkComponent, TranslateModule, A11yModule],
 })
 export class PuiToastComponent {
     protected currentShowState = true;

@@ -1,4 +1,14 @@
-import { Directive, ElementRef, HostBinding, OnDestroy, OnInit, Renderer2, computed, inject, input } from '@angular/core';
+import {
+    Directive,
+    ElementRef,
+    HostBinding,
+    OnDestroy,
+    OnInit,
+    Renderer2,
+    computed,
+    inject,
+    input,
+} from '@angular/core';
 import { IsActiveMatchOptions } from '@angular/router';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
@@ -26,7 +36,6 @@ const smallIconClassNames = 'w-6 h-6';
 const withoutAnimationClassNames = 'after:border-b-0';
 
 @Directive({
-    standalone: true,
     selector: 'a[puiHeaderMainMenuItem], button[puiHeaderMainMenuItem]',
     providers: [DestroyService, MenuItemService],
 })

@@ -206,4 +206,3 @@ export interface FormattedDate {
     short: string;
     long: string;
 }
-

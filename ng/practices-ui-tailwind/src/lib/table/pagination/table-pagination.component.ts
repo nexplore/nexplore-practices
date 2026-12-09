@@ -5,6 +5,7 @@
  */
 
 import {
+    ChangeDetectionStrategy,
     booleanAttribute,
     ChangeDetectorRef,
     Component,
@@ -32,7 +33,7 @@ import { PageService } from './page.service';
 import { PuiTablePageSizeComponent } from './table-page-size.component';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-pagination',
     templateUrl: './table-pagination.component.html',
     providers: [DestroyService],

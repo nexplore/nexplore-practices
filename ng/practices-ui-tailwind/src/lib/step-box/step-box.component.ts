@@ -1,11 +1,8 @@
-import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular/core';
 
 @Component({
-    standalone: true,
     selector: 'pui-step-box',
     templateUrl: './step-box.component.html',
-    imports: [NgClass],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuiStepBoxComponent {

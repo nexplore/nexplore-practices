@@ -59,7 +59,6 @@ type PuiMetaRouteExt = PuiMetaRoute & { pathFromRoot?: string[] | null };
 type NavPane = { route: PuiMetaRouteExt; parents: PuiMetaRoute[]; comparableKey: string };
 
 @Component({
-    standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-navigation',
     templateUrl: './side-navigation.component.html',

@@ -7,7 +7,7 @@
                 class="flex flex-col justify-end"
                 (puiObserveSize)="container.style.setProperty('--logoWidth', $event.width + 'px')"
             >
-                <ng-content select="pui-header-logo"></ng-content>
+                <ng-content select="pui-header-logo" />
             </div>
             @if (headerLogoContent.children.length === 0) {
                 <pui-header-logo
@@ -16,7 +16,7 @@
                     [alt]="logoAltTitle()"
                     [caption]="logoCaption()"
                     (clickLink)="onClickLogoLink()"
-                ></pui-header-logo>
+                />
             }
         </div>
         @if (isSideNavOpen()) {
@@ -38,11 +38,11 @@
                             'flex-row gap-x-10': false === (isMobileBreakpoint$ | async),
                         }"
                     >
-                        <ng-content select="[puiHeaderServiceMenuItem]"></ng-content>
+                        <ng-content select="[puiHeaderServiceMenuItem]" />
                     </ul>
                 </nav>
                 <div class="flex items-baseline max-lg:mt-8" #puiHeaderLanguageMenuItems>
-                    <ng-content select="[puiHeaderLanguageMenuItem]"></ng-content>
+                    <ng-content select="[puiHeaderLanguageMenuItem]" />
                 </div>
             </div>
             <nav
@@ -50,7 +50,7 @@
                 [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | translate"
             >
                 <ul class="flex list-none gap-x-6">
-                    <ng-content select="[puiHeaderMobileMenuItem]"></ng-content>
+                    <ng-content select="[puiHeaderMobileMenuItem]" />
 
                     <button
                         type="button"
@@ -59,7 +59,7 @@
                         [attr.aria-expanded]="isSideNavOpen() ? 'true' : 'false'"
                         (click)="onClickHamburgerMenu()"
                     >
-                        <pui-icon-hamburger></pui-icon-hamburger>
+                        <pui-icon-hamburger />
                     </button>
                 </ul>
             </nav>
@@ -73,7 +73,7 @@
                         class="flex list-none flex-wrap items-center"
                         [ngClass]="narrowMainMenu() ? ' gap-x-9' : 'gap-x-14'"
                     >
-                        <ng-content select="[puiHeaderMainMenuItem]"></ng-content>
+                        <ng-content select="[puiHeaderMainMenuItem]" />
                     </ul>
                 </nav>
             </div>
@@ -93,10 +93,10 @@
     <ng-container ngProjectAs="pui-header-logo">
         <div>
             @if (isSideNavOpen()) {
-                <ng-container *cdkPortalOutlet="headerLogoWrapperPortal"></ng-container>
+                <ng-container *cdkPortalOutlet="headerLogoWrapperPortal" />
             }
         </div>
     </ng-container>
 
-    <ng-content select="pui-side-navigation-pane"></ng-content>
+    <ng-content select="pui-side-navigation-pane" />
 </pui-side-navigation>

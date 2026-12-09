@@ -1,6 +1,6 @@
 @if (currentShowState) {
     <div
-        [ngClass]="{
+        [class]="{
             'bg-dark-highlight': variant() === 'default',
             'bg-brand': variant() === 'error',
             'bg-bgdark': variant() === 'info',
@@ -27,22 +27,22 @@
                                 'fill-black': variant() === 'default' || variant() === 'success',
                                 'fill-white': variant() === 'error' || variant() === 'info',
                             }"
-                        ></pui-icon-explanation-mark>
+                        />
                     </div>
                 }
                 <div class="min-w flex min-w-0 flex-auto flex-col">
-                    <ng-content></ng-content>
+                    <ng-content />
                 </div>
             </div>
         </div>
         <div
             class="order-3 mt-2 flex min-w-fit grow flex-col space-y-1 self-start empty:hidden sm:order-2 sm:mt-0 sm:items-end"
-            [ngClass]="{
+            [class]="{
                 '[&>a:hover]:text-black': variant() === 'default' || variant() === 'success',
                 '[&>a:hover]:text-white': variant() === 'error' || variant() === 'info',
             }"
         >
-            <ng-content select="[puiToastAction]"></ng-content>
+            <ng-content select="[puiToastAction]" />
         </div>
         @if (closeable()) {
             <button
@@ -57,7 +57,7 @@
                         'fill-black': variant() === 'default' || variant() === 'success',
                         'fill-white': variant() === 'error' || variant() === 'info',
                     }"
-                ></pui-icon-close>
+                />
             </button>
         }
     </div>

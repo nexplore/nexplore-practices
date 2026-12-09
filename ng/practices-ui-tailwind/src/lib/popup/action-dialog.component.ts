@@ -1,6 +1,14 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
-import { Component, inject, Injector, input, runInInjectionContext, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    inject,
+    Injector,
+    input,
+    runInInjectionContext,
+    signal,
+} from '@angular/core';
 import { Command, command, isCommand } from '@nexplore/practices-ng-commands';
 import { CombinedCommandInput } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,8 +24,8 @@ import { PuiModalTitleDirective } from './modal-title.directive';
 import { PuiModalComponent } from './modal.component';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-action-dialog',
-    standalone: true,
     templateUrl: './action-dialog.component.html',
     imports: [
         PuiModalComponent,

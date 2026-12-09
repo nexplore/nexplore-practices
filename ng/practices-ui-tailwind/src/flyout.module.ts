@@ -22,4 +22,3 @@ const DEFAULT_FLYOUT_COMPONENTS = [
     exports: DEFAULT_FLYOUT_COMPONENTS,
 })
 export class PracticesTailwindFlyoutModule {}
-

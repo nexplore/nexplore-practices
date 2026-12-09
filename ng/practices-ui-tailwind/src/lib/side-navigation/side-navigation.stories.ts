@@ -180,4 +180,3 @@ export const StaticContent: Story = {
         </pui-side-navigation>`,
     }),
 };
-

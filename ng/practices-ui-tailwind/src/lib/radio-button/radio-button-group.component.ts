@@ -24,7 +24,6 @@ import { RadioButtonGroupService } from './radio-button-group.service';
 import { PuiRadioButtonComponent } from './radio-button.component';
 
 @Component({
-    standalone: true,
     selector: 'pui-radio-button-group',
     templateUrl: './radio-button-group.component.html',
     encapsulation: ViewEncapsulation.None,

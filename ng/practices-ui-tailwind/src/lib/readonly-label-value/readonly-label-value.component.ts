@@ -5,7 +5,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { FORM_CONFIG } from '../form/form.config';
 
 @Component({
-    standalone: true,
     selector: 'pui-readonly-label-value',
     templateUrl: './readonly-label-value.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

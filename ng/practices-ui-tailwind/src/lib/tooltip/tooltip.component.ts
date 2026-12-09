@@ -52,7 +52,6 @@ const OVERLAY_POSITIONS: { [K in TooltipDirection]: ConnectedPosition } = {
 let nextUniqueId = 0;
 
 @Component({
-    standalone: true,
     selector: 'pui-tooltip-button',
     imports: [CommonModule, OverlayModule],
     providers: [DestroyService],

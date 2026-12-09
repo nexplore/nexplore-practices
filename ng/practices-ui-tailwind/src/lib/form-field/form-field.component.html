@@ -1,25 +1,25 @@
 @if ((isReadonly$ | async) === false) {
     <div class="relative mt-5">
-        <ng-content select="label[puiLabel]"></ng-content>
+        <ng-content select="label[puiLabel]" />
         @if (overlayTextValue$ | async; as overlayTextValue) {
             <div [ngClass]="overlayTextClassName$ | async" aria-hidden="true">
                 {{ overlayTextValue }}
             </div>
         }
-        <ng-content select="[puiInput]"></ng-content>
-        <ng-content select="[puiNotice]"></ng-content>
+        <ng-content select="[puiInput]" />
+        <ng-content select="[puiNotice]" />
         <div
             [ngClass]="iconContainerClassName$ | async"
             [attr.aria-hidden]="(customIconClickable$ | async) ? 'false' : 'true'"
         >
             @if (displayAsInvalid$ | async) {
                 <div [ngClass]="iconClassName">
-                    <pui-icon-invalid class="h-full w-full"></pui-icon-invalid>
+                    <pui-icon-invalid class="h-full w-full" />
                 </div>
             }
             @if (pending$ | async) {
                 <div [ngClass]="iconClassName">
-                    <pui-icon-spinner class="h-full w-full"></pui-icon-spinner>
+                    <pui-icon-spinner class="h-full w-full" />
                 </div>
             }
             @if (isClearable$ | async) {
@@ -31,7 +31,7 @@
                     class="pointer-events-auto scale-50 cursor-pointer"
                     (click)="onClear()"
                 >
-                    <pui-icon-close class="h-full w-full"></pui-icon-close>
+                    <pui-icon-close class="h-full w-full" />
                 </button>
             }
             @if (showCustomIcon$ | async) {
@@ -45,9 +45,7 @@
                             data-form-field-icon-btn
                             (click)="onIconClick($event)"
                         >
-                            <ng-container
-                                *ngComponentOutlet="iconComponent$ | async; inputs: { size: 'fit' }"
-                            ></ng-container>
+                            <ng-container *ngComponentOutlet="iconComponent$ | async; inputs: { size: 'fit' }" />
                         </button>
                     }
                     @if ((customIconClickable$ | async) === false) {
@@ -56,7 +54,7 @@
                             [attr.title]="customIconTitle$ | async"
                             [attr.aria-label]="customIconTitle$ | async"
                         >
-                            <ng-container *ngComponentOutlet="iconComponent$ | async"></ng-container>
+                            <ng-container *ngComponentOutlet="iconComponent$ | async" />
                         </div>
                     }
                 }
@@ -73,7 +71,7 @@
             @if (context.isOptional) {
                 <span
                     class="text-very-small absolute -top-5 z-10 translate-y-2 rounded-lg bg-white px-1 py-0.5"
-                    [ngClass]="{ 'right-[75px]': context.isCustomIconFilled, 'right-3': !context.isCustomIconFilled }"
+                    [class]="{ 'right-[75px]': context.isCustomIconFilled, 'right-3': !context.isCustomIconFilled }"
                     [class.text-red]="context.displayAsInvalid"
                     aria-hidden="true"
                 >
@@ -100,7 +98,7 @@
                 <span>{{ 'Practices.Labels_Pending' | translate }}</span>
             }
         </span>
-        <ng-content></ng-content>
+        <ng-content />
     </div>
 } @else {
     <pui-readonly-label-value [label]="labelString" [useSmallLabel]="useSmallTextForReadonlyLabel()">

@@ -6,8 +6,8 @@
         {{ periodLabelSignal() }}
     </button>
 
-    <ng-content select="[slot='left']" ngProjectAs="[slot='left-after']"></ng-content>
-    <ng-content select="[slot='right']" ngProjectAs="[slot='right']"></ng-content>
+    <ng-content select="[slot='left']" ngProjectAs="[slot='left-after']" />
+    <ng-content select="[slot='right']" ngProjectAs="[slot='right']" />
 
     @for (row of dateRowsSignal(); track $index) {
         <div class="flex shrink-0 grow basis-0 gap-1">
@@ -19,9 +19,8 @@
                     [today]="item === todayItemSignal()"
                     [disabled]="isItemDisabled(item)"
                     (click)="clickItem.emit(item)"
-                ></pui-calendar-item>
+                />
             }
         </div>
     }
 </pui-calendar-grid-layout>
-

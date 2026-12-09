@@ -4,7 +4,16 @@
  * The full license information can be found in LICENSE in the root directory of https://github.com/vmware-clarity/ng-clarity.
  */
 
-import { ChangeDetectorRef, Component, computed, DestroyRef, ElementRef, inject, input } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    ChangeDetectorRef,
+    Component,
+    computed,
+    DestroyRef,
+    ElementRef,
+    inject,
+    input,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from './config';
 
@@ -14,7 +23,7 @@ import { PageService } from './page.service';
 let nextUniqueId = 0;
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-page-size',
     templateUrl: './table-page-size.component.html',
     imports: [FormsModule, A11yModule],

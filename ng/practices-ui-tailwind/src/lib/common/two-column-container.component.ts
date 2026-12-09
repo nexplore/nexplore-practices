@@ -2,7 +2,6 @@ import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, input, viewChild } from '@angular/core';
 
 @Component({
-    standalone: true,
     selector: 'pui-two-column',
     templateUrl: './two-column-container.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

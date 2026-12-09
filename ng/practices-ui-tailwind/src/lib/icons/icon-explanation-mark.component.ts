@@ -1,10 +1,10 @@
 import { NgClass } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 import { IconClassInput } from './icon.interface';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-explanation-mark',
     imports: [NgClass],
     template: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4.731 21.563">

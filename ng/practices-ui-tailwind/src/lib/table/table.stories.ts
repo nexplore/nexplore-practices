@@ -829,4 +829,3 @@ export const Celspan2WithDirectiveTable: Story = {
         </pui-table>`,
     }),
 };
-

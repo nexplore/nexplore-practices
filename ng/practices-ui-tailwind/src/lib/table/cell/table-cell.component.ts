@@ -3,7 +3,6 @@ import { PuiAddTitleIfEllipsisDirective } from '../../util/add-title-if-ellipsis
 import { PuiTableCellDirective } from './table-cell.directive';
 
 @Component({
-    standalone: true,
     selector: 'pui-table-cell',
     templateUrl: './table-cell.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

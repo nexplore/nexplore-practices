@@ -1,8 +1,18 @@
-/* eslint-disable @typescript-eslint/dot-notation */
+ 
 import { A11yModule } from '@angular/cdk/a11y';
 import { BlockScrollStrategy, ViewportRuler } from '@angular/cdk/overlay';
 import { AsyncPipe, NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, contentChild, effect, inject, input, output, untracked } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    contentChild,
+    effect,
+    inject,
+    input,
+    output,
+    untracked,
+} from '@angular/core';
 import {
     AggregatedStatusInfo,
     StatusCategory,
@@ -22,8 +32,8 @@ import { PuiErrorStatusDirective } from './status-error.directive';
 type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom' | 'bottom-right';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-status-hub',
-    standalone: true,
     templateUrl: './status-hub.component.html',
     imports: [
         PuiStatusToastComponent,

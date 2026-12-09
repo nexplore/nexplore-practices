@@ -7,6 +7,6 @@ export const randomAsyncValidator = (_: AbstractControl) => {
         .pipe(
             map((result) => {
                 return !result ? { notBob: true } : null;
-            })
+            }),
         );
 };

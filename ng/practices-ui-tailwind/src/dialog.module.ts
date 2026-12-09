@@ -28,4 +28,3 @@ const DEFAULT_DIALOG_COMPONENTS = [
     exports: DEFAULT_DIALOG_COMPONENTS,
 })
 export class PracticesTailwindDialogModule {}
-

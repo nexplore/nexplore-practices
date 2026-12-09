@@ -65,7 +65,6 @@ let nextId = 0;
  * For a plain single selection without search, a native `<select puiInput>` is enough.
  */
 @Component({
-    standalone: true,
     selector: 'pui-combobox',
     templateUrl: './combobox.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

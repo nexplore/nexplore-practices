@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-logout',
     template: `<svg
         version="1.1"
@@ -31,4 +31,3 @@ import { PuiIconDirectiveBase } from './icon.directive';
     </svg> `,
 })
 export class PuiIconLogoutComponent extends PuiIconDirectiveBase {}
-

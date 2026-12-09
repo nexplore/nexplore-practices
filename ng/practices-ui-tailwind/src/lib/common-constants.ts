@@ -14,4 +14,3 @@ export const PuiScreenBreakpoints = {
     MIN_SM: '(min-width: 600px)',
     MIN_XS: '(min-width: 375px)',
 };
-

@@ -1,12 +1,12 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { NgClass } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CalendarPeriodItem } from '../../services/calendar-period.service';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-calendar-item',
     templateUrl: './calendar-item.component.html',
-    standalone: true,
     imports: [NgClass, A11yModule],
     host: {
         '[class]': 'className',

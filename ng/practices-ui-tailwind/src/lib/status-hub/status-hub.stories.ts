@@ -1,4 +1,4 @@
-import { Component, HostBinding, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LegacyCommand, StatusCategory, StatusHubConfig, StatusService } from '@nexplore/practices-ui';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
@@ -14,8 +14,8 @@ import { PuiStatusHubComponent } from './status-hub.component';
 type Args = {} & StatusHubConfig;
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-status-hub-story',
-    standalone: true,
     template: `
         <div class="flex gap-2">
             <button puiButton (click)="genError()">create error</button>

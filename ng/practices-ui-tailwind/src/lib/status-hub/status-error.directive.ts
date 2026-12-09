@@ -3,7 +3,6 @@ import { StatusTemplateContext } from '../status-toast/status-toast.component';
 
 @Directive({
     selector: '[puiIfErrorStatus]',
-    standalone: true,
 })
 export class PuiErrorStatusDirective {
     readonly templateRef = inject<TemplateRef<StatusTemplateContext<any>>>(TemplateRef);
@@ -18,4 +17,3 @@ export class PuiErrorStatusDirective {
         return true;
     }
 }
-

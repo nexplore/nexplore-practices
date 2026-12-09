@@ -10,7 +10,7 @@
             <fieldset>
                 @if (!legendAsLabel()) {
                     <legend class="my-[0.625rem] block text-base font-medium">
-                        <span [ngClass]="{ 'sr-only': isLegendSrOnly() }">{{ legend() }}</span>
+                        <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
                         <span class="sr-only">{{ hint() }}</span>
                     </legend>
                 }
@@ -20,18 +20,18 @@
                         [class.text-red]="displayAsInvalid$ | async"
                         [class.opacity-0]="hideGroupBorder()"
                     >
-                        <span [ngClass]="{ 'sr-only': isLegendSrOnly() }">{{ legend() }}</span>
+                        <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
                     </legend>
                 }
                 <div
                     class="flex flex-wrap"
-                    [ngClass]="{
+                    [class]="{
                         'flex-col': displayInline() === false,
                         'gap-5': displayInline() === false && gapVariant() === 'large',
                     }"
                 >
-                    <ng-content select="pui-checkbox"></ng-content>
-                    <ng-content></ng-content>
+                    <ng-content select="pui-checkbox" />
+                    <ng-content />
                 </div>
                 @if (hint()) {
                     <div class="mb-2 mt-4 text-base font-light leading-tight" aria-hidden="true">
@@ -42,10 +42,10 @@
             @if (!hideGroupBorder()) {
                 <div class="flex gap-2" aria-hidden="true">
                     @if (pending$ | async) {
-                        <pui-icon-spinner class="h-8 w-8"></pui-icon-spinner>
+                        <pui-icon-spinner class="h-8 w-8" />
                     }
                     @if (displayAsInvalid$ | async) {
-                        <pui-icon-invalid class="h-8 w-8"></pui-icon-invalid>
+                        <pui-icon-invalid class="h-8 w-8" />
                     }
                 </div>
             }

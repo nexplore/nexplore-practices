@@ -3,7 +3,6 @@ import { Directive, ElementRef, effect, inject, input, OnDestroy, OnInit, output
 export type ScreenPositionChange = { left: number; top: number; height: number; width: number };
 
 @Directive({
-    standalone: true,
     selector: '[puiObserveScreenPosition]',
 })
 export class ObserveScreenPositionDirective implements OnInit, OnDestroy {

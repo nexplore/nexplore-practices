@@ -338,4 +338,3 @@ export const ReadonlyTextareaWithCustomEmptyPlaceholder: Story = {
         readonlyEmptyValuePlaceholder: 'Custom Value',
     },
 };
-

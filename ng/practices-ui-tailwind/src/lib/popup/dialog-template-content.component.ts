@@ -1,19 +1,19 @@
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
-import { Component, TemplateRef, Type, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, Type, input } from '@angular/core';
 import { DialogContent } from './action-dialog.types';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-dialog-template-content',
-    standalone: true,
     imports: [NgComponentOutlet, NgTemplateOutlet],
     template: `
         @if (isContentString) {
             {{ content() }}
         } @else {
             @if (templateContent) {
-                <ng-container *ngTemplateOutlet="templateContent; context: { $implicit: inputs }"></ng-container>
+                <ng-container *ngTemplateOutlet="templateContent; context: { $implicit: inputs }" />
             } @else {
-                <ng-container *ngComponentOutlet="componentContent; inputs: inputs ?? undefined"></ng-container>
+                <ng-container *ngComponentOutlet="componentContent; inputs: inputs ?? undefined" />
             }
         }
     `,

@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-options',
     template: `<svg viewBox="-9 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <g>
@@ -18,4 +18,3 @@ import { Component } from '@angular/core';
     </svg> `,
 })
 export class PuiIconOptionsComponent {}
-

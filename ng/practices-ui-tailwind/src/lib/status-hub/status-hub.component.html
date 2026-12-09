@@ -10,7 +10,7 @@
     @if (progressMessage$ | async; as message) {
         @if (busyAndBlocking$ | async; as busyAndBlocking) {
             <div class="fixed bottom-10 left-10 right-10 top-10 z-[1002] flex items-center justify-center align-middle">
-                <ng-container *ngTemplateOutlet="progressMessageTmpl; context: { $implicit: message }"></ng-container>
+                <ng-container *ngTemplateOutlet="progressMessageTmpl; context: { $implicit: message }" />
             </div>
         }
     } @else {
@@ -24,9 +24,9 @@
         animate.enter="pui-anim-scale-in"
         animate.leave="pui-anim-scale-out"
         class="pointer-events-none fixed bottom-0 left-0 z-50 flex w-screen justify-center align-middle"
-        [ngClass]="{ 'h-screen': busyAndBlocking$ | async, 'h-20': !(busyAndBlocking$ | async) }"
+        [class]="{ 'h-screen': busyAndBlocking$ | async, 'h-20': !(busyAndBlocking$ | async) }"
     >
-        <pui-icon-spinner [size]="IconSize.L" class="flex"></pui-icon-spinner>
+        <pui-icon-spinner [size]="IconSize.L" class="flex" />
     </div>
 }
 <div
@@ -43,12 +43,12 @@
             class="drop-shadow-md"
             [status]="status"
             (dismissed)="dismissed.emit(status)"
-        ></pui-status-toast>
+        />
     }
-    <ng-content select="pui-status-toast, pui-toast"></ng-content>
+    <ng-content select="pui-status-toast, pui-toast" />
     @if (progressMessage$ | async; as message) {
         @if (!(busyAndBlocking$ | async)) {
-            <ng-container *ngTemplateOutlet="progressMessageTmpl; context: { $implicit: message }"></ng-container>
+            <ng-container *ngTemplateOutlet="progressMessageTmpl; context: { $implicit: message }" />
         }
     }
 </div>
@@ -68,8 +68,8 @@
                 animate.leave="pui-anim-scale-out"
                 [size]="IconSize.M"
                 class="inline-flex"
-            ></pui-icon-spinner>
+            />
         </div>
     </pui-toast>
 </ng-template>
-<ng-content select="[puiIfErrorStatus]"></ng-content>
+<ng-content select="[puiIfErrorStatus]" />

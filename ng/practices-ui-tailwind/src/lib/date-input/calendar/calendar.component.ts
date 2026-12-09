@@ -47,7 +47,6 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
 @Component({
     selector: 'pui-calendar',
     templateUrl: './calendar.component.html',
-    standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         PuiCalendarDateViewComponent,

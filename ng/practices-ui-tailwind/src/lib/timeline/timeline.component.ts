@@ -4,8 +4,7 @@ export type Alignment = 'right' | 'left';
 
 @Component({
     selector: 'pui-timeline',
-    standalone: true,
-    template: '<ng-content></ng-content>',
+    template: '<ng-content />',
     encapsulation: ViewEncapsulation.None,
     styles: [
         `
@@ -24,4 +23,3 @@ export type Alignment = 'right' | 'left';
 export class PuiTimelineComponent {
     public readonly alignmentSignal = input<Alignment>('left', { alias: 'alignment' });
 }
-

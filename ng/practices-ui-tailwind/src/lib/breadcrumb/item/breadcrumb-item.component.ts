@@ -9,7 +9,6 @@ import { PuiShellService } from '../../shell/shell.service';
 import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
 
 @Component({
-    standalone: true,
     selector: 'pui-breadcrumb-item',
     templateUrl: './breadcrumb-item.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

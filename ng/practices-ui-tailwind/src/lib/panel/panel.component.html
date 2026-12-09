@@ -10,11 +10,7 @@
             }
         </div>
     }
-    <div
-        [ngClass]="{
-            'p-6': addItemPadding(),
-        }"
-    >
-        <ng-content></ng-content>
+    <div [class.p-6]="addItemPadding()">
+        <ng-content />
     </div>
 </div>

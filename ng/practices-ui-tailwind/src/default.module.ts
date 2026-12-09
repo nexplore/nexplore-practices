@@ -24,4 +24,3 @@ const DEFAULT_COMPONENT_IMPORTS = [
     exports: DEFAULT_COMPONENT_IMPORTS,
 })
 export class PracticesTailwindDefaultModule {}
-

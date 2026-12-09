@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 import { IconDirection } from './icon.interface';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-arrow-breadcrumb',
     template: `<svg
         version="1.1"
@@ -22,4 +22,3 @@ import { IconDirection } from './icon.interface';
 export class PuiIconArrowBreadcrumbComponent extends PuiIconDirectiveBase {
     override baseDirection = IconDirection.RIGHT;
 }
-

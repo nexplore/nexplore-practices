@@ -80,7 +80,6 @@ function sizeClassNames(size: Size) {
 }
 
 @Directive({
-    standalone: true,
     selector: 'button[puiButton], a[puiButton]',
     hostDirectives: [
         {

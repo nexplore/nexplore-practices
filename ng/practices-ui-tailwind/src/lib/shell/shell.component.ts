@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, viewChild } from '@angular/core';
 import { NavigationEnd, Router, Routes } from '@angular/router';
 import { PuiBreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
 
@@ -39,7 +39,7 @@ export type AutofocusContentOnRouterNavigationConfig = {
 };
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-shell',
     templateUrl: './shell.component.html',
     imports: [PuiContainerDirective, NgClass, PuiBreadcrumbComponent, PuiIconSpinnerComponent, PuiStickyDirective],

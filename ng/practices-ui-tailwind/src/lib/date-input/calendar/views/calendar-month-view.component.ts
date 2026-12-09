@@ -14,7 +14,6 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
     selector: 'pui-calendar-month-view',
     templateUrl: './calendar-month-view.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     host: { '[class]': 'className' },
     imports: [
         PuiCalendarItemComponent,

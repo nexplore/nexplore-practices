@@ -20,7 +20,6 @@ import { setClassNames } from '../util/utils';
 const MARK_TOUCHED_DELAY = 100;
 
 @Directive({
-    standalone: true,
     selector: 'input[puiInput][type="file"]',
     providers: [
         DestroyService,

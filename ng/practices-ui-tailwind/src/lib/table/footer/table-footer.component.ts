@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, contentChildren, HostBinding } from
 import { PuiTableRowComponent } from '../row/table-row.component';
 
 @Component({
-    standalone: true,
     selector: 'pui-table-footer',
     templateUrl: './table-footer.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

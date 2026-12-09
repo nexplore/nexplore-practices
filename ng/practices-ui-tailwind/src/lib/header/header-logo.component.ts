@@ -1,8 +1,8 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-header-logo',
     templateUrl: './header-logo.component.html',
     imports: [RouterLink],

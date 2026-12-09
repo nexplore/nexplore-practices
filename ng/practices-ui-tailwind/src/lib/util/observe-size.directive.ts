@@ -3,7 +3,6 @@ import { Directive, ElementRef, OnDestroy, OnInit, inject, output } from '@angul
 export type SizeChange = DOMRect;
 
 @Directive({
-    standalone: true,
     selector: '[puiObserveSize]',
 })
 export class PuiObserveSizeDirective implements OnInit, OnDestroy {

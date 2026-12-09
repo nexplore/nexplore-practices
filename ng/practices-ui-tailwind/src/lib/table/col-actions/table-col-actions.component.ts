@@ -16,7 +16,6 @@ import { startWith, takeUntil } from 'rxjs';
 import { PuiIconOptionsComponent } from '../../icons/icon-options.component';
 
 @Component({
-    standalone: true,
     selector: 'pui-table-col-actions',
     templateUrl: 'table-col-actions.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

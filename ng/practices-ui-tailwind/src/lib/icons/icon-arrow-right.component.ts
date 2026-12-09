@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 import { IconDirection } from './icon.interface';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-arrow-right',
     template: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 25">
         <path
@@ -14,4 +14,3 @@ import { IconDirection } from './icon.interface';
 export class PuiIconArrowRightComponent extends PuiIconDirectiveBase {
     protected override baseDirection: IconDirection = IconDirection.RIGHT;
 }
-

@@ -2,7 +2,6 @@ import { Directive, effect, ElementRef, HostListener, input, inject } from '@ang
 import { setHostClassNames } from '../../util/utils';
 
 @Directive({
-    standalone: true,
     selector: 'pui-table-row[puiTableRowActionTrigger]',
 })
 export class PuiTableRowActionTriggerDirective {

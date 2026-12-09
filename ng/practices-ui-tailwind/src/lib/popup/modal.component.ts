@@ -1,12 +1,12 @@
 import { NgClass } from '@angular/common';
-import { booleanAttribute, Component, inject, ViewEncapsulation, input } from '@angular/core';
+import { ChangeDetectionStrategy, booleanAttribute, Component, inject, ViewEncapsulation, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 import { PuiModalService } from './modal.service';
 import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './types';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-modal',
     templateUrl: 'modal.component.html',
     imports: [NgClass, TranslateModule, PuiIconCloseComponent],

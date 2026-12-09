@@ -60,4 +60,3 @@ export type PuiDirtyGuardCanDeactivateFnConfig = {
     dirtyHandler?: PuiDirtyGuardHandler;
     logEvent?: (ev: PuiDirtyGuardEvent) => void;
 };
-

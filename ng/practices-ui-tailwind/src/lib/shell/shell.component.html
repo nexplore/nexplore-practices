@@ -1,8 +1,8 @@
-<ng-content select="pui-side-navigation"></ng-content>
+<ng-content select="pui-side-navigation" />
 <div class="flex h-screen flex-col justify-between">
     <div class="px-5 md:px-7 lg:px-11">
         <div puiContainer>
-            <ng-content select="[puiHeader], pui-header"></ng-content>
+            <ng-content select="[puiHeader], pui-header" />
             @if (!loading()) {
                 @if (!hideBreadcrumbs()) {
                     <div
@@ -14,26 +14,26 @@
                         [puiStickyClass]="'border-b-gray border-b pb-3 shadow-stickyHeader'"
                         [puiStickyOffClass]="'border-b-white'"
                     >
-                        <span #breadcrumbContent><ng-content select="pui-breadcrumb"></ng-content></span>
+                        <span #breadcrumbContent><ng-content select="pui-breadcrumb" /></span>
                         @if (breadcrumbContent.children.length === 0 && breadcrumbsRouterConfig()) {
                             <pui-breadcrumb
                                 [useRouterConfig]="breadcrumbsRouterConfig()"
                                 [alwaysShowHome]="breadcrumbsAlwaysShowHome()"
-                            ></pui-breadcrumb>
+                            />
                         }
                     </div>
                 }
                 <div #content>
-                    <ng-content></ng-content>
+                    <ng-content />
                 </div>
             }
             <div class="flex h-full w-full justify-center align-middle">
                 @if (loading()) {
-                    <pui-icon-spinner size="l"></pui-icon-spinner>
+                    <pui-icon-spinner size="l" />
                 }
             </div>
         </div>
     </div>
 
-    <ng-content select="[puiFooter], pui-footer"></ng-content>
+    <ng-content select="[puiFooter], pui-footer" />
 </div>

@@ -5,7 +5,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
 
 @Component({
-    standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-navigation-item',
     templateUrl: './side-navigation-item.component.html',

@@ -7,8 +7,8 @@
             [ariaLabel]="isHome ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
             tabindex="0"
         >
-            <ng-container *ngTemplateOutlet="homeIcon"></ng-container>
-            <ng-container *ngTemplateOutlet="content"></ng-container>
+            <ng-container *ngTemplateOutlet="homeIcon" />
+            <ng-container *ngTemplateOutlet="content" />
         </a>
     }
     @case ('routerLink') {
@@ -25,8 +25,8 @@
             [ariaLabel]="isHome ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
             tabindex="0"
         >
-            <ng-container *ngTemplateOutlet="homeIcon"></ng-container>
-            <ng-container *ngTemplateOutlet="content"></ng-container>
+            <ng-container *ngTemplateOutlet="homeIcon" />
+            <ng-container *ngTemplateOutlet="content" />
         </a>
     }
     @case ('anchor') {
@@ -40,21 +40,21 @@
             tabindex="0"
         >
             @if (isHome) {
-                <pui-icon-home [class]="classNamesHomeIcon"></pui-icon-home>
+                <pui-icon-home [class]="classNamesHomeIcon" />
             }
-            <ng-container *ngTemplateOutlet="content"></ng-container>
+            <ng-container *ngTemplateOutlet="content" />
         </a>
     }
     @case ('default') {
         <span [class]="classNamesFallback" [ngClass]="active() ? [classNamesActive] : []">
-            <ng-container *ngTemplateOutlet="homeIcon"></ng-container>
-            <ng-container *ngTemplateOutlet="content"></ng-container
-        ></span>
+            <ng-container *ngTemplateOutlet="homeIcon" />
+            <ng-container *ngTemplateOutlet="content"
+        /></span>
     }
 }
 
 <ng-template #content>
-    <ng-content></ng-content>
+    <ng-content />
 </ng-template>
 
 <ng-template #homeIcon>
@@ -63,8 +63,8 @@
             [title]="'Practices.Labels_Navigation_Home' | translate"
             [attr.aria-label]="'Practices.Labels_Navigation_Home' | translate"
             [class]="classNamesHomeIcon"
-        ></pui-icon-home>
+        />
     }
 </ng-template>
 
-<pui-icon-arrow-breadcrumb direction="right" class="h-3 w-4 group-last-of-type:hidden"></pui-icon-arrow-breadcrumb>
+<pui-icon-arrow-breadcrumb direction="right" class="h-3 w-4 group-last-of-type:hidden" />

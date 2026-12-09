@@ -11,10 +11,7 @@
                         [href]="route.data?.link?.href"
                         [rel]="route.data?.link?.rel"
                         [target]="route.data?.link?.target"
-                        [hasHomeIcon]="
-                            route.data?.breadcrumb?.showAsHomeIcon ||
-                            (first && isHomePath(route))
-                        "
+                        [hasHomeIcon]="route.data?.breadcrumb?.showAsHomeIcon || (first && isHomePath(route))"
                         [shouldOpenSideNav]="route.data?.breadcrumb?.clickOpensSideNav"
                         [active]="route.active || (last && !first)"
                         [ariaCurrent]="route.active || (last && !first) ? 'page' : undefined"
@@ -29,5 +26,5 @@
             }
         }
     }
-    <ng-content></ng-content>
+    <ng-content />
 </div>

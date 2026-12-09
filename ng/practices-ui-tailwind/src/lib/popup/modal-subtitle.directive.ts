@@ -1,7 +1,6 @@
-import { Component, Directive } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 
 @Directive({
-    standalone: true,
     selector: '[puiModalSubtitle]',
     host: {
         role: 'heading',
@@ -11,10 +10,9 @@ import { Component, Directive } from '@angular/core';
 export class PuiModalSubtitleDirective {}
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-modal-subtitle',
-    template: `<ng-content></ng-content>`,
+    template: `<ng-content />`,
     hostDirectives: [PuiModalSubtitleDirective],
 })
 export class PuiModalSubtitleComponent {}
-

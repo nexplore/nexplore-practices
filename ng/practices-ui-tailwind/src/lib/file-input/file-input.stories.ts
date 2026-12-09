@@ -106,4 +106,3 @@ export const ReadonlyInput: Story = {
 export const AsyncValidatorInput: Story = {
     args: { label: 'Async Validator Input', asyncValidator: true },
 };
-

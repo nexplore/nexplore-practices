@@ -1,9 +1,9 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 import { IconClassInput } from './icon.interface';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-arrow',
     template: ` <svg
         version="1.1"

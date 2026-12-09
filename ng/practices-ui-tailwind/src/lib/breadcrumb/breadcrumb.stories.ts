@@ -39,4 +39,3 @@ type Story = StoryObj<Args>;
 export const Default: Story = {
     args: {},
 };
-

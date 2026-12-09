@@ -2,7 +2,6 @@ import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, HostBinding, input } from '@angular/core';
 
 @Component({
-    standalone: true,
     selector: 'pui-panel',
     templateUrl: './panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

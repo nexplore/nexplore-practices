@@ -35,4 +35,16 @@ describe('library conventions', () => {
         );
         expect(offending.map(relative)).toEqual([]);
     });
+
+    it('sets OnPush change detection on every component', () => {
+        const offending = sourceFiles()
+            .filter((file) => file.endsWith('.ts') && !file.endsWith('.spec.ts'))
+            .filter((file) => {
+                const content = fs.readFileSync(file, 'utf8');
+                const components = content.split('@Component({').length - 1;
+                const onPush = content.split('changeDetection: ChangeDetectionStrategy.OnPush').length - 1;
+                return components !== onPush;
+            });
+        expect(offending.map(relative)).toEqual([]);
+    });
 });

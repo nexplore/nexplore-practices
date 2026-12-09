@@ -3,7 +3,6 @@ import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
 
 @Component({
     selector: 'pui-skip-link',
-    standalone: true,
     imports: [PuiIconGoNextComponent],
     templateUrl: './skip-link.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { PuiIconDirectiveBase } from './icon.directive';
 import { IconDirection } from './icon.interface';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-arrow-sliding',
     template: ` <svg
         version="1.1"
@@ -24,4 +24,3 @@ import { IconDirection } from './icon.interface';
 export class PuiIconArrowSlidingComponent extends PuiIconDirectiveBase {
     override baseDirection = IconDirection.RIGHT;
 }
-

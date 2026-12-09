@@ -16,7 +16,6 @@ import { PuiTableColumnComponent } from './table-column.component';
  */
 @Directive({
     selector: 'pui-table-column[translate]',
-    standalone: true,
     providers: [DestroyService],
 })
 export class PuiTableColumnTranslateDirective implements AfterViewInit {

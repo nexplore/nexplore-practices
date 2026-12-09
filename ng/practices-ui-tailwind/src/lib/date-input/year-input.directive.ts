@@ -4,7 +4,6 @@ import { PuiCalendarPickerAnchorDirective } from './calendar-picker-anchor.direc
 import { PuiCalendarPickerInputDirective } from './calendar-picker-input.directive';
 
 @Directive({
-    standalone: true,
     selector: 'input[puiInput][type="year"]',
     hostDirectives: [PuiCalendarPickerAnchorDirective.HOST_DIRECTIVE_FOR_INPUT, PuiCalendarPickerInputDirective],
 })
@@ -20,4 +19,3 @@ export class PuiYearInputDirective {
         });
     }
 }
-

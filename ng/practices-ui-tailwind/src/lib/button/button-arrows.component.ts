@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
 import { PuiIconGoBackComponent } from '../icons/icon-go-back.component';
 import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
@@ -11,11 +10,10 @@ const leftArrowClassNames = '-mr-11 -ml-2';
 const rightArrowClassNames = '-ml-10 -mr-3';
 
 @Component({
-    standalone: true,
     selector: 'pui-button-arrows',
     templateUrl: './button-arrows.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconGoBackComponent, PuiIconGoNextComponent, NgClass],
+    imports: [PuiIconGoBackComponent, PuiIconGoNextComponent],
 })
 export class PuiButtonArrowsComponent {
     private _parentButtonDirective = inject(PuiButtonDirective);

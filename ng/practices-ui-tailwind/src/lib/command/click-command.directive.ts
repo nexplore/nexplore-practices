@@ -8,7 +8,6 @@ import { PuiMigratingClickCommandHostDirective } from './migrating-click-command
  */
 @Directive({
     selector: '[puiClickCommand]',
-    standalone: true,
     hostDirectives: [
         {
             directive: PuiMigratingClickCommandHostDirective,

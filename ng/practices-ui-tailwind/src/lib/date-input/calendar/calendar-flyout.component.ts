@@ -1,4 +1,4 @@
-import { Component, EventEmitter, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { A11yModule } from '@angular/cdk/a11y';
@@ -7,9 +7,9 @@ import { PuiCalendarComponent } from './calendar.component';
 import { PuiCalendarToolbarItemDirective } from './presentation/calendar-toolbar-item.directive';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-calendar-flyout',
     templateUrl: './calendar-flyout.component.html',
-    standalone: true,
     imports: [
         PuiCalendarComponent,
         PuiCalendarToolbarItemDirective,

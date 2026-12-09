@@ -85,4 +85,3 @@ export const WithoutContentPadding: Story = {
         addItemPadding: false,
     },
 };
-

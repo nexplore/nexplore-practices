@@ -94,4 +94,3 @@ export const LeftFirstMobileTwoColumnLayout: Story = {
         horizontalDistribution: '66/33',
     },
 };
-

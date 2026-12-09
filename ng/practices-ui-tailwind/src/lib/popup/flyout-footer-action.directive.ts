@@ -3,7 +3,6 @@ import { booleanAttribute, Directive, inject, input } from '@angular/core';
 import { PuiFlyoutService } from './flyout.service';
 
 @Directive({
-    standalone: true,
     selector: 'button[puiFlyoutFooterAction], a[puiFlyoutFooterAction]',
     host: {
         '(click)': 'onClick()',

@@ -12,10 +12,10 @@
         [title]="'Practices.Labels_DatePicker_ChangeViewYear' | translate"
         [attr.aria-label]="periodLabelSignal() + ' - ' + ('Practices.Labels_DatePicker_ChangeViewYear' | translate)"
     >
-        {{ periodLabelSignal() }} <pui-icon-arrow direction="down" class="ml-1 h-3 w-4"></pui-icon-arrow>
+        {{ periodLabelSignal() }} <pui-icon-arrow direction="down" class="ml-1 h-3 w-4" />
     </button>
-    <ng-content select="[slot='left']" ngProjectAs="[slot='left-after']"></ng-content>
-    <ng-content select="[slot='right']" ngProjectAs="[slot='right']"></ng-content>
+    <ng-content select="[slot='left']" ngProjectAs="[slot='left-after']" />
+    <ng-content select="[slot='right']" ngProjectAs="[slot='right']" />
 
     <div class="mb-1 flex gap-1">
         <pui-calendar-row-label
@@ -23,7 +23,7 @@
             [label]="'Practices.Labels_DatePicker_Calendarweek' | translate"
             [labelShort]="'Practices.Labels_DatePicker_CalendarweekShort' | translate"
             [restrictSizeToCircle]="true"
-        ></pui-calendar-row-label>
+        />
         @for (day of headers; track day) {
             <div
                 class="flex min-w-8 flex-1 items-center justify-center"
@@ -41,7 +41,7 @@
                 [label]="row.rowLabelLong"
                 [labelShort]="row.rowLabel"
                 [restrictSizeToCircle]="true"
-            ></pui-calendar-row-label>
+            />
             @for (item of row.items; track trackByShortLabel($index, item)) {
                 <pui-calendar-item
                     [periodItem]="item"
@@ -51,7 +51,7 @@
                     [restrictSizeToCircle]="true"
                     [disabled]="isItemDisabled(item)"
                     (click)="clickItem.emit(item)"
-                ></pui-calendar-item>
+                />
             }
         </div>
     }

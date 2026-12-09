@@ -14,9 +14,7 @@
             @if (isFormularInvalidError(currentStatus.error)) {
                 <p translate>Practices.Labels_FormularInvalid</p>
             } @else {
-                <ng-container
-                    *ngTemplateOutlet="errorTemplate() ?? null; context: { $implicit: currentStatus }"
-                ></ng-container>
+                <ng-container *ngTemplateOutlet="errorTemplate() ?? null; context: { $implicit: currentStatus }" />
                 @if (!errorTemplate()) {
                     {{ getErrorMessage(currentStatus.error) }}
                     @if (getErrorStack(currentStatus.error); as stack) {

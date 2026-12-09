@@ -22,7 +22,6 @@ let nextUniqueId = 0;
 const ANIMATION_DURATION_MS = 225;
 
 @Component({
-    standalone: true,
     selector: 'pui-expansion-panel',
     templateUrl: './expansion-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

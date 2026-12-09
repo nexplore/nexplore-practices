@@ -36,20 +36,20 @@
                         @if (heading()) {
                             <p [ngClass]="compact() ? 'text-base' : 'text-h4'">{{ heading() }}</p>
                         }
-                        <ng-content select="[slot='heading-after']"></ng-content>
+                        <ng-content select="[slot='heading-after']" />
                     </div>
                     @if (caption()) {
                         <p class="mt-1">{{ caption() }}</p>
                     }
-                    <ng-content select="[slot='caption-after']"></ng-content>
+                    <ng-content select="[slot='caption-after']" />
                 </div>
                 <div class="flex items-center gap-4">
-                    <ng-content select="[slot='arrow-before']"></ng-content>
+                    <ng-content select="[slot='arrow-before']" />
                     <pui-icon-arrow
                         direction="down"
                         [ngClass]="compact() ? 'h-3 w-4' : 'h-4 w-6'"
                         class="rotate-0 transition-all duration-[250ms] ease-in-out group-hover:-rotate-90 group-aria-expanded:-rotate-180 group-aria-expanded:group-hover:-rotate-90"
-                    ></pui-icon-arrow>
+                    />
                 </div>
             </button>
         </div>
@@ -72,7 +72,7 @@
             [attr.aria-hidden]="!isExpanded()"
             [class.pui-collapsed]="!isExpanded()"
         >
-            <ng-content></ng-content>
+            <ng-content />
         </div>
     </cdk-accordion-item>
 </cdk-accordion>

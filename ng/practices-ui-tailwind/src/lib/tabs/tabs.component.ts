@@ -8,7 +8,6 @@ export interface PuiTabSelectionItem {
 }
 
 @Component({
-    standalone: true,
     selector: 'pui-tabs',
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

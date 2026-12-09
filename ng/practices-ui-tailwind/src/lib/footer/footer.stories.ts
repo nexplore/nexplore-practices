@@ -160,4 +160,3 @@ export const SidenavFooter: Story = {
         </pui-sidenav-footer>`,
     }),
 };
-

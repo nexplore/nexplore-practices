@@ -3,7 +3,6 @@ import { booleanAttribute, Directive, inject, input } from '@angular/core';
 import { PuiModalService } from './modal.service';
 
 @Directive({
-    standalone: true,
     selector: 'button[puiModalFooterAction], a[puiModalFooterAction]',
     host: {
         '(click)': 'onClick()',

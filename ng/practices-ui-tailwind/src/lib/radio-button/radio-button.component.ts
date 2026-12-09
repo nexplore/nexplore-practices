@@ -9,7 +9,6 @@ import { PuiTooltipButtonComponent } from '../tooltip/tooltip.component';
 let nextUniqueId = 0;
 
 @Component({
-    standalone: true,
     selector: 'pui-radio-button',
     templateUrl: './radio-button.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

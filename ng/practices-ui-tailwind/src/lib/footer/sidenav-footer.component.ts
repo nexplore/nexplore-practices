@@ -1,14 +1,13 @@
-import { NgClass } from '@angular/common';
-import { Component, ElementRef, HostListener, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PuiContainerDirective } from '../common/container.directive';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-sidenav-footer',
     templateUrl: './sidenav-footer.component.html',
-    imports: [PuiContainerDirective, TranslateModule, NgClass],
+    imports: [PuiContainerDirective, TranslateModule],
 })
 export class PuiSidenavFooterComponent {
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);

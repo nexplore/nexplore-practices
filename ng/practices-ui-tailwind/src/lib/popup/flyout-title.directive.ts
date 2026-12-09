@@ -1,7 +1,6 @@
-import { Component, Directive } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 
 @Directive({
-    standalone: true,
     selector: '[puiFlyoutTitle]',
     host: {
         role: 'heading',
@@ -11,10 +10,9 @@ import { Component, Directive } from '@angular/core';
 export class PuiFlyoutTitleDirective {}
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-flyout-title',
-    template: `<ng-content></ng-content>`,
+    template: `<ng-content />`,
     hostDirectives: [PuiFlyoutTitleDirective],
 })
 export class PuiFlyoutTitleComponent {}
-

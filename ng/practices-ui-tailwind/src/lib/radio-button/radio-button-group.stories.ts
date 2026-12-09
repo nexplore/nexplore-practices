@@ -385,4 +385,3 @@ export const ReadonlyEmptyValuePlaceholderRadioButtonGroup: Story = {
         readonlyEmptyValuePlaceholder: 'Custom Placeholder',
     },
 };
-

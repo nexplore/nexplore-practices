@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-search',
     template: `<svg
         version="1.1"
@@ -23,4 +23,3 @@ import { PuiIconDirectiveBase } from './icon.directive';
     </svg> `,
 })
 export class PuiIconSearchComponent extends PuiIconDirectiveBase {}
-

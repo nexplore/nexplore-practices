@@ -17,7 +17,6 @@ export interface PuiComboboxOptionContext<T> {
  * ```
  */
 @Directive({
-    standalone: true,
     selector: 'ng-template[puiComboboxOption]',
 })
 export class PuiComboboxOptionDirective<T = unknown> {

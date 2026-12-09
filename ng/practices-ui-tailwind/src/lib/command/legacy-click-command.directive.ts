@@ -29,7 +29,6 @@ import { setHostAttr } from '../util/utils';
  */
 @Directive({
     selector: '[puiLegacyClickCommand]',
-    standalone: true,
     providers: [DestroyService],
 })
 export class PuiLegacyClickCommandDirective<TArgs, TResult> implements OnInit {

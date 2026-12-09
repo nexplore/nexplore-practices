@@ -15,7 +15,6 @@ type HeadingTagNames = keyof Pick<HTMLElementTagNameMap, 'h1' | 'h2' | 'h3' | 'h
 type HeadingSelector = `${HeadingTagNames}#${string}` | `${HeadingTagNames}[id]`;
 
 @Component({
-    standalone: true,
     selector: 'pui-two-column-nav',
     templateUrl: './two-column-nav.component.html',
     imports: [PuiTwoColumnLayoutComponent, PuiNavExpansionPanelComponent],
@@ -102,7 +101,9 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
 
     private loadHeadingElements() {
         this.headingElements = Array.from(
-            this.twoColumnLayout().leftColumnContent().nativeElement.querySelectorAll(this.headingSelectors().join(',')),
+            this.twoColumnLayout()
+                .leftColumnContent()
+                .nativeElement.querySelectorAll(this.headingSelectors().join(',')),
         ) as HTMLHeadingElement[];
     }
 

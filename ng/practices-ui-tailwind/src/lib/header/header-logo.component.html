@@ -6,8 +6,8 @@
     @if (caption()) {
         <span
             class="text-extra-small lg:text-logo-caption lg:leading-pui-logo-caption mt-[25px] block max-w-52 text-ellipsis break-words font-normal leading-3 lg:max-w-80"
-            >{{ caption() }}<ng-content select="[caption]"></ng-content
-        ></span>
+            >{{ caption() }}<ng-content select="[caption]"
+        /></span>
     }
 </a>
-<ng-content></ng-content>
+<ng-content />

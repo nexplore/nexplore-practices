@@ -1,9 +1,9 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-calendar-row-label',
     templateUrl: './calendar-row-label.component.html',
-    standalone: true,
     imports: [],
     host: {
         '[class]': 'className',

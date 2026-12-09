@@ -20,7 +20,6 @@ import { CalendarPeriodType, DateInput, PuiCalendarPeriodService } from './servi
 
 @Directive({
     selector: '[puiCalendarPickerAnchor]',
-    standalone: true,
     providers: [DestroyService],
 })
 /** @internal */

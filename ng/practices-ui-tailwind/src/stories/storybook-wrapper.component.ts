@@ -1,11 +1,11 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { translations } from './translations';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-storybook-wrapper',
-    template: `<ng-content></ng-content>`,
+    template: `<ng-content />`,
     encapsulation: ViewEncapsulation.None,
     styles: [
         `
@@ -38,4 +38,3 @@ export class StorybookWrapperComponent {
         document.querySelectorAll('html, body').forEach((el: HTMLElement) => (el.style.height = '100%'));
     }
 }
-

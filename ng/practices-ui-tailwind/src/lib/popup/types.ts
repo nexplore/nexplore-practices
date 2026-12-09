@@ -5,4 +5,3 @@ export type PuiModalConfig = {
 };
 
 export const PUIBE_MODAL_CONFIG = new InjectionToken<PuiModalConfig>('PUIBE_MODAL_CONFIG');
-

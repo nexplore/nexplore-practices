@@ -18,7 +18,6 @@ import { PuiSelectableDirective, PuiSelectionDirective } from './selection.direc
     selector: 'pui-table-selection-checkbox',
     template: `<input type="checkbox" [ngModel]="checked$ | async" (ngModelChange)="onChange($event)" />`,
     imports: [FormsModule, AsyncPipe],
-    standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuiTableSelectionCheckboxComponent {
@@ -38,7 +37,6 @@ export class PuiTableSelectionCheckboxComponent {
 
 @Directive({
     selector: 'pui-table[puiSelectionMode], pui-table[selectionMode]',
-    standalone: true,
 })
 export class PuiTableSelectionDirective {
     constructor() {
@@ -58,7 +56,6 @@ export class PuiTableSelectionDirective {
 
 @Directive({
     selector: 'pui-table-row[puiSelectable], pui-table-row[selectable]',
-    standalone: true,
 })
 export class PuiTableSelectableDirective {
     private _host = inject(PuiSelectableDirective);

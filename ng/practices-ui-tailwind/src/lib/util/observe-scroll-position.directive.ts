@@ -4,7 +4,6 @@ import { getScrollParent } from './utils';
 export type ScrollPositionChange = { top: number; left: number };
 
 @Directive({
-    standalone: true,
     selector: '[puiObserveScrollPosition]',
 })
 export class ObserveScrollPositionDirective implements OnInit, OnDestroy, AfterViewInit {

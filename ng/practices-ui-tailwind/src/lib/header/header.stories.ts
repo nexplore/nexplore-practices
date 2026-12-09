@@ -385,4 +385,3 @@ export const WithSideMenu: Story = {
         showSideNav: true,
     },
 };
-

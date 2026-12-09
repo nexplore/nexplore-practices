@@ -64,7 +64,6 @@ const overlayTextEmptyClassName = 'text-foreground/60';
     ],
     hostDirectives: [PuiFormFieldDirective],
     selector: 'pui-form-field',
-    standalone: true,
     templateUrl: './form-field.component.html',
 })
 export class PuiFormFieldComponent implements AfterViewInit {

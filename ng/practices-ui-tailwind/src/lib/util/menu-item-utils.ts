@@ -46,7 +46,7 @@ export function removeParentElementFromDom(elementRef: ElementRef, renderer: Ren
 export function setScreenReaderText(
     isActive: boolean,
     screenReaderTextElement: HTMLSpanElement,
-    translate: TranslateService
+    translate: TranslateService,
 ): void {
     screenReaderTextElement.innerText = isActive ? translate.instant('Practices.Labels_Navigation_ActiveMenuItem') : '';
 }

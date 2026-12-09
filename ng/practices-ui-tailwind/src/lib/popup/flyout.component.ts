@@ -1,16 +1,16 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { NgClass } from '@angular/common';
-import { booleanAttribute, Component, ViewEncapsulation, inject, input } from '@angular/core';
+
+import { ChangeDetectionStrategy, booleanAttribute, Component, ViewEncapsulation, inject, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiFlyoutService } from './flyout.service';
 
 export const FLYOUT_PROVIDERS = [PuiFlyoutService, Dialog];
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-flyout',
     templateUrl: 'flyout.component.html',
-    imports: [NgClass, TranslateModule],
+    imports: [TranslateModule],
     encapsulation: ViewEncapsulation.None,
     styles: [
         // The following rule uses the :where() pseudo-class to match attribute selector, but keeping the low specificity, so it can be easily overriden.

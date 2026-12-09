@@ -42,7 +42,6 @@ import { PuiCheckboxGroupComponent } from './checkbox-group.component';
 let nextUniqueId = 0;
 
 @Component({
-    standalone: true,
     selector: 'pui-checkbox',
     templateUrl: './checkbox.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -24,4 +24,3 @@ export const FORM_CONFIG = PUI_FORM_FIELD_CONFIG as InjectionToken<FormConfig>;
 export function providePuiFormConfig(config: Partial<FormConfig>): Provider {
     return providePuiFormFieldConfig(config);
 }
-

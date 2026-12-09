@@ -14,7 +14,6 @@ import { PuiTableFooterComponent } from '../footer/table-footer.component';
 import { PuiTableRowComponent } from '../row/table-row.component';
 
 @Directive({
-    standalone: true,
     selector: '[puiTableCell]',
 })
 export class PuiTableCellDirective implements OnInit, AfterViewInit {

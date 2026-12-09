@@ -85,4 +85,3 @@ export const LongTextBigStepNumber: Story = {
         step: 9e5,
     },
 };
-

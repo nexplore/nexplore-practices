@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, TemplateRef, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, TemplateRef, input, output } from '@angular/core';
 import { PuiFormularInvalidError } from '@nexplore/practices-ng-forms';
 import { StatusError, StatusEventExt } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -12,8 +12,8 @@ export type StatusTemplateContext<TError = StatusError> = {
 };
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-status-toast',
-    standalone: true,
     templateUrl: './status-toast.component.html',
     imports: [PuiToastComponent, NgTemplateOutlet, PuiExpansionPanelComponent, TranslateModule],
 })

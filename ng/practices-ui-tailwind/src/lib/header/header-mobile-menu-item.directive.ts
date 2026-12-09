@@ -4,7 +4,6 @@ import { removeParentElementFromDom, wrapHostWithListItemElement } from '../util
 const className = 'cursor-pointer w-8 h-8 hover:animate-pop focus:animate-pop hover:text-black';
 
 @Directive({
-    standalone: true,
     selector: 'a[puiHeaderMobileMenuItem], button[puiHeaderMobileMenuItem]',
 })
 export class PuiHeaderMobileMenuItemDirective implements OnInit, OnDestroy {
@@ -22,4 +21,3 @@ export class PuiHeaderMobileMenuItemDirective implements OnInit, OnDestroy {
         removeParentElementFromDom(this._elementRef, this._renderer);
     }
 }
-

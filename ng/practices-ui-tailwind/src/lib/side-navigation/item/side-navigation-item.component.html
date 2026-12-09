@@ -13,14 +13,14 @@
         (click)="activate.emit($event)"
         (keyup.space)="activate.emit($event)"
         (keyup.enter)="activate.emit($event)"
-        [autofocus]="autofocus()"
+       
         [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
         [ariaCurrent]="active() || isRouteActive ? 'page' : undefined"
         [attr.aria-expanded]="expanded() ? 'true' : 'false'"
         class="text-h6 group relative flex w-full items-center justify-between py-4 no-underline outline-hidden"
         data-nav-btn
     >
-        <ng-container *ngTemplateOutlet="linkContent"></ng-container>
+        <ng-container *ngTemplateOutlet="linkContent" />
     </a>
 } @else {
     @if (routerLink() !== undefined && routerLink() !== null) {
@@ -38,14 +38,14 @@
             (click)="activate.emit($event)"
             (keyup.space)="activate.emit($event)"
             (keyup.enter)="activate.emit($event)"
-            [autofocus]="autofocus()"
+           
             [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
             [ariaCurrent]="active() || isRouteActive ? 'page' : undefined"
             [attr.aria-expanded]="expanded() ? 'true' : 'false'"
             class="text-h6 group relative flex w-full items-center justify-between py-4 no-underline outline-hidden"
             data-nav-btn
         >
-            <ng-container *ngTemplateOutlet="linkContent"></ng-container>
+            <ng-container *ngTemplateOutlet="linkContent" />
         </a>
     } @else {
         <button
@@ -58,14 +58,14 @@
             (click)="activate.emit($event)"
             (keyup.space)="activate.emit($event)"
             (keyup.enter)="activate.emit($event)"
-            [autofocus]="autofocus()"
+           
             [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
             [ariaCurrent]="active() || isRouteActive ? 'page' : undefined"
             [attr.aria-expanded]="expanded() ? 'true' : 'false'"
             class="text-h6 group relative flex w-full items-center justify-between py-4 text-left no-underline outline-hidden"
             data-nav-btn
         >
-            <ng-container *ngTemplateOutlet="linkContent"></ng-container>
+            <ng-container *ngTemplateOutlet="linkContent" />
         </button>
     }
 }
@@ -77,17 +77,15 @@
     <span class="flex-grow basis-full overflow-hidden text-ellipsis px-10">
         <span
             class="inline-block after:block after:scale-x-0 after:border-b after:transition-all after:duration-300 after:ease-in-out group-hover:after:scale-x-100 group-focus:after:scale-x-100 group-active:after:scale-x-100"
-            [ngClass]="{
-                'after:border-b-brand': active() || isRouteActive,
-            }"
-            ><ng-content></ng-content
-        ></span>
+            [class.after:border-b-brand]="active() || isRouteActive"
+            ><ng-content
+        /></span>
     </span>
 
     @if (canExpand()) {
         <pui-icon-arrow-breadcrumb
             class="duration-400 mr-8 flex h-6 w-6 shrink-0 basis-6 items-center justify-self-end transition-all ease-in-out group-hover:translate-x-2"
-            [ngClass]="{ 'fill-brand': expanded() }"
-        ></pui-icon-arrow-breadcrumb>
+            [class.fill-brand]="expanded()"
+        />
     }
 </ng-template>

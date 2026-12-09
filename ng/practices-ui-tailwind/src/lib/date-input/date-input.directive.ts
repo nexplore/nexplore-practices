@@ -5,7 +5,6 @@ import { PuiCalendarPickerInputDirective } from './calendar-picker-input.directi
 
 // TODO: Find a way to reuse more code for date-,month-, and year- input directives
 @Directive({
-    standalone: true,
     selector: 'input[puiInput][type="date"]',
     hostDirectives: [PuiCalendarPickerAnchorDirective.HOST_DIRECTIVE_FOR_INPUT, PuiCalendarPickerInputDirective],
 })
@@ -20,4 +19,3 @@ export class PuiDateInputDirective {
         });
     }
 }
-

@@ -59,7 +59,6 @@ export class MenuItemService implements OnDestroy {
     }
 }
 
-
 /**
  * Pushes the values of a menu-item directive's signal inputs into its `MenuItemService`.
  * Must be called in an injection context (e.g. a directive constructor or field initializer).

@@ -146,4 +146,3 @@ export const AlignLabelStart: Story = {
         asyncValidator: false,
     },
 };
-

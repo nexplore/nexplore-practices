@@ -9,7 +9,6 @@ function toSelectionArray<T>(value: T | T[] | null | undefined): T[] {
 
 @Directive({
     selector: '[puiSelectionMode], pui-table[selectionMode], pui-table[selectedItem], pui-table[selectedItems]',
-    standalone: true,
 })
 export class PuiSelectionDirective<T = unknown> {
     /** The selected item (single selection mode). Supports two-way binding `[(selectedItem)]`. */
@@ -99,7 +98,6 @@ export class PuiSelectionDirective<T = unknown> {
 
 @Directive({
     selector: '[puiSelectable], pui-table-row[selectable]',
-    standalone: true,
 })
 export class PuiSelectableDirective<T = unknown> {
     private _selection = inject<PuiSelectionDirective<T>>(PuiSelectionDirective);

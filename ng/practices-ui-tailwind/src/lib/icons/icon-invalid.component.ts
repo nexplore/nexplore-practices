@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PuiIconDirectiveBase } from './icon.directive';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-icon-invalid',
     styles: [
         `
@@ -39,4 +39,3 @@ import { PuiIconDirectiveBase } from './icon.directive';
     </svg>`,
 })
 export class PuiIconInvalidComponent extends PuiIconDirectiveBase {}
-

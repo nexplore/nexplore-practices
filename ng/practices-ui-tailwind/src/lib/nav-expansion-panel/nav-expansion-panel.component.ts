@@ -19,7 +19,6 @@ import { Subject } from 'rxjs';
 import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.component';
 
 @Component({
-    standalone: true,
     selector: 'pui-nav-expansion-panel',
     templateUrl: './nav-expansion-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

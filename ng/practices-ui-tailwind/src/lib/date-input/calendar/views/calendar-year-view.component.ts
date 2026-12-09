@@ -13,7 +13,6 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
     selector: 'pui-calendar-year-view',
     templateUrl: './calendar-year-view.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
     host: { '[class]': 'className' },
     imports: [
         PuiCalendarItemComponent,

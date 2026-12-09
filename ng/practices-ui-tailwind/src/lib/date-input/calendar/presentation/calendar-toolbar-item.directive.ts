@@ -2,7 +2,6 @@ import { Directive, computed, input } from '@angular/core';
 
 @Directive({
     selector: '[puiCalendarToolbarItem]',
-    standalone: true,
     host: {
         '[class]': 'className',
         '[class.cursor-not-allowed]': 'disabled()',

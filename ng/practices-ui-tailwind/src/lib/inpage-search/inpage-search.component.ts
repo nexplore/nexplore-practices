@@ -8,7 +8,6 @@ import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 
 @Component({
     selector: 'pui-inpage-search',
-    standalone: true,
     imports: [AsyncPipe, FormsModule, TranslateModule, PuiIconSearchComponent, PuiIconSpinnerComponent],
     templateUrl: './inpage-search.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,

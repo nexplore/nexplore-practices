@@ -31,4 +31,3 @@ export class PuiCalendarYearViewService {
         return `${startDecade} - ${endDecade}`;
     }
 }
-

@@ -33,7 +33,6 @@ const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-tra
  * For search, multiple selection or items loaded from a server use `pui-combobox`.
  */
 @Directive({
-    standalone: true,
     selector: 'select[puiInput]',
     providers: [DestroyService],
     host: {

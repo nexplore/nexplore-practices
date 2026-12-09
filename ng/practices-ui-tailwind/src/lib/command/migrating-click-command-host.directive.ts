@@ -37,7 +37,6 @@ const MAPPED_STATUS_OPTION_KEYS = [
  */
 @Directive({
     selector: '[puiMigratingClickCommandHostDirective]',
-    standalone: true,
     providers: [DestroyService],
     hostDirectives: [forwardRef(() => PuiLegacyClickCommandDirective), PuiClickCommandDirective],
 })

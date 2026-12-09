@@ -26,7 +26,6 @@ const inactiveClassNames =
     'border-b-0 after:block after:border-b-2 after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100';
 
 @Directive({
-    standalone: true,
     selector: 'button[puiHeaderLanguageMenuItem]',
 })
 export class PuiHeaderLanguageMenuItemDirective implements OnInit, AfterViewInit {

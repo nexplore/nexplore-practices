@@ -38,7 +38,6 @@ export type TableInteractionEvent =
 type ViewSourceWithOptions = [TableViewSource<any>, StatusProgressOptions | null | undefined];
 
 @Component({
-    standalone: true,
     selector: 'pui-table',
     templateUrl: './table.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
