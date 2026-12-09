@@ -110,7 +110,15 @@ ng add @nexplore/practices-ui-tailwind
    added in front of your styles, because Tailwind CSS 4 does not process Sass/Less
 3. adds the `@tailwindcss/postcss` plugin to `.postcssrc.json` (created if needed) and `tailwindcss`,
    `@tailwindcss/postcss` and `postcss` to the `devDependencies`
-4. adds `providePracticesTailwind()` to the root providers (`app.config.ts`); skip it with `--skip-provider`
+4. adds to the root providers (`app.config.ts`), each only if the app does not call it yet; skip all of them with
+   `--skip-provider`:
+    - `providePracticesTailwind()`
+    - `provideTranslateService(...)` with `PracticesTailwindTranslateLoader`, which serves the English and German
+      default texts of the components (`Practices.*` keys)
+    - `providePractices()` from `@nexplore/practices-ui` (title service used by the side navigation and breadcrumbs)
+
+An app with its own translations merges `PRACTICES_TAILWIND_TRANSLATIONS[lang]` (exported by the package) into what its
+loader returns; keys the app translates itself win.
 
 Running `ng add` again changes nothing that is already set up and keeps the destination of the first run.
 

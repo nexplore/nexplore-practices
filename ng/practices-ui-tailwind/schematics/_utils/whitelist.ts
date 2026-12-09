@@ -22,7 +22,12 @@ const excludedPatterns: string[] = [
  * Files compiled into the package entry (`src/foundation.ts`): providers and the configuration tokens. Apps import them
  * from the package, so copied components and `providePracticesTailwind()` share the same tokens. They are never copied.
  */
-const foundationFiles: string[] = ['src/foundation.ts', 'src/lib/form/form.config.ts', 'src/lib/popup/types.ts'];
+const foundationFiles: string[] = [
+    'src/foundation.ts',
+    'src/foundation-translations.ts',
+    'src/lib/form/form.config.ts',
+    'src/lib/popup/types.ts',
+];
 
 export function isFoundationFile(originalAbs: string): boolean {
     return foundationFiles.includes(originalAbs);

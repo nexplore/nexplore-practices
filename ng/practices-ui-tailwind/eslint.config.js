@@ -2,26 +2,25 @@ const nx = require('@nx/eslint-plugin');
 const baseConfig = require('../eslint.config.js');
 
 module.exports = [
+    ...nx.configs['flat/angular'],
+    ...nx.configs['flat/angular-template'],
+    ...baseConfig,
+    // after the base config, which configures the same rule for all projects
     {
         files: ['**/*.json'],
         rules: {
             '@nx/dependency-checks': [
                 'error',
                 {
-                    ignoredFiles: [
-                        '{projectRoot}/**/*.spec.ts',
-                        '{projectRoot}/**/schematics/**/*.ts',
-                        '{projectRoot}/**/tools/**/*.ts',
-                        '{projectRoot}/eslint.config.{js,cjs,mjs}',
-                    ],
+                    // The schematics count: they use the devkit, ts-morph and minimatch at runtime
+                    ignoredFiles: ['{projectRoot}/**/*.spec.ts', '{projectRoot}/eslint.config.{js,cjs,mjs}'],
+                    // The app's CSS build uses it for the shipped stylesheets, no code imports it
+                    ignoredDependencies: ['tailwindcss'],
                 },
             ],
         },
         languageOptions: { parser: require('jsonc-eslint-parser') },
     },
-    ...nx.configs['flat/angular'],
-    ...nx.configs['flat/angular-template'],
-    ...baseConfig,
     {
         ignores: ['**/icons/*.ts', '**/schematics/**/*.ts'],
     },

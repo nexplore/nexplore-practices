@@ -55,7 +55,12 @@ function seed(opts: SeedOptions = {}): UnitTestTree {
     host.create('/angular.json', JSON.stringify(angularJson(styles), null, 2));
     host.create(
         '/package.json',
-        JSON.stringify({ name: 'app', version: '0.0.0', dependencies: {}, devDependencies: opts.devDependencies ?? {} }),
+        JSON.stringify({
+            name: 'app',
+            version: '0.0.0',
+            dependencies: {},
+            devDependencies: opts.devDependencies ?? {},
+        }),
     );
     host.create('/src/main.ts', MAIN_TS);
     host.create('/src/app/app.config.ts', APP_CONFIG);
@@ -75,7 +80,11 @@ function seedSnapshot(host: HostTree) {
             version: 'test',
             components: {
                 shell: { files: ['src/lib/shell/shell.ts'], deps: [], externalDependencies: [] },
-                providers: { files: ['src/lib/providers/practices-tailwind.providers.ts'], deps: [], externalDependencies: [] },
+                providers: {
+                    files: ['src/lib/providers/practices-tailwind.providers.ts'],
+                    deps: [],
+                    externalDependencies: [],
+                },
             },
             groups: {},
             externalDependencyVersions: {},
@@ -190,7 +199,9 @@ describe('ng-add schematic', () => {
         it('uses the requested theme', async () => {
             const tree = await runner.runSchematic('ng-add', { theme: 'theme-nexplore.css' }, seed());
 
-            expect(tree.readContent('/src/styles.css')).toContain("@import './practices-ui-tailwind/theme-nexplore.css';");
+            expect(tree.readContent('/src/styles.css')).toContain(
+                "@import './practices-ui-tailwind/theme-nexplore.css';",
+            );
             expect(tree.exists('/src/practices-ui-tailwind/theme-nexplore.css')).toBe(true);
         });
     });
@@ -259,7 +270,10 @@ describe('ng-add schematic', () => {
 
     describe('app with a Sass stylesheet', () => {
         const sassApp = () =>
-            seed({ styles: ['src/styles.scss'], styleFiles: { '/src/styles.scss': '$c: red;\nbody { color: $c; }\n' } });
+            seed({
+                styles: ['src/styles.scss'],
+                styleFiles: { '/src/styles.scss': '$c: red;\nbody { color: $c; }\n' },
+            });
 
         it('leaves the Sass file alone and registers a dedicated CSS entry in front of it', async () => {
             const tree = await runner.runSchematic('ng-add', {}, sassApp());
@@ -315,6 +329,37 @@ describe('ng-add schematic', () => {
             const second = await runner.runSchematic('ng-add', {}, first);
 
             expect(second.readContent('/src/app/app.config.ts').match(/providePracticesTailwind\(/g)).toHaveLength(1);
+        });
+
+        it('adds the translate service with the default texts and providePractices()', async () => {
+            const tree = await runner.runSchematic('ng-add', {}, seed());
+            const config = tree.readContent('/src/app/app.config.ts');
+
+            expect(config).toContain(
+                "provideTranslateService({ lang: 'en', fallbackLang: 'en', loader: provideTranslateLoader(PracticesTailwindTranslateLoader) })",
+            );
+            expect(config).toMatch(/import \{[^}]*provideTranslateService[^}]*\} from '@ngx-translate\/core'/);
+            expect(config).toMatch(
+                /import \{[^}]*PracticesTailwindTranslateLoader[^}]*\} from '@nexplore\/practices-ui-tailwind'/,
+            );
+            expect(config).toContain('providePractices()');
+            expect(config).toContain("from '@nexplore/practices-ui'");
+        });
+
+        it('keeps a translate setup and providePractices() of the app and adds nothing twice', async () => {
+            const app = seed();
+            const original = app.readContent('/src/app/app.config.ts');
+            app.overwrite(
+                '/src/app/app.config.ts',
+                original.replace('providers: [', 'providers: [provideTranslateService(), providePractices({}), '),
+            );
+            const first = await runner.runSchematic('ng-add', {}, app);
+            const second = await runner.runSchematic('ng-add', {}, first);
+            const config = second.readContent('/src/app/app.config.ts');
+
+            expect(config.match(/provideTranslateService\(/g)).toHaveLength(1);
+            expect(config.match(/providePractices\(/g)).toHaveLength(1);
+            expect(config).not.toContain('PracticesTailwindTranslateLoader');
         });
 
         it('does not touch the app config with skipProvider', async () => {

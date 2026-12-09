@@ -4,7 +4,7 @@
     "schematics": "./schematics/collection.json",
     "scripts": {
         "prepack:snapshot": "node ./schematics/tools/copy-snapshot.cjs",
-        "gen:manifest": "ts-node --project schematics/tsconfig.manifest.json schematics/tools/generate-manifest.ts",
+        "gen:manifest": "node schematics/tools/generate-manifest.ts",
         "build:schematics": "npm run prepack:snapshot && npm run gen:manifest && tsc -p tsconfig.schematics.json",
         "postbuild": "npm run build:schematics"
     },
@@ -40,9 +40,6 @@
         "minimatch": "^9.0.3",
         "ts-morph": "^27.0.0",
         "fast-glob": "^3.3.3"
-    },
-    "devDependencies": {
-        "ts-node": "^10.9.2"
     },
     "exports": {
         "./styles.css": {

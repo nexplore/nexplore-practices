@@ -57,3 +57,4 @@ export const providePracticesTailwind = (config?: PracticesTailwindConfig): Prov
 
 export { FORM_CONFIG, providePuiFormConfig, type FormConfig } from './lib/form/form.config';
 export { PUIBE_MODAL_CONFIG, type PuiModalConfig } from './lib/popup/types';
+export { PRACTICES_TAILWIND_TRANSLATIONS, PracticesTailwindTranslateLoader } from './foundation-translations';

@@ -22,6 +22,8 @@ type NgAddOptions = JsonObject & {
 };
 
 const PROVIDER = 'providePracticesTailwind';
+const TRANSLATE_PKG = '@ngx-translate/core';
+const PRACTICES_UI_PKG = '@nexplore/practices-ui';
 
 /**
  * Sets an application up for the library: Tailwind CSS, theme, base styles and the root provider.
@@ -50,20 +52,50 @@ export function ngAdd(options: NgAddOptions): Rule {
             `[ng-add] Done. Add components with: ng generate ${LIB_PKG_NAME}:add-component --names button${projectOption}`,
         );
 
-        if (options.skipProvider || !app.name || hasProvider(tree, app)) return noop();
-        return chain([
-            addRootProvider(app.name, ({ code, external }) => code`${external(PROVIDER, LIB_PKG_NAME)}()`),
-            () => context.logger.info(`[ng-add] Added ${PROVIDER}() to the root providers`),
-        ]);
+        if (options.skipProvider || !app.name) return noop();
+        const appName = app.name;
+        const rules: Rule[] = [];
+        if (!callsAny(tree, app, [PROVIDER])) {
+            rules.push(
+                addRootProvider(appName, ({ code, external }) => code`${external(PROVIDER, LIB_PKG_NAME)}()`),
+                () => context.logger.info(`[ng-add] Added ${PROVIDER}() to the root providers`),
+            );
+        }
+        // The components translate their labels with ngx-translate; without a setup they would show the raw keys
+        if (!callsAny(tree, app, ['provideTranslateService', 'TranslateModule.forRoot'])) {
+            rules.push(
+                addRootProvider(
+                    appName,
+                    ({ code, external }) =>
+                        code`${external('provideTranslateService', TRANSLATE_PKG)}({ lang: 'en', fallbackLang: 'en', loader: ${external('provideTranslateLoader', TRANSLATE_PKG)}(${external('PracticesTailwindTranslateLoader', LIB_PKG_NAME)}) })`,
+                ),
+                () =>
+                    context.logger.info(
+                        '[ng-add] Added provideTranslateService() with the default texts of the library',
+                    ),
+            );
+        }
+        // providePractices() provides the TitleService (page titles, breadcrumbs of the side navigation)
+        if (!callsAny(tree, app, ['providePractices'])) {
+            rules.push(
+                addRootProvider(
+                    appName,
+                    ({ code, external }) => code`${external('providePractices', PRACTICES_UI_PKG)}()`,
+                ),
+                () => context.logger.info('[ng-add] Added providePractices() to the root providers'),
+            );
+        }
+        return rules.length ? chain(rules) : noop();
     };
 }
 
-/** True if any source file of the application already calls the provider (e.g. from an earlier run). */
-function hasProvider(tree: Tree, app: Application): boolean {
+/** True if any source file of the application already calls one of the functions (e.g. from an earlier run). */
+function callsAny(tree: Tree, app: Application, functions: string[]): boolean {
     let found = false;
     tree.getDir('/' + app.sourceRoot).visit((file) => {
         if (found || !file.endsWith('.ts') || file.endsWith('.spec.ts')) return;
-        if (tree.readText(file).includes(PROVIDER + '(')) found = true;
+        const text = tree.readText(file);
+        if (functions.some((fn) => text.includes(fn + '('))) found = true;
     });
     return found;
 }
