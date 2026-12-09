@@ -178,32 +178,22 @@ The examples below import components from `@nexplore/practices-ui-tailwind` for 
 Configure the library in your application's bootstrap process:
 
 ```typescript
-// main.ts
-import { bootstrapApplication } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { importProvidersFrom } from '@angular/core';
+// app.config.ts
+import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { providePractices } from '@nexplore/practices-ui';
-import { PracticesTailwindShellModule, providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
-import { TranslateModule } from '@ngx-translate/core';
+import { providePracticesTailwind } from './practices-ui-tailwind/lib/providers/practices-tailwind.providers'; // or from the package before `popup` is added
+import { provideTranslateService } from '@ngx-translate/core';
 
-import { AppComponent } from './app/app.component';
-import { APP_ROUTES } from './app/app.routes';
+import { APP_ROUTES } from './app.routes';
 
-bootstrapApplication(AppComponent, {
+export const appConfig: ApplicationConfig = {
     providers: [
+        provideZonelessChangeDetection(),
         provideRouter(APP_ROUTES),
-        importProvidersFrom(TranslateModule.forRoot(), BrowserAnimationsModule, PracticesTailwindShellModule),
+        provideTranslateService(),
         // Configure the core Practices services
         providePractices({
-            rewriteResourceConfig: {
-                rewriteTypeConfig: {
-                    Base: {
-                        rewriteTo: 'Other',
-                        fallbackTo: 'Fallback',
-                    },
-                },
-            },
             titleServiceConfig: {
                 titleTransformer: (title) => title + ' | My Application',
                 autoSetBreadcrumbTitle: true,
@@ -213,7 +203,7 @@ bootstrapApplication(AppComponent, {
         // Enable the Nexplore Practices Tailwind UI components
         providePracticesTailwind(),
     ],
-});
+};
 ```
 
 ### Application Shell Setup
@@ -386,7 +376,7 @@ The form components include:
     - Date inputs: `<input puiInput type="date">`
     - File inputs: `<input puiInput type="file">`
     - Select without search: `<select puiInput>`, a native select styled with `appearance: base-select` ([story](./src/lib/select/select.stories.ts))
-- Select with search, multiple selection, option groups or a `SelectViewSource`: `<pui-combobox puiInput>` ([component](./src/lib/combobox/combobox.component.ts)), built on [Angular Aria](https://angular.dev/guide/aria/overview). Moving from ng-select: see the [migration guide](../../docs/Practices.Ui/MigrationGuides.md#practices-ui-tailwind-selects-without-ng-select)
+    - Select with search, multiple selection, option groups or a `SelectViewSource`: `<pui-combobox puiInput>` ([component](./src/lib/combobox/combobox.component.ts)), see [Selects](#selects)
 
 4. **Checkboxes and Radio Buttons**
     - Individual checkboxes: `<pui-checkbox>`
@@ -400,6 +390,36 @@ The form components include:
     - Button sizes: Standard and `large-round` for round buttons
 
 All form components work with both template-driven and reactive forms approaches.
+
+### Selects
+
+Two select controls, both styled by `puiInput` inside a `pui-form-field`:
+
+- **Native select** (`<select puiInput>`, `PuiSelectDirective`) for a single value from a short static list. It is
+  styled with `appearance: base-select` (customizable select, Chromium 135+, Safari 27+). An empty first option is the
+  "no selection" entry, `<optgroup>` groups options, and options may contain markup.
+- **`pui-combobox`** (`PuiComboboxComponent`, built on [Angular Aria](https://angular.dev/guide/aria/overview)) for
+  search, multiple selection, grouping and view sources: `items`, `bindLabel`, `bindValue`, `groupBy`, `multiple`,
+  `searchable`, `clearable`, `loading`, `placeholder`, `[puiSelectViewSource]`, `[(expanded)]`, and
+  `[filterLocally]="false"` with `(searchTextChange)` for server-side search. Custom option markup goes into
+  `<ng-template puiComboboxOption let-item let-selected="selected">`.
+
+```html
+<select puiInput>
+    <option [ngValue]="null"></option>
+    @for (type of types; track type.value) {
+    <option [ngValue]="type.value">{{ type.label }}</option>
+    }
+</select>
+
+<pui-combobox puiInput [items]="foods" bindLabel="name" bindValue="id" [multiple]="true">
+    <ng-template puiComboboxOption let-item>{{ item.name }} ({{ item.category }})</ng-template>
+</pui-combobox>
+```
+
+The combobox uses the translation keys `Practices.Labels_Select_NotFound` (no results), `Practices.Labels_Select_Remove`
+(button that removes a selected item) and `Practices.Labels_Pending` (loading). Keyboard behaviour follows the
+WAI-ARIA combobox and listbox patterns.
 
 ### Data Display Components
 
@@ -636,11 +656,7 @@ export class MyComponent {
     // Command patterns that work automatically with Status Hub:
 
     // 1. Action command - already configured with appropriate status defaults
-    protected readonly saveCommand = command.action(() =>
-        this._httpClient.post('/api/data', {
-            /* your data */
-        }),
-    );
+    protected readonly saveCommand = command.action(() => this._httpClient.post('/api/data', {/* your data */}));
 
     // 2. Signal-triggered query - for data that depends on an input
     public readonly idSignal = input.required<string>({ alias: 'id' });
@@ -678,10 +694,7 @@ export class MyComponent {
 
     // You can customize status options when needed (but defaults are usually sufficient)
     protected readonly customizedCommand = command.action(
-        () =>
-            this._httpClient.post('/api/important-data', {
-                /* data */
-            }),
+        () => this._httpClient.post('/api/important-data', {/* data */}),
         {
             status: {
                 progressMessage: 'Processing critical data...',
@@ -929,4 +942,3 @@ The library provides convenient modules for importing related components:
 - `PracticesTailwindFlyoutModule` - Flyout sidebar components
 
 All components are also available as standalone components, allowing for fine-grained imports when using Angular's standalone component pattern.
-
