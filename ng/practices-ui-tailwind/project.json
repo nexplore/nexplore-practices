@@ -41,7 +41,8 @@
                     "-d",
                     "practices-ui-tailwind"
                 ],
-                "port": 6006
+                "port": 6006,
+                "experimentalZoneless": true
             },
             "readyWhen": {
                 "port": "{env.SBCONFIG_PORT ?? options.port ?? 9009}",
@@ -66,7 +67,8 @@
                     "-d",
                     "practices-ui-tailwind"
                 ],
-                "outputDir": "dist/storybook/practices-ui-tailwind"
+                "outputDir": "dist/storybook/practices-ui-tailwind",
+                "experimentalZoneless": true
             }
         },
         "static-storybook": {

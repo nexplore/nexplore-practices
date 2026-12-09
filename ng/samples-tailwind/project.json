@@ -11,7 +11,7 @@
             "options": {
                 "outputPath": "dist/samples-tailwind",
                 "index": "samples-tailwind/src/index.html",
-                "polyfills": ["samples-tailwind/src/polyfills.ts"],
+                "polyfills": [],
                 "tsConfig": "samples-tailwind/tsconfig.app.json",
                 "assets": ["samples-tailwind/src/favicon.ico", "samples-tailwind/src/assets"],
                 "styles": ["samples-tailwind/src/styles.css"],
