@@ -12,7 +12,7 @@
         class="pr-pui-controlsize placeholder:text-dark-gray placeholder-shown:text-dark-gray h-10 w-full bg-white pl-6 text-black"
         type="text"
         [placeholder]="placeholder() ?? ('Practices.Labels_Search' | translate)"
-        [ngModel]="searchTerm$ | async"
+        [ngModel]="value()"
         (ngModelChange)="onSearchTermChange($event)"
     />
 </div>

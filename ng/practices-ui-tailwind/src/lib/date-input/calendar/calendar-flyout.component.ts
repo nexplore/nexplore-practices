@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { A11yModule } from '@angular/cdk/a11y';
@@ -17,10 +17,9 @@ import { PuiCalendarToolbarItemDirective } from './presentation/calendar-toolbar
         TranslateModule,
         PuiIconCloseComponent,
     ],
-    providers: [],
 })
 export class PuiCalendarFlyoutComponent {
     readonly calendar = viewChild.required(PuiCalendarComponent);
 
-    readonly cancelClick = new EventEmitter<void>();
+    readonly cancelClick = output<void>();
 }

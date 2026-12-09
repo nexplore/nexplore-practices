@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { add } from 'date-fns/add';
 import { format } from 'date-fns/format';
@@ -12,7 +13,7 @@ import { setDay } from 'date-fns/setDay';
 import { startOfWeek } from 'date-fns/startOfWeek';
 import { startOfYear } from 'date-fns/startOfYear';
 import { Locale } from 'date-fns';
-import { distinctUntilChanged, filter, startWith } from 'rxjs';
+import { EMPTY, distinctUntilChanged, filter, map, startWith } from 'rxjs';
 
 const dateParseFormats = ['d.M.yy', 'd.M.yyyy', 'dd-MM-yyyy'];
 
@@ -77,36 +78,32 @@ export enum DateFormat {
     DATE_LONG_MONTH_DAY_YEAR_AND_WEEKDAY = 'PPP, cccc',
 }
 
+const localesByLanguage: Record<string, Locale> = {
+    de: de,
+    'de-ch': de,
+    fr: frCH,
+    'fr-ch': frCH,
+    en: enUS,
+    'en-us': enUS,
+};
+
 @Injectable({ providedIn: 'root' })
 export class DateService {
-    private translateService = inject(TranslateService, { optional: true });
+    private readonly _translateService = inject(TranslateService, { optional: true });
 
-    // Initialize with a default to satisfy strictPropertyInitialization and ensure formatting works before any language event fires.
-    locale: Locale = enUS;
-    constructor() {
-        this.translateService?.onLangChange
-            .pipe(
-                startWith({ lang: this.translateService.currentLang }),
-                distinctUntilChanged((a, b) => a.lang === b.lang),
-                filter((v) => !!v),
-            )
-            .subscribe((ev) => {
-                switch (ev.lang) {
-                    case 'de':
-                    case 'de-ch':
-                        this.locale = de;
-                        break;
-                    case 'fr':
-                    case 'fr-ch':
-                        this.locale = frCH;
-                        break;
-                    case 'en':
-                    case 'en-us':
-                        this.locale = enUS;
-                        break;
-                }
-                // TODO: How do we load date locales (staticly?)
-            });
+    /** The date-fns locale of the current language (English until a language is set). Read in computed signals, date labels follow language changes. */
+    private readonly _locale = toSignal(
+        (this._translateService?.onLangChange ?? EMPTY).pipe(
+            startWith({ lang: this._translateService?.currentLang }),
+            map(({ lang }) => localesByLanguage[lang ?? ''] ?? null),
+            filter((locale): locale is Locale => locale != null),
+            distinctUntilChanged(),
+        ),
+        { initialValue: enUS },
+    );
+
+    get locale(): Locale {
+        return this._locale();
     }
 
     parseOrDefault = (text: DateInput, defaultDate: Date) => this.parse(text) ?? defaultDate;

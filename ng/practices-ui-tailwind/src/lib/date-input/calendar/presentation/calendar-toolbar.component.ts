@@ -1,12 +1,9 @@
-import { ChangeDetectionStrategy, Component, HostBinding } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-calendar-toolbar',
     templateUrl: './calendar-toolbar.component.html',
-    imports: [],
+    host: { class: 'flex items-center justify-between gap-1' },
 })
-export class PuiCalendarToolbarComponent {
-    @HostBinding('class')
-    readonly className = 'flex items-center justify-between gap-1';
-}
+export class PuiCalendarToolbarComponent {}

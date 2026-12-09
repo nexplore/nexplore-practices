@@ -1,7 +1,6 @@
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { ElementRef, Injectable, inject } from '@angular/core';
-import { takeUntil } from 'rxjs';
 import { PuiCalendarFlyoutComponent } from '../calendar/calendar-flyout.component';
 import { PuiCalendarComponent } from '../calendar/calendar.component';
 
@@ -72,9 +71,7 @@ export class PuiCalendarFlyoutService {
             closeHandler();
         });
 
-        _calendarOverlayRef.instance.cancelClick.pipe(takeUntil(overlayRef.detachments())).subscribe(() => {
-            closeHandler();
-        });
+        _calendarOverlayRef.instance.cancelClick.subscribe(() => closeHandler());
 
         const calendar = _calendarOverlayRef.instance.calendar();
 

@@ -2,59 +2,43 @@ import {
     DestroyRef,
     Directive,
     ElementRef,
-    HostListener,
-    OnInit,
+    OutputRefSubscription,
     computed,
     inject,
     input,
     output,
     signal,
 } from '@angular/core';
-import { outputToObservable } from '@angular/core/rxjs-interop';
-import { DestroyService } from '@nexplore/practices-ui';
-import { EMPTY, Observable, filter, switchMap, takeUntil } from 'rxjs';
-import { setHostAttr } from '../util/utils';
-import { AllowedViewModesArray, CalendarViewMode } from './calendar/calendar.component';
+import { AllowedViewModesArray, CalendarViewMode, PuiCalendarComponent } from './calendar/calendar.component';
 import { PuiCalendarFlyoutRef, PuiCalendarFlyoutService } from './services/calendar-flyout.service';
 import { CalendarPeriodType, DateInput, PuiCalendarPeriodService } from './services/calendar-period.service';
 
+/**
+ * Opens the calendar flyout for an input (used as host directive by the date, month and year inputs).
+ * @internal
+ */
 @Directive({
     selector: '[puiCalendarPickerAnchor]',
-    providers: [DestroyService],
+    host: {
+        '[attr.autocomplete]': 'disableCalendar() ? null : "off"',
+        '[attr.aria-haspopup]': 'disableCalendar() ? null : "dialog"',
+        '[attr.aria-expanded]': 'disableCalendar() ? null : isOpen() ? "true" : "false"',
+        '[attr.aria-controls]': 'calendarId()',
+        '[attr.aria-label]': 'ariaLabel()',
+        '(keydown)': 'onKeydown($event)',
+        '(blur)': 'onBlur($event)',
+    },
 })
-/** @internal */
-export class PuiCalendarPickerAnchorDirective implements OnInit {
-    @HostListener('keydown', ['$event'])
-    onKeydown(ev: KeyboardEvent) {
-        if (ev.code === 'Enter' || ev.code === 'Space') {
-            ev.preventDefault();
-            if (!this.disableCalendarKeyboardActivation()) {
-                this.toggleOverlayAndApplyPreviewDate({ side: 'start', initiator: 'keyboard' });
-            } else if (this._flyoutRef) {
-                this._applyPreviewDate();
-                this.closeOverlay();
-            }
-        } else if (ev.code === 'Escape') {
-            this.closeOverlay();
-        }
-    }
-
-    @HostListener('blur', ['$event'])
-    onBlur(ev: FocusEvent) {
-        // If we have an open overlay, close it (unless it is the next focused target)
-        if (!!this._flyoutRef && !this._flyoutRef?.calendar.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget)) {
-            this.closeOverlay();
-        }
-    }
-
+export class PuiCalendarPickerAnchorDirective {
     private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly _calendarFlyoutService = inject(PuiCalendarFlyoutService);
     private readonly _calendarPeriodService = inject(PuiCalendarPeriodService);
-    private readonly _destroy$ = inject(DestroyService);
+
+    private readonly _flyoutRef = signal<PuiCalendarFlyoutRef | null>(null);
+    private readonly _date = signal<Date | null>(null);
+    /** The date the user navigated to with the keyboard, applied when the calendar is closed with ENTER or SPACE. */
     private _previewDate: Date | null = null;
-    private _date: Date | null = null;
-    private _flyoutRef: PuiCalendarFlyoutRef | null = null;
-    private _isDestroyed = false;
+    private _destroyed = false;
 
     static readonly HOST_DIRECTIVE_FOR_INPUT = {
         directive: PuiCalendarPickerAnchorDirective,
@@ -115,88 +99,55 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
         this._calendarPeriodService.parse(this.type(), this.max() ?? null, { strict: true }),
     );
 
+    /** Whether the calendar flyout is open. */
+    readonly isOpen = computed(() => !!this._flyoutRef());
+
+    /** The id of the open calendar. */
+    protected readonly calendarId = signal<string | null>(null);
+
+    /** While the calendar is open, the date the user navigated to with the keyboard. */
+    protected readonly ariaLabel = signal<string | null>(null);
+
     readonly calendarOpenChange = output<boolean>();
 
     readonly calendarDateChange = output<Date>();
 
-    /** `calendarOpenChange` as observable */
-    readonly calendarOpenChange$ = outputToObservable(this.calendarOpenChange);
-
-    /** `calendarDateChange` as observable */
-    readonly calendarDateChange$ = outputToObservable(this.calendarDateChange);
+    constructor() {
+        inject(DestroyRef).onDestroy(() => {
+            this._destroyed = true;
+            this.closeOverlay();
+        });
+    }
 
     /** Sets the allowed view modes that are used, if `calendarAllowedViewModes` is not bound. */
     setDefaultCalendarAllowedViewModes(value: AllowedViewModesArray) {
         this._defaultCalendarAllowedViewModes.set(value);
     }
 
-    constructor() {
-        inject(DestroyRef).onDestroy(() => (this._isDestroyed = true));
+    protected onKeydown(ev: KeyboardEvent) {
+        if (ev.code === 'Enter' || ev.code === 'Space') {
+            ev.preventDefault();
+            if (!this.disableCalendarKeyboardActivation()) {
+                this.toggleOverlayAndApplyPreviewDate({ side: 'start', initiator: 'keyboard' });
+            } else if (this.isOpen()) {
+                this._applyPreviewDate();
+                this.closeOverlay();
+            }
+        } else if (ev.code === 'Escape') {
+            this.closeOverlay();
+        }
     }
 
-    ngOnInit() {
-        const disableCalendar = this.disableCalendar();
-        setHostAttr('autocomplete', !disableCalendar && 'off', this._elementRef);
-        setHostAttr('aria-haspopup', !disableCalendar && 'dialog', this._elementRef);
-
-        const overlayOpenChange$ = this.calendarOpenChange$.pipe(takeUntil(this._destroy$));
-
-        const _overlayOpenChangeSubscription = overlayOpenChange$
-            .pipe(
-                switchMap((open) => {
-                    const calendar = this._flyoutRef?.calendar;
-
-                    setHostAttr('aria-controls', (open && calendar?.getNativeElement().id) ?? false, this._elementRef);
-                    setHostAttr('aria-haspopup', open && 'dialog', this._elementRef);
-                    setHostAttr('aria-expanded', open ? 'true' : 'false', this._elementRef);
-                    setHostAttr('aria-label', open && '', this._elementRef);
-
-                    if (open) {
-                        if (calendar) {
-                            calendar.setSelectedDate(this.getDate() ?? undefined);
-                            calendar.setId(this._elementRef.nativeElement.id + '-datepicker');
-                        }
-
-                        return new Observable(() => {
-                            this._previewDate = null;
-                            const subscriptions = calendar
-                                ? [
-                                      calendar.selectedDateChange.subscribe((newDate) => {
-                                          this._setNewDate(newDate);
-                                      }),
-                                      calendar.clickDate.subscribe(() => {
-                                          this.closeOverlay();
-                                          this._elementRef.nativeElement.focus();
-                                      }),
-                                      calendar.keyboardNavigateDate.subscribe((date) => {
-                                          this._previewDate = date;
-                                          setHostAttr(
-                                              'aria-label',
-                                              this._calendarPeriodService.format(this.type(), date),
-                                              this._elementRef,
-                                          );
-                                      }),
-                                  ]
-                                : [];
-
-                            return () => {
-                                subscriptions.forEach((s) => s.unsubscribe());
-                            };
-                        });
-                    } else {
-                        return EMPTY;
-                    }
-                }),
-            )
-            .subscribe();
-    }
-
-    isOpen() {
-        return !!this._flyoutRef;
+    protected onBlur(ev: FocusEvent) {
+        // If we have an open overlay, close it (unless it is the next focused target)
+        const flyoutRef = this._flyoutRef();
+        if (flyoutRef && !flyoutRef.calendar.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget)) {
+            this.closeOverlay();
+        }
     }
 
     toggleOverlayAndApplyPreviewDate(options: { side: 'start' | 'end'; initiator: 'button' | 'keyboard' }) {
-        if (this._flyoutRef) {
+        if (this.isOpen()) {
             this._applyPreviewDate();
             this.closeOverlay();
         } else {
@@ -205,83 +156,106 @@ export class PuiCalendarPickerAnchorDirective implements OnInit {
     }
 
     openOverlay({ side, initiator }: { side: 'start' | 'end'; initiator: 'button' | 'keyboard' }) {
-        if (this._flyoutRef || this.disableCalendar()) {
+        if (this.isOpen() || this.disableCalendar()) {
             return;
         }
 
-        this._flyoutRef = this._calendarFlyoutService.openCalendarFlyout({
+        let subscriptions: OutputRefSubscription[] = [];
+        const flyoutRef = this._calendarFlyoutService.openCalendarFlyout({
             side,
             anchorRef: this._elementRef,
             configureCalendar: (calendar) => {
-                calendar.setSelectedDate(this.getDate() ?? undefined);
-                calendar.setMin(this.minDate());
-                calendar.setMax(this.maxDate());
-                const calendarAllowedViewModes = this.effectiveCalendarAllowedViewModes();
-                if (calendarAllowedViewModes) {
-                    calendar.allowedViewModesSignal.set(calendarAllowedViewModes);
-                }
-                const calendarViewMode = this.calendarViewMode();
-                if (calendarViewMode) {
-                    calendar.setViewMode(calendarViewMode);
-                }
-                const type = this.type();
-                if (type) {
-                    calendar.setSelectionMode(type);
-                }
-                const calendarHideWeekLabels = this.calendarHideWeekLabels();
-                if (calendarHideWeekLabels !== undefined) {
-                    calendar.hideWeekLabelsSignal.set(calendarHideWeekLabels);
-                }
-                const calendarHideTodayButton = this.calendarHideTodayButton();
-                if (calendarHideTodayButton !== undefined) {
-                    calendar.hideTodayButtonSignal.set(calendarHideTodayButton);
-                }
-                const calendarInitialDate = this.calendarInitialDate();
-                if (calendarInitialDate !== undefined) {
-                    calendar.setInitialDate(calendarInitialDate);
-                }
-
-                const _keyboardSubmitSubscription = outputToObservable(calendar.keyboardSubmit)
-                    .pipe(takeUntil(this.calendarOpenChange$.pipe(filter((open) => !open))))
-                    .subscribe((date) => {
-                        if (date) {
-                            this._setNewDate(date);
-                        }
-
-                        this.closeOverlay();
-
-                        if (initiator === 'keyboard') {
-                            setTimeout(() => {
-                                this._elementRef.nativeElement.focus();
-                            });
-                        }
-                    });
+                this._configureCalendar(calendar);
+                subscriptions = this._subscribeToCalendar(calendar, initiator);
             },
             onClose: () => {
+                subscriptions.forEach((subscription) => subscription.unsubscribe());
+                this._flyoutRef.set(null);
+                this.calendarId.set(null);
+                this.ariaLabel.set(null);
                 // The flyout may outlive this directive, emitting on a destroyed output would throw
-                if (!this._isDestroyed) {
+                if (!this._destroyed) {
                     this.calendarOpenChange.emit(false);
                 }
-                this._flyoutRef = null;
             },
         });
 
+        this._flyoutRef.set(flyoutRef);
+        this._previewDate = null;
+        this.ariaLabel.set('');
         this.calendarOpenChange.emit(true);
     }
 
     closeOverlay() {
-        this._flyoutRef?.close();
+        this._flyoutRef()?.close();
     }
 
     setDate(date: Date | null) {
-        this._date = date;
-        if (this._flyoutRef?.calendar) {
-            this._flyoutRef.calendar.setSelectedDate(date ?? undefined);
-        }
+        this._date.set(date);
+        this._flyoutRef()?.calendar.setSelectedDate(date ?? undefined);
     }
 
     getDate(): Date | null {
-        return this._date;
+        return this._date();
+    }
+
+    private _configureCalendar(calendar: PuiCalendarComponent) {
+        const calendarId = this._elementRef.nativeElement.id + '-datepicker';
+        calendar.setId(calendarId);
+        this.calendarId.set(calendarId);
+
+        calendar.setSelectedDate(this.getDate() ?? undefined);
+        calendar.setMin(this.minDate());
+        calendar.setMax(this.maxDate());
+        const calendarAllowedViewModes = this.effectiveCalendarAllowedViewModes();
+        if (calendarAllowedViewModes) {
+            calendar.allowedViewModesSignal.set(calendarAllowedViewModes);
+        }
+        const calendarViewMode = this.calendarViewMode();
+        if (calendarViewMode) {
+            calendar.setViewMode(calendarViewMode);
+        }
+        calendar.setSelectionMode(this.type());
+        const calendarHideWeekLabels = this.calendarHideWeekLabels();
+        if (calendarHideWeekLabels !== undefined) {
+            calendar.hideWeekLabelsSignal.set(calendarHideWeekLabels);
+        }
+        const calendarHideTodayButton = this.calendarHideTodayButton();
+        if (calendarHideTodayButton !== undefined) {
+            calendar.hideTodayButtonSignal.set(calendarHideTodayButton);
+        }
+        const calendarInitialDate = this.calendarInitialDate();
+        if (calendarInitialDate !== undefined) {
+            calendar.setInitialDate(calendarInitialDate);
+        }
+    }
+
+    private _subscribeToCalendar(
+        calendar: PuiCalendarComponent,
+        initiator: 'button' | 'keyboard',
+    ): OutputRefSubscription[] {
+        return [
+            calendar.selectedDateChange.subscribe((date) => this._setNewDate(date)),
+            calendar.clickDate.subscribe(() => {
+                this.closeOverlay();
+                this._elementRef.nativeElement.focus();
+            }),
+            calendar.keyboardNavigateDate.subscribe((date) => {
+                this._previewDate = date;
+                this.ariaLabel.set(this._calendarPeriodService.format(this.type(), date));
+            }),
+            calendar.keyboardSubmit.subscribe((date) => {
+                if (date) {
+                    this._setNewDate(date);
+                }
+
+                this.closeOverlay();
+
+                if (initiator === 'keyboard') {
+                    setTimeout(() => this._elementRef.nativeElement.focus());
+                }
+            }),
+        ];
     }
 
     private _setNewDate(newDate: Date) {

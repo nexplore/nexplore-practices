@@ -1,7 +1,6 @@
 import { Component, createEnvironmentInjector, ElementRef, runInInjectionContext, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { EMPTY, Subject } from 'rxjs';
 import { FormFieldService } from '../form-field/form-field.service';
@@ -34,7 +33,6 @@ describe('PuiFileInputDirective', () => {
             [
                 { provide: ElementRef, useValue: new ElementRef(document.createElement('input')) },
                 { provide: FormFieldService, useValue: formFieldService },
-                { provide: DestroyService, useValue: new Subject<void>() },
                 { provide: TranslateService, useValue: { instant: () => defaultPlaceholder } },
             ],
             null as never,

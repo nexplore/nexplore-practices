@@ -1,37 +1,15 @@
-import { AsyncPipe, NgClass, NgComponentOutlet } from '@angular/common';
-import {
-    AfterViewInit,
-    ChangeDetectionStrategy,
-    Component,
-    HostBinding,
-    computed,
-    contentChild,
-    inject,
-    input,
-} from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { PuiFormFieldDirective, PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { TranslateModule } from '@ngx-translate/core';
-import {
-    combineLatest,
-    combineLatestWith,
-    filter,
-    fromEvent,
-    map,
-    of,
-    shareReplay,
-    startWith,
-    switchMap,
-    take,
-} from 'rxjs';
+import { filter, fromEvent, map, switchMap } from 'rxjs';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 import { PuiIconInvalidComponent } from '../icons/icon-invalid.component';
 import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
 import { FormFieldIconConfig, FormFieldService } from './form-field.service';
 import { PuiLabelDirective } from './label.directive';
-
-const className = 'block';
 
 const iconContainerDefaultClassName =
     'absolute right-[2px] top-[2px] z-10 flex h-[calc(var(--spacing-pui-controlsize)-4px))] items-center';
@@ -50,6 +28,12 @@ const overlayTextEmptyUntouchedAndValidClassName = 'border-bordercontrol/60';
 const overlayTextFilledClassName = 'border-l-pui-controlinvalidbordersize text-foreground';
 const overlayTextEmptyClassName = 'text-foreground/60';
 
+/**
+ * Wraps a form control (`puiInput`) with its label, validation messages, icons and the readonly display.
+ *
+ * The state of the control is provided by the `FormFieldService` (of `@nexplore/practices-ng-forms`), whose
+ * observables are read here as signals.
+ */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
@@ -57,35 +41,17 @@ const overlayTextEmptyClassName = 'text-foreground/60';
         PuiIconSpinnerComponent,
         PuiIconCloseComponent,
         PuiReadonlyLabelValueComponent,
-        NgClass,
-        AsyncPipe,
         TranslateModule,
         NgComponentOutlet,
     ],
     hostDirectives: [PuiFormFieldDirective],
     selector: 'pui-form-field',
     templateUrl: './form-field.component.html',
+    host: { class: 'block' },
 })
-export class PuiFormFieldComponent implements AfterViewInit {
-    private _formFieldService = inject(FormFieldService);
+export class PuiFormFieldComponent {
+    private readonly _formFieldService = inject(FormFieldService);
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
-
-    isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
-    labelString: string | undefined;
-    protected readonly ngControlValueSignal = toSignal(this._formFieldService.readonlyValue$);
-    protected readonly hasValueSignal = computed(() => {
-        const value = this.ngControlValueSignal();
-        if (value || (value as unknown) === 0) {
-            return true;
-        }
-
-        return false;
-    });
-
-    private readonly _inputEvent$ = this._formFieldService.element$.pipe(
-        filter((el) => !!el),
-        switchMap((el) => fromEvent<InputEvent>(el, 'input')),
-    );
 
     readonly useSmallTextForReadonlyLabel = input<boolean | null>(null);
 
@@ -95,180 +61,159 @@ export class PuiFormFieldComponent implements AfterViewInit {
 
     readonly label = contentChild(PuiLabelDirective);
 
-    @HostBinding('class')
-    className = className;
+    protected readonly isReadonly = computed(() => !!this._readonlyDirective?.isReadonlySignal());
 
-    id$ = this._formFieldService.id$;
-    isOptional$ = this._formFieldService.isRequired$.pipe(
-        combineLatestWith(toObservable(this.hideOptional)),
-        map(([isRequired, hideOptional]) => !isRequired && !hideOptional),
-    );
-    invalid$ = this._formFieldService.status$.pipe(map((status) => status === 'INVALID'));
-    displayAsInvalid$ = this._formFieldService.displayAsInvalid$;
-    disabled$ = this._formFieldService.status$.pipe(map((status) => status === 'DISABLED'));
-    pending$ = this._formFieldService.status$.pipe(
-        combineLatestWith(this._formFieldService.loading$),
-        map(([status, loading]) => status === 'PENDING' || loading === true),
-    );
+    /** The text of the label, shown in the readonly display. */
+    protected readonly labelText = computed(() => this.label()?.text());
 
-    iconComponent$ = this._formFieldService.icon$.pipe(map((cf) => cf?.component ?? null));
+    protected readonly readonlyValue = toSignal(this._formFieldService.readonlyValue$);
+    protected readonly hasReadonlyValue = computed(() => {
+        const value = this.readonlyValue();
+        return !!value || (value as unknown) === 0;
+    });
 
-    showCustomIcon$ = this._formFieldService.icon$.pipe(
-        combineLatestWith(this.invalid$, this.pending$),
-        map(([cf, invalid, pending]) => cf && (cf.showOnlyIfValid ? !invalid && !pending : true)),
-    );
+    protected readonly id = toSignal(this._formFieldService.id$, { requireSync: true });
+    private readonly _status = toSignal(this._formFieldService.status$);
+    private readonly _loading = toSignal(this._formFieldService.loading$, { requireSync: true });
+    private readonly _isRequired = toSignal(this._formFieldService.isRequired$);
+    private readonly _icon = toSignal(this._formFieldService.icon$, { requireSync: true });
+    private readonly _clearable = toSignal(this._formFieldService.clearable$, { requireSync: true });
+    private readonly _overlayText = toSignal(this._formFieldService.overlayText$, { requireSync: true });
+    private readonly _value = toSignal(this._formFieldService.value$);
+    private readonly _errors = toSignal(this._formFieldService.errors$);
+    private readonly _placeholder = toSignal(this._formFieldService.placeholder$);
+    private readonly _labelAsPlaceholder = toSignal(this._formFieldService.labelAsPlaceholder$, { requireSync: true });
 
-    iconClickable$ = this._formFieldService.icon$.pipe(
-        combineLatestWith(this.showCustomIcon$, this.disabled$),
-        map(([cf, showCustomIcon, disabled]) => showCustomIcon && !disabled && cf && cf.clickable),
-    );
-
-    isClearable$ = this._formFieldService.clearable$.pipe(
-        combineLatestWith(this.disabled$),
-        map(([clearable, disabled]) => clearable && !disabled),
-    );
-
-    iconClassName = iconDefaultClassName;
-
-    isCustomIconFilled$ = this._formFieldService.icon$.pipe(map((cf) => cf?.fill));
-
-    customIconClassName$ = this._formFieldService.icon$.pipe(
-        combineLatestWith(this.showCustomIcon$, this.displayAsInvalid$, this.disabled$),
-        map(([cf, canShow, displayAsInvalid, disabled]) =>
-            canShow && cf ? this._getCustomIconClassName(displayAsInvalid, disabled, cf) : '',
+    /** The text the user typed into the control (`input` events), before it reaches the form value. */
+    private readonly _inputText = toSignal(
+        this._formFieldService.element$.pipe(
+            filter((element) => !!element),
+            switchMap((element) => fromEvent<InputEvent>(element, 'input')),
+            map((event) => (event.target as HTMLInputElement | null)?.value),
         ),
     );
 
-    customIconClickable$ = this._formFieldService.icon$.pipe(map((icon) => icon?.clickable));
+    protected readonly displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
+    protected readonly dirty = toSignal(this._formFieldService.dirty$);
+    protected readonly ariaDescription = toSignal(this._formFieldService.ariaDescription$, { requireSync: true });
 
-    customIconTitle$ = this._formFieldService.icon$.pipe(map((icon) => icon?.title));
+    protected readonly isOptional = computed(() => this._isRequired() === false && !this.hideOptional());
+    private readonly _invalid = computed(() => this._status() === 'INVALID');
+    protected readonly disabled = computed(() => this._status() === 'DISABLED');
+    protected readonly pending = computed(() => this._status() === 'PENDING' || this._loading() === true);
 
-    overlayTextValue$ = this._formFieldService.overlayText$.pipe(map((cf) => cf?.text));
+    protected readonly iconComponent = computed(() => this._icon()?.component ?? null);
 
-    ariaDescription$ = this._formFieldService.ariaDescription$;
+    protected readonly showCustomIcon = computed(() => {
+        const icon = this._icon();
+        return !!icon && (icon.showOnlyIfValid ? !this._invalid() && !this.pending() : true);
+    });
 
-    overlayTextClassName$ = combineLatest([
-        this._formFieldService.overlayText$,
-        this._formFieldService.value$,
-        this.displayAsInvalid$,
-        this.disabled$,
-    ]).pipe(
-        map(([cf, value, invalid, disabled]) =>
-            cf ? this._getOverlayTextClassName(invalid, disabled, cf.isFocused, value) : '',
-        ),
+    private readonly _iconClickable = computed(
+        () => this.showCustomIcon() && !this.disabled() && !!this._icon()?.clickable,
     );
 
-    iconContainerClassName$ = combineLatest([this.displayAsInvalid$, this.customIconClickable$, this.disabled$]).pipe(
-        map(([invalid, clickable, disabled]) => this._getIconContainerClassName(invalid, clickable, disabled)),
+    protected readonly isClearable = computed(() => this._clearable() && !this.disabled());
+
+    protected readonly iconClassName = iconDefaultClassName;
+
+    protected readonly isCustomIconFilled = computed(() => !!this._icon()?.fill);
+
+    protected readonly customIconClassName = computed(() => {
+        const icon = this._icon();
+        return this.showCustomIcon() && icon
+            ? this._getCustomIconClassName(this.displayAsInvalid(), this.disabled(), icon)
+            : '';
+    });
+
+    protected readonly customIconClickable = computed(() => !!this._icon()?.clickable);
+
+    protected readonly customIconTitle = computed(() => this._icon()?.title);
+
+    protected readonly overlayTextValue = computed(() => this._overlayText()?.text);
+
+    protected readonly overlayTextClassName = computed(() => {
+        const overlayText = this._overlayText();
+        return overlayText
+            ? this._getOverlayTextClassName(
+                  this.displayAsInvalid(),
+                  this.disabled(),
+                  overlayText.isFocused,
+                  this._value(),
+              )
+            : '';
+    });
+
+    protected readonly iconContainerClassName = computed(() =>
+        this._getIconContainerClassName(this.displayAsInvalid(), this.customIconClickable(), this.disabled()),
     );
 
-    errors$ = this._formFieldService.errors$.pipe(
-        map((errors) => {
-            if (errors == null) {
-                return [];
-            }
-
-            return Object.entries(errors)
-                .map(([key, value]) => [this.capitalizeFirstLetter(key), value] as const)
-                .map(([key, value]) => ({
-                    key: `Messages.Validation_${key}`,
-                    param: value,
-                }));
-        }),
+    protected readonly errorMessages = computed(() =>
+        Object.entries(this._errors() ?? {}).map(([key, value]) => ({
+            key: `Messages.Validation_${key.charAt(0).toUpperCase()}${key.slice(1)}`,
+            param: value,
+        })),
     );
-
-    readonly dirty$ = this._formFieldService.dirty$;
-    readonly touched$ = this._formFieldService.touched$;
 
     /**
-     * Returns true if the label should be shown above the form field, while the field has a value or if has a custom placeholder
+     * Whether the label should be shown above the form field: while the field has a value (or text was typed),
+     * or if it has a custom placeholder.
      */
-    readonly shouldShowLabelAboveField$ = combineLatest([
-        this._formFieldService.value$.pipe(startWith(null)),
-        this._inputEvent$.pipe(startWith(null)),
-        this._formFieldService.placeholder$,
-        this._formFieldService.labelAsPlaceholder$,
-    ]).pipe(
-        map(
-            ([value, inputEvent, placeholder, label]) =>
-                !!value || (inputEvent?.target as HTMLInputElement)?.value || (placeholder && placeholder !== label),
-        ),
-        shareReplay({ refCount: true, bufferSize: 1 }),
-    );
+    readonly shouldShowLabelAboveField = computed(() => {
+        const placeholder = this._placeholder();
+        return !!this._value() || !!this._inputText() || (!!placeholder && placeholder !== this._labelAsPlaceholder());
+    });
 
-    ngAfterViewInit() {
-        this.labelString = this.label()?.getLabel();
+    protected onClear() {
+        if (this.isClearable()) {
+            this._formFieldService.emitClear();
+        }
     }
 
-    onClear() {
-        this.isClearable$.pipe(take(1)).subscribe((clearable) => {
-            if (clearable) {
-                this._formFieldService.emitClear();
-            }
-        });
+    protected onIconClick(event: MouseEvent) {
+        if (this._iconClickable()) {
+            this._formFieldService.emitIconClick(event);
+        }
     }
 
-    onIconClick(event: MouseEvent) {
-        this.iconClickable$.pipe(take(1)).subscribe((clickable) => {
-            if (clickable) {
-                this._formFieldService.emitIconClick(event);
-            }
-        });
-    }
-
-    private _getCustomIconClassName(invalid: boolean | null, disabled: boolean, cf?: FormFieldIconConfig): string {
+    private _getCustomIconClassName(invalid: boolean, disabled: boolean, icon: FormFieldIconConfig): string {
         return (
-            (cf?.className ?? '') +
+            (icon.className ?? '') +
             ' ' +
-            (cf?.fill ? iconFilledClassName + (invalid ? ' ' + 'border-red' : '') : iconDefaultClassName) +
-            (cf?.clickable && !disabled
+            (icon.fill ? iconFilledClassName + (invalid ? ' border-red' : '') : iconDefaultClassName) +
+            (icon.clickable && !disabled
                 ? ' cursor-pointer ' +
-                  (cf?.invert ? 'hover:bg-controlbutton-inverted-hover' : 'hover:bg-controlbutton-hover')
+                  (icon.invert ? 'hover:bg-controlbutton-inverted-hover' : 'hover:bg-controlbutton-hover')
                 : '') +
-            (cf?.invert ? ' ' + iconInvertedClassName : '')
+            (icon.invert ? ' ' + iconInvertedClassName : '')
         );
     }
 
-    private _getIconContainerClassName(
-        invalid: boolean | null,
-        clickable: boolean | undefined,
-        disabled: boolean,
-    ): string {
-        return (
-            iconContainerDefaultClassName +
-            ' ' +
-            (invalid ? 'border-red' : '') +
-            ' ' +
-            (disabled ? 'bg-light-gray' : 'bg-white') +
-            ' ' +
-            (clickable ? '' : 'pointer-events-none')
-        );
+    private _getIconContainerClassName(invalid: boolean, clickable: boolean, disabled: boolean): string {
+        return [
+            iconContainerDefaultClassName,
+            invalid ? 'border-red' : '',
+            disabled ? 'bg-light-gray' : 'bg-white',
+            clickable ? '' : 'pointer-events-none',
+        ].join(' ');
     }
 
     private _getOverlayTextClassName(
-        invalid: boolean | null,
+        invalid: boolean,
         disabled: boolean,
         focus: boolean | undefined,
-        value: string,
+        value: unknown,
     ): string {
-        return (
-            overlayTextDefaultClassName +
-            ' ' +
-            (invalid
+        return [
+            overlayTextDefaultClassName,
+            invalid
                 ? overlayTextInvalidClassName
                 : !value && !focus
                   ? overlayTextEmptyUntouchedAndValidClassName
-                  : overlayTextValidClassName) +
-            ' ' +
-            (disabled ? overlayTextDisabledClassName : '') +
-            ' ' +
-            (focus ? overlayTextFocusClassName : '') +
-            ' ' +
-            (value ? overlayTextFilledClassName : overlayTextEmptyClassName)
-        );
-    }
-
-    private capitalizeFirstLetter(value: string) {
-        return value.charAt(0).toUpperCase() + value.slice(1);
+                  : overlayTextValidClassName,
+            disabled ? overlayTextDisabledClassName : '',
+            focus ? overlayTextFocusClassName : '',
+            value ? overlayTextFilledClassName : overlayTextEmptyClassName,
+        ].join(' ');
     }
 }

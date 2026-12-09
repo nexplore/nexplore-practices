@@ -3,7 +3,6 @@ import {
     AfterViewInit,
     ChangeDetectionStrategy,
     Component,
-    DestroyRef,
     ElementRef,
     afterRenderEffect,
     booleanAttribute,
@@ -90,7 +89,6 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
     private readonly _formFieldService = inject(FormFieldService, { optional: true });
     private readonly _translate = inject(TranslateService);
     private readonly _config = inject(FORM_CONFIG, { optional: true });
-    private readonly _destroyRef = inject(DestroyRef);
     private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
     /** The items to choose from (ignored if a view source is set). */
@@ -149,13 +147,22 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
     private readonly _combobox = viewChild(Combobox);
 
     protected readonly baseId = `pui-combobox-${nextId++}`;
-    protected readonly inputId = signal(this.baseId + '-input');
     protected readonly searchTerm = signal('');
     protected readonly disabled = signal(false);
-    protected readonly displayAsInvalid = signal(false);
-    protected readonly required = signal(false);
-    protected readonly describedBy = signal<string | null>(null);
-    protected readonly formFieldPlaceholder = signal<string | null>(null);
+
+    private readonly _formFieldId = toSignal(this._formFieldService?.id$ ?? of(null), { requireSync: true });
+    protected readonly inputId = computed(() => this._formFieldId() ?? this.baseId + '-input');
+    protected readonly describedBy = computed(() => {
+        const id = this._formFieldId();
+        return id ? [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ') : null;
+    });
+    protected readonly required = toSignal(this._formFieldService?.isRequired$ ?? of(false), { initialValue: false });
+    protected readonly displayAsInvalid = toSignal(this._formFieldService?.displayAsInvalid$ ?? of(false), {
+        initialValue: false,
+    });
+    protected readonly formFieldPlaceholder = toSignal(this._formFieldService?.placeholder$ ?? of(null), {
+        initialValue: null,
+    });
 
     /** The form value: a value (or `null`) or, with `multiple`, an array of values. */
     private readonly _value = signal<unknown>(null);
@@ -282,13 +289,12 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
                         className: expanded ? arrowUpIconClassName : arrowDownIconClassName,
                     });
                 }
-                this._formFieldService?.setLoading(expanded && this.isBusy());
             });
         });
 
         effect(() => {
-            const busy = this.isBusy();
-            untracked(() => this._formFieldService?.setLoading(this.expanded() && busy));
+            const loading = this.expanded() && this.isBusy();
+            untracked(() => this._formFieldService?.setLoading(loading));
         });
 
         effect(() => {
@@ -300,6 +306,13 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
             const id = this.id();
             if (id !== undefined) untracked(() => this._formFieldService?.setId(id));
         });
+
+        effect(() => {
+            const clearable = this.clearable() && isDefinedAndNotEmptyArray(this._value());
+            untracked(() => this._formFieldService?.setClearable(clearable));
+        });
+
+        this._formFieldService?.clear$.pipe(takeUntilDestroyed()).subscribe(() => this.clear());
 
         afterRenderEffect(() => {
             if (this.expanded()) this._listbox()?.scrollActiveItemIntoView();
@@ -321,26 +334,6 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
         if (this.isSearchable()) {
             formField.setFocusedPlaceholder(this._translate.instant('Practices.Labels_Select_SearchText'));
         }
-
-        formField.id$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((id) => {
-            this.inputId.set(id);
-            this.describedBy.set(
-                [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' '),
-            );
-        });
-        formField.isRequired$
-            .pipe(takeUntilDestroyed(this._destroyRef))
-            .subscribe((required) => this.required.set(!!required));
-        formField.displayAsInvalid$
-            .pipe(takeUntilDestroyed(this._destroyRef))
-            .subscribe((invalid) => this.displayAsInvalid.set(!!invalid));
-        formField.placeholder$
-            .pipe(takeUntilDestroyed(this._destroyRef))
-            .subscribe((placeholder) => this.formFieldPlaceholder.set(placeholder ?? null));
-        formField.value$
-            .pipe(takeUntilDestroyed(this._destroyRef))
-            .subscribe((value) => formField.setClearable(this.clearable() && isDefinedAndNotEmptyArray(value)));
-        formField.clear$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => this.clear());
     }
 
     writeValue(value: unknown): void {

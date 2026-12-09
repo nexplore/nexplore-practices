@@ -1,132 +1,112 @@
-import 'jest-preset-angular/setup-env/zone';
-import { beforeEach, describe, expect, it } from '@jest/globals';
-import { createEnvironmentInjector, ElementRef, runInInjectionContext } from '@angular/core';
-import { FormControl, NgControl, Validators } from '@angular/forms';
-import { BehaviorSubject, of } from 'rxjs';
-import { DestroyService } from '@nexplore/practices-ui';
-import { PuiFormFieldService } from '@nexplore/practices-ng-forms';
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { describe, expect, it } from '@jest/globals';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FORM_CONFIG } from '../form/form.config';
+import { PuiCheckboxGroupComponent } from './checkbox-group.component';
 import { PuiCheckboxComponent } from './checkbox.component';
 
-function createCheckbox(control: FormControl<boolean | null> | null = new FormControl(false)) {
-    const injector = createEnvironmentInjector(
-        [
-            { provide: ElementRef, useValue: new ElementRef(document.createElement('input')) },
-            {
-                provide: PuiFormFieldService,
-                useValue: {
-                    isRequired$: of(false),
-                    registerNgControl: () => undefined,
-                },
-            },
-            { provide: FORM_CONFIG, useValue: { hideInvalidIfUntouched: true } },
-            DestroyService,
-        ],
-        null as never,
-    );
+setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
-    const checkbox = runInInjectionContext(injector, () => new PuiCheckboxComponent());
-    const ngControl = {
-        control,
-        get touched() {
-            return control?.touched ?? false;
-        },
-        get status() {
-            return control?.status ?? 'VALID';
-        },
-        get value() {
-            return control?.value;
-        },
-        get errors() {
-            return control?.errors;
-        },
-        valueChanges: control?.valueChanges ?? null,
-        statusChanges: control?.statusChanges ?? null,
-    } as unknown as NgControl;
-
-    (checkbox as unknown as { _ngControlSubject: BehaviorSubject<NgControl | null> })._ngControlSubject.next(ngControl);
-
-    return { checkbox, control };
+@Component({
+    imports: [PuiCheckboxComponent, PuiCheckboxGroupComponent, ReactiveFormsModule, PuiReadonlyDirective],
+    template: `<form [formGroup]="form" [puiReadonly]="readonly()">
+        <pui-checkbox label="Single" formControlName="single" />
+        <pui-checkbox-group legend="Group">
+            <pui-checkbox label="First" formControlName="first" />
+            <pui-checkbox label="Second" formControlName="second" />
+        </pui-checkbox-group>
+    </form>`,
+})
+class HostComponent {
+    readonly readonly = signal(false);
+    readonly form = new FormGroup({
+        single: new FormControl<boolean | null>(true),
+        first: new FormControl<boolean | null>(false, Validators.requiredTrue),
+        second: new FormControl<boolean | null>(true),
+    });
 }
 
-const waitForDelayedNgControl = () => new Promise((resolve) => setTimeout(resolve));
+async function render(config: { hideInvalidIfUntouched?: boolean } = {}) {
+    TestBed.configureTestingModule({
+        providers: [provideTranslateService(), { provide: FORM_CONFIG, useValue: config }],
+    });
+    const fixture = TestBed.createComponent(HostComponent);
+    await settle(fixture);
+    return fixture;
+}
+
+/** The form field service publishes the control with a delay, so wait for timers and the rendering. */
+async function settle(fixture: ComponentFixture<unknown>) {
+    for (let i = 0; i < 3; i++) {
+        await new Promise((resolve) => setTimeout(resolve));
+        await fixture.whenStable();
+    }
+}
+
+function checkboxInputs(fixture: ComponentFixture<HostComponent>) {
+    return Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+    );
+}
 
 describe('PuiCheckboxComponent', () => {
-    beforeEach(() => undefined);
+    it('shows the form values and follows changes of them', async () => {
+        const fixture = await render();
+        expect(checkboxInputs(fixture).map((input) => input.checked)).toEqual([true, false, true]);
 
-    it('emits false for an initially untouched control', async () => {
-        const { checkbox } = createCheckbox();
-        const touchedStates: boolean[] = [];
+        fixture.componentInstance.form.patchValue({ single: false, first: true });
+        await settle(fixture);
 
-        const subscription = checkbox.touched$.subscribe((touched) => touchedStates.push(touched));
-        await waitForDelayedNgControl();
-
-        expect(touchedStates).toEqual([false]);
-        subscription.unsubscribe();
+        expect(checkboxInputs(fixture).map((input) => input.checked)).toEqual([false, true, true]);
     });
 
-    it('emits true for a control that is already touched when attached', async () => {
-        const control = new FormControl(false);
-        control.markAsTouched();
-        const { checkbox } = createCheckbox(control);
-        const touchedStates: boolean[] = [];
+    it('writes the checked state to the form when clicked and marks the control as touched', async () => {
+        const fixture = await render();
+        const form = fixture.componentInstance.form;
 
-        const subscription = checkbox.touched$.subscribe((touched) => touchedStates.push(touched));
-        await waitForDelayedNgControl();
+        checkboxInputs(fixture)[0].click();
+        await settle(fixture);
 
-        expect(touchedStates).toEqual([true]);
-        subscription.unsubscribe();
+        expect(form.value.single).toBe(false);
+        expect(form.controls.single.touched).toBe(true);
     });
 
-    it('emits true when markAsTouched changes the control touched state', async () => {
-        const { checkbox, control } = createCheckbox();
-        const touchedStates: boolean[] = [];
-        const subscription = checkbox.touched$.subscribe((touched) => touchedStates.push(touched));
-        await waitForDelayedNgControl();
+    it('follows the disabled state of the control', async () => {
+        const fixture = await render();
 
-        control?.markAsTouched();
+        fixture.componentInstance.form.controls.single.disable();
+        await settle(fixture);
 
-        expect(touchedStates).toEqual([false, true]);
-        subscription.unsubscribe();
+        expect(checkboxInputs(fixture)[0].disabled).toBe(true);
     });
 
-    it('emits false when markAsUntouched changes the control touched state back', async () => {
-        const control = new FormControl(false);
-        control.markAsTouched();
-        const { checkbox } = createCheckbox(control);
-        const touchedStates: boolean[] = [];
-        const subscription = checkbox.touched$.subscribe((touched) => touchedStates.push(touched));
-        await waitForDelayedNgControl();
+    it('shows the validation messages of the group once a checkbox of the group was touched', async () => {
+        const fixture = await render({ hideInvalidIfUntouched: true });
+        const group = (fixture.nativeElement as HTMLElement).querySelector('pui-checkbox-group') as HTMLElement;
+        expect(group.textContent).not.toContain('Messages.Validation_Required');
 
-        control.markAsUntouched();
+        // Checking and unchecking the second checkbox touches all checkboxes of the group
+        checkboxInputs(fixture)[2].click();
+        await settle(fixture);
 
-        expect(touchedStates).toEqual([true, false]);
-        subscription.unsubscribe();
+        expect(fixture.componentInstance.form.controls.first.touched).toBe(true);
+        expect(group.textContent).toContain('Messages.Validation_Required');
     });
 
-    it('handles a temporarily missing control safely', async () => {
-        const { checkbox } = createCheckbox(null);
-        const touchedStates: boolean[] = [];
+    it('shows the labels of the checked checkboxes when readonly', async () => {
+        const fixture = await render();
 
-        const subscription = checkbox.touched$.subscribe((touched) => touchedStates.push(touched));
-        await waitForDelayedNgControl();
+        fixture.componentInstance.readonly.set(true);
+        await settle(fixture);
 
-        expect(touchedStates).toEqual([false]);
-        subscription.unsubscribe();
-    });
-
-    it('shows an initially touched invalid checkbox when invalid display is hidden until touched', async () => {
-        const control = new FormControl(false, { validators: Validators.requiredTrue });
-        control.markAsTouched();
-        const { checkbox } = createCheckbox(control);
-        const displayAsInvalidStates: boolean[] = [];
-
-        const subscription = checkbox.displayAsInvalid$.subscribe((displayAsInvalid) =>
-            displayAsInvalidStates.push(displayAsInvalid),
-        );
-        await waitForDelayedNgControl();
-
-        expect(displayAsInvalidStates).toContain(true);
-        subscription.unsubscribe();
+        const text = (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';
+        expect(text).toContain('Practices.Labels_Input_CheckboxYes');
+        // label and value are separate elements
+        expect(text).toMatch(/Group\s*Second/);
+        expect(text).not.toContain('First');
     });
 });

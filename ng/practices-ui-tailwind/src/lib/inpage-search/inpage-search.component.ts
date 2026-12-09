@@ -1,14 +1,15 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, forwardRef, input, output, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, input, linkedSignal, output } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject } from 'rxjs';
 import { PuiIconSearchComponent } from '../icons/icon-search.component';
 import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 
+/**
+ * A search field for the content of a page. Use `[(searchTerm)]`, `(searchTermChange)` or a form control.
+ */
 @Component({
     selector: 'pui-inpage-search',
-    imports: [AsyncPipe, FormsModule, TranslateModule, PuiIconSearchComponent, PuiIconSpinnerComponent],
+    imports: [FormsModule, TranslateModule, PuiIconSearchComponent, PuiIconSpinnerComponent],
     templateUrl: './inpage-search.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
@@ -24,47 +25,31 @@ export class PuiInpageSearchComponent implements ControlValueAccessor {
 
     readonly label = input<string>();
 
-    readonly pending = input<boolean>();
+    readonly pending = input<boolean | null>();
 
     readonly searchTerm = input<string | undefined>();
 
+    /** Emits the search term the user typed. */
     readonly searchTermChange = output<string | undefined>();
 
-    onChange?: (searchTerm: string | undefined) => void;
+    /** The search term in the field: the bound `searchTerm`, or the value of the form control, or what the user typed. */
+    protected readonly value = linkedSignal(() => this.searchTerm());
 
-    private searchTermSubject = new BehaviorSubject<string | undefined>(undefined);
-    searchTerm$ = this.searchTermSubject.asObservable();
+    private _onChange?: (searchTerm: string | undefined) => void;
 
-    constructor() {
-        let isInitialRun = true;
-        effect(() => {
-            const searchTerm = this.searchTerm();
-            untracked(() => {
-                // An unbound input initially reads as `undefined`; only react to values that were actually passed in.
-                if (isInitialRun && searchTerm === undefined) {
-                    isInitialRun = false;
-                    return;
-                }
-                isInitialRun = false;
-                this.searchTermSubject.next(searchTerm);
-                this.onSearchTermChange(searchTerm);
-            });
-        });
-    }
-
-    onSearchTermChange(searchTerm: string | undefined) {
-        if (this.onChange) {
-            this.onChange(searchTerm);
-        }
+    protected onSearchTermChange(searchTerm: string | undefined) {
+        this.value.set(searchTerm);
+        this._onChange?.(searchTerm);
         this.searchTermChange.emit(searchTerm);
     }
 
-    writeValue(value: string): void {
-        this.searchTermSubject.next(value);
+    writeValue(value: string | undefined): void {
+        this.value.set(value ?? undefined);
     }
 
     registerOnChange(fn: (searchTerm: string | undefined) => void): void {
-        this.onChange = fn;
+        this._onChange = fn;
     }
+
     registerOnTouched(_fn: () => void): void {}
 }

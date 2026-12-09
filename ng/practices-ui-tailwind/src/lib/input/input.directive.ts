@@ -1,9 +1,7 @@
-import { Directive, ElementRef, HostBinding, HostListener, OnInit, effect, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, OnInit, computed, effect, inject, input } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NgControl } from '@angular/forms';
-import { DestroyService } from '@nexplore/practices-ui';
-import { takeUntil } from 'rxjs';
 import { FormFieldService } from '../form-field/form-field.service';
-import { setHostAttr, setHostClassNames } from '../util/utils';
 
 const className =
     'bg-bglight disabled:bg-light-gray w-full border scrollbar-thin border-l-pui-controlinvalidbordersize border-solid pl-6 pr-pui-controlsize text-foreground placeholder:text-dark-gray placeholder-shown:text-dark-gray';
@@ -14,132 +12,115 @@ const validClassNames =
     'border-bordercontrol placeholder-shown:border-bordercontrol-placeholdershown placeholder-shown:border-l placeholder-shown:pl-pui-7.5';
 const invalidClassNames = 'border-red placeholder-shown:border-l-pui-controlinvalidbordersize placeholder-shown:pl-6';
 
+/**
+ * Connects an `<input>` or `<textarea>` (or, with `puiInputGeneric`, any element) with its `pui-form-field`.
+ */
 @Directive({
     selector: 'input[puiInput], textarea[puiInput], [puiInputGeneric]',
-    providers: [DestroyService],
+    host: {
+        '[class]': 'hostClassName()',
+        '[attr.id]': 'fieldId()',
+        '[attr.aria-describedby]': 'describedBy()',
+        '[attr.required]': 'required() ? "" : null',
+        '[attr.placeholder]': 'fieldPlaceholder()',
+        '(blur)': 'onBlur()',
+    },
 })
 export class PuiInputDirective implements OnInit {
-    private _elementRef = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
-    private _ngControl = inject(NgControl, { self: true });
-    private _formFieldService = inject(FormFieldService);
-    private _destroy$ = inject(DestroyService);
-
-    @HostListener('blur')
-    onBlur() {
-        if (this._elementRef.nativeElement.type !== 'file') {
-            this._formFieldService.markAsTouched();
-        }
-    }
+    private readonly _elementRef = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
+    private readonly _ngControl = inject(NgControl, { self: true });
+    private readonly _formFieldService = inject(FormFieldService);
+    private readonly _destroyRef = inject(DestroyRef);
 
     readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
 
+    /** Formats the value while typing (e.g. to insert separators). */
     readonly valueFormatter = input<(value: string) => string>();
 
     readonly id = input<string>();
 
     readonly placeholder = input<string>();
 
-    @HostBinding('class')
-    className = className;
+    protected readonly fieldId = toSignal(this._formFieldService.id$, { requireSync: true });
+    protected readonly required = toSignal(this._formFieldService.isRequired$, { initialValue: false });
+    private readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
 
-    private _forwardedId: string | undefined;
-    private _forwardedPlaceholder: string | undefined;
+    /** Displays the label as placeholder, until focused, then switches to the actual placeholder (if defined) */
+    protected readonly fieldPlaceholder = toSignal(this._formFieldService.placeholder$);
+
+    protected readonly describedBy = computed(() => {
+        const id = this.fieldId();
+        return [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ');
+    });
+
+    private readonly _elementClassName =
+        this._elementRef.nativeElement instanceof HTMLTextAreaElement
+            ? textAreaClassNames
+            : this._elementRef.nativeElement instanceof HTMLInputElement
+              ? inputClassNames
+              : '';
+
+    protected readonly hostClassName = computed(() =>
+        [className, this._elementClassName, this._displayAsInvalid() ? invalidClassNames : validClassNames].join(' '),
+    );
 
     constructor() {
-        effect(() => this._forwardInputs());
+        // Only forwards values that were actually bound, so the form field keeps its generated id / no placeholder otherwise.
+        effect(() => {
+            const id = this.id();
+            if (id !== undefined) this._formFieldService.setId(id);
+        });
+        effect(() => {
+            const placeholder = this.placeholder();
+            if (placeholder !== undefined) this._formFieldService.setElementPlaceholder(placeholder);
+        });
     }
 
     ngOnInit() {
-        // Forward bound values synchronously before registering (as the former setter inputs did); the effect keeps them in sync afterwards.
-        this._forwardInputs();
+        // Forward the bound values synchronously before registering, the effects keep them in sync afterwards.
+        const id = this.id();
+        if (id !== undefined) this._formFieldService.setId(id);
+        const placeholder = this.placeholder();
+        if (placeholder !== undefined) this._formFieldService.setElementPlaceholder(placeholder);
 
         this._formFieldService.registerNgControl(this._ngControl, this._elementRef.nativeElement);
 
-        setHostClassNames(
-            {
-                [inputClassNames]: this._elementRef.nativeElement instanceof HTMLInputElement,
-                [textAreaClassNames]: this._elementRef.nativeElement instanceof HTMLTextAreaElement,
-            },
-            this._elementRef,
-        );
-
-        const _subId$ = this._formFieldService.id$.pipe(takeUntil(this._destroy$)).subscribe((id) => {
-            setHostAttr('id', id, this._elementRef);
-
-            const ariaDescribedByError = `${id}-error`;
-            const ariaDescribedByCustom = `${id}-description`;
-
-            const ids = [this.ariaDescribedby(), ariaDescribedByError, ariaDescribedByCustom].filter(Boolean).join(' ');
-            setHostAttr('aria-describedby', ids, this._elementRef);
-        });
-        const _subRequired$ = this._formFieldService.isRequired$
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((isRequired) => {
-                setHostAttr('required', isRequired, this._elementRef);
-            });
-        const _subInvalid$ = this._formFieldService.displayAsInvalid$
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((displayAsInvalid) => {
-                const invalid = !!displayAsInvalid;
-                setHostClassNames({ [invalidClassNames]: invalid, [validClassNames]: !invalid }, this._elementRef);
-            });
-
         if (this.valueFormatter()) {
-            const _subValue$ = this._formFieldService.value$
-                .pipe(takeUntil(this._destroy$))
-                .subscribe((value: string) => {
-                    const valueFormatter = this.valueFormatter();
-                    if (value && valueFormatter) {
-                        const formattedValue = valueFormatter(value);
-                        if (value !== formattedValue) {
-                            const cursorPos = this._elementRef.nativeElement.selectionStart;
-
-                            /*  calculate new cursorPos.
-                        
-                            WARNING: This Solution has its limitations(e.q. if the
-                            formatter padds the string to 10 digits this will also happens to the substring before the cursor,
-                            therefore the cursor would always jump to the end of the string.) */
-
-                            if (cursorPos != null) {
-                                const substringBeforeCursor = value.substring(0, cursorPos);
-                                const newCursorPos =
-                                    cursorPos +
-                                    valueFormatter(substringBeforeCursor).length -
-                                    substringBeforeCursor.length;
-
-                                // set formattedValue
-                                this._ngControl.control?.setValue(formattedValue);
-
-                                this._elementRef.nativeElement.selectionStart =
-                                    this._elementRef.nativeElement.selectionEnd = newCursorPos;
-                            } else {
-                                this._ngControl.control?.setValue(formattedValue);
-                            }
-                        }
-                    }
-                });
+            this._formFieldService.value$
+                .pipe(takeUntilDestroyed(this._destroyRef))
+                .subscribe((value: string) => this._formatValue(value));
         }
-
-        // Displays the label as placeholder, until focused, then switches to actual placeholder (if defined)
-        const _subPlaceholder$ = this._formFieldService.placeholder$
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((placeholder) => {
-                setHostAttr('placeholder', placeholder, this._elementRef);
-            });
     }
 
-    /** Only forwards values that were actually bound, so the form field keeps its generated id / no placeholder otherwise. */
-    private _forwardInputs() {
-        const id = this.id();
-        if (id !== undefined && id !== this._forwardedId) {
-            this._forwardedId = id;
-            this._formFieldService.setId(id);
+    protected onBlur() {
+        if (this._elementRef.nativeElement.type !== 'file') {
+            this._formFieldService.markAsTouched();
+        }
+    }
+
+    private _formatValue(value: string) {
+        const valueFormatter = this.valueFormatter();
+        if (!value || !valueFormatter) {
+            return;
         }
 
-        const placeholder = this.placeholder();
-        if (placeholder !== undefined && placeholder !== this._forwardedPlaceholder) {
-            this._forwardedPlaceholder = placeholder;
-            this._formFieldService.setElementPlaceholder(placeholder);
+        const formattedValue = valueFormatter(value);
+        if (value === formattedValue) {
+            return;
+        }
+
+        const element = this._elementRef.nativeElement;
+        const cursorPos = element.selectionStart;
+        this._ngControl.control?.setValue(formattedValue);
+
+        if (cursorPos != null) {
+            // Moves the cursor by the number of characters the formatter added before it.
+            // Limitation: if the formatter e.g. pads the value, the substring before the cursor is padded as well,
+            // so the cursor jumps to the end.
+            const substringBeforeCursor = value.substring(0, cursorPos);
+            const newCursorPos =
+                cursorPos + valueFormatter(substringBeforeCursor).length - substringBeforeCursor.length;
+            element.selectionStart = element.selectionEnd = newCursorPos;
         }
     }
 }

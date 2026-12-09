@@ -1,10 +1,8 @@
-import { Directive, ElementRef, OnInit, effect, inject, input } from '@angular/core';
+import { Directive, ElementRef, OnInit, computed, effect, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NgControl } from '@angular/forms';
-import { DestroyService } from '@nexplore/practices-ui';
-import { takeUntil } from 'rxjs';
 import { FormFieldService } from '../form-field/form-field.service';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
-import { setHostAttr, setHostClassNames } from '../util/utils';
 
 const className =
     'pui-select bg-bglight disabled:bg-light-gray h-pui-controlsize w-full border border-l-pui-controlinvalidbordersize border-solid pl-6 pr-pui-controlsize text-foreground';
@@ -34,52 +32,50 @@ const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-tra
  */
 @Directive({
     selector: 'select[puiInput]',
-    providers: [DestroyService],
     host: {
-        '[class]': 'className',
+        '[class]': 'hostClassName()',
+        '[attr.id]': 'fieldId()',
+        '[attr.aria-describedby]': 'describedBy()',
+        '[attr.required]': 'required() ? "" : null',
         '(blur)': 'onBlur()',
     },
 })
 export class PuiSelectDirective implements OnInit {
-    private _elementRef = inject<ElementRef<HTMLSelectElement>>(ElementRef);
-    private _ngControl = inject(NgControl, { self: true });
-    private _formFieldService = inject(FormFieldService);
-    private _destroy$ = inject(DestroyService);
-
-    readonly className = className;
+    private readonly _elementRef = inject<ElementRef<HTMLSelectElement>>(ElementRef);
+    private readonly _ngControl = inject(NgControl, { self: true });
+    private readonly _formFieldService = inject(FormFieldService);
 
     readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
 
     readonly id = input<string>();
 
-    private _forwardedId: string | undefined;
+    protected readonly fieldId = toSignal(this._formFieldService.id$, { requireSync: true });
+    protected readonly required = toSignal(this._formFieldService.isRequired$, { initialValue: false });
+    private readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
+
+    protected readonly describedBy = computed(() => {
+        const id = this.fieldId();
+        return [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ');
+    });
+
+    protected readonly hostClassName = computed(
+        () => `${className} ${this._displayAsInvalid() ? invalidClassNames : validClassNames}`,
+    );
 
     constructor() {
-        effect(() => this._forwardId());
-    }
-
-    onBlur() {
-        this._formFieldService.markAsTouched();
+        // Only forwards a bound id, so the form field keeps its generated id otherwise.
+        effect(() => {
+            const id = this.id();
+            if (id !== undefined) this._formFieldService.setId(id);
+        });
     }
 
     ngOnInit() {
-        this._forwardId();
+        const id = this.id();
+        if (id !== undefined) this._formFieldService.setId(id);
         this._formFieldService.registerNgControl(this._ngControl, this._elementRef.nativeElement);
         this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
         this._formFieldService.setIcon({ component: PuiIconArrowComponent, className: arrowIconClassName });
-
-        this._formFieldService.id$.pipe(takeUntil(this._destroy$)).subscribe((id) => {
-            setHostAttr('id', id, this._elementRef);
-            const ids = [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ');
-            setHostAttr('aria-describedby', ids, this._elementRef);
-        });
-        this._formFieldService.isRequired$
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((isRequired) => setHostAttr('required', isRequired, this._elementRef));
-        this._formFieldService.displayAsInvalid$.pipe(takeUntil(this._destroy$)).subscribe((displayAsInvalid) => {
-            const invalid = !!displayAsInvalid;
-            setHostClassNames({ [invalidClassNames]: invalid, [validClassNames]: !invalid }, this._elementRef);
-        });
     }
 
     /** The text of the selected option(s), used for the readonly display of the form field. */
@@ -90,11 +86,7 @@ export class PuiSelectDirective implements OnInit {
             .join(', ');
     }
 
-    private _forwardId() {
-        const id = this.id();
-        if (id !== undefined && id !== this._forwardedId) {
-            this._forwardedId = id;
-            this._formFieldService.setId(id);
-        }
+    protected onBlur() {
+        this._formFieldService.markAsTouched();
     }
 }

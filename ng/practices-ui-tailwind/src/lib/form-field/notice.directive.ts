@@ -1,11 +1,7 @@
-import { Directive, HostBinding } from '@angular/core';
-
-const className = 'mt-2 text-base font-light leading-tight';
+import { Directive } from '@angular/core';
 
 @Directive({
     selector: '[puiNotice]',
+    host: { class: 'mt-2 text-base font-light leading-tight' },
 })
-export class PuiNoticeDirective {
-    @HostBinding('class')
-    className = className;
-}
+export class PuiNoticeDirective {}

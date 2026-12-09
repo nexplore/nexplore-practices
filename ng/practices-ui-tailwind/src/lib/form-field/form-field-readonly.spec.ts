@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NgControl } from '@angular/forms';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
@@ -25,7 +25,9 @@ describe('pui-form-field in readonly mode', () => {
     function displayedFor(value: unknown): string {
         TestBed.configureTestingModule({
             imports: [HostComponent, TranslateModule.forRoot()],
-            providers: [{ provide: PuiReadonlyDirective, useValue: { isReadonly$: of(true) } }],
+            providers: [
+                { provide: PuiReadonlyDirective, useValue: { isReadonly$: of(true), isReadonlySignal: signal(true) } },
+            ],
         });
         const fixture = TestBed.createComponent(HostComponent);
         const service = fixture.debugElement.children[0].injector.get(PuiFormFieldService);

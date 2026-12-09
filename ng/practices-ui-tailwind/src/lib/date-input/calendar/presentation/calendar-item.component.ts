@@ -1,5 +1,4 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CalendarPeriodItem } from '../../services/calendar-period.service';
 
@@ -7,7 +6,7 @@ import { CalendarPeriodItem } from '../../services/calendar-period.service';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-calendar-item',
     templateUrl: './calendar-item.component.html',
-    imports: [NgClass, A11yModule],
+    imports: [A11yModule],
     host: {
         '[class]': 'className',
         '[class.max-h-8]': 'restrictSizeToCircle()',
@@ -41,6 +40,22 @@ export class PuiCalendarItemComponent {
     readonly labelSignal = computed(() => this.periodItem()?.label ?? this.label());
 
     readonly isOtherPeriodSignal = computed(() => this.periodItem()?.isOtherPeriod ?? this.isOtherPeriod());
+
+    protected readonly itemClassName = computed(() => {
+        const selected = this.selected();
+        const disabled = this.disabled();
+        return [
+            selected ? 'bg-brand hover:bg-brand-hover text-white' : 'hover:bg-dark-highlight',
+            this.isOtherPeriodSignal()
+                ? 'text-dark-gray contrast-more:text-bgdark-solid font-light hover:text-black'
+                : '',
+            this.today() ? 'border-secondary border' : '',
+            disabled
+                ? 'text-dark-gray-50 hover:text-dark-gray-50 cursor-not-allowed font-light hover:bg-transparent'
+                : 'cursor-pointer',
+            selected && disabled ? 'bg-gray' : '',
+        ].join(' ');
+    });
 
     isFocusable(): boolean {
         if (this.disabled()) {

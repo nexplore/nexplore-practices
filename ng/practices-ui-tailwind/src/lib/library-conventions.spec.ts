@@ -47,4 +47,11 @@ describe('library conventions', () => {
             });
         expect(offending.map(relative)).toEqual([]);
     });
+
+    it('uses host metadata instead of @HostBinding / @HostListener', () => {
+        const offending = sourceFiles().filter((file) =>
+            /@Host(Binding|Listener)\(/.test(fs.readFileSync(file, 'utf8')),
+        );
+        expect(offending.map(relative)).toEqual([]);
+    });
 });

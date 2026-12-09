@@ -1,11 +1,14 @@
-@if (!(isReadonly$ | async)) {
+@if (!isReadonly()) {
     <div class="relative mt-5">
         <div
-            [ngClass]="{
-                'flex justify-between border py-4 pl-7 pr-4': !hideGroupBorder(),
-                'border-red': !hideGroupBorder() && (displayAsInvalid$ | async),
-                'border-dark-gray-50': !hideGroupBorder() && !(displayAsInvalid$ | async),
-            }"
+            [class.flex]="!hideGroupBorder()"
+            [class.justify-between]="!hideGroupBorder()"
+            [class.border]="!hideGroupBorder()"
+            [class.py-4]="!hideGroupBorder()"
+            [class.pl-7]="!hideGroupBorder()"
+            [class.pr-4]="!hideGroupBorder()"
+            [class.border-red]="!hideGroupBorder() && displayAsInvalid()"
+            [class.border-dark-gray-50]="!hideGroupBorder() && !displayAsInvalid()"
         >
             <fieldset>
                 @if (!legendAsLabel()) {
@@ -17,7 +20,7 @@
                 @if (legendAsLabel()) {
                     <legend
                         class="text-very-small absolute -top-5 left-6 translate-y-2 rounded-lg bg-white px-1 py-0.5"
-                        [class.text-red]="displayAsInvalid$ | async"
+                        [class.text-red]="displayAsInvalid()"
                         [class.opacity-0]="hideGroupBorder()"
                     >
                         <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
@@ -41,19 +44,19 @@
             </fieldset>
             @if (!hideGroupBorder()) {
                 <div class="flex gap-2" aria-hidden="true">
-                    @if (pending$ | async) {
+                    @if (pending()) {
                         <pui-icon-spinner class="h-8 w-8" />
                     }
-                    @if (displayAsInvalid$ | async) {
+                    @if (displayAsInvalid()) {
                         <pui-icon-invalid class="h-8 w-8" />
                     }
                 </div>
             }
         </div>
-        @if (!hideGroupBorder() && (isOptional$ | async)) {
+        @if (!hideGroupBorder() && isOptional()) {
             <span
                 class="text-very-small absolute -top-5 right-3 translate-y-2 rounded-lg bg-white px-1 py-0.5"
-                [class.text-red]="displayAsInvalid$ | async"
+                [class.text-red]="displayAsInvalid()"
                 aria-hidden="true"
             >
                 {{ 'Practices.Labels_Optional' | translate }}
@@ -62,17 +65,17 @@
         <div
             [attr.id]="id + '-error'"
             class="text-red text-very-small min-h-5 font-medium"
-            [attr.aria-live]="(dirty$ | async) ? 'assertive' : 'off'"
+            [attr.aria-live]="dirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >
-            @for (error of errors$ | async; track error) {
+            @for (error of errors(); track error.key) {
                 <div>
                     {{ error.key | translate: error.param }}
                 </div>
             }
         </div>
         <span class="sr-only" aria-live="polite" aria-atomic="true">
-            @if (pending$ | async) {
+            @if (pending()) {
                 <span>{{ 'Practices.Labels_Pending' | translate }}</span>
             }
         </span>
@@ -80,20 +83,14 @@
 } @else {
     <dl class="my-2">
         <dt>{{ legend() }}</dt>
-        @if (selectedCheckboxes$ | async; as checkboxes) {
-            @if (checkboxes.length > 0) {
-                <dd>
-                    <ul class="my-0 ml-2">
-                        @for (checkbox of checkboxes; track checkbox) {
-                            <li>{{ checkbox.label }}</li>
-                        }
-                    </ul>
-                </dd>
-            } @else {
-                <dd class="font-bold">
-                    {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | translate) }}
-                </dd>
-            }
+        @if (checkedLabels().length > 0) {
+            <dd>
+                <ul class="my-0 ml-2">
+                    @for (label of checkedLabels(); track $index) {
+                        <li>{{ label }}</li>
+                    }
+                </ul>
+            </dd>
         } @else {
             <dd class="font-bold">
                 {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | translate) }}

@@ -1,24 +1,23 @@
-import { AsyncPipe, NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { PuiFormFieldService } from '@nexplore/practices-ng-forms';
-import { map } from 'rxjs';
-import { RadioButtonGroupService } from './radio-button-group.service';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { PuiTooltipButtonComponent } from '../tooltip/tooltip.component';
+import { PuiRadioButtonGroupComponent } from './radio-button-group.component';
 
 let nextUniqueId = 0;
 
+/**
+ * A radio button inside a `pui-radio-button-group`.
+ */
 @Component({
     selector: 'pui-radio-button',
     templateUrl: './radio-button.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgClass, ReactiveFormsModule, AsyncPipe, PuiTooltipButtonComponent],
+    imports: [PuiTooltipButtonComponent],
 })
 export class PuiRadioButtonComponent {
-    private _radioButtonGroupService = inject(RadioButtonGroupService);
-    private _formFieldService = inject(PuiFormFieldService);
+    protected readonly group = inject(PuiRadioButtonGroupComponent);
 
-    readonly value = input<any>();
+    /** The value of the form control when this radio button is selected. */
+    readonly value = input<unknown>();
 
     readonly label = input<string>();
 
@@ -26,24 +25,13 @@ export class PuiRadioButtonComponent {
 
     readonly descriptionAsTooltip = input(false);
 
-    uniqueId = `radio-button-${nextUniqueId++}`;
+    private readonly _uniqueId = `radio-button-${nextUniqueId++}`;
 
-    name$ = this._radioButtonGroupService.name$;
-    checked$ = this._formFieldService.value$.pipe(
-        map((v) => v != null && JSON.stringify(v) === JSON.stringify(this.value())),
-    );
+    protected readonly inputId = computed(() => `${this.group.groupName()}-${this._uniqueId}`);
 
-    isRequired$ = this._formFieldService.isRequired$;
+    readonly checked = computed(() => this.group.isSelected(this.value()));
 
-    invalid$ = this._formFieldService.invalid$;
-    displayAsInvalid$ = this._formFieldService.displayAsInvalid$;
-    disabled$ = this._formFieldService.disabled$;
-
-    markAsTouched() {
-        this._formFieldService.markAsTouched();
-    }
-
-    setValueInGroup() {
-        this._radioButtonGroupService.setValue(this.value());
+    protected select() {
+        this.group.select(this.value());
     }
 }

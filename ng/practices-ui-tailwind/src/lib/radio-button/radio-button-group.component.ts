@@ -1,72 +1,60 @@
-import { AsyncPipe, NgClass } from '@angular/common';
 import {
     AfterViewInit,
     ChangeDetectionStrategy,
     Component,
     ElementRef,
-    forwardRef,
     Injector,
-    ViewEncapsulation,
+    computed,
     contentChildren,
-    effect,
+    forwardRef,
     inject,
     input,
+    signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { PuiFormFieldDirective, PuiFormFieldService, PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
-import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
-import { combineLatestWith, map, of, skip, takeUntil } from 'rxjs';
+import { toValidationMessages } from '../form-field/validation-messages';
 import { PuiIconInvalidComponent } from '../icons/icon-invalid.component';
 import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
-import { RadioButtonGroupService } from './radio-button-group.service';
 import { PuiRadioButtonComponent } from './radio-button.component';
 
+let nextUniqueId = 0;
+
+/**
+ * A group of `pui-radio-button` elements for one form control, with a common legend, validation messages and
+ * readonly display.
+ */
 @Component({
     selector: 'pui-radio-button-group',
     templateUrl: './radio-button-group.component.html',
-    encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [
-        NgClass,
-        PuiIconInvalidComponent,
-        AsyncPipe,
-        TranslateModule,
-        PuiIconSpinnerComponent,
-        PuiReadonlyLabelValueComponent,
-    ],
+    imports: [PuiIconInvalidComponent, TranslateModule, PuiIconSpinnerComponent, PuiReadonlyLabelValueComponent],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
             multi: true,
             useExisting: forwardRef(() => PuiRadioButtonGroupComponent),
         },
-        RadioButtonGroupService,
-        DestroyService,
     ],
     hostDirectives: [PuiFormFieldDirective],
-    styles: [
-        `
-            @reference '../../styles.css';
-            pui-radio-button-group {
-                @apply block;
-            }
-        `,
-    ],
+    host: { class: 'block' },
 })
 export class PuiRadioButtonGroupComponent implements ControlValueAccessor, AfterViewInit {
-    private _radioButtonGroupService = inject(RadioButtonGroupService);
-    private _formFieldService = inject(PuiFormFieldService);
-    private _destroy$ = inject(DestroyService);
-    private _injector = inject(Injector);
-    private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly _formFieldService = inject(PuiFormFieldService);
+    private readonly _injector = inject(Injector);
+    private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
+    private _onChange: (value: unknown) => void = () => undefined;
+    private _onTouched: () => void = () => undefined;
     private _touched = false;
 
     readonly useSmallTextForReadonlyLabel = input<boolean | null>(null);
 
+    /** The name of the radio buttons. Defaults to a generated, unique name. */
     readonly name = input<string>();
 
     readonly hideOptional = input(false);
@@ -87,93 +75,83 @@ export class PuiRadioButtonGroupComponent implements ControlValueAccessor, After
 
     readonly readonlyEmptyValuePlaceholder = input<string>();
 
-    private readonly radioButtons = contentChildren(PuiRadioButtonComponent, { descendants: true });
+    private readonly _radioButtons = contentChildren(PuiRadioButtonComponent, { descendants: true });
 
-    name$ = this._radioButtonGroupService.name$;
+    private readonly _generatedName = `pui-radio-button-group-${nextUniqueId++}`;
+    private readonly _value = signal<unknown>(null);
+    private readonly _disabled = signal(false);
+    private readonly _status = toSignal(this._formFieldService.status$);
+    private readonly _isRequired = toSignal(this._formFieldService.isRequired$);
+    private readonly _errors = toSignal(this._formFieldService.errors$);
 
-    readonly labelOfSelectedRadio$ = this._radioButtonGroupService.value$.pipe(
-        map((value) =>
-            this.radioButtons()
-                .find((item) => item.value() === value)
-                ?.label(),
-        ),
-    );
+    /** The name of the radio buttons. */
+    readonly groupName = computed(() => this.name() ?? this._generatedName);
 
-    // TODO: Rethink naming of all these observables. They are confusing in the sense that they are not affecting the underlying
-    //       form-controls, but rather the visual representation of the control. E.g. `isOptional$` should be `displayAsOptional$`
-    //       At the same time, the `invalid$` observable maybe deleted, since it is not used anywhere.
-    isOptional$ = this._radioButtonGroupService.isRequired$.pipe(
-        combineLatestWith(this._radioButtonGroupService.hideOptional$),
-        map(([isRequired, hideOptional]) => !isRequired && !hideOptional),
-    );
-    readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
+    /** Whether the form control is disabled. */
+    readonly disabled = this._disabled.asReadonly();
 
-    invalid$ = this._radioButtonGroupService.invalid$;
-    displayAsInvalid$ = this._radioButtonGroupService.displayAsInvalid$;
-    pending$ = this._radioButtonGroupService.pending$;
+    readonly required = computed(() => !!this._isRequired());
 
-    dirty$ = this._radioButtonGroupService.elementState$.pipe(map((state) => state.dirty));
+    readonly displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
 
-    constructor() {
-        effect(() => {
-            const name = this.name();
-            if (name != null) {
-                this._radioButtonGroupService.setName(name);
-            }
-        });
+    protected readonly pending = computed(() => this._status() === 'PENDING');
 
-        effect(() => this._radioButtonGroupService.setHideOptional(this.hideOptional()));
-    }
+    protected readonly dirty = toSignal(this._formFieldService.dirty$, { initialValue: false });
 
-    errors$ = this._radioButtonGroupService.errors$.pipe(
-        map((errors) => {
-            if (errors == null) {
-                return [];
-            }
+    protected readonly errors = computed(() => toValidationMessages(this._errors()));
 
-            return Object.entries(errors)
-                .map(([key, value]) => [this.capitalizeFirstLetter(key), value] as const)
-                .map(([key, value]) => ({
-                    key: `Messages.Validation_${key}`,
-                    param: value,
-                }));
-        }),
+    protected readonly isOptional = computed(() => this._isRequired() === false && !this.hideOptional());
+
+    protected readonly isReadonly = computed(() => !!this._readonlyDirective?.isReadonlySignal());
+
+    /** The label of the selected radio button, for the readonly display. */
+    protected readonly selectedLabel = computed(
+        () =>
+            this._radioButtons()
+                .find((radioButton) => this.isSelected(radioButton.value()))
+                ?.label() ?? '',
     );
 
     ngAfterViewInit(): void {
+        // Read lazily: the NgControl depends on this value accessor
         const ngControl = this._injector.get(NgControl);
-        if (ngControl.control) {
-            this._radioButtonGroupService.registerNgControl(ngControl, this._elementRef.nativeElement);
-            this._formFieldService.registerNgControl(ngControl, this._elementRef.nativeElement);
-        }
-
-        this._radioButtonGroupService.value$
-            .pipe(skip(1), takeUntil(this._destroy$))
-            .subscribe((_) => this.markAsTouched());
+        this._formFieldService.registerNgControl(ngControl, this._elementRef.nativeElement);
     }
 
-    markAsTouched() {
+    /** Whether `value` is the value of the form control. Objects are compared by their JSON representation. */
+    isSelected(value: unknown): boolean {
+        const selected = this._value();
+        return selected != null && JSON.stringify(selected) === JSON.stringify(value);
+    }
+
+    /** Selects the value of a radio button (called by the radio buttons). */
+    select(value: unknown) {
+        this._value.set(value);
+        this._onChange(value);
         if (!this._touched) {
-            if (this._onTouched) {
-                this._onTouched();
-            }
             this._touched = true;
+            this._onTouched();
         }
     }
 
-    writeValue(_: any): void {}
-
-    registerOnChange(onChange: (value: any) => void): void {
-        this._radioButtonGroupService.registerOnChange(onChange);
+    /** Marks the form control as touched (called by the radio buttons). */
+    markAsTouched() {
+        this._formFieldService.markAsTouched();
     }
 
-    private _onTouched = () => {};
+    writeValue(value: unknown): void {
+        this._value.set(value);
+    }
 
-    registerOnTouched(onTouched: any): void {
+    registerOnChange(onChange: (value: unknown) => void): void {
+        this._onChange = onChange;
+    }
+
+    registerOnTouched(onTouched: () => void): void {
         this._onTouched = onTouched;
     }
 
-    private capitalizeFirstLetter(value: string) {
-        return value.charAt(0).toUpperCase() + value.slice(1);
+    setDisabledState(isDisabled: boolean): void {
+        this._disabled.set(isDisabled);
     }
 }

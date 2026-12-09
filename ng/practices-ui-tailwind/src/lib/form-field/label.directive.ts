@@ -1,9 +1,15 @@
-import { Directive, ElementRef, HostBinding, OnInit, booleanAttribute, inject, input } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { DestroyService } from '@nexplore/practices-ui';
-import { combineLatest, Observable, takeUntil } from 'rxjs';
-import { combineLatestWith } from 'rxjs/operators';
-import { setHostAttr, setHostClassNames } from '../util/utils';
+import {
+    DestroyRef,
+    Directive,
+    ElementRef,
+    booleanAttribute,
+    computed,
+    effect,
+    inject,
+    input,
+    signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { PuiFormFieldComponent } from './form-field.component';
 import { FormFieldService } from './form-field.service';
 
@@ -13,71 +19,54 @@ const invalidClassName = 'text-red';
 const visibleClassName = 'translate-y-2 opacity-100';
 const hiddenClassName = 'translate-y-7 opacity-0';
 
+/**
+ * The label of a `pui-form-field`. It is displayed as placeholder of the control while the field is empty,
+ * and above the field otherwise (or always with `alwaysVisible`).
+ */
 @Directive({
     selector: 'label[puiLabel]',
-    providers: [DestroyService],
+    host: {
+        '[attr.for]': 'id()',
+        '[class]': 'hostClassName()',
+    },
 })
-export class PuiLabelDirective implements OnInit {
-    private _elementRef = inject<ElementRef<HTMLLabelElement>>(ElementRef);
-    private _formFieldService = inject(FormFieldService);
-    private _formFieldComponent = inject(PuiFormFieldComponent);
-    private _destroy$ = inject(DestroyService);
+export class PuiLabelDirective {
+    private readonly _elementRef = inject<ElementRef<HTMLLabelElement>>(ElementRef);
+    private readonly _formFieldService = inject(FormFieldService);
+    private readonly _formFieldComponent = inject(PuiFormFieldComponent);
 
     readonly alwaysVisible = input(false, { transform: booleanAttribute });
 
-    private readonly _alwaysVisible$ = toObservable(this.alwaysVisible);
+    private readonly _text = signal('');
 
-    @HostBinding('class')
-    className = className;
+    /** The current text of the label. */
+    readonly text = this._text.asReadonly();
 
-    ngOnInit() {
-        this._formFieldService.id$
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((id) => setHostAttr('for', id, this._elementRef));
+    protected readonly id = toSignal(this._formFieldService.id$, { requireSync: true });
+    private readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
 
-        combineLatest([this._alwaysVisible$, this._formFieldComponent.shouldShowLabelAboveField$])
-            .pipe(takeUntil(this._destroy$))
-            .subscribe(([alwaysVisible, shouldShowLabelAboveField]) => {
-                const hidden = !shouldShowLabelAboveField && !alwaysVisible;
-                setHostClassNames({ [hiddenClassName]: hidden, [visibleClassName]: !hidden }, this._elementRef);
-            });
+    protected readonly hostClassName = computed(() => {
+        const hidden = !this._formFieldComponent.shouldShowLabelAboveField() && !this.alwaysVisible();
+        return [
+            className,
+            hidden ? hiddenClassName : visibleClassName,
+            this._displayAsInvalid() ? invalidClassName : '',
+        ].join(' ');
+    });
 
-        this._formFieldService.displayAsInvalid$
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((displayAsInvalid) =>
-                setHostClassNames({ [invalidClassName]: !!displayAsInvalid }, this._elementRef),
-            );
+    constructor() {
+        const element = this._elementRef.nativeElement;
+        const readText = () => this._text.set(element.innerText ?? element.textContent ?? '');
 
-        this._getLabelText$()
-            .pipe(combineLatestWith(this._alwaysVisible$), takeUntil(this._destroy$))
-            .subscribe(([labelText, alwaysVisible]) => {
-                if (!alwaysVisible) {
-                    this._formFieldService.setLabelAsPlaceholder(labelText);
-                } else {
-                    // An empty label is treated like no label by the placeholder logic
-                    this._formFieldService.setLabelAsPlaceholder('');
-                }
-            });
-    }
+        // Observe both child list and character data, to be sure the change gets triggered (see https://www.quirksmode.org/dom/events/tests/mutation.html)
+        const observer = new MutationObserver(readText);
+        observer.observe(element, { childList: true, characterData: true, subtree: true });
+        inject(DestroyRef).onDestroy(() => observer.disconnect());
+        readText();
 
-    getLabel() {
-        return this._elementRef.nativeElement.innerText;
-    }
-
-    private _getLabelText$() {
-        return new Observable<string>((subscriber) => {
-            const observer = new MutationObserver(() => {
-                subscriber.next(this._elementRef.nativeElement.innerText);
-            });
-
-            // Observe both child list and character data, to be sure the change gets triggered (see https://www.quirksmode.org/dom/events/tests/mutation.html)
-            observer.observe(this._elementRef.nativeElement, { childList: true, characterData: true, subtree: true });
-
-            subscriber.next(this._elementRef.nativeElement.innerText);
-
-            return () => {
-                observer.disconnect();
-            };
+        effect(() => {
+            // An empty label is treated like no label by the placeholder logic
+            this._formFieldService.setLabelAsPlaceholder(this.alwaysVisible() ? '' : this._text());
         });
     }
 }

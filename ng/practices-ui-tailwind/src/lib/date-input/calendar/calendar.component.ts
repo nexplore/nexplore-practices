@@ -4,13 +4,11 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
-    effect,
     ElementRef,
     forwardRef,
-    HostListener,
+    HostAttributeToken,
     inject,
     linkedSignal,
-    OnInit,
     signal,
     TemplateRef,
     input,
@@ -18,14 +16,13 @@ import {
     untracked,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { DestroyService, getSignalsFirstValue } from '@nexplore/practices-ui';
+import { getSignalsFirstValue } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { max } from 'date-fns/max';
 import { min } from 'date-fns/min';
 import { PuiIconArrowComponent } from '../../icons/icon-arrow.component';
 
 import { PuiIconDatepickerTodayComponent } from '../../icons/icon-datepicker-today.component';
-import { setHostAttr } from '../../util/utils';
 import { PuiCalendarKeyboardNavigationService } from '../services/calendar-keyboard-navigation.service';
 import {
     CalendarPeriod,
@@ -60,7 +57,6 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
         A11yModule,
     ],
     providers: [
-        DestroyService,
         {
             provide: NG_VALUE_ACCESSOR,
             useExisting: forwardRef(() => PuiCalendarComponent),
@@ -74,11 +70,18 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
         '[class.opacity-70]': 'disabledSignal()',
         '[class.pointer-events-none]': 'disabledSignal()',
         '[attr.aria-disabled]': 'disabledSignal()',
+        '[attr.id]': 'idSignal()',
+        '[attr.aria-labelledby]': 'labeledByIdSignal()',
+        '[attr.aria-describedby]': 'describedByIdSignal()',
+        '[attr.tabindex]': 'tabIndex',
+        '(keydown)': 'onFocusedKeydown($event)',
+        '(focusout)': 'onFocusout($event)',
+        '(focus)': 'onFocusin($event)',
+        '(blur)': 'onBlur($event)',
     },
 })
-export class PuiCalendarComponent implements OnInit, ControlValueAccessor {
-    @HostListener('keydown', ['$event'])
-    onFocusedKeydown(ev: KeyboardEvent) {
+export class PuiCalendarComponent implements ControlValueAccessor {
+    protected onFocusedKeydown(ev: KeyboardEvent) {
         if (this.disabledSignal()) {
             return;
         }
@@ -86,8 +89,7 @@ export class PuiCalendarComponent implements OnInit, ControlValueAccessor {
         this._handleKeydown(ev);
     }
 
-    @HostListener('focusout', ['$event'])
-    onFocusout(ev: FocusEvent) {
+    protected onFocusout(ev: FocusEvent) {
         if (!ev.relatedTarget && this.focusedDateSignal() && this.isEventTargetOnCalendarOrCurrentDate(ev.target)) {
             ev.preventDefault();
 
@@ -96,16 +98,14 @@ export class PuiCalendarComponent implements OnInit, ControlValueAccessor {
         }
     }
 
-    @HostListener('focus', ['$event'])
-    onFocusin(ev: FocusEvent) {
+    protected onFocusin(ev: FocusEvent) {
         const newInitialDate = this.selectedDateSignal() ?? this.focusedDateSignal();
         if (newInitialDate && !this.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget)) {
             this._initialDateSignal.set(newInitialDate);
         }
     }
 
-    @HostListener('blur', ['$event'])
-    onBlur(ev: FocusEvent) {
+    protected onBlur(ev: FocusEvent) {
         const blurHandler = this.blurHandlerSignal();
         if (!this.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget) && blurHandler) {
             blurHandler();
@@ -223,26 +223,16 @@ export class PuiCalendarComponent implements OnInit, ControlValueAccessor {
     private readonly _monthSignal = computed(() => this._periodSignal()?.month);
     private readonly _yearSignal = computed(() => this._periodSignal()?.year);
 
-    private readonly _initialElementId = this._elementRef.nativeElement.id || 'date-picker';
+    private readonly _initialElementId = this._elementRef.nativeElement.id || 'pui-calendar-' + nextUniqueId++;
     readonly idSignal = linkedSignal(() => this.id() ?? this._initialElementId);
-    readonly idEffect = effect(() => this._setIdAttr(this.idSignal())); // Syncs the id attribute
+
+    /** Focusable by default */
+    protected readonly tabIndex = inject(new HostAttributeToken('tabindex'), { optional: true }) ?? '0';
 
     readonly focusedDateSignal = signal<Date | null>(null);
     readonly selectedDateSignal = linkedSignal<Date | undefined>(() => {
         const value = this.selectedDate();
         return untracked(() => this._parse(this._selectionModeSignal(), value) ?? undefined);
-    });
-    readonly selectedDateEffect = effect(() => {
-        const date = this.selectedDateSignal();
-        if (date === undefined) {
-            return;
-        }
-
-        this.selectedDateChange.emit(date);
-
-        if (this._changeHandler) {
-            this._changeHandler(date);
-        }
     });
 
     readonly activeViewModeSignal = computed<CalendarViewMode>(() => {
@@ -407,18 +397,6 @@ export class PuiCalendarComponent implements OnInit, ControlValueAccessor {
     getMax(): Date | null {
         return this._maxDateSignal();
     }
-    ngOnInit(): void {
-        if (!this._elementRef.nativeElement.hasAttribute('tabIndex')) {
-            // Set default tabindex, to make sure it is focusable
-            this._elementRef.nativeElement.tabIndex = 0;
-        }
-
-        if (!this._elementRef.nativeElement.id) {
-            // Set default value for id
-            this._setIdAttr('pui-calendar-' + nextUniqueId++);
-        }
-    }
-
     // NG_VALUE_ACCESSOR START
     writeValue(obj: Date | null | undefined): void {
         // Normalize undefined to null for external API
@@ -607,9 +585,12 @@ export class PuiCalendarComponent implements OnInit, ControlValueAccessor {
         return true;
     }
 
+    /** Selects a date by the user: emits `selectedDateChange` and updates the form control. */
     private _setDateValue(date: Date | null | undefined) {
         if (date) {
             this.selectedDateSignal.set(date);
+            this.selectedDateChange.emit(date);
+            this._changeHandler?.(date);
         }
     }
 
@@ -771,11 +752,5 @@ export class PuiCalendarComponent implements OnInit, ControlValueAccessor {
 
     private _getDescribedBy(baseId: string) {
         return baseId + '-desc';
-    }
-
-    private _setIdAttr(id: string) {
-        setHostAttr('id', id, this._elementRef);
-        setHostAttr('aria-labelledby', this._getLabeledBy(id), this._elementRef);
-        setHostAttr('aria-describedby', this._getDescribedBy(id), this._elementRef);
     }
 }
