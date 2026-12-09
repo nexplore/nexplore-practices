@@ -10,10 +10,11 @@ import {
     Type,
 } from '@angular/core';
 import { DestroyService, StatusProgressOptions, StatusService } from '@nexplore/practices-ui';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BehaviorSubject, combineLatest, filter, map, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { PuibeIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { setHostClassNames } from '../util/utils';
+// eslint-disable-next-line import-x/no-cycle -- Angular parent/child pattern: the table components inject their parents and query their children at runtime (forwardRef).
 import { PuibeTableColumnComponent } from './column/table-column.component';
 import { ClassNames } from './constants';
 import { PageService } from './pagination/page.service';
@@ -28,21 +29,20 @@ export interface ColumnTemplate {
 }
 
 export type TableInteractionEvent =
-    | { type: 'sort' }
-    | { type: 'page'; number: number }
-    | { type: 'page-size'; number: number }
-    | { type: 'filter' };
+    { type: 'sort' } | { type: 'page'; number: number } | { type: 'page-size'; number: number } | { type: 'filter' };
 
 @Component({
     standalone: true,
     selector: 'puibe-table',
     templateUrl: './table.component.html',
+    // In the `components` layer, so that utilities like `hidden` on the host override it (Tailwind 4 sorts `hidden` before `table`).
+    styles: '@layer components { :host { display: table; } }',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [PageService, DestroyService],
     imports: [
         NgClass,
         AsyncPipe,
-        TranslateModule,
+        TranslatePipe,
         NgTemplateOutlet,
         NgComponentOutlet,
         PuibeIconSpinnerComponent,
@@ -57,7 +57,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
     private readonly _statusOptionsSubject = new BehaviorSubject<StatusProgressOptions>(null);
 
     @HostBinding('class')
-    readonly className = 'table border-collapse border-spacing-0 transition-all duration-150';
+    readonly className = 'border-collapse border-spacing-0 transition-all duration-150';
 
     readonly headerCellClassName = ClassNames.TABLE_COLUMN;
 

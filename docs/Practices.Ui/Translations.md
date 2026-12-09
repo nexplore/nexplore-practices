@@ -90,20 +90,21 @@ This service also provides a `breadcrumbTitle$` observable, which is intended to
 Provide and configure the service:
 
 ```ts
-import { TitleService } from '@nexplore/practices-ui';
+import { providePractices } from '@nexplore/practices-ui';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideRouter } from '@angular/router';
 
 bootstrapApplication(AppComponent, {
-    providers: [provideRouter(...) {
+    providers: [
+        provideRouter(APP_ROUTES),
         providePractices({
             titleServiceConfig: {
                 titleTransformer: (title) => title + ' | SamplesKtBE', // <-- Declare a title transformer, which gets applied to all **page** titles
                 autoSetBreadcrumbTitle: true, // <-- Automatically set the breadcrumb title, if the page title is set
-                localize: true,  // <-- Localize the page title
-            }
+                localize: true, // <-- Localize the page title
+            },
         }),
-    }],
+    ],
 });
 ```
 

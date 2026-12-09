@@ -1,8 +1,9 @@
-import { AbstractCommand } from '@nexplore/practices-ng-commands';
+import type { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { trace } from '@nexplore/practices-ng-logging';
-import { combineLatest, Observable, startWith, takeUntil } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { combineLatest, startWith, takeUntil } from 'rxjs';
 import { filter, map, take, tap } from 'rxjs/operators';
-import { IListResult, IQueryParamsWithFilter } from '../types';
+import type { IListResult, IQueryParamsWithFilter } from '../types';
 import { arrayToInMemorySortedListResult, arrayToListResult } from './list-result-util';
 
 /** Shows the latest and the next result of the command, without triggering it. */

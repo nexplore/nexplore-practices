@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { provideRouter, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 import { PuibeFooterMenuItemDirective } from './footer/footer-menu-item.directive';
@@ -52,8 +52,8 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
         }
 
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
             providers: [
+                provideTranslateService(),
                 provideRouter([
                     { path: 'probe', component: EmptyComponent },
                     { path: 'other', component: EmptyComponent },
@@ -85,8 +85,8 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
         class AdminComponent {}
 
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
             providers: [
+                provideTranslateService(),
                 provideRouter([
                     {
                         path: 'admin',

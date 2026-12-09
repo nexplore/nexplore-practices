@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
-import { AbstractControl, AsyncValidatorFn, ValidatorFn, Validators } from '@angular/forms';
+import type { AbstractControl, AsyncValidatorFn, ValidatorFn } from '@angular/forms';
+import { Validators } from '@angular/forms';
 import { asapScheduler, combineLatest, distinctUntilChanged, map, observeOn, of, skipWhile } from 'rxjs';
-import { PuiFormFieldService } from './form-field.service';
+import type { PuiFormFieldService } from './form-field.service';
 import { PuiReadonlyDirective } from './readonly.directive';
 
 /**

@@ -1,6 +1,8 @@
-import { AbstractCommand } from '@nexplore/practices-ng-commands';
-import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
-import { Observable, of } from 'rxjs';
+import type { AbstractCommand } from '@nexplore/practices-ng-commands';
+import type { ValueOrGetter } from '@nexplore/practices-ng-common-util';
+import { unwrapSignalLike } from '@nexplore/practices-ng-common-util';
+import type { Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { commandToListResultObservable } from '../utils/command-list-util';
 import {
     createViewSourceResultLoader,
@@ -9,7 +11,7 @@ import {
 } from '../utils/view-source-result-loader';
 import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { createSelectViewSourceInternal } from './extensions';
-import {
+import type {
     SelectViewSourceFilterType,
     SelectViewSourceLabelKey,
     SelectViewSourceWithSignals,
@@ -60,7 +62,7 @@ export function createSelectViewSourceFromCommand<
     TArgs,
     TLabelKey extends SelectViewSourceLabelKey<TData> = SelectViewSourceLabelKey<TData>,
     TQueryParams = TData,
-    TFilter extends SelectViewSourceFilterType<TData, TLabelKey> = SelectViewSourceFilterType<TData, TLabelKey>
+    TFilter extends SelectViewSourceFilterType<TData, TLabelKey> = SelectViewSourceFilterType<TData, TLabelKey>,
 >(
     command: ValueOrGetter<QueryCommand<TArgs, TData>>,
     config?: AdditionalConfig & Omit<TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>, 'loadFn'>
