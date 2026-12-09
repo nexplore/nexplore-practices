@@ -6,7 +6,7 @@
         "start-clarity": "nx serve samples",
         "start-ktbe": "nx serve samples-ktbe",
         "build": "nx build",
-        "build-all": "nx run-many -t build --configuration production && nx run-many -t build:schematics",
+        "build-all": "nx run-many -t build --configuration production && nx run-many -t build-schematics",
         "test": "nx run-many -t test test-schematics",
         "test-ci": "nx run-many -t test test-schematics --ci --run-in-band",
         "lint": "nx run-many -t lint",

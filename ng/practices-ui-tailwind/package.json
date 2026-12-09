@@ -31,6 +31,11 @@
         "rxjs": ">=7.0.0 <8.0.0",
         "tailwindcss": ">=4 <5"
     },
+    "peerDependenciesMeta": {
+        "@angular-devkit/core": { "optional": true },
+        "@angular-devkit/schematics": { "optional": true },
+        "@schematics/angular": { "optional": true }
+    },
     "dependencies": {
         "minimatch": "^9.0.3",
         "ts-morph": "^27.0.0",
