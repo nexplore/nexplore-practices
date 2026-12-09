@@ -28,6 +28,11 @@
     --color-link-hover: var(--color-brand-hover);
     --color-on-brand: var(--color-white);
     --color-on-highlight: var(--color-black);
+    --color-foreground: var(--color-text);
+    --color-background: var(--color-white);
+    --color-light-secondary: var(--color-highlight);
+    --color-secondary-hover: var(--color-dark-gray-50);
+    --color-action-icon: var(--color-text);
 
     --color-bgbutton-primary: var(--color-bgdark);
     --color-fgbutton-primary: var(--color-white);
@@ -50,7 +55,9 @@
     --breakpoint-xl: 1480px;
 
     /* Font family */
-    --font-sans: 'Roboto', var(--font-system-ui);
+    --font-sans:
+        Roboto, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
 
     /* Line heights */
     --leading-pui-extra-small: 1.125rem;
@@ -98,6 +105,11 @@
     --spacing-pui-controlsize: 3.75rem;
 
     --spacing-icon-datepicker-padding: 1rem;
+    --spacing-button-size: var(--spacing-pui-controlsize);
+    --spacing-button-size-lg: calc(var(--spacing-pui-controlsize) * 1.2);
+    --spacing-button-size-sm: calc(var(--spacing-pui-controlsize) * 0.8);
+    --spacing-button-vertical-padding: 0.5rem;
+    --spacing-button-horizontal-padding: 1.5rem;
 
     /* Border width */
     --border-pui-controlinvalidbordersize: 6px;
@@ -145,4 +157,3 @@
 }
 
 /* End of tokens */
-

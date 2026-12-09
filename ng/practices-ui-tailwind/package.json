@@ -48,6 +48,19 @@
         "./styles.css": {
             "style": "./styles.css",
             "default": "./styles.css"
+        },
+        "./tailwind.css": {
+            "style": "./tailwind.css",
+            "default": "./tailwind.css"
+        },
+        "./theme.css": {
+            "style": "./theme.css",
+            "default": "./theme.css"
+        },
+        "./theme-*.css": {
+            "style": "./theme-*.css",
+            "default": "./theme-*.css"
         }
-    }
+    },
+    "sideEffects": ["*.css"]
 }
