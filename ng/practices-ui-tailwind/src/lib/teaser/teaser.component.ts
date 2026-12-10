@@ -46,13 +46,13 @@ export class PuiTeaserComponent {
     protected readonly variantClass = computed(() => {
         switch (this.variant()) {
             case 'red':
-                return 'bg-red hover:bg-red-hover text-white';
+                return 'bg-destructive hover:bg-destructive-hover text-destructive-foreground';
             case 'brand':
-                return 'bg-brand hover:bg-brand-hover text-white';
+                return 'bg-primary hover:bg-primary-hover text-primary-foreground';
             case 'highlight-dark':
-                return 'bg-dark-highlight hover:bg-surface-hover text-black';
+                return 'bg-accent-strong hover:bg-surface-hover text-accent-foreground';
             default:
-                return 'bg-highlight hover:bg-surface-hover text-black';
+                return 'bg-accent hover:bg-surface-hover text-accent-foreground';
         }
     });
 

@@ -10,8 +10,8 @@
     >
         <div
             class="relative box-content inline-block h-7 w-7"
-            [class.-ml-[0.625rem]]="!inline()"
-            [class.p-[0.625rem]]="!inline()"
+            [class.-ml-control-inset]="!inline()"
+            [class.p-control-inset]="!inline()"
             [style.height.px]="size() ?? null"
             [style.width.px]="size() ?? null"
         >
@@ -32,25 +32,25 @@
                 [attr.tabindex]="tabIndex() ?? null"
             />
             <div
-                class="absolute box-border inline-block h-7 w-7 peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-[-webkit-focus-ring-color] peer-checked:[&_.check-target]:opacity-100"
+                class="absolute box-border inline-block h-7 w-7 peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring peer-checked:[&_.check-target]:opacity-100"
                 [style.height.px]="size() ?? null"
                 [style.width.px]="size() ?? null"
             >
                 <div
                     class="absolute left-0 top-0 box-border h-full w-full border"
-                    [class.border-red]="displayAsInvalid()"
-                    [class.border-dark-gray]="!displayAsInvalid()"
-                    [class.bg-light-gray]="disabled()"
+                    [class.border-destructive]="displayAsInvalid()"
+                    [class.border-border-muted]="!displayAsInvalid()"
+                    [class.bg-muted]="disabled()"
                     [class.opacity-50]="disabled()"
                 ></div>
                 @if (indeterminate() && !checked()) {
                     <div
-                        class="absolute left-1/4 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-black transition-all duration-150 ease-in-out"
+                        class="absolute left-1/4 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-surface-foreground transition-all duration-150 ease-in-out"
                         [class.!opacity-50]="disabled()"
                     ></div>
                 } @else {
                     <div
-                        class="check-target absolute box-border bg-black opacity-0 transition-all duration-150 ease-in-out"
+                        class="check-target absolute box-border bg-surface-foreground opacity-0 transition-all duration-150 ease-in-out"
                         [class.left-2]="!size()"
                         [class.top-2]="!size()"
                         [class.h-3]="!size()"
@@ -67,14 +67,14 @@
         <div class="flex flex-col">
             {{ label() }}<ng-content />
             @if (description()) {
-                <span class="text-very-small">{{ description() }}</span>
+                <span class="text-xs">{{ description() }}</span>
             }
         </div>
     </label>
     @if (!group && !inline()) {
         <div
             [attr.id]="errorId()"
-            class="text-red text-very-small min-h-5 font-medium"
+            class="text-destructive text-xs min-h-5 font-medium"
             [attr.aria-live]="isDirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >

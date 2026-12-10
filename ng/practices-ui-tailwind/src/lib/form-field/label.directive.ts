@@ -14,8 +14,8 @@ import { PuiFormFieldComponent } from './form-field.component';
 import { FormFieldService } from './form-field.service';
 
 const className =
-    'z-20 text-very-small absolute -top-5 left-6 bg-white rounded-lg px-1 py-0.5 transition-all duration-200 ease-out';
-const invalidClassName = 'text-red';
+    'z-20 text-xs absolute -top-5 left-6 bg-surface rounded-lg px-1 py-0.5 transition-all duration-200 ease-out';
+const invalidClassName = 'text-destructive';
 const visibleClassName = 'translate-y-2 opacity-100';
 const hiddenClassName = 'translate-y-7 opacity-0';
 

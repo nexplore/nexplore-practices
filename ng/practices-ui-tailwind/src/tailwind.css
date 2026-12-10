@@ -1,36 +1,38 @@
-/* practices-ui-tailwind: utilities & base additions (Tailwind framework must be imported by consumer before this file) */
-/* @reference "./theme.css"; */
+/* practices-ui-tailwind: base styles, token utilities & component layers
+   (Tailwind CSS and a theme file must be imported before this file) */
 
 /* ---------------------------------------------
-	 Base Typography & Element Defaults
-	 --------------------------------------------- */
+   Base Typography & Element Defaults
+   --------------------------------------------- */
 @layer base {
     body {
+        background-color: var(--background);
+        color: var(--foreground);
         fill: currentColor;
     }
     a {
-        font-size: var(--text-base);
-        line-height: var(--leading-pui-base);
+        font-size: var(--text-size-base);
+        line-height: var(--line-height-base);
         font-weight: 300;
         text-decoration: underline;
     }
     a:hover {
-        color: var(--color-brand);
+        color: var(--link-hover);
         cursor: pointer;
     }
     p {
-        font-size: var(--text-base);
-        line-height: var(--leading-pui-base);
+        font-size: var(--text-size-base);
+        line-height: var(--line-height-base);
         font-weight: 300;
     }
     small {
-        font-size: var(--text-small);
-        line-height: var(--leading-pui-small);
+        font-size: var(--text-size-sm);
+        line-height: var(--line-height-sm);
         font-weight: 400;
     }
     ul {
         list-style-type: square;
-        line-height: var(--leading-pui-base);
+        line-height: var(--line-height-base);
         margin: 2.25rem 0 2.25rem 1.25rem;
         font-weight: 300;
     }
@@ -38,7 +40,7 @@
         margin: 0 0 0 0.75rem;
     }
     li::marker {
-        color: var(--color-brand);
+        color: var(--primary);
     }
     ul.list-none,
     ul.list-none > li {
@@ -48,93 +50,91 @@
 }
 
 /* ---------------------------------------------
-	 Headings: semantic elements + optional utility classes
-	 Approach: style h1..h6 in base; provide .h1..h6 for non-semantic usage.
-	 --------------------------------------------- */
+   Headings: semantic elements + optional utility classes
+   --------------------------------------------- */
 @layer base {
     h1 {
-        font-size: var(--text-h1);
-        line-height: var(--leading-pui-h1);
+        font-size: var(--text-size-h1);
+        line-height: var(--line-height-h1);
         font-weight: 100;
-        margin: 0 0 var(--heading-margin-bottom-h1);
+        margin: 0 0 var(--heading-gap-h1);
     }
     h2 {
-        font-size: var(--text-h2);
-        line-height: var(--leading-pui-h2);
+        font-size: var(--text-size-h2);
+        line-height: var(--line-height-h2);
         font-weight: 300;
-        margin: 0 0 var(--heading-margin-bottom);
+        margin: 0 0 var(--heading-gap);
     }
     h3 {
-        font-size: var(--text-h3);
-        line-height: var(--leading-pui-h3);
+        font-size: var(--text-size-h3);
+        line-height: var(--line-height-h3);
         font-weight: 300;
         font-style: italic;
-        margin: 0 0 var(--heading-margin-bottom);
+        margin: 0 0 var(--heading-gap);
     }
     h4 {
-        font-size: var(--text-h4);
-        line-height: var(--leading-pui-h4);
+        font-size: var(--text-size-h4);
+        line-height: var(--line-height-h4);
         font-weight: 300;
-        margin: 0 0 var(--heading-margin-bottom);
+        margin: 0 0 var(--heading-gap);
     }
     h5 {
-        font-size: var(--text-h5);
-        line-height: var(--leading-pui-h5);
+        font-size: var(--text-size-h5);
+        line-height: var(--line-height-h5);
         font-weight: 300;
         font-style: italic;
-        margin: 0 0 var(--heading-margin-bottom);
+        margin: 0 0 var(--heading-gap);
     }
     h6 {
-        font-size: var(--text-h6);
-        line-height: var(--leading-pui-h6);
+        font-size: var(--text-size-h6);
+        line-height: var(--line-height-h6);
         font-weight: 300;
-        margin: 0 0 var(--heading-margin-bottom);
+        margin: 0 0 var(--heading-gap);
     }
 }
 
-/* Heading utility classes (.h1..h6) for non-semantic usage (elements already covered in base) */
 @utility h1 {
-    font-size: var(--text-h1);
-    line-height: var(--leading-pui-h1);
+    font-size: var(--text-size-h1);
+    line-height: var(--line-height-h1);
     font-weight: 100;
-    margin-bottom: var(--heading-margin-bottom-h1);
+    margin-bottom: var(--heading-gap-h1);
 }
 @utility h2 {
-    font-size: var(--text-h2);
-    line-height: var(--leading-pui-h2);
+    font-size: var(--text-size-h2);
+    line-height: var(--line-height-h2);
     font-weight: 300;
-    margin-bottom: var(--heading-margin-bottom);
+    margin-bottom: var(--heading-gap);
 }
 @utility h3 {
-    font-size: var(--text-h3);
-    line-height: var(--leading-pui-h3);
+    font-size: var(--text-size-h3);
+    line-height: var(--line-height-h3);
     font-weight: 300;
     font-style: italic;
-    margin-bottom: var(--heading-margin-bottom);
+    margin-bottom: var(--heading-gap);
 }
 @utility h4 {
-    font-size: var(--text-h4);
-    line-height: var(--leading-pui-h4);
+    font-size: var(--text-size-h4);
+    line-height: var(--line-height-h4);
     font-weight: 300;
-    margin-bottom: var(--heading-margin-bottom);
+    margin-bottom: var(--heading-gap);
 }
 @utility h5 {
-    font-size: var(--text-h5);
-    line-height: var(--leading-pui-h5);
+    font-size: var(--text-size-h5);
+    line-height: var(--line-height-h5);
     font-weight: 300;
     font-style: italic;
-    margin-bottom: var(--heading-margin-bottom);
+    margin-bottom: var(--heading-gap);
 }
 @utility h6 {
-    font-size: var(--text-h6);
-    line-height: var(--leading-pui-h6);
+    font-size: var(--text-size-h6);
+    line-height: var(--line-height-h6);
     font-weight: 300;
-    margin-bottom: var(--heading-margin-bottom);
+    margin-bottom: var(--heading-gap);
 }
 
 /* ---------------------------------------------
-	 Scrollbar Utilities (custom) - uses theme tokens
-	 --------------------------------------------- */
+   Scrollbar Utilities (uses component tokens)
+   --------------------------------------------- */
 @utility scrollbar-thin {
     &::-webkit-scrollbar {
         width: var(--scrollbar-width);
@@ -148,7 +148,7 @@
         transition: var(--scrollbar-thumb-transition);
         border: var(--scrollbar-thumb-border);
         border-left-width: 0;
-        border-radius: var(--scrollbar-thumb-border-radius);
+        border-radius: var(--scrollbar-thumb-radius);
         background-clip: padding-box;
         clip-path: circle(40%);
     }
@@ -165,9 +165,8 @@
 }
 
 /* ---------------------------------------------
-	 Arrowtip Utilities - directional variants using tokens
-	 Pattern: .arrowtip(-start|-center|-end)?-(top|right|bottom|left)
-	 --------------------------------------------- */
+   Arrowtip Utilities - directional variants using tokens
+   --------------------------------------------- */
 @utility arrowtip {
     position: relative;
 }
@@ -471,54 +470,52 @@
 }
 
 /* ---------------------------------------------
-	 Animation Utility
-	 --------------------------------------------- */
+   Semantic Z-Index, Motion & Control Utilities
+   --------------------------------------------- */
+@utility z-sticky {
+    z-index: var(--z-sticky);
+}
+@utility z-dropdown {
+    z-index: var(--z-dropdown);
+}
+@utility z-header {
+    z-index: var(--z-header);
+}
+@utility z-overlay {
+    z-index: var(--z-overlay);
+}
+@utility z-modal {
+    z-index: var(--z-modal);
+}
+@utility z-toast {
+    z-index: var(--z-toast);
+}
+
+@utility duration-fast {
+    transition-duration: var(--duration-fast);
+}
+@utility duration-normal {
+    transition-duration: var(--duration-normal);
+}
+@utility duration-slow {
+    transition-duration: var(--duration-slow);
+}
 @utility animate-pop {
-    animation: var(--animate-pop);
+    animation: var(--motion-pop);
+}
+
+@utility border-l-control-invalid {
+    border-left-width: var(--control-invalid-border-width);
+}
+@utility h-control-inner {
+    height: calc(var(--space-control) - 4px);
+}
+@utility fill-inherit {
+    fill: inherit;
 }
 
 /* ---------------------------------------------
-	 Tailwind Token-based Utilities (manual mappings until functional utilities added)
-	 --------------------------------------------- */
-@utility border-l-pui-controlinvalidbordersize {
-    border-left-width: var(--border-pui-controlinvalidbordersize);
-}
-@utility min-h-pui-controlsize {
-    min-height: var(--spacing-pui-controlsize);
-}
-@utility h-pui-controlsize {
-    height: var(--spacing-pui-controlsize);
-}
-@utility p-pui-controlsize {
-    padding: var(--spacing-pui-controlsize);
-}
-@utility py-pui-controlsize {
-    padding-top: var(--spacing-pui-controlsize);
-    padding-bottom: var(--spacing-pui-controlsize);
-}
-@utility pt-pui-controlsize {
-    padding-top: var(--spacing-pui-controlsize);
-}
-@utility pb-pui-controlsize {
-    padding-bottom: var(--spacing-pui-controlsize);
-}
-@utility mt-pui-controlsize {
-    margin-top: var(--spacing-pui-controlsize);
-}
-@utility mb-pui-controlsize {
-    margin-bottom: var(--spacing-pui-controlsize);
-}
-@utility gap-pui-controlsize {
-    gap: var(--spacing-pui-controlsize);
-}
-
-/* End custom base & utilities */
-
-/* ---------------------------------------------
-   Select (native select[puiInput]) and combobox (pui-combobox).
-   Global because the dropdown of a native select (::picker(select)) and the popup of pui-combobox are rendered
-   outside of the component (top layer / CDK overlay). The native select requires `appearance: base-select`
-   (customizable select): Chromium 135+, Safari 27+.
+   Select (native select[puiInput]), combobox (pui-combobox) & table grid layout
    --------------------------------------------- */
 @layer components {
     select.pui-select,
@@ -533,48 +530,46 @@
         @apply hidden;
     }
 
-    /* Dropdown of the native select and popup of the combobox */
     select.pui-select::picker(select),
     .pui-combobox-panel {
-        @apply max-h-80 overflow-y-auto border border-solid border-black bg-white p-0;
+        @apply border-border-strong bg-surface max-h-80 overflow-y-auto border border-solid p-0;
     }
     select.pui-select::picker(select) {
         @apply -mt-px;
     }
-    /* The CDK overlay pane is a flex container */
     .pui-combobox-panel {
         @apply w-full;
     }
 
     select.pui-select option,
     .pui-combobox-option {
-        @apply pl-pui-5.5 border-l-pui-controlinvalidbordersize flex cursor-pointer items-center border-solid border-l-white bg-white py-4 pr-7 text-black;
+        @apply pl-control-padding-x border-l-control-invalid border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid py-4 pr-7;
     }
     select.pui-select option:hover,
     select.pui-select option:focus-visible,
     .pui-combobox-option:hover,
     .pui-combobox-option[data-active='true'] {
-        @apply bg-highlight border-l-black outline-none;
+        @apply bg-accent border-l-border-strong outline-none;
     }
     select.pui-select option:checked,
     .pui-combobox-option[aria-selected='true'] {
-        @apply bg-dark-highlight border-l-dark-highlight font-medium;
+        @apply bg-accent-strong border-l-accent-strong font-medium;
     }
     select.pui-select option:checked:focus-visible,
     .pui-combobox-option[aria-selected='true'][data-active='true'] {
-        @apply border-l-black;
+        @apply border-l-border-strong;
     }
     select.pui-select option:disabled,
     .pui-combobox-option[aria-disabled='true'] {
-        @apply text-dark-gray cursor-default;
+        @apply text-muted-foreground cursor-default;
     }
 
     select.pui-select optgroup,
     .pui-combobox-group-label {
-        @apply text-dark-gray-50 select-none px-2 py-1 font-medium;
+        @apply text-muted-foreground-subtle select-none px-2 py-1 font-medium;
     }
     .pui-combobox-message {
-        @apply text-dark-gray px-pui-5.5 py-4;
+        @apply text-muted-foreground px-control-padding-x py-4;
     }
     .pui-combobox-panel[aria-busy='true'] .pui-combobox-option {
         @apply animate-pulse;
@@ -606,7 +601,6 @@
 
 /*
  * Enter and leave animations of the components (`animate.enter` / `animate.leave`).
- * The classes are referenced by name from the component templates.
  */
 @keyframes pui-fade-in {
     from {

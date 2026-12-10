@@ -2,7 +2,7 @@
     <div
         animate.enter="pui-anim-width-in"
         animate.leave="pui-anim-width-out"
-        class="border-r-gray relative flex min-h-full w-screen min-w-60 flex-col gap-2 border-r bg-white lg:w-[33vw] xl:w-[25vw]"
+        class="border-r-border relative flex min-h-full w-screen min-w-60 flex-col gap-2 border-r bg-surface lg:w-1/3 xl:w-1/4"
     >
         <div class="absolute top-3 w-full min-w-60 px-11">
             <!-- TODO: Set tabindex to positive value, right now there is a problem with cdkTrapFocus: https://github.com/angular/components/issues/5435 -->
@@ -37,7 +37,7 @@
             </h4>
         }
         @if (!noHeader()) {
-            <div class="border-b-dark-gray-50 mx-11 border-b pb-4"></div>
+            <div class="border-b-border-muted mx-11 border-b pb-4"></div>
         }
         <div class="min-w-60 py-4" #contentRef role="list">
             <ng-content />

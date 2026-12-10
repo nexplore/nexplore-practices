@@ -17,7 +17,7 @@ export class PuiReadonlyLabelValueComponent {
 
     protected readonly labelClassName = computed(() =>
         (this.useSmallLabel() ?? this._config?.useSmallTextForReadonlyLabel)
-            ? 'text-very-small font-normal'
+            ? 'text-xs font-normal'
             : 'text-base font-light',
     );
 }

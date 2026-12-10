@@ -147,13 +147,13 @@ export const ScrollIntoView: Story = {
         template: `
         <div class="h-screen overflow-auto">
         <pui-expansion-panel class="w-3/4" [heading]="heading" [disableScrollIntoView]="false" [headingLevel]="headingLevel" [caption]="caption" [isExpanded]="isExpanded" [variant]="variant" [addItemPadding]="addItemPadding">
-            <h1 class="bg-gray h-96">Test Content 1</h1>
+            <h1 class="bg-border h-96">Test Content 1</h1>
         </pui-expansion-panel>
         <pui-expansion-panel class="w-3/4" [heading]="heading" [disableScrollIntoView]="false" [headingLevel]="headingLevel" [caption]="caption" [isExpanded]="isExpanded" [variant]="variant" [addItemPadding]="addItemPadding">
-            <h1 class="bg-gray h-96">Test Content 2</h1>
+            <h1 class="bg-border h-96">Test Content 2</h1>
         </pui-expansion-panel>
         <pui-expansion-panel class="w-3/4" [heading]="heading" [disableScrollIntoView]="false" [headingLevel]="headingLevel" [caption]="caption" [isExpanded]="isExpanded" [variant]="variant" [addItemPadding]="addItemPadding">
-            <h1 class="bg-gray h-96">Test Content 3</h1>
+            <h1 class="bg-border h-96">Test Content 3</h1>
         </pui-expansion-panel>
         </div>
         `,

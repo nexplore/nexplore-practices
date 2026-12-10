@@ -57,12 +57,12 @@ export type PuiSideNavigationPane = { route: PuiMetaRouteExt; parents: PuiMetaRo
                 }
 
                 [data-subtle-scroll-container]::-webkit-scrollbar-thumb:hover {
-                    background: rgba(112, 112, 112, 0.68);
+                    background: var(--scrollbar-thumb-hover);
                 }
 
                 [data-subtle-scroll-container]::-webkit-scrollbar-thumb {
-                    background: rgba(112, 112, 112, 0.5);
-                    border-radius: 2px;
+                    background: var(--scrollbar-thumb);
+                    border-radius: var(--scrollbar-thumb-radius);
                 }
             }
         `,
@@ -113,7 +113,7 @@ export class PuiSideNavigationComponent {
 
     protected readonly className = computed(
         () =>
-            `flex justify-start bg-[rgba(255,255,255,0.84)] ${
+            `flex justify-start bg-overlay ${
                 this.noOverlay() ? 'h-full' : 'fixed top-0 bottom-0 left-0 overflow-x-auto w-screen h-screen z-50'
             } ${this.open() ? 'opacity-100' : '!w-0 opacity-0 hidden'}`,
     );

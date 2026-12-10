@@ -24,11 +24,11 @@ const meta: Meta<Args> = {
                 <p>Content goes here (always visible)</p>
                 <hr/>
 
-                <pre class="bg-brand text-white p-10" >{{content}}</pre>
+                <pre class="bg-primary text-white p-10" >{{content}}</pre>
                 <br/>
                 <p>Following content will only be visible if not empty</p>
                 <hr/>
-                <pre class="bg-green text-white p-10" puiHideIfEmptyText>{{content}}</pre>
+                <pre class="bg-success text-white p-10" puiHideIfEmptyText>{{content}}</pre>
                 </div>`,
         };
     },
@@ -52,7 +52,7 @@ export const WithEntranceAnimation: Story = {
             },
             template: `
             <div class="flex flex-col min-h-96 min-w-96 gap-4">
-                <button (click)="show = !show" class="p-6 bg-light-gray rounded-full cursor-pointer hover:shadow-inner transition-all border border-gray">toggle content</button>
+                <button (click)="show = !show" class="p-6 bg-muted rounded-full cursor-pointer hover:shadow-inner transition-all border border-border">toggle content</button>
                 <p>Is empty: {{isEmpty}}</p>
                 <div puiHideIfEmptyText (emptyTextChange)="isEmpty = $event">
 
@@ -74,7 +74,7 @@ export const WithEntranceAnimationAndNestedDirectives: Story = {
             },
             template: `
             <div class="flex flex-col min-h-96 min-w-96 gap-4">
-                <button (click)="show = !show" class="p-6 bg-light-gray rounded-full cursor-pointer hover:shadow-inner transition-all border border-gray">toggle content</button>
+                <button (click)="show = !show" class="p-6 bg-muted rounded-full cursor-pointer hover:shadow-inner transition-all border border-border">toggle content</button>
                 <p>Is child empty: {{isEmpty}}, Is parent empty: {{isParentEmpty}}</p>
                 <div puiHideIfEmptyText (emptyTextChange)="isParentEmpty = $event">
                     <div puiHideIfEmptyText (emptyTextChange)="isEmpty = $event">

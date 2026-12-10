@@ -50,7 +50,7 @@ describe('PuiHeaderLanguageMenuItemDirective', () => {
         expect(fixture.componentInstance.current()).toBe('fr');
         expect(de.tabIndex).toBe(0);
         expect(fr.tabIndex).toBe(-1);
-        expect(fr.classList).toContain('border-brand');
+        expect(fr.classList).toContain('border-primary');
 
         it.click();
         expect(fixture.componentInstance.current()).toBe('it');

@@ -4,9 +4,9 @@ import { FormFieldService, connectFormField } from '../form-field/form-field.ser
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
 
 const className =
-    'pui-select bg-bglight disabled:bg-light-gray h-pui-controlsize w-full border border-l-pui-controlinvalidbordersize border-solid pl-6 pr-pui-controlsize text-foreground';
-const validClassNames = 'border-bordercontrol';
-const invalidClassNames = 'border-red';
+    'pui-select bg-surface disabled:bg-muted h-control w-full border border-l-control-invalid border-solid pl-6 pr-control text-foreground';
+const validClassNames = 'border-input';
+const invalidClassNames = 'border-destructive';
 const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-transform duration-300 ease-in-out';
 
 /**

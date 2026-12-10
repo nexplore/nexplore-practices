@@ -77,7 +77,7 @@ describe('PuiFormFieldComponent', () => {
         expect(label().htmlFor).toBe(input.id);
         expect(input.required).toBe(true);
         expect(input.getAttribute('aria-describedby')).toBe(`${input.id}-error ${input.id}-description`);
-        expect(input.classList).toContain('h-pui-controlsize');
+        expect(input.classList).toContain('h-control');
         expect(optional('name')).toBe(false);
         expect(optional('nickname')).toBe(true);
     });
@@ -117,8 +117,8 @@ describe('PuiFormFieldComponent', () => {
     it('shows the validation messages of the field', async () => {
         const { fixture, input, label, errors } = await render();
         // hideInvalidIfUntouched is off by default: the required field is marked invalid right away
-        expect(input.classList).toContain('border-red');
-        expect(label().classList).toContain('text-red');
+        expect(input.classList).toContain('border-destructive');
+        expect(label().classList).toContain('text-destructive');
         expect(errors()).toContain('Messages.Validation_Required');
 
         type(input, 'Al');
@@ -129,7 +129,7 @@ describe('PuiFormFieldComponent', () => {
         type(input, 'Alan');
         await settle(fixture);
         expect(errors()).toBe('');
-        expect(input.classList).not.toContain('border-red');
+        expect(input.classList).not.toContain('border-destructive');
     });
 
     it('shows the message of an error that has one', async () => {
@@ -145,13 +145,13 @@ describe('PuiFormFieldComponent', () => {
     it('hides the validation messages until the field was touched with hideInvalidIfUntouched', async () => {
         const { fixture, input, errors } = await render({ hideInvalidIfUntouched: true });
         expect(errors()).toBe('');
-        expect(input.classList).not.toContain('border-red');
+        expect(input.classList).not.toContain('border-destructive');
 
         input.dispatchEvent(new Event('blur'));
         await settle(fixture);
 
         expect(errors()).toContain('Messages.Validation_Required');
-        expect(input.classList).toContain('border-red');
+        expect(input.classList).toContain('border-destructive');
     });
 
     it('follows the disabled state of the field', async () => {

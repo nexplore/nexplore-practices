@@ -169,9 +169,9 @@ export class PuiTableSelectableDirective {
             'duration-200': clickable,
             'cursor-pointer': clickable,
             'active:scale-x-95': clickable,
-            'hover:bg-very-light-secondary': clickable && !isSelected,
+            'hover:bg-secondary-subtle': clickable && !isSelected,
             'hover:bg-surface-hover': clickable && isSelected,
-            'bg-dark-highlight': isSelected && clickable,
+            'bg-accent-strong': isSelected && clickable,
         };
     });
 

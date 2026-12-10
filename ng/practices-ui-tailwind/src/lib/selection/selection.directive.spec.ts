@@ -99,7 +99,7 @@ describe('PuiSelectionDirective', () => {
         expect(table.hasAttribute('aria-multiselectable')).toBe(false);
 
         const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
-        expect(rows[1].classList).toContain('bg-dark-highlight');
+        expect(rows[1].classList).toContain('bg-accent-strong');
         expect(rows[1].getAttribute('data-state')).toBe('selected');
         expect(rows[1].getAttribute('aria-selected')).toBe('true');
         expect(rows[0].getAttribute('aria-selected')).toBe('false');
@@ -134,7 +134,7 @@ describe('PuiSelectionDirective', () => {
         // Selection from the parent is reflected
         fixture.componentInstance.selected.set(ITEMS[2]);
         await fixture.whenStable();
-        expect(rows[2].classList).toContain('bg-dark-highlight');
+        expect(rows[2].classList).toContain('bg-accent-strong');
     });
 
     it('supports multi selection with pui-checkbox, selectAllChange, selectAllIndeterminate, and useClickableRows', async () => {

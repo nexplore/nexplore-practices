@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     selector: 'pui-step-box',
     templateUrl: './step-box.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'max-w-[50rem]' },
+    host: { class: 'max-w-step-box-max' },
 })
 export class PuiStepBoxComponent {
     readonly text = input('');

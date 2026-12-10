@@ -531,7 +531,7 @@ describe('Composable PuiTable', () => {
         const row = query(fixture, 'tr[puiTableRow]');
 
         expect(row.classList).toContain('cursor-pointer');
-        expect(row.classList).toContain('hover:bg-very-light-secondary');
+        expect(row.classList).toContain('hover:bg-secondary-subtle');
 
         query(fixture, '.text').click();
         expect(host.actions).toBe(1);

@@ -11,7 +11,7 @@ import { PuiTableDirective } from '../table.directive';
     selector: 'td[puiTableCell], [puiTableCell]',
     hostDirectives: [PuiAddTitleIfEllipsisDirective],
     host: {
-        class: 'border-dark-gray-68 overflow-hidden text-ellipsis align-middle leading-tight group-last-of-type:border-b-black',
+        class: 'border-border-muted overflow-hidden text-ellipsis align-middle leading-tight group-last-of-type:border-b-border-strong',
         '[attr.role]': 'cellRole()',
         '[attr.colspan]': 'colspanAttr()',
         '[attr.data-colspan]': "isFullSpan() ? 'full' : null",

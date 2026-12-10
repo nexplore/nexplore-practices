@@ -10,10 +10,10 @@ import { PuiTableDirective } from '../table.directive';
         role: 'rowgroup',
         '[class.sticky]': 'effectiveSticky()',
         '[class.top-0]': 'effectiveSticky()',
-        '[class.z-[1]]': 'effectiveSticky()',
+        '[class.z-sticky]': 'effectiveSticky()',
         '[class.border-b]': 'effectiveSticky()',
-        '[class.border-dark-gray-68]': 'effectiveSticky()',
-        '[class.bg-white]': 'effectiveSticky()',
+        '[class.border-border-muted]': 'effectiveSticky()',
+        '[class.bg-surface]': 'effectiveSticky()',
     },
 })
 export class PuiTableHeaderDirective {

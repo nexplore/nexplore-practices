@@ -9,7 +9,7 @@ import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcru
     templateUrl: './side-navigation-item.component.html',
     imports: [PuiIconArrowBreadcrumbComponent, RouterLink, RouterLinkActive, NgTemplateOutlet],
     host: {
-        class: 'flex gap-2 items-center outline-hidden bg-white',
+        class: 'flex gap-2 items-center outline-hidden bg-surface',
         role: 'listitem',
     },
 })
@@ -46,9 +46,9 @@ export class PuiSideNavigationItemComponent {
         const expanded = this.expanded();
         const isActive = this.isActive();
         return [
-            !expanded && !isActive ? 'font-light hover:text-black' : '',
-            expanded || isActive ? 'text-brand' : '',
-            isActive ? 'bg-very-light-secondary font-medium' : '',
+            !expanded && !isActive ? 'font-light hover:text-surface-foreground' : '',
+            expanded || isActive ? 'text-primary' : '',
+            isActive ? 'bg-secondary-subtle font-medium' : '',
             expanded ? 'font-normal' : '',
         ]
             .filter(Boolean)

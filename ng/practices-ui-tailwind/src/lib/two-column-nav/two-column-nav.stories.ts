@@ -26,7 +26,7 @@ const meta: Meta = {
         },
         template: `
         <div class="bg-white pb-80 mb-4">
-            <h1 class="italic p-3 text-gray">&lt;content&gt;</h1>
+            <h1 class="italic p-3 text-border">&lt;content&gt;</h1>
         </div>
         
         <pui-two-column-nav [heading]="heading" [headingSelectors]="headingSelectors">
@@ -35,23 +35,23 @@ const meta: Meta = {
             <div class="bg-white text-black px-3 m-0">
                 <h1 id="heading-1" class="pt-3 pb-40">h1</h1>
                 <p  class="pb-40">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
-                <div class="h-px mx-5 block content-[''] bg-gray"></div>
+                <div class="h-px mx-5 block content-[''] bg-border"></div>
 
                 <h2 id="heading-2" class="pt-3 pb-40">h2 </h2>
                 <p  class="pb-40">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
-                <div class="h-px mx-5 block content-[''] bg-gray"></div>
+                <div class="h-px mx-5 block content-[''] bg-border"></div>
 
                 <h3 id="heading-3" class="pt-3 pb-40">h3</h3>
                 <p  class="pb-40">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
-                <div class="h-px mx-5 block content-[''] bg-gray"></div>
+                <div class="h-px mx-5 block content-[''] bg-border"></div>
 
                 <h4 id="heading-4" class="pt-3 pb-40">h4</h4>
                 <p  class="pb-40">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
-                <div class="h-px mx-5 block content-[''] bg-gray"></div>
+                <div class="h-px mx-5 block content-[''] bg-border"></div>
 
                 <h5 id="heading-5" class="pt-3 pb-40">h5</h5>
                 <p  class="pb-40">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
-                <div class="h-px mx-5 block content-[''] bg-gray"></div>
+                <div class="h-px mx-5 block content-[''] bg-border"></div>
 
                 <h6 id="heading-6" class="pt-3 pb-40">h6</h6>
                 <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
@@ -59,7 +59,7 @@ const meta: Meta = {
         </pui-two-column-nav>
 
         <div class="bg-white pb-10 mt-4">
-            <h1 class="italic p-3 text-gray">&lt;less content&gt;</h1>
+            <h1 class="italic p-3 text-border">&lt;less content&gt;</h1>
         </div>`,
     }),
 };

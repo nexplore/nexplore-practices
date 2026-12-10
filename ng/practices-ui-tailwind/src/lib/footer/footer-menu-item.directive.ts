@@ -21,12 +21,12 @@ import {
 } from '../util/menu-item-utils';
 
 const className =
-    'font-sans font-normal text-small leading-normal no-underline inline-block h-5 outline-hidden mr-9 last-of-type:mr-0 last:mb-0';
+    'font-sans font-normal text-sm leading-normal no-underline inline-block h-5 outline-hidden mr-9 last-of-type:mr-0 last:mb-0';
 const linkClassNames =
-    'after:block after:border-b-2 w-fit after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100 hover:text-black';
-const activeClassNames = 'after:border-brand after:scale-x-100';
+    'after:block after:border-b-2 w-fit after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100 hover:text-surface-foreground';
+const activeClassNames = 'after:border-primary after:scale-x-100';
 const inactiveClassNames =
-    'after:border-black after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100';
+    'after:border-border-strong after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100';
 const withoutAnimationClassNames = 'after:border-b-0';
 
 @Directive({

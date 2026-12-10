@@ -27,7 +27,7 @@ export class ExpansionPanelsComponent {
         Array.from(this.twoColumnNavContent.nativeElement.children).forEach((child) => {
             if (child.tagName === 'DIV') {
                 const spacer = this.renderer.createElement('span');
-                addClasses(spacer)('bg-light-gray', 'block', 'font-light', 'p-10', 'my-1');
+                addClasses(spacer)('bg-muted', 'block', 'font-light', 'p-10', 'my-1');
                 this.renderer.setProperty(spacer, 'innerText', 'Spacer');
                 this.renderer.insertBefore(this.twoColumnNavContent.nativeElement, spacer, child);
             }

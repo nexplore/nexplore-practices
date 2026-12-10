@@ -4,7 +4,7 @@
     [class.cursor-pointer]="!group.disabled()"
     [for]="inputId()"
 >
-    <div class="relative -ml-[0.625rem] box-content inline-block h-7 w-7 p-[0.625rem]">
+    <div class="relative -ml-control-inset box-content inline-block h-7 w-7 p-control-inset">
         <input
             class="peer absolute bottom-0 left-0 right-0 top-0 m-0 h-12 w-12 p-0 opacity-0"
             type="radio"
@@ -18,17 +18,17 @@
             [attr.aria-describedby]="group.groupName() + '-error'"
         />
         <div
-            class="relative box-border inline-block h-7 w-7 peer-focus:rounded-xl peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-[-webkit-focus-ring-color] peer-checked:[&_.check-target]:opacity-100"
+            class="relative box-border inline-block h-7 w-7 peer-focus:rounded-xl peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring peer-checked:[&_.check-target]:opacity-100"
         >
             <div
-                class="absolute left-0 top-0 box-border h-full w-full rounded-[50%] border"
-                [class.border-red]="group.displayAsInvalid()"
-                [class.border-dark-gray]="!group.displayAsInvalid()"
-                [class.bg-light-gray]="group.disabled()"
+                class="absolute left-0 top-0 box-border h-full w-full rounded-full border"
+                [class.border-destructive]="group.displayAsInvalid()"
+                [class.border-border-muted]="!group.displayAsInvalid()"
+                [class.bg-muted]="group.disabled()"
                 [class.opacity-50]="group.disabled()"
             ></div>
             <div
-                class="check-target absolute left-2 top-2 box-border h-3 w-3 rounded-[50%] bg-black opacity-0 transition-all duration-150 ease-in-out"
+                class="check-target absolute left-2 top-2 box-border h-3 w-3 rounded-full bg-surface-foreground opacity-0 transition-all duration-150 ease-in-out"
                 [class.!opacity-50]="group.disabled() && checked()"
             ></div>
         </div>
@@ -38,10 +38,10 @@
         @if (description()) {
             @if (descriptionAsTooltip()) {
                 <pui-tooltip-button class="ml-1" ariaLabel="More information">
-                    <p class="text-small">{{ description() }}</p>
+                    <p class="text-sm">{{ description() }}</p>
                 </pui-tooltip-button>
             } @else {
-                <span class="block text-very-small">{{ description() }}</span>
+                <span class="block text-xs">{{ description() }}</span>
             }
         }
     </div>

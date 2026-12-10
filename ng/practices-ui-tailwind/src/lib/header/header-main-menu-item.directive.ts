@@ -22,12 +22,12 @@ import {
 } from '../util/menu-item-utils';
 
 const classNames =
-    'cursor-pointer inline-block leading-normal no-underline outline-hidden hover:text-black after:block after:border-b-2';
+    'cursor-pointer inline-block leading-normal no-underline outline-hidden hover:text-surface-foreground after:block after:border-b-2';
 const smallClassNames = 'font-normal text-base h-6';
 const bigClassNames = 'font-light text-h4 mb-1 h-9';
 const inactiveClassNames =
     'after:scale-x-0 after:transition-all after:duration-150 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100';
-const activeClassNames = 'after:scale-x-100 after:border-brand';
+const activeClassNames = 'after:scale-x-100 after:border-primary';
 const iconClassNames = 'hover:animate-pop focus:animate-pop';
 const bigIconClassNames = 'w-8 h-8';
 const smallIconClassNames = 'w-6 h-6';

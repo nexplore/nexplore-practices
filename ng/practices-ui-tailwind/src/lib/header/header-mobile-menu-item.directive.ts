@@ -3,7 +3,7 @@ import { removeParentElementFromDom, wrapHostWithListItemElement } from '../util
 
 @Directive({
     selector: 'a[puiHeaderMobileMenuItem], button[puiHeaderMobileMenuItem]',
-    host: { class: 'cursor-pointer w-8 h-8 hover:animate-pop focus:animate-pop hover:text-black' },
+    host: { class: 'cursor-pointer w-8 h-8 hover:animate-pop focus:animate-pop hover:text-surface-foreground' },
 })
 export class PuiHeaderMobileMenuItemDirective implements OnInit, OnDestroy {
     private _renderer = inject(Renderer2);

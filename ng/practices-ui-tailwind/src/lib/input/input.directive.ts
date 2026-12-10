@@ -3,13 +3,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormFieldService, connectFormField } from '../form-field/form-field.service';
 
 const className =
-    'bg-bglight disabled:bg-light-gray w-full border scrollbar-thin border-l-pui-controlinvalidbordersize border-solid pl-6 pr-pui-controlsize text-foreground placeholder:text-dark-gray placeholder-shown:text-dark-gray';
-const inputClassNames = 'h-pui-controlsize';
+    'bg-surface disabled:bg-muted w-full border scrollbar-thin border-l-control-invalid border-solid pl-6 pr-control text-foreground placeholder:text-muted-foreground placeholder-shown:text-muted-foreground';
+const inputClassNames = 'h-control';
 const textAreaClassNames = 'py-pui-4.5 min-h-20';
 
 const validClassNames =
-    'border-bordercontrol placeholder-shown:border-bordercontrol-placeholdershown placeholder-shown:border-l placeholder-shown:pl-pui-7.5';
-const invalidClassNames = 'border-red placeholder-shown:border-l-pui-controlinvalidbordersize placeholder-shown:pl-6';
+    'border-input placeholder-shown:border-input-placeholder placeholder-shown:border-l placeholder-shown:pl-pui-7.5';
+const invalidClassNames = 'border-destructive placeholder-shown:border-l-control-invalid placeholder-shown:pl-6';
 
 /**
  * Connects an `<input>` or `<textarea>` (or, with `puiInputGeneric`, any element) with its `pui-form-field`.

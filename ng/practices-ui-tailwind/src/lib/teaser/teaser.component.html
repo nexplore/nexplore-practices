@@ -21,7 +21,13 @@
             <pui-icon-arrow
                 direction="right"
                 class="h-4 w-6"
-                [colorClass]="variant() === 'red' || variant() === 'brand' ? 'fill-white' : 'fill-action-icon'"
+                [colorClass]="
+    variant() === 'red'
+        ? 'fill-destructive-foreground'
+        : variant() === 'brand'
+          ? 'fill-primary-foreground'
+          : 'fill-icon-action'
+"
             />
         }
     </div>
@@ -31,7 +37,7 @@
                 role="heading"
                 [attr.aria-level]="subtitleLevel()"
                 [attr.id]="'teaser-subtitle-' + id()"
-                class="text-very-small"
+                class="text-xs"
             >
                 <ng-content select="[slot='subtitle']" />{{ subtitle() }}
             </div>

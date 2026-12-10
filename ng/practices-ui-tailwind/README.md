@@ -171,6 +171,8 @@ To use the theme of the package without copying it, import the package's complet
 @source './practices-ui-tailwind';
 ```
 
+See [THEMING.md](THEMING.md) for the three-layer design-token system (primitives, semantic tokens, component tokens), dark mode (`.dark` / `data-theme="dark"`), and custom themes via CSS variables.
+
 ### Keeping copied components up to date
 
 ```bash
@@ -188,7 +190,7 @@ the replaced lines are printed as a diff as well.
 
 ### Basic Setup
 
-The examples below import components from `@nexplore/practices-ui-tailwind` for brevity. In an app, import them from the folder they were copied to (e.g. `./practices-ui-tailwind/lib/shell/shell.component`); only `providePracticesTailwind`, `FORM_CONFIG`, `providePuiFormConfig` and `PUIBE_MODAL_CONFIG` come from the package.
+The examples below import components from `@nexplore/practices-ui-tailwind` for brevity. In an app, import them from the folder they were copied to (e.g. `./practices-ui-tailwind/lib/shell/shell.component`); only `providePracticesTailwind`, `FORM_CONFIG`, `providePuiFormConfig`, `PUIBE_MODAL_CONFIG`, and `SELECTION_CONFIG` come from the package.
 
 Configure the library in your application's bootstrap process:
 

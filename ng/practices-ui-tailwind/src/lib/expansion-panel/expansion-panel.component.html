@@ -4,7 +4,7 @@
         [expanded]="isExpanded()"
         (expandedChange)="isExpanded.set($event)"
         class="block"
-        [class]="variant() === 'white' ? 'border-gray border rounded-surface-md' : ''"
+        [class]="variant() === 'white' ? 'border-border border rounded-surface-md' : ''"
     >
         <div role="heading" [attr.aria-level]="headingLevel()" class="font-light">
             <button
@@ -35,7 +35,7 @@
                     <pui-icon-arrow
                         direction="down"
                         [class]="compact() ? 'h-3 w-4' : 'h-4 w-6'"
-                        class="rotate-0 transition-all duration-[250ms] ease-in-out group-hover:-rotate-90 group-aria-expanded:-rotate-180 group-aria-expanded:group-hover:-rotate-90"
+                        class="rotate-0 transition-all duration-normal ease-in-out group-hover:-rotate-90 group-aria-expanded:-rotate-180 group-aria-expanded:group-hover:-rotate-90"
                     />
                 </div>
             </button>

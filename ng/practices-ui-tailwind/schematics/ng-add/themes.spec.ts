@@ -29,4 +29,16 @@ describe('themes', () => {
         const used = Array.from(css.matchAll(/var\((--[\w-]+)/g), (m) => m[1]);
         expect(used.filter((v) => !defined.has(v) && !v.startsWith('--tw-'))).toEqual([]);
     });
+
+    it.each(themeFiles)('%s defines a dark theme block and maps tokens with @theme inline', (file) => {
+        const css = fs.readFileSync(path.join(srcDir, file), 'utf8');
+        expect(css).toMatch(/\.dark[\s\S]*\[data-theme='dark'\]/);
+        expect(css).toContain('@theme inline');
+    });
+
+    it.each(themeFiles)('%s does not expose primitive tokens inside @theme inline', (file) => {
+        const css = fs.readFileSync(path.join(srcDir, file), 'utf8');
+        const themeBlock = css.match(/@theme\s+inline\s*\{([\s\S]*?)\}/)?.[1] ?? '';
+        expect(themeBlock).not.toContain('--primitive-');
+    });
 });

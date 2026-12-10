@@ -21,20 +21,20 @@ type Variant = 'highlight' | 'white' | 'brand' | 'red' | 'very-light-secondary';
 
 const headerVariantClassNames: Record<Variant, string> = {
     highlight:
-        'bg-dark-highlight aria-expanded:bg-highlight hover:bg-surface-hover focus:bg-surface-hover aria-expanded:hover:bg-surface-hover aria-expanded:focus:bg-surface-hover',
+        'bg-accent-strong aria-expanded:bg-accent hover:bg-surface-hover focus:bg-surface-hover aria-expanded:hover:bg-surface-hover aria-expanded:focus:bg-surface-hover',
     'very-light-secondary':
-        'bg-light-secondary aria-expanded:bg-light-secondary hover:bg-surface-hover focus:bg-surface-hover aria-expanded:hover:bg-surface-hover aria-expanded:focus:bg-surface-hover',
-    white: 'hover:bg-very-light-gray focus:bg-very-light-gray aria-expanded:hover:bg-very-light-gray aria-expanded:focus:bg-very-light-gray bg-white aria-expanded:bg-white',
-    red: 'hover:bg-brand-hover focus:bg-brand-hover aria-expanded:hover:bg-brand-hover aria-expanded:focus:bg-brand-hover bg-brand text-white',
-    brand: 'bg-brand text-white hover:bg-brand-hover focus:bg-brand-hover aria-expanded:hover:bg-brand-hover aria-expanded:focus:bg-brand-hover',
+        'bg-secondary-tint aria-expanded:bg-secondary-tint hover:bg-surface-hover focus:bg-surface-hover aria-expanded:hover:bg-surface-hover aria-expanded:focus:bg-surface-hover',
+    white: 'hover:bg-surface-subtle focus:bg-surface-subtle aria-expanded:hover:bg-surface-subtle aria-expanded:focus:bg-surface-subtle bg-surface aria-expanded:bg-surface',
+    red: 'hover:bg-destructive-hover focus:bg-destructive-hover aria-expanded:hover:bg-destructive-hover aria-expanded:focus:bg-destructive-hover bg-destructive text-destructive-foreground',
+    brand: 'bg-primary text-primary-foreground hover:bg-primary-hover focus:bg-primary-hover aria-expanded:hover:bg-primary-hover aria-expanded:focus:bg-primary-hover',
 };
 
 const bodyVariantClassNames: Record<Variant, string> = {
-    highlight: 'bg-highlight',
-    'very-light-secondary': 'bg-light-secondary',
-    white: 'bg-white',
-    red: 'bg-red text-white',
-    brand: 'bg-brand text-white',
+    highlight: 'bg-accent',
+    'very-light-secondary': 'bg-secondary-tint',
+    white: 'bg-surface',
+    red: 'bg-destructive text-destructive-foreground',
+    brand: 'bg-primary text-primary-foreground',
 };
 
 @Component({

@@ -10,8 +10,8 @@ import { PuiTableDirective } from '../table.directive';
     host: {
         class: 'group font-light',
         role: 'row',
-        '[class.border-dark-gray-68]': 'isGridLayout() && !isHeaderRow',
-        '[class.last-of-type:border-black]': 'isGridLayout() && !isHeaderRow',
+        '[class.border-border-muted]': 'isGridLayout() && !isHeaderRow',
+        '[class.last-of-type:border-border-strong]': 'isGridLayout() && !isHeaderRow',
         '[class.border-b]': 'isGridLayout() && borderBottom()',
         '[class.border-t]': 'isGridLayout() && borderTop()',
     },

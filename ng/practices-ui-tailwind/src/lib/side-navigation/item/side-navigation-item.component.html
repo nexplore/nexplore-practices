@@ -54,12 +54,12 @@
 
 <ng-template #linkContent>
     @if (isActive()) {
-        <div class="bg-brand absolute bottom-0 top-0 w-[6px]"></div>
+        <div class="bg-primary absolute bottom-0 top-0 w-1.5"></div>
     }
     <span class="flex-grow basis-full overflow-hidden text-ellipsis px-10">
         <span
             class="inline-block after:block after:scale-x-0 after:border-b after:transition-all after:duration-300 after:ease-in-out group-hover:after:scale-x-100 group-focus:after:scale-x-100 group-active:after:scale-x-100"
-            [class.after:border-b-brand]="isActive()"
+            [class.after:border-b-primary]="isActive()"
             ><ng-content
         /></span>
     </span>
@@ -67,7 +67,7 @@
     @if (canExpand()) {
         <pui-icon-arrow-breadcrumb
             class="duration-400 mr-8 flex h-6 w-6 shrink-0 basis-6 items-center justify-self-end transition-all ease-in-out group-hover:translate-x-2"
-            [class.fill-brand]="expanded()"
+            [class.fill-primary]="expanded()"
         />
     }
 </ng-template>

@@ -14,20 +14,20 @@ import { PuiLabelDirective } from './label.directive';
 import { toValidationMessages } from './validation-messages';
 
 const iconContainerDefaultClassName =
-    'absolute right-[2px] top-[2px] z-10 flex h-[calc(var(--spacing-pui-controlsize)-4px))] items-center';
-const iconDefaultClassName = 'h-8 w-8 mb-[2px] mr-4';
+    'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center';
+const iconDefaultClassName = 'h-8 w-8 mb-0.5 mr-4';
 const iconFilledClassName =
-    'w-pui-controlsize h-pui-controlsize -mr-[2px] mt-0 border-t border-r border-b border-bordercontrol';
-const iconInvertedClassName = 'bg-controlbutton-inverted fill-white';
+    'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
+const iconInvertedClassName = 'bg-control-button-inverted fill-secondary-foreground';
 
 const overlayTextDefaultClassName =
-    'pr-pui-controlsize pl-6 h-pui-controlsize border w-full flex items-center pointer-events-none cursor-default absolute top-0';
-const overlayTextInvalidClassName = 'border-red border-l-pui-controlinvalidbordersize';
-const overlayTextValidClassName = 'border-bordercontrol';
-const overlayTextDisabledClassName = 'bg-light-gray';
+    'pr-control pl-6 h-control border w-full flex items-center pointer-events-none cursor-default absolute top-0';
+const overlayTextInvalidClassName = 'border-destructive border-l-control-invalid';
+const overlayTextValidClassName = 'border-input';
+const overlayTextDisabledClassName = 'bg-muted';
 const overlayTextFocusClassName = 'border-2 rounded';
-const overlayTextEmptyUntouchedAndValidClassName = 'border-bordercontrol/60';
-const overlayTextFilledClassName = 'border-l-pui-controlinvalidbordersize text-foreground';
+const overlayTextEmptyUntouchedAndValidClassName = 'border-input/60';
+const overlayTextFilledClassName = 'border-l-control-invalid text-foreground';
 const overlayTextEmptyClassName = 'text-foreground/60';
 
 /**
@@ -188,10 +188,10 @@ export class PuiFormFieldComponent {
         return (
             (icon.className ?? '') +
             ' ' +
-            (icon.fill ? iconFilledClassName + (invalid ? ' border-red' : '') : iconDefaultClassName) +
+            (icon.fill ? iconFilledClassName + (invalid ? ' border-destructive' : '') : iconDefaultClassName) +
             (icon.clickable && !disabled
                 ? ' cursor-pointer ' +
-                  (icon.invert ? 'hover:bg-controlbutton-inverted-hover' : 'hover:bg-controlbutton-hover')
+                  (icon.invert ? 'hover:bg-control-button-inverted-hover' : 'hover:bg-control-button-hover')
                 : '') +
             (icon.invert ? ' ' + iconInvertedClassName : '')
         );
@@ -200,8 +200,8 @@ export class PuiFormFieldComponent {
     private _getIconContainerClassName(invalid: boolean, clickable: boolean, disabled: boolean): string {
         return [
             iconContainerDefaultClassName,
-            invalid ? 'border-red' : '',
-            disabled ? 'bg-light-gray' : 'bg-white',
+            invalid ? 'border-destructive' : '',
+            disabled ? 'bg-muted' : 'bg-surface',
             clickable ? '' : 'pointer-events-none',
         ].join(' ');
     }

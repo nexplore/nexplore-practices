@@ -1,15 +1,15 @@
 <div
     #trigger
-    class="bg-bglight min-h-pui-controlsize border-l-pui-controlinvalidbordersize pr-pui-controlsize focus-within:outline-1 flex w-full flex-wrap items-center gap-1 rounded-none border border-solid pl-6 focus-within:rounded-sm focus-within:outline focus-within:outline-black"
-    [class.border-red]="displayAsInvalid()"
-    [class.border-bordercontrol]="!displayAsInvalid()"
-    [class.bg-light-gray]="disabled()"
+    class="bg-surface min-h-control border-l-control-invalid pr-control focus-within:outline-1 flex w-full flex-wrap items-center gap-1 rounded-none border border-solid pl-6 focus-within:rounded-sm focus-within:outline focus-within:outline-ring"
+    [class.border-destructive]="displayAsInvalid()"
+    [class.border-input]="!displayAsInvalid()"
+    [class.bg-muted]="disabled()"
     [class.py-2]="multiple() && selectedItems().length > 0"
     (click)="onTriggerClick()"
 >
     @if (multiple()) {
         @for (item of selectedItems(); track keyOf(item)) {
-            <span class="bg-highlight inline-flex items-center text-black">
+            <span class="bg-accent inline-flex items-center text-surface-foreground">
                 <span class="inline-block px-1">{{ labelOf(item) }}</span>
                 @if (clearable() && !disabled()) {
                     <button
@@ -33,7 +33,7 @@
             #combobox="ngCombobox"
             type="text"
             autocomplete="off"
-            class="h-pui-controlsize min-w-16 flex-1 bg-transparent text-black outline-none placeholder:text-dark-gray"
+            class="h-control min-w-16 flex-1 bg-transparent text-surface-foreground outline-none placeholder:text-muted-foreground"
             [class.h-auto]="multiple() && selectedItems().length > 0"
             [attr.id]="inputId()"
             [attr.placeholder]="inputPlaceholder()"
@@ -51,9 +51,9 @@
         <div
             ngCombobox
             #combobox="ngCombobox"
-            class="h-pui-controlsize min-w-16 flex flex-1 cursor-pointer items-center text-black outline-none"
+            class="h-control min-w-16 flex flex-1 cursor-pointer items-center text-surface-foreground outline-none"
             [class.h-auto]="multiple() && selectedItems().length > 0"
-            [class.text-dark-gray]="!selectedItems().length"
+            [class.text-muted-foreground]="!selectedItems().length"
             [attr.id]="inputId()"
             [attr.aria-describedby]="describedBy()"
             [attr.aria-required]="isRequired() || null"

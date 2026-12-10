@@ -6,7 +6,7 @@ import { Directive } from '@angular/core';
 @Directive({
     selector: 'caption[puiTableCaption]',
     host: {
-        class: 'mt-3 text-left text-sm text-gray caption-bottom',
+        class: 'mt-3 text-left text-sm text-border caption-bottom',
     },
 })
 export class PuiTableCaptionDirective {}

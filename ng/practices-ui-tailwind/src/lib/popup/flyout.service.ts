@@ -38,9 +38,9 @@ export interface PuiFlyoutConfig extends DialogConfig {
 }
 
 const DEFAULT_CONFIG: PuiFlyoutConfig = {
-    panelClass: ['bg-white', 'shadow-lg'],
+    panelClass: ['bg-surface', 'shadow-lg'],
     hasBackdrop: true,
-    backdropClass: 'bg-tansparent',
+    backdropClass: 'bg-transparent',
     disableClose: false,
     autoFocus: 'dialog',
     showArrowTips: false,
@@ -150,7 +150,7 @@ export class PuiFlyoutService {
                     setHostClassNames(
                         {
                             'arrowtip-bottom': !!flyoutConfig?.showArrowTips && verticalDirection === 'top-bottom',
-                            'arrowtip-top shadow-[0_-10px_15px_rgba(0,0,0,0.1)]':
+                            'arrowtip-top shadow-flyout':
                                 !!flyoutConfig?.showArrowTips && verticalDirection === 'bottom-top',
                             'arrowtip-right': !!flyoutConfig?.showArrowTips && horizontalDirection === 'start-end',
                             'arrowtip-left': !!flyoutConfig?.showArrowTips && horizontalDirection === 'end-start',

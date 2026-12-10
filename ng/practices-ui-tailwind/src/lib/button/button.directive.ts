@@ -6,24 +6,24 @@ export type Size = 'large' | 'large-round' | 'small' | 'small-round' | 'default'
 
 const className =
     'group inline-flex items-center justify-center gap-1 overflow-hidden no-underline rounded-button border border-solid transition-all ease-linear duration-200 aria-disabled:cursor-default';
-const primaryClassNames = `bg-bgbutton-primary text-fgbutton-primary border-borderbutton-primary hover:text-white focus:text-white aria-disabled:bg-gray aria-disabled:border-gray disabled:bg-gray disabled:border-gray`;
-const secondaryClassNames = `bg-bgbutton-default text-fgbutton-default border-borderbutton-default hover:text-black focus:text-black aria-disabled:border-bgbutton-primary aria-disabled:opacity-30 disabled:border-bgbutton-primary disabled:opacity-30`;
-const neutralClassNames = `bg-background text-foreground border-borderbutton-default hover:text-foreground focus:text-foreground aria-disabled:opacity-30 disabled:opacity-30`;
+const primaryClassNames = `bg-button-primary text-button-primary-foreground border-button-primary-border hover:text-button-primary-foreground focus:text-button-primary-foreground aria-disabled:bg-border aria-disabled:border-border disabled:bg-border disabled:border-border`;
+const secondaryClassNames = `bg-button-default text-button-default-foreground border-button-default-border hover:text-button-default-foreground focus:text-button-default-foreground aria-disabled:border-button-primary aria-disabled:opacity-30 disabled:border-button-primary disabled:opacity-30`;
+const neutralClassNames = `bg-background text-foreground border-button-default-border hover:text-foreground focus:text-foreground aria-disabled:opacity-30 disabled:opacity-30`;
 const dangerClassNames =
-    'bg-white text-red border-red hover:text-red focus:text-red aria-disabled:opacity-30 disabled:opacity-30';
+    'bg-surface text-destructive border-destructive hover:text-destructive focus:text-destructive aria-disabled:opacity-30 disabled:opacity-30';
 const dangerPrimaryClassNames =
-    'bg-brand text-white border-brand hover:text-white focus:text-white aria-disabled:opacity-30 disabled:opacity-30';
+    'bg-destructive text-destructive-foreground border-destructive hover:text-destructive-foreground focus:text-destructive-foreground aria-disabled:opacity-30 disabled:opacity-30';
 const acceptClassNames =
-    'bg-white text-green border-green hover:text-green focus:text-green aria-disabled:opacity-30 disabled:opacity-30';
+    'bg-surface text-success border-success hover:text-success focus:text-success aria-disabled:opacity-30 disabled:opacity-30';
 const acceptPrimaryClassNames =
-    'bg-green text-white border-green hover:text-white focus:text-white aria-disabled:opacity-30 disabled:opacity-30';
+    'bg-success text-success-foreground border-success hover:text-success-foreground focus:text-success-foreground aria-disabled:opacity-30 disabled:opacity-30';
 
 const defaultSizeClassNames =
-    'text-base font-medium h-button-size py-button-vertical-padding px-button-horizontal-padding';
+    'text-base font-medium h-button-size py-button-padding-y px-button-padding-x';
 const largeSizeClassNames = 'text-base font-medium h-button-size-lg py-3 px-10';
 const largeRoundSizeClassNames = 'text-base font-medium h-button-size-lg w-button-size-lg py-3 px-4';
-const smallSizeClassNames = 'text-small h-button-size-sm p-1';
-const smallRoundSizeClassNames = 'text-small h-button-size-sm w-button-size-sm p-1 rounded-full';
+const smallSizeClassNames = 'text-sm h-button-size-sm p-1';
+const smallRoundSizeClassNames = 'text-sm h-button-size-sm w-button-size-sm p-1 rounded-full';
 const scaleClassNames = `hover:scale-105 focus:scale-105 aria-disabled:scale-100 disabled:scale-100`;
 
 function variantClassNames(variant: Variant) {

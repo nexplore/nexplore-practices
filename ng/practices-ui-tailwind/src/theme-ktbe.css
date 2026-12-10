@@ -1,159 +1,434 @@
-@theme {
-    /* Colors */
-    --color-brand: #ea161f;
-    --color-black: #000000;
-    --color-very-light-secondary: #fcf8f3;
-    --color-highlight: #faf1e3;
-    --color-dark-highlight: #f7e9d2;
-    --color-surface-hover: #f2e0c3;
-    --color-secondary: #ebd3ae;
-    --color-bglight: var(--color-white);
-    --color-bgdark: rgba(78, 78, 78, 0.95);
-    --color-bgdark-solid: #565656;
-    --color-bgdark-hover: #404040;
-    --color-dark-gray: rgba(112, 112, 112, 1);
-    --color-dark-gray-68: rgba(112, 112, 112, 0.68);
-    --color-dark-gray-50: rgba(112, 112, 112, 0.5);
-    --color-dark-gray-50-solid: #b6b6b6;
-    --color-gray: #dedede;
-    --color-light-gray: #f2f2f2;
-    --color-very-light-gray: #f8f8f8;
-    --color-white: #ffffff;
-    --color-brand-hover: #d01018;
-    --color-red: #ea161f;
-    --color-green: #3d8608;
-    --color-success-green: #dcf7d2;
-    --color-text: var(--color-black);
-    --color-link: var(--color-brand);
-    --color-link-hover: var(--color-brand-hover);
-    --color-on-brand: var(--color-white);
-    --color-on-highlight: var(--color-black);
-    --color-foreground: var(--color-text);
-    --color-background: var(--color-white);
-    --color-light-secondary: var(--color-highlight);
-    --color-secondary-hover: var(--color-dark-gray-50);
-    --color-action-icon: var(--color-text);
+/* =============================================================================
+   practices-ui-tailwind: KTBE Theme (3-layer token architecture)
+   Layer 1: Primitives (--primitive-*)  — raw scales, never used by components
+   Layer 2: Semantic (--<role>)         — light default + .dark / [data-theme='dark']
+   Layer 3: Component (--<comp>-*)      — component overrides referencing Layer 2
+   @theme inline maps Layer 2 & 3 only into Tailwind CSS 4 utilities.
+   ============================================================================= */
 
-    --color-bgbutton-primary: var(--color-bgdark);
-    --color-fgbutton-primary: var(--color-white);
-    --color-bgbutton-default: var(--color-bglight);
-    --color-fgbutton-default: var(--color-text);
+:root {
+    /* -------------------------------------------------------------------------
+       Layer 1: Primitives (raw scale — never expose in @theme or components)
+       ------------------------------------------------------------------------- */
+    --primitive-neutral-0: #ffffff;
+    --primitive-neutral-50: #f8f8f8;
+    --primitive-neutral-100: #f2f2f2;
+    --primitive-neutral-200: #dedede;
+    --primitive-neutral-300: #b6b6b6;
+    --primitive-neutral-400: #8a8a8a;
+    --primitive-neutral-600: #707070;
+    --primitive-neutral-700: #333333;
+    --primitive-neutral-800: #565656;
+    --primitive-neutral-900: #404040;
+    --primitive-neutral-950: #000000;
 
-    --color-bordercontrol: var(--color-black);
-    --color-bordercontrol-placeholdershown: var(--color-black);
-    --color-borderbutton-primary: var(--color-black);
-    --color-borderbutton-default: var(--color-black);
-    --color-controlbutton-inverted: var(--color-dark-gray);
-    --color-controlbutton-inverted-hover: var(--color-bgdark-hover);
-    --color-controlbutton-hover: var(--color-dark-gray-50);
+    --primitive-neutral-alpha-50: rgba(112, 112, 112, 0.5);
+    --primitive-neutral-alpha-68: rgba(112, 112, 112, 0.68);
+    --primitive-neutral-alpha-84: rgba(255, 255, 255, 0.84);
+    --primitive-neutral-alpha-92: rgba(78, 78, 78, 0.95);
+    --primitive-dark-alpha-84: rgba(18, 18, 18, 0.84);
 
-    /* Breakpoints */
+    --primitive-brand-400: #f24a52;
+    --primitive-brand-500: #ea161f;
+    --primitive-brand-600: #d01018;
+
+    --primitive-secondary-50: #fcf8f3;
+    --primitive-secondary-100: #faf1e3;
+    --primitive-secondary-200: #f7e9d2;
+    --primitive-secondary-300: #f2e0c3;
+    --primitive-secondary-400: #ebd3ae;
+    --primitive-secondary-500: #d9be92;
+
+    --primitive-destructive-400: #f24a52;
+    --primitive-destructive-500: #ea161f;
+    --primitive-destructive-600: #d01018;
+
+    --primitive-success-100: #dcf7d2;
+    --primitive-success-400: #6cb838;
+    --primitive-success-600: #3d8608;
+    --primitive-success-900: #1b3d04;
+
+    --primitive-shadow-soft: rgba(0 0 0 / 0.1);
+    --primitive-shadow-medium: rgba(0 0 0 / 0.16);
+    --primitive-shadow-strong: rgba(0 0 0 / 0.5);
+
+    /* -------------------------------------------------------------------------
+       Layer 2: Semantic Tokens (Light Theme)
+       ------------------------------------------------------------------------- */
+    --background: var(--primitive-neutral-0);
+    --foreground: var(--primitive-neutral-950);
+    --surface: var(--primitive-neutral-0);
+    --surface-foreground: var(--primitive-neutral-950);
+    --surface-subtle: var(--primitive-neutral-50);
+    --surface-hover: var(--primitive-secondary-300);
+    --surface-inverse: var(--primitive-neutral-800);
+    --surface-inverse-foreground: var(--primitive-neutral-0);
+    --surface-inverse-hover: var(--primitive-neutral-900);
+    --surface-inverse-overlay: var(--primitive-neutral-alpha-92);
+    --overlay: var(--primitive-neutral-alpha-84);
+
+    --primary: var(--primitive-brand-500);
+    --primary-foreground: var(--primitive-neutral-0);
+    --primary-hover: var(--primitive-brand-600);
+
+    --secondary: var(--primitive-secondary-400);
+    --secondary-foreground: var(--primitive-neutral-950);
+    --secondary-hover: var(--primitive-neutral-alpha-50);
+    --secondary-subtle: var(--primitive-secondary-50);
+    --secondary-tint: var(--primitive-secondary-100);
+
+    --accent: var(--primitive-secondary-100);
+    --accent-foreground: var(--primitive-neutral-950);
+    --accent-strong: var(--primitive-secondary-200);
+
+    --muted: var(--primitive-neutral-100);
+    --muted-foreground: var(--primitive-neutral-600);
+    --muted-foreground-subtle: var(--primitive-neutral-alpha-50);
+    --muted-foreground-solid: var(--primitive-neutral-300);
+
+    --destructive: var(--primitive-destructive-500);
+    --destructive-foreground: var(--primitive-neutral-0);
+    --destructive-hover: var(--primitive-destructive-600);
+
+    --success: var(--primitive-success-600);
+    --success-foreground: var(--primitive-neutral-0);
+    --success-subtle: var(--primitive-success-100);
+
+    --border: var(--primitive-neutral-200);
+    --border-subtle: var(--primitive-neutral-100);
+    --border-muted: var(--primitive-neutral-alpha-68);
+    --border-strong: var(--primitive-neutral-950);
+
+    --input: var(--primitive-neutral-950);
+    --input-placeholder: var(--primitive-neutral-950);
+    --input-background: var(--primitive-neutral-0);
+    --input-disabled: var(--primitive-neutral-100);
+
+    --ring: var(--primitive-brand-500);
+    --link: var(--primary);
+    --link-hover: var(--primary-hover);
+    --icon-action: var(--foreground);
+
+    /* Typography */
+    --font-family-sans:
+        Roboto, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --text-size-2xs: 0.75rem;
+    --text-size-xs: 0.8125rem;
+    --text-size-sm: 0.875rem;
+    --text-size-caption: 1rem;
+    --text-size-base: 1rem;
+    --text-size-lead: 1.125rem;
+    --text-size-h6: 1.125rem;
+    --text-size-h5: 1.3125rem;
+    --text-size-h4: 1.5rem;
+    --text-size-h3: 1.625rem;
+    --text-size-display-sm: 1.75rem;
+    --text-size-h2: 1.875rem;
+    --text-size-h1: 3.375rem;
+    --text-size-display: 4.0625rem;
+
+    --line-height-2xs: 1.125rem;
+    --line-height-xs: 1.0625rem;
+    --line-height-sm: 1.125rem;
+    --line-height-caption: 1.0625rem;
+    --line-height-base: 1.625rem;
+    --line-height-lead: 1.75rem;
+    --line-height-h6: 1.3125rem;
+    --line-height-h5: 1.5625rem;
+    --line-height-h4: 1.75rem;
+    --line-height-h3: 2rem;
+    --line-height-display-sm: 2.25rem;
+    --line-height-h2: 2.25rem;
+    --line-height-h1: 3.875rem;
+    --line-height-display: 4.625rem;
+
+    --heading-gap-h1: 2.75rem;
+    --heading-gap: 0.75rem;
+
+    /* Spacing */
+    --space-control: 3.75rem;
+    --space-control-inset: 0.625rem;
+    --space-control-padding-x: 1.375rem;
+    --space-control-padding-y: 1.125rem;
+    --space-section-gap: 1.875rem;
+    --space-container-max: 1350px;
+    --space-toast-min: 300px;
+    --space-toast-max: 660px;
+    --space-step-box-min: 5.3125rem;
+    --space-step-box-max: 50rem;
+
+    /* Radius */
+    --radius-size-surface-sm: 0;
+    --radius-size-surface-md: 0;
+    --radius-size-surface-lg: 0;
+
+    /* Shadows */
+    --elevation-sidepane: var(--primitive-shadow-medium) 0px 3px 6px;
+    --elevation-sticky-header: 0 6px 24px -20px var(--primitive-shadow-strong);
+    --elevation-flyout: 0 -10px 15px var(--primitive-shadow-soft);
+
+    /* Z-Index */
+    --z-sticky: 10;
+    --z-dropdown: 20;
+    --z-header: 30;
+    --z-overlay: 40;
+    --z-modal: 50;
+    --z-toast: 60;
+
+    /* Motion */
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 350ms;
+    --motion-ease-bounce: cubic-bezier(0.38, -0.38, 0.5, 1.28);
+    --motion-pop: pop 0.7s linear 1;
+
+    /* -------------------------------------------------------------------------
+       Layer 3: Component Tokens (reference Layer 2 semantic tokens only)
+       ------------------------------------------------------------------------- */
+    --button-primary: var(--surface-inverse-overlay);
+    --button-primary-foreground: var(--surface-inverse-foreground);
+    --button-primary-border: var(--border-strong);
+    --button-default: var(--surface);
+    --button-default-foreground: var(--foreground);
+    --button-default-border: var(--border-strong);
+    --button-size: var(--space-control);
+    --button-size-lg: calc(var(--space-control) * 1.2);
+    --button-size-sm: calc(var(--space-control) * 0.8);
+    --button-padding-x: 1.5rem;
+    --button-padding-y: 0.5rem;
+    --button-radius: calc(infinity * 1px);
+
+    --control-button-hover: var(--muted-foreground-subtle);
+    --control-button-inverted: var(--muted-foreground);
+    --control-button-inverted-hover: var(--surface-inverse-hover);
+    --control-invalid-border-width: 6px;
+    --control-icon-padding: 1rem;
+
+    --scrollbar-width: 0.8rem;
+    --scrollbar-track: var(--muted);
+    --scrollbar-thumb: var(--border-muted);
+    --scrollbar-thumb-hover: var(--muted-foreground);
+    --scrollbar-thumb-transition: 1s ease-in-out;
+    --scrollbar-thumb-border: 2px solid transparent;
+    --scrollbar-thumb-radius: 2px;
+
+    --arrowtip-size: 10px;
+    --arrowtip-offset: 10px;
+    --arrowtip-distance: 20px;
+    --arrowtip-surface: var(--surface);
+    --arrowtip-border: var(--border);
+}
+
+.dark,
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    --background: var(--primitive-neutral-950);
+    --foreground: var(--primitive-neutral-100);
+    --surface: var(--primitive-neutral-700);
+    --surface-foreground: var(--primitive-neutral-0);
+    --surface-subtle: var(--primitive-neutral-900);
+    --surface-hover: var(--primitive-neutral-800);
+    --surface-inverse: var(--primitive-neutral-100);
+    --surface-inverse-foreground: var(--primitive-neutral-950);
+    --surface-inverse-hover: var(--primitive-neutral-200);
+    --surface-inverse-overlay: var(--primitive-neutral-alpha-92);
+    --overlay: var(--primitive-dark-alpha-84);
+
+    --primary: var(--primitive-brand-400);
+    --primary-foreground: var(--primitive-neutral-0);
+    --primary-hover: var(--primitive-brand-500);
+
+    --secondary: var(--primitive-neutral-800);
+    --secondary-foreground: var(--primitive-neutral-0);
+    --secondary-hover: var(--primitive-neutral-600);
+    --secondary-subtle: var(--primitive-neutral-900);
+    --secondary-tint: var(--primitive-neutral-800);
+
+    --accent: var(--primitive-neutral-900);
+    --accent-foreground: var(--primitive-neutral-0);
+    --accent-strong: var(--primitive-neutral-800);
+
+    --muted: var(--primitive-neutral-900);
+    --muted-foreground: var(--primitive-neutral-200);
+    --muted-foreground-subtle: var(--primitive-neutral-300);
+    --muted-foreground-solid: var(--primitive-neutral-300);
+
+    --destructive: var(--primitive-destructive-400);
+    --destructive-foreground: var(--primitive-neutral-0);
+    --destructive-hover: var(--primitive-destructive-500);
+
+    --success: var(--primitive-success-400);
+    --success-foreground: var(--primitive-neutral-950);
+    --success-subtle: var(--primitive-success-900);
+
+    --border: var(--primitive-neutral-800);
+    --border-subtle: var(--primitive-neutral-900);
+    --border-muted: var(--primitive-neutral-400);
+    --border-strong: var(--primitive-neutral-200);
+
+    --input: var(--primitive-neutral-300);
+    --input-placeholder: var(--primitive-neutral-300);
+    --input-background: var(--primitive-neutral-700);
+    --input-disabled: var(--primitive-neutral-900);
+
+    --ring: var(--primary);
+    --link: var(--primary);
+    --link-hover: var(--primary-hover);
+    --icon-action: var(--foreground);
+
+    --button-primary: var(--primary);
+    --button-primary-foreground: var(--primary-foreground);
+    --button-primary-border: var(--primary);
+    --button-default: var(--surface);
+    --button-default-foreground: var(--foreground);
+    --button-default-border: var(--border);
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
+    --color-surface-foreground: var(--surface-foreground);
+    --color-surface-subtle: var(--surface-subtle);
+    --color-surface-hover: var(--surface-hover);
+    --color-surface-inverse: var(--surface-inverse);
+    --color-surface-inverse-foreground: var(--surface-inverse-foreground);
+    --color-surface-inverse-hover: var(--surface-inverse-hover);
+    --color-surface-inverse-overlay: var(--surface-inverse-overlay);
+    --color-overlay: var(--overlay);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary-hover: var(--secondary-hover);
+    --color-secondary-subtle: var(--secondary-subtle);
+    --color-secondary-tint: var(--secondary-tint);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent-strong: var(--accent-strong);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted-foreground-subtle: var(--muted-foreground-subtle);
+    --color-muted-foreground-solid: var(--muted-foreground-solid);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-hover: var(--destructive-hover);
+
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-success-subtle: var(--success-subtle);
+
+    --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
+    --color-border-muted: var(--border-muted);
+    --color-border-strong: var(--border-strong);
+
+    --color-input: var(--input);
+    --color-input-placeholder: var(--input-placeholder);
+    --color-input-background: var(--input-background);
+    --color-input-disabled: var(--input-disabled);
+
+    --color-ring: var(--ring);
+    --color-link: var(--link);
+    --color-link-hover: var(--link-hover);
+    --color-icon-action: var(--icon-action);
+
+    --color-button-primary: var(--button-primary);
+    --color-button-primary-foreground: var(--button-primary-foreground);
+    --color-button-primary-border: var(--button-primary-border);
+    --color-button-default: var(--button-default);
+    --color-button-default-foreground: var(--button-default-foreground);
+    --color-button-default-border: var(--button-default-border);
+    --color-control-button-hover: var(--control-button-hover);
+    --color-control-button-inverted: var(--control-button-inverted);
+    --color-control-button-inverted-hover: var(--control-button-inverted-hover);
+
     --breakpoint-xs: 375px;
     --breakpoint-sm: 600px;
     --breakpoint-md: 900px;
     --breakpoint-lg: 1180px;
     --breakpoint-xl: 1480px;
 
-    /* Font family */
-    --font-sans:
-        Roboto, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-sans: var(--font-family-sans);
 
-    /* Line heights */
-    --leading-pui-extra-small: 1.125rem;
-    --leading-pui-very-small: 1.0625rem;
-    --leading-pui-small: 1.125rem;
-    --leading-pui-logo-caption: 1.0625rem;
-    --leading-pui-base: 1.625rem;
-    --leading-pui-intro-text: 1.75rem;
-    --leading-pui-h6: 1.3125rem;
-    --leading-pui-h5: 1.5625rem;
-    --leading-pui-h4: 1.75rem;
-    --leading-pui-h3: 2rem;
-    --leading-pui-large: 2.25rem;
-    --leading-pui-h2: 2.25rem;
-    --leading-pui-h1: 3.875rem;
-    --leading-pui-very-large: 4.625rem;
+    --text-2xs: var(--text-size-2xs);
+    --text-xs: var(--text-size-xs);
+    --text-sm: var(--text-size-sm);
+    --text-caption: var(--text-size-caption);
+    --text-base: var(--text-size-base);
+    --text-lead: var(--text-size-lead);
+    --text-h6: var(--text-size-h6);
+    --text-h5: var(--text-size-h5);
+    --text-h4: var(--text-size-h4);
+    --text-h3: var(--text-size-h3);
+    --text-display-sm: var(--text-size-display-sm);
+    --text-h2: var(--text-size-h2);
+    --text-h1: var(--text-size-h1);
+    --text-display: var(--text-size-display);
 
-    /* Font sizes */
-    --text-extra-small: 0.75rem;
-    --text-very-small: 0.8125rem;
-    --text-small: 0.875rem;
-    --text-logo-caption: 1rem;
-    --text-base: 1rem;
-    --text-intro-text: 1.125rem;
-    --text-h6: 1.125rem;
-    --text-h5: 1.3125rem;
-    --text-h4: 1.5rem;
-    --text-h3: 1.625rem;
-    --text-large: 1.75rem;
-    --text-h2: 1.875rem;
-    --text-h1: 3.375rem;
-    --text-very-large: 4.0625rem;
-    /* Provide line-height counterparts so Tailwind emits text-h* utilities */
-    --text-h1--line-height: var(--leading-pui-h1);
-    --text-h2--line-height: var(--leading-pui-h2);
-    --text-h3--line-height: var(--leading-pui-h3);
-    --text-h4--line-height: var(--leading-pui-h4);
-    --text-h5--line-height: var(--leading-pui-h5);
-    --text-h6--line-height: var(--leading-pui-h6);
+    --text-h1--line-height: var(--line-height-h1);
+    --text-h2--line-height: var(--line-height-h2);
+    --text-h3--line-height: var(--line-height-h3);
+    --text-h4--line-height: var(--line-height-h4);
+    --text-h5--line-height: var(--line-height-h5);
+    --text-h6--line-height: var(--line-height-h6);
 
-    /* Additional spacing tokens */
-    --spacing-pui-4_5: 1.125rem;
-    --spacing-pui-5_5: 1.375rem;
-    --spacing-pui-7_5: 1.875rem;
-    --spacing-pui-controlsize: 3.75rem;
+    --leading-2xs: var(--line-height-2xs);
+    --leading-xs: var(--line-height-xs);
+    --leading-sm: var(--line-height-sm);
+    --leading-caption: var(--line-height-caption);
+    --leading-base: var(--line-height-base);
+    --leading-lead: var(--line-height-lead);
+    --leading-h6: var(--line-height-h6);
+    --leading-h5: var(--line-height-h5);
+    --leading-h4: var(--line-height-h4);
+    --leading-h3: var(--line-height-h3);
+    --leading-display-sm: var(--line-height-display-sm);
+    --leading-h2: var(--line-height-h2);
+    --leading-h1: var(--line-height-h1);
+    --leading-display: var(--line-height-display);
 
-    --spacing-icon-datepicker-padding: 1rem;
-    --spacing-button-size: var(--spacing-pui-controlsize);
-    --spacing-button-size-lg: calc(var(--spacing-pui-controlsize) * 1.2);
-    --spacing-button-size-sm: calc(var(--spacing-pui-controlsize) * 0.8);
-    --spacing-button-vertical-padding: 0.5rem;
-    --spacing-button-horizontal-padding: 1.5rem;
+    --spacing-control: var(--space-control);
+    --spacing-control-inset: var(--space-control-inset);
+    --spacing-control-padding-x: var(--space-control-padding-x);
+    --spacing-control-padding-y: var(--space-control-padding-y);
+    --spacing-section-gap: var(--space-section-gap);
+    --spacing-container-max: var(--space-container-max);
+    --spacing-toast-min: var(--space-toast-min);
+    --spacing-toast-max: var(--space-toast-max);
+    --spacing-step-box-min: var(--space-step-box-min);
+    --spacing-step-box-max: var(--space-step-box-max);
+    --spacing-button-size: var(--button-size);
+    --spacing-button-size-lg: var(--button-size-lg);
+    --spacing-button-size-sm: var(--button-size-sm);
+    --spacing-button-padding-x: var(--button-padding-x);
+    --spacing-button-padding-y: var(--button-padding-y);
+    --spacing-control-icon-padding: var(--control-icon-padding);
 
-    /* Border width */
-    --border-pui-controlinvalidbordersize: 6px;
-    /* Expose as shadow or width if needed later */
+    --radius-surface-sm: var(--radius-size-surface-sm);
+    --radius-surface-md: var(--radius-size-surface-md);
+    --radius-surface-lg: var(--radius-size-surface-lg);
+    --radius-button: var(--button-radius);
 
-    /* Shadows */
-    --shadow-sidepane: rgba(0 0 0 / 0.16) 0px 3px 6px;
-    --shadow-stickyHeader: 0 6px 24px -20px rgba(0 0 0 / 0.5);
+    --shadow-sidepane: var(--elevation-sidepane);
+    --shadow-sticky-header: var(--elevation-sticky-header);
+    --shadow-flyout: var(--elevation-flyout);
 
-    /* Animation */
-    --animate-pop: pop 0.7s linear 1;
-
-    /* Scrollbar customization tokens */
-    --scrollbar-width: 0.8rem;
-    --scrollbar-track: var(--color-light-gray);
-    --scrollbar-thumb: var(--color-dark-gray-68);
-    --scrollbar-thumb-hover: var(--color-dark-gray);
-    --scrollbar-thumb-transition: 1s ease-in-out;
-    --scrollbar-thumb-border: 2px solid transparent;
-    --scrollbar-thumb-border-radius: 2px;
-
-    /* Arrowtip customization tokens */
-    --arrowtip-size: 10px;
-    --arrowtip-offset: 10px;
-    --arrowtip-distance: 20px; /* distance the arrow protrudes */
-    --arrowtip-surface: var(--color-white);
-    --arrowtip-border: var(--color-gray);
-
-    /* Heading spacing tokens */
-    --heading-margin-bottom-h1: 2.75rem;
-    --heading-margin-bottom: 0.75rem;
-
-    /* border radius for theme */
-    --radius-surface-sm: 0;
-    --radius-surface-md: 0;
-    --radius-surface-lg: 0;
-    --radius-button: calc(infinity * 1px);
+    --ease-bounce: var(--motion-ease-bounce);
+    --animate-pop: var(--motion-pop);
 }
 
-/* Keyframes (kept outside @theme to always emit) */
 @keyframes pop {
     50% {
         transform: scale(1.25);
     }
 }
-
-/* End of tokens */

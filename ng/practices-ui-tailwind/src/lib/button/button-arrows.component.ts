@@ -39,17 +39,19 @@ export class PuiButtonArrowsComponent {
     private _fillClassName(variant: ButtonVariant) {
         switch (variant) {
             case 'primary':
+                return 'fill-button-primary-foreground';
             case 'danger-primary':
+                return 'fill-destructive-foreground';
             case 'accept-primary':
-                return 'fill-white';
+                return 'fill-success-foreground';
             case 'secondary':
-                return 'fill-black';
+                return 'fill-button-default-foreground';
             case 'danger':
-                return 'fill-brand';
+                return 'fill-destructive';
             case 'accept':
-                return 'fill-green';
+                return 'fill-success';
             default:
-                return 'fill-black';
+                return 'fill-foreground';
         }
     }
 }

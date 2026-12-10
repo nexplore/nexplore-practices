@@ -9,7 +9,7 @@ import { IconSize, IconSizeInput } from './icon.interface';
         <g>
             <circle cx="15.5" cy="15.5" r="15.5" />
             <text
-                class="fill-[currentColor] font-medium"
+                class="fill-current font-medium"
                 x="50%"
                 y="50%"
                 dominant-baseline="middle"
@@ -38,12 +38,12 @@ export class PuiIconEnumerationComponent extends PuiIconDirectiveBase {
 function colorClassNames(color: 'highlight' | 'bgdark' | 'red' | 'green' | undefined): string {
     switch (color) {
         case 'bgdark':
-            return 'fill-bgdark text-white';
+            return 'fill-surface-inverse-overlay text-surface-inverse-foreground';
         case 'red':
-            return 'fill-brand text-white';
+            return 'fill-destructive text-destructive-foreground';
         case 'green':
-            return 'fill-green text-white';
+            return 'fill-success text-success-foreground';
         default:
-            return 'fill-highlight text-black';
+            return 'fill-accent text-accent-foreground';
     }
 }

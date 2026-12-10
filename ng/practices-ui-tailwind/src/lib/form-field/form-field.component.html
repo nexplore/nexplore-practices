@@ -56,10 +56,10 @@
         </div>
         @if (isOptional()) {
             <span
-                class="text-very-small absolute -top-5 z-10 translate-y-2 rounded-lg bg-white px-1 py-0.5"
-                [class.right-[75px]]="isCustomIconFilled()"
+                class="text-xs absolute -top-5 z-10 translate-y-2 rounded-lg bg-surface px-1 py-0.5"
+                [class.right-19]="isCustomIconFilled()"
                 [class.right-3]="!isCustomIconFilled()"
-                [class.text-red]="displayAsInvalid()"
+                [class.text-destructive]="displayAsInvalid()"
                 aria-hidden="true"
             >
                 {{ 'Practices.Labels_Optional' | translate }}
@@ -68,7 +68,7 @@
         <ng-content select="[slot='below-input']" />
         <div
             [attr.id]="id() + '-error'"
-            class="text-red text-very-small min-h-5 pt-[3px] font-medium"
+            class="text-destructive text-xs min-h-5 pt-1 font-medium"
             [attr.aria-live]="dirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >

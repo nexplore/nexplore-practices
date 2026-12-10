@@ -204,7 +204,7 @@ export const DeclarativeColumnDefs: Story = {
                 }
             </tbody>
             <tfoot puiTableFooter>
-                <tr puiTableRow [borderBottom]="false" class="bg-highlight">
+                <tr puiTableRow [borderBottom]="false" class="bg-accent">
                     @for (col of table.resolveColumns(displayedColumns); track col.name()) {
                         <td puiTableCell [align]="col.align()">
                             @if (col.footerCellDef(); as f) {
@@ -608,7 +608,7 @@ export const CustomBorderAndFooterRowTable: Story = {
                 </tr>
             </tbody>
             <tfoot puiTableFooter>
-                <tr puiTableRow [borderBottom]="false" class="bg-highlight">
+                <tr puiTableRow [borderBottom]="false" class="bg-accent">
                     <td puiTableCell>Total</td>
                     <td puiTableCell>Summary</td>
                     <td puiTableCell align="right">100</td>

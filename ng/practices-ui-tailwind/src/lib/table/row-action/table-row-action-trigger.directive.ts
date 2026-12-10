@@ -7,7 +7,7 @@ import { booleanAttribute, Directive, ElementRef, inject, input } from '@angular
     selector: 'tr[puiTableRow][puiTableRowActionTrigger]',
     host: {
         '[class.cursor-pointer]': '!disabled()',
-        '[class.hover:bg-very-light-secondary]': '!disabled()',
+        '[class.hover:bg-secondary-subtle]': '!disabled()',
         '(click)': 'onClick($event.target)',
     },
 })

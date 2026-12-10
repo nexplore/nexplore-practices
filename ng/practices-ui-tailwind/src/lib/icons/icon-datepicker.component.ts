@@ -14,7 +14,7 @@ import { PuiIconDirectiveBase } from './icon.directive';
         viewBox="0 0 29.121 29.121"
         style="enable-background:new 0 0 29.121 29.121;"
         xml:space="preserve"
-        class="p-icon-datepicker-padding"
+        class="p-control-icon-padding"
     >
         <g>
             <path

@@ -7,20 +7,20 @@
             [class.py-4]="!hideGroupBorder()"
             [class.pl-7]="!hideGroupBorder()"
             [class.pr-4]="!hideGroupBorder()"
-            [class.border-red]="!hideGroupBorder() && displayAsInvalid()"
-            [class.border-dark-gray-50]="!hideGroupBorder() && !displayAsInvalid()"
+            [class.border-destructive]="!hideGroupBorder() && displayAsInvalid()"
+            [class.border-border-muted]="!hideGroupBorder() && !displayAsInvalid()"
         >
             <fieldset>
                 @if (!legendAsLabel()) {
-                    <legend class="my-[0.625rem] block text-base font-medium">
+                    <legend class="my-control-inset block text-base font-medium">
                         <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
                         <span class="sr-only">{{ hint() }}</span>
                     </legend>
                 }
                 @if (legendAsLabel()) {
                     <legend
-                        class="text-very-small absolute -top-5 left-6 translate-y-2 rounded-lg bg-white px-1 py-0.5"
-                        [class.text-red]="displayAsInvalid()"
+                        class="text-xs absolute -top-5 left-6 translate-y-2 rounded-lg bg-surface px-1 py-0.5"
+                        [class.text-destructive]="displayAsInvalid()"
                         [class.opacity-0]="hideGroupBorder()"
                     >
                         <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
@@ -55,8 +55,8 @@
         </div>
         @if (!hideGroupBorder() && isOptional()) {
             <span
-                class="text-very-small absolute -top-5 right-3 translate-y-2 rounded-lg bg-white px-1 py-0.5"
-                [class.text-red]="displayAsInvalid()"
+                class="text-xs absolute -top-5 right-3 translate-y-2 rounded-lg bg-surface px-1 py-0.5"
+                [class.text-destructive]="displayAsInvalid()"
                 aria-hidden="true"
             >
                 {{ 'Practices.Labels_Optional' | translate }}
@@ -64,7 +64,7 @@
         }
         <div
             [attr.id]="groupName() + '-error'"
-            class="text-red text-very-small min-h-5 font-medium"
+            class="text-destructive text-xs min-h-5 font-medium"
             [attr.aria-live]="isDirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >

@@ -10,8 +10,8 @@ export class PuiModalService {
 
     private readonly _defaultConfig: DialogConfig = {
         hasBackdrop: true,
-        backdropClass: 'bg-dark-gray-50',
-        panelClass: ['bg-white', 'shadow-lg'],
+        backdropClass: 'bg-muted-foreground-subtle',
+        panelClass: ['bg-surface', 'shadow-lg'],
         autoFocus: 'dialog',
         restoreFocus: true,
         disableClose: false,

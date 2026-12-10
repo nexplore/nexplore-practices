@@ -45,15 +45,15 @@ export class PuiCalendarItemComponent {
         const selected = this.selected();
         const disabled = this.disabled();
         return [
-            selected ? 'bg-brand hover:bg-brand-hover text-white' : 'hover:bg-dark-highlight',
+            selected ? 'bg-primary hover:bg-primary-hover text-primary-foreground' : 'hover:bg-accent-strong',
             this.isOtherPeriodSignal()
-                ? 'text-dark-gray contrast-more:text-bgdark-solid font-light hover:text-black'
+                ? 'text-muted-foreground contrast-more:text-surface-inverse font-light hover:text-surface-foreground'
                 : '',
             this.today() ? 'border-secondary border' : '',
             disabled
-                ? 'text-dark-gray-50 hover:text-dark-gray-50 cursor-not-allowed font-light hover:bg-transparent'
+                ? 'text-muted-foreground-subtle hover:text-muted-foreground-subtle cursor-not-allowed font-light hover:bg-transparent'
                 : 'cursor-pointer',
-            selected && disabled ? 'bg-gray' : '',
+            selected && disabled ? 'bg-border' : '',
         ].join(' ');
     });
 

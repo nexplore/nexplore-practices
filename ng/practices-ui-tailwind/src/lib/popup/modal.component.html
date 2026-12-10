@@ -7,15 +7,15 @@
             [attr.aria-label]="'Practices.Labels_Modal_Close' | translate"
             (click)="closeModal()"
         >
-            <pui-icon-close [colorClass]="'fill-black'" />
+            <pui-icon-close [colorClass]="'fill-surface-foreground'" />
         </button>
     }
 </div>
 <ng-content select="[puiModalSubtitle], pui-modal-subtitle" />
-<hr class="text-gray mt-6" [class.mb-6]="!enableContentScroll()" />
+<hr class="text-border mt-6" [class.mb-6]="!enableContentScroll()" />
 <ng-content select="[puiModalContent]" />
 @if (!hideDoubleDividerLine()) {
-    <hr class="text-gray" [class.mt-6]="!enableContentScroll()" />
+    <hr class="text-border" [class.mt-6]="!enableContentScroll()" />
 }
 
 <div

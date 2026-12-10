@@ -14,10 +14,10 @@ import { PuiTableDirective } from '../table.directive';
         '[class.mt-2]': '!isTfoot',
         '[class.sticky]': 'effectiveSticky()',
         '[class.bottom-0]': 'effectiveSticky()',
-        '[class.z-[1]]': 'effectiveSticky()',
+        '[class.z-sticky]': 'effectiveSticky()',
         '[class.border-t]': 'effectiveSticky()',
-        '[class.border-dark-gray-68]': 'effectiveSticky()',
-        '[class.bg-white]': 'effectiveSticky()',
+        '[class.border-border-muted]': 'effectiveSticky()',
+        '[class.bg-surface]': 'effectiveSticky()',
     },
 })
 export class PuiTableFooterDirective {

@@ -1,4 +1,4 @@
-const className = 'pui-icon fill-[inherit]';
+const className = 'pui-icon fill-inherit';
 export const puiIconDefaults = {
     className,
 };

@@ -34,17 +34,17 @@ describe('PuiTabsComponent', () => {
         const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
         expect(fixture.componentInstance.changes).toEqual(['a']);
         fixture.detectChanges();
-        expect(buttons[0].classList).toContain('bg-bgdark');
+        expect(buttons[0].classList).toContain('bg-surface-inverse-overlay');
 
         buttons[1].click();
         fixture.detectChanges();
         expect(fixture.componentInstance.changes).toEqual(['a', 'b']);
-        expect(buttons[1].classList).toContain('bg-bgdark');
-        expect(buttons[0].classList).not.toContain('bg-bgdark');
+        expect(buttons[1].classList).toContain('bg-surface-inverse-overlay');
+        expect(buttons[0].classList).not.toContain('bg-surface-inverse-overlay');
 
         fixture.componentInstance.selectedItemId.set('a');
         fixture.detectChanges();
-        expect(buttons[0].classList).toContain('bg-bgdark');
-        expect(buttons[1].classList).not.toContain('bg-bgdark');
+        expect(buttons[0].classList).toContain('bg-surface-inverse-overlay');
+        expect(buttons[1].classList).not.toContain('bg-surface-inverse-overlay');
     });
 });

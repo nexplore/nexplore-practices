@@ -23,7 +23,7 @@ import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
     ],
     host: {
         role: 'listitem',
-        class: 'flex gap-3 items-center group text-small fill-dark-gray-50-solid',
+        class: 'flex gap-3 items-center group text-sm fill-muted-foreground-solid',
     },
 })
 export class PuiBreadcrumbItemComponent {
@@ -32,12 +32,12 @@ export class PuiBreadcrumbItemComponent {
 
     protected readonly classNamesHomeIcon = 'mb-0.5 h-5 w-5 inline-flex items-center';
 
-    protected readonly classNamesAnchor = 'text-small gap-1 flex items-center no-underline hover:fill-black';
+    protected readonly classNamesAnchor = 'text-sm gap-1 flex items-center no-underline hover:fill-surface-foreground';
 
-    protected readonly classNamesFallback = 'text-dark-gray-50-solid text-small flex items-center no-underline';
+    protected readonly classNamesFallback = 'text-muted-foreground-solid text-sm flex items-center no-underline';
 
     protected readonly classNamesActive =
-        'font-normal text-dark-gray-50-solid hover:cursor-text hover:text-dark-gray-50-solid';
+        'font-normal text-muted-foreground-solid hover:cursor-text hover:text-muted-foreground-solid';
 
     readonly routerLink = input<string | string[] | undefined>('');
 

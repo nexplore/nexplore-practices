@@ -4,7 +4,7 @@
         variant="error"
         [closeable]="true"
         (dismissed)="onDismiss()"
-        class="min-w-screen max-w-screen flex overflow-hidden md:min-w-96 md:max-w-[660px]"
+        class="min-w-screen max-w-screen flex overflow-hidden md:min-w-96 md:max-w-toast-max"
         role="status"
     >
         <div
@@ -20,7 +20,7 @@
                     @if (getErrorStack(currentStatus.error); as stack) {
                         <pui-expansion-panel
                             caption="Details"
-                            class="flex-grow-0 text-black"
+                            class="flex-grow-0 text-surface-foreground"
                             [enableContentScroll]="true"
                         >
                             <code class="whitespace-pre">{{ stack }}</code>
@@ -36,7 +36,7 @@
         <pui-toast
             variant="success"
             [closeable]="true"
-            class="min-w-screen max-w-screen flex overflow-hidden md:min-w-40 lg:max-w-[660px]"
+            class="min-w-screen max-w-screen flex overflow-hidden md:min-w-40 lg:max-w-toast-max"
             role="status"
         >
             {{ successMessage }}
