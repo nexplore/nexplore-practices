@@ -34,6 +34,11 @@ The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, 
     - `pui-table-pagination` + `pui-table-page-size` (works connected to `[puiTableViewSource]`, via explicit `[tableViewSource]`, or standalone with `[totalItems]`).
     - `pui-table-pagination-infinite-scroll`.
 
+7. **CSS Grid layout & sticky header/footer (opt-in)**
+    - Set `[useGridLayout]="true"` on `table[puiTable]` to switch the table to CSS grid with subgrid rows (driven by `--pui-table-cols-template` from `th[puiTableHead]`'s `[size]` input or Tailwind width classes, overridable via `grid-cols-*`).
+    - `[useStickyHeader]` / `[useStickyFooter]` on `table[puiTable]` (or per-element `[sticky]` on `thead[puiTableHeader]` / `tfoot[puiTableFooter]`) keep headers and footers pinned inside scroll containers such as a scrollable `pui-modal` (`[enableContentScroll]="true"`).
+    - `td[puiTableCell][colspan]` mirrors native `colspan` and sets `--pui-colspan` (use `colspan="full"` or `>= 100` for full-width rows in grid layout).
+
 ## Composition example
 
 ```html

@@ -617,3 +617,70 @@ export const CustomBorderAndFooterRowTable: Story = {
         </table>`,
     }),
 };
+
+export const StaticTableGridLayout: Story = {
+    render: () => ({
+        template: `
+        <table puiTable [useGridLayout]="true" class="w-full">
+            <thead puiTableHeader>
+                <tr puiTableRow>
+                    <th puiTableHead size="64px">H1</th>
+                    <th puiTableHead size="1fr">H2</th>
+                    <th puiTableHead size="1fr">H3</th>
+                    <th puiTableHead size="4rem" align="right">H4</th>
+                </tr>
+            </thead>
+            <tbody puiTableBody>
+                <tr puiTableRow>
+                    <td puiTableCell>A1</td>
+                    <td puiTableCell>A2</td>
+                    <td puiTableCell>A3</td>
+                    <td puiTableCell align="right">A4</td>
+                </tr>
+                <tr puiTableRow>
+                    <td puiTableCell>B1</td>
+                    <td puiTableCell [colspan]="2">B2 + B3 (colspan 2)</td>
+                    <td puiTableCell align="right">B4</td>
+                </tr>
+            </tbody>
+        </table>`,
+    }),
+};
+
+export const TableWithGridLayoutAndStickyHeaderAndFooter: Story = {
+    render: () => ({
+        props: {
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(200)),
+        },
+        template: `
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource" class="h-[400px] overflow-auto">
+            <table puiTable [useGridLayout]="true" [useStickyHeader]="true" [useStickyFooter]="true" class="min-h-full w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead size="auto"><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead size="1fr"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead size="minmax(8rem, auto)"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot puiTableFooter>
+                    <tr puiTableRow [borderBottom]="false">
+                        <td puiTableCell colspan="full">
+                            <pui-table-pagination>
+                                <pui-table-page-size>Items per page </pui-table-page-size>
+                            </pui-table-pagination>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>`,
+    }),
+};

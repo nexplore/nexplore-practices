@@ -1,5 +1,6 @@
 import { booleanAttribute, contentChild, Directive, inject, input, TemplateRef } from '@angular/core';
 import { TableColumnItem } from '../table-view-source';
+import { CssGridSize } from '../table.types';
 
 export interface PuiTableHeaderCellContext {
     $implicit: PuiTableColumnDefDirective;
@@ -66,6 +67,8 @@ export class PuiTableColumnDefDirective {
     readonly align = input<'left' | 'center' | 'right'>('left');
 
     readonly noPadding = input(false, { transform: booleanAttribute });
+
+    readonly size = input<CssGridSize | undefined>(undefined);
 
     readonly headerClass = input('');
 

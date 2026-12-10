@@ -579,6 +579,29 @@
     .pui-combobox-panel[aria-busy='true'] .pui-combobox-option {
         @apply animate-pulse;
     }
+
+    /* Composable table CSS grid layout (`table[puiTable][useGridLayout]`).
+       Low-specificity :where() selectors allow overriding with Tailwind `grid-cols-*` classes. */
+    :is(table[puiTable]):where(.grid) {
+        grid-template-columns: var(--pui-table-cols-template, auto);
+        grid-auto-rows: min-content min-content 1fr;
+    }
+    :is(table[puiTable]):where(.grid) > :is(thead, tbody, tfoot),
+    :is(table[puiTable]):where(.grid) > :is(thead, tbody, tfoot) > tr {
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+    }
+    :is(table[puiTable]):where(.grid) > tfoot {
+        align-self: end;
+    }
+    :is(table[puiTable]):where(.grid) :where(td[puiTableCell], [puiTableCell]) {
+        align-self: center;
+        grid-column: span var(--pui-colspan, 1) / span var(--pui-colspan, 1);
+    }
+    :is(table[puiTable]):where(.grid) :where(td[puiTableCell], [puiTableCell])[data-colspan='full'] {
+        grid-column: 1 / -1;
+    }
 }
 
 /*

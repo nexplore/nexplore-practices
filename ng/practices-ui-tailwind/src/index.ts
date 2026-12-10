@@ -71,6 +71,7 @@ export * from './lib/table/state/table-loading.component';
 export * from './lib/table/state/table-status.component';
 export * from './lib/table/table-view-source';
 export * from './lib/table/table.directive';
+export type { CssGridSize, CssSizeUnit } from './lib/table/table.types';
 
 export * from './lib/form-field/form-field.component';
 export * from './lib/form-field/form-field.service';

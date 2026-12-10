@@ -588,4 +588,88 @@ describe('Composable PuiTable', () => {
             'Practices.Labels_Table_NoMoreDataAvailable',
         );
     });
+
+    it('supports CSS grid layout, column track sizes, cell colspan, and sticky header/footer', async () => {
+        @Component({
+            imports: IMPORTS,
+            template: `<table
+                puiTable
+                [useGridLayout]="useGrid()"
+                [useStickyHeader]="stickyHeader()"
+                [useStickyFooter]="stickyFooter()"
+            >
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead size="64px">ID</th>
+                        <th puiTableHead class="w-full">Name</th>
+                        <th puiTableHead class="w-1/4">Quarter</th>
+                        <th puiTableHead>Auto</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    <tr puiTableRow>
+                        <td puiTableCell>1</td>
+                        <td puiTableCell [colspan]="2">Span 2</td>
+                        <td puiTableCell>End</td>
+                    </tr>
+                    <tr puiTableRow>
+                        <td puiTableCell colspan="full">Full row</td>
+                    </tr>
+                </tbody>
+                <tfoot puiTableFooter [sticky]="footerStickyOverride()">
+                    <tr puiTableRow>
+                        <td puiTableCell colspan="full">Footer</td>
+                    </tr>
+                </tfoot>
+            </table>`,
+        })
+        class HostComponent {
+            readonly useGrid = signal(false);
+            readonly stickyHeader = signal(false);
+            readonly stickyFooter = signal(false);
+            readonly footerStickyOverride = signal<boolean | undefined>(undefined);
+        }
+
+        const fixture = createFixture(HostComponent);
+        await fixture.whenStable();
+
+        const table = query(fixture, 'table[puiTable]');
+        const thead = query(fixture, 'thead[puiTableHeader]');
+        const tfoot = query(fixture, 'tfoot[puiTableFooter]');
+        const heads = queryAll(fixture, 'th[puiTableHead]');
+        const bodyRows = queryAll(fixture, 'tbody tr[puiTableRow]');
+        const bodyCells = queryAll(fixture, 'tbody td[puiTableCell]');
+
+        // Standard table layout defaults
+        expect(table.classList).not.toContain('grid');
+        expect(table.style.getPropertyValue('--pui-table-cols-template')).toBe('');
+        expect(heads[0].style.width).toBe('64px');
+        expect(bodyCells[0].classList).toContain('border-b');
+        expect(bodyRows[0].classList).not.toContain('border-b');
+        expect(bodyCells[1].getAttribute('colspan')).toBe('2');
+        expect(bodyCells[3].getAttribute('colspan')).toBe('100');
+
+        // Switch to grid layout + sticky header/footer
+        fixture.componentInstance.useGrid.set(true);
+        fixture.componentInstance.stickyHeader.set(true);
+        fixture.componentInstance.stickyFooter.set(true);
+        await fixture.whenStable();
+
+        expect(table.classList).toContain('grid');
+        expect(table.style.getPropertyValue('--pui-table-cols-template')).toBe('64px 1fr minmax(25%, 100%) auto');
+        expect(heads[0].style.width).toBe('');
+        expect(bodyRows[0].classList).toContain('border-b');
+        expect(bodyCells[0].classList).not.toContain('border-b');
+        expect(bodyCells[1].style.getPropertyValue('--pui-colspan')).toBe('2');
+        expect(bodyCells[3].getAttribute('data-colspan')).toBe('full');
+        expect(thead.classList).toContain('sticky');
+        expect(thead.classList).toContain('top-0');
+        expect(tfoot.classList).toContain('sticky');
+        expect(tfoot.classList).toContain('bottom-0');
+
+        // Per-footer sticky override
+        fixture.componentInstance.footerStickyOverride.set(false);
+        await fixture.whenStable();
+        expect(tfoot.classList).not.toContain('sticky');
+    });
 });
