@@ -95,3 +95,10 @@ The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, 
     <pui-table-status />
 </div>
 ```
+
+## Styles
+
+The host and part styles of the table directives, `pui-data-table` and grid mode live in `table.css` next to this
+file (`@layer components`); the clickable-row and selection-checkbox styles live in `../selection/selection.css`. Both
+are imported by the library entry `src/tailwind.css` (or by the app's global stylesheet after `add-component`).
+Consumer utilities on a host win over them, see [THEMING.md](../../../THEMING.md#overriding-styles).

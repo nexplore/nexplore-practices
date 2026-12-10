@@ -1,0 +1,12 @@
+/* Table selection: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-table-selectable[data-clickable='true'] {
+        @apply hover:bg-secondary-subtle cursor-pointer transition-all duration-200 active:scale-x-95;
+    }
+    .pui-table-selectable[data-clickable='true'][data-state='selected'] {
+        @apply bg-accent-strong hover:bg-surface-hover;
+    }
+    .pui-table-selection-checkbox {
+        @apply inline-flex items-center px-3;
+    }
+}

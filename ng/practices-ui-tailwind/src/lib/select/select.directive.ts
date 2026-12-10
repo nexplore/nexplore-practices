@@ -8,8 +8,8 @@ const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-tra
 /**
  * A native `<select>` inside a `pui-form-field`, for single selection without search.
  *
- * The control and its dropdown are styled with `appearance: base-select` (customizable select, see the "Select"
- * section of `tailwind.css`). Options are plain `<option>` / `<optgroup>` elements and may contain markup.
+ * The control and its dropdown are styled with `appearance: base-select` (customizable select, see
+ * `select/select.css`). Options are plain `<option>` / `<optgroup>` elements and may contain markup.
  *
  * ```html
  * <pui-form-field>

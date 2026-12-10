@@ -216,6 +216,18 @@ function isThemeFile(filename) {
     return /\/theme(?:-[a-z0-9-]+)?\.css$/.test(filename);
 }
 
+function isDefaultThemeFile(filename) {
+    return /\/theme\.css$/.test(filename);
+}
+
+function isComponentCssFile(filename) {
+    return /\/src\/lib\/.+\.css$/.test(filename);
+}
+
+function isEntryCssFile(filename) {
+    return /\/(?:tailwind|styles)\.css$/.test(filename);
+}
+
 function isInsideAtRule(node, predicate) {
     let parent = node.parent;
     while (parent && parent.type !== 'root') {
@@ -316,27 +328,55 @@ const noMagicNumbers = stylelint.createPlugin('pui/no-magic-numbers', (enabled) 
 const componentStylesInLayer = stylelint.createPlugin('pui/component-styles-in-layer', (enabled) => {
     const messages = stylelint.utils.ruleMessages('pui/component-styles-in-layer', {
         unlayered: (sel) => `Style rule "${sel}" must be placed inside @layer components or @layer base.`,
+        componentFileOnlyComponentsLayer: (sel) =>
+            `Component stylesheet rule "${sel}" must be wrapped strictly inside @layer components.`,
         utilitiesLayer: () => 'Do not author library component styles inside @layer utilities; use @layer components.',
     });
 
     return (root, result) => {
         if (!enabled) return;
         const filename = getFileName(root);
-        if (isThemeFile(filename) || filename.endsWith('/styles.css')) return;
+        if (isThemeFile(filename) || isEntryCssFile(filename)) return;
+
+        const componentFile = isComponentCssFile(filename);
 
         root.walkAtRules('layer', (atRule) => {
-            if (atRule.nodes && atRule.nodes.length > 0 && atRule.params.trim() === 'utilities') {
-                stylelint.utils.report({
-                    result,
-                    ruleName: 'pui/component-styles-in-layer',
-                    node: atRule,
-                    message: messages.utilitiesLayer(),
-                });
+            const name = atRule.params.trim();
+            if (atRule.nodes && atRule.nodes.length > 0) {
+                if (name === 'utilities') {
+                    stylelint.utils.report({
+                        result,
+                        ruleName: 'pui/component-styles-in-layer',
+                        node: atRule,
+                        message: messages.utilitiesLayer(),
+                    });
+                } else if (componentFile && name !== 'components') {
+                    stylelint.utils.report({
+                        result,
+                        ruleName: 'pui/component-styles-in-layer',
+                        node: atRule,
+                        message: messages.componentFileOnlyComponentsLayer(`@layer ${name}`),
+                    });
+                }
             }
         });
 
         root.walkRules((rule) => {
-            // Skip nested rules inside @keyframes, @utility, or @layer base/components
+            if (componentFile) {
+                if (isInsideAtRule(rule, (at) => at.name === 'layer' && at.params.trim() === 'components')) {
+                    return;
+                }
+                if (rule.parent && rule.parent.type === 'rule') return;
+                stylelint.utils.report({
+                    result,
+                    ruleName: 'pui/component-styles-in-layer',
+                    node: rule,
+                    message: messages.componentFileOnlyComponentsLayer(rule.selector),
+                });
+                return;
+            }
+
+            // Shared base.css: allow @layer base, @layer components, @utility, and @keyframes
             if (
                 isInsideAtRule(
                     rule,
@@ -348,7 +388,6 @@ const componentStylesInLayer = stylelint.createPlugin('pui/component-styles-in-l
             ) {
                 return;
             }
-            // Only report top-level rules (avoid duplicate reports for nested selectors)
             if (rule.parent && rule.parent.type === 'rule') return;
 
             stylelint.utils.report({
@@ -357,6 +396,61 @@ const componentStylesInLayer = stylelint.createPlugin('pui/component-styles-in-l
                 node: rule,
                 message: messages.unlayered(rule.selector),
             });
+        });
+    };
+});
+
+/**
+ * Enforces that entry stylesheets (`tailwind.css`, `styles.css`) contain only `@import`, `@source`, or `@theme`
+ * directives and never author component selectors or rules directly.
+ */
+const noComponentStylesInEntry = stylelint.createPlugin('pui/no-component-styles-in-entry', (enabled) => {
+    const messages = stylelint.utils.ruleMessages('pui/no-component-styles-in-entry', {
+        rejected: (sel) =>
+            `Entry stylesheet must not declare style rule "${sel}". Put component styles in colocated src/lib/<group>/*.css files or shared base rules in src/base.css.`,
+    });
+
+    return (root, result) => {
+        if (!enabled) return;
+        if (!isEntryCssFile(getFileName(root))) return;
+
+        root.walkRules((rule) => {
+            if (rule.parent && rule.parent.type === 'rule') return;
+            stylelint.utils.report({
+                result,
+                ruleName: 'pui/no-component-styles-in-entry',
+                node: rule,
+                message: messages.rejected(rule.selector),
+            });
+        });
+    };
+});
+
+/**
+ * Enforces that theme files (`theme.css`, `theme-*.css`) declare CSS custom properties only
+ * (no regular CSS properties or component rules). Allowed besides tokens: `color-scheme` (it belongs to the
+ * light/dark switch) and the frames of `@keyframes` referenced by `--animate-*` tokens.
+ */
+const themeCustomPropertiesOnly = stylelint.createPlugin('pui/theme-custom-properties-only', (enabled) => {
+    const messages = stylelint.utils.ruleMessages('pui/theme-custom-properties-only', {
+        rejected: (prop) => `Theme files may only declare custom properties (--*), found "${prop}".`,
+    });
+
+    return (root, result) => {
+        if (!enabled) return;
+        if (!isThemeFile(getFileName(root))) return;
+
+        root.walkDecls((decl) => {
+            if (decl.prop === 'color-scheme') return;
+            if (isInsideAtRule(decl, (at) => at.name === 'keyframes')) return;
+            if (!decl.prop.startsWith('--')) {
+                stylelint.utils.report({
+                    result,
+                    ruleName: 'pui/theme-custom-properties-only',
+                    node: decl,
+                    message: messages.rejected(decl.prop),
+                });
+            }
         });
     };
 });
@@ -372,8 +466,8 @@ const tokenNaming = stylelint.createPlugin('pui/token-naming', (enabled) => {
 
     return (root, result) => {
         if (!enabled) return;
+        const filename = getFileName(root);
 
-        // Validate every custom property name and disallow --primitive-* in @theme
         root.walkDecls(/^--/, (decl) => {
             if (!KEBAB_TOKEN_RE.test(decl.prop)) {
                 stylelint.utils.report({
@@ -397,7 +491,6 @@ const tokenNaming = stylelint.createPlugin('pui/token-naming', (enabled) => {
             }
         });
 
-        // Validate no duplicates per container and X / X-foreground pairs in :root / .dark
         const checkContainer = (container, checkPairs) => {
             const seen = new Set();
             const declared = new Map();
@@ -434,8 +527,9 @@ const tokenNaming = stylelint.createPlugin('pui/token-naming', (enabled) => {
         };
 
         root.walkRules((rule) => {
-            const isThemeRoot = isThemeFile(getFileName(root)) && /:root|\.dark|data-theme/.test(rule.selector);
-            checkContainer(rule, isThemeRoot);
+            // Base theme.css must declare complete X / X-foreground pairs; override themes inherit base pairs.
+            const checkPairs = isDefaultThemeFile(filename) && /:root|\.dark|data-theme/.test(rule.selector);
+            checkContainer(rule, checkPairs);
         });
         root.walkAtRules('theme', (atRule) => {
             checkContainer(atRule, true);
@@ -443,4 +537,11 @@ const tokenNaming = stylelint.createPlugin('pui/token-naming', (enabled) => {
     };
 });
 
-module.exports = [noRawColors, noMagicNumbers, componentStylesInLayer, tokenNaming];
+module.exports = [
+    noRawColors,
+    noMagicNumbers,
+    componentStylesInLayer,
+    noComponentStylesInEntry,
+    themeCustomPropertiesOnly,
+    tokenNaming,
+];

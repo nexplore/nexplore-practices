@@ -1,0 +1,34 @@
+/* Expansion panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-expansion-panel {
+        @apply block;
+    }
+    .pui-expansion-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition:
+            grid-template-rows var(--duration-normal) var(--motion-ease-standard),
+            visibility var(--duration-normal);
+    }
+    .pui-expansion-body > div {
+        min-height: 0;
+        overflow: hidden;
+    }
+    .pui-expansion-body.pui-expanded {
+        grid-template-rows: 1fr;
+        visibility: visible;
+    }
+    .pui-expansion-body.pui-expanded > div {
+        animation: pui-expansion-unclip 0s var(--duration-normal) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pui-expansion-body {
+            transition: none;
+        }
+        .pui-expansion-body.pui-expanded > div {
+            animation: none;
+            overflow: visible;
+        }
+    }
+}

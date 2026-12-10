@@ -1,0 +1,9 @@
+/* Breadcrumb: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-breadcrumb-item {
+        @apply fill-muted-foreground-solid flex items-center gap-3 text-sm;
+    }
+    .pui-breadcrumb-item:last-of-type .pui-breadcrumb-item__separator {
+        @apply hidden;
+    }
+}

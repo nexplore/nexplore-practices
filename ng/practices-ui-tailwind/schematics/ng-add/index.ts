@@ -41,7 +41,9 @@ export function ngAdd(options: NgAddOptions): Rule {
             writeHashDb(tree, db, app);
         }
 
-        for (const file of [theme, 'tailwind.css']) {
+        // A theme variant (theme-*.css) imports the default theme and overrides some of its tokens
+        const styleFiles = theme === 'theme.css' ? [theme, 'base.css'] : ['theme.css', theme, 'base.css'];
+        for (const file of styleFiles) {
             const copied = copyLibraryStyle(tree, context, file, dest);
             // Recorded so that update-components keeps them up to date (unless the app changes them)
             if (copied && !db.files[copied.destPath] && isSameContent(tree.readText(copied.destPath), copied.content)) {

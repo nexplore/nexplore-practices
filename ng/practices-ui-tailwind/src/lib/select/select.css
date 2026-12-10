@@ -1,0 +1,42 @@
+/* Native select and its picker: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    select.pui-select,
+    select.pui-select::picker(select) {
+        appearance: base-select;
+    }
+    select.pui-select {
+        @apply bg-surface disabled:bg-muted h-control border-l-control-invalid pr-control text-foreground border-input flex w-full cursor-pointer items-center border border-solid pl-6;
+    }
+    select.pui-select[data-invalid='true'] {
+        @apply border-destructive;
+    }
+    select.pui-select::picker-icon,
+    select.pui-select option::checkmark {
+        @apply hidden;
+    }
+    select.pui-select::picker(select) {
+        @apply border-border-strong bg-surface max-h-80 overflow-y-auto border border-solid p-0;
+    }
+    select.pui-select::picker(select) {
+        @apply -mt-px;
+    }
+    select.pui-select option {
+        @apply pl-control-padding-x border-l-control-invalid border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid py-4 pr-7;
+    }
+    select.pui-select option:hover,
+    select.pui-select option:focus-visible {
+        @apply bg-accent border-l-border-strong outline-none;
+    }
+    select.pui-select option:checked {
+        @apply bg-accent-strong border-l-accent-strong font-medium;
+    }
+    select.pui-select option:checked:focus-visible {
+        @apply border-l-border-strong;
+    }
+    select.pui-select option:disabled {
+        @apply text-muted-foreground cursor-default;
+    }
+    select.pui-select optgroup {
+        @apply text-muted-foreground-subtle select-none px-2 py-1 font-medium;
+    }
+}

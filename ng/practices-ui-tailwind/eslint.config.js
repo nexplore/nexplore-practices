@@ -187,7 +187,7 @@ module.exports = [
                     selector:
                         "Decorator[expression.callee.name='Component'] Property[key.name=/^(styles|styleUrl|styleUrls)$/]",
                     message:
-                        'Inline component styles/styleUrl are forbidden in practices-ui-tailwind. Put component styles inside @layer components in src/tailwind.css so Stylelint checks them and consumer utilities win.',
+                        'Inline component styles/styleUrl are forbidden in practices-ui-tailwind. Put component styles inside @layer components in src/lib/<component>/<component>.css so Stylelint checks them and consumer utilities win.',
                 },
             ],
         },

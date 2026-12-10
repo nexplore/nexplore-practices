@@ -1,0 +1,58 @@
+/* Icons: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-icon {
+        @apply fill-inherit;
+    }
+    .pui-icon[data-ready='true'] > svg {
+        @apply transition-all;
+    }
+    .pui-icon[data-rotation] > svg {
+        @apply origin-center;
+    }
+    .pui-icon[data-rotation='0'] > svg {
+        @apply rotate-0;
+    }
+    .pui-icon[data-rotation='90'] > svg {
+        @apply rotate-90;
+    }
+    .pui-icon[data-rotation='180'] > svg {
+        @apply rotate-180;
+    }
+    .pui-icon[data-rotation='-90'] > svg {
+        @apply -rotate-90;
+    }
+    .pui-icon[data-size='fit'] > svg {
+        @apply h-full w-full;
+    }
+    .pui-icon[data-size='xxs'] > svg {
+        @apply w-2;
+    }
+    .pui-icon[data-size='xs'] > svg {
+        @apply w-4;
+    }
+    .pui-icon[data-size='s'] > svg {
+        @apply w-6;
+    }
+    .pui-icon[data-size='m'] > svg {
+        @apply w-8;
+    }
+    .pui-icon[data-size='l'] > svg {
+        @apply w-16;
+    }
+    .pui-icon-enumeration {
+        @apply fill-accent text-accent-foreground inline-flex overflow-hidden text-ellipsis whitespace-nowrap;
+    }
+    .pui-icon-enumeration[data-size='none'] > svg,
+    .pui-icon-enumeration:not([data-size]) > svg {
+        @apply h-8 w-8;
+    }
+    .pui-icon-enumeration[data-color='bgdark'] {
+        @apply fill-surface-inverse-overlay text-surface-inverse-foreground;
+    }
+    .pui-icon-enumeration[data-color='red'] {
+        @apply fill-destructive text-destructive-foreground;
+    }
+    .pui-icon-enumeration[data-color='green'] {
+        @apply fill-success text-success-foreground;
+    }
+}

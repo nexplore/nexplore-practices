@@ -151,7 +151,7 @@ export function buildTailwindStyleLines(
         imports: [
             `@import 'tailwindcss';`,
             `@import '${relativeTo(`${dest}/${theme}`)}';`,
-            `@import '${relativeTo(`${dest}/tailwind.css`)}';`,
+            `@import '${relativeTo(`${dest}/base.css`)}';`,
         ],
         sources: [`@source '${relativeTo(dest)}';`],
     };

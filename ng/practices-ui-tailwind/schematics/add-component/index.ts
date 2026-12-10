@@ -11,7 +11,12 @@ import {
 } from '../_utils/manifest';
 import { expandPlan, readPackagedFile } from '../_utils/plan';
 import { defaultDestination, resolveApplication } from '../_utils/project';
-import { findGlobalStylesEntry, rewriteGlobalStylesReference } from '../_utils/styles-entry';
+import {
+    addStylesheetImports,
+    findGlobalStylesEntry,
+    globalComponentStylesheets,
+    rewriteGlobalStylesReference,
+} from '../_utils/styles-entry';
 import { isExcluded, isFoundationFile, isWhitelisted } from '../_utils/whitelist';
 
 type AddComponentOptions = JsonObject & {
@@ -153,6 +158,19 @@ export function addComponent(options: AddComponentOptions): Rule {
                 sourceVersion: pkgVersion,
                 lastUpdatedByRunId: runId,
             };
+        }
+
+        // Component styles are part of the Tailwind build of the app: the global stylesheet imports them
+        const stylesheets = globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
+            mapOriginalToNew(rel, ctxResolve),
+        );
+        const importedStyles = addStylesheetImports(tree, globalStylesAbs, stylesheets);
+        if (importedStyles.length) {
+            context.logger.info(`[add-component] Imported ${importedStyles.join(', ')} in ${globalStylesAbs}`);
+        } else if (stylesheets.length && !globalStylesAbs?.endsWith('.css')) {
+            context.logger.warn(
+                `[add-component] No CSS global stylesheet found; import these from it: ${stylesheets.join(', ')}`,
+            );
         }
 
         hashDb.runs.push({

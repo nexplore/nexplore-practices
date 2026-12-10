@@ -1,0 +1,21 @@
+/* Form field, label and notice: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-form-field {
+        @apply block;
+    }
+    .pui-label {
+        @apply bg-surface z-dropdown absolute -top-5 left-6 rounded-lg px-1 py-0.5 text-xs transition-all duration-200 ease-out;
+    }
+    .pui-label[data-state='visible'] {
+        @apply translate-y-2 opacity-100;
+    }
+    .pui-label[data-state='hidden'] {
+        @apply translate-y-7 opacity-0;
+    }
+    .pui-label[data-invalid='true'] {
+        @apply text-destructive;
+    }
+    .pui-notice {
+        @apply mt-2 text-base font-light leading-tight;
+    }
+}

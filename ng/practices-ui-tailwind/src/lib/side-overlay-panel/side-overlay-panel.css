@@ -1,0 +1,14 @@
+/* Side overlay panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-side-overlay-panel {
+        @apply h-full w-full;
+    }
+    .pui-side-overlay-panel-enter {
+        animation: pui-side-overlay-panel-slide-in var(--duration-slide) ease-in;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pui-side-overlay-panel-enter {
+            animation: none;
+        }
+    }
+}

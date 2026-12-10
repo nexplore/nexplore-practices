@@ -130,7 +130,7 @@ const hostClassConventionRule = {
                                     node: entry,
                                     message: `Host 'class' must be a single static 'pui-<name>' class (found ${
                                         staticVal === null ? 'a non-literal expression' : `"${staticVal}"`
-                                    }). Move Tailwind utilities into @layer components in tailwind.css.`,
+                                    }). Move Tailwind utilities into @layer components in the component's stylesheet (src/lib/<component>/<component>.css).`,
                                 });
                             } else {
                                 hasValidHostClass = true;

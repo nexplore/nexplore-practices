@@ -1,0 +1,6 @@
+/* Two column navigation: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-two-column-nav {
+        @apply block;
+    }
+}

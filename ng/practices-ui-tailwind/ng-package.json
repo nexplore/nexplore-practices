@@ -6,6 +6,11 @@
             "glob": "*.css",
             "input": "src",
             "output": "."
+        },
+        {
+            "glob": "**/*.css",
+            "input": "src/lib",
+            "output": "lib"
         }
     ],
     "lib": {

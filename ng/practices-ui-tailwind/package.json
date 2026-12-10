@@ -48,6 +48,10 @@
             "style": "./tailwind.css",
             "default": "./tailwind.css"
         },
+        "./base.css": {
+            "style": "./base.css",
+            "default": "./base.css"
+        },
         "./theme.css": {
             "style": "./theme.css",
             "default": "./theme.css"
@@ -55,7 +59,11 @@
         "./theme-*.css": {
             "style": "./theme-*.css",
             "default": "./theme-*.css"
+        },
+        "./lib/*/*.css": {
+            "style": "./lib/*/*.css",
+            "default": "./lib/*/*.css"
         }
     },
-    "sideEffects": ["*.css"]
+    "sideEffects": ["**/*.css"]
 }

@@ -1,0 +1,9 @@
+/* Checkbox and checkbox group: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-checkbox {
+        @apply inline-block;
+    }
+    .pui-checkbox-group {
+        @apply inline-block;
+    }
+}

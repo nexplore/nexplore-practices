@@ -24,11 +24,11 @@
 | Use semantic spacing, shadow, motion, and z-index tokens (`z-sticky`, `shadow-flyout`, `duration-normal`)     | Use arbitrary bracket values (`z-[1002]`, `p-[0.625rem]`, `shadow-[...]`)    |
 | Keep primitives private to `:root` in theme files                                                             | Reference `--primitive-*` in components or expose primitives in `@theme`     |
 
-These rules are enforced at error level by ESLint (`eslint.config.js`) and Stylelint (`stylelint.config.cjs`), plus theme parity in `schematics/ng-add/themes.spec.ts` and CSS layer cascade verification in `src/lib/consumer-styleability.spec.ts`.
+These rules are enforced at error level by ESLint (`eslint.config.js`) and Stylelint (`stylelint.config.cjs`), plus theme structure in `schematics/ng-add/themes.spec.ts` and CSS layer cascade verification in `src/lib/consumer-styleability.spec.ts`.
 
 ## Overriding Styles
 
-Every library component and directive places a single static `pui-<name>` class on its host (for example `pui-button`, `pui-table-cell`, `pui-combobox`) and reflects variants, sizes, and states through `data-*` / `aria-*` attributes. All default library styles live inside `@layer components` in `src/tailwind.css`.
+Every library component and directive places a single static `pui-<name>` class on its host (for example `pui-button`, `pui-table-cell`, `pui-combobox`) and reflects variants, sizes, and states through `data-*` / `aria-*` attributes. All default library styles live inside `@layer components`, in a stylesheet next to each component (see [Where the styles live](#where-the-styles-live)).
 
 - **Host overrides**: add any Tailwind utility directly to the host (for example `<button puiButton class="px-6 bg-accent">`). Because Tailwind CSS 4 places utilities in `@layer utilities`, consumer utilities always win over `@layer components` without `!important`, `tailwind-merge`, or `cn()`. Never bind `[class]` on a library host.
 - **Deeper parts**: override semantic/component CSS variables on an ancestor (for example `--button-radius`, `--surface`), or target stable `pui-<name>__<part>` classes (for example `.pui-table-sort__arrow`, `.pui-button-arrows__content`) in your own CSS.
@@ -48,15 +48,32 @@ Every library component and directive places a single static `pui-<name>` class 
 | `@angular-eslint/template/*` (a11y suite)                     | ESLint (HTML)      | `alt-text`, `click-events-have-key-events`, `elements-content`, `interactive-supports-focus`, `role-has-required-aria`, `valid-aria`, `no-autofocus`, `no-positive-tabindex`, `table-scope` |
 | `declaration-no-important`                                    | Stylelint (CSS)    | No `!important` in library CSS                                                                                                                                                              |
 | `pui/no-raw-colors` _(custom)_                                | Stylelint (CSS)    | No hex/rgb/hsl/named colors outside `--primitive-*` in theme files                                                                                                                          |
-| `pui/no-magic-numbers` _(custom)_                             | Stylelint (CSS)    | No raw `px`/`rem`/`ms`/numeric `z-index` magic numbers in `tailwind.css`                                                                                                                    |
-| `pui/component-styles-in-layer` _(custom)_                    | Stylelint (CSS)    | Library component styles only inside `@layer components` or `@layer base`                                                                                                                   |
+| `pui/no-magic-numbers` _(custom)_                             | Stylelint (CSS)    | No raw `px`/`rem`/`ms`/numeric `z-index` magic numbers in library CSS                                                                                                                       |
+| `pui/component-styles-in-layer` _(custom)_                    | Stylelint (CSS)    | Component stylesheets (`src/lib/**/*.css`) only inside `@layer components`; `base.css` only in `@layer base`/`components`, `@utility`, `@keyframes`                                         |
+| `pui/no-component-styles-in-entry` _(custom)_                 | Stylelint (CSS)    | No style rules in the entry stylesheets (`tailwind.css`, `styles.css`): imports only                                                                                                        |
+| `pui/theme-custom-properties-only` _(custom)_                 | Stylelint (CSS)    | Theme files declare custom properties only (plus `color-scheme` and `@keyframes` frames)                                                                                                    |
 | `pui/token-naming` _(custom)_                                 | Stylelint (CSS)    | Kebab-case custom properties, no duplicates, `X` / `X-foreground` pairing, no `--primitive-*` in `@theme`                                                                                   |
+
+## Where the Styles Live
+
+| File                                           | Contents                                                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `src/styles.css`                               | Complete stylesheet: `tailwindcss`, `theme.css`, `tailwind.css`                                              |
+| `src/tailwind.css`                             | Entry point only: `@import` of `base.css` and of every component stylesheet, in a fixed order                |
+| `src/base.css`                                 | Shared element defaults (`@layer base`), token utilities (`@utility`), keyframes and `pui-anim-*` animations |
+| `src/lib/<component>/<component>.css`          | Host and part styles of one component, in `@layer components` (e.g. `lib/table/table.css`)                   |
+| `src/theme.css`                                | All tokens: primitives, light and dark semantic/component tokens, `@theme inline`                            |
+| `src/theme-ktbe.css`, `src/theme-nexplore.css` | `@import './theme.css'` plus only the tokens that differ                                                     |
+
+The component stylesheets are part of the global Tailwind build (no Angular `styleUrl`): view encapsulation would add
+attribute selectors, raise the specificity and skip Tailwind, so consumer utilities would no longer win.
+`add-component` copies the stylesheet of a component and imports it from the app's global stylesheet.
 
 ## Switching Themes & Dark Mode
 
 - **Built-in themes**: `theme.css` (default), `theme-nexplore.css`, `theme-ktbe.css` (chosen via `ng add --theme <file>`).
 - **Dark mode**: add `class="dark"` or `data-theme="dark"` on `<html>` or any subtree.
-- **Custom theme**: override semantic (or component) CSS variables on `:root` or a `[data-theme="..."]` selector—no component edits needed:
+- **Custom theme**: import `theme.css` and override the semantic (or component) CSS variables that differ, on `:root` or a `[data-theme="..."]` selector—no component edits needed. A token overridden on `:root` that also has a dark value has to be declared again in `.dark, [data-theme='dark']` (both selectors have the same specificity, so the later `:root` would win in dark mode too):
 
 ```css
 [data-theme='acme'] {
@@ -70,7 +87,7 @@ Every library component and directive places a single static `pui-<name>` class 
 
 ## Adding a Token
 
-1. Add raw values (if needed) under Layer 1 (`--primitive-*`) in `theme.css`, `theme-nexplore.css`, and `theme-ktbe.css`.
-2. Add the semantic (Layer 2) or component (Layer 3) variable to `:root` and `.dark, [data-theme='dark']` in all three theme files.
-3. Expose it in `@theme inline` (or `@utility` in `tailwind.css` for z-index/duration utilities).
+1. Add raw values (if needed) under Layer 1 (`--primitive-*`) in `theme.css`.
+2. Add the semantic (Layer 2) or component (Layer 3) variable to `:root` and `.dark, [data-theme='dark']` in `theme.css`; add it to `theme-ktbe.css` / `theme-nexplore.css` only where their value differs.
+3. Expose it in `@theme inline` (or `@utility` in `base.css` for z-index/duration utilities).
 4. Run `nx lint practices-ui-tailwind`, `nx test practices-ui-tailwind`, and `nx run practices-ui-tailwind:test-schematics` to verify tokens, CSS layers, and theme parity.

@@ -38,7 +38,7 @@ function seed(): UnitTestTree {
     );
     host.create('/schematics/add-component/files/src/lib/button/button.ts', 'export const BTN = 1;');
     host.create(SNAPSHOT_THEME, '@theme {\n    --color-brand: red;\n}\n');
-    host.create('/schematics/add-component/files/src/tailwind.css', '@layer base {}\n');
+    host.create('/schematics/add-component/files/src/base.css', '@layer base {}\n');
     return new UnitTestTree(host);
 }
 
@@ -56,7 +56,7 @@ describe('update-components and the styles copied by ng add', () => {
         const tree = await setUp();
         const db = JSON.parse(tree.readContent(DB));
         expect(db.files[APP_THEME]).toMatchObject({ component: 'styles', source: 'src/theme.css' });
-        expect(db.files['/src/practices-ui-tailwind/tailwind.css']).toMatchObject({ source: 'src/tailwind.css' });
+        expect(db.files['/src/practices-ui-tailwind/base.css']).toMatchObject({ source: 'src/base.css' });
     });
 
     it('updates an unchanged theme to the new version of the library', async () => {

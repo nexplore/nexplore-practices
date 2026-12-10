@@ -1,0 +1,133 @@
+/* Table and data table: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-data-table {
+        @apply block;
+    }
+    .pui-table {
+        @apply border-collapse border-spacing-0 transition-all duration-150;
+    }
+    .pui-table[data-busy='true'] {
+        @apply animate-pulse;
+    }
+    .pui-table[data-layout='grid'] {
+        display: grid;
+        grid-template-columns: var(--pui-table-cols-template, auto);
+        grid-auto-rows: min-content min-content 1fr;
+    }
+    .pui-table[data-layout='grid'] > :is(thead, tbody, tfoot),
+    .pui-table[data-layout='grid'] > :is(thead, tbody, tfoot) > tr {
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+    }
+    .pui-table[data-layout='grid'] > tfoot {
+        align-self: end;
+    }
+    .pui-table[data-layout='grid'] .pui-table-cell {
+        align-self: center;
+        grid-column: span var(--pui-colspan, 1) / span var(--pui-colspan, 1);
+    }
+    .pui-table[data-layout='grid'] .pui-table-cell[data-colspan='full'] {
+        grid-column: 1 / -1;
+    }
+    .pui-table-header[data-sticky='true'] {
+        @apply z-sticky border-border-muted bg-surface sticky top-0 border-b;
+    }
+    .pui-table-footer:not([data-tfoot='true']) {
+        @apply mt-2;
+    }
+    .pui-table-footer[data-sticky='true'] {
+        @apply z-sticky border-border-muted bg-surface sticky bottom-0 border-t;
+    }
+    .pui-table-caption {
+        @apply text-border mt-3 caption-bottom text-left text-sm;
+    }
+    .pui-table-row {
+        @apply font-light;
+    }
+    .pui-table-row[data-layout='grid']:not([data-header='true']) {
+        @apply border-border-muted last-of-type:border-border-strong;
+    }
+    .pui-table-row[data-layout='grid'][data-border-bottom='true'] {
+        @apply border-b;
+    }
+    .pui-table-row[data-layout='grid'][data-border-top='true'] {
+        @apply border-t;
+    }
+    .pui-table-row:last-of-type .pui-table-cell {
+        @apply border-b-border-strong;
+    }
+    .pui-table-row:hover .pui-table-hover-emphasis {
+        @apply decoration-primary underline;
+    }
+    .pui-table-head {
+        @apply p-3 text-left align-middle font-medium leading-tight;
+    }
+    .pui-table-head:not([data-layout='grid']) {
+        @apply border-b;
+    }
+    .pui-table-head[data-no-padding='true'] {
+        @apply p-0;
+    }
+    .pui-table-head[data-align='center'] {
+        @apply text-center;
+    }
+    .pui-table-head[data-align='right'] {
+        @apply text-right;
+    }
+    .pui-table-cell {
+        @apply border-border-muted overflow-hidden text-ellipsis p-3 text-left align-middle leading-tight;
+    }
+    .pui-table-cell[data-no-padding='true'] {
+        @apply p-0;
+    }
+    .pui-table-cell:not([data-layout='grid'])[data-border-bottom='true'] {
+        @apply border-b;
+    }
+    .pui-table-cell:not([data-layout='grid'])[data-border-top='true'] {
+        @apply border-t;
+    }
+    .pui-table-cell[data-footer='true'] {
+        @apply font-medium;
+    }
+    .pui-table-cell[data-align='center'] {
+        @apply text-center;
+    }
+    .pui-table-cell[data-align='right'] {
+        @apply text-right;
+    }
+    .pui-table-row-action-trigger:not([data-disabled='true']) {
+        @apply hover:bg-secondary-subtle cursor-pointer;
+    }
+    .pui-table-col-actions {
+        @apply flex gap-1;
+    }
+    .pui-table-pagination {
+        @apply flex justify-between;
+    }
+    .pui-table-sort {
+        @apply block w-full;
+    }
+    .pui-table-sort__arrow {
+        @apply absolute ml-1 mr-1 flex h-5 w-5 items-center rounded-full p-1 opacity-0 transition-all duration-150;
+    }
+    .pui-table-sort__arrow[data-active='true'] {
+        @apply opacity-100;
+    }
+    .pui-table-head:hover .pui-table-sort__arrow {
+        @apply bg-surface-hover opacity-50;
+    }
+    .pui-table-head:hover .pui-table-sort__arrow[data-active='true'],
+    .pui-table-sort__arrow:hover {
+        @apply opacity-100;
+    }
+    .pui-table-empty {
+        @apply block p-3 text-center;
+    }
+    .pui-table-loading {
+        @apply block;
+    }
+    .pui-table-status {
+        @apply sr-only;
+    }
+}

@@ -1,0 +1,15 @@
+/* Navigation expansion panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-nav-expansion-panel {
+        @apply block;
+    }
+    .pui-nav-expansion-panel__link {
+        @apply text-h5 hover:text-surface-foreground block cursor-pointer p-4 pl-6 font-light no-underline transition-colors duration-150 ease-in-out;
+    }
+    .pui-nav-expansion-panel__link[data-active='true'] {
+        @apply text-primary bg-secondary-subtle hover:text-primary;
+    }
+    .pui-nav-expansion-panel__link:not([data-active='true']):hover > span {
+        @apply text-primary;
+    }
+}

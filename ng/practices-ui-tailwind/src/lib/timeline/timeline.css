@@ -1,0 +1,9 @@
+/* Timeline: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-timeline {
+        @apply flex flex-col gap-4;
+    }
+    .pui-timeline > :where(pui-timeline-item):last-child .connecting-line {
+        @apply hidden;
+    }
+}

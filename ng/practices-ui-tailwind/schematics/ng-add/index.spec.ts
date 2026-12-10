@@ -97,7 +97,8 @@ function seedSnapshot(host: HostTree) {
     );
     host.create('/schematics/add-component/files/src/theme.css', '@theme { --color-brand: red; }');
     host.create('/schematics/add-component/files/src/theme-nexplore.css', '@theme { --color-brand: blue; }');
-    host.create('/schematics/add-component/files/src/tailwind.css', '@layer base { a { color: red; } }');
+    host.create('/schematics/add-component/files/src/base.css', '@layer base { a { color: red; } }');
+    host.create('/schematics/add-component/files/src/tailwind.css', "@import './base.css';");
 }
 
 const readJson = (tree: UnitTestTree, file: string) => JSON.parse(tree.readContent(file));
@@ -115,14 +116,16 @@ describe('ng-add schematic', () => {
             const styles = tree.readContent('/src/styles.css');
             expect(styles).toContain("@import 'tailwindcss';");
             expect(styles).toContain("@import './practices-ui-tailwind/theme.css';");
-            expect(styles).toContain("@import './practices-ui-tailwind/tailwind.css';");
+            expect(styles).toContain("@import './practices-ui-tailwind/base.css';");
             expect(styles).toContain("@source './practices-ui-tailwind';");
             expect(styles).not.toContain('node_modules');
             // Tailwind first, the app's own styles keep their place below
             expect(styles.indexOf("@import 'tailwindcss'")).toBeLessThan(styles.indexOf('/* global styles */'));
             expect(styles.indexOf("@import 'tailwindcss'")).toBeLessThan(styles.indexOf('theme.css'));
             expect(tree.exists('/src/practices-ui-tailwind/theme.css')).toBe(true);
-            expect(tree.exists('/src/practices-ui-tailwind/tailwind.css')).toBe(true);
+            expect(tree.exists('/src/practices-ui-tailwind/base.css')).toBe(true);
+            // The package entry imports every component stylesheet; add-component imports the copied ones instead
+            expect(tree.exists('/src/practices-ui-tailwind/tailwind.css')).toBe(false);
         });
 
         it('adds the PostCSS plugin and the Tailwind packages and schedules an install', async () => {
@@ -193,7 +196,7 @@ describe('ng-add schematic', () => {
             expect(styles.match(/tailwindcss['"]/g)).toHaveLength(1);
             expect(styles.match(/theme\.css/g)).toHaveLength(1);
             expect(styles.match(/@source/g)).toHaveLength(1);
-            expect(styles).toContain("@import './practices-ui-tailwind/tailwind.css';");
+            expect(styles).toContain("@import './practices-ui-tailwind/base.css';");
         });
 
         it('uses the requested theme', async () => {
@@ -203,6 +206,9 @@ describe('ng-add schematic', () => {
                 "@import './practices-ui-tailwind/theme-nexplore.css';",
             );
             expect(tree.exists('/src/practices-ui-tailwind/theme-nexplore.css')).toBe(true);
+            // A theme variant only overrides tokens; it imports the default theme
+            expect(tree.exists('/src/practices-ui-tailwind/theme.css')).toBe(true);
+            expect(tree.readContent('/src/styles.css')).not.toContain("@import './practices-ui-tailwind/theme.css';");
         });
     });
 
@@ -282,7 +288,7 @@ describe('ng-add schematic', () => {
             const entry = tree.readContent('/src/practices-ui-tailwind/styles.css');
             expect(entry).toContain("@import 'tailwindcss';");
             expect(entry).toContain("@import './theme.css';");
-            expect(entry).toContain("@import './tailwind.css';");
+            expect(entry).toContain("@import './base.css';");
             expect(entry).toContain("@source './';");
             expect(readJson(tree, '/angular.json').projects.app.architect.build.options.styles).toEqual([
                 'src/practices-ui-tailwind/styles.css',

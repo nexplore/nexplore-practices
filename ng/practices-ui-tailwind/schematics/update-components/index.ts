@@ -15,7 +15,12 @@ import { ImportResolutionContext, mapOriginalToNew, resolveAndRewriteImport } fr
 import { loadManifest, resolveSelectedComponents } from '../_utils/manifest';
 import { expandPlan, readPackagedFile } from '../_utils/plan';
 import { defaultDestination, resolveApplication } from '../_utils/project';
-import { findGlobalStylesEntry, rewriteGlobalStylesReference } from '../_utils/styles-entry';
+import {
+    addStylesheetImports,
+    findGlobalStylesEntry,
+    globalComponentStylesheets,
+    rewriteGlobalStylesReference,
+} from '../_utils/styles-entry';
 import { isExcluded, isFoundationFile, isWhitelisted } from '../_utils/whitelist';
 
 type UpdateComponentsOptions = JsonObject & {
@@ -176,6 +181,20 @@ ${diff}`);
             await updateFile(destPath, packagedContent, isComponentFile && compName ? compName : 'shared');
         }
 
+        // Stylesheets a new version of a component brings along are imported like add-component does
+        const importedStyles = addStylesheetImports(
+            tree,
+            hashDb.globalStylesEntry,
+            globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
+                mapOriginalToNew(rel, ctxResolve),
+            ),
+        );
+        if (importedStyles.length) {
+            context.logger.info(
+                `[update-components] Imported ${importedStyles.join(', ')} in ${hashDb.globalStylesEntry}`,
+            );
+        }
+
         // Theme and base styles copied by ng add
         for (const [destPath, entry] of Object.entries(hashDb.files)) {
             if (entry.component !== STYLES_COMPONENT || !entry.source) continue;
@@ -186,7 +205,12 @@ ${diff}`);
 
         // A run is recorded when it changed files or found local changes, not when everything was up to date
         const changed =
-            summary.added + summary.updated + summary.recorded + summary.overwritten.length + summary.conflicts.length >
+            summary.added +
+                summary.updated +
+                summary.recorded +
+                summary.overwritten.length +
+                summary.conflicts.length +
+                importedStyles.length >
             0;
         if (changed) {
             hashDb.runs.push({

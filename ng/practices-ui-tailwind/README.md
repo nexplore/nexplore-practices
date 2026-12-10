@@ -103,7 +103,7 @@ ng add @nexplore/practices-ui-tailwind
 `ng add` copies no component. It
 
 1. copies the theme (`theme.css`, choose another one with `--theme theme-nexplore.css`) and the base styles
-   (`tailwind.css`) to `src/practices-ui-tailwind/` (change it with `--dest`)
+   (`base.css`) to `src/practices-ui-tailwind/` (change it with `--dest`)
 2. adds the Tailwind CSS setup to your global stylesheet: `@import 'tailwindcss'`, the theme, the base styles and a
    `@source` for the folder of the copied components. If the app has no global stylesheet, one is created and
    registered in `angular.json`. For a Sass/Less app a separate CSS entry (`src/practices-ui-tailwind/styles.css`) is
@@ -134,7 +134,8 @@ ng g @nexplore/practices-ui-tailwind:add-component --all
 ```
 
 Every selected component is copied with the files it depends on (other components, utilities, templates and
-styles); imports between them become relative paths. Missing npm packages the components need are added to the
+styles); imports between them become relative paths. The stylesheet of a component (for example
+`lib/button/button.css`) is imported from your global stylesheet, below the existing imports. Missing npm packages the components need are added to the
 `dependencies`. A file that already exists is never overwritten. The copied sources use signal inputs and compile with
 the default `strict` and `strictTemplates` settings of a new Angular app.
 
@@ -159,12 +160,13 @@ npm install @nexplore/practices-ui-tailwind tailwindcss @tailwindcss/postcss pos
 ```css
 @import 'tailwindcss';
 @import './practices-ui-tailwind/theme.css'; /* tokens, copied from the package */
-@import './practices-ui-tailwind/tailwind.css';
+@import './practices-ui-tailwind/base.css';
+@import './practices-ui-tailwind/lib/button/button.css'; /* one import per copied component stylesheet */
 @source './practices-ui-tailwind';
 ```
 
-To use the theme of the package without copying it, import the package's complete stylesheet instead of `tailwindcss`
-(it imports Tailwind CSS itself):
+To use the theme and the styles of every component from the package without copying them, import the package's
+complete stylesheet instead of `tailwindcss` (it imports Tailwind CSS itself):
 
 ```css
 @import '@nexplore/practices-ui-tailwind/styles.css';
