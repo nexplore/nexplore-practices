@@ -5,12 +5,13 @@
  */
 
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { PuiTableViewSourceDirective } from '../data-source/table-view-source.directive';
+import { PAGINATION } from '../core/features/pagination.feature';
+import { PuiTableHost } from '../table-host';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from './config';
-import { PageService } from './page.service';
 
 let nextUniqueId = 0;
 
+/** Page size select of `pui-table-pagination`; the projected content is its label. */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-page-size',
@@ -18,8 +19,7 @@ let nextUniqueId = 0;
     host: { class: 'pui-table-page-size' },
 })
 export class PuiTablePageSizeComponent {
-    private readonly _viewSourceDirective = inject(PuiTableViewSourceDirective, { optional: true });
-    readonly page = inject(PageService);
+    readonly pagination = inject(PuiTableHost).core.use(PAGINATION);
 
     readonly pageSizeOptions = input<number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
     readonly pageSizeOptionsId = input('pui-table-page-size-' + nextUniqueId++);
@@ -27,13 +27,10 @@ export class PuiTablePageSizeComponent {
     /** The page size options offered, falls back to the current page size if no options are set */
     readonly currentPageSizeOptions = computed(() => {
         const pageSizeOptions = this.pageSizeOptions();
-        return !pageSizeOptions || pageSizeOptions.length === 0 ? [this.page.size()] : pageSizeOptions;
+        return !pageSizeOptions || pageSizeOptions.length === 0 ? [this.pagination.pageSize()] : pageSizeOptions;
     });
 
-    /** Changes the page size (user interaction) */
     changePageSize(event: Event) {
-        const size = Number((event.target as HTMLSelectElement).value);
-        this.page.setSize(size);
-        this._viewSourceDirective?.triggerInteractionEvent({ type: 'page-size', number: size });
+        this.pagination.setPageSize(Number((event.target as HTMLSelectElement).value));
     }
 }

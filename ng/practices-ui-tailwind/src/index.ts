@@ -48,32 +48,7 @@ export * from './lib/dropdown-button/dropdown-button.component';
 
 export * from './lib/selection';
 
-export * from './lib/table/body/table-body.directive';
-export * from './lib/table/caption/table-caption.directive';
-export * from './lib/table/cell/hover-emphasis.directive';
-export * from './lib/table/cell/table-cell.directive';
-export * from './lib/table/col-actions/table-col-actions.component';
-export * from './lib/table/column-def/table-column-def.directive';
-export * from './lib/table/column-label/table-column-label.component';
-export * from './lib/table/data-source/table-view-source.directive';
-export * from './lib/table/data-table/data-table-slots.directive';
-export * from './lib/table/data-table/data-table.component';
-export * from './lib/table/footer/table-footer.directive';
-export * from './lib/table/head/table-head.directive';
-export * from './lib/table/header/table-header.directive';
-export * from './lib/table/infinite-scroll/table-pagination-infinite-scroll.component';
-export * from './lib/table/pagination/table-page-size.component';
-export * from './lib/table/pagination/table-pagination.component';
-export * from './lib/table/row-action/table-row-action-trigger.directive';
-export * from './lib/table/row-action/table-row-action.directive';
-export * from './lib/table/row/table-row.directive';
-export * from './lib/table/sort/table-sort.component';
-export * from './lib/table/state/table-empty.component';
-export * from './lib/table/state/table-loading.component';
-export * from './lib/table/state/table-status.component';
-export * from './lib/table/table-view-source';
-export * from './lib/table/table.directive';
-export type { CssGridSize, CssSizeUnit } from './lib/table/table.types';
+export * from './lib/table';
 
 export * from './lib/form-field/form-field.component';
 export * from './lib/form-field/form-field.service';

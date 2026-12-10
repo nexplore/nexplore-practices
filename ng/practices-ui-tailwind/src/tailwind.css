@@ -30,6 +30,5 @@
 @import './lib/toast/toast.css';
 @import './lib/tooltip/tooltip.css';
 @import './lib/table/table.css';
-@import './lib/selection/selection.css';
 /* Shared enter/leave animations come last, like before the split */
 @import './animations.css';

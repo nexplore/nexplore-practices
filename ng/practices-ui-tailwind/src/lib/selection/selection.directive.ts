@@ -26,15 +26,14 @@ let nextSelectableId = 0;
  * Manages the selection of the selectable elements (`puiSelectable`) within the host.
  *
  * ```html
- * <table puiTable selectionMode="multi" selectionComparisonKey="id" [(selectedItems)]="selected">...</table>
  * <ul puiSelection selectionMode="single" [(selectedItem)]="selected">
  *     <li puiSelectable [selectable]="item">...</li>
  * </ul>
  * ```
  */
 @Directive({
-    selector:
-        '[puiSelection], table[puiTable][selectionMode], table[puiTable][selectedItem], table[puiTable][selectedItems]',
+    // Tables select rows with the table's own `puiSelection` (see `PuiTableSelectionDirective`)
+    selector: '[puiSelection]:not(pui-table):not(pui-grid-table)',
 })
 export class PuiSelectionDirective<T = unknown> {
     private readonly _config = inject(SELECTION_CONFIG, { optional: true });
@@ -298,7 +297,7 @@ export class PuiSelectionDirective<T = unknown> {
  * Exposes `aria-selected` and focusability (`tabindex="0"` unless `nonFocusable` is set).
  */
 @Directive({
-    selector: '[puiSelectable], tr[puiTableRow][selectable]',
+    selector: '[puiSelectable]',
     host: {
         '[attr.aria-selected]': "currentSelectable() ? (isSelected() ? 'true' : 'false') : null",
         '[attr.tabindex]': 'effectiveTabIndex()',
@@ -366,7 +365,7 @@ export class PuiSelectableDirective<T = unknown> {
         });
     }
 
-    /** @internal Used by table selection directives to control default focusability. */
+    /** @internal Lets a host directive control the default focusability. */
     setDefaultNonFocusable(value: boolean) {
         this._defaultNonFocusable.set(value);
     }

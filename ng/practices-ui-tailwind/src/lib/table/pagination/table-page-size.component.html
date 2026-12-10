@@ -1,6 +1,6 @@
 <label [for]="pageSizeOptionsId()"><ng-content /></label>
 <select [id]="pageSizeOptionsId()" class="border" (change)="changePageSize($event)">
     @for (option of currentPageSizeOptions(); track option) {
-        <option [value]="option" [selected]="option === page.size()">{{ option }}</option>
+        <option [value]="option" [selected]="option === pagination.pageSize()">{{ option }}</option>
     }
 </select>

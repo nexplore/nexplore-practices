@@ -23,24 +23,15 @@ const RXJS_ALLOWLIST = [
     'src/lib/popup/action-dialog.service.ts',
     // Cancels CDK overlay backdropClick subscription via takeUntil(closed)
     'src/lib/popup/flyout.service.ts',
-    // Merges TranslateService language/translation-change Observables for reactive row title
-    'src/lib/selection/table-selection.directive.ts',
     // Debounces resize/navigation streams in shell layout coordination
     'src/lib/shell/shell.component.ts',
     // Combines router NavigationEnd and BreakpointObserver streams via combineLatest + switchMap
     'src/lib/side-navigation/side-navigation.component.ts',
     // Debounces and delays status-hub busy/error transitions via debounceTime + switchMap + delay
     'src/lib/status-hub/status-hub.component.ts',
-    // Merges TranslateService language/translation-change Observables for column labels
-    'src/lib/table/column-label/table-column-label.component.ts',
-    // Bridges TableViewSource RxJS streams (page$, busy$, columns$, interactionNotification$) to signals via switchMap
+    // Bridges TableViewSource streams (pageData$, busy$, page$, columnsArray$) into the table core via switchMap and
+    // fetches further pages for infinite scrolling (prefetchNextPage)
     'src/lib/table/data-source/table-view-source.directive.ts',
-    // Bridges TableViewSource page$ Observable stream via switchMap for infinite scrolling
-    'src/lib/table/infinite-scroll/table-pagination-infinite-scroll.component.ts',
-    // Bridges TableViewSource page$ + totalCount$ streams via merge + switchMap
-    'src/lib/table/pagination/table-pagination.component.ts',
-    // Merges TranslateService language/translation-change Observables for sort labels
-    'src/lib/table/sort/table-sort.component.ts',
 ];
 
 const COMMON_RESTRICTED_IMPORTS = [
@@ -224,6 +215,20 @@ module.exports = [
             ],
         },
     },
+    // Table parts render on native table elements (<tr pui-row>, <th pui-header-cell>, <td pui-cell>)
+    {
+        files: ['src/lib/table/parts/*.ts'],
+        rules: {
+            '@angular-eslint/component-selector': [
+                'error',
+                {
+                    type: 'attribute',
+                    prefix: 'pui',
+                    style: 'kebab-case',
+                },
+            ],
+        },
+    },
     // Spec files: allow minimal test host components without OnPush or pui-* host class
     {
         files: ['src/**/*.spec.ts'],
@@ -241,6 +246,7 @@ module.exports = [
         rules: {
             'pui/no-tailwind-raw-values': 'error',
             'pui/no-host-class-binding-override': 'error',
+            'pui/table-templates-microsyntax': 'error',
             '@angular-eslint/template/alt-text': 'error',
             '@angular-eslint/template/click-events-have-key-events': 'error',
             '@angular-eslint/template/elements-content': 'error',

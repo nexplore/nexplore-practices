@@ -1,125 +1,189 @@
-/* Table and data table: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+/* Tables: pui-table, pui-grid-table and their parts. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
-    .pui-data-table {
-        @apply block;
+    .pui-table,
+    .pui-grid-table {
+        @apply relative block;
     }
-    .pui-table {
-        @apply border-collapse border-spacing-0 transition-all duration-150;
+    .pui-table__scroll,
+    .pui-grid-table__scroll {
+        @apply overflow-auto;
     }
-    .pui-table[data-busy='true'] {
-        @apply animate-pulse;
+    .pui-table[data-busy] .pui-table__body,
+    .pui-grid-table[data-busy] .pui-grid-table__body {
+        @apply opacity-60 transition-opacity duration-150;
     }
-    .pui-table[data-layout='grid'] {
-        display: grid;
-        grid-template-columns: var(--pui-table-cols-template, auto);
-        grid-auto-rows: min-content min-content 1fr;
+
+    /* Native table layout */
+    .pui-table__table {
+        @apply w-full border-separate border-spacing-0 text-left;
     }
-    .pui-table[data-layout='grid'] > :is(thead, tbody, tfoot),
-    .pui-table[data-layout='grid'] > :is(thead, tbody, tfoot) > tr {
-        display: grid;
-        grid-template-columns: subgrid;
-        grid-column: 1 / -1;
+    .pui-table__table--fixed {
+        @apply table-fixed;
     }
-    .pui-table[data-layout='grid'] > tfoot {
-        align-self: end;
+    .pui-table__caption {
+        @apply text-muted-foreground mb-2 caption-top text-left text-sm;
     }
-    .pui-table[data-layout='grid'] .pui-table-cell {
-        align-self: center;
-        grid-column: span var(--pui-colspan, 1) / span var(--pui-colspan, 1);
+    .pui-table__head {
+        @apply z-sticky bg-surface sticky top-0;
     }
-    .pui-table[data-layout='grid'] .pui-table-cell[data-colspan='full'] {
-        grid-column: 1 / -1;
+
+    /* Grid layout: rows are subgrids of the table's tracks */
+    .pui-grid-table__grid {
+        @apply grid min-w-full;
     }
-    .pui-table-header[data-sticky='true'] {
-        @apply z-sticky border-border-muted bg-surface sticky top-0 border-b;
+    .pui-grid-table__head,
+    .pui-grid-table__body,
+    .pui-grid-table__foot,
+    .pui-grid-table .pui-header-row,
+    .pui-grid-table .pui-row,
+    .pui-grid-table__detail-row,
+    .pui-grid-table__state-row {
+        @apply col-span-full grid grid-cols-subgrid;
     }
-    .pui-table-footer:not([data-tfoot='true']) {
-        @apply mt-2;
+    .pui-grid-table__head {
+        @apply z-sticky bg-surface sticky top-0;
     }
-    .pui-table-footer[data-sticky='true'] {
-        @apply z-sticky border-border-muted bg-surface sticky bottom-0 border-t;
+    .pui-grid-table__head--hidden {
+        @apply sr-only;
     }
-    .pui-table-caption {
-        @apply text-border mt-3 caption-bottom text-left text-sm;
+    .pui-grid-table__detail,
+    .pui-grid-table__state {
+        @apply col-span-full;
     }
-    .pui-table-row {
-        @apply font-light;
+    .pui-grid-table .pui-cell,
+    .pui-grid-table .pui-footer-cell,
+    .pui-grid-table .pui-header-cell {
+        @apply content-center;
     }
-    .pui-table-row[data-layout='grid']:not([data-header='true']) {
-        @apply border-border-muted last-of-type:border-border-strong;
+    /* Rows over several lines: the row draws the separator instead of its cells */
+    .pui-grid-table:not([data-row-lines='1']) .pui-row {
+        @apply border-border-muted border-b py-1;
     }
-    .pui-table-row[data-layout='grid'][data-border-bottom='true'] {
-        @apply border-b;
+    .pui-grid-table:not([data-row-lines='1']) .pui-cell {
+        @apply border-b-0 py-1;
     }
-    .pui-table-row[data-layout='grid'][data-border-top='true'] {
-        @apply border-t;
+
+    /* Header */
+    .pui-header-group {
+        @apply border-border-muted border-b px-3 pt-3 pb-1 text-center text-sm font-medium;
     }
-    .pui-table-row:last-of-type .pui-table-cell {
-        @apply border-b-border-strong;
+    .pui-header-cell {
+        @apply border-border-strong bg-surface relative border-b p-3 text-left align-middle leading-tight font-medium;
     }
-    .pui-table-row:hover .pui-table-hover-emphasis {
-        @apply decoration-primary underline;
+    .pui-header-cell__sort {
+        @apply inline-flex cursor-pointer items-center gap-1 text-left font-medium;
     }
-    .pui-table-head {
-        @apply p-3 text-left align-middle font-medium leading-tight;
+    .pui-header-cell__sort-icon {
+        @apply inline-block size-2 rotate-45 border-r-2 border-b-2 border-current opacity-0 transition-all duration-150;
     }
-    .pui-table-head:not([data-layout='grid']) {
-        @apply border-b;
+    .pui-header-cell__sort:hover .pui-header-cell__sort-icon,
+    .pui-header-cell__sort:focus-visible .pui-header-cell__sort-icon {
+        @apply opacity-50;
     }
-    .pui-table-head[data-no-padding='true'] {
-        @apply p-0;
+    .pui-header-cell__sort-icon[data-direction='asc'] {
+        @apply rotate-225 opacity-100;
     }
-    .pui-table-head[data-align='center'] {
+    .pui-header-cell__sort-icon[data-direction='desc'] {
+        @apply opacity-100;
+    }
+    .pui-header-cell__sort-priority {
+        @apply text-muted-foreground text-xs;
+    }
+    .pui-column-resize-handle {
+        @apply absolute inset-y-0 end-0 z-1 w-2 cursor-col-resize touch-none outline-none select-none;
+    }
+    .pui-column-resize-handle::after {
+        @apply bg-border-muted absolute inset-y-2 end-0.5 w-0.5 rounded-full transition-colors content-[''];
+    }
+    .pui-column-resize-handle:hover::after,
+    .pui-column-resize-handle:focus-visible::after,
+    .pui-column-resize-handle[data-state='active']::after {
+        @apply bg-primary;
+    }
+
+    /* Body */
+    .pui-row {
+        @apply font-light transition-colors;
+    }
+    .pui-row[data-clickable],
+    .pui-row[data-selectable] {
+        @apply cursor-pointer;
+    }
+    .pui-row:focus-visible {
+        @apply outline-ring outline-2 -outline-offset-2;
+    }
+    .pui-row[data-clickable]:hover,
+    .pui-row[data-selectable]:hover,
+    [data-row-hover] .pui-row:hover {
+        @apply bg-secondary-subtle;
+    }
+    .pui-row[data-state='selected'] {
+        @apply bg-accent-strong;
+    }
+    .pui-cell {
+        @apply border-border-muted border-b p-3 align-middle leading-tight;
+    }
+    .pui-cell__label {
+        @apply text-muted-foreground mb-1 block text-xs font-medium;
+    }
+    .pui-footer-cell {
+        @apply border-border-strong border-t p-3 align-middle leading-tight font-medium;
+    }
+    :is(.pui-header-cell, .pui-cell, .pui-footer-cell)[data-align='center'] {
         @apply text-center;
     }
-    .pui-table-head[data-align='right'] {
+    :is(.pui-header-cell, .pui-cell, .pui-footer-cell)[data-align='end'] {
         @apply text-right;
     }
-    .pui-table-cell {
-        @apply border-border-muted overflow-hidden text-ellipsis p-3 text-left align-middle leading-tight;
+    .pui-table__detail,
+    .pui-grid-table__detail {
+        @apply border-border-muted bg-surface-subtle border-b p-3;
     }
-    .pui-table-cell[data-no-padding='true'] {
+    .pui-table__state,
+    .pui-grid-table__state {
         @apply p-0;
     }
-    .pui-table-cell:not([data-layout='grid'])[data-border-bottom='true'] {
-        @apply border-b;
+
+    /* Pinned columns */
+    [data-pinned] {
+        @apply bg-surface sticky z-1;
     }
-    .pui-table-cell:not([data-layout='grid'])[data-border-top='true'] {
-        @apply border-t;
+    .pui-row[data-clickable]:hover [data-pinned],
+    .pui-row[data-selectable]:hover [data-pinned],
+    [data-row-hover] .pui-row:hover [data-pinned] {
+        @apply bg-secondary-subtle;
     }
-    .pui-table-cell[data-footer='true'] {
-        @apply font-medium;
+    .pui-row[data-state='selected'] [data-pinned] {
+        @apply bg-accent-strong;
     }
-    .pui-table-cell[data-align='center'] {
-        @apply text-center;
+    [data-pinned='start'][data-pinned-edge] {
+        @apply border-border-muted border-e;
     }
-    .pui-table-cell[data-align='right'] {
-        @apply text-right;
+    [data-pinned='end'][data-pinned-edge] {
+        @apply border-border-muted border-s;
     }
-    .pui-table-row-action-trigger:not([data-disabled='true']) {
-        @apply hover:bg-secondary-subtle cursor-pointer;
+
+    /* Toolbar, column menu, pagination and states */
+    .pui-table-toolbar {
+        @apply flex flex-wrap items-center gap-2 pb-3;
     }
-    .pui-table-col-actions {
-        @apply flex gap-1;
+    .pui-column-visibility-menu__menu {
+        @apply bg-surface flex min-w-48 flex-col py-1 drop-shadow-lg;
+    }
+    .pui-column-visibility-menu__item {
+        @apply hover:bg-surface-subtle flex cursor-pointer items-center gap-2 px-3 py-2 text-left;
+    }
+    .pui-column-visibility-menu__check {
+        @apply inline-block h-2.5 w-1.5 rotate-45 border-r-2 border-b-2 border-current opacity-0;
+    }
+    .pui-column-visibility-menu__item[aria-checked='true'] .pui-column-visibility-menu__check {
+        @apply opacity-100;
+    }
+    .pui-selection-column__checkbox {
+        @apply inline-flex items-center;
     }
     .pui-table-pagination {
-        @apply flex justify-between;
-    }
-    .pui-table-sort {
-        @apply block w-full;
-    }
-    .pui-table-sort__arrow {
-        @apply absolute ml-1 mr-1 flex h-5 w-5 items-center rounded-full p-1 opacity-0 transition-all duration-150;
-    }
-    .pui-table-sort__arrow[data-active='true'] {
-        @apply opacity-100;
-    }
-    .pui-table-head:hover .pui-table-sort__arrow {
-        @apply bg-surface-hover opacity-50;
-    }
-    .pui-table-head:hover .pui-table-sort__arrow[data-active='true'],
-    .pui-table-sort__arrow:hover {
-        @apply opacity-100;
+        @apply flex items-center justify-between gap-3 pt-3;
     }
     .pui-table-empty {
         @apply block p-3 text-center;
@@ -129,5 +193,8 @@
     }
     .pui-table-status {
         @apply sr-only;
+    }
+    .pui-table-infinite-scroll-sentinel {
+        @apply h-px;
     }
 }

@@ -1,0 +1,115 @@
+<ng-content select="pui-table-toolbar" />
+<div class="pui-grid-table__scroll">
+    <div
+        class="pui-grid-table__grid"
+        [attr.role]="interactive() ? 'grid' : 'table'"
+        [style.grid-template-columns]="tracks()"
+        [attr.aria-label]="label()"
+        [attr.aria-multiselectable]="multiselectable() || null"
+        [attr.aria-busy]="core.busy() || null"
+        [attr.aria-colcount]="columns().length"
+        [attr.aria-rowcount]="ariaRowCount()"
+    >
+        <div class="pui-grid-table__head" role="rowgroup" [class.pui-grid-table__head--hidden]="headerHidden()">
+            @if (headerGroups().length) {
+                <div pui-header-row class="pui-header-row--groups">
+                    @for (group of headerGroups(); track group.label) {
+                        <div
+                            class="pui-header-group"
+                            role="columnheader"
+                            [style.grid-column]="group.gridColumn"
+                            [attr.aria-colindex]="group.colIndex"
+                            [attr.aria-colspan]="group.colSpan > 1 ? group.colSpan : null"
+                        >
+                            {{ group.label }}
+                        </div>
+                    }
+                </div>
+            }
+            <div pui-header-row>
+                @for (column of columns(); track column.id) {
+                    <div
+                        pui-header-cell
+                        [column]="column"
+                        [style.grid-column]="placement(column)?.gridColumn"
+                        [style.grid-row]="placement(column)?.gridRow"
+                        [attr.aria-colindex]="colIndex(column)"
+                        [puiSortHeader]="sortId(column)"
+                        [puiColumnResize]="resizeId(column)"
+                        [puiStickyColumn]="column.pinned ? column.id : null"
+                    ></div>
+                }
+            </div>
+        </div>
+        <div class="pui-grid-table__body" role="rowgroup">
+            @for (item of renderRows(); track item.key) {
+                @if (item.kind === 'row') {
+                    <div
+                        pui-row
+                        [row]="item.row"
+                        [puiSelectableRow]="selectable() ? item.row : null"
+                        [attr.aria-rowindex]="item.ariaRowIndex"
+                    >
+                        @for (column of columns(); track column.id) {
+                            <div
+                                pui-cell
+                                [column]="column"
+                                [row]="item.row"
+                                [showLabel]="cellLabels()"
+                                [style.grid-column]="placement(column)?.gridColumn"
+                                [style.grid-row]="placement(column)?.gridRow"
+                                [attr.aria-colindex]="colIndex(column)"
+                                [puiStickyColumn]="column.pinned ? column.id : null"
+                            ></div>
+                        }
+                    </div>
+                } @else {
+                    <div class="pui-grid-table__detail-row" role="row" [attr.aria-rowindex]="item.ariaRowIndex">
+                        <div
+                            class="pui-grid-table__detail"
+                            [attr.role]="interactive() ? 'gridcell' : 'cell'"
+                            aria-colindex="1"
+                            [attr.aria-colspan]="columns().length"
+                        >
+                            <ng-container
+                                [ngTemplateOutlet]="detail()!.template"
+                                [ngTemplateOutletContext]="{ $implicit: item.row.item, row: item.row }"
+                            />
+                        </div>
+                    </div>
+                }
+            } @empty {
+                <div class="pui-grid-table__state-row" role="row">
+                    <div class="pui-grid-table__state" [attr.role]="interactive() ? 'gridcell' : 'cell'">
+                        @if (core.busy()) {
+                            <ng-content select="pui-table-loading"><pui-table-loading /></ng-content>
+                        } @else {
+                            <ng-content select="pui-table-empty"><pui-table-empty /></ng-content>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        @if (hasFooter()) {
+            <div class="pui-grid-table__foot" role="rowgroup">
+                <div pui-header-row>
+                    @for (column of columns(); track column.id) {
+                        <div
+                            pui-footer-cell
+                            [column]="column"
+                            [style.grid-column]="placement(column)?.gridColumn"
+                            [style.grid-row]="placement(column)?.gridRow"
+                            [attr.aria-colindex]="colIndex(column)"
+                            [puiStickyColumn]="column.pinned ? column.id : null"
+                        ></div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@if (core.busy() && renderRows().length) {
+    <pui-table-loading class="pui-grid-table__busy" />
+}
+<pui-table-status />
+<ng-content select="pui-table-pagination" />

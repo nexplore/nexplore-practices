@@ -242,10 +242,52 @@ const noHostClassBindingOverrideRule = {
     },
 };
 
+const TABLE_HOSTS = new Set(['pui-table', 'pui-grid-table', 'pui-column', 'pui-column-group']);
+
+/**
+ * Inside `pui-table` / `pui-grid-table`, row-context templates use the microsyntax directives (`*puiCell`,
+ * `*puiHeader`, `*puiFooter`, `*puiRowActions`, `*puiRowDetail`) instead of `<ng-template>` / `<ng-container>`.
+ */
+const tableTemplatesMicrosyntaxRule = {
+    meta: {
+        type: 'suggestion',
+        docs: {
+            description: 'Use *puiCell / *puiHeader / *puiFooter / *puiRowActions / *puiRowDetail inside tables',
+        },
+        schema: [],
+    },
+    create(context) {
+        let depth = 0;
+        const report = (node, tag) =>
+            context.report({
+                node,
+                message: `Avoid <${tag}> inside a table. Put the template on the element itself: *puiCell="let item", *puiHeader, *puiFooter="let rows", *puiRowActions="let item" or *puiRowDetail="let item".`,
+            });
+        const enter = (el) => {
+            if (TABLE_HOSTS.has(el.name)) depth++;
+            else if (depth > 0 && el.name === 'ng-container') report(el, 'ng-container');
+        };
+        const exit = (el) => {
+            if (TABLE_HOSTS.has(el.name)) depth--;
+        };
+        // The template parser names element nodes `Element` (older versions: `Element$1`)
+        return {
+            Element: enter,
+            'Element:exit': exit,
+            Element$1: enter,
+            'Element$1:exit': exit,
+            Template(node) {
+                if (depth > 0 && node.tagName === 'ng-template') report(node, 'ng-template');
+            },
+        };
+    },
+};
+
 module.exports = {
     rules: {
         'host-class-convention': hostClassConventionRule,
         'no-tailwind-raw-values': noTailwindRawValuesRule,
         'no-host-class-binding-override': noHostClassBindingOverrideRule,
+        'table-templates-microsyntax': tableTemplatesMicrosyntaxRule,
     },
 };

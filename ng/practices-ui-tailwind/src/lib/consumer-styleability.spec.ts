@@ -9,10 +9,8 @@ import postcss, { AtRule, Declaration, Root, Rule } from 'postcss';
 import { compile } from 'tailwindcss';
 import { PuiButtonDirective } from './button/button.directive';
 import { PuiComboboxComponent } from './combobox/combobox.component';
-import { PuiTableBodyDirective } from './table/body/table-body.directive';
-import { PuiTableCellDirective } from './table/cell/table-cell.directive';
-import { PuiTableRowDirective } from './table/row/table-row.directive';
-import { PuiTableDirective } from './table/table.directive';
+import { PuiColumnComponent } from './table/column/column.component';
+import { PuiTableComponent } from './table/layout/table.component';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
@@ -89,30 +87,20 @@ function resolveCascadedProp(
 }
 
 describe('consumer styleability via CSS layers', () => {
-    it('keeps host classes clean and lets consumer px-6 and bg-accent beat button, table cell, and combobox defaults', async () => {
+    it('keeps host classes clean and lets consumer px-6 and bg-accent beat button, table, table cell and combobox defaults', async () => {
         @Component({
-            imports: [
-                PuiButtonDirective,
-                PuiComboboxComponent,
-                PuiTableDirective,
-                PuiTableBodyDirective,
-                PuiTableRowDirective,
-                PuiTableCellDirective,
-            ],
+            imports: [PuiButtonDirective, PuiComboboxComponent, PuiTableComponent, PuiColumnComponent],
             template: `
                 <button puiButton variant="primary" class="px-6 bg-accent">Save</button>
-                <table puiTable>
-                    <tbody puiTableBody>
-                        <tr puiTableRow>
-                            <td puiTableCell class="px-6 bg-accent">Cell</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <pui-table class="px-6 bg-accent" [data]="rows()">
+                    <pui-column name="name" label="Name" />
+                </pui-table>
                 <pui-combobox class="px-6 bg-accent" [items]="items()" />
             `,
         })
         class HostComponent {
             readonly items = signal(['One', 'Two']);
+            readonly rows = signal([{ name: 'Cell' }]);
         }
 
         TestBed.configureTestingModule({ providers: [provideTranslateService()] });
@@ -120,6 +108,7 @@ describe('consumer styleability via CSS layers', () => {
         await fixture.whenStable();
 
         const button = fixture.nativeElement.querySelector('button') as HTMLElement;
+        const table = fixture.nativeElement.querySelector('pui-table') as HTMLElement;
         const cell = fixture.nativeElement.querySelector('td') as HTMLElement;
         const combobox = fixture.nativeElement.querySelector('pui-combobox') as HTMLElement;
 
@@ -127,7 +116,8 @@ describe('consumer styleability via CSS layers', () => {
         expect(Array.from(button.classList).sort()).toEqual(['bg-accent', 'pui-button', 'px-6']);
         expect(button.getAttribute('data-variant')).toBe('primary');
 
-        expect(Array.from(cell.classList).sort()).toEqual(['bg-accent', 'pui-table-cell', 'px-6']);
+        expect(Array.from(table.classList).sort()).toEqual(['bg-accent', 'pui-table', 'px-6']);
+        expect(Array.from(cell.classList)).toEqual(['pui-cell']);
 
         expect(Array.from(combobox.classList).sort()).toEqual(['bg-accent', 'pui-combobox', 'px-6']);
 
@@ -159,7 +149,7 @@ describe('consumer styleability via CSS layers', () => {
         const componentMatches = (prefix: string) =>
             rules.filter((r) => r.selector.split(',').some((s) => s.trim().startsWith(prefix)));
 
-        for (const libSelector of ['.pui-button', '.pui-table-cell', '.pui-combobox']) {
+        for (const libSelector of ['.pui-button', '.pui-table', '.pui-cell', '.pui-combobox']) {
             const libRules = componentMatches(libSelector);
             expect(libRules.length).toBeGreaterThan(0);
             for (const rule of libRules) {
@@ -196,11 +186,7 @@ describe('consumer styleability via CSS layers', () => {
             selector: '.bg-accent',
         });
 
-        const cellMatched = [
-            ...rules.filter((r) => r.selector.trim() === '.pui-table-cell'),
-            ...px6Rules,
-            ...bgAccentRules,
-        ];
+        const cellMatched = [...rules.filter((r) => r.selector.trim() === '.pui-cell'), ...px6Rules, ...bgAccentRules];
         expect(resolveCascadedProp(layerOrder, cellMatched, 'padding-inline')).toMatchObject({
             layer: 'utilities',
             selector: '.px-6',
