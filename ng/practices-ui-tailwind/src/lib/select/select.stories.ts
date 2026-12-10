@@ -1,13 +1,13 @@
 import { AsyncPipe } from '@angular/common';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { IQueryParamsWithFilter } from '@nexplore/practices-ui';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { BehaviorSubject, concat, debounceTime, map, of, Subject, switchMap, tap, timer } from 'rxjs';
-import { randomAsyncValidator } from '../../stories/util';
+import { PuiStoryFieldComponent } from '../../stories/util';
 import { PuiFormFieldComponent } from '../form-field/form-field.component';
 import { PuiLabelDirective } from '../form-field/label.directive';
-import { FORM_CONFIG } from '../form/form.config';
+import { providePuiFormConfig } from '../form/form.config';
 import { PuiSelectOptionComponent } from './select-option.component';
 import { SelectViewSource } from './select-view-source';
 import { PuiComboboxOptionDirective } from '../combobox/combobox-option.directive';
@@ -86,6 +86,8 @@ const meta: Meta<Args> = {
                 PuiLabelDirective,
                 AsyncPipe,
                 PuiReadonlyDirective,
+                PuiStoryFieldComponent,
+                FormField,
             ],
         }),
     ],
@@ -93,16 +95,16 @@ const meta: Meta<Args> = {
         props: {
             ...args,
             items: args.items ?? items,
-            formGroup: new FormGroup({
-                value: new FormControl(
-                    { value: args.value, disabled: args.disabled ?? false },
-                    args.required ? [Validators.required] : [],
-                    args.asyncValidator ? [randomAsyncValidator] : [],
-                ),
-            }),
+            fieldConfig: {
+                value: args.value,
+                required: args.required,
+                disabled: args.disabled,
+                asyncValidator: args.asyncValidator,
+            },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2">
             <label puiLabel>{{label}}</label>
             <pui-combobox
                 puiInput
@@ -116,9 +118,10 @@ const meta: Meta<Args> = {
                 ${args.userSearchIconIfSearchable ? '[useSearchIconIfSearchable]="userSearchIconIfSearchable"' : ''}
                 [multiple]="multiple"
                 [loading]="loading"
-                formControlName="value"
+                [formField]="field"
             ></pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -162,12 +165,11 @@ export const WithMetadataSelect: Story = {
     render: (_) => ({
         props: {
             items: items,
-            formGroup: new FormGroup({
-                value: new FormControl(),
-            }),
+            fieldConfig: { value: null },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2">
             <label puiLabel>With Metadata Select</label>
             <pui-combobox
                 puiInput
@@ -176,13 +178,14 @@ export const WithMetadataSelect: Story = {
                 bindValue="id"
                 [searchable]="true"
                 placeholder="With Metadata Select"
-                formControlName="value"
+                [formField]="field"
             >
             <ng-template puiComboboxOption let-item>
                 <pui-select-option [item]="item" bindMetadata="category" bindLabel="name"></pui-select-option>
             </ng-template>
             </pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -259,21 +262,21 @@ export const Grouped: Story = {
     render: (_) => ({
         props: {
             itemSource: new SelectViewSource<Item>({ label: 'name', value: 'id' }, defaultLoadFn),
-            formGroup: new FormGroup({
-                value: new FormControl(),
-            }),
+            fieldConfig: { value: null },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2">
             <label puiLabel>Select with ViewSource</label>
             <pui-combobox
                 puiInput
                 [puiSelectViewSource]="itemSource"
                 groupBy="category"
                 placeholder="Select with ViewSource"
-                formControlName="value"
+                [formField]="field"
             ></pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -282,9 +285,7 @@ const busySubject = new BehaviorSubject<boolean>(false);
 export const AsyncWithoutViewSource: Story = {
     render: (_) => ({
         props: {
-            formGroup: new FormGroup({
-                value: new FormControl(),
-            }),
+            fieldConfig: { value: null },
             itemSearchInputSubject: itemSearchInputSubject,
             busySubject: busySubject,
             asyncItems$: concat(
@@ -302,7 +303,8 @@ export const AsyncWithoutViewSource: Story = {
             ),
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2">
             <label puiLabel>Select with ViewSource</label>
             <pui-combobox
                 puiInput
@@ -313,9 +315,10 @@ export const AsyncWithoutViewSource: Story = {
                 bindLabel="name"
                 bindValue="id"
                 placeholder="Select with ViewSource"
-                formControlName="value"
+                [formField]="field"
             ></pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -340,13 +343,10 @@ export const UseSearchIconDefineInConfig: Story = {
     decorators: [
         moduleMetadata({
             providers: [
-                {
-                    provide: FORM_CONFIG,
-                    useValue: {
-                        hideInvalidIfUntouched: false,
-                        useSearchIconIfSelectSearchable: true,
-                    },
-                },
+                providePuiFormConfig({
+                    hideInvalidIfUntouched: false,
+                    useSearchIconIfSelectSearchable: true,
+                }),
             ],
         }),
     ],
@@ -356,21 +356,21 @@ export const ReadonlyWithValue: Story = {
     render: (_) => ({
         props: {
             items: items,
-            formGroup: new FormGroup({
-                value: new FormControl(2),
-            }),
+            fieldConfig: { value: 2 },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup" [puiReadonly]="true">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2" [puiReadonly]="true">
             <label puiLabel>Readonly with value</label>
             <pui-combobox
                 puiInput
                 [items]="items"
                 bindLabel="name"
                 bindValue="id"
-                formControlName="value"
+                [formField]="field"
             ></pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -378,33 +378,32 @@ export const ReadonlyNoValue: Story = {
     render: (_) => ({
         props: {
             items: items,
-            formGroup: new FormGroup({
-                value: new FormControl(undefined),
-            }),
+            fieldConfig: { value: undefined },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup" [puiReadonly]="true">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2" [puiReadonly]="true">
             <label puiLabel>Readonly with no value</label>
             <pui-combobox
                 puiInput
                 [items]="items"
                 bindLabel="name"
                 bindValue="id"
-                formControlName="value"
+                [formField]="field"
             ></pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 export const ReadonlyMultiSelect: Story = {
     render: (_) => ({
         props: {
             items: items,
-            formGroup: new FormGroup({
-                value: new FormControl([1, 2, 3]),
-            }),
+            fieldConfig: { value: [1, 2, 3] },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup" [puiReadonly]="true" >
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2" [puiReadonly]="true" >
             <label puiLabel>Readonly multi Select</label>
             <pui-combobox
                 puiInput
@@ -412,22 +411,22 @@ export const ReadonlyMultiSelect: Story = {
                 bindLabel="name"
                 bindValue="id"
                 [multiple]="true"
-                formControlName="value"
+                [formField]="field"
             ></pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
 export const SelectWithViewSourceReadonly: Story = {
     render: (_) => ({
         props: {
-            itemSource: new SelectViewSource<Item>(null, defaultLoadFn),
-            formGroup: new FormGroup({
-                value: new FormControl(1),
-            }),
+            itemSource: new SelectViewSource<Item>({}, defaultLoadFn),
+            fieldConfig: { value: 1 },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup" [puiReadonly]="true">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2" [puiReadonly]="true">
             <label puiLabel>Select with ViewSource</label>
             <pui-combobox
                 puiInput
@@ -435,9 +434,10 @@ export const SelectWithViewSourceReadonly: Story = {
                 bindLabel="name"
                 bindValue="id"
                 placeholder="Select with ViewSource"
-                formControlName="value"
+                [formField]="field"
             ></pui-combobox>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -445,20 +445,21 @@ export const NativeSelect: Story = {
     render: (_) => ({
         props: {
             items: items,
-            formGroup: new FormGroup({
-                value: new FormControl<number | null>(null, Validators.required),
-            }),
+            // A native select holds the value string of the selected option
+            fieldConfig: { value: '', required: true },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2">
             <label puiLabel>Native select (appearance: base-select)</label>
-            <select puiInput formControlName="value">
-                <option [ngValue]="null"></option>
+            <select puiInput [formField]="field">
+                <option value=""></option>
                 @for (item of items; track item.id) {
-                    <option [ngValue]="item.id">{{ item.name }}</option>
+                    <option [value]="item.id">{{ item.name }}</option>
                 }
             </select>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -469,22 +470,22 @@ export const NativeSelectWithGroups: Story = {
                 { label: 'Fast Food', items: items.filter((i) => i.category === 'Fast Food') },
                 { label: 'Swiss', items: items.filter((i) => i.category === 'Swiss') },
             ],
-            formGroup: new FormGroup({
-                value: new FormControl<number | null>(4),
-            }),
+            fieldConfig: { value: '4' },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2">
             <label puiLabel>Native select with option groups</label>
-            <select puiInput formControlName="value">
+            <select puiInput [formField]="field">
                 @for (group of groups; track group.label) {
                     <optgroup [label]="group.label">
                         @for (item of group.items; track item.id) {
-                            <option [ngValue]="item.id">{{ item.name }}</option>
+                            <option [value]="item.id">{{ item.name }}</option>
                         }
                     </optgroup>
                 }
             </select>
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };

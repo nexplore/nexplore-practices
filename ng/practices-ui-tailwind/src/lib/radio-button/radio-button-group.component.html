@@ -47,7 +47,7 @@
                     @if (displayAsInvalid()) {
                         <pui-icon-invalid class="h-8 w-8" />
                     }
-                    @if (pending()) {
+                    @if (isPending()) {
                         <pui-icon-spinner class="h-8 w-8" />
                     }
                 </div>
@@ -65,17 +65,17 @@
         <div
             [attr.id]="groupName() + '-error'"
             class="text-red text-very-small min-h-5 font-medium"
-            [attr.aria-live]="dirty() ? 'assertive' : 'off'"
+            [attr.aria-live]="isDirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >
-            @for (error of errors(); track error.key) {
+            @for (error of validationMessages(); track error.key) {
                 <div>
-                    {{ error.key | translate: error.param }}
+                    {{ error.message ?? (error.key | translate: error.param) }}
                 </div>
             }
         </div>
         <span class="sr-only" aria-live="polite" aria-atomic="true">
-            @if (pending()) {
+            @if (isPending()) {
                 <span>{{ 'Practices.Labels_Pending' | translate }}</span>
             }
         </span>

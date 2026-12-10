@@ -369,9 +369,9 @@ describe('getRoutesForUrl', () => {
         ]);
 
         const tail = res.at(-1);
-        expect(tail.appliedParams).toEqual({ ':id': '11ab1d91-8fba-428e-b348-21e3ff6d3533' });
+        expect(tail?.appliedParams).toEqual({ ':id': '11ab1d91-8fba-428e-b348-21e3ff6d3533' });
 
-        function transformRoutesToAbsoluteUrls(routes: PuiMetaRoute[]) {
+        function transformRoutesToAbsoluteUrls(routes: PuiMetaRoute[] | undefined): PuiMetaRoute[] | undefined {
             return routes?.map((r) => ({
                 ...r,
                 data: {
@@ -387,7 +387,7 @@ describe('getRoutesForUrl', () => {
 
         const res2 = getRoutesForUrl(
             '/current-mandate/ihp-service-consumption/ihp-clearing/month/11ab1d91-8fba-428e-b348-21e3ff6d3533',
-            routes2,
+            routes2 ?? [],
             { baseUrl: 'http://localhost:8888', includeHomeSlashRoute: true },
         );
 
@@ -533,8 +533,8 @@ describe('getRoutesForUrl', () => {
         expect(res.map((x) => x.path)).toEqual(['home', 'current-mandate/ihpfundingsources', ':id']);
 
         const tail = res.at(-1);
-        expect(tail.appliedParams).toEqual({ ':id': '2e2788e6-91c9-4a2a-813b-29e1f8cf3295' });
-        expect(tail.redirectTo).toEqual('./#/ihpfundingsources/2e2788e6-91c9-4a2a-813b-29e1f8cf3295');
+        expect(tail?.appliedParams).toEqual({ ':id': '2e2788e6-91c9-4a2a-813b-29e1f8cf3295' });
+        expect(tail?.redirectTo).toEqual('./#/ihpfundingsources/2e2788e6-91c9-4a2a-813b-29e1f8cf3295');
     });
 
     it('should work with real work example 5', () => {
@@ -586,8 +586,8 @@ describe('getRoutesForUrl', () => {
         expect(res.map((x) => x.path)).toEqual(['home', 'representations', ':id', 'user']);
 
         const tail = res.at(-1);
-        expect(tail.appliedParams).toEqual({ ':id': '5dc8d37d-0a2c-469d-aa03-1733362b0abc' });
-        expect(tail.redirectTo).toEqual('./#/representations/5dc8d37d-0a2c-469d-aa03-1733362b0abc/user');
+        expect(tail?.appliedParams).toEqual({ ':id': '5dc8d37d-0a2c-469d-aa03-1733362b0abc' });
+        expect(tail?.redirectTo).toEqual('./#/representations/5dc8d37d-0a2c-469d-aa03-1733362b0abc/user');
     });
 
     it('should work with real work example 6', () => {
@@ -640,7 +640,7 @@ describe('getRoutesForUrl', () => {
         expect(res.map((x) => x.path)).toEqual(['home', 'ihp-clearing', '', '']);
 
         const tail = res.at(-1);
-        expect(tail.appliedParams).toEqual(null);
+        expect(tail?.appliedParams).toEqual(null);
 
         const res2 = getRoutesForUrl('/ihpclearings', routes, {
             baseUrl: './',
@@ -717,11 +717,11 @@ describe('getRoutesForUrl', () => {
         ]);
 
         const tail = res.at(-1);
-        expect(tail.appliedParams).toEqual({
+        expect(tail?.appliedParams).toEqual({
             ':historyDataId': 'fc115fb2-124d-4820-8ca9-c495456af602',
             ':id': 'be637f15-6b1c-4ce0-8c2d-017f05eb8d42',
         });
-        expect(tail.redirectTo).toEqual('./#/ihpfundingsources/historydata/edit/fc115fb2-124d-4820-8ca9-c495456af602');
+        expect(tail?.redirectTo).toEqual('./#/ihpfundingsources/historydata/edit/fc115fb2-124d-4820-8ca9-c495456af602');
     });
 
     it('should work with real work example 8', () => {
@@ -745,10 +745,10 @@ describe('getRoutesForUrl', () => {
         ]);
 
         const tail = res.at(-1);
-        expect(tail.appliedParams).toEqual({
+        expect(tail?.appliedParams).toEqual({
             ':id': '75f1c869-b7d5-4919-966f-4e4263dd8966',
         });
-        expect(tail.redirectTo).toEqual(
+        expect(tail?.redirectTo).toEqual(
             'http://localhost:61630/#/ihpAssessments/75f1c869-b7d5-4919-966f-4e4263dd8966/instrument/',
         );
     });

@@ -108,8 +108,8 @@ const meta: Meta<Args> = {
 
         return {
             props: {
-                options: dropdownOptionsBasic,
                 ...args,
+                options: args.options ?? dropdownOptionsBasic,
             },
             template,
         };

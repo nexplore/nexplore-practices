@@ -1,54 +1,43 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { disabled, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { PuiCheckboxComponent, PuiCheckboxGroupComponent } from '@nexplore/practices-ui-tailwind';
-import { delay, map, of } from 'rxjs';
+import { validateBob } from '../validators';
 
 @Component({
-    standalone: true,
     selector: 'app-checkboxes',
     templateUrl: './checkboxes.component.html',
-    imports: [PuiCheckboxGroupComponent, PuiCheckboxComponent, FormsModule, ReactiveFormsModule],
+    imports: [PuiCheckboxGroupComponent, PuiCheckboxComponent, FormRoot, FormField],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxesComponent {
-    private fb = inject(FormBuilder);
-
-    mainForm = this.fb.group({
-        basicWithoutGroup: this.fb.control<boolean>(null),
-        basicWithoutGroupRequired: this.fb.control<boolean>(null, Validators.requiredTrue),
-        basicWithoutGroupAsyncValidator: this.fb.control<boolean>(null, [], (c) =>
-            of(c.value === 'bob')
-                .pipe(delay(2000))
-                .pipe(
-                    map((result) => {
-                        return !result ? { notBob: true } : null;
-                    }),
-                ),
-        ),
-        basic1: this.fb.control<boolean>(null),
-        basic2: this.fb.control<boolean>(null),
-        basic3: this.fb.control<boolean>(null),
-        basic4: this.fb.control<boolean>(null),
-        basic5: this.fb.control<boolean>(null),
-        basicInline1: this.fb.control<boolean>(null),
-        basicInline2: this.fb.control<boolean>(null),
-        basicInline3: this.fb.control<boolean>(null),
-        basicInline4: this.fb.control<boolean>(null),
-        basicInline5: this.fb.control<boolean>(null),
-        basicWithHint: this.fb.control<boolean>(null),
-        required: this.fb.control<boolean>(null, Validators.requiredTrue),
-        requiredInputWithInitialValue: this.fb.control<boolean>(true, Validators.requiredTrue),
-        asyncValidator: this.fb.control<boolean>(null, [], (c) =>
-            of(c.value === 'bob')
-                .pipe(delay(2000))
-                .pipe(
-                    map((result) => {
-                        return !result ? { notBob: true } : null;
-                    }),
-                ),
-        ),
-        disabled: this.fb.control<boolean>({ value: true, disabled: true }),
-    });
-
-    myCoolModel: number;
+    readonly mainForm = form(
+        signal({
+            basicWithoutGroup: false,
+            basicWithoutGroupRequired: false,
+            basicWithoutGroupAsyncValidator: false,
+            basic1: false,
+            basic2: false,
+            basic3: false,
+            basic4: false,
+            basic5: false,
+            basicInline1: false,
+            basicInline2: false,
+            basicInline3: false,
+            basicInline4: false,
+            basicInline5: false,
+            basicWithHint: false,
+            required: false,
+            requiredInputWithInitialValue: true,
+            asyncValidator: false,
+            disabled: true,
+        }),
+        (path) => {
+            required(path.basicWithoutGroupRequired);
+            validateBob(path.basicWithoutGroupAsyncValidator);
+            required(path.required);
+            required(path.requiredInputWithInitialValue);
+            validateBob(path.asyncValidator);
+            disabled(path.disabled);
+        },
+    );
 }

@@ -1,37 +1,35 @@
 <!-- Fields -->
 <div class="container mx-auto">
-    <form puiForm [formGroup]="mainForm">
+    <form [formRoot]="mainForm">
         <pui-form-field class="w-1/4">
             <label puiLabel>Required Date-Input</label>
-            <input puiInput type="date" placeholder="Required Date-Input" formControlName="requiredDate" />
+            <input puiInput type="date" placeholder="Required Date-Input" [formField]="mainForm.requiredDate" />
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required Combobox</label>
             <pui-combobox
-                puiInput
                 [items]="foods"
                 bindLabel="name"
                 bindValue="id"
-                formControlName="requiredCombobox"
+                [formField]="mainForm.requiredCombobox"
                 placeholder="Required Combobox"
             ></pui-combobox>
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required Async Combobox</label>
             <pui-combobox
-                puiInput
                 [puiSelectViewSource]="foodSource"
-                formControlName="requiredAsyncCombobox"
+                [formField]="mainForm.requiredAsyncCombobox"
                 placeholder="Required Async Combobox"
             ></pui-combobox>
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required Text-Input</label>
-            <input puiInput type="text" placeholder="Required Text-Input" formControlName="requiredText" />
+            <input puiInput type="text" placeholder="Required Text-Input" [formField]="mainForm.requiredText" />
         </pui-form-field>
         <pui-form-field class="w-1/4">
             <label [alwaysVisible]="true" puiLabel>This label is always visible</label>
-            <input puiInput type="number" placeholder="Required Number-Input" formControlName="requiredNumber" />
+            <input puiInput type="number" placeholder="Required Number-Input" [formField]="mainForm.requiredNumber" />
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required input with initial value</label>
@@ -39,33 +37,33 @@
                 puiInput
                 type="text"
                 placeholder="Required input with initial value"
-                formControlName="requiredInputWithInitialValue"
+                [formField]="mainForm.requiredInputWithInitialValue"
             />
         </pui-form-field>
         <pui-form-field class="w-1/2">
             <label puiLabel>Async Validator</label>
-            <input puiInput type="text" placeholder="Async Validator" formControlName="asyncValidator" />
+            <input puiInput type="text" placeholder="Async Validator" [formField]="mainForm.asyncValidator" />
         </pui-form-field>
 
         <pui-checkbox
             class="w-1/2"
             label="Required Checkbox Standalone"
-            formControlName="requiredCheckbox"
+            [formField]="mainForm.requiredCheckbox"
         ></pui-checkbox>
         <pui-form-field class="w-1/2">
             <label puiLabel>Required FileInput</label>
-            <input puiInput type="file" formControlName="requiredFileInput" />
+            <input puiInput type="file" [formField]="mainForm.requiredFileInput" />
         </pui-form-field>
     </form>
 </div>
 
 <!-- Radio Buttons -->
 <div class="container mx-auto mt-5">
-    <form puiForm [formGroup]="mainForm">
+    <form [formRoot]="mainForm">
         <pui-radio-button-group
             legend="Required Radio Button Group"
             [displayInline]="false"
-            formControlName="requiredRadioButtonGroup"
+            [formField]="mainForm.requiredRadioButtonGroup"
             class="w-1/2"
         >
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
@@ -84,13 +82,13 @@
 
 <!-- Checkboxes -->
 <div class="container mx-auto">
-    <form [formGroup]="cbForm">
+    <form [formRoot]="cbForm">
         <pui-checkbox-group legend="Checkboxes" [displayInline]="false" class="w-1/2">
-            <pui-checkbox label="Checkbox 1" formControlName="checkbox1"></pui-checkbox>
-            <pui-checkbox label="Checkbox 2" formControlName="checkbox2"></pui-checkbox>
-            <pui-checkbox label="Checkbox 3" formControlName="checkbox3"></pui-checkbox>
-            <pui-checkbox label="Required Checkbox 4" formControlName="requiredCheckbox4"></pui-checkbox>
-            <pui-checkbox label="Checkbox 5" formControlName="checkbox5"></pui-checkbox>
+            <pui-checkbox label="Checkbox 1" [formField]="cbForm.checkbox1"></pui-checkbox>
+            <pui-checkbox label="Checkbox 2" [formField]="cbForm.checkbox2"></pui-checkbox>
+            <pui-checkbox label="Checkbox 3" [formField]="cbForm.checkbox3"></pui-checkbox>
+            <pui-checkbox label="Required Checkbox 4" [formField]="cbForm.requiredCheckbox4"></pui-checkbox>
+            <pui-checkbox label="Checkbox 5" [formField]="cbForm.checkbox5"></pui-checkbox>
         </pui-checkbox-group>
     </form>
 </div>

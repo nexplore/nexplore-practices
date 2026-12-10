@@ -11,12 +11,7 @@
     <button puiButton (click)="registerQuery()">register query or action</button>
     <pui-form-field class="max-w-80 flex-auto">
         <label puiLabel>Status Category</label>
-        <pui-combobox
-            puiInput
-            [(ngModel)]="statusCategory"
-            [items]="categories"
-            placeholder="Status Category"
-        ></pui-combobox>
+        <pui-combobox [(value)]="statusCategory" [items]="categories" placeholder="Status Category"></pui-combobox>
     </pui-form-field>
 </div>
 <div class="mb-8">

@@ -1,23 +1,23 @@
-<form [formGroup]="form" class="grid grid-cols-3 gap-4">
+<form [formRoot]="filterForm" class="grid grid-cols-3 gap-4">
     <pui-form-field [hideOptional]="true">
         <label puiLabel>Search</label>
-        <input puiInput type="text" formControlName="name" [placeholder]="'Search'" />
+        <input puiInput type="text" [formField]="filterForm.name" [placeholder]="'Search'" />
     </pui-form-field>
 
     <pui-form-field [hideOptional]="true">
         <label puiLabel>Active only</label>
-        <select puiInput formControlName="active">
+        <select puiInput [formField]="filterForm.active">
             @for (item of activeOnlyFilterItems; track item.label) {
-                <option [ngValue]="item.value">{{ item.label }}</option>
+                <option [value]="item.value">{{ item.label }}</option>
             }
         </select>
     </pui-form-field>
 
     <pui-form-field [hideOptional]="true">
         <label puiLabel>Type</label>
-        <select puiInput formControlName="type">
+        <select puiInput [formField]="filterForm.type">
             @for (item of sampleTypeFilterItems; track item.label) {
-                <option [ngValue]="item.value">{{ item.label }}</option>
+                <option [value]="item.value">{{ item.label }}</option>
             }
         </select>
     </pui-form-field>

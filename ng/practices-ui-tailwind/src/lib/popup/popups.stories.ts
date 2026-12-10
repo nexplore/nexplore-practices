@@ -3,7 +3,6 @@ import { ConnectedPosition } from '@angular/cdk/overlay';
 
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { PracticesTailwindDefaultModule } from '../../index';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiFlyoutContentDirective } from './flyout-content.directive';
 import { PuiFlyoutFooterActionDirective } from './flyout-footer-action.directive';
@@ -90,10 +89,10 @@ class AppModalComponent {
         <button puiButton #btn1 (click)="openFlyout(btn1, false)" class="mr-6">open flyout</button>
         <button puiButton #btn2 (click)="openFlyout(btn2, true)" class="mr-6">open flyout with arrow-tips</button>
     </div>`,
-    imports: [PuiButtonDirective, DialogModule, AppFlyoutComponent, AppModalComponent, PracticesTailwindDefaultModule],
+    imports: [PuiButtonDirective, DialogModule, AppFlyoutComponent, AppModalComponent],
 })
 class LaunchComponent {
-    public readonly args = input<Args>(undefined);
+    public readonly args = input<Args>();
 
     private readonly _modalService = inject(PuiModalService);
     private readonly _flyoutService = inject(PuiFlyoutService);
@@ -121,7 +120,7 @@ class LaunchComponent {
     }
 }
 
-function getCustomClass(className: string) {
+function getCustomClass(className: string | undefined) {
     return className ? 'class="' + className + '"' : '';
 }
 

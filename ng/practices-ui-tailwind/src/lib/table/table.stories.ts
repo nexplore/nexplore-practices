@@ -33,7 +33,7 @@ interface SampleModel {
 }
 
 const sampleData = (count): SampleModel[] => {
-    const sampleDataArray = [];
+    const sampleDataArray: SampleModel[] = [];
     for (let i = 1; i <= count; i++) {
         sampleDataArray.push({
             id: i,

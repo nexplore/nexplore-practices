@@ -1,12 +1,15 @@
 import { DialogModule } from '@angular/cdk/dialog';
 
-import { ChangeDetectionStrategy, Component, inject, TemplateRef, viewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, signal, TemplateRef, viewChild } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { command } from '@nexplore/practices-ng-commands';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
-import { PracticesTailwindFormComponentsModule } from '../../form.module';
 import { PuiButtonDirective } from '../button/button.directive';
+import { PuiDateInputDirective } from '../date-input/date-input.directive';
+import { PuiFormFieldComponent } from '../form-field/form-field.component';
+import { PuiLabelDirective } from '../form-field/label.directive';
+import { PuiInputDirective } from '../input/input.directive';
 import { PuiActionDialogService } from './action-dialog.service';
 import { PUIBE_DIALOG_ACTIONS, PUIBE_DIALOG_PRESETS } from './action-dialog.types';
 import { PuiFlyoutService } from './flyout.service';
@@ -24,29 +27,40 @@ import { PuiFlyoutService } from './flyout.service';
         </div>
 
         <ng-template #formDlgTmpl>
-            <form [formGroup]="form">
+            <form [formRoot]="personForm">
                 <pui-form-field>
                     <label puiLabel>name</label>
-                    <input puiInput type="text" formControlName="name" />
+                    <input puiInput type="text" [formField]="personForm.name" />
                 </pui-form-field>
 
                 <pui-form-field>
                     <label puiLabel>birthdate</label>
-                    <input puiInput type="date" formControlName="birthdate" />
+                    <input puiInput type="date" [formField]="personForm.birthdate" />
                 </pui-form-field>
             </form>
         </ng-template>`,
-    imports: [PuiButtonDirective, DialogModule, ReactiveFormsModule, PracticesTailwindFormComponentsModule],
+    imports: [
+        PuiButtonDirective,
+        DialogModule,
+        FormRoot,
+        FormField,
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiInputDirective,
+        PuiDateInputDirective,
+    ],
 })
 class LaunchComponent {
     private readonly _actionDialog = inject(PuiActionDialogService);
 
     protected readonly formDlgTmpl = viewChild.required<TemplateRef<unknown>>('formDlgTmpl');
 
-    protected readonly form = new FormGroup({
-        name: new FormControl(''),
-        birthdate: new FormControl<Date | null>(null, Validators.required),
-    });
+    protected readonly personForm = form(
+        signal<{ name: string; birthdate: Date | null }>({ name: '', birthdate: null }),
+        (path) => {
+            required(path.birthdate);
+        },
+    );
 
     protected readonly formDialogCommand = this._actionDialog.createShowCommand<void>(() => ({
         title: 'Form dialog',

@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { command } from '@nexplore/practices-ng-commands';
 import { StatusCategory, StatusHubConfig, StatusService } from '@nexplore/practices-ui';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
@@ -31,21 +30,21 @@ type Args = {} & StatusHubConfig;
                 <label puiLabel>Status Category</label>
                 <pui-combobox
                     puiInput
-                    [(ngModel)]="statusCategory"
+                    [(value)]="statusCategory"
                     [items]="categories"
                     placeholder="Status Category"
                 ></pui-combobox>
             </pui-form-field>
         </div>
     `,
-    imports: [PuiButtonDirective, PuiFormFieldComponent, PuiComboboxComponent, PuiLabelDirective, FormsModule],
+    imports: [PuiButtonDirective, PuiFormFieldComponent, PuiComboboxComponent, PuiLabelDirective],
     host: { class: 'flex flex-col gap-4' },
 })
 class StatusHubStoryComponent {
     statusService = inject(StatusService);
 
     categories = ['query', 'query-list', 'action', 'action-save', 'action-delete'];
-    statusCategory: StatusCategory;
+    readonly statusCategory = signal<unknown>(null);
 
     busyS = new BehaviorSubject<boolean>(false);
 
@@ -81,7 +80,7 @@ class StatusHubStoryComponent {
     registerQuery(): void {
         this.statusService
             .registerQuery(timer(15000), {
-                statusCategory: this.statusCategory,
+                statusCategory: (this.statusCategory() ?? undefined) as StatusCategory | undefined,
             })
             .subscribe();
     }

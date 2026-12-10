@@ -2,8 +2,8 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiNavExpansionPanelComponent } from './nav-expansion-panel.component';
 
 type Args = {
-    heading?: PuiNavExpansionPanelComponent['heading'];
-    navigationHeadings?: PuiNavExpansionPanelComponent['navigationHeadings'];
+    heading?: ReturnType<PuiNavExpansionPanelComponent['heading']>;
+    navigationHeadings?: ReturnType<PuiNavExpansionPanelComponent['navigationHeadings']>;
 };
 
 const meta: Meta<Args> = {

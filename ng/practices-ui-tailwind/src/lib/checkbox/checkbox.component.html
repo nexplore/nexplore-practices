@@ -14,10 +14,11 @@
                 type="checkbox"
                 [id]="id"
                 [name]="id"
-                [required]="required()"
+                [required]="isRequired()"
                 [disabled]="disabled()"
                 [checked]="checked()"
                 (change)="onInputChange(input.checked)"
+                (blur)="!group && markAsTouched()"
                 [attr.aria-describedby]="errorId()"
             />
             <div
@@ -47,17 +48,17 @@
         <div
             [attr.id]="errorId()"
             class="text-red text-very-small min-h-5 font-medium"
-            [attr.aria-live]="dirty() ? 'assertive' : 'off'"
+            [attr.aria-live]="isDirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >
-            @for (error of errors(); track error.key) {
+            @for (error of validationMessages(); track error.key) {
                 <div>
-                    {{ error.key | translate: error.param }}
+                    {{ error.message ?? (error.key | translate: error.param) }}
                 </div>
             }
         </div>
         <span class="sr-only" aria-live="polite" aria-atomic="true">
-            @if (pending()) {
+            @if (isPending()) {
                 <span>{{ 'Practices.Labels_Pending' | translate }}</span>
             }
         </span>

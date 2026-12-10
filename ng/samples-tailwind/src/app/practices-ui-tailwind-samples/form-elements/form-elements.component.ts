@@ -1,24 +1,33 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import {
-    AbstractControl,
-    FormBuilder,
-    FormsModule,
-    ReactiveFormsModule,
-    ValidationErrors,
-    Validators,
-} from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { disabled, form, FormField, FormRoot, min, readonly, required, submit, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { command } from '@nexplore/practices-ng-commands';
-import { formGroup } from '@nexplore/practices-ng-forms';
+import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { IQueryParamsWithFilter, TitleService } from '@nexplore/practices-ui';
 import {
-    PracticesTailwindFormComponentsModule,
+    PuiButtonDirective,
+    PuiCheckboxComponent,
+    PuiCheckboxGroupComponent,
+    PuiComboboxComponent,
+    PuiComboboxOptionDirective,
+    PuiDateInputDirective,
+    PuiFileInputDirective,
     PuiFormDirective,
+    PuiFormFieldComponent,
     PuiInpageSearchComponent,
+    PuiInputDirective,
+    PuiLabelDirective,
+    PuiMonthInputDirective,
+    PuiNoticeDirective,
+    PuiRadioButtonComponent,
+    PuiRadioButtonGroupComponent,
+    PuiSelectOptionComponent,
+    PuiYearInputDirective,
     SelectViewSource,
 } from '@nexplore/practices-ui-tailwind';
-import { BehaviorSubject, debounceTime, delay, firstValueFrom, map, of, timer } from 'rxjs';
+import { BehaviorSubject, debounceTime, firstValueFrom, map, timer } from 'rxjs';
+import { validateBob } from '../validators';
 
 interface IItem {
     id: number;
@@ -44,89 +53,142 @@ function defaultLoadFn(params: IQueryParamsWithFilter<IItem>) {
     return timer(1000).pipe(map((_) => ({ data: filteredItems, total: filteredItems.length })));
 }
 
+interface MainFormModel {
+    svnumber: string;
+    basicText: string;
+    basicTextWithNotice: string;
+    basicNumber: number | null;
+    basicDate: Date | null;
+    birthDate: Date | null;
+    monthDate: Date | null;
+    year: number | null;
+    basicCombobox: number[];
+    requiredCombobox: number | null;
+    asyncCombobox: number | null;
+    nonSearchableCombobox: number | null;
+    requiredText: string;
+    requiredNumber: number | null;
+    inputWithPlaceholder: string;
+    inputWithHiddenOptionalLabel: string;
+    requiredInputWithInitialValue: string;
+    validatorWithParameter: number | null;
+    asyncValidator: string;
+    disabled: string;
+    basicTextWithCustomId: string;
+    basic1: boolean;
+    basic2: boolean;
+    basic3: boolean;
+    basic4: boolean;
+    basic5: boolean;
+    radio: string | null;
+    file: File | null;
+    requiredFile: File | null;
+}
+
+const initialModel: MainFormModel = {
+    svnumber: '',
+    basicText: '',
+    basicTextWithNotice: '',
+    basicNumber: null,
+    basicDate: null,
+    birthDate: null,
+    monthDate: null,
+    year: null,
+    basicCombobox: [],
+    requiredCombobox: null,
+    asyncCombobox: null,
+    nonSearchableCombobox: null,
+    requiredText: '',
+    requiredNumber: null,
+    inputWithPlaceholder: '',
+    inputWithHiddenOptionalLabel: '',
+    requiredInputWithInitialValue: 'Hello World',
+    validatorWithParameter: null,
+    asyncValidator: '',
+    disabled: 'Lol',
+    basicTextWithCustomId: '',
+    basic1: false,
+    basic2: false,
+    basic3: false,
+    basic4: false,
+    basic5: false,
+    radio: null,
+    file: null,
+    requiredFile: null,
+};
+
 @Component({
-    standalone: true,
     selector: 'app-form-elements',
     templateUrl: './form-elements.component.html',
     imports: [
-        PracticesTailwindFormComponentsModule,
-        FormsModule,
-        ReactiveFormsModule,
         AsyncPipe,
-        PuiInpageSearchComponent,
+        FormRoot,
+        FormField,
         PuiFormDirective,
+        PuiReadonlyDirective,
+        PuiButtonDirective,
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiNoticeDirective,
+        PuiInputDirective,
+        PuiDateInputDirective,
+        PuiMonthInputDirective,
+        PuiYearInputDirective,
+        PuiFileInputDirective,
+        PuiCheckboxComponent,
+        PuiCheckboxGroupComponent,
+        PuiRadioButtonGroupComponent,
+        PuiRadioButtonComponent,
+        PuiComboboxComponent,
+        PuiComboboxOptionDirective,
+        PuiSelectOptionComponent,
+        PuiInpageSearchComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormElementsComponent implements OnInit {
-    private fb = inject(FormBuilder);
     private readonly _titleService = inject(TitleService);
-    private router = inject(Router);
+    private readonly _router = inject(Router);
 
     foods = items;
     foodSource = new SelectViewSource<IItem>({ label: 'name', value: 'id' }, defaultLoadFn);
-    readonly: boolean;
+    readonly readonly = signal(false);
 
-    // This is an example of the enhanced formGroup builder
-    mainForm = formGroup.withBuilder(({ control }) => ({
-        svnumber: control<string>(null, [this.svNumberValidator]),
-        basicText: control<string>(null),
-        basicTextWithNotice: control<string>(null),
-        basicNumber: control<number>(null),
-        basicDate: control<Date>(null),
-        birthDate: control<Date>(null),
-        monthDate: control<Date>(null),
-        year: control<number>(null),
-        basicCombobox: control<number>(null),
-        requiredCombobox: control<number>(null, Validators.required),
-        asyncCombobox: control<number>(null),
-        nonSearchableCombobox: control<number>(null),
-        requiredText: control<string>(null, Validators.required),
-        requiredNumber: control<number>(null, Validators.required),
-        inputWithPlaceholder: control<string>(null),
-        inputWithHiddenOptionalLabel: control<string>(null),
-        requiredInputWithInitialValue: control<string>('Hello World', Validators.required),
-        validatorWithParameter: control<number>(null, Validators.min(4)),
-        asyncValidator: control<string>(null, [], (c) =>
-            of(!c.value || c.value === 'bob')
-                .pipe(delay(2000))
-                .pipe(
-                    map((result) => {
-                        return !result ? { notBob: true } : null;
-                    }),
-                ),
-        ),
-        disabled: control<string>({ value: 'Lol', disabled: true }),
-        basicTextWithCustomId: control<string>(null),
-        // checkboxes
-        basic1: control<boolean>(null),
-        basic2: control<boolean>(null),
-        basic3: control<boolean>(null),
-        basic4: control<boolean>(null),
-        basic5: control<boolean>(null),
-        // radio
-        radio: control<string>(null),
-        file: control<File>(null),
-        requiredFile: control<File>(null, Validators.required),
-    }));
+    readonly model = signal<MainFormModel>(initialModel);
 
-    myCoolModel: number;
+    readonly mainForm = form(this.model, (path) => {
+        // Read-only fields are not validated, so the readonly display does not block saving
+        readonly(path, () => this.readonly());
+        validate(path.svnumber, ({ value }) => svNumberError(value()));
+        required(path.requiredCombobox);
+        required(path.requiredText);
+        required(path.requiredNumber);
+        required(path.requiredInputWithInitialValue);
+        min(path.validatorWithParameter, 4);
+        validateBob(path.asyncValidator, { allowEmpty: true });
+        disabled(path.disabled);
+        required(path.requiredFile);
+    });
+
+    /** Not part of the form: a control bound with `[(value)]`. */
+    readonly favouriteFood = signal<unknown>(null);
 
     searchPendingSubject = new BehaviorSubject(false);
-    searchPending$ = this.searchPendingSubject.pipe(
-        debounceTime(100),
-        map((result) => result),
-    );
+    // debounceTime: the spinner only shows for searches that take a while
+    searchPending$ = this.searchPendingSubject.pipe(debounceTime(100));
 
     // eslint-disable-next-line @typescript-eslint/member-ordering
-    readonly saveCommand = command.actionSaveForm(this.mainForm, async (params?: { navigateBackToList: boolean }) => {
-        await firstValueFrom(timer(3000));
-        this.mainForm.markAsPristine();
-        this.mainForm.markAsUntouched();
-
-        if (params?.navigateBackToList) {
-            return await this.router.navigate(['/']);
-        }
+    readonly saveCommand = command.action(async (params?: { navigateBackToList: boolean }) => {
+        // submit() marks all fields as touched and only runs the action while the form is valid
+        await submit(this.mainForm, async () => {
+            await firstValueFrom(timer(3000));
+            // Keeps the saved values, but marks the form as pristine and untouched
+            this.mainForm().reset();
+            if (params?.navigateBackToList) {
+                await this._router.navigate(['/']);
+            }
+            return undefined;
+        });
     });
 
     ngOnInit() {
@@ -144,11 +206,11 @@ export class FormElementsComponent implements OnInit {
     }
 
     toggleReadonly() {
-        this.readonly = !this.readonly;
+        this.readonly.update((readonly) => !readonly);
     }
 
     logFormFields() {
-        console.log(this.mainForm.getRawValue());
+        console.log(this.mainForm().value());
     }
 
     svNrFormatter(input: string): string {
@@ -174,26 +236,26 @@ export class FormElementsComponent implements OnInit {
 
         return newValue.substring(0, pattern.length);
     }
+}
 
-    svNumberValidator(control: AbstractControl): ValidationErrors | null {
-        const value = control.value;
-        if (!value) return null;
+/** Validates a Swiss social security number (e.g. 756.1234.5678.97). */
+function svNumberError(value: string) {
+    if (!value) return undefined;
 
-        const numbersOnly = value.replace(/\./g, '');
-        if (numbersOnly.length !== 13) return { svNumberMustHave13Digits: true };
+    const numbersOnly = value.replace(/\./g, '');
+    if (numbersOnly.length !== 13) return { kind: 'svNumberMustHave13Digits' };
 
-        // verify checksum -> valid example = 756.1234.5678.97
-        const lastDigit = Number(numbersOnly.substring(numbersOnly.length - 1));
-        const digits = numbersOnly
-            .substring(0, numbersOnly.length - 1)
-            .split('')
-            .reverse();
+    // verify checksum
+    const lastDigit = Number(numbersOnly.substring(numbersOnly.length - 1));
+    const digits = numbersOnly
+        .substring(0, numbersOnly.length - 1)
+        .split('')
+        .reverse();
 
-        let sum = 0;
-        for (let i = 0; i < digits.length; i++) {
-            sum += i % 2 === 0 ? Number(digits[i]) * 3 : Number(digits[i]);
-        }
-
-        return (10 - (sum % 10)) % 10 === lastDigit ? null : { svNumberIsNotValid: true };
+    let sum = 0;
+    for (let i = 0; i < digits.length; i++) {
+        sum += i % 2 === 0 ? Number(digits[i]) * 3 : Number(digits[i]);
     }
+
+    return (10 - (sum % 10)) % 10 === lastDigit ? undefined : { kind: 'svNumberIsNotValid' };
 }

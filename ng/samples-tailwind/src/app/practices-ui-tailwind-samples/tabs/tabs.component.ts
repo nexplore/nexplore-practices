@@ -20,6 +20,8 @@ export class TabsComponent {
 
     onChange(id: string) {
         const found = this.items.find((element) => element.id === id);
-        this.selectedElement$.next(found);
+        if (found) {
+            this.selectedElement$.next(found);
+        }
     }
 }

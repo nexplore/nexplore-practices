@@ -1,6 +1,6 @@
 <div class="container mx-auto">
-    <form [formGroup]="mainForm">
-        <pui-radio-button-group legend="Radio Buttons" formControlName="basic" class="w-1/2">
+    <form [formRoot]="mainForm">
+        <pui-radio-button-group legend="Radio Buttons" [formField]="mainForm.basic" class="w-1/2">
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
             <pui-radio-button value="2" label="Option 2"></pui-radio-button>
             <pui-radio-button value="3" label="Option 3"></pui-radio-button>
@@ -12,12 +12,12 @@
 </div>
 
 <div class="container mx-auto mt-5">
-    <form [formGroup]="mainForm">
+    <form [formRoot]="mainForm">
         <pui-radio-button-group
             legend="Radio Buttons"
             hint="Optionaler Hinweistext!"
             [displayInline]="true"
-            formControlName="basicWithHint"
+            [formField]="mainForm.basicWithHint"
             class="w-1/2"
         >
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
@@ -31,12 +31,12 @@
 </div>
 
 <div class="container mx-auto mt-5">
-    <form [formGroup]="mainForm">
+    <form [formRoot]="mainForm">
         <pui-radio-button-group
             legend="Radio Buttons"
             hint="Optionaler Hinweistext!"
             [displayInline]="false"
-            formControlName="required"
+            [formField]="mainForm.required"
             class="w-1/2"
         >
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
@@ -50,12 +50,12 @@
 </div>
 
 <div class="container mx-auto mt-5">
-    <form [formGroup]="mainForm">
+    <form [formRoot]="mainForm">
         <pui-radio-button-group
             legend="Radio Buttons"
             hint="Optionaler Hinweistext!"
             [displayInline]="false"
-            formControlName="requiredInputWithInitialValue"
+            [formField]="mainForm.requiredInputWithInitialValue"
             class="w-1/2"
         >
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
@@ -69,12 +69,12 @@
 </div>
 
 <div class="container mx-auto mt-5">
-    <form [formGroup]="mainForm">
+    <form [formRoot]="mainForm">
         <pui-radio-button-group
             legend="Radio Buttons"
             hint="Optionaler Hinweistext!"
             [displayInline]="false"
-            formControlName="asyncValidator"
+            [formField]="mainForm.asyncValidator"
             class="w-1/2"
         >
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
@@ -88,12 +88,12 @@
 </div>
 
 <div class="container mx-auto mt-5">
-    <form [formGroup]="mainForm">
+    <form [formRoot]="mainForm">
         <pui-radio-button-group
             legend="Radio Buttons"
             hint="Optionaler Hinweistext!"
             [displayInline]="false"
-            formControlName="disabled"
+            [formField]="mainForm.disabled"
             class="w-1/2"
         >
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>

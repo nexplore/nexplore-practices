@@ -1,14 +1,14 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiReadonlyDirective } from '../../index';
-import { randomAsyncValidator } from '../../stories/util';
+import { PuiStoryFieldComponent } from '../../stories/util';
 import { PuiCheckboxGroupComponent } from './checkbox-group.component';
 import { PuiCheckboxComponent } from './checkbox.component';
 
 type Args = {
     label?: string;
     description?: string;
-    defaultValue?: boolean;
+    defaultValue?: boolean | null;
     required?: boolean;
     disabled?: boolean;
     asyncValidator?: boolean;
@@ -31,21 +31,26 @@ const meta: Meta<Args> = {
         useSmallTextForReadonlyLabel: { type: 'boolean', defaultValue: false },
         alignLabelStart: { type: 'boolean', defaultValue: false },
     },
-    decorators: [moduleMetadata({ imports: [PuiCheckboxComponent, PuiCheckboxGroupComponent, PuiReadonlyDirective] })],
+    decorators: [
+        moduleMetadata({
+            imports: [
+                PuiCheckboxComponent,
+                PuiCheckboxGroupComponent,
+                PuiReadonlyDirective,
+                PuiStoryFieldComponent,
+                FormField,
+            ],
+        }),
+    ],
     render: (args) => ({
-        props: {
-            ...args,
-            formGroup: new FormGroup({
-                checkbox: new FormControl(
-                    { value: args.defaultValue, disabled: args.disabled },
-                    args.required ? [Validators.requiredTrue] : [],
-                    args.asyncValidator ? [randomAsyncValidator] : [],
-                ),
-            }),
-        },
+        props: args,
         template: `
-        <div [formGroup]="formGroup" class="w-full">
-            <pui-checkbox class="w-full" [label]="label" [puiReadonly]="readonly" [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [alignLabelStart]="alignLabelStart" [description]="description" formControlName="checkbox"></pui-checkbox>
+        <div class="w-full">
+            <pui-story-field [config]="{ value: !!defaultValue, required, disabled, asyncValidator }">
+                <ng-template let-field>
+                    <pui-checkbox class="w-full" [label]="label" [puiReadonly]="readonly" [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [alignLabelStart]="alignLabelStart" [description]="description" [formField]="field"></pui-checkbox>
+                </ng-template>
+            </pui-story-field>
         </div>`,
     }),
 };

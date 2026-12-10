@@ -1,133 +1,113 @@
-import { Component, createEnvironmentInjector, ElementRef, runInInjectionContext, viewChild } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TranslateService } from '@ngx-translate/core';
-import { EMPTY, Subject } from 'rxjs';
-import { FormFieldService } from '../form-field/form-field.service';
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { describe, expect, it } from '@jest/globals';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { disabled, form, FormField, required } from '@angular/forms/signals';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { PuiFormFieldComponent } from '../form-field/form-field.component';
+import { PuiLabelDirective } from '../form-field/label.directive';
+import { PuiInputDirective } from '../input/input.directive';
 import { PuiFileInputDirective } from './file-input.directive';
 
-setupZoneTestEnv();
+setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
+
+const defaultPlaceholder = 'No file selected';
+
+@Component({
+    imports: [PuiFormFieldComponent, PuiLabelDirective, PuiInputDirective, PuiFileInputDirective, FormField],
+    template: `<pui-form-field id="default">
+            <label puiLabel>File</label>
+            <input puiInput type="file" [formField]="fileForm.file" />
+        </pui-form-field>
+        <pui-form-field id="custom">
+            <label puiLabel>CV</label>
+            <input puiInput type="file" placeholder="Upload your CV" [formField]="fileForm.cv" />
+        </pui-form-field>`,
+})
+class HostComponent {
+    readonly locked = signal(false);
+    readonly model = signal<{ file: File | string | null; cv: File | string | null }>({
+        file: 'existing.pdf',
+        cv: null,
+    });
+    readonly fileForm = form(this.model, (path) => {
+        required(path.file);
+        disabled(path.file, () => this.locked());
+    });
+}
+
+async function settle(fixture: ComponentFixture<unknown>) {
+    for (let i = 0; i < 3; i++) {
+        await new Promise((resolve) => setTimeout(resolve));
+        await fixture.whenStable();
+    }
+}
+
+async function render() {
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.inject(TranslateService).setTranslation('en', {
+        Practices: { Labels_No_File_Selected: defaultPlaceholder },
+    });
+    void TestBed.inject(TranslateService).use('en');
+    const fixture = TestBed.createComponent(HostComponent);
+    await settle(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    return {
+        fixture,
+        host: fixture.componentInstance,
+        input: (id = 'default') => element.querySelector(`#${id} input`) as HTMLInputElement,
+        overlayText: (id = 'default') =>
+            element.querySelector(`#${id} [aria-hidden="true"].pointer-events-none`)?.textContent?.trim() ?? '',
+        errors: (id = 'default') => element.querySelector(`#${id} [id$="-error"]`)?.textContent?.trim() ?? '',
+    };
+}
 
 describe('PuiFileInputDirective', () => {
-    const defaultPlaceholder = 'No file selected';
+    it('shows a string value as is and the placeholder without a value', async () => {
+        const { overlayText } = await render();
 
-    let directive: PuiFileInputDirective;
-    let updateOverlayText: jest.Mock;
-    let setOverlayText: jest.Mock;
-    let value$: Subject<File | string | null>;
-    let formFieldService: object;
-
-    beforeEach(() => {
-        updateOverlayText = jest.fn();
-        setOverlayText = jest.fn();
-        value$ = new Subject();
-        formFieldService = {
-            updateOverlayText,
-            setOverlayText,
-            setIcon: jest.fn(),
-            value$,
-            iconClick$: EMPTY,
-        };
-        const injector = createEnvironmentInjector(
-            [
-                { provide: ElementRef, useValue: new ElementRef(document.createElement('input')) },
-                { provide: FormFieldService, useValue: formFieldService },
-                { provide: TranslateService, useValue: { instant: () => defaultPlaceholder } },
-            ],
-            null as never,
-        );
-
-        directive = runInInjectionContext(injector, () => new PuiFileInputDirective());
+        expect(overlayText()).toBe('existing.pdf');
+        expect(overlayText('custom')).toBe('Upload your CV');
     });
 
-    describe('writeValue', () => {
-        it('shows the placeholder again when the value is reset', () => {
-            directive.ngOnInit();
-            directive.writeValue(new File([], 'document.pdf'));
-            updateOverlayText.mockClear();
+    it('writes the chosen file to the field and shows its name', async () => {
+        const { fixture, host, input, overlayText } = await render();
+        const file = new File([], 'document.pdf');
 
-            directive.writeValue(null);
+        Object.defineProperty(input(), 'files', { value: [file] });
+        input().dispatchEvent(new Event('change'));
+        await settle(fixture);
 
-            expect(updateOverlayText).toHaveBeenCalledWith({ text: defaultPlaceholder });
-        });
-
-        it('shows the placeholder for an empty string', () => {
-            directive.ngOnInit();
-
-            directive.writeValue('');
-
-            expect(updateOverlayText).toHaveBeenLastCalledWith({ text: defaultPlaceholder });
-        });
-
-        it('shows a custom placeholder when the value is reset', () => {
-            @Component({
-                standalone: true,
-                imports: [PuiFileInputDirective],
-                template: `<input puiInput type="file" placeholder="Upload your CV" />`,
-            })
-            class HostComponent {
-                readonly fileInput = viewChild.required(PuiFileInputDirective);
-            }
-
-            TestBed.configureTestingModule({
-                providers: [
-                    { provide: FormFieldService, useValue: formFieldService },
-                    { provide: TranslateService, useValue: { instant: () => defaultPlaceholder } },
-                ],
-            });
-            const fixture = TestBed.createComponent(HostComponent);
-            fixture.detectChanges();
-
-            fixture.componentInstance.fileInput().writeValue(null);
-
-            expect(updateOverlayText).toHaveBeenLastCalledWith({ text: 'Upload your CV' });
-        });
-
-        it('shows the file name of a written file', () => {
-            directive.ngOnInit();
-
-            directive.writeValue(new File([], 'document.pdf'));
-
-            expect(updateOverlayText).toHaveBeenLastCalledWith({ text: 'document.pdf' });
-        });
-
-        it('shows a written string value as is', () => {
-            directive.ngOnInit();
-
-            directive.writeValue('existing.pdf');
-
-            expect(updateOverlayText).toHaveBeenLastCalledWith({ text: 'existing.pdf' });
-        });
-
-        it('keeps a value written before initialization', () => {
-            directive.writeValue('existing.pdf');
-
-            directive.ngOnInit();
-
-            expect(setOverlayText).toHaveBeenLastCalledWith({ text: 'existing.pdf' });
-        });
+        expect(host.model().file).toBe(file);
+        expect(overlayText()).toBe('document.pdf');
     });
 
-    describe('value changes', () => {
-        beforeEach(() => directive.ngOnInit());
+    it('shows the placeholder again and the required error when the value is reset', async () => {
+        const { fixture, host, overlayText, errors } = await render();
 
-        it('shows a string value as is', () => {
-            value$.next('existing.pdf');
+        host.model.update((value) => ({ ...value, file: null }));
+        await settle(fixture);
 
-            expect(updateOverlayText).toHaveBeenLastCalledWith({ text: 'existing.pdf' });
-        });
+        expect(overlayText()).toBe(defaultPlaceholder);
+        expect(errors()).toContain('Messages.Validation_Required');
+    });
 
-        it('shows the file name of a file', () => {
-            value$.next(new File([], 'document.pdf'));
+    it('shows the placeholder for an empty string', async () => {
+        const { fixture, host, overlayText } = await render();
 
-            expect(updateOverlayText).toHaveBeenLastCalledWith({ text: 'document.pdf' });
-        });
+        host.model.update((value) => ({ ...value, file: '' }));
+        await settle(fixture);
 
-        it('shows the placeholder for an empty value', () => {
-            value$.next(null);
+        expect(overlayText()).toBe(defaultPlaceholder);
+    });
 
-            expect(updateOverlayText).toHaveBeenLastCalledWith({ text: defaultPlaceholder });
-        });
+    it('follows the disabled state of the field', async () => {
+        const { fixture, host, input } = await render();
+
+        host.locked.set(true);
+        await settle(fixture);
+
+        expect(input().disabled).toBe(true);
+        expect(input('custom').disabled).toBe(false);
     });
 });

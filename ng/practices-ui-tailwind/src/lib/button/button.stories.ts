@@ -1,9 +1,13 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { PracticesTailwindTableComponentsModule } from '../../index';
 import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
 import { PuiIconHomeComponent } from '../icons/icon-home.component';
 import { PuiIconLoginComponent } from '../icons/icon-login.component';
 import { PuiIconSearchComponent } from '../icons/icon-search.component';
+import { PuiTableCellComponent } from '../table/cell/table-cell.component';
+import { PuiTableColActionsComponent } from '../table/col-actions/table-col-actions.component';
+import { PuiTableColumnComponent } from '../table/column/table-column.component';
+import { PuiTableRowComponent } from '../table/row/table-row.component';
+import { PuiTableComponent } from '../table/table.component';
 import { PuiButtonArrowsComponent } from './button-arrows.component';
 import { PuiButtonSpinnerComponent } from './button-spinner.component';
 import { PuiButtonDirective } from './button.directive';
@@ -24,7 +28,11 @@ const meta: Meta<Args> = {
                 PuiIconGoNextComponent,
                 PuiIconSearchComponent,
                 PuiIconHomeComponent,
-                PracticesTailwindTableComponentsModule,
+                PuiTableComponent,
+                PuiTableColumnComponent,
+                PuiTableRowComponent,
+                PuiTableCellComponent,
+                PuiTableColActionsComponent,
             ],
         }),
     ],

@@ -1,8 +1,8 @@
-import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { add, format } from 'date-fns';
-import { randomAsyncValidator } from '../../stories/util';
+import { PuiStoryFieldComponent } from '../../stories/util';
 import { PuiFormFieldComponent } from '../form-field/form-field.component';
 import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiInputDirective } from '../input/input.directive';
@@ -45,15 +45,8 @@ function getDateString(dateStr: string | Date): any {
     return !dateStr || dateStr === 'none' ? null : "'" + dateStr + "'";
 }
 
-const customValidator =
-    (range: { min: Date; max: Date }) =>
-    (control: AbstractControl): ValidationErrors | null => {
-        if (control.value && (control.value < range.min || control.value > range.max)) {
-            return { customDateRange: true };
-        }
-
-        return null;
-    };
+const customValidator = (range: { min: Date; max: Date }) => (value: unknown) =>
+    value instanceof Date && (value < range.min || value > range.max) ? { kind: 'customDateRange' } : undefined;
 
 const meta: Meta<Args> = {
     title: 'PUIBE/date-input',
@@ -139,25 +132,25 @@ const meta: Meta<Args> = {
                 PuiYearInputDirective,
                 PuiCalendarFlyoutComponent,
                 PuiReadonlyDirective,
+                PuiStoryFieldComponent,
+                FormField,
             ],
         }),
     ],
     render: (args) => ({
         props: {
             ...args,
-            formGroup: new FormGroup({
-                value: new FormControl(
-                    { value: extractDateFromArgs(args), disabled: args.disabled },
-                    [
-                        ...(args.required ? [Validators.required] : []),
-                        ...(args.customRangeValidator ? [customValidator(args.customRangeValidator)] : []),
-                    ],
-                    args.asyncValidator ? [randomAsyncValidator] : [],
-                ),
-            }),
+            fieldConfig: {
+                value: extractDateFromArgs(args),
+                required: args.required,
+                disabled: args.disabled,
+                asyncValidator: args.asyncValidator,
+                validator: args.customRangeValidator ? customValidator(args.customRangeValidator) : undefined,
+            },
         },
         template: `
-        <pui-form-field class="w-1/2 max-sm:w-full" [formGroup]="formGroup" [puiReadonly]="readonly" 
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2 max-sm:w-full" [puiReadonly]="readonly" 
             ${
                 args.readonlyEmptyValuePlaceholder
                     ? `[readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder"`
@@ -176,10 +169,11 @@ const meta: Meta<Args> = {
                    [max]="max"
                    [calendarHideWeekLabels]="${args.calendarHideWeekLabels}"
                    [calendarHideTodayButton]="${args.calendarHideTodayButton}"
-                   formControlName="value"  />
+                   [formField]="field"  />
         </pui-form-field>
 
-        <p>Form actual value: <code>{{formGroup.controls.value.value ?? 'null'}}</code></p>`,
+        <p>Field value: <code>{{ field().value() ?? 'null' }}</code></p>
+        </ng-template></pui-story-field>`,
     }),
 };
 
@@ -280,26 +274,21 @@ export const DisableCalendarKeyboardActivation: Story = {
     args: { label: 'disableCalendarKeyboardActivation', disableCalendarKeyboardActivation: true },
 };
 
-export const WithNgModel: Story = {
+export const WithTwoWayBinding: Story = {
     render: (args) => ({
         props: {
             ...args,
-
+            initialValue: new Date(),
             modelValue: new Date(),
-            changedValue: null,
-            modelChange: function (value: Date) {
-                console.log('model change', value);
-                this.changedValue = value;
-            },
         },
         template: `
         <pui-form-field class="w-1/2 max-sm:w-full">
-            <label puiLabel>With ngModel</label>
-            <input puiInput type="date" [ngModel]="modelValue" (ngModelChange)="modelChange($event)" />
+            <label puiLabel>With [(value)]</label>
+            <input puiInput type="date" [(value)]="modelValue" />
         </pui-form-field>
         
-        <p>Initial: <code>{{modelValue ?? 'null'}}</code></p>
-        <p>Current: <code>{{changedValue ?? 'null'}}</code></p>
+        <p>Initial: <code>{{initialValue ?? 'null'}}</code></p>
+        <p>Current: <code>{{modelValue ?? 'null'}}</code></p>
         `,
     }),
 };

@@ -1,9 +1,8 @@
-import { Component, inject, OnDestroy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { command } from '@nexplore/practices-ng-commands';
 import { StatusCategory, StatusService } from '@nexplore/practices-ui';
 import {
-    PracticesTailwindDefaultModule,
     PuiButtonDirective,
     PuiErrorStatusDirective,
     PuiExpansionPanelComponent,
@@ -21,7 +20,7 @@ import { AppComponent } from '../../app.component';
     standalone: true,
     templateUrl: './status-hub.component.html',
     imports: [
-        PracticesTailwindDefaultModule,
+        RouterLink,
         PuiButtonDirective,
         PuiStatusHubComponent,
         PuiErrorStatusDirective,
@@ -30,7 +29,6 @@ import { AppComponent } from '../../app.component';
         PuiComboboxComponent,
         PuiToastComponent,
         PuiLabelDirective,
-        FormsModule,
     ],
 })
 export class StatusHubComponent implements OnDestroy {
@@ -43,7 +41,7 @@ export class StatusHubComponent implements OnDestroy {
     busyS = new BehaviorSubject<boolean>(false);
 
     categories = ['query', 'query-list', 'action', 'action-save', 'action-delete'];
-    statusCategory: StatusCategory;
+    readonly statusCategory = signal<unknown>(null);
 
     simpleCommand = command.action(() => timer(3000));
     successCommand = command.action(() => timer(1000), { status: { successMessage: 'Yeah it worked!' } });
@@ -103,7 +101,7 @@ export class StatusHubComponent implements OnDestroy {
     registerQuery(): void {
         this.statusService
             .registerQuery(timer(15000), {
-                statusCategory: this.statusCategory,
+                statusCategory: (this.statusCategory() ?? undefined) as StatusCategory | undefined,
             })
             .subscribe();
     }

@@ -2,7 +2,7 @@ import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 import { describe, expect, it, jest } from '@jest/globals';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { disabled, form, FormField } from '@angular/forms/signals';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { SelectViewSource } from '../select/select-view-source';
@@ -28,9 +28,9 @@ const FOODS: Food[] = [
 
 @Component({
     standalone: true,
-    imports: [PuiComboboxComponent, PuiComboboxOptionDirective, ReactiveFormsModule],
+    imports: [PuiComboboxComponent, PuiComboboxOptionDirective, FormField],
     template: `<pui-combobox
-        [formControl]="control"
+        [formField]="foodForm.food"
         [items]="items()"
         [puiSelectViewSource]="viewSource()"
         bindLabel="name"
@@ -48,7 +48,11 @@ const FOODS: Food[] = [
     </pui-combobox>`,
 })
 class HostComponent {
-    readonly control = new FormControl<unknown>(null);
+    readonly locked = signal(false);
+    readonly model = signal<{ food: number | number[] | null }>({ food: null });
+    readonly foodForm = form(this.model, (path) => {
+        disabled(path.food, () => this.locked());
+    });
     readonly items = signal<Food[] | null>(FOODS);
     readonly viewSource = signal<SelectViewSource<Food> | null>(null);
     readonly multiple = signal(false);
@@ -87,7 +91,7 @@ function type(fixture: ComponentFixture<HostComponent>, text: string) {
 
 describe('PuiComboboxComponent', () => {
     it('shows the label of the selected value and selects an option on click', () => {
-        const fixture = setup((host) => host.control.setValue(2));
+        const fixture = setup((host) => host.model.set({ food: 2 }));
         expect(input(fixture).value).toBe('Raclette');
 
         open(fixture);
@@ -97,7 +101,7 @@ describe('PuiComboboxComponent', () => {
         options()[2].click();
         fixture.detectChanges();
 
-        expect(fixture.componentInstance.control.value).toBe(3);
+        expect(fixture.componentInstance.model().food).toBe(3);
         expect(fixture.componentInstance.expanded()).toBe(false);
         expect(input(fixture).value).toBe('Fondue');
     });
@@ -120,20 +124,20 @@ describe('PuiComboboxComponent', () => {
         options()[2].click();
         fixture.detectChanges();
 
-        expect(fixture.componentInstance.control.value).toEqual([1, 3]);
+        expect(fixture.componentInstance.model().food).toEqual([1, 3]);
         expect(fixture.componentInstance.expanded()).toBe(true);
         const removeButtons = fixture.nativeElement.querySelectorAll('button[aria-label]');
         expect(removeButtons.length).toBe(2);
 
         (removeButtons[0] as HTMLButtonElement).click();
         fixture.detectChanges();
-        expect(fixture.componentInstance.control.value).toEqual([3]);
+        expect(fixture.componentInstance.model().food).toEqual([3]);
     });
 
     it('keeps selected values that are not among the shown options', () => {
         const fixture = setup((host) => {
             host.multiple.set(true);
-            host.control.setValue([1, 99]);
+            host.model.set({ food: [1, 99] });
         });
         open(fixture);
         TestBed.flushEffects();
@@ -142,7 +146,7 @@ describe('PuiComboboxComponent', () => {
         options()[1].click();
         fixture.detectChanges();
 
-        expect(fixture.componentInstance.control.value).toEqual([1, 99, 2]);
+        expect(fixture.componentInstance.model().food).toEqual([1, 99, 2]);
     });
 
     it('groups the options', () => {
@@ -160,7 +164,7 @@ describe('PuiComboboxComponent', () => {
     it('renders a custom option template', () => {
         const fixture = setup((host) => {
             host.customOption.set(true);
-            host.control.setValue(1);
+            host.model.set({ food: 1 });
         });
         open(fixture);
 
@@ -170,7 +174,7 @@ describe('PuiComboboxComponent', () => {
     it('is not editable if it is not searchable', () => {
         const fixture = setup((host) => {
             host.searchable.set(false);
-            host.control.setValue(1);
+            host.model.set({ food: 1 });
         });
 
         expect(input(fixture)).toBeNull();
@@ -209,8 +213,17 @@ describe('PuiComboboxComponent', () => {
         expect(optionLabels()).toEqual(['Fondue']);
     });
 
-    it('propagates the disabled state of the form control', () => {
-        const fixture = setup((host) => host.control.disable());
+    it('marks the field as touched when the focus leaves the combobox', () => {
+        const fixture = setup();
+        expect(fixture.componentInstance.foodForm.food().touched()).toBe(false);
+
+        input(fixture).dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+
+        expect(fixture.componentInstance.foodForm.food().touched()).toBe(true);
+    });
+
+    it('propagates the disabled state of the field', () => {
+        const fixture = setup((host) => host.locked.set(true));
 
         expect(input(fixture).getAttribute('aria-disabled')).toBe('true');
     });

@@ -4,7 +4,7 @@ import {
     PUI_FORM_FIELD_CONFIG,
     PuiFormFieldConfig,
     PuiFormStateConfig,
-} from '@nexplore/practices-ng-forms';
+} from '@nexplore/practices-ng-forms/signal-forms';
 
 export type FormConfig = Partial<PuiFormFieldConfig> &
     Partial<PuiFormStateConfig> & {

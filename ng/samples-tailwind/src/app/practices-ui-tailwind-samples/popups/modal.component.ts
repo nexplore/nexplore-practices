@@ -1,6 +1,13 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { PracticesTailwindDialogModule, PuiButtonDirective } from '@nexplore/practices-ui-tailwind';
+import {
+    PuiButtonDirective,
+    PuiModalComponent,
+    PuiModalContentDirective,
+    PuiModalFooterActionDirective,
+    PuiModalSubtitleComponent,
+    PuiModalTitleComponent,
+} from '@nexplore/practices-ui-tailwind';
 
 interface Data {
     name: string;
@@ -10,7 +17,14 @@ interface Data {
     standalone: true,
     selector: 'app-modal',
     templateUrl: 'modal.component.html',
-    imports: [PracticesTailwindDialogModule, PuiButtonDirective],
+    imports: [
+        PuiModalComponent,
+        PuiModalTitleComponent,
+        PuiModalSubtitleComponent,
+        PuiModalContentDirective,
+        PuiModalFooterActionDirective,
+        PuiButtonDirective,
+    ],
 })
 export class AppModalComponent {
     dialogRef = inject(DialogRef);

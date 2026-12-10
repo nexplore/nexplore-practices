@@ -2,7 +2,6 @@ import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, ElementRef, HostBinding, inject, ViewChild } from '@angular/core';
 import { StatusService } from '@nexplore/practices-ui';
 import {
-    PracticesTailwindDialogModule,
     PuiActionDialogConfig,
     PuiActionDialogService,
     PUIBE_DIALOG_ACTIONS,
@@ -22,7 +21,7 @@ import { AppModalComponent } from './modal.component';
     standalone: true,
     selector: 'app-popups',
     templateUrl: 'popups.component.html',
-    imports: [PracticesTailwindDialogModule, PuiStatusHubComponent, PuiTeaserComponent],
+    imports: [PuiStatusHubComponent, PuiTeaserComponent],
 })
 export class AppPopupsComponent {
     private readonly _modalService = inject(PuiModalService);

@@ -1,7 +1,7 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { randomAsyncValidator } from '../../stories/util';
+import { PuiStoryFieldComponent } from '../../stories/util';
 import { PuiCheckboxGroupComponent } from './checkbox-group.component';
 import { PuiCheckboxComponent } from './checkbox.component';
 
@@ -54,33 +54,32 @@ const meta: Meta<Args> = {
         readonly: { type: 'boolean', defaultValue: false },
         readonlyEmptyValuePlaceholder: { type: 'string' },
     },
-    decorators: [moduleMetadata({ imports: [PuiCheckboxGroupComponent, PuiCheckboxComponent, PuiReadonlyDirective] })],
-    render: (args) => {
-        const formGroup = new FormGroup({});
-        args.checkboxes.forEach((c, i) =>
-            formGroup.addControl(
-                `checkbox-${i}`,
-                new FormControl(
-                    { value: c.defaultValue, disabled: c.disabled },
-                    c.required ? [Validators.requiredTrue] : [],
-                    c.asyncValidator ? [randomAsyncValidator] : [],
-                ),
-            ),
-        );
-
-        return {
-            props: {
-                ...args,
-                formGroup: formGroup,
-            },
-            template: `
-        <div [formGroup]="formGroup" class="w-full" [puiReadonly]="readonly">
+    decorators: [
+        moduleMetadata({
+            imports: [
+                PuiCheckboxGroupComponent,
+                PuiCheckboxComponent,
+                PuiReadonlyDirective,
+                PuiStoryFieldComponent,
+                FormField,
+            ],
+        }),
+    ],
+    render: (args) => ({
+        props: args,
+        template: `
+        <div class="w-full" [puiReadonly]="readonly">
             <pui-checkbox-group class="w-full" [legend]="legend" [hint]="hint" [displayInline]="displayInline" [hideGroupBorder]="hideGroupBorder" [gapVariant]="gapVariant" [hideOptional]="hideOptional" [legendAsLabel]="legendAsLabel" [readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder">
-                <pui-checkbox *ngFor="let checkbox of checkboxes; index as i" [label]="checkbox.label" [description]="checkbox.description" formControlName="{{'checkbox' + '-' + i}}"></pui-checkbox>
+                @for (checkbox of checkboxes; track $index) {
+                    <pui-story-field [config]="{ value: !!checkbox.defaultValue, required: checkbox.required, disabled: checkbox.disabled, asyncValidator: checkbox.asyncValidator }">
+                        <ng-template let-field>
+                            <pui-checkbox [label]="checkbox.label" [description]="checkbox.description" [formField]="field"></pui-checkbox>
+                        </ng-template>
+                    </pui-story-field>
+                }
             </pui-checkbox-group>
         </div>`,
-        };
-    },
+    }),
 };
 
 export default meta;
@@ -90,29 +89,29 @@ type Story = StoryObj<Args>;
 export const CheckboxGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         checkboxes: [
-            { label: 'Option 1', defaultValue: null, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 1', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
             {
                 label: 'Option 2 mit Zusatz Text',
-                defaultValue: null,
+                defaultValue: undefined,
                 required: false,
                 disabled: false,
                 asyncValidator: false,
             },
-            { label: 'Option 3', defaultValue: null, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 3', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
             {
                 label: 'Option 4 ist wirklich seeeeehr seeeeehr seeeeehr aber wirklich sehr lang',
-                defaultValue: null,
+                defaultValue: undefined,
                 required: false,
                 disabled: false,
                 asyncValidator: false,
             },
-            { label: 'Option 5', defaultValue: null, required: false, disabled: false, asyncValidator: false },
-            { label: 'Option 6', defaultValue: null, required: false, disabled: false, asyncValidator: false },
-            { label: 'Option 7', defaultValue: null, required: false, disabled: false, asyncValidator: false },
-            { label: 'Option 8', defaultValue: null, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 5', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 6', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 7', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 8', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
         ],
     },
 };
@@ -123,26 +122,26 @@ export const CheckboxGroupWithHint: Story = {
         hint: 'Das ist hier ein weiterer optionaler Hinweistext!',
         displayInline: false,
         checkboxes: [
-            { label: 'Option 1', defaultValue: null, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 1', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
             {
                 label: 'Option 2 mit Zusatz Text',
-                defaultValue: null,
+                defaultValue: undefined,
                 required: false,
                 disabled: false,
                 asyncValidator: false,
             },
-            { label: 'Option 3', defaultValue: null, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 3', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
             {
                 label: 'Option 4 ist wirklich seeeeehr seeeeehr seeeeehr aber wirklich sehr lang',
-                defaultValue: null,
+                defaultValue: undefined,
                 required: false,
                 disabled: false,
                 asyncValidator: false,
             },
-            { label: 'Option 5', defaultValue: null, required: false, disabled: false, asyncValidator: false },
-            { label: 'Option 6', defaultValue: null, required: false, disabled: false, asyncValidator: false },
-            { label: 'Option 7', defaultValue: null, required: false, disabled: false, asyncValidator: false },
-            { label: 'Option 8', defaultValue: null, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 5', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 6', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 7', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
+            { label: 'Option 8', defaultValue: undefined, required: false, disabled: false, asyncValidator: false },
         ],
     },
 };
@@ -150,7 +149,7 @@ export const CheckboxGroupWithHint: Story = {
 export const DefaultValueRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         checkboxes: [
             { label: 'Option 1' },
@@ -168,7 +167,7 @@ export const DefaultValueRadioButtonGroup: Story = {
 export const RequiredRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         checkboxes: [
             { label: 'Option 1', required: true },
@@ -186,7 +185,7 @@ export const RequiredRadioButtonGroup: Story = {
 export const DisabledRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         checkboxes: [
             { label: 'Option 1', disabled: true },
@@ -204,7 +203,7 @@ export const DisabledRadioButtonGroup: Story = {
 export const DisabledWithDefaultValueRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         checkboxes: [
             { label: 'Option 1', disabled: true },
@@ -222,7 +221,7 @@ export const DisabledWithDefaultValueRadioButtonGroup: Story = {
 export const InlineRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        hint: null,
+        hint: undefined,
         displayInline: true,
         checkboxes: [
             { label: 'Option 1' },
@@ -240,7 +239,7 @@ export const InlineRadioButtonGroup: Story = {
 export const AsyncValidatorRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         checkboxes: [
             { label: 'Option 1', asyncValidator: true },
@@ -259,13 +258,13 @@ export const CheckboxGroupWithDescriptions: Story = {
     args: {
         legend: 'Label',
         gapVariant: 'large',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         checkboxes: [
             {
                 label: 'Option 1',
                 description: 'Beschreibungstext aus den Stammdaten',
-                defaultValue: null,
+                defaultValue: undefined,
                 required: false,
                 disabled: false,
                 asyncValidator: false,
@@ -273,7 +272,7 @@ export const CheckboxGroupWithDescriptions: Story = {
             {
                 label: 'Option 2 mit Zusatz Text',
                 description: 'Beschreibungstext aus den Stammdaten',
-                defaultValue: null,
+                defaultValue: undefined,
                 required: false,
                 disabled: false,
                 asyncValidator: false,
@@ -281,7 +280,7 @@ export const CheckboxGroupWithDescriptions: Story = {
             {
                 label: 'Option 3',
                 description: 'Beschreibungstext aus den Stammdaten',
-                defaultValue: null,
+                defaultValue: undefined,
                 required: false,
                 disabled: false,
                 asyncValidator: false,
@@ -306,7 +305,7 @@ export const CheckboxGroupWithHiddenOptional: Story = {
 export const CheckboxGroupWithLegendAsLabel: Story = {
     args: {
         legend: 'Legend Content',
-        hint: null,
+        hint: undefined,
         displayInline: false,
         legendAsLabel: true,
         checkboxes: [

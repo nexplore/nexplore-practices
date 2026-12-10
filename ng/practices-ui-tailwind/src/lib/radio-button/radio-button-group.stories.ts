@@ -1,7 +1,7 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiReadonlyDirective } from '../../index';
-import { randomAsyncValidator } from '../../stories/util';
+import { PuiStoryFieldComponent } from '../../stories/util';
 import { PuiRadioButtonGroupComponent } from './radio-button-group.component';
 import { PuiRadioButtonComponent } from './radio-button.component';
 
@@ -52,25 +52,28 @@ const meta: Meta<Args> = {
     },
     decorators: [
         moduleMetadata({
-            imports: [PuiRadioButtonGroupComponent, PuiRadioButtonComponent, PuiReadonlyDirective],
+            imports: [
+                PuiRadioButtonGroupComponent,
+                PuiRadioButtonComponent,
+                PuiReadonlyDirective,
+                PuiStoryFieldComponent,
+                FormField,
+            ],
         }),
     ],
     render: (args) => ({
-        props: {
-            ...args,
-            formGroup: new FormGroup({
-                radio: new FormControl(
-                    { value: args.defaultValue, disabled: args.disabled },
-                    args.required ? [Validators.required] : [],
-                    args.asyncValidator ? [randomAsyncValidator] : [],
-                ),
-            }),
-        },
+        props: args,
         template: `
-        <div [formGroup]="formGroup" class="w-full"  [puiReadonly]="readonly">
-            <pui-radio-button-group class="w-full" [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [legend]="legend" [attr.name]="name" [hint]="hint" formControlName="radio" [displayInline]="displayInline" [hideGroupBorders]="hideGroupBorders" [gapVariant]="gapVariant" [hideOptional]="hideOptional" [legendAsLabel]="legendAsLabel" [readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder">
-                <pui-radio-button [value]="value.id" [label]="value.name" [description]="value.description" *ngFor="let value of values; index as i"></pui-radio-button>
-            </pui-radio-button-group>
+        <div class="w-full" [puiReadonly]="readonly">
+            <pui-story-field [config]="{ value: defaultValue, required, disabled, asyncValidator }">
+                <ng-template let-field>
+                    <pui-radio-button-group class="w-full" [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [legend]="legend" [hint]="hint" [formField]="field" [displayInline]="displayInline" [hideGroupBorder]="!!hideGroupBorders" [gapVariant]="gapVariant" [hideOptional]="hideOptional" [legendAsLabel]="legendAsLabel" [readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder">
+                        @for (value of values; track value.id) {
+                            <pui-radio-button [value]="value.id" [label]="value.name" [description]="value.description"></pui-radio-button>
+                        }
+                    </pui-radio-button-group>
+                </ng-template>
+            </pui-story-field>
         </div>`,
     }),
 };
@@ -82,8 +85,8 @@ type Story = StoryObj<Args>;
 export const RadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -94,7 +97,7 @@ export const RadioButtonGroup: Story = {
             { id: 7, name: 'Option 7' },
             { id: 8, name: 'Option 8' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         disabled: false,
         displayInline: false,
@@ -105,7 +108,7 @@ export const RadioButtonGroup: Story = {
 export const RadioButtonGroupWithHint: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
+        name: undefined,
         hint: 'Das ist hier ein weiterer optionaler Hinweistext!',
         values: [
             { id: 1, name: 'Option 1' },
@@ -117,7 +120,7 @@ export const RadioButtonGroupWithHint: Story = {
             { id: 7, name: 'Option 7' },
             { id: 8, name: 'Option 8' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         disabled: false,
         displayInline: false,
@@ -128,8 +131,8 @@ export const RadioButtonGroupWithHint: Story = {
 export const DefaultValueRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -151,8 +154,8 @@ export const DefaultValueRadioButtonGroup: Story = {
 export const RequiredRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -163,7 +166,7 @@ export const RequiredRadioButtonGroup: Story = {
             { id: 7, name: 'Option 7' },
             { id: 8, name: 'Option 8' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: true,
         disabled: false,
         displayInline: false,
@@ -174,8 +177,8 @@ export const RequiredRadioButtonGroup: Story = {
 export const DisabledRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -186,7 +189,7 @@ export const DisabledRadioButtonGroup: Story = {
             { id: 7, name: 'Option 7' },
             { id: 8, name: 'Option 8' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         disabled: true,
         displayInline: false,
@@ -197,8 +200,8 @@ export const DisabledRadioButtonGroup: Story = {
 export const DisabledWithDefaultValueRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -220,8 +223,8 @@ export const DisabledWithDefaultValueRadioButtonGroup: Story = {
 export const InlineRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -232,7 +235,7 @@ export const InlineRadioButtonGroup: Story = {
             { id: 7, name: 'Option 7' },
             { id: 8, name: 'Option 8' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         disabled: false,
         displayInline: true,
@@ -243,8 +246,8 @@ export const InlineRadioButtonGroup: Story = {
 export const AsyncValidatorRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -255,7 +258,7 @@ export const AsyncValidatorRadioButtonGroup: Story = {
             { id: 7, name: 'Option 7' },
             { id: 8, name: 'Option 8' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         disabled: false,
         displayInline: false,
@@ -266,14 +269,14 @@ export const AsyncValidatorRadioButtonGroup: Story = {
 export const RadioButtonGroupWithDescription: Story = {
     args: {
         legend: 'Label',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1', description: 'Beschreibungstext aus den Stammdaten' },
             { id: 2, name: 'Option 2 mit Zusatz Text', description: 'Beschreibungstext aus den Stammdaten' },
             { id: 3, name: 'Option 3', description: 'Beschreibungstext aus den Stammdaten' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         disabled: false,
         displayInline: false,
@@ -290,7 +293,7 @@ export const RadioButtonGroupWithHiddenOptional: Story = {
             { id: 3, name: 'Option 3' },
             { id: 4, name: 'Option 4' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         hideOptional: true,
         displayInline: false,
@@ -305,7 +308,7 @@ export const RadioButtonGroupWithLegendAsLabel: Story = {
             { id: 3, name: 'Option 3' },
             { id: 4, name: 'Option 4' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: true,
         hideOptional: true,
         displayInline: false,
@@ -317,8 +320,8 @@ export const RadioButtonGroupWithLegendAsLabel: Story = {
 export const ReadonlyRadioButtonGroupNoValue: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -329,7 +332,7 @@ export const ReadonlyRadioButtonGroupNoValue: Story = {
             { id: 7, name: 'Option 7' },
             { id: 8, name: 'Option 8' },
         ],
-        defaultValue: null,
+        defaultValue: undefined,
         required: false,
         disabled: false,
         displayInline: false,
@@ -341,8 +344,8 @@ export const ReadonlyRadioButtonGroupNoValue: Story = {
 export const ReadonlyRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },
@@ -365,8 +368,8 @@ export const ReadonlyRadioButtonGroup: Story = {
 export const ReadonlyEmptyValuePlaceholderRadioButtonGroup: Story = {
     args: {
         legend: 'Optionaler Hinweistext:',
-        name: null,
-        hint: null,
+        name: undefined,
+        hint: undefined,
         values: [
             { id: 1, name: 'Option 1' },
             { id: 2, name: 'Option 2 mit Zusatz Text' },

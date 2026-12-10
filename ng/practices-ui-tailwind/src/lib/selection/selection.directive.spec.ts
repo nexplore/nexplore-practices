@@ -41,7 +41,9 @@ function createViewSource() {
 }
 
 describe('PuiSelectionDirective', () => {
-    afterEach(() => TestBed.resetTestingModule());
+    afterEach(() => {
+        TestBed.resetTestingModule();
+    });
 
     it('supports two-way binding of the selected item in single selection mode', async () => {
         @Component({

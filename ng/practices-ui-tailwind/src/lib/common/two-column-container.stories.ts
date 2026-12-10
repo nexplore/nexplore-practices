@@ -2,8 +2,8 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiTwoColumnLayoutComponent } from './two-column-container.component';
 
 type Args = {
-    mobileOrder?: PuiTwoColumnLayoutComponent['mobileOrder'];
-    horizontalDistribution?: PuiTwoColumnLayoutComponent['horizontalDistribution'];
+    mobileOrder?: ReturnType<PuiTwoColumnLayoutComponent['mobileOrder']>;
+    horizontalDistribution?: ReturnType<PuiTwoColumnLayoutComponent['horizontalDistribution']>;
 };
 
 const meta: Meta = {

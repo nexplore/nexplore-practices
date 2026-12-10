@@ -1,6 +1,7 @@
 {
     "extends": "../tsconfig.spec.json",
-    "files": [
-        "src/polyfills.ts"
-    ]
+    "compilerOptions": {
+        "strict": true
+    },
+    "files": ["src/polyfills.ts"]
 }

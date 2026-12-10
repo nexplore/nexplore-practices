@@ -292,85 +292,68 @@ The `puiGlobalDirtyGuard` directive provides built-in protection for forms with 
 
 ### Form Components
 
-The library provides a comprehensive set of form components styled according to the Nexplore Practices Tailwind design system:
+The form controls are native [Signal Forms](https://angular.dev/guide/forms/signals/overview) controls
+(`FormValueControl` / `FormCheckboxControl` of `@angular/forms/signals`). Bind them with the `[formField]` directive;
+the `pui-form-field` around a control reads the state of that field (required marker, validation messages, disabled,
+pending). Import the components you use, there are no bundle modules:
 
 ```typescript
-import { Component, inject } from '@angular/core';
-import { ReactiveFormsModule, Validators } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
-import { formGroup } from '@nexplore/practices-ng-forms';
-import { command } from '@nexplore/practices-ng-commands';
 import { HttpClient } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot, required, submit } from '@angular/forms/signals';
+import { command } from '@nexplore/practices-ng-commands';
 import {
-  PracticesTailwindFormComponentsModule,
   PuiButtonDirective,
   PuiFormDirective,
   PuiFormFieldComponent,
   PuiInputDirective,
-  PuiLabelDirective
+  PuiLabelDirective,
+  PuiNoticeDirective,
 } from '@nexplore/practices-ui-tailwind';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-example-form',
-  standalone: true,
   imports: [
-    ReactiveFormsModule,
-    PracticesTailwindFormComponentsModule,
+    FormRoot,
+    FormField,
     PuiFormDirective,
-    PuiButtonDirective
+    PuiFormFieldComponent,
+    PuiLabelDirective,
+    PuiInputDirective,
+    PuiNoticeDirective,
+    PuiButtonDirective,
   ],
   template: `
-    <form [formGroup]="exampleForm" puiForm [enableDirtyFormNavigationGuard]="true">
+    <form [formRoot]="exampleForm" puiForm [enableDirtyFormNavigationGuard]="true">
       <pui-form-field class="w-1/2">
         <label puiLabel>Text Input</label>
-        <input puiInput type="text" [formControl]="exampleForm.controls.textInput"/>
+        <input puiInput type="text" [formField]="exampleForm.textInput" />
         <p puiNotice>Additional information about this field</p>
       </pui-form-field>
 
       <pui-form-field class="w-1/2">
         <label puiLabel>Required Input</label>
-        <input puiInput type="text" [formControl]="exampleForm.controls.requiredInput"/>
+        <input puiInput type="text" [formField]="exampleForm.requiredInput" />
       </pui-form-field>
 
-      <div class="flex gap-2 mt-4">
-        <button
-          puiButton
-          type="submit"
-          variant="primary"
-          [clickCommand]="saveCommand">
-          Submit
-        </button>
-        <button puiButton type="button">Cancel</button>
-      </div>
+      <button puiButton type="button" variant="primary" [clickCommand]="saveCommand">Submit</button>
     </form>
-  `
+  `,
 })
 export class ExampleFormComponent {
   private readonly _httpClient = inject(HttpClient);
 
-  // Use the formGroup builder from @nexplore/practices-ng-forms for improved type safety
-  exampleForm = formGroup.withBuilder(({ control }) => ({
-    textInput: control<string | null>(null),
-    requiredInput: control<string | null>(null)
-  })).withValidation(({dependent}) => ({
-    textInput: [], // No validation
-    requiredInput: [
-      dependent(({textInput}) =>
-        // Example of a dependent validator that requires textInput to be filled
-        // when requiredInput has a specific value
-        value.requiredInput === 'special' && Validators.required
-      })
-    ]
-  }));
+  protected readonly exampleForm = form(signal({ textInput: '', requiredInput: '' }), (path) => {
+    required(path.requiredInput);
+  });
 
-  // Create a form submit command that validates before sending
-  protected readonly saveCommand = command.actionSaveForm(
-    // Reference to the form
-    () => this.exampleForm,
-    // Function to execute with form values after validation
-    async (formValues) => {
-      return await firstValueFrom(this._httpClient.post('/api/submit-data', formValues));
-    }
+  // submit() marks all fields as touched and only runs the action while the form is valid
+  protected readonly saveCommand = command.action(() =>
+    submit(this.exampleForm, async () => {
+      await firstValueFrom(this._httpClient.post('/api/submit-data', this.exampleForm().value()));
+      return undefined;
+    }),
   );
 }
 ```
@@ -378,23 +361,31 @@ export class ExampleFormComponent {
 The form components include:
 
 1. **Unsaved-Changes warning** with the `puiForm` directive
-    - Keeps track of form state and validation
+    - Placed next to Angular's `[formRoot]`
     - Enables dirty form navigation protection with `enableDirtyFormNavigationGuard` property
 
 2. **Form Fields** with `pui-form-field` component
     - Provides consistent field layout and error handling
-    - Supports labels, notices, and validation messaging
+    - Supports labels, notices, and validation messaging: an error is shown with its `message`, otherwise with the
+      translation key `Messages.Validation_<Kind>` (e.g. `Messages.Validation_Required`)
+    - Configure it with `providePracticesTailwind({ forms: { ... } })` or `providePuiFormConfig(...)`, e.g.
+      `hideInvalidIfUntouched`
 
 3. **Input Types**
-    - Text inputs: `<input puiInput type="text">`
+    - Text inputs: `<input puiInput type="text">` and `<textarea puiInput>`
     - Number inputs: `<input puiInput type="number">`
-    - Date inputs: `<input puiInput type="date">`
-    - File inputs: `<input puiInput type="file">`
-    - Select without search: `<select puiInput>`, a native select styled with `appearance: base-select` ([story](./src/lib/select/select.stories.ts))
-    - Select with search, multiple selection, option groups or a `SelectViewSource`: `<pui-combobox puiInput>` ([component](./src/lib/combobox/combobox.component.ts)), see [Selects](#selects)
+    - Date, month and year inputs: `<input puiInput type="date">` (`Date | null`), `type="month"`, `type="year"`
+      (`number | null`). A text that is not a date, or a date outside of `min` / `max`, is reported as parse error of the
+      field (`invalidDatePattern`, `minDate`, `maxDate`)
+    - File inputs: `<input puiInput type="file">` (`File | null`; a string value is shown as file name)
+    - Select without search: `<select puiInput>`, a native select styled with `appearance: base-select`; its value is the
+      `value` string of the selected option ([story](./src/lib/select/select.stories.ts))
+    - Select with search, multiple selection, option groups or a `SelectViewSource`: `<pui-combobox>`
+      ([component](./src/lib/combobox/combobox.component.ts)), see [Selects](#selects)
+    - Calendar: `<pui-calendar>` (`Date | null`)
 
 4. **Checkboxes and Radio Buttons**
-    - Individual checkboxes: `<pui-checkbox>`
+    - Individual checkboxes: `<pui-checkbox>` (`boolean`)
     - Checkbox groups: `<pui-checkbox-group>`
     - Radio button groups: `<pui-radio-button-group>`
 
@@ -404,11 +395,11 @@ The form components include:
     - Button variants: `variant="primary"`, `variant="secondary"`, `variant="danger"`, `variant="danger-primary"`
     - Button sizes: Standard and `large-round` for round buttons
 
-All form components work with both template-driven and reactive forms approaches.
+The controls also work without a form: bind their `value` (or `checked`) model with `[(value)]`.
 
 ### Selects
 
-Two select controls, both styled by `puiInput` inside a `pui-form-field`:
+Two select controls, both styled inside a `pui-form-field`:
 
 - **Native select** (`<select puiInput>`, `PuiSelectDirective`) for a single value from a short static list. It is
   styled with `appearance: base-select` (customizable select, Chromium 135+, Safari 27+). An empty first option is the
@@ -656,8 +647,10 @@ You can provide a custom template for error messages using the `puiIfErrorStatus
 The Status Hub integrates seamlessly with commands, queries, and list view sources from the Practices libraries. You should not use the StatusHubService's register method directly - instead, use the higher-level abstractions:
 
 ```typescript
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
+import { form, submit } from '@angular/forms/signals';
 import { command } from '@nexplore/practices-ng-commands';
+import { firstValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { tableViewSource } from '@nexplore/practices-ng-list-view-source';
 import { formGroup } from '@nexplore/practices-ng-forms';
@@ -684,14 +677,13 @@ export class MyComponent {
         this._httpClient.delete(`/api/items/${id}`),
     );
 
-    // 4. Form submission - validation and status handling built-in
-    protected readonly userForm = formGroup.withBuilder(({ control }) => ({
-        name: control<string>(''),
-        email: control<string>(''),
-    }));
-    protected readonly submitFormCommand = command.actionSaveForm(
-        () => this.userForm,
-        (formValue) => this._httpClient.post('/api/users', formValue),
+    // 4. Form submission - submit() of Signal Forms marks all fields as touched and only runs while the form is valid
+    protected readonly userForm = form(signal({ name: '', email: '' }));
+    protected readonly submitFormCommand = command.action(() =>
+        submit(this.userForm, async () => {
+            await firstValueFrom(this._httpClient.post('/api/users', this.userForm().value()));
+            return undefined;
+        }),
     );
 
     // 5. Data tables - status handling already configured
@@ -937,11 +929,11 @@ Simple search functionality within the current page:
 You can customize with additional options:
 
 ```html
-<!-- With pending state -->
-<pui-inpage-search [pending]="isSearching"> </pui-inpage-search>
+<!-- With loading state -->
+<pui-inpage-search [loading]="isSearching()"> </pui-inpage-search>
 
-<!-- Two-way binding with ngModel -->
-<pui-inpage-search [(ngModel)]="searchTerm" (searchTermChange)="onSearch($event)"> </pui-inpage-search>
+<!-- Two-way binding of the search term (or bind a Signal Forms field with [formField]) -->
+<pui-inpage-search [(value)]="searchTerm"> </pui-inpage-search>
 ```
 
 For more examples, see the [In-page Search stories](./src/lib/inpage-search/inpage-search.stories.ts).

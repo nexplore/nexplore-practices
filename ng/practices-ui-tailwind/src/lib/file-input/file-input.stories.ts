@@ -1,7 +1,7 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { randomAsyncValidator } from '../../stories/util';
+import { PuiStoryFieldComponent } from '../../stories/util';
 import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiNoticeDirective } from '../form-field/notice.directive';
 import { PuiInputDirective } from '../input/input.directive';
@@ -47,31 +47,31 @@ const meta: Meta<Args> = {
                 PuiFileInputDirective,
                 PuiLabelDirective,
                 PuiReadonlyDirective,
+                PuiStoryFieldComponent,
+                FormField,
             ],
         }),
     ],
     render: (args) => ({
         props: {
             ...args,
-            formGroup: new FormGroup({
-                value: new FormControl<File | null>(
-                    {
-                        value: args.value ? new File([], args.value) : null,
-                        disabled: args.disabled,
-                    },
-                    args.required ? [Validators.required] : [],
-                    args.asyncValidator ? [randomAsyncValidator] : [],
-                ),
-            }),
+            fieldConfig: {
+                value: args.value ? new File([], args.value) : null,
+                required: args.required,
+                disabled: args.disabled,
+                asyncValidator: args.asyncValidator,
+            },
         },
         template: `
-        <pui-form-field class="w-1/2" [formGroup]="formGroup" [puiReadonly]="readonly">
+        <pui-story-field [config]="fieldConfig"><ng-template let-field>
+        <pui-form-field class="w-1/2" [puiReadonly]="readonly">
             ${args.label ? '<label puiLabel alwaysVisible="{{labelAlwaysVisible}}">{{label}}</label>' : ''}
             <input puiInput type="file"
-                   formControlName="value"
+                   [formField]="field"
                    [placeholder]="placeholder"/>
             ${args.notice ? '<p puiNotice>{{notice}}</p>' : ''}
-        </pui-form-field>`,
+        </pui-form-field>
+        </ng-template></pui-story-field>`,
     }),
 };
 

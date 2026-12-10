@@ -1,35 +1,53 @@
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { describe, expect, it } from '@jest/globals';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { provideTranslateService } from '@ngx-translate/core';
 import { PuiFormFieldComponent } from '../form-field/form-field.component';
 import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiInputDirective } from '../input/input.directive';
 import { PuiCalendarComponent } from './calendar/calendar.component';
 import { PuiDateInputDirective } from './date-input.directive';
+import { PuiYearInputDirective } from './year-input.directive';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
 @Component({
-    imports: [PuiFormFieldComponent, PuiLabelDirective, PuiInputDirective, PuiDateInputDirective, ReactiveFormsModule],
-    template: `<pui-form-field [formGroup]="form">
-        <label puiLabel>Date</label>
-        <input puiInput type="date" formControlName="date" />
-    </pui-form-field>`,
+    imports: [
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiInputDirective,
+        PuiDateInputDirective,
+        PuiYearInputDirective,
+        FormField,
+    ],
+    template: `<pui-form-field id="date">
+            <label puiLabel>Date</label>
+            <input puiInput type="date" [min]="min" [formField]="dateForm.date" />
+        </pui-form-field>
+        <pui-form-field id="year">
+            <label puiLabel>Year</label>
+            <input puiInput type="year" [formField]="dateForm.year" />
+        </pui-form-field>`,
 })
 class DateInputHostComponent {
-    readonly form = new FormGroup({ date: new FormControl<Date | null>(new Date(2024, 1, 3)) });
+    readonly min = new Date(2020, 0, 1);
+    readonly locked = signal(false);
+    readonly model = signal<{ date: Date | null; year: number | null }>({ date: new Date(2024, 1, 3), year: 2001 });
+    readonly dateForm = form(this.model, (path) => {
+        required(path.date);
+        disabled(path.date, () => this.locked());
+    });
 }
 
 @Component({
-    imports: [PuiCalendarComponent, ReactiveFormsModule],
-    template: `<pui-calendar [formControl]="control" (selectedDateChange)="selected.push($event)" />`,
+    imports: [PuiCalendarComponent, FormField],
+    template: `<pui-calendar [formField]="calendarForm.date" />`,
 })
 class CalendarHostComponent {
-    readonly control = new FormControl<Date | null>(new Date(2024, 1, 3));
-    readonly selected: Date[] = [];
+    readonly model = signal<{ date: Date | null }>({ date: new Date(2024, 1, 3) });
+    readonly calendarForm = form(this.model);
 }
 
 async function settle(fixture: ComponentFixture<unknown>) {
@@ -39,46 +57,114 @@ async function settle(fixture: ComponentFixture<unknown>) {
     }
 }
 
+async function renderDateInput() {
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    const fixture = TestBed.createComponent(DateInputHostComponent);
+    await settle(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    return {
+        fixture,
+        host: fixture.componentInstance,
+        input: (id = 'date') => element.querySelector(`#${id} input`) as HTMLInputElement,
+        errors: (id = 'date') => element.querySelector(`#${id} [id$="-error"]`)?.textContent?.trim() ?? '',
+    };
+}
+
+function enter(input: HTMLInputElement, text: string) {
+    input.value = text;
+    input.dispatchEvent(new Event('change'));
+}
+
 describe('PuiDateInputDirective', () => {
-    it('shows the form value as text and writes the typed date to the form', async () => {
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
-        const fixture = TestBed.createComponent(DateInputHostComponent);
+    it('shows the value of the field as text and writes the entered date to the field', async () => {
+        const { fixture, host, input } = await renderDateInput();
+
+        expect(input().hasAttribute('type')).toBe(false);
+        expect(input().getAttribute('inputmode')).toBe('numeric');
+        expect(input().getAttribute('aria-haspopup')).toBe('dialog');
+        expect(input().value).toBe('03.02.2024');
+
+        enter(input(), '24.12.2025');
+        expect(host.model().date).toEqual(new Date(2025, 11, 24));
+        expect(host.dateForm.date().touched()).toBe(true);
+
+        host.model.update((value) => ({ ...value, date: new Date(2023, 5, 1) }));
         await settle(fixture);
-        const input = (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
-
-        expect(input.hasAttribute('type')).toBe(false);
-        expect(input.getAttribute('inputmode')).toBe('numeric');
-        expect(input.getAttribute('aria-haspopup')).toBe('dialog');
-        expect(input.value).toBe('03.02.2024');
-
-        input.value = '24.12.2025';
-        input.dispatchEvent(new Event('change'));
-
-        expect(fixture.componentInstance.form.value.date).toEqual(new Date(2025, 11, 24));
+        expect(input().value).toBe('01.06.2023');
     });
 
-    it('follows the disabled state of the control', async () => {
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
-        const fixture = TestBed.createComponent(DateInputHostComponent);
+    it('reports a text that is not a date as parse error of the field', async () => {
+        const { fixture, host, input, errors } = await renderDateInput();
+
+        enter(input(), '24.12.');
         await settle(fixture);
 
-        fixture.componentInstance.form.disable();
+        expect(host.model().date).toBeNull();
+        expect(host.dateForm.date().invalid()).toBe(true);
+        expect(errors()).toContain('Messages.Validation_InvalidDatePattern');
+        // The format is a parameter of the message
+        const [error] = host.dateForm.date().errors() as Array<{ kind: string; format?: string }>;
+        // Without translations the format is the translation key of the placeholder
+        expect([error.kind, error.format]).toEqual(['invalidDatePattern', 'Practices.Labels_DatePicker_Placeholder']);
+        expect(input().value).toBe('24.12.');
+
+        enter(input(), '1.1.2024');
+        await settle(fixture);
+        expect(host.model().date).toEqual(new Date(2024, 0, 1));
+        expect(errors()).toBe('');
+        // A valid entry is shown in the canonical format
+        expect(input().value).toBe('01.01.2024');
+    });
+
+    it('reports a date before min as parse error of the field', async () => {
+        const { fixture, host, input, errors } = await renderDateInput();
+
+        enter(input(), '31.12.2019');
         await settle(fixture);
 
-        expect(((fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement).disabled).toBe(true);
+        expect(host.model().date).toEqual(new Date(2019, 11, 31));
+        expect(errors()).toContain('Messages.Validation_MinDate');
+    });
+
+    it('shows the required error when the text is removed', async () => {
+        const { fixture, host, input, errors } = await renderDateInput();
+
+        enter(input(), '');
+        await settle(fixture);
+
+        expect(host.model().date).toBeNull();
+        expect(errors()).toContain('Messages.Validation_Required');
+    });
+
+    it('follows the disabled state of the field', async () => {
+        const { fixture, host, input } = await renderDateInput();
+
+        host.locked.set(true);
+        await settle(fixture);
+
+        expect(input().disabled).toBe(true);
+        expect(input('year').disabled).toBe(false);
+    });
+
+    it('writes the year as number', async () => {
+        const { host, input } = await renderDateInput();
+        expect(input('year').value).toBe('2001');
+
+        enter(input('year'), '1999');
+
+        expect(host.model().year).toBe(1999);
     });
 });
 
 describe('PuiCalendarComponent', () => {
-    it('selects the clicked date, without reporting a change for the written form value', async () => {
+    it('writes the clicked date to the field, without changing the field for the initial value', async () => {
         TestBed.configureTestingModule({ providers: [provideTranslateService()] });
         const fixture = TestBed.createComponent(CalendarHostComponent);
         await settle(fixture);
-        const { control, selected } = fixture.componentInstance;
+        const { calendarForm, model } = fixture.componentInstance;
         const calendar = (fixture.nativeElement as HTMLElement).querySelector('pui-calendar') as HTMLElement;
 
-        expect(selected).toEqual([]);
-        expect(control.dirty).toBe(false);
+        expect(calendarForm.date().dirty()).toBe(false);
         expect(calendar.id).toBeTruthy();
         expect(calendar.getAttribute('tabindex')).toBe('0');
         expect(calendar.getAttribute('aria-labelledby')).toBe(`${calendar.id}-timeperiod`);
@@ -90,7 +176,8 @@ describe('PuiCalendarComponent', () => {
         day.click();
         await settle(fixture);
 
-        expect(control.value).toEqual(new Date(2024, 1, 10));
-        expect(selected).toEqual([new Date(2024, 1, 10)]);
+        expect(model().date).toEqual(new Date(2024, 1, 10));
+        expect(calendarForm.date().dirty()).toBe(true);
+        expect(calendarForm.date().touched()).toBe(true);
     });
 });

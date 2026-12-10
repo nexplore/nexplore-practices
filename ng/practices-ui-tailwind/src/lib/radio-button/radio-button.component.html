@@ -11,7 +11,7 @@
             [id]="inputId()"
             [name]="group.groupName()"
             [checked]="checked()"
-            [required]="group.required()"
+            [required]="group.isRequired()"
             [disabled]="group.disabled()"
             (change)="select()"
             (blur)="group.markAsTouched()"

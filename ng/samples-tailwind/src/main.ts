@@ -8,7 +8,6 @@ import { providePractices } from '@nexplore/practices-ui';
 import { providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
-import { removeValidatorsOnReadonlyFieldsBehavior } from '@nexplore/practices-ng-forms';
 import { AppComponent } from './app/app.component';
 import { APP_ROUTES } from './app/app.routes';
 
@@ -37,10 +36,6 @@ bootstrapApplication(AppComponent, {
                 localize: true,
             },
         }),
-        providePracticesTailwind({
-            forms: {
-                behaviors: [removeValidatorsOnReadonlyFieldsBehavior()],
-            },
-        }),
+        providePracticesTailwind(),
     ],
 });

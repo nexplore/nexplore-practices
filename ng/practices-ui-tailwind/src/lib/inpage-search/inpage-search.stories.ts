@@ -22,7 +22,7 @@ const meta: Meta<Args> = {
             ...args,
         },
         template: `
-        <pui-inpage-search [placeholder]="placeholder" [pending]="pending" [label]="label"></pui-inpage-search>`,
+        <pui-inpage-search [placeholder]="placeholder" [loading]="pending" [label]="label"></pui-inpage-search>`,
     }),
 };
 

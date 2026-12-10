@@ -1,7 +1,6 @@
-import { DestroyRef, Directive, ElementRef, OnInit, computed, effect, inject, input } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NgControl } from '@angular/forms';
-import { FormFieldService } from '../form-field/form-field.service';
+import { Directive, ElementRef, OnInit, computed, effect, inject, input, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormFieldService, connectFormField } from '../form-field/form-field.service';
 
 const className =
     'bg-bglight disabled:bg-light-gray w-full border scrollbar-thin border-l-pui-controlinvalidbordersize border-solid pl-6 pr-pui-controlsize text-foreground placeholder:text-dark-gray placeholder-shown:text-dark-gray';
@@ -14,6 +13,8 @@ const invalidClassNames = 'border-red placeholder-shown:border-l-pui-controlinva
 
 /**
  * Connects an `<input>` or `<textarea>` (or, with `puiInputGeneric`, any element) with its `pui-form-field`.
+ *
+ * Bind the field with the Signal Forms `[formField]` directive: `<input puiInput [formField]="form.name" />`.
  */
 @Directive({
     selector: 'input[puiInput], textarea[puiInput], [puiInputGeneric]',
@@ -28,9 +29,7 @@ const invalidClassNames = 'border-red placeholder-shown:border-l-pui-controlinva
 })
 export class PuiInputDirective implements OnInit {
     private readonly _elementRef = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
-    private readonly _ngControl = inject(NgControl, { self: true });
     private readonly _formFieldService = inject(FormFieldService);
-    private readonly _destroyRef = inject(DestroyRef);
 
     readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
 
@@ -42,8 +41,8 @@ export class PuiInputDirective implements OnInit {
     readonly placeholder = input<string>();
 
     protected readonly fieldId = toSignal(this._formFieldService.id$, { requireSync: true });
-    protected readonly required = toSignal(this._formFieldService.isRequired$, { initialValue: false });
-    private readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
+    protected readonly required = this._formFieldService.requiredSignal;
+    private readonly _displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
 
     /** Displays the label as placeholder, until focused, then switches to the actual placeholder (if defined) */
     protected readonly fieldPlaceholder = toSignal(this._formFieldService.placeholder$);
@@ -65,6 +64,16 @@ export class PuiInputDirective implements OnInit {
     );
 
     constructor() {
+        connectFormField();
+
+        // Formats the value while typing
+        effect(() => {
+            const value = this._formFieldService.valueSignal();
+            if (this.valueFormatter() && typeof value === 'string') {
+                untracked(() => this._formatValue(value));
+            }
+        });
+
         // Only forwards values that were actually bound, so the form field keeps its generated id / no placeholder otherwise.
         effect(() => {
             const id = this.id();
@@ -82,14 +91,6 @@ export class PuiInputDirective implements OnInit {
         if (id !== undefined) this._formFieldService.setId(id);
         const placeholder = this.placeholder();
         if (placeholder !== undefined) this._formFieldService.setElementPlaceholder(placeholder);
-
-        this._formFieldService.registerNgControl(this._ngControl, this._elementRef.nativeElement);
-
-        if (this.valueFormatter()) {
-            this._formFieldService.value$
-                .pipe(takeUntilDestroyed(this._destroyRef))
-                .subscribe((value: string) => this._formatValue(value));
-        }
     }
 
     protected onBlur() {
@@ -111,7 +112,10 @@ export class PuiInputDirective implements OnInit {
 
         const element = this._elementRef.nativeElement;
         const cursorPos = element.selectionStart;
-        this._ngControl.control?.setValue(formattedValue);
+        // Writes the element right away (the form writes it again with the next change detection), so the cursor
+        // can be placed now
+        element.value = formattedValue;
+        this._formFieldService.stateSignal()?.value.set(formattedValue);
 
         if (cursorPos != null) {
             // Moves the cursor by the number of characters the formatter added before it.

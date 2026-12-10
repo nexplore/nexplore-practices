@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Provider } from '@angular/core';
 import { provideDirtyGuard } from '@nexplore/practices-ng-dirty-guard';
-import { provideFormStateConfig } from '@nexplore/practices-ng-forms';
-import { FORM_CONFIG, FormConfig } from './lib/form/form.config';
+import { provideFormStateConfig } from '@nexplore/practices-ng-forms/signal-forms';
+import { FormConfig, providePuiFormConfig } from './lib/form/form.config';
 import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './lib/popup/types';
 
 export type PracticesTailwindConfig = {
@@ -28,10 +28,8 @@ export const providePracticesTailwind = (config?: PracticesTailwindConfig): Prov
     ];
 
     if (config?.forms) {
-        providers.push({
-            provide: FORM_CONFIG,
-            useValue: config.forms,
-        });
+        // Merged with the defaults, so a partial config is enough
+        providers.push(providePuiFormConfig(config.forms));
     }
 
     if (config?.forms && (config.forms.invalidElementSelector || config.forms.dirtyElementSelector)) {

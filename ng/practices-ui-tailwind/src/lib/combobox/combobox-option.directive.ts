@@ -11,7 +11,7 @@ export interface PuiComboboxOptionContext<T> {
  * Custom content of the options of a `pui-combobox`.
  *
  * ```html
- * <pui-combobox puiInput [items]="people" bindLabel="name" bindValue="id" formControlName="person">
+ * <pui-combobox [items]="people" bindLabel="name" bindValue="id" [formField]="form.person">
  *     <ng-template puiComboboxOption let-person>{{ person.name }} <small>{{ person.email }}</small></ng-template>
  * </pui-combobox>
  * ```

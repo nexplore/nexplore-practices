@@ -3,7 +3,8 @@
     "compilerOptions": {
         "types": ["node"],
         "allowSyntheticDefaultImports": true,
-        "resolveJsonModule": true
+        "resolveJsonModule": true,
+        "strictNullChecks": true
     },
     "exclude": ["../src/test.ts", "../src/**/*.spec.ts"],
     "include": ["../src/**/*", "./preview.ts"],

@@ -21,10 +21,10 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
 import { Listbox, Option } from '@angular/aria/listbox';
 import { OverlayModule } from '@angular/cdk/overlay';
-import { ControlValueAccessor, NgControl } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { distinctUntilChanged, map, of, skip, switchMap, timer } from 'rxjs';
-import { FormFieldService } from '../form-field/form-field.service';
+import { connectFormField, FormFieldService } from '../form-field/form-field.service';
 import { FORM_CONFIG } from '../form/form.config';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
@@ -54,12 +54,15 @@ let nextId = 0;
  * ```html
  * <pui-form-field>
  *     <label puiLabel>Food</label>
- *     <pui-combobox puiInput [items]="foods" bindLabel="name" bindValue="id" formControlName="food" />
+ *     <pui-combobox [items]="foods" bindLabel="name" bindValue="id" [formField]="form.food" />
  * </pui-form-field>
  *
  * <!-- items, label, value and search from a SelectViewSource -->
- * <pui-combobox puiInput [puiSelectViewSource]="foodSource" [multiple]="true" formControlName="foods" />
+ * <pui-combobox [puiSelectViewSource]="foodSource" [multiple]="true" [formField]="form.foods" />
  * ```
+ *
+ * It is a Signal Forms `FormValueControl`: the value is a value of an item (or `null`) or, with `multiple`, an array
+ * of values.
  *
  * For a plain single selection without search, a native `<select puiInput>` is enough.
  */
@@ -84,8 +87,7 @@ let nextId = 0;
         '(focusout)': 'onFocusout($event)',
     },
 })
-export class PuiComboboxComponent<T = any> implements ControlValueAccessor, AfterViewInit {
-    private readonly _ngControl = inject(NgControl, { self: true, optional: true });
+export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>, AfterViewInit {
     private readonly _formFieldService = inject(FormFieldService, { optional: true });
     private readonly _translate = inject(TranslateService);
     private readonly _config = inject(FORM_CONFIG, { optional: true });
@@ -134,6 +136,15 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
 
     readonly useSearchIconIfSearchable = input<boolean>(this._config?.useSearchIconIfSelectSearchable ?? false);
 
+    /** The value: a value of an item (or `null`) or, with `multiple`, an array of values. */
+    readonly value = model<unknown>(null);
+
+    /** Whether the combobox is disabled (set by the field when bound with `[formField]`). */
+    readonly disabled = input(false);
+
+    /** Emits when the focus leaves the combobox, which marks the field as touched. */
+    readonly touch = output<void>();
+
     /** Whether the options are shown. */
     readonly expanded = model(false);
 
@@ -148,7 +159,6 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
 
     protected readonly baseId = `pui-combobox-${nextId++}`;
     protected readonly searchTerm = signal('');
-    protected readonly disabled = signal(false);
 
     private readonly _formFieldId = toSignal(this._formFieldService?.id$ ?? of(null), { requireSync: true });
     protected readonly inputId = computed(() => this._formFieldId() ?? this.baseId + '-input');
@@ -156,22 +166,14 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
         const id = this._formFieldId();
         return id ? [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ') : null;
     });
-    protected readonly required = toSignal(this._formFieldService?.isRequired$ ?? of(false), { initialValue: false });
-    protected readonly displayAsInvalid = toSignal(this._formFieldService?.displayAsInvalid$ ?? of(false), {
-        initialValue: false,
-    });
+    protected readonly isRequired = computed(() => !!this._formFieldService?.requiredSignal());
+    protected readonly displayAsInvalid = computed(() => !!this._formFieldService?.displayAsInvalidSignal());
     protected readonly formFieldPlaceholder = toSignal(this._formFieldService?.placeholder$ ?? of(null), {
         initialValue: null,
     });
 
-    /** The form value: a value (or `null`) or, with `multiple`, an array of values. */
-    private readonly _value = signal<unknown>(null);
-
     /** Items that were selected or resolved before, so their labels stay known when they are not loaded anymore. */
     private readonly _knownItems = signal(new Map<unknown, T>());
-
-    private _onChange: (value: unknown) => void = () => undefined;
-    private _onTouched: () => void = () => undefined;
 
     private readonly _viewSourceData = toSignal(
         toObservable(this.viewSource).pipe(switchMap((source) => (source ? source.pageData$ : of(null)))),
@@ -199,7 +201,7 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
     );
 
     private readonly _values = computed<unknown[]>(() => {
-        const value = this._value();
+        const value = this.value();
         if (this.multiple()) return Array.isArray(value) ? value : value == null ? [] : [value];
         return value == null ? [] : [value];
     });
@@ -260,9 +262,9 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
         this.multiple() && this.selectedItems().length ? '' : (this.formFieldPlaceholder() ?? this.placeholder() ?? ''),
     );
 
-    constructor() {
-        if (this._ngControl) this._ngControl.valueAccessor = this;
+    private readonly _formField = connectFormField();
 
+    constructor() {
         toObservable(this.searchTerm)
             .pipe(
                 skip(1),
@@ -308,11 +310,15 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
         });
 
         effect(() => {
-            const clearable = this.clearable() && isDefinedAndNotEmptyArray(this._value());
+            const clearable = this.clearable() && isDefinedAndNotEmptyArray(this.value());
             untracked(() => this._formFieldService?.setClearable(clearable));
         });
 
         this._formFieldService?.clear$.pipe(takeUntilDestroyed()).subscribe(() => this.clear());
+
+        effect(() => {
+            if (this.disabled()) untracked(() => this.expanded.set(false));
+        });
 
         afterRenderEffect(() => {
             if (this.expanded()) this._listbox()?.scrollActiveItemIntoView();
@@ -322,8 +328,10 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
     ngAfterViewInit() {
         const formField = this._formFieldService;
         if (!formField) return;
-        const trigger = this._combobox()?.element ?? this.trigger().nativeElement;
-        if (this._ngControl) formField.registerNgControl(this._ngControl, trigger);
+        // The input (not the host element) gets the focus, the form field switches the placeholder on its focus
+        if (this._formField) {
+            formField.registerFormField(this._formField, this._combobox()?.element ?? this.trigger().nativeElement);
+        }
         formField.setReadonlyValueFunction(() => this.selectedLabel());
 
         const searchIcon = this.useSearchIconIfSearchable() && this.isSearchable();
@@ -334,23 +342,6 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
         if (this.isSearchable()) {
             formField.setFocusedPlaceholder(this._translate.instant('Practices.Labels_Select_SearchText'));
         }
-    }
-
-    writeValue(value: unknown): void {
-        this._value.set(this.multiple() ? (Array.isArray(value) ? [...value] : value == null ? [] : [value]) : value);
-    }
-
-    registerOnChange(fn: (value: unknown) => void): void {
-        this._onChange = fn;
-    }
-
-    registerOnTouched(fn: () => void): void {
-        this._onTouched = fn;
-    }
-
-    setDisabledState(isDisabled: boolean): void {
-        this.disabled.set(isDisabled);
-        if (isDisabled) this.expanded.set(false);
     }
 
     /** Removes the selection. */
@@ -428,15 +419,13 @@ export class PuiComboboxComponent<T = any> implements ControlValueAccessor, Afte
     onFocusout(event: FocusEvent) {
         const next = event.relatedTarget as Node | null;
         if (next && this._elementRef.nativeElement.contains(next)) return;
-        this._onTouched();
-        this._formFieldService?.markAsTouched();
+        this.touch.emit();
     }
 
     private _setValues(values: unknown[]) {
         const unique = values.filter((value, index) => values.indexOf(value) === index);
         const value = this.multiple() ? unique : (unique[0] ?? null);
-        this._value.set(value);
-        this._onChange(value);
+        this.value.set(value);
     }
 
     /** Without `bindValue` the value is the item itself; with it, an unknown value has no item (yet). */

@@ -147,7 +147,7 @@ export class DateService {
     }
 
     getMonthsFormat(): FormattedDate[] {
-        const months = [];
+        const months: FormattedDate[] = [];
         for (let i = 0; i < 12; i++) {
             const month = set(startOfYear(new Date()), { month: i });
             months[i] = {
@@ -166,7 +166,7 @@ export class DateService {
     }
 
     getWeekdaysFormat(): FormattedDate[] {
-        const days = [];
+        const days: FormattedDate[] = [];
         for (let i = 0; i < 7; i++) {
             const localeOptions = { locale: this.locale };
             const item = setDay(startOfWeek(new Date(), localeOptions), i, localeOptions);

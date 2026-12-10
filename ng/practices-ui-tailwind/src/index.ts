@@ -71,8 +71,8 @@ export * from './lib/form-field/notice.directive';
 
 export * from './lib/readonly-label-value/readonly-label-value.component';
 
-export { PuiMarkControlService as MarkControlService, PuiFormDirective } from '@nexplore/practices-ng-forms';
 export * from './lib/form/form.config';
+export * from './lib/form/form.directive';
 
 export * from './lib/file-input/file-input.directive';
 
@@ -176,7 +176,6 @@ export * from './lib/util/sticky.directive';
 
 export * from './lib/util/add-title-if-ellipsis.directive';
 export * from './lib/util/constants';
-export * from './lib/util/form.utils';
 export * from './lib/util/utils';
 
 export {
@@ -187,11 +186,3 @@ export {
     normalizeUrlForComparision,
     type PuiMetaRouteMatch,
 } from './lib/util/router.utils';
-
-export * from './default.module';
-export * from './dialog.module';
-export * from './flyout.module';
-export * from './form.module';
-export * from './select.module';
-export * from './shell.module';
-export * from './table.module';

@@ -9,26 +9,26 @@
     </h2>
     <h3 puiModalSubtitle>{{ data.type }}</h3>
     <div puiModalContent>
-        <form [formGroup]="form">
+        <form [formRoot]="detailForm">
             <pui-form-field>
                 <label puiLabel>Name</label>
-                <input puiInput type="text" formControlName="name" [placeholder]="'Search'" />
+                <input puiInput type="text" [formField]="detailForm.name" [placeholder]="'Search'" />
             </pui-form-field>
 
             <pui-form-field>
                 <label puiLabel>Active</label>
-                <select puiInput formControlName="active">
+                <select puiInput [formField]="detailForm.active">
                     @for (item of activeItems; track item.label) {
-                        <option [ngValue]="item.value">{{ item.label }}</option>
+                        <option [value]="item.value">{{ item.label }}</option>
                     }
                 </select>
             </pui-form-field>
 
             <pui-form-field>
                 <label puiLabel>Type</label>
-                <select puiInput formControlName="type">
+                <select puiInput [formField]="detailForm.type">
                     @for (item of typeItems; track item.label) {
-                        <option [ngValue]="item.value">{{ item.label }}</option>
+                        <option [value]="item.value">{{ item.label }}</option>
                     }
                 </select>
             </pui-form-field>

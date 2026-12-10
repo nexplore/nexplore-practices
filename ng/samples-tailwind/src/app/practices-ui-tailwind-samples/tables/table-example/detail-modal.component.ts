@@ -1,12 +1,13 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
-import { Component, inject } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import {
-    PracticesTailwindDefaultModule,
-    PracticesTailwindFormComponentsModule,
     PuiButtonDirective,
+    PuiFormFieldComponent,
     PuiIconEnumerationComponent,
+    PuiInputDirective,
+    PuiLabelDirective,
     PuiModalComponent,
     PuiModalContentDirective,
     PuiModalFooterActionDirective,
@@ -28,8 +29,11 @@ import { SampleListEntry, SampleType } from './table-example.component';
         PuiModalFooterActionDirective,
         PuiButtonDirective,
         PuiIconEnumerationComponent,
-        PracticesTailwindDefaultModule,
-        PracticesTailwindFormComponentsModule,
+        FormRoot,
+        FormField,
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiInputDirective,
         PuiSelectDirective,
     ],
 })
@@ -37,17 +41,14 @@ export class AppTableDetailModalComponent {
     dialogRef = inject(DialogRef);
     data = inject<SampleListEntry>(DIALOG_DATA);
 
-    private readonly _formBuilder = inject(FormBuilder);
-
-    readonly form = this._formBuilder.group({
-        name: this._formBuilder.control<string>(this.data.name),
-        type: this._formBuilder.control<string>(this.data.type),
-        active: this._formBuilder.control<boolean>(this.data.active),
-    });
+    // Native selects hold the value strings of their options
+    readonly detailForm = form(
+        signal({ name: this.data.name, type: this.data.type as string, active: String(this.data.active) }),
+    );
 
     readonly activeItems = [
-        { label: 'Active', value: true },
-        { label: 'Inactive', value: false },
+        { label: 'Active', value: 'true' },
+        { label: 'Inactive', value: 'false' },
     ];
 
     readonly typeItems = [

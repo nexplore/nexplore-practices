@@ -1,4 +1,3 @@
-import { FormsModule } from '@angular/forms';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiHideIfEmptyTextDirective } from './hide-if-empty-text.directive';
 import { ComponentWithEntraceAnimation } from './hide-if-empty-text.stories.with-entrance-animation';
@@ -9,17 +8,17 @@ const meta: Meta<Args> = {
     title: 'PUIBE/hide-if-empty-text',
     decorators: [
         moduleMetadata({
-            imports: [PuiHideIfEmptyTextDirective, FormsModule, ComponentWithEntraceAnimation],
+            imports: [PuiHideIfEmptyTextDirective, ComponentWithEntraceAnimation],
         }),
     ],
     render: (args) => {
         return {
             props: {
                 ...args,
-                model: '',
+                content: '',
             },
             template: `<div>
-                <textarea [(ngModel)]="content" placeholder="Type here..." ></textarea>
+                <textarea #text [value]="content" (input)="content = text.value" placeholder="Type here..." ></textarea>
 
                 <br/>
                 <p>Content goes here (always visible)</p>

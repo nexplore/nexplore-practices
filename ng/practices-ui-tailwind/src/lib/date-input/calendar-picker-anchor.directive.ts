@@ -235,7 +235,7 @@ export class PuiCalendarPickerAnchorDirective {
         initiator: 'button' | 'keyboard',
     ): OutputRefSubscription[] {
         return [
-            calendar.selectedDateChange.subscribe((date) => this._setNewDate(date)),
+            calendar.value.subscribe((date) => date && this._setNewDate(date)),
             calendar.clickDate.subscribe(() => {
                 this.closeOverlay();
                 this._elementRef.nativeElement.focus();

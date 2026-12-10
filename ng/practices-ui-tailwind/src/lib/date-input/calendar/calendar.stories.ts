@@ -1,4 +1,7 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
+import { PuiStoryFieldComponent } from '../../../stories/util';
+import { PuiFormFieldComponent } from '../../form-field/form-field.component';
+import { PuiLabelDirective } from '../../form-field/label.directive';
 import { ArgTypes, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiCalendarFlyoutComponent } from './calendar-flyout.component';
 
@@ -77,12 +80,21 @@ const meta: Meta<Args> = {
     ),
     decorators: [
         moduleMetadata({
-            imports: [PuiCalendarFlyoutComponent, PuiCalendarComponent],
+            imports: [
+                PuiCalendarFlyoutComponent,
+                PuiCalendarComponent,
+                PuiFormFieldComponent,
+                PuiLabelDirective,
+                PuiStoryFieldComponent,
+                FormField,
+            ],
         }),
     ],
     render: (args) => ({
         props: {
             ...args,
+            // The calendar parses texts like '01.12.2020' as well
+            value: args.selectedDate === 'none' ? null : args.selectedDate,
         },
         template: `
         <pui-calendar 
@@ -90,9 +102,9 @@ const meta: Meta<Args> = {
             viewMode="${args.viewMode ?? 'date'}"
             selectionMode="${args.selectionMode ?? 'date'}"
             [allowedViewModes]="allowedViewModes" 
-            selectedDate="${args.selectedDate}" 
-            [min]="min"
-            [max]="max"
+            [(value)]="value" 
+            [minDate]="min"
+            [maxDate]="max"
             [hideWeekLabels]="${args.hideWeekLabels}" ></pui-calendar>`,
     }),
 };
@@ -116,21 +128,17 @@ export const Year: Story = {
 export const WithFormField: Story = {
     args: {},
     render: (args) => ({
-        props: {
-            ...args,
-            formGroup: new FormGroup({
-                value: new FormControl(null, Validators.required),
-            }),
-        },
+        props: args,
         template: `
-        <pui-form-field class="w-96" [formGroup]="formGroup">
+        <pui-story-field [config]="{ value: null, required: true, disabled: ${args.disabled} }"><ng-template let-field>
+        <pui-form-field class="w-96">
             <label puiLabel>Datepicker in form field (NOT SUPPORTED YET)</label>
             <pui-calendar 
-                [disabled]="${args.disabled}" 
-                [min]="min"
-                [max]="max"
-                formControlName="value" ></pui-calendar>
+                [minDate]="min"
+                [maxDate]="max"
+                [formField]="field" ></pui-calendar>
         </pui-form-field>
+        </ng-template></pui-story-field>
        `,
     }),
 };

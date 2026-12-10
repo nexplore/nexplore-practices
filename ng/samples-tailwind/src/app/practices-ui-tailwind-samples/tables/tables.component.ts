@@ -37,7 +37,7 @@ function generateItem<TItem>(i: number) {
 }
 
 function generateSampleData<TItem = SampleModel>(size: number, generateItemFn = generateItem<TItem>) {
-    const data = [];
+    const data: TItem[] = [];
     for (let i = 0; i < size; i++) {
         data.push(generateItemFn(i));
     }
@@ -52,13 +52,15 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
 ) => {
     let data = generateSampleData(size, generateItemFn);
 
-    if (params.orderings && params.orderings.length > 0) {
+    const ordering = params.orderings?.[0];
+    if (ordering) {
+        const field = ordering.field as keyof TItem;
         data = data.sort((a, b) => {
-            return params.orderings[0].direction === OrderDirection.Asc
-                ? a[params.orderings[0].field] > b[params.orderings[0].field]
+            return ordering.direction === OrderDirection.Asc
+                ? a[field] > b[field]
                     ? 1
                     : -1
-                : b[params.orderings[0].field] > a[params.orderings[0].field]
+                : b[field] > a[field]
                   ? 1
                   : -1;
         });
@@ -66,7 +68,7 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
 
     if (params.filter) {
         data = data.filter((d) => {
-            return Object.entries(params.filter).every(([key, value]) =>
+            return Object.entries(params.filter as object).every(([key, value]) =>
                 value === null ? true : d[key]?.toString()?.includes(value?.toString()),
             );
         });

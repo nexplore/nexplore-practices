@@ -73,7 +73,9 @@ const queryAll = <T extends Element = HTMLElement>(fixture: ComponentFixture<unk
     Array.from(fixture.nativeElement.querySelectorAll(selector)) as T[];
 
 describe('PuiTableComponent', () => {
-    afterEach(() => TestBed.resetTestingModule());
+    afterEach(() => {
+        TestBed.resetTestingModule();
+    });
 
     it('renders columns, applies column inputs to the view source, pages and sorts the view source', async () => {
         @Component({

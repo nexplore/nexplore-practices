@@ -1,5 +1,14 @@
+// The schematics compile without `strict` (see tsconfig.schematics.json), so do their specs
+const baseConfig = require('./jest.config.js');
+
 module.exports = {
-    ...require('./jest.config.js'),
+    ...baseConfig,
+    transform: {
+        '^.+\\.(ts|mjs|js|html)$': [
+            'jest-preset-angular',
+            { tsconfig: '<rootDir>/tsconfig.schematics.spec.json', stringifyContentPathRegex: '\\.(html|svg)$' },
+        ],
+    },
     testEnvironment: 'node',
     testPathIgnorePatterns: [],
     testMatch: ['<rootDir>/schematics/**/*.spec.ts'],

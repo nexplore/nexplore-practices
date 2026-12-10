@@ -1,7 +1,7 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormField } from '@angular/forms/signals';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiReadonlyDirective } from '../../index';
-import { randomAsyncValidator } from '../../stories/util';
+import { PuiStoryFieldComponent } from '../../stories/util';
 import { PuiCalendarFlyoutComponent } from '../date-input/calendar/calendar-flyout.component';
 import { PuiDateInputDirective } from '../date-input/date-input.directive';
 import { PuiLabelDirective } from '../form-field/label.directive';
@@ -10,12 +10,12 @@ import { PuiFormFieldComponent } from './../form-field/form-field.component';
 import { PuiInputDirective } from './input.directive';
 
 type Args = {
-    value?: string | number;
+    value?: string | number | null;
     label?: string;
     required?: boolean;
     disabled?: boolean;
     notice?: string;
-    placeholder?: string;
+    placeholder?: string | null;
     inputType?: 'text' | 'number' | 'date' | 'textarea' | 'file';
     asyncValidator?: boolean;
     labelAlwaysVisible?: boolean;
@@ -81,6 +81,8 @@ const meta: Meta<Args> = {
 
                 PuiDateInputDirective,
                 PuiCalendarFlyoutComponent,
+                PuiStoryFieldComponent,
+                FormField,
             ],
         }),
     ],
@@ -92,11 +94,11 @@ const meta: Meta<Args> = {
                         ? `[readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder"`
                         : ''
                 }
-                [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [puiReadonly]="readonly" class="w-1/2" [formGroup]="formGroup">
+                [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [puiReadonly]="readonly" class="w-1/2">
                 <label puiLabel [alwaysVisible]="${args.labelAlwaysVisible}">${args.label}</label>
                 <input puiInput type="${args.inputType}" 
                     ${args.placeholder ? `[placeholder]="placeholder"` : ''}
-                    formControlName="value" 
+                    [formField]="field" 
                     [valueFormatter]="valueFormatter" />
                 ${args.notice ? '<p puiNotice>{{notice}}</p>' : ''}
             </pui-form-field>`;
@@ -108,28 +110,32 @@ const meta: Meta<Args> = {
                         ? `[readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder"`
                         : ''
                 }
-                [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [puiReadonly]="readonly" class="w-1/2" [formGroup]="formGroup">
+                [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [puiReadonly]="readonly" class="w-1/2">
                 <label puiLabel [alwaysVisible]="${args.labelAlwaysVisible}">${args.label}</label>
                 <textarea puiInput
                     ${args.placeholder ? `[placeholder]="placeholder"` : ''}
-                    formControlName="value">
+                    [formField]="field">
                 </textarea>
                 ${args.notice ? '<p puiNotice>{{notice}}</p>' : ''}
             </pui-form-field>`;
 
+        // Text fields hold strings, number and date fields `null` while empty
+        const emptyValue = args.inputType === 'number' || args.inputType === 'date' ? null : '';
+
         return {
             props: {
                 ...args,
-                formGroup: new FormGroup({
-                    value: new FormControl(
-                        { value: args.value, disabled: args.disabled },
-                        args.required ? [Validators.required] : [],
-                        args.asyncValidator ? [randomAsyncValidator] : [],
-                    ),
-                }),
+                fieldConfig: {
+                    value: args.value ?? emptyValue,
+                    required: args.required,
+                    disabled: args.disabled,
+                    asyncValidator: args.asyncValidator,
+                },
                 valueFormatter: args.useValueFormatter ? SVNrFormatter : undefined,
             },
-            template: args.inputType === 'textarea' ? textarea : input,
+            template: `<pui-story-field [config]="fieldConfig"><ng-template let-field>${
+                args.inputType === 'textarea' ? textarea : input
+            }</ng-template></pui-story-field>`,
         };
     },
 };

@@ -53,22 +53,22 @@ export class PuiCheckboxGroupComponent {
     /** Whether the group is marked as optional: none of its checkboxes is required. */
     protected readonly isOptional = computed(() => {
         const checkboxes = this._checkboxes();
-        return !this.hideOptional() && checkboxes.length > 0 && checkboxes.every((checkbox) => !checkbox.required());
+        return !this.hideOptional() && checkboxes.length > 0 && checkboxes.every((checkbox) => !checkbox.isRequired());
     });
 
     protected readonly displayAsInvalid = computed(() =>
         this._checkboxes().some((checkbox) => checkbox.displayAsInvalid()),
     );
 
-    protected readonly pending = computed(() => this._checkboxes().some((checkbox) => checkbox.pending()));
+    protected readonly pending = computed(() => this._checkboxes().some((checkbox) => checkbox.isPending()));
 
-    protected readonly dirty = computed(() => this._checkboxes().some((checkbox) => checkbox.dirty()));
+    protected readonly dirty = computed(() => this._checkboxes().some((checkbox) => checkbox.isDirty()));
 
     /** The validation messages of all checkboxes, each key once. */
     protected readonly errors = computed(() => {
         const messages = new Map<string, PuiValidationMessage>();
         for (const checkbox of this._checkboxes()) {
-            for (const message of checkbox.errors()) {
+            for (const message of checkbox.validationMessages()) {
                 if (!messages.has(message.key)) messages.set(message.key, message);
             }
         }
@@ -77,7 +77,7 @@ export class PuiCheckboxGroupComponent {
 
     protected readonly isReadonly = computed(() => !!this._readonlyDirective?.isReadonlySignal());
 
-    /** Marks the form controls of all checkboxes as touched. */
+    /** Marks the fields of all checkboxes as touched. */
     markAsTouched() {
         this._checkboxes().forEach((checkbox) => checkbox.markAsTouched());
     }

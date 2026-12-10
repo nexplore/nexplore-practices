@@ -1,7 +1,6 @@
 import { Directive, ElementRef, OnInit, computed, effect, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NgControl } from '@angular/forms';
-import { FormFieldService } from '../form-field/form-field.service';
+import { FormFieldService, connectFormField } from '../form-field/form-field.service';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
 
 const className =
@@ -19,16 +18,17 @@ const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-tra
  * ```html
  * <pui-form-field>
  *     <label puiLabel>Country</label>
- *     <select puiInput formControlName="country">
- *         <option [ngValue]="null"></option>
- *         @for (country of countries; track country.id) {
- *             <option [ngValue]="country.id">{{ country.name }}</option>
+ *     <select puiInput [formField]="form.country">
+ *         <option value=""></option>
+ *         @for (country of countries; track country.code) {
+ *             <option [value]="country.code">{{ country.name }}</option>
  *         }
  *     </select>
  * </pui-form-field>
  * ```
  *
- * For search, multiple selection or items loaded from a server use `pui-combobox`.
+ * Like every native `<select>`, the value is the `value` string of the selected option. For other values (numbers,
+ * objects), search, multiple selection or items loaded from a server use `pui-combobox`.
  */
 @Directive({
     selector: 'select[puiInput]',
@@ -42,7 +42,6 @@ const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-tra
 })
 export class PuiSelectDirective implements OnInit {
     private readonly _elementRef = inject<ElementRef<HTMLSelectElement>>(ElementRef);
-    private readonly _ngControl = inject(NgControl, { self: true });
     private readonly _formFieldService = inject(FormFieldService);
 
     readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
@@ -50,8 +49,8 @@ export class PuiSelectDirective implements OnInit {
     readonly id = input<string>();
 
     protected readonly fieldId = toSignal(this._formFieldService.id$, { requireSync: true });
-    protected readonly required = toSignal(this._formFieldService.isRequired$, { initialValue: false });
-    private readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
+    protected readonly required = this._formFieldService.requiredSignal;
+    private readonly _displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
 
     protected readonly describedBy = computed(() => {
         const id = this.fieldId();
@@ -63,6 +62,8 @@ export class PuiSelectDirective implements OnInit {
     );
 
     constructor() {
+        connectFormField();
+
         // Only forwards a bound id, so the form field keeps its generated id otherwise.
         effect(() => {
             const id = this.id();
@@ -73,7 +74,6 @@ export class PuiSelectDirective implements OnInit {
     ngOnInit() {
         const id = this.id();
         if (id !== undefined) this._formFieldService.setId(id);
-        this._formFieldService.registerNgControl(this._ngControl, this._elementRef.nativeElement);
         this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
         this._formFieldService.setIcon({ component: PuiIconArrowComponent, className: arrowIconClassName });
     }

@@ -70,7 +70,7 @@
         >
             @for (error of errors(); track error.key) {
                 <div>
-                    {{ error.key | translate: error.param }}
+                    {{ error.message ?? (error.key | translate: error.param) }}
                 </div>
             }
         </div>

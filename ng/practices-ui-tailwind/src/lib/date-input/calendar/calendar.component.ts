@@ -5,17 +5,17 @@ import {
     Component,
     computed,
     ElementRef,
-    forwardRef,
     HostAttributeToken,
     inject,
     linkedSignal,
+    model,
     signal,
     TemplateRef,
     input,
     output,
     untracked,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 import { getSignalsFirstValue } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { max } from 'date-fns/max';
@@ -56,13 +56,6 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
         PuiIconDatepickerTodayComponent,
         A11yModule,
     ],
-    providers: [
-        {
-            provide: NG_VALUE_ACCESSOR,
-            useExisting: forwardRef(() => PuiCalendarComponent),
-            multi: true,
-        },
-    ],
     host: {
         '[class]': 'className',
         // Note: Role 'application' allows the keyboard shortcuts to work consistently. Role 'dialog' does not allow this.
@@ -80,7 +73,11 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
         '(blur)': 'onBlur($event)',
     },
 })
-export class PuiCalendarComponent implements ControlValueAccessor {
+/**
+ * A calendar to pick a date, month or year. It is a Signal Forms `FormValueControl<Date | null>`: bind it with
+ * `[formField]` or `[(value)]`.
+ */
+export class PuiCalendarComponent implements FormValueControl<Date | null> {
     protected onFocusedKeydown(ev: KeyboardEvent) {
         if (this.disabledSignal()) {
             return;
@@ -107,8 +104,9 @@ export class PuiCalendarComponent implements ControlValueAccessor {
 
     protected onBlur(ev: FocusEvent) {
         const blurHandler = this.blurHandlerSignal();
-        if (!this.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget) && blurHandler) {
-            blurHandler();
+        if (!this.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget)) {
+            this.touch.emit();
+            blurHandler?.();
         }
     }
 
@@ -116,11 +114,6 @@ export class PuiCalendarComponent implements ControlValueAccessor {
     private _datePeriodService = inject(PuiCalendarPeriodService);
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private _translate = inject(TranslateService);
-
-    /** Handler used by NG_VALUE_ACCESSOR */
-    private _changeHandler?: (v: Date | undefined) => void;
-    /** Handler used by NG_VALUE_ACCESSOR */
-    private _touchedHandler?: () => void;
 
     /**
      * The initial date is used to determine which date to initially focus when the calendar is opened.
@@ -147,16 +140,22 @@ export class PuiCalendarComponent implements ControlValueAccessor {
 
     readonly id = input<string>();
 
-    readonly selectedDate = input<DateInput>();
+    /** The selected date (the value of the field). */
+    readonly value = model<Date | null>(null);
+
+    /** Emits when the user picked a date or left the calendar, which marks the field as touched. */
+    readonly touch = output<void>();
 
     /**
      * The mode of selection, also changes the view mode
      */
     readonly selectionMode = input<CalendarPeriodType>();
 
-    readonly min = input<DateInput>();
+    /** The first date that can be selected. */
+    readonly minDate = input<DateInput>();
 
-    readonly max = input<DateInput>();
+    /** The last date that can be selected. */
+    readonly maxDate = input<DateInput>();
 
     readonly ariaAdditionalDescription = input('');
 
@@ -177,11 +176,11 @@ export class PuiCalendarComponent implements ControlValueAccessor {
         return untracked(() => this._parse(this.activeViewModeSignal(), value));
     });
     private readonly _minDateSignal = linkedSignal<Date | null>(() => {
-        const value = this.min();
+        const value = this.minDate();
         return untracked(() => this._parse(this._selectionModeSignal(), value));
     });
     private readonly _maxDateSignal = linkedSignal<Date | null>(() => {
-        const value = this.max();
+        const value = this.maxDate();
         return untracked(() => this._parse(this._selectionModeSignal(), value));
     });
     private readonly _requestedPeriodSignal = signal<CalendarPeriod | null>(null);
@@ -231,7 +230,7 @@ export class PuiCalendarComponent implements ControlValueAccessor {
 
     readonly focusedDateSignal = signal<Date | null>(null);
     readonly selectedDateSignal = linkedSignal<Date | undefined>(() => {
-        const value = this.selectedDate();
+        const value = this.value();
         return untracked(() => this._parse(this._selectionModeSignal(), value) ?? undefined);
     });
 
@@ -331,11 +330,6 @@ export class PuiCalendarComponent implements ControlValueAccessor {
     readonly ariaRole = 'application';
 
     /**
-     * Emits all changes of the selected date
-     */
-    readonly selectedDateChange = output<Date>();
-
-    /**
      * Emits the date that the user clicked on
      */
     readonly clickDate = output<Date>();
@@ -366,19 +360,19 @@ export class PuiCalendarComponent implements ControlValueAccessor {
         this._selectionModeSignal.set(value ?? 'date');
     }
 
-    /** Sets the selected date (see `selectedDate`) programmatically. */
+    /** Shows the given date as selected, without changing the value. */
     setSelectedDate(value: DateInput | undefined) {
         if (this.selectedDateSignal() !== value) {
             this.selectedDateSignal.set(this._parse(this._selectionModeSignal(), value) ?? undefined);
         }
     }
 
-    /** Sets the min date (see `min`) programmatically. */
+    /** Sets the min date (see `minDate`) programmatically. */
     setMin(value: DateInput | undefined) {
         this._minDateSignal.set(this._parse(this._selectionModeSignal(), value));
     }
 
-    /** Sets the max date (see `max`) programmatically. */
+    /** Sets the max date (see `maxDate`) programmatically. */
     setMax(value: DateInput | undefined) {
         this._maxDateSignal.set(this._parse(this._selectionModeSignal(), value));
     }
@@ -397,22 +391,6 @@ export class PuiCalendarComponent implements ControlValueAccessor {
     getMax(): Date | null {
         return this._maxDateSignal();
     }
-    // NG_VALUE_ACCESSOR START
-    writeValue(obj: Date | null | undefined): void {
-        // Normalize undefined to null for external API
-        this.setSelectedDate(obj ?? null);
-    }
-    registerOnChange(fn: (v: Date | undefined) => void): void {
-        this._changeHandler = fn;
-    }
-    registerOnTouched(fn: () => void): void {
-        this._touchedHandler = fn;
-    }
-    setDisabledState?(isDisabled: boolean): void {
-        this.disabledSignal.set(isDisabled);
-    }
-    // NG_VALUE_ACCESSOR END
-
     focus() {
         this._elementRef.nativeElement.focus();
     }
@@ -468,9 +446,7 @@ export class PuiCalendarComponent implements ControlValueAccessor {
             return;
         }
 
-        if (this._touchedHandler) {
-            this._touchedHandler();
-        }
+        this.touch.emit();
 
         this._requestedPeriodSignal.set(null);
         if (this.activeViewModeSignal() === this._selectionModeSignal()) {
@@ -585,12 +561,11 @@ export class PuiCalendarComponent implements ControlValueAccessor {
         return true;
     }
 
-    /** Selects a date by the user: emits `selectedDateChange` and updates the form control. */
+    /** Selects a date by the user: updates the value. */
     private _setDateValue(date: Date | null | undefined) {
         if (date) {
             this.selectedDateSignal.set(date);
-            this.selectedDateChange.emit(date);
-            this._changeHandler?.(date);
+            this.value.set(date);
         }
     }
 

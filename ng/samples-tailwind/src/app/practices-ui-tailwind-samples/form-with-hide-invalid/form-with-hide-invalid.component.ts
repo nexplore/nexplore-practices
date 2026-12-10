@@ -1,14 +1,24 @@
-import { ChangeDetectionStrategy, Component, QueryList, ViewChildren, inject } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { IQueryParamsWithFilter } from '@nexplore/practices-ui';
 import {
-    FORM_CONFIG,
     FormConfig,
-    PracticesTailwindFormComponentsModule,
-    PuiFormDirective,
+    providePuiFormConfig,
+    PuiButtonDirective,
+    PuiCheckboxComponent,
+    PuiCheckboxGroupComponent,
+    PuiComboboxComponent,
+    PuiDateInputDirective,
+    PuiFileInputDirective,
+    PuiFormFieldComponent,
+    PuiInputDirective,
+    PuiLabelDirective,
+    PuiRadioButtonComponent,
+    PuiRadioButtonGroupComponent,
     SelectViewSource,
 } from '@nexplore/practices-ui-tailwind';
-import { delay, map, of, timer } from 'rxjs';
+import { map, timer } from 'rxjs';
+import { validateBob } from '../validators';
 
 interface IItem {
     id: number;
@@ -39,63 +49,69 @@ const formConfig: FormConfig = {
 };
 
 @Component({
-    standalone: true,
     selector: 'app-form-with-hide-invalid',
     templateUrl: './form-with-hide-invalid.component.html',
-    imports: [PracticesTailwindFormComponentsModule, FormsModule, ReactiveFormsModule],
-    providers: [
-        {
-            provide: FORM_CONFIG,
-            useValue: formConfig,
-        },
+    imports: [
+        FormRoot,
+        FormField,
+        PuiButtonDirective,
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiInputDirective,
+        PuiDateInputDirective,
+        PuiFileInputDirective,
+        PuiComboboxComponent,
+        PuiCheckboxComponent,
+        PuiCheckboxGroupComponent,
+        PuiRadioButtonGroupComponent,
+        PuiRadioButtonComponent,
     ],
+    providers: [providePuiFormConfig(formConfig)],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormWithHideInvalidComponent {
-    private _fb = inject(FormBuilder);
-
-    @ViewChildren(PuiFormDirective) forms: QueryList<PuiFormDirective>;
-
     foods = items;
     foodSource = new SelectViewSource<IItem>({ label: 'name', value: 'id' }, defaultLoadFn);
 
-    mainForm = this._fb.group({
-        // Fields
-        requiredText: this._fb.control<string>(null, Validators.required),
-        requiredNumber: this._fb.control<number>(null, Validators.required),
-        requiredDate: this._fb.control<Date>(null, Validators.required),
-        requiredCombobox: this._fb.control<number>(null, Validators.required),
-        requiredAsyncCombobox: this._fb.control<number>(null, Validators.required),
-        requiredInputWithInitialValue: this._fb.control<string>('Hello World', Validators.required),
-        asyncValidator: this._fb.control<string>(null, [], (c) =>
-            of(c.value === 'bob')
-                .pipe(delay(2000))
-                .pipe(
-                    map((result) => {
-                        return !result ? { notBob: true } : null;
-                    }),
-                ),
-        ),
-        requiredFileInput: this._fb.control<File>(null, Validators.required),
+    readonly mainForm = form(
+        signal({
+            // Fields
+            requiredText: '',
+            requiredNumber: null as number | null,
+            requiredDate: null as Date | null,
+            requiredCombobox: null as number | null,
+            requiredAsyncCombobox: null as number | null,
+            requiredInputWithInitialValue: 'Hello World',
+            asyncValidator: '',
+            requiredFileInput: null as File | null,
+            // Checkboxes
+            requiredCheckbox: false,
+            // Radio buttons
+            requiredRadioButtonGroup: null as string | null,
+        }),
+        (path) => {
+            required(path.requiredText);
+            required(path.requiredNumber);
+            required(path.requiredDate);
+            required(path.requiredCombobox);
+            required(path.requiredAsyncCombobox);
+            required(path.requiredInputWithInitialValue);
+            validateBob(path.asyncValidator);
+            required(path.requiredFileInput);
+            required(path.requiredCheckbox);
+            required(path.requiredRadioButtonGroup);
+        },
+    );
 
-        // Checkboxes
-        requiredCheckbox: this._fb.control<boolean>(null, Validators.requiredTrue),
+    readonly cbForm = form(
+        signal({ checkbox1: false, checkbox2: false, checkbox3: false, requiredCheckbox4: false, checkbox5: false }),
+        (path) => {
+            required(path.requiredCheckbox4);
+        },
+    );
 
-        // Radio buttons
-        requiredRadioButtonGroup: this._fb.control<string>(null, Validators.required),
-    });
-
-    cbForm = this._fb.group({
-        checkbox1: this._fb.control<boolean>(null),
-        checkbox2: this._fb.control<boolean>(null),
-        checkbox3: this._fb.control<boolean>(null),
-        requiredCheckbox4: this._fb.control<boolean>(null, Validators.requiredTrue),
-        checkbox5: this._fb.control<boolean>(null),
-    });
-
-    myCoolModel: number;
-
+    /** Shows the validation messages of all fields, like a submit would. */
     fakeSubmit() {
-        this.forms.forEach((partialForm) => partialForm.markAsTouched());
+        this.mainForm().markAsTouched();
     }
 }

@@ -1,7 +1,8 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { PuiFormFieldDirective, PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
+import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
+import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { filter, fromEvent, map, switchMap } from 'rxjs';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
@@ -10,6 +11,7 @@ import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
 import { FormFieldIconConfig, FormFieldService } from './form-field.service';
 import { PuiLabelDirective } from './label.directive';
+import { toValidationMessages } from './validation-messages';
 
 const iconContainerDefaultClassName =
     'absolute right-[2px] top-[2px] z-10 flex h-[calc(var(--spacing-pui-controlsize)-4px))] items-center';
@@ -31,8 +33,15 @@ const overlayTextEmptyClassName = 'text-foreground/60';
 /**
  * Wraps a form control (`puiInput`) with its label, validation messages, icons and the readonly display.
  *
- * The state of the control is provided by the `FormFieldService` (of `@nexplore/practices-ng-forms`), whose
- * observables are read here as signals.
+ * The control is bound with the Signal Forms `[formField]` directive. Its field state (value, required, errors,
+ * disabled, pending, touched) is read through the `FormFieldService` (of `@nexplore/practices-ng-forms/signal-forms`).
+ *
+ * ```html
+ * <pui-form-field>
+ *     <label puiLabel>Name</label>
+ *     <input puiInput [formField]="form.name" />
+ * </pui-form-field>
+ * ```
  */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,14 +82,12 @@ export class PuiFormFieldComponent {
     });
 
     protected readonly id = toSignal(this._formFieldService.id$, { requireSync: true });
-    private readonly _status = toSignal(this._formFieldService.status$);
+    private readonly _status = this._formFieldService.statusSignal;
     private readonly _loading = toSignal(this._formFieldService.loading$, { requireSync: true });
-    private readonly _isRequired = toSignal(this._formFieldService.isRequired$);
     private readonly _icon = toSignal(this._formFieldService.icon$, { requireSync: true });
     private readonly _clearable = toSignal(this._formFieldService.clearable$, { requireSync: true });
     private readonly _overlayText = toSignal(this._formFieldService.overlayText$, { requireSync: true });
-    private readonly _value = toSignal(this._formFieldService.value$);
-    private readonly _errors = toSignal(this._formFieldService.errors$);
+    private readonly _value = this._formFieldService.valueSignal;
     private readonly _placeholder = toSignal(this._formFieldService.placeholder$);
     private readonly _labelAsPlaceholder = toSignal(this._formFieldService.labelAsPlaceholder$, { requireSync: true });
 
@@ -93,11 +100,14 @@ export class PuiFormFieldComponent {
         ),
     );
 
-    protected readonly displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
-    protected readonly dirty = toSignal(this._formFieldService.dirty$);
+    protected readonly displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
+    protected readonly dirty = this._formFieldService.dirtySignal;
     protected readonly ariaDescription = toSignal(this._formFieldService.ariaDescription$, { requireSync: true });
 
-    protected readonly isOptional = computed(() => this._isRequired() === false && !this.hideOptional());
+    protected readonly isOptional = computed(
+        () =>
+            !!this._formFieldService.stateSignal() && !this._formFieldService.requiredSignal() && !this.hideOptional(),
+    );
     private readonly _invalid = computed(() => this._status() === 'INVALID');
     protected readonly disabled = computed(() => this._status() === 'DISABLED');
     protected readonly pending = computed(() => this._status() === 'PENDING' || this._loading() === true);
@@ -148,12 +158,10 @@ export class PuiFormFieldComponent {
         this._getIconContainerClassName(this.displayAsInvalid(), this.customIconClickable(), this.disabled()),
     );
 
-    protected readonly errorMessages = computed(() =>
-        Object.entries(this._errors() ?? {}).map(([key, value]) => ({
-            key: `Messages.Validation_${key.charAt(0).toUpperCase()}${key.slice(1)}`,
-            param: value,
-        })),
-    );
+    protected readonly errorMessages = computed(() => {
+        const state = this._formFieldService.stateSignal();
+        return state && this.displayAsInvalid() ? toValidationMessages(state.errors(), state.value()) : [];
+    });
 
     /**
      * Whether the label should be shown above the form field: while the field has a value (or text was typed),
