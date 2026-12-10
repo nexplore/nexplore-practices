@@ -378,7 +378,7 @@ export const TableMultiSelect: Story = {
         },
         template: `
         <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full" selectionMode="multi" [(selectedItems)]="selectedItems">
+            <table puiTable class="w-full" selectionMode="multi" selectionComparisonKey="id" [(selectedItems)]="selectedItems">
                 <thead puiTableHeader>
                     <tr puiTableRow>
                         <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
@@ -400,6 +400,76 @@ export const TableMultiSelect: Story = {
             </table>
             <div puiTableFooter>
                 <h3>{{ selectedItems?.length ?? 0 }} items selected</h3>
+            </div>
+        </div>`,
+    }),
+};
+
+export const SingleSelectWithCheckboxTable: Story = {
+    render: () => ({
+        props: {
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
+            selectedItem: null as SampleModel | null,
+        },
+        template: `
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full" selectionMode="single" selectionComparisonKey="id" [(selectedItem)]="selectedItem">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead [noPadding]="true"></th>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
+                <h3>Selected: {{ selectedItem?.name ?? 'None' }}</h3>
+            </div>
+        </div>`,
+    }),
+};
+
+export const SingleSelectWithCheckboxClickableRowTable: Story = {
+    render: () => ({
+        props: {
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
+            selectedItem: null as SampleModel | null,
+        },
+        template: `
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full" selectionMode="single" selectionComparisonKey="id" [useClickableRows]="true" [(selectedItem)]="selectedItem">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead [noPadding]="true"></th>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
+                <h3>Selected: {{ selectedItem?.name ?? 'None' }}</h3>
             </div>
         </div>`,
     }),

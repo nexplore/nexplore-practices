@@ -24,9 +24,9 @@ The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, 
     - `pui-table-column-label` (`PuiTableColumnLabelComponent`): reactive translated header label for non-sortable `TableViewSource` columns.
 
 5. **Selection (opt-in, in `src/lib/selection`)**
-    - `[puiSelection]` (`PuiSelectionDirective`) + `[puiSelectable]` (`PuiSelectableDirective`): headless single/multi selection state usable on tables or any list.
-    - `table[puiTable][selectionMode]` (`PuiTableSelectionDirective`) + `tr[puiTableRow][selectable]` (`PuiTableSelectableDirective`): switches table/cell roles to `grid` / `gridcell`, sets `aria-multiselectable`, and highlights selected rows.
-    - `pui-table-selection-checkbox` (`PuiTableSelectionCheckboxComponent`): explicit composable header (select-all with indeterminate) and row checkbox placed directly in `<th>` / `<td>`—no hidden column injection.
+    - `[puiSelection]` (`PuiSelectionDirective`) + `[puiSelectable]` (`PuiSelectableDirective`): headless single/multi selection state usable on tables or any list, with `selectionComparisonKey` (global default via `providePracticesTailwind({ selection: { defaultSelectionComparisonKey } })`), `selectAll` / `selectAllChange` / `selectAllIndeterminate`, `aria-selected`, and `tabindex`.
+    - `table[puiTable][selectionMode]` (`PuiTableSelectionDirective`) + `tr[puiTableRow][selectable]` (`PuiTableSelectableDirective`): switches table/cell roles to `grid` / `gridcell`, sets `aria-multiselectable`, toggles rows with click or Enter/Space (`useClickableRows` defaults to `true` when no checkboxes are rendered, `false` otherwise), and exposes `aria-keyshortcuts` and a localized row title.
+    - `pui-table-selection-checkbox` (`PuiTableSelectionCheckboxComponent`): explicit composable header (select-all with indeterminate) and row `pui-checkbox` placed directly in `<th>` / `<td>`—no hidden column injection.
 
 6. **Row actions, states & pagination (opt-in)**
     - `tr[puiTableRow][puiTableRowActionTrigger]` + `[puiTableRowAction]` + `pui-table-col-actions` (uses `@angular/cdk/menu`).

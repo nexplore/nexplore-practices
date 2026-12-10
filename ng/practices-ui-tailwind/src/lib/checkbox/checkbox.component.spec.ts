@@ -114,4 +114,46 @@ describe('PuiCheckboxComponent', () => {
         expect(text).toMatch(/Group\s*Second/);
         expect(text).not.toContain('First');
     });
+
+    it('supports size, inline, title, tabIndex, and indeterminate inputs', async () => {
+        @Component({
+            imports: [PuiCheckboxComponent],
+            template: `<pui-checkbox
+                [checked]="checked()"
+                (checkedChange)="checked.set($event)"
+                [inline]="true"
+                [size]="20"
+                title="Select item"
+                [tabIndex]="-1"
+                [indeterminate]="indeterminate()"
+            />`,
+        })
+        class InlineHostComponent {
+            readonly checked = signal(false);
+            readonly indeterminate = signal(true);
+        }
+
+        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+        const fixture = TestBed.createComponent(InlineHostComponent);
+        await settle(fixture);
+
+        const hostEl = (fixture.nativeElement as HTMLElement).querySelector('pui-checkbox') as HTMLElement;
+        const input = hostEl.querySelector('input[type="checkbox"]') as HTMLInputElement;
+        const label = hostEl.querySelector('label') as HTMLLabelElement;
+        const box = label.firstElementChild as HTMLElement;
+
+        expect(hostEl.getAttribute('title')).toBe('Select item');
+        expect(input.getAttribute('aria-label')).toBe('Select item');
+        expect(input.getAttribute('tabindex')).toBe('-1');
+        expect(input.hasAttribute('aria-describedby')).toBe(false);
+        expect(input.indeterminate).toBe(true);
+        expect(label.classList).not.toContain('mr-9');
+        expect(box.style.width).toBe('20px');
+        expect(box.style.height).toBe('20px');
+        expect(hostEl.querySelector('[id$="-error"]')).toBeNull();
+
+        input.click();
+        await settle(fixture);
+        expect(fixture.componentInstance.checked()).toBe(true);
+    });
 });

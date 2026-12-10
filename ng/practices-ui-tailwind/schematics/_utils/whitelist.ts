@@ -27,6 +27,7 @@ const foundationFiles: string[] = [
     'src/foundation-translations.ts',
     'src/lib/form/form.config.ts',
     'src/lib/popup/types.ts',
+    'src/lib/selection/selection.config.ts',
 ];
 
 export function isFoundationFile(originalAbs: string): boolean {

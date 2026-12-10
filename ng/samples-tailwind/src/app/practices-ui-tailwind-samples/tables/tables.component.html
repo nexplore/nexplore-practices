@@ -135,10 +135,19 @@
             </div>
         </div>
 
-        <h2 id="table-with-multiselect" class="mb-4 mt-12">Multi-Select Table</h2>
+        <h2 id="table-with-multiselect" class="mb-4 mt-12">Multi-Select Table (with paging)</h2>
 
         <div [puiTableViewSource]="tableSource3" #vs3="puiTableViewSource">
-            <table puiTable class="w-full" selectionMode="multi" [(selectedItems)]="selectedItems3">
+            <table
+                puiTable
+                class="w-full"
+                selectionMode="multi"
+                selectionComparisonKey="id"
+                [useClickableRows]="useClickableRows3()"
+                [(selectedItems)]="selectedItems3"
+                (selectAllChange)="onSelectAll($event)"
+                (selectAllIndeterminate)="onSelectAllIndeterminate($event)"
+            >
                 <thead puiTableHeader>
                     <tr puiTableRow>
                         <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
@@ -164,8 +173,13 @@
                     }
                 </tbody>
             </table>
-            <div puiTableFooter>
+            <div puiTableFooter class="flex flex-col gap-2">
+                <pui-table-pagination [showFirstAndLastPageButton]="true" [pageSize]="5" />
                 <h3>{{ selectedItems3()?.length ?? 0 }} items selected</h3>
+                @if (isAllSelected() !== null) {
+                    <p>All items selected: {{ isAllSelectedIndeterminate() ?? isAllSelected() }}</p>
+                }
+                <pui-checkbox label="useClickableRows" [inline]="true" [(checked)]="useClickableRows3" />
             </div>
         </div>
 

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
+import {
+    booleanAttribute,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    model,
+    output,
+} from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms';
@@ -23,6 +32,9 @@ let nextUniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslateModule, PuiReadonlyLabelValueComponent],
     hostDirectives: [PuiFormFieldDirective],
+    host: {
+        '[attr.title]': 'title() || null',
+    },
 })
 export class PuiCheckboxComponent implements FormCheckboxControl {
     private readonly _formFieldService = inject(FormFieldService);
@@ -40,9 +52,35 @@ export class PuiCheckboxComponent implements FormCheckboxControl {
     /**
      * If true, the label will be aligned vertically to the start of the checkbox.
      */
-    readonly alignLabelStart = input(false);
+    readonly alignLabelStart = input(false, { transform: booleanAttribute });
 
     readonly description = input<string>();
+
+    /**
+     * Title attribute on the host and `aria-label` on the native checkbox (useful when there is no visible label,
+     * e.g. in a table row).
+     */
+    readonly title = input<string | undefined>(undefined);
+
+    /**
+     * If true, removes outer spacing (padding, right margin) and the reserved validation message area.
+     */
+    readonly inline = input(false, { transform: booleanAttribute });
+
+    /**
+     * Tab index applied to the native checkbox input.
+     */
+    readonly tabIndex = input<number | null | undefined>(undefined);
+
+    /**
+     * Size of the checkbox box in pixels. Defaults to the regular checkbox size.
+     */
+    readonly size = input<number | null | undefined>(undefined);
+
+    /**
+     * Indeterminate visual and DOM state (e.g. for a partially-selected select-all checkbox).
+     */
+    readonly indeterminate = input(false, { transform: booleanAttribute });
 
     /** Whether the checkbox is checked (the value of the field). */
     readonly checked = model(false);
@@ -71,6 +109,13 @@ export class PuiCheckboxComponent implements FormCheckboxControl {
     protected readonly isReadonly = computed(() => !!this._readonlyDirective?.isReadonlySignal());
 
     protected readonly errorId = computed(() => (this.group?.id ?? this.id) + '-error');
+
+    protected readonly ariaDescribedBy = computed(() => {
+        if (this.group) {
+            return this.errorId();
+        }
+        return this.inline() ? null : this.errorId();
+    });
 
     constructor() {
         connectFormField();

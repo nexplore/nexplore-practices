@@ -15,6 +15,9 @@ type Args = {
     readonly?: boolean;
     useSmallTextForReadonlyLabel?: boolean;
     alignLabelStart?: boolean;
+    size?: number | null;
+    inline?: boolean;
+    title?: string;
 };
 
 const meta: Meta<Args> = {
@@ -30,6 +33,9 @@ const meta: Meta<Args> = {
         readonly: { type: 'boolean', defaultValue: false },
         useSmallTextForReadonlyLabel: { type: 'boolean', defaultValue: false },
         alignLabelStart: { type: 'boolean', defaultValue: false },
+        size: { type: 'number', defaultValue: null },
+        inline: { type: 'boolean', defaultValue: false },
+        title: { type: 'string' },
     },
     decorators: [
         moduleMetadata({
@@ -48,7 +54,7 @@ const meta: Meta<Args> = {
         <div class="w-full">
             <pui-story-field [config]="{ value: !!defaultValue, required, disabled, asyncValidator }">
                 <ng-template let-field>
-                    <pui-checkbox class="w-full" [label]="label" [puiReadonly]="readonly" [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [alignLabelStart]="alignLabelStart" [description]="description" [formField]="field"></pui-checkbox>
+                    <pui-checkbox class="w-full" [label]="label" [puiReadonly]="readonly" [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [alignLabelStart]="alignLabelStart" [description]="description" [size]="size" [inline]="inline" [title]="title" [formField]="field"></pui-checkbox>
                 </ng-template>
             </pui-story-field>
         </div>`,
@@ -149,5 +155,35 @@ export const AlignLabelStart: Story = {
         required: false,
         disabled: false,
         asyncValidator: false,
+    },
+};
+
+export const CustomSizeLargeCheckbox: Story = {
+    args: {
+        label: 'Ich bin eine grosse Checkbox.',
+        defaultValue: true,
+        required: false,
+        disabled: false,
+        asyncValidator: false,
+        size: 40,
+    },
+};
+
+export const CustomSizeSmallCheckbox: Story = {
+    args: {
+        label: 'Ich bin eine kleine Checkbox.',
+        defaultValue: true,
+        required: false,
+        disabled: false,
+        asyncValidator: false,
+        size: 16,
+    },
+};
+
+export const InlineCheckbox: Story = {
+    args: {
+        title: 'Inline checkbox without extra padding',
+        defaultValue: true,
+        inline: true,
     },
 };

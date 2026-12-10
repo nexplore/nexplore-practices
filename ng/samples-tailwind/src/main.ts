@@ -36,6 +36,11 @@ bootstrapApplication(AppComponent, {
                 localize: true,
             },
         }),
-        providePracticesTailwind(),
+        providePracticesTailwind({
+            selection: {
+                defaultSelectionComparisonKey: (item: unknown) =>
+                    item != null && typeof item === 'object' && 'id' in item ? (item as { id: unknown }).id : item,
+            },
+        }),
     ],
 });

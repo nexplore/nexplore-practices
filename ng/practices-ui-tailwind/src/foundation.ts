@@ -4,6 +4,7 @@ import { provideDirtyGuard } from '@nexplore/practices-ng-dirty-guard';
 import { provideFormStateConfig } from '@nexplore/practices-ng-forms/signal-forms';
 import { FormConfig, providePuiFormConfig } from './lib/form/form.config';
 import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './lib/popup/types';
+import { SELECTION_CONFIG, SelectionConfig } from './lib/selection/selection.config';
 
 export type PracticesTailwindConfig = {
     /**
@@ -15,6 +16,12 @@ export type PracticesTailwindConfig = {
      * Configure theme and functionality aspects of modal related components and services
      */
     modals?: PuiModalConfig;
+
+    /**
+     * Configure selection directives and components (e.g. `puiSelection` or selectable `puiTable`)
+     */
+    selection?: SelectionConfig;
+
     confirmDiscardChanges?: () => boolean | Promise<boolean>;
 };
 
@@ -43,9 +50,17 @@ export const providePracticesTailwind = (config?: PracticesTailwindConfig): Prov
         });
     }
 
+    if (config?.selection) {
+        providers.push({
+            provide: SELECTION_CONFIG,
+            useValue: config.selection,
+        });
+    }
+
     return providers;
 };
 
 export { FORM_CONFIG, providePuiFormConfig, type FormConfig } from './lib/form/form.config';
 export { PUIBE_MODAL_CONFIG, type PuiModalConfig } from './lib/popup/types';
+export { SELECTION_CONFIG, type SelectionConfig } from './lib/selection/selection.config';
 export { PRACTICES_TAILWIND_TRANSLATIONS, PracticesTailwindTranslateLoader } from './foundation-translations';

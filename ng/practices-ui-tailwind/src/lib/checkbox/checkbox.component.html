@@ -1,28 +1,40 @@
 @if (!isReadonly()) {
     <label
-        class="mr-9 inline-flex align-middle antialiased"
+        class="inline-flex align-middle antialiased"
+        [class.mr-9]="!inline()"
         [class.cursor-default]="disabled()"
         [class.cursor-pointer]="!disabled()"
         [class.items-start]="alignLabelStart()"
         [class.items-center]="!alignLabelStart()"
         [for]="id"
     >
-        <div class="relative -ml-[0.625rem] box-content inline-block h-7 w-7 p-[0.625rem]">
+        <div
+            class="relative box-content inline-block h-7 w-7"
+            [class.-ml-[0.625rem]]="!inline()"
+            [class.p-[0.625rem]]="!inline()"
+            [style.height.px]="size() ?? null"
+            [style.width.px]="size() ?? null"
+        >
             <input
                 #input
-                class="peer absolute bottom-0 left-0 right-0 top-0 m-0 h-12 w-12 p-0 opacity-0"
+                class="peer absolute bottom-0 left-0 right-0 top-0 m-0 h-full w-full p-0 opacity-0"
                 type="checkbox"
                 [id]="id"
                 [name]="id"
                 [required]="isRequired()"
                 [disabled]="disabled()"
                 [checked]="checked()"
+                [indeterminate]="indeterminate()"
                 (change)="onInputChange(input.checked)"
                 (blur)="!group && markAsTouched()"
-                [attr.aria-describedby]="errorId()"
+                [attr.aria-describedby]="ariaDescribedBy()"
+                [attr.aria-label]="title() || null"
+                [attr.tabindex]="tabIndex() ?? null"
             />
             <div
-                class="relative box-border inline-block h-7 w-7 peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-[-webkit-focus-ring-color] peer-checked:[&_.check-target]:opacity-100"
+                class="absolute box-border inline-block h-7 w-7 peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-[-webkit-focus-ring-color] peer-checked:[&_.check-target]:opacity-100"
+                [style.height.px]="size() ?? null"
+                [style.width.px]="size() ?? null"
             >
                 <div
                     class="absolute left-0 top-0 box-border h-full w-full border"
@@ -31,10 +43,25 @@
                     [class.bg-light-gray]="disabled()"
                     [class.opacity-50]="disabled()"
                 ></div>
-                <div
-                    class="check-target absolute left-2 top-2 box-border h-3 w-3 bg-black opacity-0 transition-all duration-150 ease-in-out"
-                    [class.!opacity-50]="disabled() && checked()"
-                ></div>
+                @if (indeterminate() && !checked()) {
+                    <div
+                        class="absolute left-1/4 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-black transition-all duration-150 ease-in-out"
+                        [class.!opacity-50]="disabled()"
+                    ></div>
+                } @else {
+                    <div
+                        class="check-target absolute box-border bg-black opacity-0 transition-all duration-150 ease-in-out"
+                        [class.left-2]="!size()"
+                        [class.top-2]="!size()"
+                        [class.h-3]="!size()"
+                        [class.w-3]="!size()"
+                        [class.left-1/4]="!!size()"
+                        [class.top-1/4]="!!size()"
+                        [class.h-1/2]="!!size()"
+                        [class.w-1/2]="!!size()"
+                        [class.!opacity-50]="disabled() && checked()"
+                    ></div>
+                }
             </div>
         </div>
         <div class="flex flex-col">
@@ -44,7 +71,7 @@
             }
         </div>
     </label>
-    @if (!group) {
+    @if (!group && !inline()) {
         <div
             [attr.id]="errorId()"
             class="text-red text-very-small min-h-5 font-medium"

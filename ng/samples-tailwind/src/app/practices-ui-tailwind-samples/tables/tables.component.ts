@@ -2,8 +2,10 @@ import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IQueryParamsWithFilter, OrderDirection } from '@nexplore/practices-ui';
 import {
+    PuiCheckboxComponent,
     PuiIconArrowComponent,
     PuiSelectableDirective,
+    PuiSelectAllIndeterminateEvent,
     PuiSelectionDirective,
     PuiTableBodyDirective,
     PuiTableCellDefDirective,
@@ -130,6 +132,7 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
         PuiTableRowActionDirective,
         PuiTableColActionsComponent,
         PuiIconArrowComponent,
+        PuiCheckboxComponent,
         PuiTwoColumnNavComponent,
         TableExampleComponent,
         AsyncPipe,
@@ -158,9 +161,21 @@ export class TablesComponent {
         {
             columns: ['id', 'name', 'created'],
         },
-        (params) => tableSampleLoadFn(params, 5),
+        (params) => tableSampleLoadFn(params, 50, undefined, 50),
     );
     readonly selectedItems3 = signal<SampleModel[] | null | undefined>(null);
+    readonly useClickableRows3 = signal(false);
+    readonly isAllSelected = signal<boolean | null>(null);
+    readonly isAllSelectedIndeterminate = signal<string | null>(null);
+
+    onSelectAll(value: boolean) {
+        this.isAllSelected.set(value);
+        this.isAllSelectedIndeterminate.set(null);
+    }
+
+    onSelectAllIndeterminate(value: PuiSelectAllIndeterminateEvent) {
+        this.isAllSelectedIndeterminate.set(JSON.stringify(value));
+    }
 
     tableSource4 = new TableViewSource<SampleModel>(
         {
