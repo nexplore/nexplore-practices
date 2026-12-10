@@ -303,58 +303,58 @@ import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, submit } from '@angular/forms/signals';
 import { command } from '@nexplore/practices-ng-commands';
 import {
-  PuiButtonDirective,
-  PuiFormDirective,
-  PuiFormFieldComponent,
-  PuiInputDirective,
-  PuiLabelDirective,
-  PuiNoticeDirective,
+    PuiButtonDirective,
+    PuiFormDirective,
+    PuiFormFieldComponent,
+    PuiInputDirective,
+    PuiLabelDirective,
+    PuiNoticeDirective,
 } from '@nexplore/practices-ui-tailwind';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
-  selector: 'app-example-form',
-  imports: [
-    FormRoot,
-    FormField,
-    PuiFormDirective,
-    PuiFormFieldComponent,
-    PuiLabelDirective,
-    PuiInputDirective,
-    PuiNoticeDirective,
-    PuiButtonDirective,
-  ],
-  template: `
-    <form [formRoot]="exampleForm" puiForm [enableDirtyFormNavigationGuard]="true">
-      <pui-form-field class="w-1/2">
-        <label puiLabel>Text Input</label>
-        <input puiInput type="text" [formField]="exampleForm.textInput" />
-        <p puiNotice>Additional information about this field</p>
-      </pui-form-field>
+    selector: 'app-example-form',
+    imports: [
+        FormRoot,
+        FormField,
+        PuiFormDirective,
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiInputDirective,
+        PuiNoticeDirective,
+        PuiButtonDirective,
+    ],
+    template: `
+        <form [formRoot]="exampleForm" puiForm [enableDirtyFormNavigationGuard]="true">
+            <pui-form-field class="w-1/2">
+                <label puiLabel>Text Input</label>
+                <input puiInput type="text" [formField]="exampleForm.textInput" />
+                <p puiNotice>Additional information about this field</p>
+            </pui-form-field>
 
-      <pui-form-field class="w-1/2">
-        <label puiLabel>Required Input</label>
-        <input puiInput type="text" [formField]="exampleForm.requiredInput" />
-      </pui-form-field>
+            <pui-form-field class="w-1/2">
+                <label puiLabel>Required Input</label>
+                <input puiInput type="text" [formField]="exampleForm.requiredInput" />
+            </pui-form-field>
 
-      <button puiButton type="button" variant="primary" [clickCommand]="saveCommand">Submit</button>
-    </form>
-  `,
+            <button puiButton type="button" variant="primary" [clickCommand]="saveCommand">Submit</button>
+        </form>
+    `,
 })
 export class ExampleFormComponent {
-  private readonly _httpClient = inject(HttpClient);
+    private readonly _httpClient = inject(HttpClient);
 
-  protected readonly exampleForm = form(signal({ textInput: '', requiredInput: '' }), (path) => {
-    required(path.requiredInput);
-  });
+    protected readonly exampleForm = form(signal({ textInput: '', requiredInput: '' }), (path) => {
+        required(path.requiredInput);
+    });
 
-  // submit() marks all fields as touched and only runs the action while the form is valid
-  protected readonly saveCommand = command.action(() =>
-    submit(this.exampleForm, async () => {
-      await firstValueFrom(this._httpClient.post('/api/submit-data', this.exampleForm().value()));
-      return undefined;
-    }),
-  );
+    // submit() marks all fields as touched and only runs the action while the form is valid
+    protected readonly saveCommand = command.action(() =>
+        submit(this.exampleForm, async () => {
+            await firstValueFrom(this._httpClient.post('/api/submit-data', this.exampleForm().value()));
+            return undefined;
+        }),
+    );
 }
 ```
 
@@ -429,58 +429,82 @@ WAI-ARIA combobox and listbox patterns.
 
 ### Data Display Components
 
-#### Tables with Infinite Scrolling
+#### Composable Tables
 
-The library supports advanced table features including infinite scrolling pagination:
+Tables are composed from standalone directives over native HTML table elements (`table[puiTable]`, `thead[puiTableHeader]`, `tbody[puiTableBody]`, `tr[puiTableRow]`, `th[puiTableHead]`, `td[puiTableCell]`), plus opt-in building blocks for `TableViewSource`, declarative column definitions, sorting, selection, pagination, and infinite scroll. See [src/lib/table/ARCHITECTURE.md](src/lib/table/ARCHITECTURE.md).
 
 ```typescript
-import { Component } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-    PuiTableComponent,
-    PuiTableColumnComponent,
-    PuiTableRowComponent,
-    PuiTableCellComponent,
+    PuiTableBodyDirective,
+    PuiTableCellDirective,
+    PuiTableDirective,
+    PuiTableEmptyComponent,
+    PuiTableFooterDirective,
+    PuiTableHeadDirective,
+    PuiTableHeaderDirective,
     PuiTablePaginationInfiniteScrollComponent,
-    PuiTableHoverEmphasisDirective,
+    PuiTableRowDirective,
+    PuiTableSortButtonComponent,
+    PuiTableViewSourceDirective,
     TableViewSource,
-} from '@nexplore/practices-ui-tailwind';
+} from './practices-ui-tailwind';
 
 @Component({
     selector: 'app-table-example',
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        PuiTableComponent,
-        PuiTableColumnComponent,
-        PuiTableRowComponent,
-        PuiTableCellComponent,
+        DatePipe,
+        PuiTableDirective,
+        PuiTableHeaderDirective,
+        PuiTableBodyDirective,
+        PuiTableFooterDirective,
+        PuiTableHeadDirective,
+        PuiTableRowDirective,
+        PuiTableCellDirective,
+        PuiTableViewSourceDirective,
+        PuiTableSortButtonComponent,
+        PuiTableEmptyComponent,
         PuiTablePaginationInfiniteScrollComponent,
-        PuiTableHoverEmphasisDirective,
     ],
     template: `
-        <pui-table [tableViewSource]="tableSource" noItemsMessage="No items available">
-            <pui-table-column field="id" caption="ID"></pui-table-column>
-            <pui-table-column field="name" caption="Name"></pui-table-column>
-            <pui-table-column field="created" caption="Created"></pui-table-column>
-
-            @for (item of tableSource.pageDataSignal(); track item.id) {
-                <pui-table-row>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                </pui-table-row>
-            }
-            <pui-table-footer>
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead>ID</th>
+                        <th puiTableHead><pui-table-sort [column]="tableSource.columns.name">Name</pui-table-sort></th>
+                        <th puiTableHead>Created</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                    @if (vs.busy() === false && vs.noItems() === true) {
+                        <tr puiTableRow>
+                            <td puiTableCell [noPadding]="true" colspan="100">
+                                <pui-table-empty message="No items available" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
                 <pui-table-pagination-infinite-scroll />
-            </pui-table-footer>
-        </pui-table>
+            </div>
+        </div>
     `,
 })
 export class TableWithInfiniteScrollingComponent {
-    tableSource = new TableViewSource(
-        { columns: ['id', 'name', 'created'] },
-        (params) => this.loadData(params),
-        { take: 30 }, // Items per batch
-    );
+    tableSource = new TableViewSource({ columns: ['id', 'name', 'created'] }, (params) => this.loadData(params), {
+        take: 30,
+    });
 
     private loadData(params) {
         // Implementation of data loading
@@ -937,4 +961,3 @@ You can customize with additional options:
 ```
 
 For more examples, see the [In-page Search stories](./src/lib/inpage-search/inpage-search.stories.ts).
-

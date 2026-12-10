@@ -4,13 +4,20 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { PuiTableCellComponent } from '../table/cell/table-cell.component';
-import { PuiTableColumnComponent } from '../table/column/table-column.component';
-import { PuiTableRowComponent } from '../table/row/table-row.component';
+import { PuiTableBodyDirective } from '../table/body/table-body.directive';
+import { PuiTableCellDirective } from '../table/cell/table-cell.directive';
+import { PuiTableViewSourceDirective } from '../table/data-source/table-view-source.directive';
+import { PuiTableHeadDirective } from '../table/head/table-head.directive';
+import { PuiTableHeaderDirective } from '../table/header/table-header.directive';
+import { PuiTableRowDirective } from '../table/row/table-row.directive';
 import { TableViewSource } from '../table/table-view-source';
-import { PuiTableComponent } from '../table/table.component';
+import { PuiTableDirective } from '../table/table.directive';
 import { PuiSelectableDirective, PuiSelectionDirective } from './selection.directive';
-import { PuiTableSelectableDirective, PuiTableSelectionDirective } from './table-selection.directive';
+import {
+    PuiTableSelectableDirective,
+    PuiTableSelectionCheckboxComponent,
+    PuiTableSelectionDirective,
+} from './table-selection.directive';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
@@ -26,14 +33,18 @@ const ITEMS: Item[] = [
 ];
 
 const IMPORTS = [
-    PuiTableComponent,
-    PuiTableColumnComponent,
-    PuiTableRowComponent,
-    PuiTableCellComponent,
+    PuiTableDirective,
+    PuiTableHeaderDirective,
+    PuiTableBodyDirective,
+    PuiTableHeadDirective,
+    PuiTableRowDirective,
+    PuiTableCellDirective,
+    PuiTableViewSourceDirective,
     PuiSelectionDirective,
     PuiSelectableDirective,
     PuiTableSelectionDirective,
     PuiTableSelectableDirective,
+    PuiTableSelectionCheckboxComponent,
 ];
 
 function createViewSource() {
@@ -48,14 +59,25 @@ describe('PuiSelectionDirective', () => {
     it('supports two-way binding of the selected item in single selection mode', async () => {
         @Component({
             imports: IMPORTS,
-            template: `<pui-table [tableViewSource]="viewSource" [selectionMode]="'single'" [(selectedItem)]="selected">
-                <pui-table-column fieldName="id"></pui-table-column>
-                @for (item of items; track item.id) {
-                    <pui-table-row [selectable]="item">
-                        <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    </pui-table-row>
-                }
-            </pui-table>`,
+            template: `<table
+                puiTable
+                [puiTableViewSource]="viewSource"
+                selectionMode="single"
+                [(selectedItem)]="selected"
+            >
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead>Name</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of items; track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            <td puiTableCell>{{ item.name }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>`,
         })
         class HostComponent {
             readonly viewSource = createViewSource();
@@ -67,11 +89,15 @@ describe('PuiSelectionDirective', () => {
         const fixture = TestBed.createComponent(HostComponent);
         await fixture.whenStable();
 
-        const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('pui-table-row'));
+        const table = fixture.nativeElement.querySelector('table') as HTMLElement;
+        expect(table.getAttribute('role')).toBe('grid');
+
+        const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
         expect(rows[1].classList).toContain('bg-dark-highlight');
+        expect(rows[1].getAttribute('data-state')).toBe('selected');
         expect(rows[0].classList).not.toContain('bg-dark-highlight');
         expect(rows[0].classList).toContain('cursor-pointer');
-        expect(rows[0].classList).toContain('table-row');
+        expect(rows[0].querySelector('td')!.getAttribute('role')).toBe('gridcell');
 
         rows[0].click();
         await fixture.whenStable();
@@ -92,17 +118,38 @@ describe('PuiSelectionDirective', () => {
         expect(rows[2].classList).toContain('bg-dark-highlight');
     });
 
-    it('supports two-way binding of the selected items in multi selection mode, with select all', async () => {
+    it('supports two-way binding of selected items in multi selection mode with explicit composable checkboxes', async () => {
         @Component({
             imports: IMPORTS,
-            template: `<pui-table [tableViewSource]="viewSource" [selectionMode]="mode()" [(selectedItems)]="selected">
-                <pui-table-column fieldName="id"></pui-table-column>
-                @for (item of items; track item.id) {
-                    <pui-table-row [selectable]="item">
-                        <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    </pui-table-row>
-                }
-            </pui-table>`,
+            template: `<table
+                puiTable
+                [puiTableViewSource]="viewSource"
+                [selectionMode]="mode()"
+                [(selectedItems)]="selected"
+            >
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        @if (mode() === 'multi') {
+                            <th puiTableHead [noPadding]="true">
+                                <pui-table-selection-checkbox />
+                            </th>
+                        }
+                        <th puiTableHead>Name</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of items; track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            @if (mode() === 'multi') {
+                                <td puiTableCell [noPadding]="true">
+                                    <pui-table-selection-checkbox />
+                                </td>
+                            }
+                            <td puiTableCell>{{ item.name }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>`,
         })
         class HostComponent {
             readonly viewSource = createViewSource();
@@ -115,17 +162,20 @@ describe('PuiSelectionDirective', () => {
         const fixture = TestBed.createComponent(HostComponent);
         await fixture.whenStable();
 
+        const table = fixture.nativeElement.querySelector('table') as HTMLElement;
+        expect(table.getAttribute('aria-multiselectable')).toBe('true');
+
         const checkboxes: HTMLInputElement[] = Array.from(
             fixture.nativeElement.querySelectorAll('pui-table-selection-checkbox input'),
         );
-        // One in the header + one per row
         expect(checkboxes.length).toBe(4);
         expect(checkboxes[0].checked).toBe(false);
+        expect(checkboxes[0].indeterminate).toBe(true);
         expect(checkboxes[1].checked).toBe(true);
         expect(checkboxes[2].checked).toBe(false);
 
         // Rows are not selected by click in multi selection mode
-        const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('pui-table-row'));
+        const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
         rows[2].click();
         await fixture.whenStable();
         expect(fixture.componentInstance.selected()).toEqual([ITEMS[0]]);
@@ -144,11 +194,13 @@ describe('PuiSelectionDirective', () => {
         await fixture.whenStable();
         expect(fixture.componentInstance.selected()).toEqual([ITEMS[1], ITEMS[0], ITEMS[2]]);
         expect(checkboxes.map((c) => c.checked)).toEqual([true, true, true, true]);
+        expect(checkboxes[0].indeterminate).toBe(false);
 
-        // Deselecting a row unchecks the select all checkbox
+        // Deselecting a row unchecks the select all checkbox and sets indeterminate
         checkboxes[3].click();
         await fixture.whenStable();
         expect(checkboxes[0].checked).toBe(false);
+        expect(checkboxes[0].indeterminate).toBe(true);
 
         // Deselect all
         checkboxes[0].click();
@@ -156,6 +208,7 @@ describe('PuiSelectionDirective', () => {
         await fixture.whenStable();
         expect(fixture.componentInstance.selected()).toEqual([]);
         expect(checkboxes.map((c) => c.checked)).toEqual([false, false, false, false]);
+        expect(checkboxes[0].indeterminate).toBe(false);
 
         // Selection from the parent is reflected
         fixture.componentInstance.selected.set([ITEMS[2]]);

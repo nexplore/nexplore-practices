@@ -19,14 +19,15 @@ function toSelectionArray<T>(value: T | T[] | null | undefined): T[] {
  * Manages the selection of the selectable elements (`puiSelectable`) within the host.
  *
  * ```html
- * <pui-table [tableViewSource]="source" selectionMode="multi" [(selectedItems)]="selected">...</pui-table>
+ * <table puiTable selectionMode="multi" [(selectedItems)]="selected">...</table>
  * <ul puiSelection selectionMode="single" [(selectedItem)]="selected">
  *     <li puiSelectable [selectable]="item">...</li>
  * </ul>
  * ```
  */
 @Directive({
-    selector: '[puiSelection], pui-table[selectionMode], pui-table[selectedItem], pui-table[selectedItems]',
+    selector:
+        '[puiSelection], table[puiTable][selectionMode], table[puiTable][selectedItem], table[puiTable][selectedItems]',
 })
 export class PuiSelectionDirective<T = unknown> {
     /** The selected item (single selection mode). Supports two-way binding `[(selectedItem)]`. */
@@ -74,6 +75,13 @@ export class PuiSelectionDirective<T = unknown> {
         return selectables.length > 0 && selectables.every((s) => s.isSelected());
     });
 
+    /** Whether some (but not all) selectable elements are selected */
+    readonly someSelected = computed(() => {
+        const selectables = this._selectables().filter((s) => !!s.currentSelectable());
+        const selectedCount = selectables.filter((s) => s.isSelected()).length;
+        return selectedCount > 0 && selectedCount < selectables.length;
+    });
+
     /** Selects or deselects all selectable elements */
     toggleAll(selected: boolean) {
         const models = this._selectables()
@@ -119,7 +127,7 @@ export class PuiSelectionDirective<T = unknown> {
  * The `selectable` input is either the model which is added to the selection, or a boolean.
  */
 @Directive({
-    selector: '[puiSelectable], pui-table-row[selectable]',
+    selector: '[puiSelectable], tr[puiTableRow][selectable]',
 })
 export class PuiSelectableDirective<T = unknown> {
     private readonly _selection = inject<PuiSelectionDirective<T>>(PuiSelectionDirective);

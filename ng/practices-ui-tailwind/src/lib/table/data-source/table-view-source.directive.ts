@@ -1,35 +1,8 @@
-import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    effect,
-    forwardRef,
-    inject,
-    input,
-    linkedSignal,
-    Signal,
-    signal,
-    TemplateRef,
-    Type,
-    untracked,
-} from '@angular/core';
+import { computed, Directive, effect, inject, input, Signal, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { StatusProgressOptions, StatusService } from '@nexplore/practices-ui';
-import { TranslateModule } from '@ngx-translate/core';
 import { EMPTY, map, Observable, of, switchMap } from 'rxjs';
-import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
-import { PuiTableColumnComponent } from './column/table-column.component';
-import { PageService } from './pagination/page.service';
-import { patchTableColumn, TableColumnItem, TableViewSource } from './table-view-source';
-
-export interface ColumnTemplate {
-    componentType?: Type<unknown>;
-    template?: TemplateRef<unknown>;
-    hideInRow?: boolean;
-    hideInHeader?: boolean;
-    noPadding?: boolean;
-}
+import { patchTableColumn, TableColumnItem, TableViewSource } from '../table-view-source';
 
 export type TableInteractionEvent =
     { type: 'sort' } | { type: 'page'; number: number } | { type: 'page-size'; number: number } | { type: 'filter' };
@@ -41,63 +14,44 @@ const INTERACTION_NOTIFICATION_KEYS: Record<TableInteractionEvent['type'], strin
     filter: 'Practices.Labels_Table_Notification_Filter',
 };
 
-@Component({
-    selector: 'pui-table',
-    templateUrl: './table.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [PageService],
-    imports: [
-        TranslateModule,
-        NgTemplateOutlet,
-        NgComponentOutlet,
-        PuiIconSpinnerComponent,
-        forwardRef(() => PuiTableColumnComponent),
-    ],
-    host: {
-        class: 'table border-collapse border-spacing-0 transition-all duration-150',
-        '[class.animate-pulse]': 'busy() && showBusyAnimation()',
-        '[attr.role]': 'role()',
-    },
+/**
+ * Connects a `TableViewSource` to a composable table (and optional sibling pagination / status elements).
+ *
+ * Attach it directly to `<table puiTable [puiTableViewSource]="source">` or to a wrapper element
+ * enclosing both the table and its footer / pagination bar.
+ */
+@Directive({
+    selector: '[puiTableViewSource]',
+    exportAs: 'puiTableViewSource',
 })
-export class PuiTableComponent {
+export class PuiTableViewSourceDirective<T = any> {
     private readonly _statusService = inject(StatusService);
 
-    /** Columns declared in the template while no view source is assigned (applied to the view source once it is set) */
-    private readonly _defaultColumns = signal<Array<TableColumnItem<any>>>([]);
+    private readonly _defaultColumns = signal<Array<TableColumnItem<T>>>([]);
     private readonly _lastInteraction = signal<TableInteractionEvent | null>(null);
 
-    readonly role = input('table');
+    readonly tableViewSource = input<TableViewSource<T> | null | undefined>(null, { alias: 'puiTableViewSource' });
 
     readonly columnTranslationPrefix = input('');
 
-    readonly beforeColumnTemplate = input<ColumnTemplate | null | undefined>(null);
-
-    readonly tableViewSource = input<TableViewSource<any> | null | undefined>(null);
-
     /**
-     * Options for the status service, specifiying how `tableViewSource` is registered.
+     * Options for the status service, specifying how `tableViewSource` is registered.
      */
     readonly statusOptions = input<StatusProgressOptions | null | undefined>(null);
-
-    readonly showBusyAnimation = input(true);
-
-    readonly noItemsMessage = input<string | undefined>(undefined);
-
-    /** The template rendered before the first column (bound via `beforeColumnTemplate` or set via `setBeforeColumnTemplate`). */
-    readonly currentBeforeColumnTemplate = linkedSignal<ColumnTemplate | null>(
-        () => this.beforeColumnTemplate() ?? null,
-    );
 
     /** The currently assigned table view source */
     readonly currentTableViewSource = computed(() => this.tableViewSource() ?? null);
 
-    /** The currently assigned table view source as observable, used to switch over the streams of the (RxJS based) view source */
+    /** Observable stream of the assigned view source, used to switch over its RxJS streams. */
     readonly currentTableViewSource$ = toObservable(this.currentTableViewSource);
 
     private readonly _viewSourceColumns = this._fromViewSource((s) => s.columnsArray$, null);
 
-    /** The columns of the view source, or the columns declared in the template if no view source is assigned */
+    /** The columns of the view source, or template-registered columns when no view source is assigned */
     readonly columns = computed(() => this._viewSourceColumns() ?? this._defaultColumns());
+
+    /** Items of the current page */
+    readonly items: Signal<T[]> = this._fromViewSource((s) => s.pageData$.pipe(map((data) => data ?? [])), [] as T[]);
 
     /** Whether the view source is busy, `undefined` as long as no view source is assigned */
     readonly busy: Signal<boolean | undefined> = this._fromViewSource((s) => s.busy$, undefined);
@@ -122,7 +76,6 @@ export class PuiTableComponent {
     });
 
     constructor() {
-        // Columns declared in the template before the view source was available are applied to the view source
         effect(() => {
             const viewSource = this.currentTableViewSource();
             untracked(() => {
@@ -133,7 +86,6 @@ export class PuiTableComponent {
             });
         });
 
-        // Register the view source with the status service (busy indicator, error handling)
         effect((onCleanup) => {
             const viewSource = this.currentTableViewSource();
             const options = this.statusOptions() ?? undefined;
@@ -153,25 +105,20 @@ export class PuiTableComponent {
             .subscribe(() => this.triggerInteractionEvent({ type: 'filter' }));
     }
 
-    /** Sets the template rendered before the first column programmatically (e.g. by the selection directive) */
-    setBeforeColumnTemplate(value: ColumnTemplate | null) {
-        this.currentBeforeColumnTemplate.set(value);
-    }
-
     triggerInteractionEvent(event: TableInteractionEvent) {
         this._lastInteraction.set(event);
     }
 
-    patchColumn(column: TableColumnItem<any> | string, partialUpdate: Partial<TableColumnItem<any>>) {
+    patchColumn(column: TableColumnItem<T> | string, partialUpdate: Partial<TableColumnItem<T>>) {
         this.currentTableViewSource()?.patchColumn(column, partialUpdate);
         this._defaultColumns.update((columns) => patchTableColumn(columns, column, partialUpdate).updatedArray);
     }
 
-    getColumn(column: TableColumnItem<any>): TableColumnItem<any> | undefined {
+    getColumn(column: TableColumnItem<T>): TableColumnItem<T> | undefined {
         const tableViewSource = this.currentTableViewSource();
         if (tableViewSource) {
             const existingColumn = column.fieldName
-                ? tableViewSource.columns[column.fieldName as string]
+                ? tableViewSource.columns[column.fieldName as keyof T]
                 : tableViewSource.columnsArray.find((c) => c === column);
             return existingColumn ?? column;
         }
@@ -183,8 +130,7 @@ export class PuiTableComponent {
         );
     }
 
-    /** Creates a signal of a stream of the current view source, `initialValue` is used while no view source is assigned */
-    private _fromViewSource<T, I>(project: (viewSource: TableViewSource<any>) => Observable<T>, initialValue: I) {
+    private _fromViewSource<R, I>(project: (viewSource: TableViewSource<T>) => Observable<R>, initialValue: I) {
         return toSignal(this.currentTableViewSource$.pipe(switchMap((s) => (s ? project(s) : of(initialValue)))), {
             initialValue,
         });

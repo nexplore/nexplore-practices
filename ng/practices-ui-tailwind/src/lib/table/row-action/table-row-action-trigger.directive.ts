@@ -4,7 +4,7 @@ import { booleanAttribute, Directive, ElementRef, inject, input } from '@angular
  * Clicking anywhere on the row triggers the row action (the element marked with `puiTableRowAction`).
  */
 @Directive({
-    selector: 'pui-table-row[puiTableRowActionTrigger]',
+    selector: 'tr[puiTableRow][puiTableRowActionTrigger]',
     host: {
         '[class.cursor-pointer]': '!disabled()',
         '[class.hover:bg-very-light-secondary]': '!disabled()',
@@ -26,6 +26,11 @@ export class PuiTableRowActionTriggerDirective {
 
         const colActionsElement = host.querySelector('pui-table-col-actions');
         if (colActionsElement?.contains(targetNode)) {
+            return;
+        }
+
+        const selectionCheckbox = host.querySelector('pui-table-selection-checkbox');
+        if (selectionCheckbox?.contains(targetNode)) {
             return;
         }
 

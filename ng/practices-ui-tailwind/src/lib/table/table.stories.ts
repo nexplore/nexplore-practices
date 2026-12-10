@@ -1,4 +1,5 @@
-import { DatePipe, NgFor } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { OrderDirection } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
@@ -9,20 +10,34 @@ import {
     PuiTableSelectionCheckboxComponent,
     PuiTableSelectionDirective,
 } from '../selection/table-selection.directive';
-import { PuiTableCellComponent } from './cell/table-cell.component';
+import { PuiTableBodyDirective } from './body/table-body.directive';
+import { PuiTableCaptionDirective } from './caption/table-caption.directive';
+import { PuiTableHoverEmphasisDirective } from './cell/hover-emphasis.directive';
 import { PuiTableCellDirective } from './cell/table-cell.directive';
 import { PuiTableColActionsComponent } from './col-actions/table-col-actions.component';
-import { PuiTableColumnTranslateDirective } from './column/table-column-translate.directive';
-import { PuiTableColumnComponent } from './column/table-column.component';
-import { PuiTableFooterComponent } from './footer/table-footer.component';
+import {
+    PuiTableCellDefDirective,
+    PuiTableColumnDefDirective,
+    PuiTableFooterCellDefDirective,
+    PuiTableHeaderCellDefDirective,
+} from './column-def/table-column-def.directive';
+import { PuiTableColumnLabelComponent } from './column-label/table-column-label.component';
+import { PuiTableViewSourceDirective } from './data-source/table-view-source.directive';
+import { PuiTableFooterDirective } from './footer/table-footer.directive';
+import { PuiTableHeadDirective } from './head/table-head.directive';
+import { PuiTableHeaderDirective } from './header/table-header.directive';
 import { PuiTablePaginationInfiniteScrollComponent } from './infinite-scroll/table-pagination-infinite-scroll.component';
 import { PuiTablePageSizeComponent } from './pagination/table-page-size.component';
 import { PuiTablePaginationComponent } from './pagination/table-pagination.component';
 import { PuiTableRowActionTriggerDirective } from './row-action/table-row-action-trigger.directive';
 import { PuiTableRowActionDirective } from './row-action/table-row-action.directive';
-import { PuiTableRowComponent } from './row/table-row.component';
+import { PuiTableRowDirective } from './row/table-row.directive';
+import { PuiTableSortButtonComponent } from './sort/table-sort.component';
+import { PuiTableEmptyComponent } from './state/table-empty.component';
+import { PuiTableLoadingComponent } from './state/table-loading.component';
+import { PuiTableStatusComponent } from './state/table-status.component';
 import { TableViewSource } from './table-view-source';
-import { PuiTableComponent } from './table.component';
+import { PuiTableDirective } from './table.directive';
 
 type Args = { showOptionsMenu?: boolean };
 
@@ -32,36 +47,56 @@ interface SampleModel {
     created: Date;
 }
 
-const sampleData = (count): SampleModel[] => {
-    const sampleDataArray: SampleModel[] = [];
-    for (let i = 1; i <= count; i++) {
-        sampleDataArray.push({
-            id: i,
-            name: `Eintrag ${i}`,
-            created: new Date(),
-        });
-    }
-    return sampleDataArray;
+const sampleData = (count: number): SampleModel[] =>
+    Array.from({ length: count }, (_, idx) => ({
+        id: idx + 1,
+        name: `Eintrag ${idx + 1}`,
+        created: new Date(),
+    }));
+
+const defaultLoadFn = (count: number) => (params: { skip?: number; take?: number }) => {
+    const skip = params.skip ?? 0;
+    const take = params.take ?? count;
+    return timer(300).pipe(
+        map(() => ({
+            data: sampleData(count).slice(skip, skip + take),
+            total: count,
+        })),
+    );
 };
 
 const meta: Meta<Args> = {
     title: 'PUIBE/table',
-    component: PuiTableComponent,
     tags: ['autodocs'],
     argTypes: { showOptionsMenu: { type: 'boolean', defaultValue: false } },
     decorators: [
         moduleMetadata({
             imports: [
                 DatePipe,
-                NgFor,
-                PuiTableComponent,
-                PuiTableRowComponent,
-                PuiTableColumnComponent,
-                PuiTableCellComponent,
+                NgTemplateOutlet,
+                TranslateModule,
+                PuiTableDirective,
+                PuiTableHeaderDirective,
+                PuiTableBodyDirective,
+                PuiTableFooterDirective,
+                PuiTableCaptionDirective,
+                PuiTableRowDirective,
+                PuiTableHeadDirective,
+                PuiTableCellDirective,
+                PuiTableHoverEmphasisDirective,
+                PuiTableViewSourceDirective,
+                PuiTableSortButtonComponent,
+                PuiTableColumnLabelComponent,
+                PuiTableColumnDefDirective,
+                PuiTableHeaderCellDefDirective,
+                PuiTableCellDefDirective,
+                PuiTableFooterCellDefDirective,
+                PuiTableEmptyComponent,
+                PuiTableLoadingComponent,
+                PuiTableStatusComponent,
                 PuiTablePageSizeComponent,
                 PuiTablePaginationComponent,
                 PuiTablePaginationInfiniteScrollComponent,
-                PuiTableFooterComponent,
                 PuiSelectableDirective,
                 PuiSelectionDirective,
                 PuiTableSelectableDirective,
@@ -71,22 +106,10 @@ const meta: Meta<Args> = {
                 PuiTableRowActionTriggerDirective,
                 PuiTableColActionsComponent,
                 PuiButtonDirective,
-                PuiTableCellDirective,
-                TranslateModule,
-                PuiTableColumnTranslateDirective,
             ],
         }),
     ],
     render: () => ({}),
-};
-
-const defaultLoadFn = (count) => (params) => {
-    return timer(1000).pipe(
-        map((_) => ({
-            data: sampleData(count).slice(params.skip, params.skip + params.take),
-            total: count,
-        })),
-    );
 };
 
 export default meta;
@@ -94,738 +117,433 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const StaticTable: Story = {
-    render: (_args) => ({
+    render: () => ({
         template: `
-        <pui-table>
-        
-
-            <pui-table-column >H1</pui-table-column>
-            <pui-table-column >H2</pui-table-column>
-            <pui-table-column >H3</pui-table-column>
-            <pui-table-column>H4</pui-table-column>
-
-            <pui-table-row>
-                <pui-table-cell>A1</pui-table-cell>
-                <pui-table-cell>A2</pui-table-cell>
-                <pui-table-cell>A3</pui-table-cell>
-                <pui-table-cell>A4</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row>
-                <pui-table-cell>B1</pui-table-cell>
-                <pui-table-cell>B2</pui-table-cell>
-                <pui-table-cell>B3</pui-table-cell>
-                <pui-table-cell>B4</pui-table-cell>
-            </pui-table-row>
-            
-        </pui-table>`,
+        <table puiTable>
+            <caption puiTableCaption>Static composable table</caption>
+            <thead puiTableHeader>
+                <tr puiTableRow>
+                    <th puiTableHead>H1</th>
+                    <th puiTableHead>H2</th>
+                    <th puiTableHead>H3</th>
+                    <th puiTableHead>H4</th>
+                </tr>
+            </thead>
+            <tbody puiTableBody>
+                <tr puiTableRow>
+                    <td puiTableCell>A1</td>
+                    <td puiTableCell>A2</td>
+                    <td puiTableCell>A3</td>
+                    <td puiTableCell>A4</td>
+                </tr>
+                <tr puiTableRow>
+                    <td puiTableCell>B1</td>
+                    <td puiTableCell>B2</td>
+                    <td puiTableCell>B3</td>
+                    <td puiTableCell>B4</td>
+                </tr>
+            </tbody>
+        </table>`,
     }),
 };
 
-export const StaticTableWithLongCellEntry: Story = {
-    render: (_args) => ({
+export const DeclarativeColumnDefs: Story = {
+    render: () => ({
+        props: {
+            rows: sampleData(5),
+            displayedColumns: ['id', 'name', 'created'],
+            toggleCreated(this: { displayedColumns: string[] }) {
+                this.displayedColumns = this.displayedColumns.includes('created')
+                    ? ['id', 'name']
+                    : ['id', 'name', 'created'];
+            },
+        },
         template: `
-        <pui-table class='w-full'>
-            <pui-table-column >H1</pui-table-column>
-            <pui-table-column class="w-full">H2</pui-table-column>
-            <pui-table-column >H3</pui-table-column>
-            <pui-table-column>H4</pui-table-column>
+        <div class="mb-3">
+            <button puiButton size="small" type="button" (click)="toggleCreated()">Toggle Created Column</button>
+        </div>
+        <table puiTable #table="puiTable" class="w-full">
+            <ng-container puiTableColumnDef="id">
+                <ng-template puiTableHeaderCellDef>ID</ng-template>
+                <ng-template puiTableCellDef let-item>#{{ item.id }}</ng-template>
+                <ng-template puiTableFooterCellDef>Total</ng-template>
+            </ng-container>
+            <ng-container puiTableColumnDef="name" headerClass="w-full">
+                <ng-template puiTableHeaderCellDef>Name</ng-template>
+                <ng-template puiTableCellDef let-item>{{ item.name }}</ng-template>
+                <ng-template puiTableFooterCellDef>{{ rows.length }} entries</ng-template>
+            </ng-container>
+            <ng-container puiTableColumnDef="created" align="right">
+                <ng-template puiTableHeaderCellDef>Created</ng-template>
+                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
+                <ng-template puiTableFooterCellDef></ng-template>
+            </ng-container>
 
-            <pui-table-row>
-                <pui-table-cell>A1</pui-table-cell>
-                <pui-table-cell>asdfasdfasfdasdfasdfasdfasdfasdfasdfadfadsfafasdrfasdjkfasndkfjhadlufkjahndfujshandlkfujashdnfukjahdfljhfjkhdsalfkjshadlfkajnkhlakjdfhl</pui-table-cell>
-                <pui-table-cell>A3</pui-table-cell>
-                <pui-table-cell>A4</pui-table-cell>
-            </pui-table-row>
+            <thead puiTableHeader>
+                <tr puiTableRow>
+                    @for (col of table.resolveColumns(displayedColumns); track col.name()) {
+                        <th puiTableHead [align]="col.align()" [class]="col.headerClass()">
+                            @if (col.headerCellDef(); as h) {
+                                <ng-container *ngTemplateOutlet="h.template; context: { $implicit: col }" />
+                            }
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody puiTableBody>
+                @for (item of rows; track item.id; let i = $index) {
+                    <tr puiTableRow>
+                        @for (col of table.resolveColumns(displayedColumns); track col.name()) {
+                            <td puiTableCell [align]="col.align()" [class]="col.cellClass()">
+                                @if (col.cellDef(); as c) {
+                                    <ng-container *ngTemplateOutlet="c.template; context: { $implicit: item, index: i, column: col }" />
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+            <tfoot puiTableFooter>
+                <tr puiTableRow [borderBottom]="false" class="bg-highlight">
+                    @for (col of table.resolveColumns(displayedColumns); track col.name()) {
+                        <td puiTableCell [align]="col.align()">
+                            @if (col.footerCellDef(); as f) {
+                                <ng-container *ngTemplateOutlet="f.template; context: { $implicit: col }" />
+                            }
+                        </td>
+                    }
+                </tr>
+            </tfoot>
+        </table>`,
+    }),
+};
 
-            <pui-table-row>
-                <pui-table-cell>B1</pui-table-cell>
-                <pui-table-cell>B2</pui-table-cell>
-                <pui-table-cell>B3</pui-table-cell>
-                <pui-table-cell>B4</pui-table-cell>
-            </pui-table-row>
-            
-        </pui-table>`,
+export const StandaloneSorting: Story = {
+    render: () => ({
+        props: {
+            sortDir: null as OrderDirection | null,
+            rows: sampleData(5),
+            get sortedRows() {
+                const items = [...this.rows];
+                if (this.sortDir === OrderDirection.Asc) {
+                    return items.sort((a, b) => a.name.localeCompare(b.name));
+                }
+                if (this.sortDir === OrderDirection.Desc) {
+                    return items.sort((a, b) => b.name.localeCompare(a.name));
+                }
+                return items;
+            },
+        },
+        template: `
+        <table puiTable class="w-full">
+            <thead puiTableHeader>
+                <tr puiTableRow>
+                    <th puiTableHead>ID</th>
+                    <th puiTableHead class="w-full">
+                        <pui-table-sort [(sortDirection)]="sortDir">Name</pui-table-sort>
+                    </th>
+                </tr>
+            </thead>
+            <tbody puiTableBody>
+                @for (item of sortedRows; track item.id) {
+                    <tr puiTableRow>
+                        <td puiTableCell>{{ item.id }}</td>
+                        <td puiTableCell>{{ item.name }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>`,
     }),
 };
 
 export const EmptyTable: Story = {
-    render: (args) => ({
+    render: () => ({
         props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(0),
-            ),
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(0)),
         },
         template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full" noItemsMessage="No Items Found">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
-    }),
-};
-
-export const StaticTableWithTranslatedColumns: Story = {
-    render: (_args) => ({
-        template: `
-        <pui-table>    
-            <pui-table-column translate>Practices.Labels_ByContent</pui-table-column>
-            <pui-table-column translate="Practices.Labels_ByAttr"/>
-            <pui-table-column translate="Practices.Labels_WithParams" [translateParams]="{wusa: 1}"></pui-table-column>
-            <pui-table-row>
-                <pui-table-cell>A1</pui-table-cell>
-                <pui-table-cell>A2</pui-table-cell>
-                <pui-table-cell>A3</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row>
-                <pui-table-cell>B1</pui-table-cell>
-                <pui-table-cell>B2</pui-table-cell>
-                <pui-table-cell>B3</pui-table-cell>
-            </pui-table-row>            
-        </pui-table>`,
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell></td>
+                        </tr>
+                    }
+                    @if (vs.busyAndNoItems()) {
+                        <tr puiTableRow>
+                            <td puiTableCell [noPadding]="true" colspan="100"><pui-table-loading /></td>
+                        </tr>
+                    }
+                    @if (vs.busy() === false && vs.noItems() === true) {
+                        <tr puiTableRow>
+                            <td puiTableCell [noPadding]="true" colspan="100">
+                                <pui-table-empty message="No Items Found" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <pui-table-status noItemsMessage="No Items Found" />
+        </div>`,
     }),
 };
 
 export const TableWithViewSource: Story = {
-    render: (args) => ({
+    render: () => ({
         props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(10),
-            ),
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
         },
         template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" align="right" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell align="right">{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead align="right" class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell align="right">{{ item.created | date }}</td>
+                            <td puiTableCell></td>
+                        </tr>
+                    }
+                    @if (vs.busyAndNoItems()) {
+                        <tr puiTableRow>
+                            <td puiTableCell [noPadding]="true" colspan="100"><pui-table-loading /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <pui-table-status />
+        </div>`,
     }),
 };
 
 export const SelectableTable: Story = {
-    render: (args) => ({
+    render: () => ({
         props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(10),
-            ),
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
+            selectedItem: null as SampleModel | null,
         },
         template: `
-        <pui-table [tableViewSource]="tableSource" class="w-full" [selectionMode]="'single'" [(selectedItem)]="selectedItem">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async" [selectable]="item">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-footer>
-                <h3>Selected: {{selectedItem?.name ?? 'None'}}</h3>
-            </pui-table-footer>
-        </pui-table>`,
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full" selectionMode="single" [(selectedItem)]="selectedItem">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
+                <h3>Selected: {{ selectedItem?.name ?? 'None' }}</h3>
+            </div>
+        </div>`,
     }),
 };
 
 export const TableMultiSelect: Story = {
-    render: (args) => ({
+    render: () => ({
         props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(20),
-            ),
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
+            selectedItems: [] as SampleModel[],
         },
         template: `
-        <pui-table [tableViewSource]="tableSource" class="w-full" [selectionMode]="'multi'" [(selectedItems)]="selectedItems">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async" [selectable]="item">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-footer>
-                <h3>{{selectedItems?.length}} items selected</h3>
-            </pui-table-footer>
-
-        </pui-table>`,
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full" selectionMode="multi" [(selectedItems)]="selectedItems">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
+                <h3>{{ selectedItems?.length ?? 0 }} items selected</h3>
+            </div>
+        </div>`,
     }),
 };
 
 export const TableWithPaging: Story = {
-    render: (args) => ({
+    render: () => ({
         props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(200),
-            ),
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(200)),
         },
         template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-footer>
-                <pui-table-pagination>
-                    <pui-table-page-size>Items per page </pui-table-page-size>
-                </pui-table-pagination>
-            </pui-table-footer>
-
-        </pui-table>`,
-    }),
-};
-
-export const TableWithPagingEndArrows: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(200),
-            ),
-        },
-        template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-footer>
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
                 <pui-table-pagination [showFirstAndLastPageButton]="true">
                     <pui-table-page-size>Items per page </pui-table-page-size>
                 </pui-table-pagination>
-            </pui-table-footer>
-
-        </pui-table>`,
+            </div>
+            <pui-table-status />
+        </div>`,
     }),
 };
+
 export const TableWithInfiniteScroll: Story = {
-    render: (args) => ({
+    render: () => ({
         props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(72),
-            ),
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(72)),
         },
         template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-footer>
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell [hoverEmphasis]="true">{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
                 <pui-table-pagination-infinite-scroll [pageSize]="30"></pui-table-pagination-infinite-scroll>
-            </pui-table-footer>
-
-        </pui-table>`,
-    }),
-};
-
-export const TableWithViewSourceAndAutomaticColumnConfig: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: {
-                        id: { sortable: false },
-                        name: { sortable: true },
-                        created: { sortable: true },
-                    },
-                },
-                defaultLoadFn(100),
-            ),
-        },
-        template: `
-        <pui-table [tableViewSource]="tableSource" class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell>{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
-    }),
-};
-
-export const TableWithViewSourceArray: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: {
-                        id: { sortable: false },
-                        name: { sortable: true },
-                        created: { sortable: true },
-                    },
-                },
-                defaultLoadFn(100),
-            ),
-        },
-        template: `
-        <pui-table [tableViewSource]="tableSource" class="w-full">
-            <pui-table-column *ngFor="let columnDef of tableSource.columnsArray$ | async" [field]="columnDef"></pui-table-column>
-     
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell class="w-full">{{item.name}}</pui-table-cell>
-                <pui-table-cell class="min-w-[8rem]">{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
-    }),
-};
-export const TableWithTableViewSourceLabelKey: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: {
-                        id: { sortable: false, columnLabelKey: 'Practices.Labels_Id' },
-                        name: { sortable: true, columnLabelKey: 'Practices.Labels_Name' },
-                        created: { sortable: true, columnLabelKey: 'Practices.Labels_Created' },
-                    },
-                },
-                defaultLoadFn(100),
-            ),
-        },
-        template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column *ngFor="let columnDef of tableSource.columnsArray$ | async" [field]="columnDef"></pui-table-column>
-     
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell>{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
-    }),
-};
-
-export const TableWithViewSourceLabelPrefix: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: {
-                        id: { sortable: false },
-                        name: { sortable: true },
-                        created: { sortable: true },
-                    },
-                },
-                defaultLoadFn(100),
-            ),
-        },
-        template: `
-        <pui-table [tableViewSource]="tableSource" columnTranslationPrefix="Labels_SampleTable_" class="w-full">
-            <pui-table-column *ngFor="let columnDef of tableSource.columnsArray$ | async" [field]="columnDef"></pui-table-column>
-     
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell>{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell></pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
+            </div>
+        </div>`,
     }),
 };
 
 export const TableWithColActions: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(100),
-            ),
-            onActionClick: (act: string, id: number) => console.log('clicked col action', act, id),
-        },
-        template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>                 
-                <pui-table-col-actions>
-                    <button puiButton variant="secondary" size="small" type="button" title="Alle Akzeptieren" aria-label="Alle Akzeptieren" (click)="onActionClick('accept', item.id)">✓</button>
-                </pui-table-col-actions>
-            </pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell>
-                    <pui-table-col-actions>
-                        <button puiButton variant="secondary" size="small" type="button" title="Akzeptieren" aria-label="Akzeptieren" (click)="onActionClick('accept', item.id)">✓</button>
-                        <button puiButton variant="danger" size="small" type="button" title="Löschen" aria-label="Löschen" (click)="onActionClick('delete', item.id)">x</button>
-                    </pui-table-col-actions>
-                </pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
-    }),
-};
-
-export const TableWithColActionsMenu: Story = {
     args: {
-        showOptionsMenu: true,
+        showOptionsMenu: false,
     },
     render: (args) => ({
         props: {
             ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(100),
-            ),
+            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
             onActionClick: (act: string, id: number) => console.log('clicked col action', act, id),
         },
         template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column>
-                <pui-table-col-actions [showOptionsMenu]="${args.showOptionsMenu}">
-                    <button (click)="onActionClick('accept', item.id)"><span class="font-bold mr-2">✓</span>Alle Akzeptieren</button>
-                    <button (click)="onActionClick('delete', item.id)"><span class="font-bold mr-2">x</span>Alle Löschen</button>
-                </pui-table-col-actions>
-            </pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell>
-                    <pui-table-col-actions [showOptionsMenu]="${args.showOptionsMenu}">
-                        <button (click)="onActionClick('accept', item.id)"><span class="font-bold mr-2">✓</span>Akzeptieren</button>
-                        <button (click)="onActionClick('delete', item.id)"><span class="font-bold mr-2">x</span>Löschen</button>
-                    </pui-table-col-actions>
-                </pui-table-cell>
-            </pui-table-row>
-
-        </pui-table>`,
+        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
+                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
+                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs.items(); track item.id) {
+                        <tr puiTableRow puiTableRowActionTrigger>
+                            <td puiTableCell>
+                                <a puiTableRowAction href="https://example.com" target="_blank">{{ item.id }}</a>
+                            </td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell>
+                                <pui-table-col-actions [showOptionsMenu]="showOptionsMenu ?? false">
+                                    <button puiButton variant="secondary" size="small" type="button" title="Accept" aria-label="Accept" (click)="onActionClick('accept', item.id)">✓</button>
+                                    <button puiButton variant="danger" size="small" type="button" title="Delete" aria-label="Delete" (click)="onActionClick('delete', item.id)">x</button>
+                                </pui-table-col-actions>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>`,
     }),
 };
 
-export const TableWithRowAction: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(100),
-            ),
-            onActionClick: (act: string, id: number) => console.log('clicked col action', act, id),
-        },
+export const CustomBorderAndFooterRowTable: Story = {
+    render: () => ({
         template: `
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-            <pui-table-column></pui-table-column>
-
-            <pui-table-row puiTableRowActionTrigger *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>
-                    <a puiTableRowAction href="https://google.com" target="_blank">{{item.id}}</a>
-                </pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-                <pui-table-cell>
-                    <pui-table-col-actions>
-                        <button puiButton variant="secondary" size="small" type="button" title="Akzeptieren" aria-label="Akzeptieren" (click)="onActionClick('accept', item.id)">✓</button>
-                        <button puiButton variant="danger" size="small" type="button" title="Löschen" aria-label="Löschen" (click)="onActionClick('delete', item.id)">x</button>
-                    </pui-table-col-actions>
-                </pui-table-cell>
-            </pui-table-row>
-        </pui-table>`,
-    }),
-};
-
-export const TableWithToggleRowActionTrigger: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(10),
-            ),
-            onActionClick: (act: string, id: number) => console.log('clicked col action', act, id),
-            puiTableRowActionTriggerDisabled: false,
-        },
-        template: `
-        <button puiButton variant="danger" type="button" title="Toggle" aria-label="Toggle" (click)="puiTableRowActionTriggerDisabled = !puiTableRowActionTriggerDisabled">Toggle action trigger</button>
-        <pui-table [tableViewSource]="tableSource"  class="w-full">
-            <pui-table-column [field]="tableSource.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created" [sortable]="true" class="min-w-[8rem]"></pui-table-column>
-
-            <pui-table-row puiTableRowActionTrigger [puiTableRowActionTriggerDisabled]="puiTableRowActionTriggerDisabled" *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>
-                    <a puiTableRowAction href="https://google.com" target="_blank">{{item.id}}</a>
-                </pui-table-cell>
-                <pui-table-cell >{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-            </pui-table-row>
-        </pui-table>`,
-    }),
-};
-
-export const RightSortableAlignmentTable: Story = {
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>(
-                {
-                    columns: ['id', 'name', 'created'],
-                },
-                defaultLoadFn(5),
-            ),
-        },
-        template: `
-        <pui-table [tableViewSource]="tableSource" class="w-full">
-            <pui-table-column [field]="tableSource.columns.id" [sortable]='true'></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.name" align='right' [sortable]='true'></pui-table-column>
-            <pui-table-column [field]="tableSource.columns.created"></pui-table-column>
-
-            <pui-table-row *ngFor="let item of tableSource.pageData$ | async">
-                <pui-table-cell>{{item.id}}</pui-table-cell>
-                <pui-table-cell align='right'>{{item.name}}</pui-table-cell>
-                <pui-table-cell>{{item.created | date}}</pui-table-cell>
-            </pui-table-row>
-        </pui-table>`,
-    }),
-};
-
-export const RightAlignmentTable: Story = {
-    render: (_args) => ({
-        template: `
-        <pui-table class="w-full">
-            <pui-table-column class="w-1/2">H1</pui-table-column>
-            <pui-table-column class="w-5/12" align='right'>H2</pui-table-column>
-            <pui-table-column class="w-1/12" align='right'>H3 H3H3H3</pui-table-column>
-
-            <pui-table-row>
-                <pui-table-cell>A1</pui-table-cell>
-                <pui-table-cell align='right'>A2</pui-table-cell>
-                <pui-table-cell>A3</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row>
-                <pui-table-cell>B1</pui-table-cell>
-                <pui-table-cell align='right'>B2</pui-table-cell>
-                <pui-table-cell>B3</pui-table-cell>
-            </pui-table-row>   
-        </pui-table>`,
-    }),
-};
-
-export const CustomBorderTable: Story = {
-    render: (_args) => ({
-        template: `
-        <pui-table class="w-full">
-            <pui-table-column >H1</pui-table-column>
-
-            <pui-table-row [borderBottom]='false'>
-                <pui-table-cell>No Border</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row>
-                <pui-table-cell>Normal</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row [borderBottom]='false'>
-                <pui-table-cell>No border</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row [borderBottom]='false'>
-                <pui-table-cell>No border</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row [borderBottom]='false' [borderTop]='true'>
-                <pui-table-cell>Only top border</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row [borderBottom]='false'>
-                <pui-table-cell>No border</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row [borderTop]='true'>
-                <pui-table-cell>Bottom and top border</pui-table-cell>
-            </pui-table-row>
-            <pui-table-row [borderBottom]='false'>
-                <pui-table-cell>No border</pui-table-cell>
-            </pui-table-row>
-        </pui-table>`,
-    }),
-};
-
-export const CellDirectiveTable: Story = {
-    render: (_args) => ({
-        template: `
-        <pui-table class="w-full">
-            <pui-table-column >H1</pui-table-column>
-            <pui-table-column align='right'>H2</pui-table-column>
-            <pui-table-column >H3</pui-table-column>
-
-            <pui-table-row [borderBottom]='false'>
-                <td puiTableCell>A1</td>
-                <td puiTableCell align='right'>A2</td>
-                <td puiTableCell>A3</td>
-            </pui-table-row>
-
-            <pui-table-row [borderBottom]='false'>
-                <td puiTableCell>B1</td>
-                <td puiTableCell align='center'>B2</td>
-                <td puiTableCell>B3</td>
-            </pui-table-row>   
-
-            <pui-table-row [borderTop]='true' class="font-medium">
-                <td puiTableCell>C1</td>
-                <td puiTableCell align='left'>C2</td>
-                <td puiTableCell>C3</td>
-            </pui-table-row>
-        </pui-table>`,
-    }),
-};
-
-export const CellInFooterTable: Story = {
-    render: (_args) => ({
-        template: `
-        <pui-table class="w-full">
-            <pui-table-column >H1</pui-table-column>
-            <pui-table-column align='right'>H2</pui-table-column>
-            <pui-table-column >H3</pui-table-column>
-
-            <pui-table-row>
-                <pui-table-cell>A1</pui-table-cell>
-                <pui-table-cell align='right'>A2</pui-table-cell>
-                <pui-table-cell>A3</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row>
-                <pui-table-cell>B1</pui-table-cell>
-                <pui-table-cell align='center'>B2</pui-table-cell>
-                <pui-table-cell>B3</pui-table-cell>
-            </pui-table-row>   
-            <pui-table-footer>
-                <pui-table-row [borderBottom]='false' class="bg-highlight">
-                    <pui-table-cell>AB1</pui-table-cell>
-                    <pui-table-cell align='left'>AB2</pui-table-cell>
-                    <pui-table-cell>AB3</pui-table-cell>
-                </pui-table-row>
-            </pui-table-footer>
-        </pui-table>`,
-    }),
-};
-
-export const Celspan2WithDirectiveTable: Story = {
-    render: (_args) => ({
-        template: `
-        <pui-table class="w-full">
-            <pui-table-column >H1</pui-table-column>
-            <pui-table-column align='right'>H2</pui-table-column>
-            <pui-table-column >H3</pui-table-column>
-
-            <pui-table-row>
-                <td puiTableCell colspan='2'>A1</td>
-                <td puiTableCell>A3</td>
-            </pui-table-row>
-
-            <pui-table-row>
-                <td puiTableCell>B1</td>
-                <td puiTableCell align='right'>B2</td>
-                <td puiTableCell>B3</td>
-            </pui-table-row>
-        </pui-table>`,
+        <table puiTable class="w-full">
+            <thead puiTableHeader>
+                <tr puiTableRow>
+                    <th puiTableHead>T1</th>
+                    <th puiTableHead>T2</th>
+                    <th puiTableHead align="right">T3</th>
+                </tr>
+            </thead>
+            <tbody puiTableBody>
+                <tr puiTableRow [borderBottom]="false">
+                    <td puiTableCell>A1</td>
+                    <td puiTableCell>A2</td>
+                    <td puiTableCell align="right">A3</td>
+                </tr>
+                <tr puiTableRow [borderTop]="true">
+                    <td puiTableCell colspan="2">B1 + B2 (colspan 2)</td>
+                    <td puiTableCell align="right">B3</td>
+                </tr>
+            </tbody>
+            <tfoot puiTableFooter>
+                <tr puiTableRow [borderBottom]="false" class="bg-highlight">
+                    <td puiTableCell>Total</td>
+                    <td puiTableCell>Summary</td>
+                    <td puiTableCell align="right">100</td>
+                </tr>
+            </tfoot>
+        </table>`,
     }),
 };

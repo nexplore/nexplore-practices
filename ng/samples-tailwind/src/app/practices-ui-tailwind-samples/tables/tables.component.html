@@ -6,345 +6,407 @@
         <h2 id="static-table" class="mb-4 mt-12">Static table</h2>
 
         <div class="flex gap-10">
-            <pui-table>
-                <pui-table-column>H1</pui-table-column>
-                <pui-table-column>H2</pui-table-column>
-                <pui-table-column>H3</pui-table-column>
-                <pui-table-column>H4</pui-table-column>
+            <table puiTable>
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead>H1</th>
+                        <th puiTableHead>H2</th>
+                        <th puiTableHead>H3</th>
+                        <th puiTableHead>H4</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    <tr puiTableRow>
+                        <td puiTableCell>A1</td>
+                        <td puiTableCell>A2</td>
+                        <td puiTableCell>A3</td>
+                        <td puiTableCell>A4</td>
+                    </tr>
+                    <tr puiTableRow>
+                        <td puiTableCell>B1</td>
+                        <td puiTableCell>B2</td>
+                        <td puiTableCell>B3</td>
+                        <td puiTableCell>B4</td>
+                    </tr>
+                </tbody>
+            </table>
 
-                <pui-table-row>
-                    <pui-table-cell>A1</pui-table-cell>
-                    <pui-table-cell>A2</pui-table-cell>
-                    <pui-table-cell>A3</pui-table-cell>
-                    <pui-table-cell>A4</pui-table-cell>
-                </pui-table-row>
-
-                <pui-table-row>
-                    <pui-table-cell>B1</pui-table-cell>
-                    <pui-table-cell>B2</pui-table-cell>
-                    <pui-table-cell>B3</pui-table-cell>
-                    <pui-table-cell>B4</pui-table-cell>
-                </pui-table-row>
-            </pui-table>
-
-            <pui-table>
-                <pui-table-column>H1</pui-table-column>
-                <pui-table-column class="border-l">H2</pui-table-column>
-                <pui-table-column class="border-l">H3</pui-table-column>
-                <pui-table-column class="border-l">H4</pui-table-column>
-
-                <pui-table-row>
-                    <pui-table-cell>A1</pui-table-cell>
-                    <pui-table-cell class="border-l">A2</pui-table-cell>
-                    <pui-table-cell class="border-l">A3</pui-table-cell>
-                    <pui-table-cell class="border-l">A4</pui-table-cell>
-                </pui-table-row>
-
-                <pui-table-row>
-                    <pui-table-cell>B1</pui-table-cell>
-                    <pui-table-cell class="border-l">B2</pui-table-cell>
-                    <pui-table-cell class="border-l">B3</pui-table-cell>
-                    <pui-table-cell class="border-l">B4</pui-table-cell>
-                </pui-table-row>
-            </pui-table>
+            <table puiTable>
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead>H1</th>
+                        <th puiTableHead class="border-l">H2</th>
+                        <th puiTableHead class="border-l">H3</th>
+                        <th puiTableHead class="border-l">H4</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    <tr puiTableRow>
+                        <td puiTableCell>A1</td>
+                        <td puiTableCell class="border-l">A2</td>
+                        <td puiTableCell class="border-l">A3</td>
+                        <td puiTableCell class="border-l">A4</td>
+                    </tr>
+                    <tr puiTableRow>
+                        <td puiTableCell>B1</td>
+                        <td puiTableCell class="border-l">B2</td>
+                        <td puiTableCell class="border-l">B3</td>
+                        <td puiTableCell class="border-l">B4</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
 
         <h2 id="table-with-viewsource" class="mb-4 mt-12">Table with ViewSource and options menu</h2>
 
-        <pui-table [tableViewSource]="tableSource1" class="w-full">
-            <pui-table-column [field]="tableSource1.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource1.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column
-                [field]="tableSource1.columns.created"
-                [sortable]="true"
-                class="min-w-32"
-            ></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            @for (item of tableSource1.pageData$ | async; track item) {
-                <pui-table-row puiTableRowActionTrigger>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell>
-                        <pui-table-col-actions [showOptionsMenu]="true">
-                            <a puiTableRowAction href="https://be.ch" target="_blank" class="flex items-center"
-                                ><pui-icon-arrow class="mr-2 block h-3 w-3" [direction]="'right'"></pui-icon-arrow>
-                                be.ch</a
-                            >
-                            <a href="https://google.com" target="_blank" class="flex items-center"
-                                ><pui-icon-arrow class="mr-2 block h-3 w-3" [direction]="'right'"></pui-icon-arrow>
-                                google.com</a
-                            >
-                        </pui-table-col-actions></pui-table-cell
-                    >
-                </pui-table-row>
-            }
-        </pui-table>
+        <div [puiTableViewSource]="tableSource1" #vs1="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource1.columns.id" /></th>
+                        <th puiTableHead class="w-full">
+                            <pui-table-sort [column]="tableSource1.columns.name" />
+                        </th>
+                        <th puiTableHead class="min-w-32">
+                            <pui-table-sort [column]="tableSource1.columns.created" />
+                        </th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs1.items(); track item.id) {
+                        <tr puiTableRow puiTableRowActionTrigger>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell>
+                                <pui-table-col-actions [showOptionsMenu]="true">
+                                    <a puiTableRowAction href="https://be.ch" target="_blank" class="flex items-center">
+                                        <pui-icon-arrow class="mr-2 block h-3 w-3" direction="right" />
+                                        be.ch
+                                    </a>
+                                    <a href="https://google.com" target="_blank" class="flex items-center">
+                                        <pui-icon-arrow class="mr-2 block h-3 w-3" direction="right" />
+                                        google.com
+                                    </a>
+                                </pui-table-col-actions>
+                            </td>
+                        </tr>
+                    }
+                    @if (vs1.busyAndNoItems()) {
+                        <tr puiTableRow>
+                            <td puiTableCell [noPadding]="true" colspan="100"><pui-table-loading /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <pui-table-status />
+        </div>
 
         <h2 id="table-selectable" class="mb-4 mt-12">Selectable Table</h2>
 
-        <pui-table
-            [tableViewSource]="tableSource2"
-            class="w-full"
-            [selectionMode]="'single'"
-            [(selectedItem)]="selectedItem2"
-        >
-            <pui-table-column [field]="tableSource2.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource2.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column
-                [field]="tableSource2.columns.created"
-                [sortable]="true"
-                class="min-w-32"
-            ></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            @for (item of tableSource2.pageData$ | async; track item) {
-                <pui-table-row [selectable]="item">
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell></pui-table-cell>
-                </pui-table-row>
-            }
-
-            <pui-table-footer>
+        <div [puiTableViewSource]="tableSource2" #vs2="puiTableViewSource">
+            <table puiTable class="w-full" selectionMode="single" [(selectedItem)]="selectedItem2">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource2.columns.id" /></th>
+                        <th puiTableHead class="w-full">
+                            <pui-table-sort [column]="tableSource2.columns.name" />
+                        </th>
+                        <th puiTableHead class="min-w-32">
+                            <pui-table-sort [column]="tableSource2.columns.created" />
+                        </th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs2.items(); track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
                 <h3>Selected: {{ selectedItem2()?.name ?? 'None' }}</h3>
-            </pui-table-footer>
-        </pui-table>
+            </div>
+        </div>
 
         <h2 id="table-with-multiselect" class="mb-4 mt-12">Multi-Select Table</h2>
 
-        <pui-table
-            [tableViewSource]="tableSource3"
-            class="w-full"
-            [selectionMode]="'multi'"
-            [(selectedItems)]="selectedItems3"
-        >
-            <pui-table-column [field]="tableSource3.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource3.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column
-                [field]="tableSource3.columns.created"
-                [sortable]="true"
-                class="min-w-32"
-            ></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            @for (item of tableSource3.pageData$ | async; track item) {
-                <pui-table-row [selectable]="item">
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell></pui-table-cell>
-                </pui-table-row>
-            }
-
-            <pui-table-footer>
+        <div [puiTableViewSource]="tableSource3" #vs3="puiTableViewSource">
+            <table puiTable class="w-full" selectionMode="multi" [(selectedItems)]="selectedItems3">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource3.columns.id" /></th>
+                        <th puiTableHead class="w-full">
+                            <pui-table-sort [column]="tableSource3.columns.name" />
+                        </th>
+                        <th puiTableHead class="min-w-32">
+                            <pui-table-sort [column]="tableSource3.columns.created" />
+                        </th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs3.items(); track item.id) {
+                        <tr puiTableRow [selectable]="item">
+                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
                 <h3>{{ selectedItems3()?.length ?? 0 }} items selected</h3>
-            </pui-table-footer>
-        </pui-table>
+            </div>
+        </div>
 
         <h2 id="table-with-paging" class="mb-4 mt-12">Table with Paging</h2>
 
-        <pui-table [tableViewSource]="tableSource4" class="w-full">
-            <pui-table-column [field]="tableSource4.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource4.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column
-                [field]="tableSource4.columns.created"
-                [sortable]="true"
-                class="min-w-32"
-            ></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            @for (item of tableSource4.pageData$ | async; track item) {
-                <pui-table-row>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell></pui-table-cell>
-                </pui-table-row>
-            }
-
-            <pui-table-footer>
+        <div [puiTableViewSource]="tableSource4" #vs4="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource4.columns.id" /></th>
+                        <th puiTableHead class="w-full">
+                            <pui-table-sort [column]="tableSource4.columns.name" />
+                        </th>
+                        <th puiTableHead class="min-w-32">
+                            <pui-table-sort [column]="tableSource4.columns.created" />
+                        </th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs4.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
                 <pui-table-pagination [showFirstAndLastPageButton]="true">
                     <pui-table-page-size>Items per page </pui-table-page-size>
                 </pui-table-pagination>
-            </pui-table-footer>
-        </pui-table>
+            </div>
+            <pui-table-status />
+        </div>
 
         <h2 id="table-with-auto-col-config" class="mb-4 mt-12">Table with Automatic Column Config</h2>
 
-        <pui-table [tableViewSource]="tableSource5" class="w-full">
-            <pui-table-column [field]="tableSource5.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource5.columns.name" class="w-full"></pui-table-column>
-            <pui-table-column [field]="tableSource5.columns.created" class="min-w-32"></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            @for (item of tableSource5.pageData$ | async; track item) {
-                <pui-table-row>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell></pui-table-cell>
-                </pui-table-row>
-            }
-        </pui-table>
+        <div [puiTableViewSource]="tableSource5" #vs5="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-sort [column]="tableSource5.columns.id" /></th>
+                        <th puiTableHead class="w-full">
+                            <pui-table-sort [column]="tableSource5.columns.name" />
+                        </th>
+                        <th puiTableHead class="min-w-32">
+                            <pui-table-sort [column]="tableSource5.columns.created" />
+                        </th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs5.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
         <h2 id="table-with-viewsource-array" class="mb-4 mt-12">Table with ViewSource Array</h2>
 
-        <pui-table [tableViewSource]="tableSource6" class="w-full">
-            @for (columnDef of tableSource6.columnsArray$ | async; track columnDef) {
-                <pui-table-column [field]="columnDef"></pui-table-column>
-            }
-
-            @for (item of tableSource6.pageData$ | async; track item) {
-                <pui-table-row>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell class="w-full">{{ item.name }}</pui-table-cell>
-                    <pui-table-cell class="min-w-32">{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell></pui-table-cell>
-                </pui-table-row>
-            }
-        </pui-table>
+        <div [puiTableViewSource]="tableSource6" #vs6="puiTableViewSource">
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        @for (columnDef of tableSource6.columnsArray$ | async; track columnDef) {
+                            <th puiTableHead><pui-table-sort [column]="columnDef" /></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs6.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell class="w-full">{{ item.name }}</td>
+                            <td puiTableCell class="min-w-32">{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
         <h2 id="table-with-viewsource-label-prefix" class="mb-4 mt-12">Table with ViewSource LabelPrefix</h2>
 
-        <pui-table [tableViewSource]="tableSource7" columnTranslationPrefix="Labels_SampleTable_" class="w-full">
-            @for (columnDef of tableSource7.columnsArray$ | async; track columnDef) {
-                <pui-table-column [field]="columnDef"></pui-table-column>
-            }
-
-            @for (item of tableSource7.pageData$ | async; track item) {
-                <pui-table-row>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell></pui-table-cell>
-                </pui-table-row>
-            }
-        </pui-table>
-
-        <h2 id="table-with-directive-td" class="mb-4 mt-12">Table with puiTableCell Directive</h2>
-
-        <pui-table [tableViewSource]="tableSource9" class="w-full" [showBusyAnimation]="false">
-            <pui-table-column [field]="tableSource9.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource9.columns.name" [sortable]="true"></pui-table-column>
-            <pui-table-column align="right" [field]="tableSource9.columns.created" [sortable]="true"></pui-table-column>
-
-            @for (item of tableSource9.pageData$ | async; track item) {
-                <pui-table-row puiTableRowActionTrigger>
-                    <td puiTableCell>{{ item.id }}</td>
-                    <td puiTableCell>{{ item.name }}</td>
-                    <td puiTableCell align="right">{{ item.created | date }}</td>
-                </pui-table-row>
-            }
-        </pui-table>
+        <div
+            [puiTableViewSource]="tableSource7"
+            columnTranslationPrefix="Labels_SampleTable_"
+            #vs7="puiTableViewSource"
+        >
+            <table puiTable class="w-full">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        @for (columnDef of tableSource7.columnsArray$ | async; track columnDef) {
+                            <th puiTableHead><pui-table-sort [column]="columnDef" /></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs7.items(); track item.id) {
+                        <tr puiTableRow>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
         <h2 id="table-with-colspan2" class="mb-4 mt-12">Table with colspan 2</h2>
 
-        <pui-table class="w-full">
-            <pui-table-column>T1</pui-table-column>
-            <pui-table-column>T2</pui-table-column>
-            <pui-table-column>T3</pui-table-column>
-
-            <pui-table-row>
-                <pui-table-cell>A1</pui-table-cell>
-                <pui-table-cell>A2</pui-table-cell>
-                <pui-table-cell>A3</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row>
-                <td puiTableCell colspan="2">B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1</td>
-                <td puiTableCell>B3</td>
-            </pui-table-row>
-        </pui-table>
+        <table puiTable class="w-full">
+            <thead puiTableHeader>
+                <tr puiTableRow>
+                    <th puiTableHead>T1</th>
+                    <th puiTableHead>T2</th>
+                    <th puiTableHead>T3</th>
+                </tr>
+            </thead>
+            <tbody puiTableBody>
+                <tr puiTableRow>
+                    <td puiTableCell>A1</td>
+                    <td puiTableCell>A2</td>
+                    <td puiTableCell>A3</td>
+                </tr>
+                <tr puiTableRow>
+                    <td puiTableCell colspan="2">B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1</td>
+                    <td puiTableCell>B3</td>
+                </tr>
+            </tbody>
+        </table>
 
         <h2 id="table-with-rowinfooter" class="mb-4 mt-12">Table with row in footer</h2>
 
-        <pui-table [tableViewSource]="tableSource10" class="w-full" [showBusyAnimation]="false">
-            <pui-table-column [field]="tableSource10.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource10.columns.name"></pui-table-column>
-            <pui-table-column align="right" [field]="tableSource10.columns.created"></pui-table-column>
-
-            @for (item of tableSource10.pageData$ | async; track item) {
-                <pui-table-row puiTableRowActionTrigger>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell>{{ item.name }}</pui-table-cell>
-                    <pui-table-cell align="right">{{ item.created | date }}</pui-table-cell>
-                </pui-table-row>
-            }
-
-            <pui-table-footer>
-                <pui-table-row [borderBottom]="false" class="bg-highlight">
-                    <pui-table-cell>Total</pui-table-cell>
-                    <pui-table-cell>Hallo</pui-table-cell>
-                    <pui-table-cell align="right">Welt</pui-table-cell>
-                </pui-table-row>
-            </pui-table-footer>
-        </pui-table>
+        <div [puiTableViewSource]="tableSource10" #vs10="puiTableViewSource">
+            <table puiTable class="w-full" [showBusyAnimation]="false">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource10.columns.id" /></th>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource10.columns.name" /></th>
+                        <th puiTableHead align="right">
+                            <pui-table-column-label [column]="tableSource10.columns.created" />
+                        </th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs10.items(); track item.id) {
+                        <tr puiTableRow puiTableRowActionTrigger>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell>{{ item.name }}</td>
+                            <td puiTableCell align="right">{{ item.created | date }}</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot puiTableFooter>
+                    <tr puiTableRow [borderBottom]="false" class="bg-highlight">
+                        <td puiTableCell>Total</td>
+                        <td puiTableCell>Hallo</td>
+                        <td puiTableCell align="right">Welt</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
 
         <h2 id="table-with-custom-cell-border" class="mb-4 mt-12">Table with custom cell border</h2>
 
-        <pui-table class="w-full">
-            <pui-table-column>T1</pui-table-column>
-            <pui-table-column>T2</pui-table-column>
-            <pui-table-column align="right">T3</pui-table-column>
-
-            <pui-table-row [borderBottom]="false">
-                <pui-table-cell>A1</pui-table-cell>
-                <pui-table-cell>A2</pui-table-cell>
-                <pui-table-cell align="right">A3</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row [borderBottom]="false">
-                <pui-table-cell>B1</pui-table-cell>
-                <pui-table-cell>B2</pui-table-cell>
-                <pui-table-cell align="center">B3</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row [borderTop]="true">
-                <pui-table-cell>C1</pui-table-cell>
-                <pui-table-cell>C2</pui-table-cell>
-                <pui-table-cell align="left">C3</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row [borderBottom]="false">
-                <pui-table-cell>D1</pui-table-cell>
-                <pui-table-cell>D2</pui-table-cell>
-                <pui-table-cell align="center">D3</pui-table-cell>
-            </pui-table-row>
-
-            <pui-table-row>
-                <pui-table-cell>E1</pui-table-cell>
-                <pui-table-cell>E2</pui-table-cell>
-                <pui-table-cell align="right">E3</pui-table-cell>
-            </pui-table-row>
-        </pui-table>
+        <table puiTable class="w-full">
+            <thead puiTableHeader>
+                <tr puiTableRow>
+                    <th puiTableHead>T1</th>
+                    <th puiTableHead>T2</th>
+                    <th puiTableHead align="right">T3</th>
+                </tr>
+            </thead>
+            <tbody puiTableBody>
+                <tr puiTableRow [borderBottom]="false">
+                    <td puiTableCell>A1</td>
+                    <td puiTableCell>A2</td>
+                    <td puiTableCell align="right">A3</td>
+                </tr>
+                <tr puiTableRow [borderBottom]="false">
+                    <td puiTableCell>B1</td>
+                    <td puiTableCell>B2</td>
+                    <td puiTableCell align="center">B3</td>
+                </tr>
+                <tr puiTableRow [borderTop]="true">
+                    <td puiTableCell>C1</td>
+                    <td puiTableCell>C2</td>
+                    <td puiTableCell align="left">C3</td>
+                </tr>
+                <tr puiTableRow [borderBottom]="false">
+                    <td puiTableCell>D1</td>
+                    <td puiTableCell>D2</td>
+                    <td puiTableCell align="center">D3</td>
+                </tr>
+                <tr puiTableRow>
+                    <td puiTableCell>E1</td>
+                    <td puiTableCell>E2</td>
+                    <td puiTableCell align="right">E3</td>
+                </tr>
+            </tbody>
+        </table>
 
         <h2 id="table-with-infinite-scroll" class="mb-4 mt-12">Table with Infinite Scroll</h2>
 
-        <pui-table [tableViewSource]="tableSource8" class="w-full" [showBusyAnimation]="false">
-            <pui-table-column [field]="tableSource8.columns.id"></pui-table-column>
-            <pui-table-column [field]="tableSource8.columns.name" [sortable]="true" class="w-full"></pui-table-column>
-            <pui-table-column
-                [field]="tableSource8.columns.created"
-                [sortable]="true"
-                class="min-w-32"
-            ></pui-table-column>
-            <pui-table-column>Actions</pui-table-column>
-
-            @for (item of tableSource8.pageData$ | async; track item) {
-                <pui-table-row puiTableRowActionTrigger>
-                    <pui-table-cell>{{ item.id }}</pui-table-cell>
-                    <pui-table-cell [hoverEmphasis]="true">{{ item.name }}</pui-table-cell>
-                    <pui-table-cell>{{ item.created | date }}</pui-table-cell>
-                    <pui-table-cell></pui-table-cell>
-                </pui-table-row>
-            }
-
-            <pui-table-footer>
-                <pui-table-pagination-infinite-scroll [pageSize]="10"></pui-table-pagination-infinite-scroll>
-            </pui-table-footer>
-        </pui-table>
+        <div [puiTableViewSource]="tableSource8" #vs8="puiTableViewSource">
+            <table puiTable class="w-full" [showBusyAnimation]="false">
+                <thead puiTableHeader>
+                    <tr puiTableRow>
+                        <th puiTableHead><pui-table-column-label [column]="tableSource8.columns.id" /></th>
+                        <th puiTableHead class="w-full">
+                            <pui-table-sort [column]="tableSource8.columns.name" />
+                        </th>
+                        <th puiTableHead class="min-w-32">
+                            <pui-table-sort [column]="tableSource8.columns.created" />
+                        </th>
+                        <th puiTableHead>Actions</th>
+                    </tr>
+                </thead>
+                <tbody puiTableBody>
+                    @for (item of vs8.items(); track item.id) {
+                        <tr puiTableRow puiTableRowActionTrigger>
+                            <td puiTableCell>{{ item.id }}</td>
+                            <td puiTableCell hoverEmphasis>{{ item.name }}</td>
+                            <td puiTableCell>{{ item.created | date }}</td>
+                            <td puiTableCell></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div puiTableFooter>
+                <pui-table-pagination-infinite-scroll [pageSize]="10" />
+            </div>
+        </div>
     </div>
 </pui-two-column-nav>

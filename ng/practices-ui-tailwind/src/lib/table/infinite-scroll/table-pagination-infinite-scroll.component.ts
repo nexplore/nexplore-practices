@@ -12,12 +12,13 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { EMPTY, switchMap } from 'rxjs';
 import { PuiIconSpinnerComponent } from '../../icons/icon-spinner.component';
+import { PuiTableViewSourceDirective } from '../data-source/table-view-source.directive';
 import { DEFAULT_PAGE_SIZE } from '../pagination/config';
-import { PuiTableComponent } from '../table.component';
+import { TableViewSource } from '../table-view-source';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,8 +27,11 @@ import { PuiTableComponent } from '../table.component';
     imports: [TranslateModule, PuiIconSpinnerComponent],
 })
 export class PuiTablePaginationInfiniteScrollComponent {
-    private readonly _table = inject(PuiTableComponent);
+    private readonly _viewSourceDirective = inject(PuiTableViewSourceDirective, { optional: true });
     private readonly _destroyRef = inject(DestroyRef);
+
+    /** Optional explicit view source when not placed inside a `[puiTableViewSource]` host. */
+    readonly tableViewSource = input<TableViewSource<any> | null | undefined>(undefined);
 
     readonly pageSize = input<number>(DEFAULT_PAGE_SIZE);
 
@@ -42,16 +46,24 @@ export class PuiTablePaginationInfiniteScrollComponent {
     private readonly _hasMoreData = signal(true);
     private readonly _hasPagedOnce = signal(false);
 
+    private readonly _effectiveViewSource = computed(
+        () => this.tableViewSource() ?? this._viewSourceDirective?.currentTableViewSource() ?? null,
+    );
+
     /** Whether a next page is currently being loaded */
     readonly loading = computed(() => this._busyCount() > 0);
 
     readonly noMoreData = computed(() => this._hasPagedOnce() && !this._hasMoreData());
 
-    readonly tableNoItems = this._table.noItems;
+    readonly tableNoItems = computed(() => {
+        if (this._viewSourceDirective) {
+            return this._viewSourceDirective.noItems();
+        }
+        return this._hasPagedOnce() && this._totalCount === 0;
+    });
 
     constructor() {
-        // Reset the prefetched data whenever the view source loads a page (e.g. when the query params are updated)
-        this._table.currentTableViewSource$
+        toObservable(this._effectiveViewSource)
             .pipe(
                 switchMap((viewSource) => viewSource?.page$ ?? EMPTY),
                 takeUntilDestroyed(),
@@ -68,7 +80,6 @@ export class PuiTablePaginationInfiniteScrollComponent {
                 }
             });
 
-        // Load the next page when the end of the table is scrolled into view
         effect(() => {
             if (this._intersecting() && !this._busy() && this._hasMoreData()) {
                 untracked(() => {
@@ -92,7 +103,7 @@ export class PuiTablePaginationInfiniteScrollComponent {
     }
 
     private _loadNextPage() {
-        const tableViewSource = this._table.currentTableViewSource();
+        const tableViewSource = this._effectiveViewSource();
         if (!tableViewSource) {
             return;
         }

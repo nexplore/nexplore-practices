@@ -1,23 +1,36 @@
-import { ChangeDetectionStrategy, Component, computed, Directive, effect, inject, untracked } from '@angular/core';
-import { PuiTableComponent } from '../table/table.component';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, Directive, effect, inject } from '@angular/core';
+import { PuiTableDirective } from '../table/table.directive';
 import { PuiSelectableDirective, PuiSelectionDirective } from './selection.directive';
 
 /**
- * The checkbox rendered in the selection column of a table in multi selection mode.
- * In the header it selects or deselects all rows, in a row it selects or deselects the row.
+ * Composable selection checkbox for a `puiTable`:
+ * - Inside `th[puiTableHead]`: toggles all selectable rows (supports indeterminate state).
+ * - Inside `tr[puiTableRow][selectable]` / `td[puiTableCell]`: toggles that row.
  */
 @Component({
     selector: 'pui-table-selection-checkbox',
-    template: `<input type="checkbox" [checked]="checked()" (change)="onChange($event)" />`,
+    template: `<input
+        type="checkbox"
+        [checked]="checked()"
+        [indeterminate]="indeterminate()"
+        (change)="onChange($event)"
+    />`,
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        class: 'inline-flex items-center px-3',
+    },
 })
 export class PuiTableSelectionCheckboxComponent {
     private readonly _selectableRow = inject(PuiSelectableDirective, { optional: true });
     private readonly _selection = inject(PuiSelectionDirective);
 
+    readonly isSelectAll = !this._selectableRow;
+
     readonly checked = computed(() =>
         this._selectableRow ? this._selectableRow.isSelected() : this._selection.allSelected(),
     );
+
+    readonly indeterminate = computed(() => (this._selectableRow ? false : this._selection.someSelected()));
 
     onChange(event: Event) {
         const checked = (event.target as HTMLInputElement).checked;
@@ -30,39 +43,47 @@ export class PuiTableSelectionCheckboxComponent {
 }
 
 /**
- * Adds a checkbox column to the table in multi selection mode.
+ * Bridges `puiSelection` to a composable `table[puiTable]`, updating `role` (`grid`) and `aria-multiselectable`.
  */
 @Directive({
-    selector: 'pui-table[selectionMode]',
+    selector:
+        'table[puiTable][puiSelection], table[puiTable][selectionMode], table[puiTable][selectedItem], table[puiTable][selectedItems]',
+    host: {
+        '[attr.aria-multiselectable]': "isMulti() ? 'true' : null",
+    },
 })
 export class PuiTableSelectionDirective {
-    constructor() {
-        const table = inject(PuiTableComponent);
-        const selection = inject(PuiSelectionDirective);
+    private readonly _table = inject(PuiTableDirective);
+    private readonly _selection = inject(PuiSelectionDirective);
+    private readonly _destroyRef = inject(DestroyRef);
 
+    readonly isMulti = computed(() => this._selection.currentSelectionMode() === 'multi');
+
+    constructor() {
         effect(() => {
-            const selectionMode = selection.currentSelectionMode();
-            untracked(() =>
-                table.setBeforeColumnTemplate(
-                    selectionMode === 'multi' ? { componentType: PuiTableSelectionCheckboxComponent } : null,
-                ),
-            );
+            const mode = this._selection.currentSelectionMode();
+            this._table.setRoleOverride(mode === 'disabled' ? 'table' : 'grid');
         });
+
+        this._destroyRef.onDestroy(() => this._table.setRoleOverride(null));
     }
 }
 
 /**
- * Selects the row on click in single selection mode, and highlights the selected row.
+ * Selects the row on click in single selection mode and highlights the selected row.
  */
 @Directive({
-    selector: 'pui-table-row[puiSelectable], pui-table-row[selectable]',
+    selector: 'tr[puiTableRow][puiSelectable], tr[puiTableRow][selectable]',
     host: {
         '[class]': 'hostClasses()',
-        '(click)': 'onClick()',
+        '[attr.data-state]': "isSelected() ? 'selected' : null",
+        '(click)': 'onClick($event)',
     },
 })
 export class PuiTableSelectableDirective {
     private readonly _selectable = inject(PuiSelectableDirective);
+
+    readonly isSelected = this._selectable.isSelected;
 
     private readonly _isSingleSelectable = computed(
         () => !!this._selectable.currentSelectable() && this._selectable.selectionMode() === 'single',
@@ -82,7 +103,11 @@ export class PuiTableSelectableDirective {
         };
     });
 
-    onClick() {
+    onClick(event: MouseEvent) {
+        if ((event?.target as HTMLElement | null)?.closest?.('pui-table-selection-checkbox')) {
+            return;
+        }
+
         if (this._isSingleSelectable()) {
             this._selectable.toggle();
         }

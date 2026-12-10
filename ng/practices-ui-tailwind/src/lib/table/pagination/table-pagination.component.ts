@@ -8,6 +8,7 @@ import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
+    computed,
     contentChild,
     DestroyRef,
     effect,
@@ -17,13 +18,14 @@ import {
     output,
     untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { EMPTY, merge, switchMap, tap } from 'rxjs';
 
 import { PuiIconArrowEndComponent } from '../../icons/icon-arrow-end.component';
 import { PuiIconArrowSlidingComponent } from '../../icons/icon-arrow-sliding.component';
-import { PuiTableComponent } from '../table.component';
+import { PuiTableViewSourceDirective } from '../data-source/table-view-source.directive';
+import { TableViewSource } from '../table-view-source';
 import { DEFAULT_PAGE_SIZE } from './config';
 import { PageService } from './page.service';
 import { PuiTablePageSizeComponent } from './table-page-size.component';
@@ -31,17 +33,22 @@ import { PuiTablePageSizeComponent } from './table-page-size.component';
 const optionalNumberAttribute = (value: unknown) =>
     value === undefined || value === null || value === '' ? undefined : numberAttribute(value);
 
+/**
+ * Composable pagination bar. Works inside a `[puiTableViewSource]` subtree, with an explicit
+ * `[tableViewSource]` input, or standalone via `totalItems` / `pageSize` / `currentPage` / `currentPageChange`.
+ */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-pagination',
     templateUrl: './table-pagination.component.html',
+    providers: [PageService],
     imports: [TranslateModule, PuiIconArrowEndComponent, PuiIconArrowSlidingComponent],
     host: {
         class: 'flex justify-between',
     },
 })
 export class PuiTablePaginationComponent {
-    private readonly _table = inject(PuiTableComponent);
+    private readonly _viewSourceDirective = inject(PuiTableViewSourceDirective, { optional: true });
     readonly page = inject(PageService);
 
     protected readonly pageSizeComponent = contentChild(PuiTablePageSizeComponent);
@@ -55,6 +62,9 @@ export class PuiTablePaginationComponent {
         totalPages: 'Practices.Labels_Table_TotalPage',
         of: 'Practices.Labels_Table_Of',
     };
+
+    /** Optional explicit view source when not placed inside a `[puiTableViewSource]` host. */
+    readonly tableViewSource = input<TableViewSource<any> | null | undefined>(undefined);
 
     readonly disableCurrentPageInput = input(false, { transform: booleanAttribute });
 
@@ -75,26 +85,23 @@ export class PuiTablePaginationComponent {
     /** Emits when the current page changes */
     readonly currentPageChange = output<number>();
 
+    private readonly _effectiveViewSource = computed(
+        () => this.tableViewSource() ?? this._viewSourceDirective?.currentTableViewSource() ?? null,
+    );
+
     constructor() {
-        /*
-         * Default page size.
-         * The reason we set it here and not in the provider itself is because
-         * we don't want pagination if this component isn't present in the table.
-         */
         if (!this.page.size()) {
             this.page.setSize(DEFAULT_PAGE_SIZE);
         }
         inject(DestroyRef).onDestroy(() => this.page.resetPageSize());
 
-        // Apply the inputs to the page state (unset inputs are ignored)
         this._applyOnChange(this.pageSize, (size) => this.page.setSize(size));
         this._applyOnChange(this.totalItems, (total) => this.page.setTotalItems(total));
         this._applyOnChange(this.lastPage, (last) => this.page.setLast(last));
         this._applyOnChange(this.currentPage, (current) => this.page.setCurrent(current));
 
-        // Page the view source according to the page state
         effect(() => {
-            const viewSource = this._table.currentTableViewSource();
+            const viewSource = this._effectiveViewSource();
             const current = this.page.current();
             const size = this.page.size();
             if (viewSource) {
@@ -111,8 +118,7 @@ export class PuiTablePaginationComponent {
             }
         });
 
-        // Update the page state, when the view source is loaded or programmatically changed
-        this._table.currentTableViewSource$
+        toObservable(this._effectiveViewSource)
             .pipe(
                 switchMap((viewSource) =>
                     viewSource
@@ -120,7 +126,6 @@ export class PuiTablePaginationComponent {
                               viewSource.page$.pipe(tap((page) => this.page.setTotalItems(page.total))),
                               viewSource.queryParams$.pipe(
                                   tap((params) => {
-                                      // Initially, the take param is always zero, as this is an invalid value, we ignore it.
                                       if (!params?.take) {
                                           return;
                                       }
@@ -144,7 +149,7 @@ export class PuiTablePaginationComponent {
         const target = Math.min(Math.max(page, 1), this.page.last());
         if (target !== this.page.current()) {
             this.page.setCurrent(target);
-            this._table.triggerInteractionEvent({ type: 'page', number: target });
+            this._viewSourceDirective?.triggerInteractionEvent({ type: 'page', number: target });
         }
     }
 
@@ -156,12 +161,10 @@ export class PuiTablePaginationComponent {
         const target = event.target as HTMLInputElement | null;
         const parsed = target ? parseInt(target.value) : NaN;
 
-        // if the input value, is not a number, we don't update the page
         if (!isNaN(parsed)) {
             this.goTo(parsed);
         }
 
-        // Set the input's value to the current page, the value entered may have been corrected
         if (target) {
             target.value = String(this.page.current());
         }

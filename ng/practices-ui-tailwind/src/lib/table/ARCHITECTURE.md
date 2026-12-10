@@ -1,0 +1,72 @@
+# Table Architecture
+
+The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, OnPush, signal-based building blocks layered over native HTML table elements (`<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<caption>`, `<tr>`, `<th>`, `<td>`). There is no monolithic table wrapper with hidden template slots.
+
+## Layers
+
+1. **Structural primitives** (zero data-source or RxJS dependency)
+    - `table[puiTable]` (`PuiTableDirective`): root styling, ARIA role coordination (`table` / `grid`), busy pulse, and column-def registry.
+    - `thead[puiTableHeader]` (`PuiTableHeaderDirective`), `tbody[puiTableBody]` (`PuiTableBodyDirective`), `tfoot[puiTableFooter]` / `[puiTableFooter]` (`PuiTableFooterDirective`), `caption[puiTableCaption]` (`PuiTableCaptionDirective`).
+    - `tr[puiTableRow]` (`PuiTableRowDirective`): row border state (`borderBottom`, `borderTop`).
+    - `th[puiTableHead]` (`PuiTableHeadDirective`): alignment, padding, and automatic `aria-sort` sync from a nested sort trigger.
+    - `td[puiTableCell]` (`PuiTableCellDirective`): alignment, padding, row borders, footer emphasis, ellipsis title (`PuiAddTitleIfEllipsisDirective`), and `cell` / `gridcell` role.
+    - `[puiTableCell][hoverEmphasis]` (`PuiTableHoverEmphasisDirective`): hover underline emphasis.
+
+2. **Data-source bridge (opt-in)**
+    - `[puiTableViewSource]` (`PuiTableViewSourceDirective`): attaches a `TableViewSource<T>` to a `<table>` or an enclosing wrapper element, registers it with `StatusService`, and exposes signal projections (`items`, `itemsCount`, `busy`, `noItems`, `busyAndNoItems`, `columns`, `interactionNotification`).
+
+3. **Declarative column definitions (opt-in)**
+    - `[puiTableColumnDef]` (`PuiTableColumnDefDirective`) with `[puiTableHeaderCellDef]`, `[puiTableCellDef]`, and optional `[puiTableFooterCellDef]`.
+    - `table.resolveColumns(names)` resolves an ordered column list so consumers can show, hide, or reorder columns dynamically with `@for` and `ngTemplateOutlet`.
+
+4. **Sorting (opt-in, standalone or `TableViewSource`-connected)**
+    - `pui-table-sort` (`PuiTableSortButtonComponent`): works standalone with `[(sortDirection)]` or connected to a `TableViewSource` column (`[column]="source.columns.name"`). Registers its `ariaSort` signal on the enclosing `th[puiTableHead]`.
+    - `pui-table-column-label` (`PuiTableColumnLabelComponent`): reactive translated header label for non-sortable `TableViewSource` columns.
+
+5. **Selection (opt-in, in `src/lib/selection`)**
+    - `[puiSelection]` (`PuiSelectionDirective`) + `[puiSelectable]` (`PuiSelectableDirective`): headless single/multi selection state usable on tables or any list.
+    - `table[puiTable][selectionMode]` (`PuiTableSelectionDirective`) + `tr[puiTableRow][selectable]` (`PuiTableSelectableDirective`): switches table/cell roles to `grid` / `gridcell`, sets `aria-multiselectable`, and highlights selected rows.
+    - `pui-table-selection-checkbox` (`PuiTableSelectionCheckboxComponent`): explicit composable header (select-all with indeterminate) and row checkbox placed directly in `<th>` / `<td>`—no hidden column injection.
+
+6. **Row actions, states & pagination (opt-in)**
+    - `tr[puiTableRow][puiTableRowActionTrigger]` + `[puiTableRowAction]` + `pui-table-col-actions` (uses `@angular/cdk/menu`).
+    - `pui-table-loading`, `pui-table-empty`, and `pui-table-status` (`aria-live="polite"`).
+    - `pui-table-pagination` + `pui-table-page-size` (works connected to `[puiTableViewSource]`, via explicit `[tableViewSource]`, or standalone with `[totalItems]`).
+    - `pui-table-pagination-infinite-scroll`.
+
+## Composition example
+
+```html
+<div [puiTableViewSource]="source" #vs="puiTableViewSource">
+    <table puiTable class="w-full" selectionMode="multi" [(selectedItems)]="selected">
+        <thead puiTableHeader>
+            <tr puiTableRow>
+                <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
+                <th puiTableHead><pui-table-sort [column]="source.columns.name">Name</pui-table-sort></th>
+            </tr>
+        </thead>
+        <tbody puiTableBody>
+            @for (item of vs.items(); track item.id) {
+            <tr puiTableRow [selectable]="item">
+                <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
+                <td puiTableCell>{{ item.name }}</td>
+            </tr>
+            } @if (vs.busyAndNoItems()) {
+            <tr puiTableRow>
+                <td puiTableCell [noPadding]="true" colspan="100"><pui-table-loading /></td>
+            </tr>
+            } @if (vs.busy() === false && vs.noItems() === true) {
+            <tr puiTableRow>
+                <td puiTableCell [noPadding]="true" colspan="100"><pui-table-empty /></td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    <div puiTableFooter>
+        <pui-table-pagination>
+            <pui-table-page-size>Items per page</pui-table-page-size>
+        </pui-table-pagination>
+    </div>
+    <pui-table-status />
+</div>
+```

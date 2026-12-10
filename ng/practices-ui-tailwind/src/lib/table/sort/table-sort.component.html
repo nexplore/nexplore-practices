@@ -1,21 +1,21 @@
 <button
     type="button"
     class="flex w-full items-center justify-items-stretch"
-    [class.flex-row-reverse]="align() === 'right'"
-    [class.justify-center]="align() === 'center'"
-    [class.justify-start]="align() !== 'center'"
+    [class.flex-row-reverse]="effectiveAlign() === 'right'"
+    [class.justify-center]="effectiveAlign() === 'center'"
+    [class.justify-start]="effectiveAlign() !== 'center'"
     [class.cursor-pointer]="isSortable()"
     [disabled]="!isSortable()"
-    (click)="toggleDir()"
     [attr.aria-description]="clickToSortLabel() || null"
+    (click)="toggleDir()"
 >
     <span
-        [class.text-center]="align() === 'center'"
-        [class.text-right]="align() === 'right'"
-        [class.text-left]="align() === 'left'"
+        [class.text-center]="effectiveAlign() === 'center'"
+        [class.text-right]="effectiveAlign() === 'right'"
+        [class.text-left]="effectiveAlign() === 'left'"
     >
         <span #content><ng-content /></span>
-        @if (content.children.length === 0) {
+        @if (content.children.length === 0 && !content.textContent?.trim()) {
             <span>{{ label() }}</span>
         }
     </span>
@@ -25,14 +25,14 @@
                 <pui-icon-arrow
                     class="group-hover:bg-surface-hover absolute ml-1 mr-1 flex h-5 w-5 items-center rounded-full p-1 transition-all duration-150 hover:!opacity-100"
                     [class]="
-                        currentSortDir() != null
+                        currentSortDir() !== null
                             ? 'opacity-100 group-hover:opacity-100'
                             : 'opacity-0 group-hover:opacity-50'
                     "
                     [direction]="iconDir()"
                 />
             }
-            @if (currentSortDir() != null && busy()) {
+            @if (currentSortDir() !== null && busy()) {
                 <pui-icon-spinner
                     class="absolute ml-1 mr-1 h-5 w-5 items-center rounded-full p-1 transition-all duration-150 group-hover:flex"
                 />

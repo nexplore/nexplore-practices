@@ -1,25 +1,35 @@
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IQueryParamsWithFilter, OrderDirection } from '@nexplore/practices-ui';
 import {
     PuiIconArrowComponent,
     PuiSelectableDirective,
     PuiSelectionDirective,
-    PuiTableCellComponent,
+    PuiTableBodyDirective,
+    PuiTableCellDefDirective,
     PuiTableCellDirective,
     PuiTableColActionsComponent,
-    PuiTableColumnComponent,
-    PuiTableComponent,
-    PuiTableFooterComponent,
+    PuiTableColumnDefDirective,
+    PuiTableColumnLabelComponent,
+    PuiTableDirective,
+    PuiTableFooterDirective,
+    PuiTableHeadDirective,
+    PuiTableHeaderCellDefDirective,
+    PuiTableHeaderDirective,
     PuiTableHoverEmphasisDirective,
+    PuiTableLoadingComponent,
     PuiTablePageSizeComponent,
     PuiTablePaginationComponent,
     PuiTablePaginationInfiniteScrollComponent,
     PuiTableRowActionDirective,
     PuiTableRowActionTriggerDirective,
-    PuiTableRowComponent,
+    PuiTableRowDirective,
     PuiTableSelectableDirective,
+    PuiTableSelectionCheckboxComponent,
     PuiTableSelectionDirective,
+    PuiTableSortButtonComponent,
+    PuiTableStatusComponent,
+    PuiTableViewSourceDirective,
     PuiTwoColumnNavComponent,
     TableViewSource,
 } from '@nexplore/practices-ui-tailwind';
@@ -49,6 +59,7 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     params: IQueryParamsWithFilter<TFilter>,
     size: number,
     generateItemFn = generateItem<TItem>,
+    timeout = 1000,
 ) => {
     let data = generateSampleData(size, generateItemFn);
 
@@ -78,9 +89,9 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
         data = data.slice(params.skip, params.skip + params.take);
     }
 
-    return timer(1000).pipe(
-        map((_) => ({
-            data: data,
+    return timer(timeout).pipe(
+        map(() => ({
+            data,
             total: size,
         })),
     );
@@ -91,16 +102,27 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     selector: 'app-tables',
     templateUrl: './tables.component.html',
     imports: [
-        PuiTableComponent,
-        PuiTableColumnComponent,
-        PuiTableRowComponent,
-        PuiTableFooterComponent,
-        PuiTableCellComponent,
+        PuiTableDirective,
+        PuiTableHeaderDirective,
+        PuiTableBodyDirective,
+        PuiTableFooterDirective,
+        PuiTableHeadDirective,
+        PuiTableRowDirective,
+        PuiTableCellDirective,
+        PuiTableViewSourceDirective,
+        PuiTableSortButtonComponent,
+        PuiTableColumnLabelComponent,
+        PuiTableColumnDefDirective,
+        PuiTableHeaderCellDefDirective,
+        PuiTableCellDefDirective,
+        PuiTableLoadingComponent,
+        PuiTableStatusComponent,
         PuiTableHoverEmphasisDirective,
         PuiSelectionDirective,
         PuiSelectableDirective,
         PuiTableSelectableDirective,
         PuiTableSelectionDirective,
+        PuiTableSelectionCheckboxComponent,
         PuiTablePaginationComponent,
         PuiTablePageSizeComponent,
         PuiTablePaginationInfiniteScrollComponent,
@@ -108,11 +130,11 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
         PuiTableRowActionDirective,
         PuiTableColActionsComponent,
         PuiIconArrowComponent,
-        PuiTableCellDirective,
         PuiTwoColumnNavComponent,
         TableExampleComponent,
         AsyncPipe,
         DatePipe,
+        NgTemplateOutlet,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

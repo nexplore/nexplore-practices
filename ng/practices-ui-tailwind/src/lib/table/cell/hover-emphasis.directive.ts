@@ -1,7 +1,7 @@
 import { Directive } from '@angular/core';
 
 @Directive({
-    selector: 'pui-table-cell[hoverEmphasis]',
+    selector: '[puiTableCell][hoverEmphasis]',
     host: {
         class: 'group-hover:decoration-brand group-hover:underline',
     },

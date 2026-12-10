@@ -1,24 +1,20 @@
 import { OrderDirection } from '@nexplore/practices-ui';
+import { TranslateService } from '@ngx-translate/core';
 import { IconDirection } from '../../icons/icon.interface';
+import { TableColumnItem } from '../table-view-source';
 
-export function firstCharToUpper(str: string) {
+export function firstCharToUpper(str: string): string {
     return str.slice(0, 1).toUpperCase() + str.slice(1);
 }
 
-export function firstCharToLower(str: string | undefined | null) {
-    if (!str) {
-        return str;
-    }
-
-    return str.slice(0, 1).toLowerCase() + str.slice(1);
-}
-
-export function combineTranslationPrefixAndKey(prefix: string | null | undefined, key: string | null | undefined) {
+export function combineTranslationPrefixAndKey(
+    prefix: string | null | undefined,
+    key: string | null | undefined,
+): string | null {
     if (prefix && key) {
         return prefix + firstCharToUpper(key);
-    } else {
-        return null;
     }
+    return null;
 }
 
 export function sortDirToIconDir(sortDir: OrderDirection | null | undefined): IconDirection | null {
@@ -52,4 +48,22 @@ export function sortDirToLabelKey(sortDir: OrderDirection | null | undefined): s
         default:
             return null;
     }
+}
+
+export function translateTableColumnLabel(
+    column: TableColumnItem<any>,
+    translate: TranslateService,
+    prefix?: string | null,
+): string | undefined {
+    if (column.columnLabel) {
+        return column.columnLabel;
+    }
+
+    if (column.columnLabelKey) {
+        return translate.instant(column.columnLabelKey, column.columnLabelKeyParams);
+    }
+
+    const fieldName = column.fieldName as string | undefined;
+    const key = combineTranslationPrefixAndKey(prefix, fieldName);
+    return key ? translate.instant(key) : fieldName;
 }

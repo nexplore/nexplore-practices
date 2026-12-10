@@ -5,7 +5,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { PuiTableComponent } from '../table.component';
+import { PuiTableViewSourceDirective } from '../data-source/table-view-source.directive';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from './config';
 import { PageService } from './page.service';
 
@@ -17,7 +17,7 @@ let nextUniqueId = 0;
     templateUrl: './table-page-size.component.html',
 })
 export class PuiTablePageSizeComponent {
-    private readonly _table = inject(PuiTableComponent);
+    private readonly _viewSourceDirective = inject(PuiTableViewSourceDirective, { optional: true });
     readonly page = inject(PageService);
 
     readonly pageSizeOptions = input<number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
@@ -33,6 +33,6 @@ export class PuiTablePageSizeComponent {
     changePageSize(event: Event) {
         const size = Number((event.target as HTMLSelectElement).value);
         this.page.setSize(size);
-        this._table.triggerInteractionEvent({ type: 'page-size', number: size });
+        this._viewSourceDirective?.triggerInteractionEvent({ type: 'page-size', number: size });
     }
 }
