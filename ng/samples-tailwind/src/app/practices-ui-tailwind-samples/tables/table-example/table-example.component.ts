@@ -5,18 +5,13 @@ import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { IListResult, tableViewSource } from '@nexplore/practices-ng-list-view-source';
 import { DestroyService } from '@nexplore/practices-ui';
 import {
-    PuiDataTableComponent,
+    PUI_TABLE,
     PuiFormFieldComponent,
     PuiIconEnumerationComponent,
     PuiInputDirective,
     PuiLabelDirective,
     PuiModalService,
     PuiSelectDirective,
-    PuiTableCellDefDirective,
-    PuiTableColumnDefDirective,
-    PuiTablePageSizeComponent,
-    PuiTablePaginationComponent,
-    PuiTableRowActionDirective,
 } from '@nexplore/practices-ui-tailwind';
 import { tableSampleLoadFn } from '../tables.component';
 import { AppTableDetailModalComponent } from './detail-modal.component';
@@ -51,12 +46,7 @@ interface SampleListFilter {
         PuiLabelDirective,
         PuiInputDirective,
         PuiSelectDirective,
-        PuiDataTableComponent,
-        PuiTableColumnDefDirective,
-        PuiTableCellDefDirective,
-        PuiTablePaginationComponent,
-        PuiTablePageSizeComponent,
-        PuiTableRowActionDirective,
+        PUI_TABLE,
         PuiIconEnumerationComponent,
         DialogModule,
     ],
@@ -109,7 +99,7 @@ export class TableExampleComponent {
         });
     }
 
-    protected readonly trackById = (_index: number, item: SampleListEntry) => item.id;
+    protected readonly rowId = (item: SampleListEntry) => item.id;
 
     protected openModal(item: SampleListEntry): void {
         this._modalService.open(AppTableDetailModalComponent, {

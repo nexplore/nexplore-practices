@@ -45,7 +45,6 @@ This library provides a comprehensive set of Angular components, directives, and
 
 - [Teaser](./src/lib/teaser/teaser.component.ts) - Content preview ([Storybook](./src/lib/teaser/teaser.stories.ts))
 - [Two-column navigation](./src/lib/two-column-nav/two-column-nav.component.ts) - Split-view navigation layout ([Storybook](./src/lib/two-column-nav/two-column-nav.stories.ts))
-- [Table Hover Emphasis](./src/lib/table/cell/hover-emphasis.directive.ts) - Highlights columns on hover
 
 ### Feedback & Status
 
@@ -435,90 +434,52 @@ WAI-ARIA combobox and listbox patterns.
 
 ### Data Display Components
 
-#### Composable Tables
+#### Data Tables
 
-Tables are composed from standalone directives over native HTML table elements (`table[puiTable]`, `thead[puiTableHeader]`, `tbody[puiTableBody]`, `tr[puiTableRow]`, `th[puiTableHead]`, `td[puiTableCell]`), plus opt-in building blocks for `TableViewSource`, declarative column definitions, sorting, selection, pagination, and infinite scroll. See [src/lib/table/ARCHITECTURE.md](src/lib/table/ARCHITECTURE.md).
+Two layouts share one headless core, the same columns and the same behavior directives:
+
+- `pui-table` renders a native `<table>` (column widths through `<colgroup>`).
+- `pui-grid-table` renders a CSS grid with table/grid roles; `pui-row-layout` places cells in named areas over several
+  lines, spans header groups and switches layouts by the width of the table (e.g. table-like when wide, cards when narrow).
+
+Features are opt-in directives and components: sorting (single and multi), resizing, selection, pagination, column
+visibility, pinning, global and column filters, row click, detail rows and infinite scroll. Table state is bound two-way
+on the table (`[(puiSorting)]`, `[(selected)]`, `[(puiColumnSizing)]`, ...). See
+[src/lib/table/ARCHITECTURE.md](src/lib/table/ARCHITECTURE.md), including how to write a custom feature.
 
 ```typescript
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-    PuiTableBodyDirective,
-    PuiTableCellDirective,
-    PuiTableDirective,
-    PuiTableEmptyComponent,
-    PuiTableFooterDirective,
-    PuiTableHeadDirective,
-    PuiTableHeaderDirective,
-    PuiTablePaginationInfiniteScrollComponent,
-    PuiTableRowDirective,
-    PuiTableSortButtonComponent,
-    PuiTableViewSourceDirective,
-    TableViewSource,
-} from './practices-ui-tailwind';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { PUI_TABLE, PuiButtonDirective, TableViewSource } from './practices-ui-tailwind';
 
 @Component({
-    selector: 'app-table-example',
+    selector: 'app-people',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [
-        DatePipe,
-        PuiTableDirective,
-        PuiTableHeaderDirective,
-        PuiTableBodyDirective,
-        PuiTableFooterDirective,
-        PuiTableHeadDirective,
-        PuiTableRowDirective,
-        PuiTableCellDirective,
-        PuiTableViewSourceDirective,
-        PuiTableSortButtonComponent,
-        PuiTableEmptyComponent,
-        PuiTablePaginationInfiniteScrollComponent,
-    ],
+    imports: [DatePipe, PuiButtonDirective, PUI_TABLE],
     template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead>ID</th>
-                        <th puiTableHead><pui-table-sort [column]="tableSource.columns.name">Name</pui-table-sort></th>
-                        <th puiTableHead>Created</th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                    @if (vs.busy() === false && vs.noItems() === true) {
-                        <tr puiTableRow>
-                            <td puiTableCell [noPadding]="true" colspan="100">
-                                <pui-table-empty message="No items available" />
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
-                <pui-table-pagination-infinite-scroll />
-            </div>
-        </div>
+        <pui-table [puiTableViewSource]="people" caption="People" puiSelection="multi" [(selected)]="selected">
+            <pui-table-toolbar><pui-column-visibility-menu /></pui-table-toolbar>
+            <pui-selection-column />
+            <pui-column name="name" label="Name" size="16rem" sortable resizable />
+            <pui-column name="city" label="City" sortable />
+            <pui-column name="created" label="Created">
+                <span *puiCell="let person">{{ person.created | date }}</span>
+            </pui-column>
+            <button *puiRowActions="let person" type="button" puiButton size="small">Edit</button>
+            <pui-table-pagination pageSize="20" />
+        </pui-table>
     `,
 })
-export class TableWithInfiniteScrollingComponent {
-    tableSource = new TableViewSource({ columns: ['id', 'name', 'created'] }, (params) => this.loadData(params), {
-        take: 30,
-    });
-
-    private loadData(params) {
-        // Implementation of data loading
-    }
+export class PeopleComponent {
+    private readonly _api = inject(PeopleApi);
+    readonly selected = signal<readonly Person[]>([]);
+    readonly people = new TableViewSource<Person>({ columns: ['name', 'city', 'created'] }, (params) =>
+        this._api.load(params),
+    );
 }
 ```
 
-For more examples, see the [Table Component stories](./src/lib/table/table.stories.ts).
+For more examples, see the [table stories](./src/lib/table/table.stories.ts).
 
 #### Expansion Panels
 

@@ -1,856 +1,363 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { OrderDirection } from '@nexplore/practices-ui';
+import { JsonPipe } from '@angular/common';
+import { Directive, inject, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
 import { PuiButtonDirective } from '../button/button.directive';
-import { PuiSelectableDirective, PuiSelectionDirective } from '../selection/selection.directive';
-import {
-    PuiTableSelectableDirective,
-    PuiTableSelectionCheckboxComponent,
-    PuiTableSelectionDirective,
-} from '../selection/table-selection.directive';
-import { PuiTableBodyDirective } from './body/table-body.directive';
-import { PuiTableCaptionDirective } from './caption/table-caption.directive';
-import { PuiTableHoverEmphasisDirective } from './cell/hover-emphasis.directive';
-import { PuiTableCellDirective } from './cell/table-cell.directive';
-import { PuiTableColActionsComponent } from './col-actions/table-col-actions.component';
-import {
-    PuiTableCellDefDirective,
-    PuiTableColumnDefDirective,
-    PuiTableFooterCellDefDirective,
-    PuiTableHeaderCellDefDirective,
-} from './column-def/table-column-def.directive';
-import { PuiTableColumnLabelComponent } from './column-label/table-column-label.component';
-import { PuiTableViewSourceDirective } from './data-source/table-view-source.directive';
-import {
-    PuiDataTableCaptionDefDirective,
-    PuiDataTableEmptyDefDirective,
-    PuiDataTableFooterDirective,
-    PuiDataTableLoadingDefDirective,
-    PuiDataTablePaginationDirective,
-    PuiDataTableRowActionsDefDirective,
-    PuiDataTableSelectionCellDefDirective,
-    PuiDataTableSelectionHeaderDefDirective,
-    PuiDataTableStatusDefDirective,
-    PuiDataTableToolbarDirective,
-} from './data-table/data-table-slots.directive';
-import { PuiDataTableComponent } from './data-table/data-table.component';
-import { PuiTableFooterDirective } from './footer/table-footer.directive';
-import { PuiTableHeadDirective } from './head/table-head.directive';
-import { PuiTableHeaderDirective } from './header/table-header.directive';
-import { PuiTablePaginationInfiniteScrollComponent } from './infinite-scroll/table-pagination-infinite-scroll.component';
-import { PuiTablePageSizeComponent } from './pagination/table-page-size.component';
-import { PuiTablePaginationComponent } from './pagination/table-pagination.component';
-import { PuiTableRowActionTriggerDirective } from './row-action/table-row-action-trigger.directive';
-import { PuiTableRowActionDirective } from './row-action/table-row-action.directive';
-import { PuiTableRowDirective } from './row/table-row.directive';
-import { PuiTableSortButtonComponent } from './sort/table-sort.component';
-import { PuiTableEmptyComponent } from './state/table-empty.component';
-import { PuiTableLoadingComponent } from './state/table-loading.component';
-import { PuiTableStatusComponent } from './state/table-status.component';
+import { defineStateKey, defineTableFeature, TableRow } from './core';
+import { PUI_TABLE } from './index';
 import { TableViewSource } from './table-view-source';
-import { PuiTableDirective } from './table.directive';
+import { PuiTableHost } from './table-host';
 
-type Args = { showOptionsMenu?: boolean };
-
-interface SampleModel {
+interface Person {
     id: number;
     name: string;
-    created: Date;
+    email: string;
+    role: string;
+    city: string;
+    age: number;
+    notes: string;
 }
 
-const sampleData = (count: number): SampleModel[] =>
-    Array.from({ length: count }, (_, idx) => ({
-        id: idx + 1,
-        name: `Eintrag ${idx + 1}`,
-        created: new Date(),
-    }));
+const FIRST = ['Mara', 'Jonas', 'Alice', 'Bruno', 'Chiara', 'David', 'Elena', 'Fabio', 'Gina', 'Hugo', 'Ines', 'Luca'];
+const ROLES = ['Developer', 'Designer', 'Product owner', 'Tester'];
+const CITIES = ['Bern', 'Zürich', 'Basel', 'Lugano', 'Genève'];
 
-const defaultLoadFn = (count: number) => (params: { skip?: number; take?: number }) => {
-    const skip = params.skip ?? 0;
-    const take = params.take ?? count;
-    return timer(300).pipe(
-        map(() => ({
-            data: sampleData(count).slice(skip, skip + take),
-            total: count,
-        })),
-    );
+const people = (count: number): Person[] =>
+    Array.from({ length: count }, (_, index) => {
+        const name = `${FIRST[index % FIRST.length]} ${String.fromCharCode(65 + (index % 26))}.`;
+        return {
+            id: index + 1,
+            name,
+            email: `${name.split(' ')[0].toLowerCase()}${index + 1}@example.com`,
+            role: ROLES[index % ROLES.length],
+            city: CITIES[(index * 3) % CITIES.length],
+            age: 24 + ((index * 7) % 37),
+            notes: `Joined in ${2015 + (index % 10)}, works on ${['web', 'mobile', 'data', 'platform'][index % 4]} projects.`,
+        };
+    });
+
+const average = (rows: readonly TableRow<Person>[]) =>
+    rows.length ? Math.round(rows.reduce((sum, row) => sum + row.item.age, 0) / rows.length) : 0;
+
+/** A server-like view source: loads pages after a short delay */
+const createViewSource = (count: number) => {
+    const all = people(count);
+    return new TableViewSource<Person>({ columns: ['name', 'role', 'city', 'age'] }, (params) => {
+        const ordering = params.orderings?.[0];
+        const sorted = ordering
+            ? [...all].sort((a, b) => {
+                  const field = ordering.field as keyof Person;
+                  const result = String(a[field]).localeCompare(String(b[field]), undefined, { numeric: true });
+                  return ordering.direction === 1 ? -result : result;
+              })
+            : all;
+        const skip = params.skip ?? 0;
+        const take = params.take ?? count;
+        return timer(400).pipe(map(() => ({ data: sorted.slice(skip, skip + take), total: count })));
+    });
 };
 
-const meta: Meta<Args> = {
+// --- Example of a custom feature: row expansion -------------------------------------------------------------------
+
+/** State slice of the example feature: the expanded items */
+const EXPANDED_STATE = defineStateKey<readonly unknown[]>('expanded', () => []);
+
+/** A custom feature, written against the same contract as the built-in ones */
+const EXPANSION = defineTableFeature('expansion', ({ table }) => {
+    const expanded = table.state(EXPANDED_STATE);
+    const isExpanded = (item: unknown) => expanded().includes(item);
+    return {
+        expanded: expanded.asReadonly(),
+        isExpanded,
+        toggle: (item: unknown) =>
+            expanded.update((list) => (list.includes(item) ? list.filter((i) => i !== item) : [...list, item])),
+        expandAll: () => expanded.set(table.rows().map((row) => row.item)),
+        collapseAll: () => expanded.set([]),
+    };
+});
+
+/** Registers the feature on the table it is placed on and exposes its API to the template */
+@Directive({ selector: '[exampleRowExpansion]', exportAs: 'rowExpansion' })
+class ExampleRowExpansionDirective {
+    readonly api = inject(PuiTableHost).core.use(EXPANSION);
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+
+const meta: Meta = {
     title: 'PUIBE/table',
     tags: ['autodocs'],
-    argTypes: { showOptionsMenu: { type: 'boolean', defaultValue: false } },
     decorators: [
         moduleMetadata({
-            imports: [
-                DatePipe,
-                NgTemplateOutlet,
-                TranslateModule,
-                PuiTableDirective,
-                PuiTableHeaderDirective,
-                PuiTableBodyDirective,
-                PuiTableFooterDirective,
-                PuiTableCaptionDirective,
-                PuiTableRowDirective,
-                PuiTableHeadDirective,
-                PuiTableCellDirective,
-                PuiTableHoverEmphasisDirective,
-                PuiTableViewSourceDirective,
-                PuiTableSortButtonComponent,
-                PuiTableColumnLabelComponent,
-                PuiTableColumnDefDirective,
-                PuiTableHeaderCellDefDirective,
-                PuiTableCellDefDirective,
-                PuiTableFooterCellDefDirective,
-                PuiTableEmptyComponent,
-                PuiTableLoadingComponent,
-                PuiTableStatusComponent,
-                PuiTablePageSizeComponent,
-                PuiTablePaginationComponent,
-                PuiTablePaginationInfiniteScrollComponent,
-                PuiSelectableDirective,
-                PuiSelectionDirective,
-                PuiTableSelectableDirective,
-                PuiTableSelectionDirective,
-                PuiTableSelectionCheckboxComponent,
-                PuiTableRowActionDirective,
-                PuiTableRowActionTriggerDirective,
-                PuiTableColActionsComponent,
-                PuiDataTableComponent,
-                PuiDataTableToolbarDirective,
-                PuiDataTablePaginationDirective,
-                PuiDataTableFooterDirective,
-                PuiDataTableCaptionDefDirective,
-                PuiDataTableEmptyDefDirective,
-                PuiDataTableLoadingDefDirective,
-                PuiDataTableStatusDefDirective,
-                PuiDataTableRowActionsDefDirective,
-                PuiDataTableSelectionHeaderDefDirective,
-                PuiDataTableSelectionCellDefDirective,
-                PuiButtonDirective,
-            ],
+            imports: [JsonPipe, TranslateModule, PuiButtonDirective, PUI_TABLE, ExampleRowExpansionDirective],
         }),
     ],
-    render: () => ({}),
 };
 
 export default meta;
 
-type Story = StoryObj<Args>;
+type Story = StoryObj;
 
-export const StaticTable: Story = {
-    render: () => ({
-        template: `
-        <table puiTable>
-            <caption puiTableCaption>Static composable table</caption>
-            <thead puiTableHeader>
-                <tr puiTableRow>
-                    <th puiTableHead>H1</th>
-                    <th puiTableHead>H2</th>
-                    <th puiTableHead>H3</th>
-                    <th puiTableHead>H4</th>
-                </tr>
-            </thead>
-            <tbody puiTableBody>
-                <tr puiTableRow>
-                    <td puiTableCell>A1</td>
-                    <td puiTableCell>A2</td>
-                    <td puiTableCell>A3</td>
-                    <td puiTableCell>A4</td>
-                </tr>
-                <tr puiTableRow>
-                    <td puiTableCell>B1</td>
-                    <td puiTableCell>B2</td>
-                    <td puiTableCell>B3</td>
-                    <td puiTableCell>B4</td>
-                </tr>
-            </tbody>
-        </table>`,
-    }),
-};
-
-export const DeclarativeColumnDefs: Story = {
-    render: () => ({
-        props: {
-            rows: sampleData(5),
-            displayedColumns: ['id', 'name', 'created'],
-            toggleCreated(this: { displayedColumns: string[] }) {
-                this.displayedColumns = this.displayedColumns.includes('created')
-                    ? ['id', 'name']
-                    : ['id', 'name', 'created'];
-            },
-        },
-        template: `
-        <div class="mb-3">
-            <button puiButton size="small" type="button" (click)="toggleCreated()">Toggle Created Column</button>
-        </div>
-        <table puiTable #table="puiTable" class="w-full">
-            <ng-container puiTableColumnDef="id">
-                <ng-template puiTableHeaderCellDef>ID</ng-template>
-                <ng-template puiTableCellDef let-item>#{{ item.id }}</ng-template>
-                <ng-template puiTableFooterCellDef>Total</ng-template>
-            </ng-container>
-            <ng-container puiTableColumnDef="name" headerClass="w-full">
-                <ng-template puiTableHeaderCellDef>Name</ng-template>
-                <ng-template puiTableCellDef let-item>{{ item.name }}</ng-template>
-                <ng-template puiTableFooterCellDef>{{ rows.length }} entries</ng-template>
-            </ng-container>
-            <ng-container puiTableColumnDef="created" align="right">
-                <ng-template puiTableHeaderCellDef>Created</ng-template>
-                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
-                <ng-template puiTableFooterCellDef></ng-template>
-            </ng-container>
-
-            <thead puiTableHeader>
-                <tr puiTableRow>
-                    @for (col of table.resolveColumns(displayedColumns); track col.name()) {
-                        <th puiTableHead [align]="col.align()" [class]="col.headerClass()">
-                            @if (col.headerCellDef(); as h) {
-                                <ng-container *ngTemplateOutlet="h.template; context: { $implicit: col }" />
-                            }
-                        </th>
-                    }
-                </tr>
-            </thead>
-            <tbody puiTableBody>
-                @for (item of rows; track item.id; let i = $index) {
-                    <tr puiTableRow>
-                        @for (col of table.resolveColumns(displayedColumns); track col.name()) {
-                            <td puiTableCell [align]="col.align()" [class]="col.cellClass()">
-                                @if (col.cellDef(); as c) {
-                                    <ng-container *ngTemplateOutlet="c.template; context: { $implicit: item, index: i, column: col }" />
-                                }
-                            </td>
-                        }
-                    </tr>
-                }
-            </tbody>
-            <tfoot puiTableFooter>
-                <tr puiTableRow [borderBottom]="false" class="bg-accent">
-                    @for (col of table.resolveColumns(displayedColumns); track col.name()) {
-                        <td puiTableCell [align]="col.align()">
-                            @if (col.footerCellDef(); as f) {
-                                <ng-container *ngTemplateOutlet="f.template; context: { $implicit: col }" />
-                            }
-                        </td>
-                    }
-                </tr>
-            </tfoot>
-        </table>`,
-    }),
-};
-
-export const StandaloneSorting: Story = {
-    render: () => ({
-        props: {
-            sortDir: null as OrderDirection | null,
-            rows: sampleData(5),
-            get sortedRows() {
-                const items = [...this.rows];
-                if (this.sortDir === OrderDirection.Asc) {
-                    return items.sort((a, b) => a.name.localeCompare(b.name));
-                }
-                if (this.sortDir === OrderDirection.Desc) {
-                    return items.sort((a, b) => b.name.localeCompare(a.name));
-                }
-                return items;
-            },
-        },
-        template: `
-        <table puiTable class="w-full">
-            <thead puiTableHeader>
-                <tr puiTableRow>
-                    <th puiTableHead>ID</th>
-                    <th puiTableHead class="w-full">
-                        <pui-table-sort [(sortDirection)]="sortDir">Name</pui-table-sort>
-                    </th>
-                </tr>
-            </thead>
-            <tbody puiTableBody>
-                @for (item of sortedRows; track item.id) {
-                    <tr puiTableRow>
-                        <td puiTableCell>{{ item.id }}</td>
-                        <td puiTableCell>{{ item.name }}</td>
-                    </tr>
-                }
-            </tbody>
-        </table>`,
-    }),
-};
-
-export const EmptyTable: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(0)),
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                        <th puiTableHead>Actions</th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                            <td puiTableCell></td>
-                        </tr>
-                    }
-                    @if (vs.busyAndNoItems()) {
-                        <tr puiTableRow>
-                            <td puiTableCell [noPadding]="true" colspan="100"><pui-table-loading /></td>
-                        </tr>
-                    }
-                    @if (vs.busy() === false && vs.noItems() === true) {
-                        <tr puiTableRow>
-                            <td puiTableCell [noPadding]="true" colspan="100">
-                                <pui-table-empty message="No Items Found" />
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <pui-table-status noItemsMessage="No Items Found" />
-        </div>`,
-    }),
-};
-
-export const TableWithViewSource: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead align="right" class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                        <th puiTableHead>Actions</th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell align="right">{{ item.created | date }}</td>
-                            <td puiTableCell></td>
-                        </tr>
-                    }
-                    @if (vs.busyAndNoItems()) {
-                        <tr puiTableRow>
-                            <td puiTableCell [noPadding]="true" colspan="100"><pui-table-loading /></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <pui-table-status />
-        </div>`,
-    }),
-};
-
-export const SelectableTable: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
-            selectedItem: null as SampleModel | null,
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full" selectionMode="single" [(selectedItem)]="selectedItem">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow [selectable]="item">
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
-                <h3>Selected: {{ selectedItem?.name ?? 'None' }}</h3>
-            </div>
-        </div>`,
-    }),
-};
-
-export const TableMultiSelect: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
-            selectedItems: [] as SampleModel[],
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full" selectionMode="multi" selectionComparisonKey="id" [(selectedItems)]="selectedItems">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow [selectable]="item">
-                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
-                <h3>{{ selectedItems?.length ?? 0 }} items selected</h3>
-            </div>
-        </div>`,
-    }),
-};
-
-export const SingleSelectWithCheckboxTable: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
-            selectedItem: null as SampleModel | null,
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full" selectionMode="single" selectionComparisonKey="id" [(selectedItem)]="selectedItem">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead [noPadding]="true"></th>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow [selectable]="item">
-                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
-                <h3>Selected: {{ selectedItem?.name ?? 'None' }}</h3>
-            </div>
-        </div>`,
-    }),
-};
-
-export const SingleSelectWithCheckboxClickableRowTable: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
-            selectedItem: null as SampleModel | null,
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full" selectionMode="single" selectionComparisonKey="id" [useClickableRows]="true" [(selectedItem)]="selectedItem">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead [noPadding]="true"></th>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow [selectable]="item">
-                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
-                <h3>Selected: {{ selectedItem?.name ?? 'None' }}</h3>
-            </div>
-        </div>`,
-    }),
-};
-
-export const TableWithPaging: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(200)),
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
-                <pui-table-pagination [showFirstAndLastPageButton]="true">
-                    <pui-table-page-size>Items per page </pui-table-page-size>
-                </pui-table-pagination>
-            </div>
-            <pui-table-status />
-        </div>`,
-    }),
-};
-
-export const TableWithInfiniteScroll: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(72)),
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell [hoverEmphasis]="true">{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
-                <pui-table-pagination-infinite-scroll [pageSize]="30"></pui-table-pagination-infinite-scroll>
-            </div>
-        </div>`,
-    }),
-};
-
-export const TableWithColActions: Story = {
-    args: {
-        showOptionsMenu: false,
+/** A story that renders `template` and shows it as its source */
+const story = (template: string, props: Record<string, unknown> = {}, description?: string): Story => ({
+    render: () => ({ template, props }),
+    parameters: {
+        docs: { source: { code: template.trim(), language: 'html' }, description: { story: description } },
     },
-    render: (args) => ({
-        props: {
-            ...args,
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(10)),
-            onActionClick: (act: string, id: number) => console.log('clicked col action', act, id),
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource">
-            <table puiTable class="w-full">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead class="w-full"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead class="min-w-32"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                        <th puiTableHead>Actions</th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow puiTableRowActionTrigger>
-                            <td puiTableCell>
-                                <a puiTableRowAction href="https://example.com" target="_blank">{{ item.id }}</a>
-                            </td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                            <td puiTableCell>
-                                <pui-table-col-actions [showOptionsMenu]="showOptionsMenu ?? false">
-                                    <button puiButton variant="secondary" size="small" type="button" title="Accept" aria-label="Accept" (click)="onActionClick('accept', item.id)">✓</button>
-                                    <button puiButton variant="danger" size="small" type="button" title="Delete" aria-label="Delete" (click)="onActionClick('delete', item.id)">x</button>
-                                </pui-table-col-actions>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>`,
-    }),
-};
+});
 
-export const CustomBorderAndFooterRowTable: Story = {
-    render: () => ({
-        template: `
-        <table puiTable class="w-full">
-            <thead puiTableHeader>
-                <tr puiTableRow>
-                    <th puiTableHead>T1</th>
-                    <th puiTableHead>T2</th>
-                    <th puiTableHead align="right">T3</th>
-                </tr>
-            </thead>
-            <tbody puiTableBody>
-                <tr puiTableRow [borderBottom]="false">
-                    <td puiTableCell>A1</td>
-                    <td puiTableCell>A2</td>
-                    <td puiTableCell align="right">A3</td>
-                </tr>
-                <tr puiTableRow [borderTop]="true">
-                    <td puiTableCell colspan="2">B1 + B2 (colspan 2)</td>
-                    <td puiTableCell align="right">B3</td>
-                </tr>
-            </tbody>
-            <tfoot puiTableFooter>
-                <tr puiTableRow [borderBottom]="false" class="bg-accent">
-                    <td puiTableCell>Total</td>
-                    <td puiTableCell>Summary</td>
-                    <td puiTableCell align="right">100</td>
-                </tr>
-            </tfoot>
-        </table>`,
-    }),
-};
+export const MinimalNativeTable: Story = story(
+    `
+<pui-table [data]="people" caption="Team members">
+    <pui-column name="name" label="Name" />
+    <pui-column name="role" label="Role" />
+    <pui-column name="city" label="City" />
+</pui-table>`,
+    { people: people(4) },
+    'Columns are `pui-column` elements; without `*puiCell` a cell shows `item[name]`.',
+);
 
-export const StaticTableGridLayout: Story = {
-    render: () => ({
-        template: `
-        <table puiTable [useGridLayout]="true" class="w-full">
-            <thead puiTableHeader>
-                <tr puiTableRow>
-                    <th puiTableHead size="64px">H1</th>
-                    <th puiTableHead size="1fr">H2</th>
-                    <th puiTableHead size="1fr">H3</th>
-                    <th puiTableHead size="4rem" align="right">H4</th>
-                </tr>
-            </thead>
-            <tbody puiTableBody>
-                <tr puiTableRow>
-                    <td puiTableCell>A1</td>
-                    <td puiTableCell>A2</td>
-                    <td puiTableCell>A3</td>
-                    <td puiTableCell align="right">A4</td>
-                </tr>
-                <tr puiTableRow>
-                    <td puiTableCell>B1</td>
-                    <td puiTableCell [colspan]="2">B2 + B3 (colspan 2)</td>
-                    <td puiTableCell align="right">B4</td>
-                </tr>
-            </tbody>
-        </table>`,
-    }),
-};
+export const FullFeaturedNativeTable: Story = story(
+    `
+<pui-table
+    [data]="people"
+    caption="Team members"
+    puiSelection="multi"
+    comparisonKey="id"
+    [(selected)]="selected"
+    [(puiSorting)]="sort"
+    multiSort
+    [(puiColumnSizing)]="sizes"
+    [(puiColumnVisibility)]="visibility"
+    [(puiGlobalFilter)]="search"
+    puiRowHover
+>
+    <pui-table-toolbar>
+        <input puiTableFilter class="border-input border px-2 py-1" placeholder="Search" aria-label="Search" />
+        <select puiColumnFilter="city" class="border-input border px-2 py-1" aria-label="City">
+            <option value="">All cities</option>
+            <option value="Bern">Bern</option>
+            <option value="Zürich">Zürich</option>
+            <option value="Basel">Basel</option>
+        </select>
+        <pui-column-visibility-menu />
+    </pui-table-toolbar>
 
-export const TableWithGridLayoutAndStickyHeaderAndFooter: Story = {
-    render: () => ({
-        props: {
-            tableSource: new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, defaultLoadFn(200)),
-        },
-        template: `
-        <div [puiTableViewSource]="tableSource" #vs="puiTableViewSource" class="h-[400px] overflow-auto">
-            <table puiTable [useGridLayout]="true" [useStickyHeader]="true" [useStickyFooter]="true" class="min-h-full w-full">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead size="auto"><pui-table-column-label [column]="tableSource.columns.id" /></th>
-                        <th puiTableHead size="1fr"><pui-table-sort [column]="tableSource.columns.name" /></th>
-                        <th puiTableHead size="minmax(8rem, auto)"><pui-table-sort [column]="tableSource.columns.created" /></th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs.items(); track item.id) {
-                        <tr puiTableRow>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                        </tr>
-                    }
-                </tbody>
-                <tfoot puiTableFooter>
-                    <tr puiTableRow [borderBottom]="false">
-                        <td puiTableCell colspan="full">
-                            <pui-table-pagination>
-                                <pui-table-page-size>Items per page </pui-table-page-size>
-                            </pui-table-pagination>
-                        </td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>`,
-    }),
-};
+    <pui-selection-column pinned="start" />
+    <pui-column name="name" label="Name" size="12rem" sortable resizable pinned="start" />
+    <pui-column name="email" label="E-mail" size="16rem" resizable>
+        <a *puiCell="let person; of: people" class="text-link underline" [href]="'mailto:' + person.email">{{ person.email }}</a>
+    </pui-column>
+    <pui-column name="role" label="Role" sortable resizable />
+    <pui-column name="city" label="City" sortable resizable />
+    <pui-column name="age" label="Age" align="end" sortable resizable minSize="64">
+        <span *puiFooter="let rows">Ø {{ average(rows) }}</span>
+    </pui-column>
+    <button *puiRowActions="let person" type="button" puiButton size="small" (click)="edited.set(person.name)">Edit</button>
 
-export const SameTableThreeWays: Story = {
-    render: () => {
-        const makeSource = () =>
-            new TableViewSource<SampleModel>(
-                {
-                    columns: {
-                        id: { sortable: false },
-                        name: { sortable: true },
-                        created: { sortable: true },
-                    },
-                },
-                defaultLoadFn(25),
-                { orderings: [{ field: 'name', direction: OrderDirection.Asc }] },
-            );
-        return {
-            props: {
-                rawSource: makeSource(),
-                dataTableSource: makeSource(),
-                gridSource: makeSource(),
-                trackById: (_i: number, item: SampleModel) => item.id,
-            },
-            template: `
-            <div class="grid grid-cols-1 gap-8 xl:grid-cols-3">
-                <section class="flex flex-col gap-3">
-                    <h3 class="text-base font-medium">1. Raw directives</h3>
-                    <div [puiTableViewSource]="rawSource" #vs="puiTableViewSource">
-                        <table puiTable class="w-full" selectionMode="multi">
-                            <thead puiTableHeader>
-                                <tr puiTableRow>
-                                    <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
-                                    <th puiTableHead><pui-table-column-label [column]="rawSource.columns.id" /></th>
-                                    <th puiTableHead><pui-table-sort [column]="rawSource.columns.name" /></th>
-                                    <th puiTableHead><pui-table-sort [column]="rawSource.columns.created" /></th>
-                                </tr>
-                            </thead>
-                            <tbody puiTableBody>
-                                @for (item of vs.items(); track item.id) {
-                                    <tr puiTableRow [selectable]="item">
-                                        <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
-                                        <td puiTableCell>{{ item.id }}</td>
-                                        <td puiTableCell>{{ item.name }}</td>
-                                        <td puiTableCell>{{ item.created | date }}</td>
-                                    </tr>
-                                }
-                                @if (vs.busyAndNoItems()) {
-                                    <tr puiTableRow [borderBottom]="false">
-                                        <td puiTableCell [noPadding]="true" colspan="full"><pui-table-loading /></td>
-                                    </tr>
-                                }
-                                @if (vs.busy() === false && vs.noItems() === true) {
-                                    <tr puiTableRow [borderBottom]="false">
-                                        <td puiTableCell [noPadding]="true" colspan="full"><pui-table-empty /></td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                        <div puiTableFooter>
-                            <pui-table-pagination [pageSize]="5">
-                                <pui-table-page-size />
-                            </pui-table-pagination>
-                        </div>
-                        <pui-table-status />
-                    </div>
-                </section>
-
-                <section class="flex flex-col gap-3">
-                    <h3 class="text-base font-medium">2. pui-data-table (table)</h3>
-                    <pui-data-table
-                        [tableViewSource]="dataTableSource"
-                        [trackBy]="trackById"
-                        selectable="multi"
-                        [paginate]="true"
-                        [pageSize]="5"
-                    >
-                        <ng-container puiTableColumnDef="id" />
-                        <ng-container puiTableColumnDef="name" />
-                        <ng-container puiTableColumnDef="created">
-                            <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
-                        </ng-container>
-                    </pui-data-table>
-                </section>
-
-                <section class="flex flex-col gap-3">
-                    <h3 class="text-base font-medium">3. pui-data-table (layout="grid")</h3>
-                    <div class="max-h-96 overflow-auto">
-                        <pui-data-table
-                            [tableViewSource]="gridSource"
-                            [trackBy]="trackById"
-                            layout="grid"
-                            [stickyHeader]="true"
-                            [stickyFooter]="true"
-                            selectable="multi"
-                            [paginate]="true"
-                            [pageSize]="10"
-                        >
-                            <ng-container puiTableColumnDef="id" size="auto" />
-                            <ng-container puiTableColumnDef="name" size="1fr" />
-                            <ng-container puiTableColumnDef="created" size="minmax(7rem, auto)">
-                                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
-                            </ng-container>
-                        </pui-data-table>
-                    </div>
-                </section>
-            </div>`,
-        };
+    <pui-table-pagination pageSize="5">
+        <pui-table-page-size>Rows per page</pui-table-page-size>
+    </pui-table-pagination>
+</pui-table>
+<p class="mt-4 text-sm">
+    Selected: {{ selected().length }} · Sort: {{ sort() | json }} · Widths: {{ sizes() | json }} · Edited: {{ edited() }}
+</p>`,
+    {
+        people: people(23),
+        selected: signal<readonly Person[]>([]),
+        sort: signal([{ id: 'name', direction: 'asc' }]),
+        sizes: signal({}),
+        visibility: signal({ email: false }),
+        search: signal(''),
+        edited: signal('-'),
+        average,
     },
-};
+    'Selection, single and multi sort (Shift+click), resizing (drag, arrow keys, double-click to fit), pinned columns, ' +
+        'column visibility, global and column filters, pagination, a footer and row actions. All state is bound two-way.',
+);
 
-export const DataTableWithSlotOverrides: Story = {
-    render: () => ({
-        props: {
-            items: sampleData(5),
-            trackById: (_i: number, item: SampleModel) => item.id,
-        },
-        template: `
-        <pui-data-table
-            [data]="items"
-            [trackBy]="trackById"
-            [sortable]="true"
-            selectable="single"
-            actionsLabel="Actions"
+export const FullFeaturedGridTable: Story = story(
+    `
+<pui-grid-table
+    [data]="people"
+    label="Team members"
+    puiSelection="multi"
+    comparisonKey="id"
+    [(selected)]="selected"
+    [(puiSorting)]="sort"
+    [(puiColumnSizing)]="sizes"
+    [(puiColumnVisibility)]="visibility"
+    (puiRowClick)="opened.set($event.name)"
+>
+    <pui-table-toolbar>
+        <input puiTableFilter class="border-input border px-2 py-1" placeholder="Search" aria-label="Search" />
+        <pui-column-visibility-menu />
+    </pui-table-toolbar>
+
+    <pui-selection-column pinned="start" />
+    <pui-column name="name" label="Name" size="12rem" sortable resizable pinned="start" />
+    <pui-column name="email" label="E-mail" size="minmax(14rem, 2fr)" resizable />
+    <pui-column name="role" label="Role" size="1fr" sortable resizable />
+    <pui-column name="city" label="City" size="1fr" sortable resizable />
+    <pui-column name="age" label="Age" size="6rem" align="end" sortable resizable>
+        <span *puiFooter="let rows">Ø {{ average(rows) }}</span>
+    </pui-column>
+    <button *puiRowActions="let person" type="button" puiButton size="small" (click)="opened.set('Edit ' + person.name)">Edit</button>
+
+    <pui-table-pagination pageSize="5">
+        <pui-table-page-size>Rows per page</pui-table-page-size>
+    </pui-table-pagination>
+</pui-grid-table>
+<p class="mt-4 text-sm">Selected: {{ selected().length }} · Opened: {{ opened() }} · Widths: {{ sizes() | json }}</p>`,
+    {
+        people: people(23),
+        selected: signal<readonly Person[]>([]),
+        sort: signal([]),
+        sizes: signal({}),
+        visibility: signal({}),
+        opened: signal('-'),
+        average,
+    },
+    'The same columns, directives and state on a CSS grid: column sizes are grid tracks, resizing sets a track to pixels. ' +
+        'Click a row to open it (`(puiRowClick)`); Space selects it.',
+);
+
+export const GridMultiLineRowsWithAreas: Story = story(
+    `
+<pui-grid-table [data]="people" label="Team members" puiRowHover>
+    <pui-row-layout
+        areas="'name role city actions' 'email email notes actions'"
+        columns="minmax(10rem, 1fr) 1fr 1fr auto"
+    />
+    <pui-column name="name" label="Name" sortable resizable>
+        <strong *puiCell="let person; of: people">{{ person.name }}</strong>
+    </pui-column>
+    <pui-column name="role" label="Role" sortable resizable />
+    <pui-column name="city" label="City" resizable />
+    <pui-column name="email" label="E-mail" />
+    <pui-column name="notes" label="Notes" />
+    <button *puiRowActions="let person" type="button" puiButton size="small">Edit</button>
+</pui-grid-table>`,
+    { people: people(5) },
+    'A row template places each cell in a named area: every row spans two lines, e-mail spans two tracks, the actions ' +
+        'span both lines. The header follows the same template. Cells keep the column order for screen readers ' +
+        '(`aria-colindex`); columns owning one track stay resizable.',
+);
+
+export const GridGroupedHeadersAndDetailRows: Story = story(
+    `
+<pui-grid-table [data]="people" label="Team members" exampleRowExpansion #expansion="rowExpansion">
+    <pui-column name="toggle" label="Details" size="min-content" [hideable]="false">
+        <button
+            *puiCell="let person; of: people"
+            type="button"
+            puiButton
+            size="small"
+            [attr.aria-expanded]="expansion.api.isExpanded(person)"
+            (click)="expansion.api.toggle(person)"
         >
-            <div puiDataTableToolbar class="flex items-center justify-between">
-                <span class="text-sm text-foreground-muted">Showing {{ items.length }} entries</span>
-                <button puiButton size="small" type="button">Add entry</button>
-            </div>
+            {{ expansion.api.isExpanded(person) ? 'Hide' : 'Show' }}
+        </button>
+    </pui-column>
+    <pui-column-group label="Person">
+        <pui-column name="name" label="Name" size="1fr" />
+        <pui-column name="age" label="Age" size="5rem" align="end" />
+    </pui-column-group>
+    <pui-column-group label="Work">
+        <pui-column name="role" label="Role" size="1fr" />
+        <pui-column name="city" label="City" size="1fr" />
+    </pui-column-group>
+    <div *puiRowDetail="let person; when: expansion.api.isExpanded">
+        <strong>{{ person.name }}</strong>: {{ person.notes }} ({{ person.email }})
+    </div>
+</pui-grid-table>`,
+    { people: people(6) },
+    '`pui-column-group` adds a header row whose cells span the tracks of their columns. `*puiRowDetail` renders a ' +
+        'full-width row (`grid-column: 1 / -1`) below the rows it applies to.',
+);
 
-            <ng-template puiDataTableCaption>Custom caption slot</ng-template>
+export const GridResponsiveTableToCards: Story = story(
+    `
+<div class="resize-x overflow-auto border p-2" style="width: 900px; max-width: 100%">
+    <pui-grid-table [data]="people" label="Team members" puiSelection>
+        <pui-row-layout minWidth="640" areas="'selection name role city age'" columns="auto 2fr 1fr 1fr 5rem" />
+        <pui-row-layout minWidth="400" areas="'selection name name' 'selection role city'" columns="auto 1fr 1fr" />
+        <pui-row-layout areas="'selection name' 'selection role' 'selection city'" columns="auto 1fr" header="hidden" labels />
+        <pui-selection-column />
+        <pui-column name="name" label="Name" sortable />
+        <pui-column name="role" label="Role" />
+        <pui-column name="city" label="City" />
+        <pui-column name="age" label="Age" align="end" />
+    </pui-grid-table>
+</div>`,
+    { people: people(5) },
+    'Resize the box: the row layout follows the width of the table (largest `minWidth` that fits). Wide it is a table, ' +
+        'medium two lines per row, narrow stacked cards with labels and a visually hidden header. The column definitions ' +
+        'do not change; columns missing in a layout (age) are not shown in it.',
+);
 
-            <ng-container puiTableColumnDef="id" label="ID" [sortable]="false" size="4rem">
-                <ng-template puiTableFooterCellDef>Total</ng-template>
-            </ng-container>
-            <ng-container puiTableColumnDef="name" label="Name">
-                <ng-template puiTableFooterCellDef>{{ items.length }} rows</ng-template>
-            </ng-container>
-            <ng-container puiTableColumnDef="created" label="Created" align="right">
-                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
-            </ng-container>
+export const CustomFeature: Story = story(
+    `
+<pui-table [data]="people" caption="Row expansion as a custom feature" exampleRowExpansion #expansion="rowExpansion">
+    <pui-table-toolbar>
+        <button type="button" puiButton size="small" (click)="expansion.api.expandAll()">Expand all</button>
+        <button type="button" puiButton size="small" (click)="expansion.api.collapseAll()">Collapse all</button>
+        <span>{{ expansion.api.expanded().length }} expanded</span>
+    </pui-table-toolbar>
+    <pui-column name="toggle" label="Details" size="min-content">
+        <button
+            *puiCell="let person; of: people"
+            type="button"
+            puiButton
+            size="small"
+            [attr.aria-expanded]="expansion.api.isExpanded(person)"
+            (click)="expansion.api.toggle(person)"
+        >
+            {{ expansion.api.isExpanded(person) ? '−' : '+' }}
+        </button>
+    </pui-column>
+    <pui-column name="name" label="Name" sortable />
+    <pui-column name="role" label="Role" sortable />
+    <p *puiRowDetail="let person; when: expansion.api.isExpanded">{{ person.notes }}</p>
+</pui-table>`,
+    { people: people(5) },
+    'The `EXPANSION` feature of this story (see its source) is written with `defineTableFeature` like the built-in ones: ' +
+        'a state slice, a derived check and commands. A small directive registers it on the table.',
+);
 
-            <ng-template puiDataTableRowActions let-item>
-                <button puiButton size="small" variant="default" type="button">Edit #{{ item.id }}</button>
-            </ng-template>
-        </pui-data-table>`,
-    }),
-};
+export const ServerDataWithViewSource: Story = story(
+    `
+<pui-table [puiTableViewSource]="source" caption="Loaded page by page">
+    <pui-column name="name" label="Name" sortable />
+    <pui-column name="role" label="Role" sortable />
+    <pui-column name="city" label="City" sortable />
+    <pui-column name="age" label="Age" align="end" sortable />
+    <pui-table-pagination pageSize="5" showFirstAndLastPageButton />
+</pui-table>`,
+    { source: createViewSource(42) },
+    'With `[puiTableViewSource]` the source loads the rows; sorting and paging are sent to it.',
+);
+
+export const InfiniteScroll: Story = story(
+    `
+<div class="h-96 overflow-auto">
+    <pui-grid-table [puiTableViewSource]="source" puiInfiniteScroll="15" label="Infinite scrolling">
+        <pui-column name="name" label="Name" size="2fr" />
+        <pui-column name="role" label="Role" size="1fr" />
+        <pui-column name="city" label="City" size="1fr" />
+    </pui-grid-table>
+</div>`,
+    { source: createViewSource(80) },
+    '`puiInfiniteScroll` loads the next rows when the end of the table scrolls into view.',
+);
+
+export const EmptyAndLoading: Story = story(
+    `
+<pui-table [data]="[]" [busy]="busy()" caption="No rows">
+    <pui-column name="name" label="Name" />
+    <pui-table-empty>Nobody here yet.</pui-table-empty>
+</pui-table>
+<button type="button" puiButton size="small" class="mt-2" (click)="busy.set(!busy())">Toggle loading</button>`,
+    { busy: signal(false) },
+);

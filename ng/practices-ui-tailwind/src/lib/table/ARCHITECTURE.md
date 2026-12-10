@@ -1,104 +1,180 @@
 # Table Architecture
 
-The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, OnPush, signal-based building blocks layered over native HTML table elements (`<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<caption>`, `<tr>`, `<th>`, `<td>`), with an optional composable `<pui-data-table>` shell on top for concise common-case syntax.
+The data tables of `@nexplore/practices-ui-tailwind` are built in three layers. Each layer works on its own: the core
+without Angular templates or DOM, the behavior directives on any markup that provides a table host, the layouts on top
+of both.
 
-## Layers
-
-1. **Structural primitives** (zero data-source or RxJS dependency)
-    - `table[puiTable]` (`PuiTableDirective`): root styling, ARIA role coordination (`table` / `grid`), busy pulse, and column-def registry.
-    - `thead[puiTableHeader]` (`PuiTableHeaderDirective`), `tbody[puiTableBody]` (`PuiTableBodyDirective`), `tfoot[puiTableFooter]` / `[puiTableFooter]` (`PuiTableFooterDirective`), `caption[puiTableCaption]` (`PuiTableCaptionDirective`).
-    - `tr[puiTableRow]` (`PuiTableRowDirective`): row border state (`borderBottom`, `borderTop`).
-    - `th[puiTableHead]` (`PuiTableHeadDirective`): alignment, padding, and automatic `aria-sort` sync from a nested sort trigger.
-    - `td[puiTableCell]` (`PuiTableCellDirective`): alignment, padding, row borders, footer emphasis, ellipsis title (`PuiAddTitleIfEllipsisDirective`), and `cell` / `gridcell` role.
-    - `[puiTableCell][hoverEmphasis]` (`PuiTableHoverEmphasisDirective`): hover underline emphasis.
-
-2. **Data-source bridge (opt-in)**
-    - `[puiTableViewSource]` (`PuiTableViewSourceDirective`): attaches a `TableViewSource<T>` to a `<table>` or an enclosing wrapper element, registers it with `StatusService`, and exposes signal projections (`items`, `itemsCount`, `busy`, `noItems`, `busyAndNoItems`, `columns`, `interactionNotification`).
-
-3. **Declarative column definitions (opt-in)**
-    - `[puiTableColumnDef]` (`PuiTableColumnDefDirective`) with `[puiTableHeaderCellDef]`, `[puiTableCellDef]`, and optional `[puiTableFooterCellDef]`.
-    - `table.resolveColumns(names)` resolves an ordered column list so consumers can show, hide, or reorder columns dynamically with `@for` and `ngTemplateOutlet`.
-
-4. **Sorting (opt-in, standalone or `TableViewSource`-connected)**
-    - `pui-table-sort` (`PuiTableSortButtonComponent`): works standalone with `[(sortDirection)]` or connected to a `TableViewSource` column (`[column]="source.columns.name"`). Registers its `ariaSort` signal on the enclosing `th[puiTableHead]`.
-    - `pui-table-column-label` (`PuiTableColumnLabelComponent`): reactive translated header label for non-sortable `TableViewSource` columns.
-
-5. **Selection (opt-in, in `src/lib/selection`)**
-    - `[puiSelection]` (`PuiSelectionDirective`) + `[puiSelectable]` (`PuiSelectableDirective`): headless single/multi selection state usable on tables or any list, with `selectionComparisonKey` (global default via `providePracticesTailwind({ selection: { defaultSelectionComparisonKey } })`), `selectAll` / `selectAllChange` / `selectAllIndeterminate`, `aria-selected`, and `tabindex`.
-    - `table[puiTable][selectionMode]` (`PuiTableSelectionDirective`) + `tr[puiTableRow][selectable]` (`PuiTableSelectableDirective`): switches table/cell roles to `grid` / `gridcell`, sets `aria-multiselectable`, toggles rows with click or Enter/Space (`useClickableRows` defaults to `true` when no checkboxes are rendered, `false` otherwise), and exposes `aria-keyshortcuts` and a localized row title.
-    - `pui-table-selection-checkbox` (`PuiTableSelectionCheckboxComponent`): explicit composable header (select-all with indeterminate) and row `pui-checkbox` placed directly in `<th>` / `<td>`—no hidden column injection.
-
-6. **Row actions, states & pagination (opt-in)**
-    - `tr[puiTableRow][puiTableRowActionTrigger]` + `[puiTableRowAction]` + `pui-table-col-actions` (uses `@angular/cdk/menu`).
-    - `pui-table-loading`, `pui-table-empty`, and `pui-table-status` (`aria-live="polite"`).
-    - `pui-table-pagination` + `pui-table-page-size` (works connected to `[puiTableViewSource]`, via explicit `[tableViewSource]`, or standalone with `[totalItems]`).
-    - `pui-table-pagination-infinite-scroll`.
-
-7. **CSS Grid layout & sticky header/footer (opt-in)**
-    - Set `[useGridLayout]="true"` on `table[puiTable]` (or `layout="grid"` on `<pui-data-table>`) to switch the table to CSS grid with subgrid rows (driven by `--pui-table-cols-template` from `th[puiTableHead]`'s `[size]` input or Tailwind width classes, overridable via `grid-cols-*`).
-    - `[useStickyHeader]` / `[useStickyFooter]` on `table[puiTable]` (or `[stickyHeader]` / `[stickyFooter]` on `<pui-data-table>`, or per-element `[sticky]` on `thead[puiTableHeader]` / `tfoot[puiTableFooter]`) keep headers and footers pinned inside scroll containers such as a scrollable `pui-modal` (`[enableContentScroll]="true"`).
-    - `td[puiTableCell][colspan]` mirrors native `colspan` and sets `--pui-colspan` (use `colspan="full"` or `>= 100` for full-width rows in grid layout).
-
-8. **Composable high-level shell (`pui-data-table`)**
-    - Built directly on top of the directives above, `puiTableColumnDef`, and `puiTableViewSource` (zero duplicated logic).
-    - Flat signal inputs (`data` / `tableViewSource`, `columns`, `layout`, `stickyHeader`, `stickyFooter`, `sortable`, `selectable`, `paginate`, `rowActionTrigger`, etc.) replace repetitive boilerplate.
-    - Every region stays overridable via content children or `ng-template` slots (`[puiDataTableToolbar]`, `[puiDataTableCaption]`, `[puiDataTableEmpty]`, `[puiDataTableLoading]`, `[puiDataTableStatus]`, `[puiDataTablePagination]` or `<pui-table-pagination>`, `[puiDataTableFooter]`, `[puiDataTableRowActions]`, `[puiDataTableSelectionHeader]`, `[puiDataTableSelectionCell]`).
-
-## Directives vs `pui-data-table`
-
-- **Use `pui-data-table`** for standard data tables (static array or `TableViewSource`, sorting, single/multi selection, pagination, row actions, sticky CSS grid layout). You get concise column declarations with sensible defaults and can override any slot without leaving the component.
-- **Use raw `puiTable*` directives** when you need custom table structure that does not fit a uniform column list: multi-row or grouped headers, per-row `colspan` / `rowspan` variations, custom cell borders per row, expandable detail rows, or custom markup directly on `<tr>` / `<th>` / `<td>`.
-
-```html
-<!-- High-level pui-data-table -->
-<pui-data-table [tableViewSource]="source" [trackBy]="trackById" selectable="multi" [paginate]="true">
-    <ng-container puiTableColumnDef="name" />
-    <ng-container puiTableColumnDef="created">
-        <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
-    </ng-container>
-</pui-data-table>
+```
+layouts      pui-table (native <table>)          pui-grid-table (CSS grid, row layouts)
+               └── parts: [pui-header-row] [pui-header-cell] [pui-row] [pui-cell] [pui-footer-cell]
+behaviors    puiSortHeader · puiColumnResize · puiSelectableRow · puiStickyColumn · (puiRowClick) · puiRowHover
+             puiInfiniteScroll · state models on the table: [(puiSorting)] [(selected)] [(puiColumnSizing)] ...
+core         TableCore: data, column defs, state slices, row pipeline, column pipeline
+               └── features: SORTING · FILTERING · PAGINATION · SELECTION · COLUMN_SIZING · COLUMN_VISIBILITY · COLUMN_PINNING
 ```
 
-## Raw directives composition example
+## 1. Headless core (`core/`)
+
+`TableCore` (`createTable()`) holds signals for the items (`data`), the column definitions (`columnDefs`), the loading
+state (`busy`) and the row id (`rowId`). Everything else is a **state slice**: a writable signal per
+`TableStateKey` (`SORTING_STATE`, `SELECTION_STATE`, `COLUMN_SIZING_STATE`, ...), created on first use.
+
+Two pipelines turn the input into what is displayed:
+
+- **Rows**: `coreRows` → row transforms by stage → `rows`. The built-in stages are `ROW_STAGE.filter` (100),
+  `ROW_STAGE.sort` (200) and `ROW_STAGE.paginate` (300); `rowsBefore(stage)` reads the rows at any point (e.g. "select
+  all" uses the rows before pagination).
+- **Columns**: `orderedColumns` (definition order, `COLUMN_ORDER_STATE`, pinning) → column transforms by stage →
+  `columns` (`COLUMN_STAGE.visibility`, `COLUMN_STAGE.pinning`).
+
+A data source that sorts, filters or pages itself (a server) sets `MANUAL_STATE`; the features then keep their state but
+leave the rows alone, and `ROW_COUNT_STATE` carries the total.
+
+### Features
+
+A feature is a self-contained unit: it creates its state slices, derived signals and commands, optionally adds row or
+column transforms, and returns its API. Features never import each other; they meet in the state slices and pipelines.
+All built-in features use the same public contract:
+
+```ts
+export interface TableFeature<TApi> {
+    readonly name: string;
+    setup<TData>(context: TableFeatureContext<TData>): TApi;
+}
+
+export interface TableFeatureContext<TData> {
+    readonly table: TableCore<TData>;
+    addRowTransform(stage: number, transform: (rows: readonly TableRow<TData>[]) => readonly TableRow<TData>[]): void;
+    addColumnTransform(
+        stage: number,
+        transform: (columns: readonly TableColumnModel<TData>[]) => readonly TableColumnModel<TData>[],
+    ): void;
+}
+
+export function defineTableFeature<TApi>(name: string, setup: <TData>(context: TableFeatureContext<TData>) => TApi);
+```
+
+`table.use(FEATURE)` registers a feature once per name and returns its API; `table.has(FEATURE)` tells (reactively)
+whether it is registered. The specs in `core/table-core.spec.ts` test every feature against the core alone.
+
+| Feature             | State slice(s)                        | API (excerpt)                                                      |
+| ------------------- | ------------------------------------- | ------------------------------------------------------------------ |
+| `SORTING`           | `SORTING_STATE`                       | `toggle(id, additive)`, `direction(id)`, `priority(id)`, `multi`   |
+| `FILTERING`         | `FILTER_STATE`                        | `setGlobalFilter`, `setColumnFilter`, `globalFilterFn`, `filterFn` |
+| `PAGINATION`        | `PAGINATION_STATE`, `ROW_COUNT_STATE` | `setPage`, `next`, `previous`, `setPageSize`, `pageCount`          |
+| `SELECTION`         | `SELECTION_STATE`                     | `mode`, `comparisonKey`, `toggle`, `selectAll`, `someSelected`     |
+| `COLUMN_SIZING`     | `COLUMN_SIZING_STATE`                 | `setSize` (clamped to `minSize`/`maxSize`), `cssSize`, `reset`     |
+| `COLUMN_VISIBILITY` | `COLUMN_VISIBILITY_STATE`             | `toggle`, `setVisible`, `hideableColumns`, `showAll`               |
+| `COLUMN_PINNING`    | `COLUMN_PINNING_STATE`                | `pin(id, 'start' \| 'end' \| null)`                                |
+
+### Writing a custom feature
+
+1. Define the state slices you need with `defineStateKey`.
+2. Write the feature with `defineTableFeature`: read and write slices through `table.state(KEY)`, derive with
+   `computed`, add transforms at a stage between the built-in ones if the feature changes rows or columns.
+3. Register it with `table.use(FEATURE)`, usually from a small directive on the table (or from a column component).
+
+Row expansion as an example (the "Custom feature" story uses exactly this):
+
+```ts
+const EXPANDED_STATE = defineStateKey<readonly unknown[]>('expanded', () => []);
+
+export const EXPANSION = defineTableFeature('expansion', ({ table }) => {
+    const expanded = table.state(EXPANDED_STATE);
+    const isExpanded = (item: unknown) => expanded().includes(item);
+    return {
+        expanded: expanded.asReadonly(),
+        isExpanded,
+        toggle: (item: unknown) =>
+            expanded.update((list) => (list.includes(item) ? list.filter((i) => i !== item) : [...list, item])),
+        collapseAll: () => expanded.set([]),
+    };
+});
+
+@Directive({ selector: '[appRowExpansion]', exportAs: 'rowExpansion' })
+export class RowExpansionDirective {
+    readonly api = inject(PuiTableHost).core.use(EXPANSION);
+}
+```
 
 ```html
-<div [puiTableViewSource]="source" #vs="puiTableViewSource">
-    <table puiTable class="w-full" selectionMode="multi" [(selectedItems)]="selected">
-        <thead puiTableHeader>
-            <tr puiTableRow>
-                <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
-                <th puiTableHead><pui-table-sort [column]="source.columns.name">Name</pui-table-sort></th>
-            </tr>
-        </thead>
-        <tbody puiTableBody>
-            @for (item of vs.items(); track item.id) {
-            <tr puiTableRow [selectable]="item">
-                <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
-                <td puiTableCell>{{ item.name }}</td>
-            </tr>
-            } @if (vs.busyAndNoItems()) {
-            <tr puiTableRow>
-                <td puiTableCell [noPadding]="true" colspan="100"><pui-table-loading /></td>
-            </tr>
-            } @if (vs.busy() === false && vs.noItems() === true) {
-            <tr puiTableRow>
-                <td puiTableCell [noPadding]="true" colspan="100"><pui-table-empty /></td>
-            </tr>
-            }
-        </tbody>
-    </table>
-    <div puiTableFooter>
-        <pui-table-pagination>
-            <pui-table-page-size>Items per page</pui-table-page-size>
-        </pui-table-pagination>
-    </div>
-    <pui-table-status />
-</div>
+<pui-table [data]="people" appRowExpansion #expansion="rowExpansion">
+    <pui-column name="toggle" label="Details">
+        <button *puiCell="let person" type="button" (click)="expansion.api.toggle(person)">…</button>
+    </pui-column>
+    <p *puiRowDetail="let person; when: expansion.api.isExpanded">{{ person.notes }}</p>
+</pui-table>
+```
+
+Column reordering works the same way: a feature that writes `COLUMN_ORDER_STATE` (or adds a column transform), plus a
+directive for drag and drop on the header cells. Neither needs a change in the core.
+
+## 2. Behavior directives (`behaviors/`, `state/`)
+
+Behaviors sit on the element they act on and reach the table through `PuiTableHost` (provided by the layouts):
+
+| Directive              | On                 | Does                                                                                     |
+| ---------------------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| `[puiSortHeader]`      | header cell        | Sorts on click / Enter / Space of its button, Shift adds a column, sets `aria-sort`      |
+| `[puiColumnResize]`    | header cell        | Renders `pui-column-resize-handle`: pointer drag, arrow keys, Home/End, double-click fit |
+| `[puiSelectableRow]`   | row                | `aria-selected`, toggles on click and Space                                              |
+| `[puiStickyColumn]`    | header/cell/footer | `position: sticky` with the measured offset of the pinned columns before it              |
+| `(puiRowClick)`        | table              | Emits the item of a clicked row (Enter on a focused row); ignores controls in the row    |
+| `puiRowHover`          | table              | Emphasizes the row under the pointer                                                     |
+| `puiInfiniteScroll`    | table              | Emits `loadMore` (or loads from the view source) when the end scrolls into view          |
+| `[puiTableViewSource]` | table              | Feeds a `TableViewSource`: rows, busy, total; sorting and paging done by the source      |
+
+Table-wide state is bound two-way in one place, the table element, and only when the consumer needs it:
+`[(puiSorting)]` (+ `multiSort`), `puiSelection="single|multi"` with `[(selected)]` and `comparisonKey`,
+`[(puiColumnSizing)]`, `[(puiPagination)]`, `[(puiColumnVisibility)]`, `[(puiColumnPinning)]`, `[(puiGlobalFilter)]`,
+`[(puiColumnFilters)]`. A bound value replaces the slice, a user change updates the model.
+
+## 3. Layouts (`layout/`, `parts/`, `column/`)
+
+`pui-table` and `pui-grid-table` are different components, not a mode switch. Both register the `pui-column`
+definitions with the core, render the same parts with the same behavior directives and project the same pieces:
+`pui-table-toolbar` (above), `pui-table-pagination` (below), `pui-table-empty` / `pui-table-loading` (replacing the
+defaults). Both render `pui-table-status` (`aria-live`).
+
+- **`pui-table`**: a native `<table>` with `<caption>`, `<colgroup>` widths, `scope` on header cells and `colspan` header
+  groups. Rows become `role="grid"` semantics only when they are interactive (selection, row click). Once a column is
+  resized, the table switches to a fixed layout so widths apply exactly.
+- **`pui-grid-table`**: a CSS grid (`role="table"`, or `grid` when interactive) whose tracks come from the column sizes;
+  row groups and rows are subgrids. On top of the table layout it offers:
+    - `pui-row-layout areas="'name age' 'notes notes'" columns="2fr 1fr"`: cells placed in named areas, rows over
+      several lines, spans; the header follows the same template.
+    - Several row layouts with `minWidth`: the layout follows the width of the table (table-like when wide, stacked
+      cards with `labels` and `header="hidden"` when narrow) with the same column definitions.
+    - Cell placement without a row layout: `colStart`, `colSpan`, `rowStart`, `rowSpan` on the column.
+    - `pui-column-group` header groups spanning the tracks of their columns; `*puiRowDetail` rows spanning all tracks.
+    - Resizing maps to grid tracks (a column that owns one track resizes it); pinning works with the template.
+    - `aria-colindex` on every cell (reading order is the column order, wherever the cell is placed), `aria-colcount`,
+      `aria-rowcount` / `aria-rowindex` when only a page of the rows is rendered.
+
+Columns and row-context templates:
+
+- `pui-column` defines a column (name, label, size, min/max size, sortable, resizable, hideable, pinned, align, filter
+  hooks, placement). `pui-selection-column` adds checkboxes with "select all"; `pui-column-group` groups columns.
+- Templates use microsyntax on the element itself: `*puiCell="let item"`, `*puiHeader`, `*puiFooter="let rows"`,
+  `*puiRowActions="let item"` (a trailing actions column, pinned to the end) and `*puiRowDetail="let item; when: fn"`.
+  The `pui/table-templates-microsyntax` lint rule reports `<ng-template>` / `<ng-container>` inside a table.
+
+```html
+<pui-grid-table [data]="people" label="People" puiSelection [(selected)]="selected" [(puiColumnSizing)]="widths">
+    <pui-row-layout minWidth="640" areas="'selection name city actions'" columns="auto 2fr 1fr auto" />
+    <pui-row-layout areas="'selection name actions' 'selection city actions'" columns="auto 1fr auto" labels />
+    <pui-selection-column />
+    <pui-column name="name" label="Name" sortable resizable />
+    <pui-column name="city" label="City" sortable resizable />
+    <button *puiRowActions="let person" type="button" puiButton size="small">Edit</button>
+    <pui-table-pagination pageSize="20" />
+</pui-grid-table>
 ```
 
 ## Styles
 
-The host and part styles of the table directives, `pui-data-table` and grid mode live in `table.css` next to this
-file (`@layer components`); the clickable-row and selection-checkbox styles live in `../selection/selection.css`. Both
-are imported by the library entry `src/tailwind.css` (or by the app's global stylesheet after `add-component`).
-Consumer utilities on a host win over them, see [THEMING.md](../../../THEMING.md#overriding-styles).
+The styles of the layouts, parts, toolbar and pagination live in `table.css` next to this file (`@layer components`,
+semantic tokens only), imported by the library entry `src/tailwind.css` (or by the app's global stylesheet after
+`add-component`). Hosts carry a single `pui-*` class and expose state through `data-*` attributes (`data-pinned`,
+`data-state="selected"`, `data-clickable`, `data-row-lines`, ...). Consumer utilities on a host win over these styles,
+see [THEMING.md](../../../THEMING.md#overriding-styles).

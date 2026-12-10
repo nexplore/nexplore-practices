@@ -1,34 +1,13 @@
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IQueryParamsWithFilter, OrderDirection } from '@nexplore/practices-ui';
 import {
-    PuiCheckboxComponent,
-    PuiDataTableComponent,
-    PuiDataTableFooterDirective,
+    PUI_TABLE,
+    PuiButtonDirective,
     PuiIconArrowComponent,
-    PuiSelectAllIndeterminateEvent,
-    PuiTableBodyDirective,
-    PuiTableCellDefDirective,
-    PuiTableCellDirective,
-    PuiTableColActionsComponent,
-    PuiTableColumnDefDirective,
-    PuiTableColumnLabelComponent,
-    PuiTableDirective,
-    PuiTableFooterDirective,
-    PuiTableHeadDirective,
-    PuiTableHeaderDirective,
-    PuiTableHoverEmphasisDirective,
-    PuiTableLoadingComponent,
-    PuiTablePageSizeComponent,
-    PuiTablePaginationComponent,
-    PuiTablePaginationInfiniteScrollComponent,
-    PuiTableRowActionDirective,
-    PuiTableRowActionTriggerDirective,
-    PuiTableRowDirective,
-    PuiTableSortButtonComponent,
-    PuiTableStatusComponent,
-    PuiTableViewSourceDirective,
     PuiTwoColumnNavComponent,
+    TableRow,
+    TableSort,
     TableViewSource,
 } from '@nexplore/practices-ui-tailwind';
 import { map, timer } from 'rxjs';
@@ -100,135 +79,50 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     selector: 'app-tables',
     templateUrl: './tables.component.html',
     imports: [
-        PuiDataTableComponent,
-        PuiDataTableFooterDirective,
-        PuiTableDirective,
-        PuiTableHeaderDirective,
-        PuiTableBodyDirective,
-        PuiTableFooterDirective,
-        PuiTableHeadDirective,
-        PuiTableRowDirective,
-        PuiTableCellDirective,
-        PuiTableViewSourceDirective,
-        PuiTableSortButtonComponent,
-        PuiTableColumnLabelComponent,
-        PuiTableColumnDefDirective,
-        PuiTableCellDefDirective,
-        PuiTableLoadingComponent,
-        PuiTableStatusComponent,
-        PuiTableHoverEmphasisDirective,
-        PuiTablePaginationComponent,
-        PuiTablePageSizeComponent,
-        PuiTablePaginationInfiniteScrollComponent,
-        PuiTableRowActionTriggerDirective,
-        PuiTableRowActionDirective,
-        PuiTableColActionsComponent,
+        PUI_TABLE,
+        PuiButtonDirective,
         PuiIconArrowComponent,
-        PuiCheckboxComponent,
         PuiTwoColumnNavComponent,
         TableExampleComponent,
-        AsyncPipe,
         DatePipe,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablesComponent {
-    readonly trackById = (_index: number, item: SampleModel) => item.id;
+    readonly rowId = (item: SampleModel) => item.id;
 
-    tableSource1 = new TableViewSource<SampleModel>(
-        {
-            columns: ['id', 'name', 'created'],
-        },
-        (params) => tableSampleLoadFn(params, 5),
+    readonly staticRows = [
+        { h1: 'A1', h2: 'A2', h3: 'A3', h4: 'A4' },
+        { h1: 'B1', h2: 'B2', h3: 'B3', h4: 'B4' },
+    ];
+
+    readonly localRows = generateSampleData(23);
+    readonly localSort = signal<readonly TableSort[]>([{ id: 'name', direction: 'asc' }]);
+    readonly localSizes = signal<Readonly<Record<string, number>>>({});
+
+    tableSource1 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
+        tableSampleLoadFn(params, 5),
     );
 
-    tableSource2 = new TableViewSource<SampleModel>(
-        {
-            columns: ['id', 'name', 'created'],
-        },
-        (params) => tableSampleLoadFn(params, 5),
+    tableSource2 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
+        tableSampleLoadFn(params, 5),
     );
-    readonly selectedItem2 = signal<SampleModel | null | undefined>(null);
+    readonly selected2 = signal<readonly SampleModel[]>([]);
 
-    tableSource3 = new TableViewSource<SampleModel>(
-        {
-            columns: ['id', 'name', 'created'],
-        },
-        (params) => tableSampleLoadFn(params, 50, undefined, 50),
+    tableSource3 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
+        tableSampleLoadFn(params, 50, undefined, 50),
     );
-    readonly selectedItems3 = signal<SampleModel[] | null | undefined>(null);
-    readonly useClickableRows3 = signal(false);
-    readonly isAllSelected = signal<boolean | null>(null);
-    readonly isAllSelectedIndeterminate = signal<string | null>(null);
+    readonly selected3 = signal<readonly SampleModel[]>([]);
 
-    onSelectAll(value: boolean) {
-        this.isAllSelected.set(value);
-        this.isAllSelectedIndeterminate.set(null);
-    }
-
-    onSelectAllIndeterminate(value: PuiSelectAllIndeterminateEvent) {
-        this.isAllSelectedIndeterminate.set(JSON.stringify(value));
-    }
-
-    tableSource4 = new TableViewSource<SampleModel>(
-        {
-            columns: ['id', 'name', 'created'],
-        },
-        (params) => tableSampleLoadFn(params, 1000),
-    );
-
-    tableSource5 = new TableViewSource<SampleModel>(
-        {
-            columns: {
-                id: { sortable: false },
-                name: { sortable: true },
-                created: { sortable: true },
-            },
-        },
-        (params) => tableSampleLoadFn(params, 5),
-    );
-
-    tableSource6 = new TableViewSource<SampleModel>(
-        {
-            columns: {
-                id: { sortable: false },
-                name: { sortable: true },
-                created: { sortable: true },
-            },
-        },
-        (params) => tableSampleLoadFn(params, 5),
-    );
-
-    tableSource7 = new TableViewSource<SampleModel>(
-        {
-            columns: {
-                id: { sortable: false },
-                name: { sortable: true },
-                created: { sortable: true },
-            },
-        },
-        (params) => tableSampleLoadFn(params, 5),
+    tableSource4 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
+        tableSampleLoadFn(params, 1000),
     );
 
     tableSource8 = new TableViewSource<SampleModel>(
-        {
-            columns: ['id', 'name', 'created'],
-        },
+        { columns: ['id', 'name', 'created'] },
         (params) => tableSampleLoadFn(params, 100),
         { take: 30 },
     );
 
-    tableSource9 = new TableViewSource<SampleModel>(
-        {
-            columns: ['id', 'name', 'created'],
-        },
-        (params) => tableSampleLoadFn(params, 5),
-    );
-
-    tableSource10 = new TableViewSource<SampleModel>(
-        {
-            columns: ['id', 'name', 'created'],
-        },
-        (params) => tableSampleLoadFn(params, 5),
-    );
+    readonly count = (rows: readonly TableRow<SampleModel>[]) => rows.length;
 }

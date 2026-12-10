@@ -3,15 +3,9 @@ import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
 import { PuiIconHomeComponent } from '../icons/icon-home.component';
 import { PuiIconLoginComponent } from '../icons/icon-login.component';
 import { PuiIconSearchComponent } from '../icons/icon-search.component';
-import { PuiTableBodyDirective } from '../table/body/table-body.directive';
-import { PuiTableCellDirective } from '../table/cell/table-cell.directive';
-import { PuiTableColActionsComponent } from '../table/col-actions/table-col-actions.component';
-import { PuiTableHeadDirective } from '../table/head/table-head.directive';
-import { PuiTableHeaderDirective } from '../table/header/table-header.directive';
-import { PuiTableRowDirective } from '../table/row/table-row.directive';
-import { PuiTableDirective } from '../table/table.directive';
 import { PuiButtonArrowsComponent } from './button-arrows.component';
 import { PuiButtonSpinnerComponent } from './button-spinner.component';
+import { PUI_TABLE } from '../table';
 import { PuiButtonDirective } from './button.directive';
 
 type Args = {};
@@ -30,13 +24,7 @@ const meta: Meta<Args> = {
                 PuiIconGoNextComponent,
                 PuiIconSearchComponent,
                 PuiIconHomeComponent,
-                PuiTableDirective,
-                PuiTableHeaderDirective,
-                PuiTableBodyDirective,
-                PuiTableHeadDirective,
-                PuiTableRowDirective,
-                PuiTableCellDirective,
-                PuiTableColActionsComponent,
+                PUI_TABLE,
             ],
         }),
     ],
@@ -489,42 +477,21 @@ export const SmallButtonInTable: Story = {
     render: (_args) => ({
         props: {
             onActionClick: (act: number) => console.log('clicked col action', act),
+            rows: [
+                { h1: 'A1', h2: 'A2', h3: 'A3', action: 1 },
+                { h1: 'B1', h2: 'B2', h3: 'B3', action: 2 },
+            ],
         },
         template: `
-        <table puiTable class="w-full">
-            <thead puiTableHeader>
-                <tr puiTableRow>
-                    <th puiTableHead>H1</th>
-                    <th puiTableHead>H2</th>
-                    <th puiTableHead>H3</th>
-                    <th puiTableHead class="w-auto"></th>
-                </tr>
-            </thead>
-            <tbody puiTableBody>
-                <tr puiTableRow>
-                    <td puiTableCell>A1</td>
-                    <td puiTableCell>A2</td>
-                    <td puiTableCell>A3</td>
-                    <td puiTableCell>
-                        <pui-table-col-actions>
-                            <button puiButton size="small" type="button" title="Details" aria-label="Details" (click)="onActionClick(1)"><pui-icon-search size="s"></pui-icon-search></button>
-                            <button puiButton variant="danger" size="small" type="button" title="Löschen" aria-label="Löschen">x</button>
-                        </pui-table-col-actions>
-                    </td>
-                </tr>
-                <tr puiTableRow>
-                    <td puiTableCell>B1</td>
-                    <td puiTableCell>B2</td>
-                    <td puiTableCell>B3</td>
-                    <td puiTableCell>
-                        <pui-table-col-actions>
-                            <button puiButton size="small" type="button" title="Details" aria-label="Details" (click)="onActionClick(2)"><pui-icon-search size="s"></pui-icon-search></button>
-                            <button puiButton variant="danger" size="small" type="button" title="Löschen" aria-label="Löschen">x</button>
-                        </pui-table-col-actions>
-                    </td>
-                </tr>
-            </tbody>
-        </table>`,
+        <pui-table [data]="rows">
+            <pui-column name="h1" label="H1" />
+            <pui-column name="h2" label="H2" />
+            <pui-column name="h3" label="H3" />
+            <span *puiRowActions="let row" class="flex gap-1">
+                <button puiButton size="small" type="button" title="Details" aria-label="Details" (click)="onActionClick(row.action)"><pui-icon-search size="s"></pui-icon-search></button>
+                <button puiButton variant="danger" size="small" type="button" title="Löschen" aria-label="Löschen">x</button>
+            </span>
+        </pui-table>`,
     }),
 };
 

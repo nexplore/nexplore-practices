@@ -28,10 +28,10 @@ These rules are enforced at error level by ESLint (`eslint.config.js`) and Style
 
 ## Overriding Styles
 
-Every library component and directive places a single static `pui-<name>` class on its host (for example `pui-button`, `pui-table-cell`, `pui-combobox`) and reflects variants, sizes, and states through `data-*` / `aria-*` attributes. All default library styles live inside `@layer components`, in a stylesheet next to each component (see [Where the styles live](#where-the-styles-live)).
+Every library component and directive places a single static `pui-<name>` class on its host (for example `pui-button`, `pui-table`, `pui-combobox`) and reflects variants, sizes, and states through `data-*` / `aria-*` attributes. All default library styles live inside `@layer components`, in a stylesheet next to each component (see [Where the styles live](#where-the-styles-live)).
 
 - **Host overrides**: add any Tailwind utility directly to the host (for example `<button puiButton class="px-6 bg-accent">`). Because Tailwind CSS 4 places utilities in `@layer utilities`, consumer utilities always win over `@layer components` without `!important`, `tailwind-merge`, or `cn()`. Never bind `[class]` on a library host.
-- **Deeper parts**: override semantic/component CSS variables on an ancestor (for example `--button-radius`, `--surface`), or target stable `pui-<name>__<part>` classes (for example `.pui-table-sort__arrow`, `.pui-button-arrows__content`) in your own CSS.
+- **Deeper parts**: override semantic/component CSS variables on an ancestor (for example `--button-radius`, `--surface`), or target stable `pui-<name>__<part>` classes (for example `.pui-header-cell__sort-icon`, `.pui-button-arrows__content`) in your own CSS.
 
 ## Lint Rules
 

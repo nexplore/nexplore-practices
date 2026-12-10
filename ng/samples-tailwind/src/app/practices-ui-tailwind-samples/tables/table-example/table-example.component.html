@@ -23,33 +23,25 @@
     </pui-form-field>
 </form>
 
-<pui-data-table
-    [tableViewSource]="itemSource"
-    [trackBy]="trackById"
-    columnTranslationPrefix="Labels.ColumnHeader"
-    [rowActionTrigger]="true"
-    noItemsMessage="Keine Einträge vorhanden"
+<pui-table
+    [puiTableViewSource]="itemSource"
+    [rowId]="rowId"
+    caption="Items (click a row to open it)"
+    (puiRowClick)="openModal($event)"
 >
-    <ng-container puiTableColumnDef="name" label="Name" headerClass="w-1/4">
-        <ng-template puiTableCellDef let-item>
-            <button puiTableRowAction (click)="openModal(item)">
-                {{ item.name }}
-                <span class="sr-only">Navigate to detail</span>
-            </button>
-        </ng-template>
-    </ng-container>
-    <ng-container puiTableColumnDef="type" label="Type" headerClass="w-1/4" />
-    <ng-container puiTableColumnDef="active" label="Active" headerClass="w-1/4">
-        <ng-template puiTableCellDef let-item>
-            <pui-icon-enumeration
-                [color]="item.active ? 'green' : 'red'"
-                size="xs"
-                [title]="item.active ? 'Active' : 'Inactive'"
-            />
-        </ng-template>
-    </ng-container>
+    <pui-column name="name" label="Name" size="25%" sortable />
+    <pui-column name="type" label="Type" size="25%" sortable />
+    <pui-column name="active" label="Active" size="25%">
+        <pui-icon-enumeration
+            *puiCell="let item"
+            [color]="item.active ? 'green' : 'red'"
+            size="xs"
+            [title]="item.active ? 'Active' : 'Inactive'"
+        />
+    </pui-column>
+    <pui-table-empty>Keine Einträge vorhanden</pui-table-empty>
 
     <pui-table-pagination [pageSize]="5">
-        <pui-table-page-size [pageSizeOptions]="[5, 15, 30]">Items per page </pui-table-page-size>
+        <pui-table-page-size [pageSizeOptions]="[5, 15, 30]">Items per page</pui-table-page-size>
     </pui-table-pagination>
-</pui-data-table>
+</pui-table>

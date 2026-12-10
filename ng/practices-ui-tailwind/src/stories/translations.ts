@@ -69,6 +69,9 @@ export const translations = {
         Labels_Table_SelectRow: 'Zeile auswählen',
         Labels_Table_SelectAll: 'Alles auswählen',
         Labels_Table_NoEntries: 'Keine Einträge vorhanden',
+        Labels_Table_Selection: 'Auswahl',
+        Labels_Table_ResizeColumn: 'Spaltenbreite {{column}} ändern',
+        Labels_Table_Columns: 'Spalten',
 
         Labels_Search: 'Suche',
         Labels_Select_SearchText: 'Suchtext eingeben oder auswählen',
