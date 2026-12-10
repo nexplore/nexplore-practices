@@ -15,6 +15,12 @@ export const TAILWIND_DEV_DEPENDENCIES: Record<string, string> = {
     tailwindcss: '^4.1.13',
 };
 
+/**
+ * Shared stylesheets of the library every app imports, in this order. The component stylesheets that add-component
+ * copies are imported between them and `animations.css`, like in the library entry `tailwind.css`.
+ */
+export const SHARED_STYLESHEETS = ['base.css', 'utilities.css', 'animations.css'] as const;
+
 const POSTCSS_PLUGIN = '@tailwindcss/postcss';
 const STYLE_PREEXISTING_EXTENSIONS = /\.css$/i;
 
@@ -151,7 +157,7 @@ export function buildTailwindStyleLines(
         imports: [
             `@import 'tailwindcss';`,
             `@import '${relativeTo(`${dest}/${theme}`)}';`,
-            `@import '${relativeTo(`${dest}/base.css`)}';`,
+            ...SHARED_STYLESHEETS.map((file) => `@import '${relativeTo(`${dest}/${file}`)}';`),
         ],
         sources: [`@source '${relativeTo(dest)}';`],
     };

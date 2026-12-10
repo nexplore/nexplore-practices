@@ -12,6 +12,7 @@ import {
     ensureTailwindDependencies,
     LIB_PKG_NAME,
     setupGlobalStyles,
+    SHARED_STYLESHEETS,
 } from '../_utils/tailwind-setup';
 
 type NgAddOptions = JsonObject & {
@@ -42,7 +43,8 @@ export function ngAdd(options: NgAddOptions): Rule {
         }
 
         // A theme variant (theme-*.css) imports the default theme and overrides some of its tokens
-        const styleFiles = theme === 'theme.css' ? [theme, 'base.css'] : ['theme.css', theme, 'base.css'];
+        const shared = [...SHARED_STYLESHEETS];
+        const styleFiles = theme === 'theme.css' ? [theme, ...shared] : ['theme.css', theme, ...shared];
         for (const file of styleFiles) {
             const copied = copyLibraryStyle(tree, context, file, dest);
             // Recorded so that update-components keeps them up to date (unless the app changes them)

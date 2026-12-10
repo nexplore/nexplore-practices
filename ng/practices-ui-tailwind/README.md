@@ -103,7 +103,7 @@ ng add @nexplore/practices-ui-tailwind
 `ng add` copies no component. It
 
 1. copies the theme (`theme.css`, choose another one with `--theme theme-nexplore.css`) and the base styles
-   (`base.css`) to `src/practices-ui-tailwind/` (change it with `--dest`)
+   (`base.css`, `utilities.css`, `animations.css`) to `src/practices-ui-tailwind/` (change it with `--dest`)
 2. adds the Tailwind CSS setup to your global stylesheet: `@import 'tailwindcss'`, the theme, the base styles and a
    `@source` for the folder of the copied components. If the app has no global stylesheet, one is created and
    registered in `angular.json`. For a Sass/Less app a separate CSS entry (`src/practices-ui-tailwind/styles.css`) is
@@ -161,7 +161,9 @@ npm install @nexplore/practices-ui-tailwind tailwindcss @tailwindcss/postcss pos
 @import 'tailwindcss';
 @import './practices-ui-tailwind/theme.css'; /* tokens, copied from the package */
 @import './practices-ui-tailwind/base.css';
+@import './practices-ui-tailwind/utilities.css';
 @import './practices-ui-tailwind/lib/button/button.css'; /* one import per copied component stylesheet */
+@import './practices-ui-tailwind/animations.css';
 @source './practices-ui-tailwind';
 ```
 

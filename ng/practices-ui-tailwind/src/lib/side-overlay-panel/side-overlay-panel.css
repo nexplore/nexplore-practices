@@ -12,3 +12,9 @@
         }
     }
 }
+
+@keyframes pui-side-overlay-panel-slide-in {
+    from {
+        transform: translateX(100%);
+    }
+}

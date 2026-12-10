@@ -98,6 +98,8 @@ function seedSnapshot(host: HostTree) {
     host.create('/schematics/add-component/files/src/theme.css', '@theme { --color-brand: red; }');
     host.create('/schematics/add-component/files/src/theme-nexplore.css', '@theme { --color-brand: blue; }');
     host.create('/schematics/add-component/files/src/base.css', '@layer base { a { color: red; } }');
+    host.create('/schematics/add-component/files/src/utilities.css', '@utility z-toast { z-index: 1; }');
+    host.create('/schematics/add-component/files/src/animations.css', '@layer components { }');
     host.create('/schematics/add-component/files/src/tailwind.css', "@import './base.css';");
 }
 
@@ -117,6 +119,10 @@ describe('ng-add schematic', () => {
             expect(styles).toContain("@import 'tailwindcss';");
             expect(styles).toContain("@import './practices-ui-tailwind/theme.css';");
             expect(styles).toContain("@import './practices-ui-tailwind/base.css';");
+            expect(styles).toContain("@import './practices-ui-tailwind/utilities.css';");
+            expect(styles).toContain("@import './practices-ui-tailwind/animations.css';");
+            expect(tree.exists('/src/practices-ui-tailwind/utilities.css')).toBe(true);
+            expect(tree.exists('/src/practices-ui-tailwind/animations.css')).toBe(true);
             expect(styles).toContain("@source './practices-ui-tailwind';");
             expect(styles).not.toContain('node_modules');
             // Tailwind first, the app's own styles keep their place below

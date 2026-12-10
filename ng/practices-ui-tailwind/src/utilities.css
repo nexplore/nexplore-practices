@@ -1,0 +1,428 @@
+/* practices-ui-tailwind: Tailwind utilities on top of the design tokens, used by several components and by apps */
+
+@utility h1 {
+    font-size: var(--text-size-h1);
+    line-height: var(--line-height-h1);
+    font-weight: 100;
+    margin-bottom: var(--heading-gap-h1);
+}
+@utility h2 {
+    font-size: var(--text-size-h2);
+    line-height: var(--line-height-h2);
+    font-weight: 300;
+    margin-bottom: var(--heading-gap);
+}
+@utility h3 {
+    font-size: var(--text-size-h3);
+    line-height: var(--line-height-h3);
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: var(--heading-gap);
+}
+@utility h4 {
+    font-size: var(--text-size-h4);
+    line-height: var(--line-height-h4);
+    font-weight: 300;
+    margin-bottom: var(--heading-gap);
+}
+@utility h5 {
+    font-size: var(--text-size-h5);
+    line-height: var(--line-height-h5);
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: var(--heading-gap);
+}
+@utility h6 {
+    font-size: var(--text-size-h6);
+    line-height: var(--line-height-h6);
+    font-weight: 300;
+    margin-bottom: var(--heading-gap);
+}
+
+/* ---------------------------------------------
+   Scrollbar Utilities (uses component tokens)
+   --------------------------------------------- */
+@utility scrollbar-thin {
+    &::-webkit-scrollbar {
+        width: var(--scrollbar-width);
+        cursor: default;
+    }
+    &::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+    }
+    &::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        transition: var(--scrollbar-thumb-transition);
+        border: var(--scrollbar-thumb-border);
+        border-left-width: 0;
+        border-radius: var(--scrollbar-thumb-radius);
+        background-clip: padding-box;
+        clip-path: circle(40%);
+    }
+    &::-webkit-scrollbar-thumb:hover {
+        background: var(--scrollbar-thumb-hover);
+        background-clip: padding-box;
+    }
+}
+@utility scrollbar-gutter-stable {
+    scrollbar-gutter: stable;
+}
+@utility scrollbar-gutter-stable-both {
+    scrollbar-gutter: stable both-edges;
+}
+
+/* ---------------------------------------------
+   Arrowtip Utilities - directional variants using tokens
+   --------------------------------------------- */
+@utility arrowtip {
+    position: relative;
+}
+@utility arrowtip-start {
+    position: relative;
+}
+@utility arrowtip-center {
+    position: relative;
+}
+@utility arrowtip-end {
+    position: relative;
+}
+
+@utility arrowtip-top {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        top: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-bottom-color: var(--arrowtip-border);
+    }
+    &::after {
+        top: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-bottom-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-start-top {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        top: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-bottom-color: var(--arrowtip-border);
+    }
+    &::after {
+        top: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-bottom-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-center-top {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        top: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-bottom-color: var(--arrowtip-border);
+    }
+    &::after {
+        top: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-bottom-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-end-top {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        top: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-bottom-color: var(--arrowtip-border);
+    }
+    &::after {
+        top: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-bottom-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-right {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        right: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-left-color: var(--arrowtip-border);
+    }
+    &::after {
+        right: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-left-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-start-right {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        right: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-left-color: var(--arrowtip-border);
+    }
+    &::after {
+        right: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-left-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-center-right {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        right: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-left-color: var(--arrowtip-border);
+    }
+    &::after {
+        right: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-left-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-end-right {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        right: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-left-color: var(--arrowtip-border);
+    }
+    &::after {
+        right: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-left-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-bottom {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        bottom: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-top-color: var(--arrowtip-border);
+    }
+    &::after {
+        bottom: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-top-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-start-bottom {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        bottom: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-top-color: var(--arrowtip-border);
+    }
+    &::after {
+        bottom: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-top-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-center-bottom {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        bottom: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-top-color: var(--arrowtip-border);
+    }
+    &::after {
+        bottom: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-top-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-end-bottom {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        left: var(--arrowtip-offset);
+        bottom: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-top-color: var(--arrowtip-border);
+    }
+    &::after {
+        bottom: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-top-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-left {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        left: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-right-color: var(--arrowtip-border);
+    }
+    &::after {
+        left: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-right-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-start-left {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        left: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-right-color: var(--arrowtip-border);
+    }
+    &::after {
+        left: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-right-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-center-left {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        left: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-right-color: var(--arrowtip-border);
+    }
+    &::after {
+        left: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-right-color: var(--arrowtip-surface);
+    }
+}
+@utility arrowtip-end-left {
+    position: relative;
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: var(--arrowtip-offset);
+        left: calc(var(--arrowtip-distance) * -1);
+        border: var(--arrowtip-size) solid transparent;
+    }
+    &::before {
+        border-right-color: var(--arrowtip-border);
+    }
+    &::after {
+        left: calc(var(--arrowtip-distance) * -1 + var(--arrowtip-border-offset));
+        border-right-color: var(--arrowtip-surface);
+    }
+}
+
+/* ---------------------------------------------
+   Semantic Z-Index, Motion & Control Utilities
+   --------------------------------------------- */
+@utility z-sticky {
+    z-index: var(--z-sticky);
+}
+@utility z-dropdown {
+    z-index: var(--z-dropdown);
+}
+@utility z-header {
+    z-index: var(--z-header);
+}
+@utility z-overlay {
+    z-index: var(--z-overlay);
+}
+@utility z-modal {
+    z-index: var(--z-modal);
+}
+@utility z-toast {
+    z-index: var(--z-toast);
+}
+
+@utility duration-fast {
+    transition-duration: var(--duration-fast);
+}
+@utility duration-normal {
+    transition-duration: var(--duration-normal);
+}
+@utility duration-slow {
+    transition-duration: var(--duration-slow);
+}
+/* Keyframes of --animate-pop / animate-pop */
+@keyframes pop {
+    50% {
+        transform: scale(1.25);
+    }
+}
+@utility animate-pop {
+    animation: var(--motion-pop);
+}
+
+@utility border-l-control-invalid {
+    border-left-width: var(--control-invalid-border-width);
+}
+@utility h-control-inner {
+    height: calc(var(--space-control) - var(--control-inner-offset));
+}
+@utility fill-inherit {
+    fill: inherit;
+}

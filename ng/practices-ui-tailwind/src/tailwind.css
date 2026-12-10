@@ -3,6 +3,7 @@
  * (or import styles.css, which does all three). Component styles live next to their components.
  */
 @import './base.css';
+@import './utilities.css';
 @import './lib/breadcrumb/breadcrumb.css';
 @import './lib/button/button.css';
 @import './lib/checkbox/checkbox.css';
@@ -30,3 +31,5 @@
 @import './lib/tooltip/tooltip.css';
 @import './lib/table/table.css';
 @import './lib/selection/selection.css';
+/* Shared enter/leave animations come last, like before the split */
+@import './animations.css';

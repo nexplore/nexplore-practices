@@ -52,6 +52,8 @@ function seed(): UnitTestTree {
     host.create(SNAPSHOT + 'src/lib/badge/badge.component.css', ':host { display: block; }');
     host.create(SNAPSHOT + 'src/theme.css', ':root {\n    --primary: red;\n}\n');
     host.create(SNAPSHOT + 'src/base.css', '@layer base {\n}\n');
+    host.create(SNAPSHOT + 'src/utilities.css', '@utility z-toast {\n    z-index: 1;\n}\n');
+    host.create(SNAPSHOT + 'src/animations.css', '@layer components {\n}\n');
     return new UnitTestTree(host);
 }
 
@@ -71,7 +73,9 @@ describe('component stylesheets of add-component and update-components', () => {
         const styles = tree.readContent(STYLES);
         const lines = styles.split('\n');
         const importIndex = lines.indexOf("@import './practices-ui-tailwind/lib/button/button.css';");
-        expect(importIndex).toBeGreaterThan(lines.indexOf("@import './practices-ui-tailwind/base.css';"));
+        expect(importIndex).toBeGreaterThan(lines.indexOf("@import './practices-ui-tailwind/utilities.css';"));
+        // Same cascade order as the library entry: component styles before the shared animations
+        expect(importIndex).toBeLessThan(lines.indexOf("@import './practices-ui-tailwind/animations.css';"));
         expect(importIndex).toBeLessThan(lines.indexOf('body { margin: 0; }'));
     });
 

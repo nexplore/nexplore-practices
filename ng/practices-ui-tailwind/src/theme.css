@@ -244,8 +244,6 @@
    ============================================================================= */
 .dark,
 [data-theme='dark'] {
-    color-scheme: dark;
-
     --background: var(--primitive-neutral-950);
     --foreground: var(--primitive-neutral-100);
     --surface: var(--primitive-neutral-900);
@@ -459,11 +457,4 @@
     /* Motion */
     --ease-bounce: var(--motion-ease-bounce);
     --animate-pop: var(--motion-pop);
-}
-
-/* Keyframes (kept outside @theme to always emit) */
-@keyframes pop {
-    50% {
-        transform: scale(1.25);
-    }
 }

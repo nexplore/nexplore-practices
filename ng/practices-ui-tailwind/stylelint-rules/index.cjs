@@ -325,76 +325,50 @@ const noMagicNumbers = stylelint.createPlugin('pui/no-magic-numbers', (enabled) 
     };
 });
 
+/**
+ * What each library stylesheet may contain at its top level. Everything else is reported, so component styles cannot
+ * slip into the shared files and the cascade layers stay predictable.
+ */
+const STYLESHEET_KINDS = [
+    { test: (f) => /\/src\/base\.css$/.test(f), name: 'base.css', allowed: ['@layer base'] },
+    { test: (f) => /\/src\/utilities\.css$/.test(f), name: 'utilities.css', allowed: ['@utility', '@keyframes'] },
+    {
+        test: (f) => /\/src\/animations\.css$/.test(f),
+        name: 'animations.css',
+        allowed: ['@keyframes', '@layer components'],
+    },
+    { test: isComponentCssFile, name: 'component stylesheets', allowed: ['@layer components', '@keyframes'] },
+];
+
 const componentStylesInLayer = stylelint.createPlugin('pui/component-styles-in-layer', (enabled) => {
     const messages = stylelint.utils.ruleMessages('pui/component-styles-in-layer', {
-        unlayered: (sel) => `Style rule "${sel}" must be placed inside @layer components or @layer base.`,
-        componentFileOnlyComponentsLayer: (sel) =>
-            `Component stylesheet rule "${sel}" must be wrapped strictly inside @layer components.`,
-        utilitiesLayer: () => 'Do not author library component styles inside @layer utilities; use @layer components.',
+        rejected: (what, kind, allowed) =>
+            `"${what}" is not allowed at the top level of ${kind}; allowed: ${allowed.join(', ')}.`,
     });
 
     return (root, result) => {
         if (!enabled) return;
         const filename = getFileName(root);
         if (isThemeFile(filename) || isEntryCssFile(filename)) return;
+        const kind = STYLESHEET_KINDS.find((k) => k.test(filename)) ?? {
+            name: 'library stylesheets',
+            allowed: ['@layer components', '@layer base', '@keyframes', '@utility'],
+        };
 
-        const componentFile = isComponentCssFile(filename);
-
-        root.walkAtRules('layer', (atRule) => {
-            const name = atRule.params.trim();
-            if (atRule.nodes && atRule.nodes.length > 0) {
-                if (name === 'utilities') {
-                    stylelint.utils.report({
-                        result,
-                        ruleName: 'pui/component-styles-in-layer',
-                        node: atRule,
-                        message: messages.utilitiesLayer(),
-                    });
-                } else if (componentFile && name !== 'components') {
-                    stylelint.utils.report({
-                        result,
-                        ruleName: 'pui/component-styles-in-layer',
-                        node: atRule,
-                        message: messages.componentFileOnlyComponentsLayer(`@layer ${name}`),
-                    });
-                }
+        root.each((node) => {
+            if (node.type === 'comment') return;
+            let what;
+            if (node.type === 'atrule') {
+                what = node.name === 'layer' ? `@layer ${node.params.trim()}` : `@${node.name}`;
+                if (kind.allowed.includes(what)) return;
+            } else {
+                what = node.type === 'rule' ? node.selector : node.toString();
             }
-        });
-
-        root.walkRules((rule) => {
-            if (componentFile) {
-                if (isInsideAtRule(rule, (at) => at.name === 'layer' && at.params.trim() === 'components')) {
-                    return;
-                }
-                if (rule.parent && rule.parent.type === 'rule') return;
-                stylelint.utils.report({
-                    result,
-                    ruleName: 'pui/component-styles-in-layer',
-                    node: rule,
-                    message: messages.componentFileOnlyComponentsLayer(rule.selector),
-                });
-                return;
-            }
-
-            // Shared base.css: allow @layer base, @layer components, @utility, and @keyframes
-            if (
-                isInsideAtRule(
-                    rule,
-                    (at) =>
-                        at.name === 'keyframes' ||
-                        at.name === 'utility' ||
-                        (at.name === 'layer' && (at.params.trim() === 'components' || at.params.trim() === 'base')),
-                )
-            ) {
-                return;
-            }
-            if (rule.parent && rule.parent.type === 'rule') return;
-
             stylelint.utils.report({
                 result,
                 ruleName: 'pui/component-styles-in-layer',
-                node: rule,
-                message: messages.unlayered(rule.selector),
+                node,
+                message: messages.rejected(what, kind.name, kind.allowed),
             });
         });
     };
@@ -428,8 +402,7 @@ const noComponentStylesInEntry = stylelint.createPlugin('pui/no-component-styles
 
 /**
  * Enforces that theme files (`theme.css`, `theme-*.css`) declare CSS custom properties only
- * (no regular CSS properties or component rules). Allowed besides tokens: `color-scheme` (it belongs to the
- * light/dark switch) and the frames of `@keyframes` referenced by `--animate-*` tokens.
+ * (no regular CSS properties, keyframes or component rules).
  */
 const themeCustomPropertiesOnly = stylelint.createPlugin('pui/theme-custom-properties-only', (enabled) => {
     const messages = stylelint.utils.ruleMessages('pui/theme-custom-properties-only', {
@@ -441,8 +414,6 @@ const themeCustomPropertiesOnly = stylelint.createPlugin('pui/theme-custom-prope
         if (!isThemeFile(getFileName(root))) return;
 
         root.walkDecls((decl) => {
-            if (decl.prop === 'color-scheme') return;
-            if (isInsideAtRule(decl, (at) => at.name === 'keyframes')) return;
             if (!decl.prop.startsWith('--')) {
                 stylelint.utils.report({
                     result,

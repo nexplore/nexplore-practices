@@ -36,7 +36,8 @@ export function globalComponentStylesheets(planned: Iterable<string>, read: (rel
 }
 
 /**
- * Adds an `@import` for each stylesheet to the global stylesheet of the app, below its existing imports. Stylesheets
+ * Adds an `@import` for each stylesheet to the global stylesheet of the app, below its existing imports (before the
+ * import of the shared `animations.css`, if there is one). Stylesheets
  * that are already imported are skipped, so running it again changes nothing. Returns the added specifiers.
  */
 export function addStylesheetImports(tree: Tree, entry: string | undefined, stylesheets: string[]): string[] {
@@ -55,7 +56,10 @@ export function addStylesheetImports(tree: Tree, entry: string | undefined, styl
     lines.forEach((line, index) => {
         if (/^@import\s/.test(line)) lastImport = index;
     });
-    lines.splice(lastImport + 1, 0, ...specifiers.map((spec) => `@import '${spec}';`));
+    // The shared animations come after the component styles (same order as the library entry tailwind.css)
+    const animations = lines.findIndex((line) => /^@import\s.*animations\.css['"]/.test(line));
+    const at = animations >= 0 ? animations : lastImport + 1;
+    lines.splice(at, 0, ...specifiers.map((spec) => `@import '${spec}';`));
     tree.overwrite(entry, lines.join('\n'));
     return specifiers;
 }

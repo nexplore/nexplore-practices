@@ -30,9 +30,15 @@
         "tailwindcss": ">=4 <5"
     },
     "peerDependenciesMeta": {
-        "@angular-devkit/core": { "optional": true },
-        "@angular-devkit/schematics": { "optional": true },
-        "@schematics/angular": { "optional": true }
+        "@angular-devkit/core": {
+            "optional": true
+        },
+        "@angular-devkit/schematics": {
+            "optional": true
+        },
+        "@schematics/angular": {
+            "optional": true
+        }
     },
     "dependencies": {
         "minimatch": "^9.0.3",
@@ -52,6 +58,14 @@
             "style": "./base.css",
             "default": "./base.css"
         },
+        "./utilities.css": {
+            "style": "./utilities.css",
+            "default": "./utilities.css"
+        },
+        "./animations.css": {
+            "style": "./animations.css",
+            "default": "./animations.css"
+        },
         "./theme.css": {
             "style": "./theme.css",
             "default": "./theme.css"
@@ -65,5 +79,7 @@
             "default": "./lib/*/*.css"
         }
     },
-    "sideEffects": ["**/*.css"]
+    "sideEffects": [
+        "**/*.css"
+    ]
 }
