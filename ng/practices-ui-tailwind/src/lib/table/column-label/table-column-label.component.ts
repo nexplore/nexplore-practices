@@ -14,6 +14,7 @@ import { TableColumnItem } from '../table-view-source';
     selector: 'pui-table-column-label',
     template: `{{ label() }}`,
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'pui-table-column-label' },
 })
 export class PuiTableColumnLabelComponent {
     private readonly _viewSource = inject(PuiTableViewSourceDirective, { optional: true });

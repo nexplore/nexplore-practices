@@ -15,6 +15,7 @@ let nextUniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-page-size',
     templateUrl: './table-page-size.component.html',
+    host: { class: 'pui-table-page-size' },
 })
 export class PuiTablePageSizeComponent {
     private readonly _viewSourceDirective = inject(PuiTableViewSourceDirective, { optional: true });

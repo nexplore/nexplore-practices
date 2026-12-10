@@ -16,6 +16,7 @@ import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
     imports: [TranslateModule, PuiIconSearchComponent, PuiIconSpinnerComponent],
     templateUrl: './inpage-search.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'pui-inpage-search' },
 })
 export class PuiInpageSearchComponent implements FormValueControl<string> {
     readonly placeholder = input<string>();

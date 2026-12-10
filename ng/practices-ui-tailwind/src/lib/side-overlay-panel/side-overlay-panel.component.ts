@@ -8,7 +8,6 @@ import {
     input,
     output,
     viewChild,
-    ViewEncapsulation,
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
@@ -20,31 +19,7 @@ const SLIDE_DURATION_MS = 300;
     selector: 'pui-side-overlay-panel',
     imports: [CdkPortalOutlet, PuiIconCloseComponent, A11yModule, TranslateModule],
     templateUrl: './side-overlay-panel.component.html',
-    styles: [
-        `
-            @reference '../../styles.css';
-            :where(pui-side-overlay-panel) {
-                @apply h-full w-full;
-            }
-
-            .pui-side-overlay-panel-enter {
-                animation: pui-side-overlay-panel-slide-in ${SLIDE_DURATION_MS}ms ease-in;
-            }
-
-            @keyframes pui-side-overlay-panel-slide-in {
-                from {
-                    transform: translateX(100%);
-                }
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                .pui-side-overlay-panel-enter {
-                    animation: none;
-                }
-            }
-        `,
-    ],
-    encapsulation: ViewEncapsulation.None,
+    host: { class: 'pui-side-overlay-panel' },
 })
 export class PuiSideOverlayPanelComponent {
     readonly title = input<string>('');

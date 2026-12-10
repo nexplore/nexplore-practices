@@ -310,7 +310,7 @@ describe('Composable PuiTable', () => {
             'Item 1',
         ]);
         expect(queryAll(fixture, 'tfoot td').map((el) => el.textContent?.trim())).toEqual(['Total', '2']);
-        expect(query(fixture, 'tfoot td').classList).toContain('font-medium');
+        expect(query(fixture, 'tfoot td').getAttribute('data-footer')).toBe('true');
 
         // Reorder and hide columns dynamically
         fixture.componentInstance.columns.set(['name']);
@@ -381,12 +381,12 @@ describe('Composable PuiTable', () => {
         await settle(fixture);
 
         const table = query(fixture, 'table[puiTable]');
-        expect(table.classList).toContain('animate-pulse');
+        expect(table.getAttribute('data-busy')).toBe('true');
         expect(table.querySelector('pui-icon-spinner')).not.toBeNull();
 
         fixture.componentInstance.viewSource.set(fixture.componentInstance.emptySource);
         await settle(fixture);
-        expect(table.classList).not.toContain('animate-pulse');
+        expect(table.getAttribute('data-busy')).toBeNull();
         expect(table.querySelector('pui-icon-spinner')).toBeNull();
         expect(table.querySelector('tbody')!.textContent).toContain('Practices.Labels_Table_NoEntries');
 
@@ -443,8 +443,8 @@ describe('Composable PuiTable', () => {
         expect(headers[0].textContent!.trim()).toBe('Full Name');
         expect(headers[1].textContent!.trim()).toBe('Custom Header');
         expect(headers[2].textContent!.trim()).toBe('Plain');
-        expect(headers[0].classList).toContain('p-3');
-        expect(headers[2].classList).not.toContain('p-3');
+        expect(headers[0].getAttribute('data-no-padding')).toBeNull();
+        expect(headers[2].getAttribute('data-no-padding')).toBe('true');
 
         translate.setTranslation('de', { Labels: { Name: 'Vollständiger Name', Custom: 'Eigener Titel' } });
         await firstValueFrom(translate.use('de'));
@@ -486,16 +486,16 @@ describe('Composable PuiTable', () => {
 
         const cells = queryAll(fixture, 'td[puiTableCell]');
         expect(cells[0].getAttribute('role')).toBe('cell');
-        expect(cells[0].classList).toContain('text-center');
-        expect(cells[0].classList).toContain('p-3');
-        expect(cells[0].classList).toContain('border-b');
-        expect(cells[0].classList).not.toContain('border-t');
-        expect(cells[1].classList).not.toContain('p-3');
-        expect(cells[1].classList).toContain('text-left');
-        expect(cells[2].classList).not.toContain('border-b');
-        expect(cells[2].classList).toContain('border-t');
-        expect(cells[3].classList).toContain('font-medium');
-        expect(cells[0].classList).not.toContain('font-medium');
+        expect(cells[0].getAttribute('data-align')).toBe('center');
+        expect(cells[0].getAttribute('data-no-padding')).toBeNull();
+        expect(cells[0].getAttribute('data-border-bottom')).toBe('true');
+        expect(cells[0].getAttribute('data-border-top')).toBeNull();
+        expect(cells[1].getAttribute('data-no-padding')).toBe('true');
+        expect(cells[1].getAttribute('data-align')).toBe('left');
+        expect(cells[2].getAttribute('data-border-bottom')).toBe('false');
+        expect(cells[2].getAttribute('data-border-top')).toBe('true');
+        expect(cells[3].getAttribute('data-footer')).toBe('true');
+        expect(cells[0].getAttribute('data-footer')).toBeNull();
         expect(query(fixture, 'tfoot[puiTableFooter]').getAttribute('role')).toBe('rowgroup');
     });
 
@@ -530,8 +530,8 @@ describe('Composable PuiTable', () => {
         const host = fixture.componentInstance;
         const row = query(fixture, 'tr[puiTableRow]');
 
-        expect(row.classList).toContain('cursor-pointer');
-        expect(row.classList).toContain('hover:bg-secondary-subtle');
+        expect(row.classList).toContain('pui-table-row-action-trigger');
+        expect(row.getAttribute('data-disabled')).toBeNull();
 
         query(fixture, '.text').click();
         expect(host.actions).toBe(1);
@@ -545,7 +545,7 @@ describe('Composable PuiTable', () => {
 
         host.disabled.set(true);
         await fixture.whenStable();
-        expect(row.classList).not.toContain('cursor-pointer');
+        expect(row.getAttribute('data-disabled')).toBe('true');
         query(fixture, '.text').click();
         expect(host.actions).toBe(2);
 
@@ -641,11 +641,12 @@ describe('Composable PuiTable', () => {
         const bodyCells = queryAll(fixture, 'tbody td[puiTableCell]');
 
         // Standard table layout defaults
-        expect(table.classList).not.toContain('grid');
+        expect(table.getAttribute('data-layout')).toBe('table');
         expect(table.style.getPropertyValue('--pui-table-cols-template')).toBe('');
         expect(heads[0].style.width).toBe('64px');
-        expect(bodyCells[0].classList).toContain('border-b');
-        expect(bodyRows[0].classList).not.toContain('border-b');
+        expect(bodyCells[0].getAttribute('data-layout')).toBe('table');
+        expect(bodyCells[0].getAttribute('data-border-bottom')).toBe('true');
+        expect(bodyRows[0].getAttribute('data-layout')).toBe('table');
         expect(bodyCells[1].getAttribute('colspan')).toBe('2');
         expect(bodyCells[3].getAttribute('colspan')).toBe('100');
 
@@ -655,21 +656,20 @@ describe('Composable PuiTable', () => {
         fixture.componentInstance.stickyFooter.set(true);
         await fixture.whenStable();
 
-        expect(table.classList).toContain('grid');
+        expect(table.getAttribute('data-layout')).toBe('grid');
         expect(table.style.getPropertyValue('--pui-table-cols-template')).toBe('64px 1fr minmax(25%, 100%) auto');
         expect(heads[0].style.width).toBe('');
-        expect(bodyRows[0].classList).toContain('border-b');
-        expect(bodyCells[0].classList).not.toContain('border-b');
+        expect(bodyRows[0].getAttribute('data-layout')).toBe('grid');
+        expect(bodyRows[0].getAttribute('data-border-bottom')).toBe('true');
+        expect(bodyCells[0].getAttribute('data-layout')).toBe('grid');
         expect(bodyCells[1].style.getPropertyValue('--pui-colspan')).toBe('2');
         expect(bodyCells[3].getAttribute('data-colspan')).toBe('full');
-        expect(thead.classList).toContain('sticky');
-        expect(thead.classList).toContain('top-0');
-        expect(tfoot.classList).toContain('sticky');
-        expect(tfoot.classList).toContain('bottom-0');
+        expect(thead.getAttribute('data-sticky')).toBe('true');
+        expect(tfoot.getAttribute('data-sticky')).toBe('true');
 
         // Per-footer sticky override
         fixture.componentInstance.footerStickyOverride.set(false);
         await fixture.whenStable();
-        expect(tfoot.classList).not.toContain('sticky');
+        expect(tfoot.getAttribute('data-sticky')).toBeNull();
     });
 });

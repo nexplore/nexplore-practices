@@ -17,6 +17,7 @@ import { PuiCalendarToolbarItemDirective } from './presentation/calendar-toolbar
         TranslateModule,
         PuiIconCloseComponent,
     ],
+    host: { class: 'pui-calendar-flyout' },
 })
 export class PuiCalendarFlyoutComponent {
     readonly calendar = viewChild.required(PuiCalendarComponent);

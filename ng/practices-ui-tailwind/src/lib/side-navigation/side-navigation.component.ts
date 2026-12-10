@@ -48,25 +48,7 @@ export type PuiSideNavigationPane = { route: PuiMetaRouteExt; parents: PuiMetaRo
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-navigation',
     templateUrl: './side-navigation.component.html',
-    styles: [
-        `
-            @media (max-width: 1180px) {
-                [data-subtle-scroll-container]::-webkit-scrollbar {
-                    height: 0px;
-                    width: 6px;
-                }
-
-                [data-subtle-scroll-container]::-webkit-scrollbar-thumb:hover {
-                    background: var(--scrollbar-thumb-hover);
-                }
-
-                [data-subtle-scroll-container]::-webkit-scrollbar-thumb {
-                    background: var(--scrollbar-thumb);
-                    border-radius: var(--scrollbar-thumb-radius);
-                }
-            }
-        `,
-    ],
+    host: { class: 'pui-side-navigation' },
     imports: [NgTemplateOutlet, PuiSideNavigationPaneComponent, PuiSideNavigationItemComponent, A11yModule],
 })
 export class PuiSideNavigationComponent {

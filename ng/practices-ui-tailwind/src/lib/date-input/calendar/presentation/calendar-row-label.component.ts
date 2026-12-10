@@ -6,15 +6,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     templateUrl: './calendar-row-label.component.html',
     imports: [],
     host: {
-        '[class]': 'className',
-        '[class.max-h-8]': 'restrictSizeToCircle()',
-        '[class.max-sm:max-h-9]': 'restrictSizeToCircle()',
-        '[class.font-light]': 'useFontLight()',
+        class: 'pui-calendar-row-label',
+        '[attr.data-circle]': "restrictSizeToCircle() ? 'true' : null",
     },
 })
 export class PuiCalendarRowLabelComponent {
-    readonly className = 'min-w-8 min-h-7 flex flex-1 items-center justify-stretch font-light';
-
     readonly restrictSizeToCircle = input(false);
 
     readonly useFontLight = input(false);

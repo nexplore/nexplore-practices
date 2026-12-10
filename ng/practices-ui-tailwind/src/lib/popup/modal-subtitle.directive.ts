@@ -14,5 +14,6 @@ export class PuiModalSubtitleDirective {}
     selector: 'pui-modal-subtitle',
     template: `<ng-content />`,
     hostDirectives: [PuiModalSubtitleDirective],
+    host: { class: 'pui-modal-subtitle' },
 })
 export class PuiModalSubtitleComponent {}

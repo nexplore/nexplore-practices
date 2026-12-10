@@ -23,9 +23,9 @@ import { PuiTableHeadDirective } from './head/table-head.directive';
     selector: 'table[puiTable]',
     exportAs: 'puiTable',
     host: {
-        class: 'border-collapse border-spacing-0 transition-all duration-150',
-        '[class.grid]': 'useGridLayout()',
-        '[class.animate-pulse]': 'busy() && showBusyAnimation()',
+        class: 'pui-table',
+        '[attr.data-layout]': "useGridLayout() ? 'grid' : 'table'",
+        '[attr.data-busy]': "busy() && showBusyAnimation() ? 'true' : null",
         '[attr.role]': 'effectiveRole()',
         '[style.--pui-table-cols-template]': 'gridColsTemplate()',
     },

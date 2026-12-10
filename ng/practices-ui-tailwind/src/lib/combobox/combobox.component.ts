@@ -82,8 +82,12 @@ let nextId = 0;
         PuiIconCloseComponent,
     ],
     host: {
-        class: 'pui-combobox block',
-        '[class.pui-hide-invalid]': '!displayAsInvalid()',
+        class: 'pui-combobox',
+        '[attr.data-invalid]': "displayAsInvalid() ? 'true' : null",
+        '[attr.data-hide-invalid]': "!displayAsInvalid() ? 'true' : null",
+        '[attr.data-has-chips]': "multiple() && selectedItems().length > 0 ? 'true' : null",
+        '[attr.aria-disabled]': "disabled() ? 'true' : null",
+        '(click)': 'onTriggerClick()',
         '(focusout)': 'onFocusout($event)',
     },
 })
@@ -91,7 +95,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
     private readonly _formFieldService = inject(FormFieldService, { optional: true });
     private readonly _translate = inject(TranslateService);
     private readonly _config = inject(FORM_CONFIG, { optional: true });
-    private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    protected readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
     /** The items to choose from (ignored if a view source is set). */
     readonly items = input<readonly T[] | null | undefined>();

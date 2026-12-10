@@ -6,6 +6,7 @@ import { Directive } from '@angular/core';
 @Directive({
     selector: 'tbody[puiTableBody]',
     host: {
+        class: 'pui-table-body',
         role: 'rowgroup',
     },
 })

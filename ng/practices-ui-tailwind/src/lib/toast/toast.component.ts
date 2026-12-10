@@ -12,6 +12,7 @@ import { PuiIconExplanationMarkComponent } from '../icons/icon-explanation-mark.
     selector: 'pui-toast',
     templateUrl: './toast.component.html',
     imports: [PuiIconCloseComponent, PuiIconExplanationMarkComponent, TranslateModule, A11yModule],
+    host: { class: 'pui-toast' },
 })
 export class PuiToastComponent {
     protected readonly isShown = signal(true);

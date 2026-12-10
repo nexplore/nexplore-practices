@@ -7,13 +7,9 @@ import { PuiTableDirective } from '../table.directive';
 @Directive({
     selector: 'thead[puiTableHeader]',
     host: {
+        class: 'pui-table-header',
         role: 'rowgroup',
-        '[class.sticky]': 'effectiveSticky()',
-        '[class.top-0]': 'effectiveSticky()',
-        '[class.z-sticky]': 'effectiveSticky()',
-        '[class.border-b]': 'effectiveSticky()',
-        '[class.border-border-muted]': 'effectiveSticky()',
-        '[class.bg-surface]': 'effectiveSticky()',
+        '[attr.data-sticky]': "effectiveSticky() ? 'true' : null",
     },
 })
 export class PuiTableHeaderDirective {

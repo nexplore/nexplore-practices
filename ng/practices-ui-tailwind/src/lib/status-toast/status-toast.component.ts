@@ -15,6 +15,7 @@ export type StatusTemplateContext<TError = StatusError> = {
     selector: 'pui-status-toast',
     templateUrl: './status-toast.component.html',
     imports: [PuiToastComponent, NgTemplateOutlet, PuiExpansionPanelComponent, TranslateModule],
+    host: { class: 'pui-status-toast' },
 })
 export class PuiStatusToastComponent {
     private readonly _translate = inject(TranslateService);

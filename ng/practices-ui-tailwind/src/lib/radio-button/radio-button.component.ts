@@ -12,6 +12,7 @@ let nextUniqueId = 0;
     templateUrl: './radio-button.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiTooltipButtonComponent],
+    host: { class: 'pui-radio-button' },
 })
 export class PuiRadioButtonComponent {
     protected readonly group = inject(PuiRadioButtonGroupComponent);

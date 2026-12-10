@@ -183,8 +183,12 @@
 
     /* Motion */
     --duration-fast: 150ms;
+    --duration-width: 225ms;
     --duration-normal: 250ms;
+    --duration-slide: 300ms;
     --duration-slow: 350ms;
+    --duration-slower: 2000ms;
+    --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
     --motion-ease-bounce: cubic-bezier(0.38, -0.38, 0.5, 1.28);
     --motion-pop: pop 0.7s linear 1;
 
@@ -209,8 +213,17 @@
     --control-button-inverted-hover: var(--secondary-hover);
     --control-invalid-border-width: 6px;
     --control-icon-padding: 0.5rem;
+    --control-inner-offset: 4px;
+
+    --list-margin-y: 2.25rem;
+    --list-margin-x: 1.25rem;
+    --list-item-indent: 0.75rem;
+
+    --calendar-col-label: 10rem;
+    --calendar-col-label-sm: 12rem;
 
     --scrollbar-width: 0.8rem;
+    --scrollbar-subtle-width: 6px;
     --scrollbar-track: var(--muted);
     --scrollbar-thumb: var(--border-muted);
     --scrollbar-thumb-hover: var(--muted-foreground);
@@ -221,6 +234,7 @@
     --arrowtip-size: 10px;
     --arrowtip-offset: 10px;
     --arrowtip-distance: 20px;
+    --arrowtip-border-offset: 1px;
     --arrowtip-surface: var(--surface);
     --arrowtip-border: var(--border);
 }

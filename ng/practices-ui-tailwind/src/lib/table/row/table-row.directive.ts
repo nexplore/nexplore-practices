@@ -8,12 +8,12 @@ import { PuiTableDirective } from '../table.directive';
 @Directive({
     selector: 'tr[puiTableRow]',
     host: {
-        class: 'group font-light',
+        class: 'pui-table-row',
         role: 'row',
-        '[class.border-border-muted]': 'isGridLayout() && !isHeaderRow',
-        '[class.last-of-type:border-border-strong]': 'isGridLayout() && !isHeaderRow',
-        '[class.border-b]': 'isGridLayout() && borderBottom()',
-        '[class.border-t]': 'isGridLayout() && borderTop()',
+        '[attr.data-header]': "isHeaderRow ? 'true' : null",
+        '[attr.data-layout]': "isGridLayout() ? 'grid' : 'table'",
+        '[attr.data-border-bottom]': "borderBottom() ? 'true' : 'false'",
+        '[attr.data-border-top]': "borderTop() ? 'true' : null",
     },
 })
 export class PuiTableRowDirective {

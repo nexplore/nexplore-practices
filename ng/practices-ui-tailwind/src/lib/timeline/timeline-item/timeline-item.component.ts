@@ -5,6 +5,7 @@ import { Alignment, PuiTimelineComponent } from '../timeline.component';
     selector: 'pui-timeline-item',
     templateUrl: './timeline-item.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'pui-timeline-item' },
 })
 export class PuiTimelineItemComponent {
     private readonly _timeline = inject(PuiTimelineComponent, { optional: true });

@@ -54,7 +54,7 @@ let nextUniqueId = 0;
     templateUrl: './tooltip.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        class: 'inline-flex align-middle',
+        class: 'pui-tooltip-button',
         '(document:keydown.escape)': 'close()',
     },
 })

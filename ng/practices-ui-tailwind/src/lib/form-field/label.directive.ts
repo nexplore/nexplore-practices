@@ -13,12 +13,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { PuiFormFieldComponent } from './form-field.component';
 import { FormFieldService } from './form-field.service';
 
-const className =
-    'z-20 text-xs absolute -top-5 left-6 bg-surface rounded-lg px-1 py-0.5 transition-all duration-200 ease-out';
-const invalidClassName = 'text-destructive';
-const visibleClassName = 'translate-y-2 opacity-100';
-const hiddenClassName = 'translate-y-7 opacity-0';
-
 /**
  * The label of a `pui-form-field`. It is displayed as placeholder of the control while the field is empty,
  * and above the field otherwise (or always with `alwaysVisible`).
@@ -26,8 +20,10 @@ const hiddenClassName = 'translate-y-7 opacity-0';
 @Directive({
     selector: 'label[puiLabel]',
     host: {
+        class: 'pui-label',
         '[attr.for]': 'id()',
-        '[class]': 'hostClassName()',
+        '[attr.data-state]': "isHidden() ? 'hidden' : 'visible'",
+        '[attr.data-invalid]': "_displayAsInvalid() ? 'true' : null",
     },
 })
 export class PuiLabelDirective {
@@ -43,16 +39,11 @@ export class PuiLabelDirective {
     readonly text = this._text.asReadonly();
 
     protected readonly id = toSignal(this._formFieldService.id$, { requireSync: true });
-    private readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
+    protected readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
 
-    protected readonly hostClassName = computed(() => {
-        const hidden = !this._formFieldComponent.shouldShowLabelAboveField() && !this.alwaysVisible();
-        return [
-            className,
-            hidden ? hiddenClassName : visibleClassName,
-            this._displayAsInvalid() ? invalidClassName : '',
-        ].join(' ');
-    });
+    protected readonly isHidden = computed(
+        () => !this._formFieldComponent.shouldShowLabelAboveField() && !this.alwaysVisible(),
+    );
 
     constructor() {
         const element = this._elementRef.nativeElement;

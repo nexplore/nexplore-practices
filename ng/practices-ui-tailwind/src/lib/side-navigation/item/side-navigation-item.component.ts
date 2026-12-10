@@ -9,7 +9,7 @@ import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcru
     templateUrl: './side-navigation-item.component.html',
     imports: [PuiIconArrowBreadcrumbComponent, RouterLink, RouterLinkActive, NgTemplateOutlet],
     host: {
-        class: 'flex gap-2 items-center outline-hidden bg-surface',
+        class: 'pui-side-navigation-item',
         role: 'listitem',
     },
 })

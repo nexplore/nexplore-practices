@@ -40,6 +40,7 @@ import { PuiHeaderMobileMenuItemDirective } from './header-mobile-menu-item.dire
         PuiHeaderMobileMenuItemDirective,
         PuiObserveSizeDirective,
     ],
+    host: { class: 'pui-header' },
 })
 export class PuiHeaderComponent {
     private breakpointObserver = inject(BreakpointObserver);

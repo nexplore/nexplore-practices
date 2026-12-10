@@ -9,6 +9,7 @@ import { PuiIconCloseComponent } from '../../icons/icon-close.component';
     selector: 'pui-side-navigation-pane',
     templateUrl: './side-navigation-pane.component.html',
     imports: [TranslateModule, PuiIconCloseComponent, PuiIconArrowComponent, A11yModule],
+    host: { class: 'pui-side-navigation-pane' },
 })
 export class PuiSideNavigationPaneComponent {
     private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -46,7 +47,7 @@ export class PuiSideNavigationPaneComponent {
             ?.focus();
     }
 
-    onClickFooter(event: PointerEvent) {
+    onClickFooter(event: Event) {
         const target = event.target as HTMLElement;
         if (target.matches('a, button, [routerLink]')) {
             this.openChange.emit(false);

@@ -98,7 +98,7 @@ import {
         PuiTableSelectionCheckboxComponent,
     ],
     host: {
-        class: 'block',
+        class: 'pui-data-table',
     },
 })
 export class PuiDataTableComponent<T = unknown> {

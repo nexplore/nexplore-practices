@@ -6,6 +6,7 @@ import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
     imports: [PuiIconGoNextComponent],
     templateUrl: './skip-link.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'pui-skip-link' },
 })
 export class PuiSkipLinkComponent {
     readonly href = input('');

@@ -38,7 +38,7 @@ let nextUniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconInvalidComponent, TranslateModule, PuiIconSpinnerComponent, PuiReadonlyLabelValueComponent],
     hostDirectives: [PuiFormFieldDirective],
-    host: { class: 'block' },
+    host: { class: 'pui-radio-button-group' },
 })
 export class PuiRadioButtonGroupComponent implements FormValueControl<unknown> {
     private readonly _formFieldService = inject(FormFieldService);

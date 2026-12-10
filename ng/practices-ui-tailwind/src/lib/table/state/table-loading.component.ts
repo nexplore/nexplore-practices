@@ -10,7 +10,7 @@ import { PuiIconSpinnerComponent } from '../../icons/icon-spinner.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconSpinnerComponent],
     host: {
-        class: 'block',
+        class: 'pui-table-loading',
     },
 })
 export class PuiTableLoadingComponent {}

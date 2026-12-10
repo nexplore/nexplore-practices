@@ -34,7 +34,7 @@ import { sortDirToAriaSort, sortDirToIconDir, sortDirToLabelKey, translateTableC
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconArrowComponent, PuiIconSpinnerComponent],
     host: {
-        class: 'block w-full',
+        class: 'pui-table-sort',
     },
 })
 export class PuiTableSortButtonComponent {

@@ -18,7 +18,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe],
     host: {
-        class: 'block p-3 text-center',
+        class: 'pui-table-empty',
     },
 })
 export class PuiTableEmptyComponent {

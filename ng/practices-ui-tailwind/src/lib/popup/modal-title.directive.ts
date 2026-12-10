@@ -14,5 +14,6 @@ export class PuiModalTitleDirective {}
     selector: 'pui-modal-title',
     template: `<ng-content />`,
     hostDirectives: [PuiModalTitleDirective],
+    host: { class: 'pui-modal-title' },
 })
 export class PuiModalTitleComponent {}

@@ -17,7 +17,7 @@ import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.c
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiExpansionPanelComponent],
     host: {
-        class: 'block',
+        class: 'pui-nav-expansion-panel',
         '(window:resize)': 'updateBar()',
     },
 })

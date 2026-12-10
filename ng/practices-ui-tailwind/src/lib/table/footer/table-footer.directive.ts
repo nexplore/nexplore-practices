@@ -10,14 +10,10 @@ import { PuiTableDirective } from '../table.directive';
 @Directive({
     selector: 'tfoot[puiTableFooter], [puiTableFooter]',
     host: {
+        class: 'pui-table-footer',
         '[attr.role]': "isTfoot ? 'rowgroup' : null",
-        '[class.mt-2]': '!isTfoot',
-        '[class.sticky]': 'effectiveSticky()',
-        '[class.bottom-0]': 'effectiveSticky()',
-        '[class.z-sticky]': 'effectiveSticky()',
-        '[class.border-t]': 'effectiveSticky()',
-        '[class.border-border-muted]': 'effectiveSticky()',
-        '[class.bg-surface]': 'effectiveSticky()',
+        '[attr.data-tfoot]': "isTfoot ? 'true' : null",
+        '[attr.data-sticky]': "effectiveSticky() ? 'true' : null",
     },
 })
 export class PuiTableFooterDirective {

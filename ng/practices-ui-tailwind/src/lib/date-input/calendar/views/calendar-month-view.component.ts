@@ -14,7 +14,7 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
     selector: 'pui-calendar-month-view',
     templateUrl: './calendar-month-view.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { '[class]': 'className' },
+    host: { class: 'pui-calendar-view' },
     imports: [
         PuiCalendarItemComponent,
         PuiCalendarGridLayoutComponent,
@@ -27,8 +27,6 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
 export class PuiCalendarMonthViewComponent {
     private _dateService = inject(DateService);
     private _translateService = inject(TranslateService);
-
-    readonly className = 'flex flex-auto flex-col';
 
     readonly rowLabelsHeader = {
         long: this._translateService.instant('Practices.Labels_DatePicker_Calendarweek'),

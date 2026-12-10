@@ -23,7 +23,7 @@ import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
     ],
     host: {
         role: 'listitem',
-        class: 'flex gap-3 items-center group text-sm fill-muted-foreground-solid',
+        class: 'pui-breadcrumb-item',
     },
 })
 export class PuiBreadcrumbItemComponent {

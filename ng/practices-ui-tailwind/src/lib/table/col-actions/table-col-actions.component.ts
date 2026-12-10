@@ -18,7 +18,7 @@ import { PuiIconOptionsComponent } from '../../icons/icon-options.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgTemplateOutlet, PuiIconOptionsComponent, CdkMenuModule],
     host: {
-        class: 'flex gap-1',
+        class: 'pui-table-col-actions',
     },
 })
 export class PuiTableColActionsComponent {

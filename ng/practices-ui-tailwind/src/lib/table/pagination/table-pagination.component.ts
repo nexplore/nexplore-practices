@@ -44,7 +44,7 @@ const optionalNumberAttribute = (value: unknown) =>
     providers: [PageService],
     imports: [TranslateModule, PuiIconArrowEndComponent, PuiIconArrowSlidingComponent],
     host: {
-        class: 'flex justify-between',
+        class: 'pui-table-pagination',
     },
 })
 export class PuiTablePaginationComponent {

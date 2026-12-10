@@ -57,6 +57,7 @@ let nextUniqueId = 0;
         CdkMenuTrigger,
         TranslateModule,
     ],
+    host: { class: 'pui-dropdown-button' },
 })
 export class PuiDropdownButtonComponent {
     private readonly _router = inject(Router);

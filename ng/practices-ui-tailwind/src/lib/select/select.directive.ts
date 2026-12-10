@@ -3,10 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormFieldService, connectFormField } from '../form-field/form-field.service';
 import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
 
-const className =
-    'pui-select bg-surface disabled:bg-muted h-control w-full border border-l-control-invalid border-solid pl-6 pr-control text-foreground';
-const validClassNames = 'border-input';
-const invalidClassNames = 'border-destructive';
 const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-transform duration-300 ease-in-out';
 
 /**
@@ -33,7 +29,8 @@ const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-tra
 @Directive({
     selector: 'select[puiInput]',
     host: {
-        '[class]': 'hostClassName()',
+        class: 'pui-select',
+        '[attr.data-invalid]': "_displayAsInvalid() ? 'true' : null",
         '[attr.id]': 'fieldId()',
         '[attr.aria-describedby]': 'describedBy()',
         '[attr.required]': 'required() ? "" : null',
@@ -50,16 +47,12 @@ export class PuiSelectDirective implements OnInit {
 
     protected readonly fieldId = toSignal(this._formFieldService.id$, { requireSync: true });
     protected readonly required = this._formFieldService.requiredSignal;
-    private readonly _displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
+    protected readonly _displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
 
     protected readonly describedBy = computed(() => {
         const id = this.fieldId();
         return [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ');
     });
-
-    protected readonly hostClassName = computed(
-        () => `${className} ${this._displayAsInvalid() ? invalidClassNames : validClassNames}`,
-    );
 
     constructor() {
         connectFormField();

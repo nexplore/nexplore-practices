@@ -7,6 +7,7 @@ import { RouterLink } from '@angular/router';
     templateUrl: './header-logo.component.html',
     imports: [RouterLink],
     host: {
+        class: 'pui-header-logo',
         '(click)': 'onItemClick($event)',
     },
 })

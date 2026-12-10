@@ -105,13 +105,13 @@ describe('PuiDataTableComponent', () => {
 
         const table = query(fixture, 'table[puiTable]');
         expect(table.getAttribute('role')).toBe('table');
-        expect(table.classList).not.toContain('grid');
+        expect(table.getAttribute('data-layout')).toBe('table');
         expect(query(fixture, 'caption').textContent?.trim()).toBe('Team members');
 
         const headers = queryAll(fixture, 'th[puiTableHead]');
         expect(headers.map((h) => h.textContent?.trim())).toEqual(['ID', 'Name', 'role']);
         expect(headers[0].getAttribute('role')).toBe('columnheader');
-        expect(headers[0].classList).toContain('text-right');
+        expect(headers[0].getAttribute('data-align')).toBe('right');
 
         const bodyRows = queryAll(fixture, 'tbody tr[puiTableRow]');
         expect(bodyRows.length).toBe(3);
@@ -270,27 +270,26 @@ describe('PuiDataTableComponent', () => {
         await fixture.whenStable();
 
         const table = query(fixture, 'table[puiTable]');
-        expect(table.classList).toContain('grid');
+        expect(table.getAttribute('data-layout')).toBe('grid');
         expect(table.getAttribute('role')).toBe('grid');
         expect(table.getAttribute('aria-multiselectable')).toBe('true');
         expect(table.style.getPropertyValue('--pui-table-cols-template')).toBe('auto 64px 1fr minmax(8rem, auto) 6rem');
 
         const thead = query(fixture, 'thead[puiTableHeader]');
         const tfoot = query(fixture, 'tfoot[puiTableFooter]');
-        expect(thead.classList).toContain('sticky');
-        expect(thead.classList).toContain('top-0');
-        expect(tfoot.classList).toContain('sticky');
-        expect(tfoot.classList).toContain('bottom-0');
+        expect(thead.getAttribute('data-sticky')).toBe('true');
+        expect(tfoot.getAttribute('data-sticky')).toBe('true');
         // Sticky grid mode renders default pagination inside tfoot with full-width colspan
         expect(tfoot.querySelector('pui-table-pagination')).not.toBeNull();
         expect(tfoot.querySelector('td[data-colspan="full"]')).not.toBeNull();
 
-        // Grid cells have role="gridcell" and border lives on row subgrid
+        // Grid cells have role="gridcell" and layout="grid" delegates row border to the row subgrid
         const firstRow = query(fixture, 'tbody tr[puiTableRow]');
         const cells = Array.from(firstRow.querySelectorAll('td[puiTableCell]')) as HTMLElement[];
-        expect(firstRow.classList).toContain('border-b');
+        expect(firstRow.getAttribute('data-layout')).toBe('grid');
+        expect(firstRow.getAttribute('data-border-bottom')).toBe('true');
         expect(cells[1].getAttribute('role')).toBe('gridcell');
-        expect(cells[1].classList).not.toContain('border-b');
+        expect(cells[1].getAttribute('data-layout')).toBe('grid');
 
         // Numeric colspan on column def mirrors to --pui-colspan
         fixture.componentInstance.colspan.set(2);

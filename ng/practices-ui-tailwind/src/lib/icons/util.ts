@@ -1,40 +1,25 @@
-import { ElementRef } from '@angular/core';
-import { setHostClassNames } from '../util/utils';
 import { IconDirection, IconDirectionInput } from './icon.interface';
+
+export type IconRotation = '0' | '90' | '180' | '-90';
 
 /** Reads item at index of array, however in a circular manner: `circularAccess(['a','b','c'], 3)` returns 'a' */
 function circularAccess<T>(arr: Array<T>, i: number) {
     return arr[((i % arr.length) + arr.length) % arr.length];
 }
 
-export function applyIconDirection(
+export function resolveIconRotation(
     dir: IconDirectionInput | null | undefined,
     defaultDir: IconDirectionInput,
-    elementRef: HTMLElement | ElementRef<HTMLElement>,
-) {
+): IconRotation | null {
     if (!defaultDir || !dir) {
-        setHostClassNames(
-            {
-                'origin-center': false,
-                'rotate-0': false,
-                'rotate-90': false,
-                'rotate-180': false,
-                '-rotate-90': false,
-            },
-            elementRef,
-        );
-    } else {
-        const order = [IconDirection.RIGHT, IconDirection.DOWN, IconDirection.LEFT, IconDirection.UP];
-        const start = order.indexOf(defaultDir as IconDirection);
-        setHostClassNames(
-            {
-                'origin-center': true,
-                'rotate-0': dir === circularAccess(order, start),
-                'rotate-90': dir === circularAccess(order, start + 1),
-                'rotate-180': dir === circularAccess(order, start + 2),
-                '-rotate-90': dir === circularAccess(order, start + 3),
-            },
-            elementRef,
-        );
+        return null;
     }
+
+    const order = [IconDirection.RIGHT, IconDirection.DOWN, IconDirection.LEFT, IconDirection.UP];
+    const start = order.indexOf(defaultDir as IconDirection);
+    if (dir === circularAccess(order, start)) return '0';
+    if (dir === circularAccess(order, start + 1)) return '90';
+    if (dir === circularAccess(order, start + 2)) return '180';
+    if (dir === circularAccess(order, start + 3)) return '-90';
+    return null;
 }

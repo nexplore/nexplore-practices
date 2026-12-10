@@ -106,6 +106,18 @@
                 "command": "jest --config practices-ui-tailwind/jest-schematics.config.js --passWithNoTests=false",
                 "cwd": "{workspaceRoot}"
             }
+        },
+        "lint-css": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "npx stylelint \"src/**/*.css\" --config stylelint.config.cjs",
+                "cwd": "{projectRoot}"
+            }
+        },
+        "lint": {
+            "dependsOn": [
+                "lint-css"
+            ]
         }
     }
 }

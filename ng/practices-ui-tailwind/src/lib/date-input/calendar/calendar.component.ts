@@ -57,11 +57,9 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
         A11yModule,
     ],
     host: {
-        '[class]': 'className',
+        class: 'pui-calendar',
         // Note: Role 'application' allows the keyboard shortcuts to work consistently. Role 'dialog' does not allow this.
         '[attr.role]': 'ariaRole',
-        '[class.opacity-70]': 'disabledSignal()',
-        '[class.pointer-events-none]': 'disabledSignal()',
         '[attr.aria-disabled]': 'disabledSignal()',
         '[attr.id]': 'idSignal()',
         '[attr.aria-labelledby]': 'labeledByIdSignal()',
@@ -325,7 +323,6 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
     readonly describedByIdSignal = computed(() => this._getDescribedBy(this.idSignal()));
     readonly valueLabelIdSignal = computed(() => this._getValueLabelBy(this.idSignal()));
 
-    readonly className = 'h-80 w-80 overflow-hidden max-sm:w-screen max-sm:h-96 relative block';
 
     readonly ariaRole = 'application';
 

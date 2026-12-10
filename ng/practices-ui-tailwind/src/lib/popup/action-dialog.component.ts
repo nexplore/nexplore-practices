@@ -39,6 +39,7 @@ import { PuiModalComponent } from './modal.component';
         DialogTemplateContentComponent,
         PuiHideIfEmptyTextDirective,
     ],
+    host: { class: 'pui-action-dialog' },
 })
 export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, TDialogData>, TDialogData = unknown> {
     private readonly _injector = inject(Injector);

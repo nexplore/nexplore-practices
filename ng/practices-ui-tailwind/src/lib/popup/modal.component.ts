@@ -1,5 +1,5 @@
 import { DialogRef } from '@angular/cdk/dialog';
-import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiIconCloseComponent } from '../icons/icon-close.component';
 import { closeDialog, PuiModalService } from './modal.service';
@@ -10,35 +10,10 @@ import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './types';
     selector: 'pui-modal',
     templateUrl: 'modal.component.html',
     imports: [TranslateModule, PuiIconCloseComponent],
-    encapsulation: ViewEncapsulation.None,
     host: {
-        '[class.pui-modal-content-scroll]': 'enableContentScroll()',
-        '[class.flex]': 'enableContentScroll()',
-        '[class.flex-col]': 'enableContentScroll()',
+        class: 'pui-modal',
+        '[attr.data-content-scroll]': "enableContentScroll() ? 'true' : null",
     },
-    styles: [
-        // The following rules use :where() to keep specificity low so consumers can override them easily.
-        `
-            @reference '../../styles.css';
-            pui-modal > [part='title-bar'] > *:where([puiModalTitle]),
-            pui-modal-title {
-                @apply text-h2 mx-6 mb-0 mt-6 font-light;
-            }
-
-            pui-modal > *:where([puiModalSubtitle]),
-            pui-modal-subtitle {
-                @apply mx-6 text-base font-light not-italic;
-            }
-
-            :where([puiModalContent]) {
-                @apply m-6;
-            }
-
-            :where(pui-modal.pui-modal-content-scroll > [puiModalContent]) {
-                @apply m-0 min-h-0 flex-auto overflow-auto px-6;
-            }
-        `,
-    ],
 })
 export class PuiModalComponent {
     private readonly _puiDialogService = inject(PuiModalService);

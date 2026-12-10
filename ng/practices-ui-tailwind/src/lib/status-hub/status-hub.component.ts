@@ -43,6 +43,7 @@ type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom'
         TranslateModule,
         A11yModule,
     ],
+    host: { class: 'pui-status-hub' },
 })
 export class PuiStatusHubComponent {
     protected readonly IconSize = IconSize;

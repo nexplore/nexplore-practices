@@ -32,17 +32,18 @@ describe('PuiButtonDirective', () => {
             buttons = Array.from(fixture.nativeElement.querySelectorAll('button'));
         });
 
-        it('applies variant and size classes, keeps static classes and swaps the classes of a changed variant', async () => {
+        it('applies stable pui-button host class and data-variant/data-size attributes without clobbering consumer classes', async () => {
             expect(buttons[0].classList).toContain('custom');
-            expect(buttons[0].classList).toContain('bg-button-primary');
-            expect(buttons[0].classList).toContain('h-button-size-sm');
+            expect(buttons[0].classList).toContain('pui-button');
+            expect(buttons[0].getAttribute('data-variant')).toBe('primary');
+            expect(buttons[0].getAttribute('data-size')).toBe('small');
 
             fixture.componentInstance.variant.set('danger');
             await fixture.whenStable();
 
             expect(buttons[0].classList).toContain('custom');
-            expect(buttons[0].classList).toContain('text-destructive');
-            expect(buttons[0].classList).not.toContain('bg-button-primary');
+            expect(buttons[0].classList).toContain('pui-button');
+            expect(buttons[0].getAttribute('data-variant')).toBe('danger');
         });
 
         it('defaults the type to button and keeps an explicit type', () => {

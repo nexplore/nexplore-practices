@@ -3,12 +3,6 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { applyLanguageAriaAttributes } from '../util/aria.utils';
 
-const className =
-    'font-normal text-sm uppercase inline-block h-5 leading-tight mx-1.5 no-underline outline-hidden last-of-type:mr-0 first-of-type:ml-0';
-const activeClassNames = 'border-b-2 border-primary';
-const inactiveClassNames =
-    'border-b-0 after:block after:border-b-2 after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100';
-
 /**
  * A language switch button. The content is rendered as it is, `language` is emitted by `languageChanged` on click.
  *
@@ -20,8 +14,8 @@ const inactiveClassNames =
 @Directive({
     selector: 'button[puiHeaderLanguageMenuItem]',
     host: {
-        class: className,
-        '[class]': 'isActive() ? activeClassNames : inactiveClassNames',
+        class: 'pui-header-language-menu-item',
+        '[attr.data-state]': "isActive() ? 'active' : 'inactive'",
         '[tabIndex]': 'isActive() ? -1 : 0',
         '[attr.aria-description]': 'ariaDescription',
         '(click)': 'onClick()',
@@ -32,8 +26,6 @@ export class PuiHeaderLanguageMenuItemDirective {
     private _renderer = inject(Renderer2);
     private _translateService = inject(TranslateService);
 
-    protected readonly activeClassNames = activeClassNames;
-    protected readonly inactiveClassNames = inactiveClassNames;
     protected readonly ariaDescription = this._translateService.instant(
         'Practices.Labels_Navigation_ChooseOtherLanguage',
     ) as string;

@@ -13,7 +13,7 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
     selector: 'pui-calendar-year-view',
     templateUrl: './calendar-year-view.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { '[class]': 'className' },
+    host: { class: 'pui-calendar-view' },
     imports: [
         PuiCalendarItemComponent,
         PuiCalendarGridLayoutComponent,
@@ -24,8 +24,6 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
 })
 export class PuiCalendarYearViewComponent {
     private _viewService = inject(PuiCalendarYearViewService);
-
-    readonly className = 'flex flex-auto flex-col';
 
     readonly view = input<Date | null | undefined>(null);
     readonly selected = input<Date | null | undefined>(null);

@@ -42,52 +42,7 @@ const bodyVariantClassNames: Record<Variant, string> = {
     templateUrl: './expansion-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CdkAccordionModule, PuiIconArrowComponent, TranslateModule],
-    host: { class: 'block' },
-    styles: [
-        // The body collapses by transitioning its single grid row between 0fr and 1fr, which animates to the content height.
-        // The content is clipped while collapsed or animating, and unclipped once the expand transition has finished.
-        `
-            .pui-expansion-body {
-                display: grid;
-                grid-template-rows: 0fr;
-                visibility: hidden;
-                transition:
-                    grid-template-rows ${ANIMATION_DURATION_MS}ms cubic-bezier(0.4, 0, 0.2, 1),
-                    visibility ${ANIMATION_DURATION_MS}ms;
-            }
-
-            .pui-expansion-body > div {
-                min-height: 0;
-                overflow: hidden;
-            }
-
-            .pui-expansion-body.pui-expanded {
-                grid-template-rows: 1fr;
-                visibility: visible;
-            }
-
-            .pui-expansion-body.pui-expanded > div {
-                animation: pui-expansion-unclip 0s ${ANIMATION_DURATION_MS}ms forwards;
-            }
-
-            @keyframes pui-expansion-unclip {
-                to {
-                    overflow: visible;
-                }
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                .pui-expansion-body {
-                    transition: none;
-                }
-
-                .pui-expansion-body.pui-expanded > div {
-                    animation: none;
-                    overflow: visible;
-                }
-            }
-        `,
-    ],
+    host: { class: 'pui-expansion-panel' },
 })
 export class PuiExpansionPanelComponent {
     private readonly _elRef = inject<ElementRef<HTMLElement>>(ElementRef);

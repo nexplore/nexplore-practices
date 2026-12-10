@@ -1,7 +1,10 @@
 @switch (renderType()) {
     @case ('sideNav') {
         <a
+            role="button"
             (click)="openSidenav()"
+            (keydown.enter)="openSidenav()"
+            (keydown.space)="$event.preventDefault(); openSidenav()"
             [class]="active() ? classNamesAnchor + ' ' + classNamesActive : classNamesAnchor"
             [ariaLabel]="isHome() ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
             tabindex="0"
@@ -65,4 +68,4 @@
     }
 </ng-template>
 
-<pui-icon-arrow-breadcrumb direction="right" class="h-3 w-4 group-last-of-type:hidden" />
+<pui-icon-arrow-breadcrumb direction="right" class="pui-breadcrumb-item__separator h-3 w-4" />

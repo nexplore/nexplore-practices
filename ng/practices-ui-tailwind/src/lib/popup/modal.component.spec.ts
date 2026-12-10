@@ -41,8 +41,8 @@ describe('PuiModalComponent', () => {
         const modal = fixture.nativeElement.querySelector('pui-modal') as HTMLElement;
         const hrs = () => Array.from(modal.querySelectorAll('hr')) as HTMLElement[];
 
-        expect(modal.classList).not.toContain('pui-modal-content-scroll');
-        expect(modal.classList).not.toContain('flex');
+        expect(modal.classList).toContain('pui-modal');
+        expect(modal.getAttribute('data-content-scroll')).toBeNull();
         expect(hrs().length).toBe(2);
         expect(hrs()[0].classList).toContain('mb-6');
         expect(hrs()[1].classList).toContain('mt-6');
@@ -50,9 +50,7 @@ describe('PuiModalComponent', () => {
         fixture.componentInstance.enableContentScroll.set(true);
         await fixture.whenStable();
 
-        expect(modal.classList).toContain('pui-modal-content-scroll');
-        expect(modal.classList).toContain('flex');
-        expect(modal.classList).toContain('flex-col');
+        expect(modal.getAttribute('data-content-scroll')).toBe('true');
         expect(hrs()[0].classList).not.toContain('mb-6');
         expect(hrs()[1].classList).not.toContain('mt-6');
 

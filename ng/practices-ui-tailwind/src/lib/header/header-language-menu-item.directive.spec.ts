@@ -50,7 +50,8 @@ describe('PuiHeaderLanguageMenuItemDirective', () => {
         expect(fixture.componentInstance.current()).toBe('fr');
         expect(de.tabIndex).toBe(0);
         expect(fr.tabIndex).toBe(-1);
-        expect(fr.classList).toContain('border-primary');
+        expect(fr.classList).toContain('pui-header-language-menu-item');
+        expect(fr.getAttribute('data-state')).toBe('active');
 
         it.click();
         expect(fixture.componentInstance.current()).toBe('it');

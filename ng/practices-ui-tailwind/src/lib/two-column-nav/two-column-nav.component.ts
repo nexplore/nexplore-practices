@@ -11,7 +11,7 @@ type HeadingSelector = `${HeadingTagNames}#${string}` | `${HeadingTagNames}[id]`
     imports: [PuiTwoColumnLayoutComponent, PuiNavExpansionPanelComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        class: 'block',
+        class: 'pui-two-column-nav',
         '(window:scroll)': 'onWindowScroll()',
     },
 })

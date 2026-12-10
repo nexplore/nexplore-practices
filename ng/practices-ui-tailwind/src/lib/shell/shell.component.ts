@@ -40,6 +40,7 @@ export type AutofocusContentOnRouterNavigationConfig = {
     selector: 'pui-shell',
     templateUrl: './shell.component.html',
     imports: [PuiContainerDirective, PuiBreadcrumbComponent, PuiIconSpinnerComponent, PuiStickyDirective],
+    host: { class: 'pui-shell' },
 })
 export class PuiShellComponent {
     private _router = inject(Router, { optional: true });

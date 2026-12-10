@@ -25,6 +25,7 @@ import { TableViewSource } from '../table-view-source';
     selector: 'pui-table-pagination-infinite-scroll',
     templateUrl: './table-pagination-infinite-scroll.component.html',
     imports: [TranslateModule, PuiIconSpinnerComponent],
+    host: { class: 'pui-table-pagination-infinite-scroll' },
 })
 export class PuiTablePaginationInfiniteScrollComponent {
     private readonly _viewSourceDirective = inject(PuiTableViewSourceDirective, { optional: true });

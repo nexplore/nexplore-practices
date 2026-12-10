@@ -8,6 +8,7 @@ import { PuiContainerDirective } from '../common/container.directive';
     selector: 'pui-footer',
     templateUrl: './footer.component.html',
     imports: [PuiContainerDirective, TranslateModule],
+    host: { class: 'pui-footer' },
 })
 export class PuiFooterComponent {
     /**

@@ -106,6 +106,7 @@
         "prettier": "^3.6.2",
         "prettier-plugin-tailwindcss": "0.6.14",
         "storybook": "10.6.9",
+        "stylelint": "^18.2.0",
         "tailwindcss": "^4.1.13",
         "tailwindcss-ktbe": "npm:tailwindcss@3.4.17",
         "ts-jest": "^29.4.0",

@@ -13,13 +13,11 @@ export type PuiTableAriaSort = 'ascending' | 'descending' | 'none' | null;
 @Directive({
     selector: 'th[puiTableHead]',
     host: {
-        class: 'group align-middle font-medium leading-tight',
+        class: 'pui-table-head',
         role: 'columnheader',
-        '[class.border-b]': '!isGridLayout()',
-        '[class.p-3]': '!noPadding()',
-        '[class.text-left]': "align() === 'left'",
-        '[class.text-center]': "align() === 'center'",
-        '[class.text-right]': "align() === 'right'",
+        '[attr.data-layout]': "isGridLayout() ? 'grid' : 'table'",
+        '[attr.data-no-padding]': "noPadding() ? 'true' : null",
+        '[attr.data-align]': 'align()',
         '[attr.aria-sort]': 'ariaSort()',
         '[style.width]': 'widthStyle()',
     },

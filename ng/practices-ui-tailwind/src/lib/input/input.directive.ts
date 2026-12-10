@@ -2,15 +2,6 @@ import { Directive, ElementRef, OnInit, computed, effect, inject, input, untrack
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormFieldService, connectFormField } from '../form-field/form-field.service';
 
-const className =
-    'bg-surface disabled:bg-muted w-full border scrollbar-thin border-l-control-invalid border-solid pl-6 pr-control text-foreground placeholder:text-muted-foreground placeholder-shown:text-muted-foreground';
-const inputClassNames = 'h-control';
-const textAreaClassNames = 'py-pui-4.5 min-h-20';
-
-const validClassNames =
-    'border-input placeholder-shown:border-input-placeholder placeholder-shown:border-l placeholder-shown:pl-pui-7.5';
-const invalidClassNames = 'border-destructive placeholder-shown:border-l-control-invalid placeholder-shown:pl-6';
-
 /**
  * Connects an `<input>` or `<textarea>` (or, with `puiInputGeneric`, any element) with its `pui-form-field`.
  *
@@ -19,7 +10,8 @@ const invalidClassNames = 'border-destructive placeholder-shown:border-l-control
 @Directive({
     selector: 'input[puiInput], textarea[puiInput], [puiInputGeneric]',
     host: {
-        '[class]': 'hostClassName()',
+        class: 'pui-input',
+        '[attr.data-invalid]': "_displayAsInvalid() ? 'true' : null",
         '[attr.id]': 'fieldId()',
         '[attr.aria-describedby]': 'describedBy()',
         '[attr.required]': 'required() ? "" : null',
@@ -42,7 +34,7 @@ export class PuiInputDirective implements OnInit {
 
     protected readonly fieldId = toSignal(this._formFieldService.id$, { requireSync: true });
     protected readonly required = this._formFieldService.requiredSignal;
-    private readonly _displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
+    protected readonly _displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
 
     /** Displays the label as placeholder, until focused, then switches to the actual placeholder (if defined) */
     protected readonly fieldPlaceholder = toSignal(this._formFieldService.placeholder$);
@@ -51,17 +43,6 @@ export class PuiInputDirective implements OnInit {
         const id = this.fieldId();
         return [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ');
     });
-
-    private readonly _elementClassName =
-        this._elementRef.nativeElement instanceof HTMLTextAreaElement
-            ? textAreaClassNames
-            : this._elementRef.nativeElement instanceof HTMLInputElement
-              ? inputClassNames
-              : '';
-
-    protected readonly hostClassName = computed(() =>
-        [className, this._elementClassName, this._displayAsInvalid() ? invalidClassNames : validClassNames].join(' '),
-    );
 
     constructor() {
         connectFormField();

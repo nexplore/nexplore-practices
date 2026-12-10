@@ -16,6 +16,7 @@ let nextUniqueId = 0;
             inputs: ['puiClickCommand: clickCommand', 'commandOptions', 'commandArgs'],
         },
     ],
+    host: { class: 'pui-teaser' },
 })
 export class PuiTeaserComponent {
     private readonly _router = inject(Router, { optional: true });

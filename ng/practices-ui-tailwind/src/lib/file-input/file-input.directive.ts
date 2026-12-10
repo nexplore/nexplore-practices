@@ -34,7 +34,7 @@ const MARK_TOUCHED_DELAY = 100;
     selector: 'input[puiInput][type="file"]',
     host: {
         // Hides the native file input content (the default button and label)
-        class: 'opacity-0',
+        class: 'pui-file-input',
         '(change)': 'onChange()',
         '(click)': 'onClick()',
         '(keydown)': 'onKeydown($event)',

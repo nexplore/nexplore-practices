@@ -9,6 +9,7 @@ import { PuiContainerDirective } from '../common/container.directive';
     templateUrl: './sidenav-footer.component.html',
     imports: [PuiContainerDirective, TranslateModule],
     host: {
+        class: 'pui-sidenav-footer',
         '(click)': 'onItemClick($event)',
     },
 })

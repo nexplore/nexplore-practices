@@ -17,7 +17,7 @@ const HORIZONTAL_DISTRIBUTION_CLASS_NAMES = {
     selector: 'pui-two-column',
     templateUrl: './two-column-container.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'block' },
+    host: { class: 'pui-two-column' },
 })
 export class PuiTwoColumnLayoutComponent {
     readonly mobileOrder = input<'right first' | 'left first'>('right first');

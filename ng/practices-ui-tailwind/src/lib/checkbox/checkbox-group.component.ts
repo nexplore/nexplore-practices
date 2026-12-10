@@ -16,7 +16,7 @@ let nextUniqueId = 0;
     templateUrl: './checkbox-group.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconInvalidComponent, TranslateModule, PuiIconSpinnerComponent],
-    host: { class: 'inline-block' },
+    host: { class: 'pui-checkbox-group' },
 })
 export class PuiCheckboxGroupComponent {
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });

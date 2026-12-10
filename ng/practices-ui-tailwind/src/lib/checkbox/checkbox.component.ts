@@ -33,6 +33,7 @@ let nextUniqueId = 0;
     imports: [TranslateModule, PuiReadonlyLabelValueComponent],
     hostDirectives: [PuiFormFieldDirective],
     host: {
+        class: 'pui-checkbox',
         '[attr.title]': 'title() || null',
     },
 })

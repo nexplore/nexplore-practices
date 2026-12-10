@@ -38,7 +38,7 @@ import { PuiSelectableDirective, PuiSelectionDirective } from './selection.direc
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiCheckboxComponent, TranslatePipe],
     host: {
-        class: 'inline-flex items-center px-3',
+        class: 'pui-table-selection-checkbox',
     },
 })
 export class PuiTableSelectionCheckboxComponent {
@@ -131,8 +131,9 @@ export class PuiTableSelectionDirective {
 @Directive({
     selector: 'tr[puiTableRow][puiSelectable], tr[puiTableRow][selectable]',
     host: {
-        '[class]': 'hostClasses()',
+        class: 'pui-table-selectable',
         '[attr.data-state]': "isSelected() ? 'selected' : null",
+        '[attr.data-clickable]': "isRowClickable() ? 'true' : null",
         '[attr.aria-keyshortcuts]': "isRowClickable() ? 'Enter Space' : null",
         '[attr.title]': 'rowTitle()',
         '(click)': 'onClick($event)',
@@ -159,20 +160,6 @@ export class PuiTableSelectableDirective {
     readonly rowTitle = computed(() => {
         this._translationsChange();
         return this.isRowClickable() ? this._translate.instant('Practices.Labels_Table_SelectRow') : null;
-    });
-
-    protected readonly hostClasses = computed(() => {
-        const clickable = this.isRowClickable();
-        const isSelected = this._selectable.isSelected();
-        return {
-            'transition-all': clickable,
-            'duration-200': clickable,
-            'cursor-pointer': clickable,
-            'active:scale-x-95': clickable,
-            'hover:bg-secondary-subtle': clickable && !isSelected,
-            'hover:bg-surface-hover': clickable && isSelected,
-            'bg-accent-strong': isSelected && clickable,
-        };
     });
 
     constructor() {

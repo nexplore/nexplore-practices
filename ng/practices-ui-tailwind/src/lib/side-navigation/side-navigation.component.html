@@ -1,5 +1,6 @@
 <div
     [class]="className()"
+    tabindex="-1"
     (click)="$event.target === el && onOverlayClick()"
     (keydown.escape)="onEscape()"
     #el

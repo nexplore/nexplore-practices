@@ -19,13 +19,13 @@
                 <li [attr.aria-selected]="activeIndex() === i">
                     <a
                         #navHeading
-                        class="text-h5 block p-4 pl-6 font-light no-underline transition-colors duration-150 ease-in-out hover:text-surface-foreground"
-                        [class]="
-                            activeIndex() === i
-                                ? 'text-primary bg-secondary-subtle hover:text-primary'
-                                : '[&:hover>span]:text-primary'
-                        "
+                        role="button"
+                        tabindex="0"
+                        class="pui-nav-expansion-panel__link"
+                        [attr.data-active]="activeIndex() === i ? 'true' : null"
                         (click)="onHeadingClick(i, $event)"
+                        (keydown.enter)="onHeadingClick(i, $event)"
+                        (keydown.space)="$event.preventDefault(); onHeadingClick(i, $event)"
                     >
                         <span class="inline-block select-none transition-colors">{{ navHeading }}</span>
                     </a>

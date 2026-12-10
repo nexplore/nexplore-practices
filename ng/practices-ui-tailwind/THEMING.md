@@ -24,7 +24,33 @@
 | Use semantic spacing, shadow, motion, and z-index tokens (`z-sticky`, `shadow-flyout`, `duration-normal`)     | Use arbitrary bracket values (`z-[1002]`, `p-[0.625rem]`, `shadow-[...]`)    |
 | Keep primitives private to `:root` in theme files                                                             | Reference `--primitive-*` in components or expose primitives in `@theme`     |
 
-These rules are enforced by unit tests in `src/lib/library-conventions.spec.ts` and `schematics/ng-add/themes.spec.ts`.
+These rules are enforced at error level by ESLint (`eslint.config.js`) and Stylelint (`stylelint.config.cjs`), plus theme parity in `schematics/ng-add/themes.spec.ts` and CSS layer cascade verification in `src/lib/consumer-styleability.spec.ts`.
+
+## Overriding Styles
+
+Every library component and directive places a single static `pui-<name>` class on its host (for example `pui-button`, `pui-table-cell`, `pui-combobox`) and reflects variants, sizes, and states through `data-*` / `aria-*` attributes. All default library styles live inside `@layer components` in `src/tailwind.css`.
+
+- **Host overrides**: add any Tailwind utility directly to the host (for example `<button puiButton class="px-6 bg-accent">`). Because Tailwind CSS 4 places utilities in `@layer utilities`, consumer utilities always win over `@layer components` without `!important`, `tailwind-merge`, or `cn()`. Never bind `[class]` on a library host.
+- **Deeper parts**: override semantic/component CSS variables on an ancestor (for example `--button-radius`, `--surface`), or target stable `pui-<name>__<part>` classes (for example `.pui-table-sort__arrow`, `.pui-button-arrows__content`) in your own CSS.
+
+## Lint Rules
+
+| Rule                                                          | Tool               | Enforces                                                                                                                                                                                    |
+| ------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@angular-eslint/prefer-on-push-component-change-detection`   | ESLint (TS)        | `ChangeDetectionStrategy.OnPush` on every component                                                                                                                                         |
+| `@angular-eslint/prefer-signals`, `prefer-output-emitter-ref` | ESLint (TS)        | Signal inputs, outputs, and queries only (no legacy decorators)                                                                                                                             |
+| `@angular-eslint/prefer-standalone` + `no-restricted-syntax`  | ESLint (TS)        | Standalone only, no `@NgModule`, no inline component `styles`/`styleUrl`                                                                                                                    |
+| `@angular-eslint/prefer-host-metadata-property`               | ESLint (TS)        | `host: {}` metadata only (no `@HostBinding` / `@HostListener`)                                                                                                                              |
+| `no-restricted-imports`                                       | ESLint (TS)        | Signal Forms only (no CVA/`NgControl`/`FormControl`/`FormsModule`), no `@angular/animations`, `src/lib/util` isolation, RxJS restricted to documented allowlist                             |
+| `pui/host-class-convention` _(custom)_                        | ESLint (TS)        | Single static `pui-*` host class, no `[class]` / `[class.*]` or raw utilities on host                                                                                                       |
+| `pui/no-tailwind-raw-values` _(custom)_                       | ESLint (TS + HTML) | No raw palette colors, color literals, `--primitive-*`, Tailwind 3 `*-opacity-*`, or arbitrary `[...]` values                                                                               |
+| `pui/no-host-class-binding-override` _(custom)_               | ESLint (HTML)      | No `[class]` bindings on `pui-*` / `pui*` component hosts in library and sample templates                                                                                                   |
+| `@angular-eslint/template/*` (a11y suite)                     | ESLint (HTML)      | `alt-text`, `click-events-have-key-events`, `elements-content`, `interactive-supports-focus`, `role-has-required-aria`, `valid-aria`, `no-autofocus`, `no-positive-tabindex`, `table-scope` |
+| `declaration-no-important`                                    | Stylelint (CSS)    | No `!important` in library CSS                                                                                                                                                              |
+| `pui/no-raw-colors` _(custom)_                                | Stylelint (CSS)    | No hex/rgb/hsl/named colors outside `--primitive-*` in theme files                                                                                                                          |
+| `pui/no-magic-numbers` _(custom)_                             | Stylelint (CSS)    | No raw `px`/`rem`/`ms`/numeric `z-index` magic numbers in `tailwind.css`                                                                                                                    |
+| `pui/component-styles-in-layer` _(custom)_                    | Stylelint (CSS)    | Library component styles only inside `@layer components` or `@layer base`                                                                                                                   |
+| `pui/token-naming` _(custom)_                                 | Stylelint (CSS)    | Kebab-case custom properties, no duplicates, `X` / `X-foreground` pairing, no `--primitive-*` in `@theme`                                                                                   |
 
 ## Switching Themes & Dark Mode
 
@@ -47,4 +73,4 @@ These rules are enforced by unit tests in `src/lib/library-conventions.spec.ts` 
 1. Add raw values (if needed) under Layer 1 (`--primitive-*`) in `theme.css`, `theme-nexplore.css`, and `theme-ktbe.css`.
 2. Add the semantic (Layer 2) or component (Layer 3) variable to `:root` and `.dark, [data-theme='dark']` in all three theme files.
 3. Expose it in `@theme inline` (or `@utility` in `tailwind.css` for z-index/duration utilities).
-4. Run `nx test practices-ui-tailwind` and `nx run practices-ui-tailwind:test-schematics` to verify theme parity and token conventions.
+4. Run `nx lint practices-ui-tailwind`, `nx test practices-ui-tailwind`, and `nx run practices-ui-tailwind:test-schematics` to verify tokens, CSS layers, and theme parity.

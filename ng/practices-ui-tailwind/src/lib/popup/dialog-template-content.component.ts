@@ -15,6 +15,7 @@ import { DialogContent } from './action-dialog.types';
             <ng-container *ngComponentOutlet="componentContent(); inputs: inputs() ?? undefined" />
         }
     `,
+    host: { class: 'pui-dialog-template-content' },
 })
 export class DialogTemplateContentComponent {
     readonly content = input<DialogContent | null>(null);

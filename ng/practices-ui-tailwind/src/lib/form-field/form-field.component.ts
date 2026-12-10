@@ -56,7 +56,7 @@ const overlayTextEmptyClassName = 'text-foreground/60';
     hostDirectives: [PuiFormFieldDirective],
     selector: 'pui-form-field',
     templateUrl: './form-field.component.html',
-    host: { class: 'block' },
+    host: { class: 'pui-form-field' },
 })
 export class PuiFormFieldComponent {
     private readonly _formFieldService = inject(FormFieldService);

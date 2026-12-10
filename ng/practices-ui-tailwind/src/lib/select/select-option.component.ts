@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     selector: 'pui-select-option',
     templateUrl: './select-option.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'pui-select-option' },
 })
 export class PuiSelectOptionComponent<T> {
     readonly item = input.required<T>();

@@ -8,14 +8,11 @@ import { CalendarPeriodItem } from '../../services/calendar-period.service';
     templateUrl: './calendar-item.component.html',
     imports: [A11yModule],
     host: {
-        '[class]': 'className',
-        '[class.max-h-8]': 'restrictSizeToCircle()',
-        '[class.max-sm:max-h-9]': 'restrictSizeToCircle()',
+        class: 'pui-calendar-item',
+        '[attr.data-circle]': "restrictSizeToCircle() ? 'true' : null",
     },
 })
 export class PuiCalendarItemComponent {
-    readonly className = 'min-w-8 min-h-7 flex flex-1 justify-stretch';
-
     readonly restrictSizeToCircle = input(false);
 
     readonly labelShort = input('');

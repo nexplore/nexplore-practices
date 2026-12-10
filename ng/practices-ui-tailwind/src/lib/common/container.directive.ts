@@ -2,6 +2,6 @@ import { Directive } from '@angular/core';
 
 @Directive({
     selector: '[puiContainer]',
-    host: { class: 'container mx-auto max-w-container-max' },
+    host: { class: 'pui-container' },
 })
 export class PuiContainerDirective {}

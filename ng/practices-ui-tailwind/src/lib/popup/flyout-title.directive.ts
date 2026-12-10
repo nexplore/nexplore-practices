@@ -14,5 +14,6 @@ export class PuiFlyoutTitleDirective {}
     selector: 'pui-flyout-title',
     template: `<ng-content />`,
     hostDirectives: [PuiFlyoutTitleDirective],
+    host: { class: 'pui-flyout-title' },
 })
 export class PuiFlyoutTitleComponent {}

@@ -7,6 +7,7 @@ import { PuiButtonDirective, Variant } from './button.directive';
     templateUrl: './button-spinner.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconSpinnerComponent],
+    host: { class: 'pui-button-spinner' },
 })
 export class PuiButtonSpinnerComponent {
     private _parentButtonDirective = inject(PuiButtonDirective);

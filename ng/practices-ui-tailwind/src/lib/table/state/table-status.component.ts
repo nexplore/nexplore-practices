@@ -27,7 +27,7 @@ import { PuiTableViewSourceDirective } from '../data-source/table-view-source.di
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe],
     host: {
-        class: 'sr-only',
+        class: 'pui-table-status',
         'aria-live': 'polite',
     },
 })

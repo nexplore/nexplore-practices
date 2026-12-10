@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     selector: 'pui-panel',
     templateUrl: './panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'block' },
+    host: { class: 'pui-panel' },
 })
 export class PuiPanelComponent {
     readonly heading = input<string | null>(null);

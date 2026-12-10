@@ -1,74 +1,64 @@
-<div
-    #trigger
-    class="bg-surface min-h-control border-l-control-invalid pr-control focus-within:outline-1 flex w-full flex-wrap items-center gap-1 rounded-none border border-solid pl-6 focus-within:rounded-sm focus-within:outline focus-within:outline-ring"
-    [class.border-destructive]="displayAsInvalid()"
-    [class.border-input]="!displayAsInvalid()"
-    [class.bg-muted]="disabled()"
-    [class.py-2]="multiple() && selectedItems().length > 0"
-    (click)="onTriggerClick()"
->
-    @if (multiple()) {
-        @for (item of selectedItems(); track keyOf(item)) {
-            <span class="bg-accent inline-flex items-center text-surface-foreground">
-                <span class="inline-block px-1">{{ labelOf(item) }}</span>
-                @if (clearable() && !disabled()) {
-                    <button
-                        type="button"
-                        tabindex="-1"
-                        class="hover:bg-surface-hover inline-flex h-full items-center px-1"
-                        [attr.aria-label]="('Practices.Labels_Select_Remove' | translate) + ' ' + labelOf(item)"
-                        (click)="remove(item, $event)"
-                    >
-                        <pui-icon-close class="h-3 w-3" aria-hidden="true" />
-                    </button>
-                }
-            </span>
-        }
+@if (multiple()) {
+    @for (item of selectedItems(); track keyOf(item)) {
+        <span class="bg-accent text-surface-foreground inline-flex items-center">
+            <span class="inline-block px-1">{{ labelOf(item) }}</span>
+            @if (clearable() && !disabled()) {
+                <button
+                    type="button"
+                    tabindex="-1"
+                    class="hover:bg-surface-hover inline-flex h-full items-center px-1"
+                    [attr.aria-label]="('Practices.Labels_Select_Remove' | translate) + ' ' + labelOf(item)"
+                    (click)="remove(item, $event)"
+                >
+                    <pui-icon-close class="h-3 w-3" aria-hidden="true" />
+                </button>
+            }
+        </span>
     }
+}
 
-    @if (isSearchable()) {
-        <input
-            #searchInput
-            ngCombobox
-            #combobox="ngCombobox"
-            type="text"
-            autocomplete="off"
-            class="h-control min-w-16 flex-1 bg-transparent text-surface-foreground outline-none placeholder:text-muted-foreground"
-            [class.h-auto]="multiple() && selectedItems().length > 0"
-            [attr.id]="inputId()"
-            [attr.placeholder]="inputPlaceholder()"
-            [attr.aria-describedby]="describedBy()"
-            [attr.aria-required]="isRequired() || null"
-            [attr.aria-invalid]="displayAsInvalid() || null"
-            [disabled]="disabled()"
-            [value]="inputText()"
-            (valueChange)="onInputValueChange($event)"
-            [(expanded)]="expanded"
-            (keydown)="onKeydown($event)"
-        />
-        <ng-container *ngTemplateOutlet="popup; context: { $implicit: combobox }" />
-    } @else {
-        <div
-            ngCombobox
-            #combobox="ngCombobox"
-            class="h-control min-w-16 flex flex-1 cursor-pointer items-center text-surface-foreground outline-none"
-            [class.h-auto]="multiple() && selectedItems().length > 0"
-            [class.text-muted-foreground]="!selectedItems().length"
-            [attr.id]="inputId()"
-            [attr.aria-describedby]="describedBy()"
-            [attr.aria-required]="isRequired() || null"
-            [attr.aria-invalid]="displayAsInvalid() || null"
-            [disabled]="disabled()"
-            [(expanded)]="expanded"
-            (keydown)="onKeydown($event)"
-        >
-            {{
-                multiple() ? (selectedItems().length ? '' : inputPlaceholder()) : selectedLabel() || inputPlaceholder()
-            }}
-        </div>
-        <ng-container *ngTemplateOutlet="popup; context: { $implicit: combobox }" />
-    }
-</div>
+@if (isSearchable()) {
+    <input
+        #searchInput
+        ngCombobox
+        #combobox="ngCombobox"
+        type="text"
+        autocomplete="off"
+        class="h-control text-surface-foreground placeholder:text-muted-foreground min-w-16 flex-1 bg-transparent outline-none"
+        [class.h-auto]="multiple() && selectedItems().length > 0"
+        [attr.id]="inputId()"
+        [attr.placeholder]="inputPlaceholder()"
+        [attr.aria-describedby]="describedBy()"
+        [attr.aria-required]="isRequired() || null"
+        [attr.aria-invalid]="displayAsInvalid() || null"
+        [disabled]="disabled()"
+        [value]="inputText()"
+        (valueChange)="onInputValueChange($event)"
+        [(expanded)]="expanded"
+        (keydown)="onKeydown($event)"
+    />
+    <ng-container *ngTemplateOutlet="popup; context: { $implicit: combobox }" />
+} @else {
+    <div
+        ngCombobox
+        #combobox="ngCombobox"
+        class="h-control text-surface-foreground flex min-w-16 flex-1 cursor-pointer items-center outline-none"
+        [class.h-auto]="multiple() && selectedItems().length > 0"
+        [class.text-muted-foreground]="!selectedItems().length"
+        [attr.id]="inputId()"
+        [attr.aria-describedby]="describedBy()"
+        [attr.aria-required]="isRequired() || null"
+        [attr.aria-invalid]="displayAsInvalid() || null"
+        [disabled]="disabled()"
+        [(expanded)]="expanded"
+        (keydown)="onKeydown($event)"
+    >
+        {{
+            multiple() ? (selectedItems().length ? '' : inputPlaceholder()) : selectedLabel() || inputPlaceholder()
+        }}
+    </div>
+    <ng-container *ngTemplateOutlet="popup; context: { $implicit: combobox }" />
+}
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">
     @if (expanded() && !isBusy() && !visibleItems().length) {
@@ -78,7 +68,7 @@
 
 <ng-template #popup let-combobox>
     <ng-template
-        [cdkConnectedOverlay]="{ origin: trigger, usePopover: 'inline', matchWidth: true }"
+        [cdkConnectedOverlay]="{ origin: _elementRef, usePopover: 'inline', matchWidth: true }"
         [cdkConnectedOverlayOpen]="expanded()"
         (overlayOutsideClick)="expanded.set(false)"
     >

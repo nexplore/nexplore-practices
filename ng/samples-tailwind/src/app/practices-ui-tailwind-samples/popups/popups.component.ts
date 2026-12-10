@@ -1,5 +1,5 @@
 import { DIALOG_DATA } from '@angular/cdk/dialog';
-import { Component, ElementRef, HostBinding, inject, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { StatusService } from '@nexplore/practices-ui';
 import {
     PuiActionDialogConfig,
@@ -23,15 +23,14 @@ import { AppModalComponent } from './modal.component';
     selector: 'app-popups',
     templateUrl: 'popups.component.html',
     imports: [PuiStatusHubComponent, PuiTeaserComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'flex flex-col gap-4' },
 })
 export class AppPopupsComponent {
     private readonly _modalService = inject(PuiModalService);
     private readonly _flyoutService = inject(PuiFlyoutService);
     private readonly _actionDialog = inject(PuiActionDialogService);
     private readonly _status = inject(StatusService);
-
-    @HostBinding('class')
-    className = 'flex flex-col gap-4';
 
     @ViewChild('openFlyoutButton', { read: ElementRef<HTMLElement>, static: true })
     protected flyoutButtonRef: ElementRef<HTMLElement>;

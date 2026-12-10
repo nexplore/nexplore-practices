@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { IconDirection, IconDirectionInput, IconSize, IconSizeInput } from './icon.interface';
-import { applyIconDirection } from './util';
+import { resolveIconRotation } from './util';
 
 describe('icon inputs', () => {
     it('accept the string values of the enums, as used by static template attributes', () => {
@@ -12,23 +12,15 @@ describe('icon inputs', () => {
         expect(size).toBe(IconSize.M);
     });
 
-    it('applyIconDirection rotates for enum members and their string values alike', () => {
-        const fromEnum = document.createElement('div');
-        const fromString = document.createElement('div');
+    it('resolveIconRotation rotates for enum members and their string values alike', () => {
+        const fromEnum = resolveIconRotation(IconDirection.LEFT, IconDirection.RIGHT);
+        const fromString = resolveIconRotation('left', 'right');
 
-        applyIconDirection(IconDirection.LEFT, IconDirection.RIGHT, fromEnum);
-        applyIconDirection('left', 'right', fromString);
-
-        expect(fromString.className).toBe(fromEnum.className);
-        expect(fromString.classList.contains('rotate-180')).toBe(true);
+        expect(fromString).toBe(fromEnum);
+        expect(fromString).toBe('180');
     });
 
-    it('applyIconDirection resets the rotation without a direction', () => {
-        const element = document.createElement('div');
-        applyIconDirection('left', 'right', element);
-
-        applyIconDirection(undefined, 'right', element);
-
-        expect(element.classList.contains('rotate-180')).toBe(false);
+    it('resolveIconRotation returns null without a direction', () => {
+        expect(resolveIconRotation(undefined, 'right')).toBeNull();
     });
 });

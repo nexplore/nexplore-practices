@@ -18,6 +18,7 @@ type PuiBreadcrumb = { route: PuiMetaRouteMatch & { active: boolean }; title: st
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiBreadcrumbItemComponent],
     host: {
+        class: 'pui-breadcrumb',
         role: 'navigation',
         '[attr.aria-label]': 'ariaLabel',
     },

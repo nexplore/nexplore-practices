@@ -4,6 +4,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-calendar-toolbar',
     templateUrl: './calendar-toolbar.component.html',
-    host: { class: 'flex items-center justify-between gap-1' },
+    host: { class: 'pui-calendar-toolbar' },
 })
 export class PuiCalendarToolbarComponent {}

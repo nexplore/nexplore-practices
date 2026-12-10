@@ -6,6 +6,7 @@ import { FORM_CONFIG } from '../form/form.config';
     selector: 'pui-readonly-label-value',
     templateUrl: './readonly-label-value.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'pui-readonly-label-value' },
 })
 export class PuiReadonlyLabelValueComponent {
     private readonly _config = inject(FORM_CONFIG, { optional: true });

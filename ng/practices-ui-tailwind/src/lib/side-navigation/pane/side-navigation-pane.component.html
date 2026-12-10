@@ -42,7 +42,12 @@
         <div class="min-w-60 py-4" #contentRef role="list">
             <ng-content />
         </div>
-        <div class="mt-auto px-10 pb-10" (click)="onClickFooter($event)">
+        <div
+            class="mt-auto px-10 pb-10"
+            tabindex="-1"
+            (click)="onClickFooter($event)"
+            (keydown.enter)="onClickFooter($event)"
+        >
             <ng-content select="pui-footer, [puiFooter]" />
         </div>
     </div>

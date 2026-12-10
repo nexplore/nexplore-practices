@@ -11,6 +11,7 @@ export interface PuiTabSelectionItem {
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconArrowComponent],
+    host: { class: 'pui-tabs' },
 })
 export class PuiTabsComponent implements OnInit {
     readonly items = input<PuiTabSelectionItem[]>([]);
