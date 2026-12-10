@@ -50,13 +50,16 @@ export class PuiTableFooterCellDefDirective {
  * Declarative column definition block for dynamic or reusable table layouts.
  *
  * Pair with `puiTableHeaderCellDef`, `puiTableCellDef`, and optional `puiTableFooterCellDef` templates,
- * then render selected columns via `table.resolveColumns(displayedColumns())`.
+ * then render via `pui-data-table` or manually with `table.resolveColumns(displayedColumns())`.
  */
 @Directive({
     selector: '[puiTableColumnDef]',
 })
 export class PuiTableColumnDefDirective {
     readonly name = input.required<string>({ alias: 'puiTableColumnDef' });
+
+    /** Optional static header label used when no `puiTableHeaderCellDef` template is provided. */
+    readonly label = input<string | undefined>(undefined);
 
     readonly field = input<TableColumnItem<any> | undefined>(undefined);
 
@@ -69,6 +72,9 @@ export class PuiTableColumnDefDirective {
     readonly noPadding = input(false, { transform: booleanAttribute });
 
     readonly size = input<CssGridSize | undefined>(undefined);
+
+    /** Optional column span applied to body cells for this column (e.g. `2` or `'full'`). */
+    readonly colspan = input<number | string | undefined>(undefined);
 
     readonly headerClass = input('');
 

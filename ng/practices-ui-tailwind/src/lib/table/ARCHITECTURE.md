@@ -1,6 +1,6 @@
 # Table Architecture
 
-The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, OnPush, signal-based building blocks layered over native HTML table elements (`<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<caption>`, `<tr>`, `<th>`, `<td>`). There is no monolithic table wrapper with hidden template slots.
+The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, OnPush, signal-based building blocks layered over native HTML table elements (`<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<caption>`, `<tr>`, `<th>`, `<td>`), with an optional composable `<pui-data-table>` shell on top for concise common-case syntax.
 
 ## Layers
 
@@ -35,11 +35,31 @@ The table in `@nexplore/practices-ui-tailwind` is built from small, standalone, 
     - `pui-table-pagination-infinite-scroll`.
 
 7. **CSS Grid layout & sticky header/footer (opt-in)**
-    - Set `[useGridLayout]="true"` on `table[puiTable]` to switch the table to CSS grid with subgrid rows (driven by `--pui-table-cols-template` from `th[puiTableHead]`'s `[size]` input or Tailwind width classes, overridable via `grid-cols-*`).
-    - `[useStickyHeader]` / `[useStickyFooter]` on `table[puiTable]` (or per-element `[sticky]` on `thead[puiTableHeader]` / `tfoot[puiTableFooter]`) keep headers and footers pinned inside scroll containers such as a scrollable `pui-modal` (`[enableContentScroll]="true"`).
+    - Set `[useGridLayout]="true"` on `table[puiTable]` (or `layout="grid"` on `<pui-data-table>`) to switch the table to CSS grid with subgrid rows (driven by `--pui-table-cols-template` from `th[puiTableHead]`'s `[size]` input or Tailwind width classes, overridable via `grid-cols-*`).
+    - `[useStickyHeader]` / `[useStickyFooter]` on `table[puiTable]` (or `[stickyHeader]` / `[stickyFooter]` on `<pui-data-table>`, or per-element `[sticky]` on `thead[puiTableHeader]` / `tfoot[puiTableFooter]`) keep headers and footers pinned inside scroll containers such as a scrollable `pui-modal` (`[enableContentScroll]="true"`).
     - `td[puiTableCell][colspan]` mirrors native `colspan` and sets `--pui-colspan` (use `colspan="full"` or `>= 100` for full-width rows in grid layout).
 
-## Composition example
+8. **Composable high-level shell (`pui-data-table`)**
+    - Built directly on top of the directives above, `puiTableColumnDef`, and `puiTableViewSource` (zero duplicated logic).
+    - Flat signal inputs (`data` / `tableViewSource`, `columns`, `layout`, `stickyHeader`, `stickyFooter`, `sortable`, `selectable`, `paginate`, `rowActionTrigger`, etc.) replace repetitive boilerplate.
+    - Every region stays overridable via content children or `ng-template` slots (`[puiDataTableToolbar]`, `[puiDataTableCaption]`, `[puiDataTableEmpty]`, `[puiDataTableLoading]`, `[puiDataTableStatus]`, `[puiDataTablePagination]` or `<pui-table-pagination>`, `[puiDataTableFooter]`, `[puiDataTableRowActions]`, `[puiDataTableSelectionHeader]`, `[puiDataTableSelectionCell]`).
+
+## Directives vs `pui-data-table`
+
+- **Use `pui-data-table`** for standard data tables (static array or `TableViewSource`, sorting, single/multi selection, pagination, row actions, sticky CSS grid layout). You get concise column declarations with sensible defaults and can override any slot without leaving the component.
+- **Use raw `puiTable*` directives** when you need custom table structure that does not fit a uniform column list: multi-row or grouped headers, per-row `colspan` / `rowspan` variations, custom cell borders per row, expandable detail rows, or custom markup directly on `<tr>` / `<th>` / `<td>`.
+
+```html
+<!-- High-level pui-data-table -->
+<pui-data-table [tableViewSource]="source" [trackBy]="trackById" selectable="multi" [paginate]="true">
+    <ng-container puiTableColumnDef="name" />
+    <ng-container puiTableColumnDef="created">
+        <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
+    </ng-container>
+</pui-data-table>
+```
+
+## Raw directives composition example
 
 ```html
 <div [puiTableViewSource]="source" #vs="puiTableViewSource">

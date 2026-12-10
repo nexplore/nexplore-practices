@@ -1,0 +1,229 @@
+@if (toolbarSlot()) {
+    <div class="mb-3">
+        <ng-content select="[puiDataTableToolbar]" />
+    </div>
+}
+
+<ng-template #footerExtras>
+    @if (hasCustomPagination()) {
+        <ng-content select="[puiDataTablePagination], pui-table-pagination, pui-table-pagination-infinite-scroll" />
+    } @else if (showDefaultPagination()) {
+        <pui-table-pagination [pageSize]="pageSize()" [showFirstAndLastPageButton]="showFirstAndLastPageButton()">
+            <pui-table-page-size />
+        </pui-table-pagination>
+    }
+    @if (footerSlot()) {
+        <ng-content select="[puiDataTableFooter]" />
+    }
+</ng-template>
+
+<table
+    puiTable
+    [class]="tableClass()"
+    [useGridLayout]="layout() === 'grid'"
+    [useStickyHeader]="stickyHeader()"
+    [useStickyFooter]="stickyFooter()"
+    [showBusyAnimation]="showBusyAnimation()"
+    [selectionMode]="effectiveSelectionMode()"
+    [selectionComparisonKey]="selectionComparisonKey()"
+    [useClickableRows]="resolvedUseClickableRows()"
+    [selectAll]="selectAll()"
+    [(selectedItem)]="selectedItem"
+    [(selectedItems)]="selectedItems"
+    (selectAllChange)="selectAllChange.emit($event)"
+    (selectAllIndeterminate)="selectAllIndeterminate.emit($event)"
+>
+    @if (captionDef(); as customCaption) {
+        <caption puiTableCaption>
+            <ng-container *ngTemplateOutlet="customCaption.template" />
+        </caption>
+    } @else if (caption(); as captionText) {
+        <caption puiTableCaption>
+            {{
+                captionText
+            }}
+        </caption>
+    }
+
+    <thead puiTableHeader>
+        <tr puiTableRow>
+            @if (showSelectionColumn()) {
+                <th puiTableHead [noPadding]="true" size="auto">
+                    @if (selectionHeaderDef(); as customHeader) {
+                        <ng-container
+                            *ngTemplateOutlet="
+                                customHeader.template;
+                                context: { $implicit: selectionDirective() ?? null }
+                            "
+                        />
+                    } @else if (effectiveSelectionMode() === 'multi') {
+                        <pui-table-selection-checkbox />
+                    }
+                </th>
+            }
+
+            @for (col of displayedColumns(); track col.name()) {
+                <th
+                    puiTableHead
+                    [align]="col.align()"
+                    [noPadding]="col.noPadding()"
+                    [size]="col.size()"
+                    [class]="col.headerClass()"
+                >
+                    @if (isColumnSortable(col)) {
+                        @if (hasViewSource()) {
+                            <pui-table-sort
+                                [column]="resolveColumnField(col) ?? col.name()"
+                                [sortable]="true"
+                                [columnLabel]="col.label()"
+                            >
+                                @if (col.headerCellDef(); as headerDef) {
+                                    <ng-container *ngTemplateOutlet="headerDef.template; context: { $implicit: col }" />
+                                }
+                            </pui-table-sort>
+                        } @else {
+                            <pui-table-sort
+                                [sortable]="true"
+                                [sortDirection]="sortColumn() === col.name() ? sortDirection() : null"
+                                (sortDirectionChange)="onStandaloneSort(col.name(), $event)"
+                            >
+                                @if (col.headerCellDef(); as headerDef) {
+                                    <ng-container *ngTemplateOutlet="headerDef.template; context: { $implicit: col }" />
+                                } @else {
+                                    {{ col.label() ?? col.name() }}
+                                }
+                            </pui-table-sort>
+                        }
+                    } @else if (col.headerCellDef(); as headerDef) {
+                        <ng-container *ngTemplateOutlet="headerDef.template; context: { $implicit: col }" />
+                    } @else if (col.label(); as staticLabel) {
+                        {{ staticLabel }}
+                    } @else if (resolveColumnField(col); as colField) {
+                        <pui-table-column-label [column]="colField" />
+                    } @else {
+                        {{ col.name() }}
+                    }
+                </th>
+            }
+
+            @if (rowActionsDef()) {
+                <th puiTableHead [size]="actionsSize()">{{ actionsLabel() }}</th>
+            }
+        </tr>
+    </thead>
+
+    <tbody puiTableBody>
+        @for (item of rows(); track trackBy()($index, item); let i = $index) {
+            <tr
+                puiTableRow
+                [selectable]="isSelectable() ? item : false"
+                puiTableRowActionTrigger
+                [puiTableRowActionTriggerDisabled]="!rowActionTrigger()"
+            >
+                @if (showSelectionColumn()) {
+                    <td puiTableCell [noPadding]="true">
+                        @if (selectionCellDef(); as customCell) {
+                            <ng-container
+                                *ngTemplateOutlet="customCell.template; context: { $implicit: item, index: i }"
+                            />
+                        } @else {
+                            <pui-table-selection-checkbox />
+                        }
+                    </td>
+                }
+
+                @for (col of displayedColumns(); track col.name()) {
+                    <td
+                        puiTableCell
+                        [align]="col.align()"
+                        [noPadding]="col.noPadding()"
+                        [colspan]="col.colspan()"
+                        [class]="col.cellClass()"
+                    >
+                        @if (col.cellDef(); as cellDef) {
+                            <ng-container
+                                *ngTemplateOutlet="
+                                    cellDef.template;
+                                    context: { $implicit: item, index: i, column: col }
+                                "
+                            />
+                        } @else {
+                            {{ readCellValue(item, col.name()) }}
+                        }
+                    </td>
+                }
+
+                @if (rowActionsDef(); as actions) {
+                    <td puiTableCell>
+                        <ng-container *ngTemplateOutlet="actions.template; context: { $implicit: item, index: i }" />
+                    </td>
+                }
+            </tr>
+        }
+
+        @if (showLoading()) {
+            <tr puiTableRow [borderBottom]="false">
+                <td puiTableCell [noPadding]="true" colspan="full">
+                    @if (loadingDef(); as customLoading) {
+                        <ng-container *ngTemplateOutlet="customLoading.template" />
+                    } @else {
+                        <pui-table-loading />
+                    }
+                </td>
+            </tr>
+        }
+
+        @if (showEmpty()) {
+            <tr puiTableRow [borderBottom]="false">
+                <td puiTableCell [noPadding]="true" colspan="full">
+                    @if (emptyDef(); as customEmpty) {
+                        <ng-container *ngTemplateOutlet="customEmpty.template" />
+                    } @else {
+                        <pui-table-empty [message]="noItemsMessage()" />
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+
+    @if (hasTfoot()) {
+        <tfoot puiTableFooter>
+            @if (hasColumnFooter()) {
+                <tr puiTableRow [borderBottom]="false" class="bg-accent">
+                    @if (showSelectionColumn()) {
+                        <td puiTableCell [noPadding]="true"></td>
+                    }
+                    @for (col of displayedColumns(); track col.name()) {
+                        <td puiTableCell [align]="col.align()" [noPadding]="col.noPadding()" [colspan]="col.colspan()">
+                            @if (col.footerCellDef(); as footerDef) {
+                                <ng-container *ngTemplateOutlet="footerDef.template; context: { $implicit: col }" />
+                            }
+                        </td>
+                    }
+                    @if (rowActionsDef()) {
+                        <td puiTableCell></td>
+                    }
+                </tr>
+            }
+            @if (hasFooterExtras() && renderExtrasInTfoot()) {
+                <tr puiTableRow [borderBottom]="false">
+                    <td puiTableCell colspan="full">
+                        <ng-container *ngTemplateOutlet="footerExtras" />
+                    </td>
+                </tr>
+            }
+        </tfoot>
+    }
+</table>
+
+@if (hasFooterExtras() && !renderExtrasInTfoot()) {
+    <div puiTableFooter>
+        <ng-container *ngTemplateOutlet="footerExtras" />
+    </div>
+}
+
+@if (statusDef(); as customStatus) {
+    <ng-container *ngTemplateOutlet="customStatus.template; context: { $implicit: viewSource }" />
+} @else if (hasViewSource()) {
+    <pui-table-status [noItemsMessage]="noItemsMessage()" />
+}

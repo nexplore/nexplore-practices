@@ -1,12 +1,12 @@
-import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IQueryParamsWithFilter, OrderDirection } from '@nexplore/practices-ui';
 import {
     PuiCheckboxComponent,
+    PuiDataTableComponent,
+    PuiDataTableFooterDirective,
     PuiIconArrowComponent,
-    PuiSelectableDirective,
     PuiSelectAllIndeterminateEvent,
-    PuiSelectionDirective,
     PuiTableBodyDirective,
     PuiTableCellDefDirective,
     PuiTableCellDirective,
@@ -16,7 +16,6 @@ import {
     PuiTableDirective,
     PuiTableFooterDirective,
     PuiTableHeadDirective,
-    PuiTableHeaderCellDefDirective,
     PuiTableHeaderDirective,
     PuiTableHoverEmphasisDirective,
     PuiTableLoadingComponent,
@@ -26,9 +25,6 @@ import {
     PuiTableRowActionDirective,
     PuiTableRowActionTriggerDirective,
     PuiTableRowDirective,
-    PuiTableSelectableDirective,
-    PuiTableSelectionCheckboxComponent,
-    PuiTableSelectionDirective,
     PuiTableSortButtonComponent,
     PuiTableStatusComponent,
     PuiTableViewSourceDirective,
@@ -104,6 +100,8 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     selector: 'app-tables',
     templateUrl: './tables.component.html',
     imports: [
+        PuiDataTableComponent,
+        PuiDataTableFooterDirective,
         PuiTableDirective,
         PuiTableHeaderDirective,
         PuiTableBodyDirective,
@@ -115,16 +113,10 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
         PuiTableSortButtonComponent,
         PuiTableColumnLabelComponent,
         PuiTableColumnDefDirective,
-        PuiTableHeaderCellDefDirective,
         PuiTableCellDefDirective,
         PuiTableLoadingComponent,
         PuiTableStatusComponent,
         PuiTableHoverEmphasisDirective,
-        PuiSelectionDirective,
-        PuiSelectableDirective,
-        PuiTableSelectableDirective,
-        PuiTableSelectionDirective,
-        PuiTableSelectionCheckboxComponent,
         PuiTablePaginationComponent,
         PuiTablePageSizeComponent,
         PuiTablePaginationInfiniteScrollComponent,
@@ -137,11 +129,12 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
         TableExampleComponent,
         AsyncPipe,
         DatePipe,
-        NgTemplateOutlet,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablesComponent {
+    readonly trackById = (_index: number, item: SampleModel) => item.id;
+
     tableSource1 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],

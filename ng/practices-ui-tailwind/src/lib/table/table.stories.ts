@@ -23,6 +23,19 @@ import {
 } from './column-def/table-column-def.directive';
 import { PuiTableColumnLabelComponent } from './column-label/table-column-label.component';
 import { PuiTableViewSourceDirective } from './data-source/table-view-source.directive';
+import {
+    PuiDataTableCaptionDefDirective,
+    PuiDataTableEmptyDefDirective,
+    PuiDataTableFooterDirective,
+    PuiDataTableLoadingDefDirective,
+    PuiDataTablePaginationDirective,
+    PuiDataTableRowActionsDefDirective,
+    PuiDataTableSelectionCellDefDirective,
+    PuiDataTableSelectionHeaderDefDirective,
+    PuiDataTableStatusDefDirective,
+    PuiDataTableToolbarDirective,
+} from './data-table/data-table-slots.directive';
+import { PuiDataTableComponent } from './data-table/data-table.component';
 import { PuiTableFooterDirective } from './footer/table-footer.directive';
 import { PuiTableHeadDirective } from './head/table-head.directive';
 import { PuiTableHeaderDirective } from './header/table-header.directive';
@@ -105,6 +118,17 @@ const meta: Meta<Args> = {
                 PuiTableRowActionDirective,
                 PuiTableRowActionTriggerDirective,
                 PuiTableColActionsComponent,
+                PuiDataTableComponent,
+                PuiDataTableToolbarDirective,
+                PuiDataTablePaginationDirective,
+                PuiDataTableFooterDirective,
+                PuiDataTableCaptionDefDirective,
+                PuiDataTableEmptyDefDirective,
+                PuiDataTableLoadingDefDirective,
+                PuiDataTableStatusDefDirective,
+                PuiDataTableRowActionsDefDirective,
+                PuiDataTableSelectionHeaderDefDirective,
+                PuiDataTableSelectionCellDefDirective,
                 PuiButtonDirective,
             ],
         }),
@@ -682,5 +706,151 @@ export const TableWithGridLayoutAndStickyHeaderAndFooter: Story = {
                 </tfoot>
             </table>
         </div>`,
+    }),
+};
+
+export const SameTableThreeWays: Story = {
+    render: () => {
+        const makeSource = () =>
+            new TableViewSource<SampleModel>(
+                {
+                    columns: {
+                        id: { sortable: false },
+                        name: { sortable: true },
+                        created: { sortable: true },
+                    },
+                },
+                defaultLoadFn(25),
+                { orderings: [{ field: 'name', direction: OrderDirection.Asc }] },
+            );
+        return {
+            props: {
+                rawSource: makeSource(),
+                dataTableSource: makeSource(),
+                gridSource: makeSource(),
+                trackById: (_i: number, item: SampleModel) => item.id,
+            },
+            template: `
+            <div class="grid grid-cols-1 gap-8 xl:grid-cols-3">
+                <section class="flex flex-col gap-3">
+                    <h3 class="text-base font-medium">1. Raw directives</h3>
+                    <div [puiTableViewSource]="rawSource" #vs="puiTableViewSource">
+                        <table puiTable class="w-full" selectionMode="multi">
+                            <thead puiTableHeader>
+                                <tr puiTableRow>
+                                    <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
+                                    <th puiTableHead><pui-table-column-label [column]="rawSource.columns.id" /></th>
+                                    <th puiTableHead><pui-table-sort [column]="rawSource.columns.name" /></th>
+                                    <th puiTableHead><pui-table-sort [column]="rawSource.columns.created" /></th>
+                                </tr>
+                            </thead>
+                            <tbody puiTableBody>
+                                @for (item of vs.items(); track item.id) {
+                                    <tr puiTableRow [selectable]="item">
+                                        <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
+                                        <td puiTableCell>{{ item.id }}</td>
+                                        <td puiTableCell>{{ item.name }}</td>
+                                        <td puiTableCell>{{ item.created | date }}</td>
+                                    </tr>
+                                }
+                                @if (vs.busyAndNoItems()) {
+                                    <tr puiTableRow [borderBottom]="false">
+                                        <td puiTableCell [noPadding]="true" colspan="full"><pui-table-loading /></td>
+                                    </tr>
+                                }
+                                @if (vs.busy() === false && vs.noItems() === true) {
+                                    <tr puiTableRow [borderBottom]="false">
+                                        <td puiTableCell [noPadding]="true" colspan="full"><pui-table-empty /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <div puiTableFooter>
+                            <pui-table-pagination [pageSize]="5">
+                                <pui-table-page-size />
+                            </pui-table-pagination>
+                        </div>
+                        <pui-table-status />
+                    </div>
+                </section>
+
+                <section class="flex flex-col gap-3">
+                    <h3 class="text-base font-medium">2. pui-data-table (table)</h3>
+                    <pui-data-table
+                        [tableViewSource]="dataTableSource"
+                        [trackBy]="trackById"
+                        selectable="multi"
+                        [paginate]="true"
+                        [pageSize]="5"
+                    >
+                        <ng-container puiTableColumnDef="id" />
+                        <ng-container puiTableColumnDef="name" />
+                        <ng-container puiTableColumnDef="created">
+                            <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
+                        </ng-container>
+                    </pui-data-table>
+                </section>
+
+                <section class="flex flex-col gap-3">
+                    <h3 class="text-base font-medium">3. pui-data-table (layout="grid")</h3>
+                    <div class="max-h-96 overflow-auto">
+                        <pui-data-table
+                            [tableViewSource]="gridSource"
+                            [trackBy]="trackById"
+                            layout="grid"
+                            [stickyHeader]="true"
+                            [stickyFooter]="true"
+                            selectable="multi"
+                            [paginate]="true"
+                            [pageSize]="10"
+                        >
+                            <ng-container puiTableColumnDef="id" size="auto" />
+                            <ng-container puiTableColumnDef="name" size="1fr" />
+                            <ng-container puiTableColumnDef="created" size="minmax(7rem, auto)">
+                                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
+                            </ng-container>
+                        </pui-data-table>
+                    </div>
+                </section>
+            </div>`,
+        };
+    },
+};
+
+export const DataTableWithSlotOverrides: Story = {
+    render: () => ({
+        props: {
+            items: sampleData(5),
+            trackById: (_i: number, item: SampleModel) => item.id,
+        },
+        template: `
+        <pui-data-table
+            [data]="items"
+            [trackBy]="trackById"
+            [sortable]="true"
+            selectable="single"
+            actionsLabel="Actions"
+        >
+            <div puiDataTableToolbar class="flex items-center justify-between">
+                <span class="text-sm text-foreground-muted">Showing {{ items.length }} entries</span>
+                <button puiButton size="small" type="button">Add entry</button>
+            </div>
+
+            <ng-template puiDataTableCaption>Custom caption slot</ng-template>
+
+            <ng-container puiTableColumnDef="id" label="ID" [sortable]="false" size="4rem">
+                <ng-template puiTableFooterCellDef>Total</ng-template>
+            </ng-container>
+            <ng-container puiTableColumnDef="name" label="Name">
+                <ng-template puiTableFooterCellDef>{{ items.length }} rows</ng-template>
+            </ng-container>
+            <ng-container puiTableColumnDef="created" label="Created" align="right">
+                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
+            </ng-container>
+
+            <ng-template puiDataTableRowActions let-item>
+                <button puiButton size="small" variant="default" type="button">Edit #{{ item.id }}</button>
+            </ng-template>
+        </pui-data-table>`,
     }),
 };

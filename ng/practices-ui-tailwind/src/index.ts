@@ -56,6 +56,8 @@ export * from './lib/table/col-actions/table-col-actions.component';
 export * from './lib/table/column-def/table-column-def.directive';
 export * from './lib/table/column-label/table-column-label.component';
 export * from './lib/table/data-source/table-view-source.directive';
+export * from './lib/table/data-table/data-table-slots.directive';
+export * from './lib/table/data-table/data-table.component';
 export * from './lib/table/footer/table-footer.directive';
 export * from './lib/table/head/table-head.directive';
 export * from './lib/table/header/table-header.directive';

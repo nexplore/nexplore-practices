@@ -5,28 +5,18 @@ import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { IListResult, tableViewSource } from '@nexplore/practices-ng-list-view-source';
 import { DestroyService } from '@nexplore/practices-ui';
 import {
+    PuiDataTableComponent,
     PuiFormFieldComponent,
     PuiIconEnumerationComponent,
     PuiInputDirective,
     PuiLabelDirective,
     PuiModalService,
     PuiSelectDirective,
-    PuiTableBodyDirective,
-    PuiTableCellDirective,
-    PuiTableDirective,
-    PuiTableEmptyComponent,
-    PuiTableFooterDirective,
-    PuiTableHeadDirective,
-    PuiTableHeaderDirective,
-    PuiTableLoadingComponent,
+    PuiTableCellDefDirective,
+    PuiTableColumnDefDirective,
     PuiTablePageSizeComponent,
     PuiTablePaginationComponent,
     PuiTableRowActionDirective,
-    PuiTableRowActionTriggerDirective,
-    PuiTableRowDirective,
-    PuiTableSortButtonComponent,
-    PuiTableStatusComponent,
-    PuiTableViewSourceDirective,
 } from '@nexplore/practices-ui-tailwind';
 import { tableSampleLoadFn } from '../tables.component';
 import { AppTableDetailModalComponent } from './detail-modal.component';
@@ -61,22 +51,12 @@ interface SampleListFilter {
         PuiLabelDirective,
         PuiInputDirective,
         PuiSelectDirective,
-        PuiTableDirective,
-        PuiTableHeaderDirective,
-        PuiTableBodyDirective,
-        PuiTableFooterDirective,
-        PuiTableHeadDirective,
-        PuiTableRowDirective,
-        PuiTableCellDirective,
-        PuiTableViewSourceDirective,
-        PuiTableSortButtonComponent,
-        PuiTableEmptyComponent,
-        PuiTableLoadingComponent,
-        PuiTableStatusComponent,
+        PuiDataTableComponent,
+        PuiTableColumnDefDirective,
+        PuiTableCellDefDirective,
         PuiTablePaginationComponent,
         PuiTablePageSizeComponent,
         PuiTableRowActionDirective,
-        PuiTableRowActionTriggerDirective,
         PuiIconEnumerationComponent,
         DialogModule,
     ],
@@ -128,6 +108,8 @@ export class TableExampleComponent {
             untracked(() => this.itemSource.filter(filter));
         });
     }
+
+    protected readonly trackById = (_index: number, item: SampleListEntry) => item.id;
 
     protected openModal(item: SampleListEntry): void {
         this._modalService.open(AppTableDetailModalComponent, {

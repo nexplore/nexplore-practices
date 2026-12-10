@@ -105,83 +105,48 @@
 
         <h2 id="table-selectable" class="mb-4 mt-12">Selectable Table</h2>
 
-        <div [puiTableViewSource]="tableSource2" #vs2="puiTableViewSource">
-            <table puiTable class="w-full" selectionMode="single" [(selectedItem)]="selectedItem2">
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource2.columns.id" /></th>
-                        <th puiTableHead class="w-full">
-                            <pui-table-sort [column]="tableSource2.columns.name" />
-                        </th>
-                        <th puiTableHead class="min-w-32">
-                            <pui-table-sort [column]="tableSource2.columns.created" />
-                        </th>
-                        <th puiTableHead>Actions</th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs2.items(); track item.id) {
-                        <tr puiTableRow [selectable]="item">
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                            <td puiTableCell></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter>
+        <pui-data-table
+            [tableViewSource]="tableSource2"
+            [trackBy]="trackById"
+            selectable="single"
+            [(selectedItem)]="selectedItem2"
+        >
+            <ng-container puiTableColumnDef="id" [sortable]="false" />
+            <ng-container puiTableColumnDef="name" headerClass="w-full" />
+            <ng-container puiTableColumnDef="created" headerClass="min-w-32">
+                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
+            </ng-container>
+            <div puiDataTableFooter>
                 <h3>Selected: {{ selectedItem2()?.name ?? 'None' }}</h3>
             </div>
-        </div>
+        </pui-data-table>
 
         <h2 id="table-with-multiselect" class="mb-4 mt-12">Multi-Select Table (with paging)</h2>
 
-        <div [puiTableViewSource]="tableSource3" #vs3="puiTableViewSource">
-            <table
-                puiTable
-                class="w-full"
-                selectionMode="multi"
-                selectionComparisonKey="id"
-                [useClickableRows]="useClickableRows3()"
-                [(selectedItems)]="selectedItems3"
-                (selectAllChange)="onSelectAll($event)"
-                (selectAllIndeterminate)="onSelectAllIndeterminate($event)"
-            >
-                <thead puiTableHeader>
-                    <tr puiTableRow>
-                        <th puiTableHead [noPadding]="true"><pui-table-selection-checkbox /></th>
-                        <th puiTableHead><pui-table-column-label [column]="tableSource3.columns.id" /></th>
-                        <th puiTableHead class="w-full">
-                            <pui-table-sort [column]="tableSource3.columns.name" />
-                        </th>
-                        <th puiTableHead class="min-w-32">
-                            <pui-table-sort [column]="tableSource3.columns.created" />
-                        </th>
-                        <th puiTableHead>Actions</th>
-                    </tr>
-                </thead>
-                <tbody puiTableBody>
-                    @for (item of vs3.items(); track item.id) {
-                        <tr puiTableRow [selectable]="item">
-                            <td puiTableCell [noPadding]="true"><pui-table-selection-checkbox /></td>
-                            <td puiTableCell>{{ item.id }}</td>
-                            <td puiTableCell>{{ item.name }}</td>
-                            <td puiTableCell>{{ item.created | date }}</td>
-                            <td puiTableCell></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div puiTableFooter class="flex flex-col gap-2">
-                <pui-table-pagination [showFirstAndLastPageButton]="true" [pageSize]="5" />
+        <pui-data-table
+            [tableViewSource]="tableSource3"
+            [trackBy]="trackById"
+            selectable="multi"
+            selectionComparisonKey="id"
+            [useClickableRows]="useClickableRows3()"
+            [(selectedItems)]="selectedItems3"
+            (selectAllChange)="onSelectAll($event)"
+            (selectAllIndeterminate)="onSelectAllIndeterminate($event)"
+        >
+            <ng-container puiTableColumnDef="id" [sortable]="false" />
+            <ng-container puiTableColumnDef="name" headerClass="w-full" />
+            <ng-container puiTableColumnDef="created" headerClass="min-w-32">
+                <ng-template puiTableCellDef let-item>{{ item.created | date }}</ng-template>
+            </ng-container>
+            <pui-table-pagination [showFirstAndLastPageButton]="true" [pageSize]="5" />
+            <div puiDataTableFooter class="mt-2 flex flex-col gap-2">
                 <h3>{{ selectedItems3()?.length ?? 0 }} items selected</h3>
                 @if (isAllSelected() !== null) {
                     <p>All items selected: {{ isAllSelectedIndeterminate() ?? isAllSelected() }}</p>
                 }
                 <pui-checkbox label="useClickableRows" [inline]="true" [(checked)]="useClickableRows3" />
             </div>
-        </div>
+        </pui-data-table>
 
         <h2 id="table-with-paging" class="mb-4 mt-12">Table with Paging</h2>
 
