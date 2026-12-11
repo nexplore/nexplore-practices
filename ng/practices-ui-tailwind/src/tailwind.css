@@ -24,6 +24,7 @@
 @import './lib/header/header.css';
 @import './lib/icons/icons.css';
 @import './lib/popup/popup.css';
+@import './lib/shell/shell.css';
 @import './lib/side-navigation/side-navigation.css';
 @import './lib/side-overlay-panel/side-overlay-panel.css';
 @import './lib/timeline/timeline.css';

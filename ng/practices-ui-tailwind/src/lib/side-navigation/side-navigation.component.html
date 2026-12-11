@@ -32,11 +32,9 @@
                 style="scroll-snap-align: start"
                 role="navigation"
                 [hidden]="isMobileBreakpoint() && !last"
-                class="{{
-                    pane.comparableKey === activeSidePane()?.comparableKey || noOverlay()
-                        ? ''
-                        : 'max-lg:max-h-screen max-lg:max-w-screen max-lg:min-w-screen max-lg:overflow-hidden'
-                }}"
+                [attr.data-inactive]="
+                    pane.comparableKey === activeSidePane()?.comparableKey || noOverlay() ? null : 'true'
+                "
             >
                 @if (pane.parents.length === 0) {
                     <div puiHeader class="sticky top-4">

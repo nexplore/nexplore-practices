@@ -3,6 +3,9 @@
     .pui-side-navigation-item {
         @apply bg-surface flex items-center gap-2 outline-hidden;
     }
+    .pui-side-navigation-pane[data-inactive='true'] {
+        @apply max-lg:max-h-screen max-lg:max-w-screen max-lg:min-w-screen max-lg:overflow-hidden;
+    }
     @media (max-width: 1180px) {
         .pui-side-navigation [data-subtle-scroll-container]::-webkit-scrollbar {
             height: 0;

@@ -220,24 +220,26 @@ const noHostClassBindingOverrideRule = {
         schema: [],
     },
     create(context) {
-        return {
-            Element$1(el) {
-                const isPuiElement = typeof el.name === 'string' && el.name.startsWith('pui-');
-                const hasPuiDirective =
-                    (el.attributes || []).some((a) => /^pui[A-Z]/.test(a.name)) ||
-                    (el.inputs || []).some((i) => /^pui[A-Z]/.test(i.name));
+        const checkElement = (el) => {
+            const isPuiElement = typeof el.name === 'string' && el.name.startsWith('pui-');
+            const hasPuiDirective =
+                (el.attributes || []).some((a) => /^pui[A-Z]/.test(a.name)) ||
+                (el.inputs || []).some((i) => /^pui[A-Z]/.test(i.name));
 
-                if (!isPuiElement && !hasPuiDirective) return;
+            if (!isPuiElement && !hasPuiDirective) return;
 
-                for (const input of el.inputs || []) {
-                    if (input.name === 'class') {
-                        context.report({
-                            node: input,
-                            message: `Avoid '[class]' on <${el.name}> because it overwrites library host classes. Use static utility classes or '[class.x]' instead.`,
-                        });
-                    }
+            for (const input of el.inputs || []) {
+                if (input.name === 'class') {
+                    context.report({
+                        node: input,
+                        message: `Avoid '[class]' on <${el.name}> because it overwrites library host classes. Use static utility classes or '[class.x]' instead.`,
+                    });
                 }
-            },
+            }
+        };
+        return {
+            Element: checkElement,
+            Element$1: checkElement,
         };
     },
 };
