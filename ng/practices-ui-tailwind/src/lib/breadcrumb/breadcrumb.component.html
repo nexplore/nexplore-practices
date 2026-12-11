@@ -1,0 +1,37 @@
+<ol role="list" class="pui-breadcrumb__list">
+    @for (item of items(); let last = $last; track $index) {
+        <pui-breadcrumb-item
+            [routerLink]="item.routerLink"
+            [href]="item.href"
+            [rel]="item.rel"
+            [target]="item.target"
+            [hasHomeIcon]="item.isHome ?? null"
+            [active]="item.active ?? last"
+        >
+            @if (item.label) {
+                {{ item.label }}
+            }
+        </pui-breadcrumb-item>
+    }
+    @if (useRouterConfig()) {
+        @for (breadcrumb of breadcrumbs(); let first = $first; let last = $last; track breadcrumb.route) {
+            @let route = breadcrumb.route;
+            @if (((first && alwaysShowHome()) || breadcrumb.title) && (!hideCurrentlyActiveItem() || !route.active)) {
+                <pui-breadcrumb-item
+                    [routerLink]="route.pathFromRoot ?? route.path"
+                    [href]="route.data?.link?.href"
+                    [rel]="route.data?.link?.rel"
+                    [target]="route.data?.link?.target"
+                    [hasHomeIcon]="route.data?.breadcrumb?.showAsHomeIcon || (first && isHomePath(route))"
+                    [active]="route.active || (last && !first)"
+                    [data]="route"
+                >
+                    @if (!route.data?.breadcrumb?.showAsHomeIcon) {
+                        {{ breadcrumb.title }}
+                    }
+                </pui-breadcrumb-item>
+            }
+        }
+    }
+    <ng-content />
+</ol>

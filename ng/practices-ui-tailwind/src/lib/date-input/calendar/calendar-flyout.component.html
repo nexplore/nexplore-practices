@@ -1,0 +1,21 @@
+<pui-calendar
+    class="shadow-border rounded-lg bg-surface shadow-lg"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    [toolbarAdditionalItemsTemplate]="toolbarTmpl"
+    [ariaAdditionalDescription]="'Practices.Labels_DatePicker_KeyboardSubmit' | puiLabel"
+>
+    <ng-template #toolbarTmpl>
+        <button
+            puiCalendarToolbarItem
+            slot="right"
+            (click)="cancelClick.emit()"
+            [clickable]="true"
+            [title]="'Practices.Labels_Cancel' | puiLabel"
+            [attr.aria-label]="'Practices.Labels_Cancel' | puiLabel"
+            [roundedFull]="true"
+        >
+            <pui-icon name="close" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
+        </button>
+    </ng-template>
+</pui-calendar>

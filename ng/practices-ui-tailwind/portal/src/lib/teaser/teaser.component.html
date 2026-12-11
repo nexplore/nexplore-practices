@@ -1,0 +1,45 @@
+<div
+    class="h-full w-full p-6 rounded-surface-md"
+    [class]="variantClass()"
+    [class.cursor-pointer]="isNavigatable()"
+    [attr.aria-describedby]="'teaser-title-' + id() + ' teaser-subtitle-' + id()"
+    [attr.role]="isNavigatable() ? 'link' : undefined"
+    [attr.tabindex]="isNavigatable() ? 0 : undefined"
+    (keyup.enter)="onNavigate()"
+    (click)="onNavigate()"
+>
+    <div class="flex items-center justify-between" [class.mb-4]="!subtitle() && ref.children.length">
+        <div
+            role="heading"
+            [attr.aria-level]="titleLevel()"
+            [attr.id]="'teaser-title-' + id()"
+            class="text-h5 font-light not-italic"
+        >
+            <ng-content select="[slot='title']" />{{ title() }}
+        </div>
+        @if (isNavigatable()) {
+            <pui-icon
+                name="chevron-right"
+                class="h-4 w-6"
+                [class.text-destructive-foreground]="variant() === 'red'"
+                [class.text-primary-foreground]="variant() === 'brand'"
+                [class.text-icon-action]="variant() !== 'red' && variant() !== 'brand'"
+            />
+        }
+    </div>
+    @if (subtitle()) {
+        <div [class.mb-4]="ref.children.length">
+            <div
+                role="heading"
+                [attr.aria-level]="subtitleLevel()"
+                [attr.id]="'teaser-subtitle-' + id()"
+                class="text-xs"
+            >
+                <ng-content select="[slot='subtitle']" />{{ subtitle() }}
+            </div>
+        </div>
+    }
+    <div #ref>
+        <ng-content />
+    </div>
+</div>

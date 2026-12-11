@@ -1,0 +1,102 @@
+@if (!isReadonly()) {
+    <div class="pui-form-field__wrapper">
+        <div class="pui-form-field__label-row">
+            <ng-content select="label[puiLabel]" />
+            @if (isOptional()) {
+                <span
+                    class="pui-form-field__optional"
+                    [attr.data-filled-icon]="isCustomIconFilled() ? 'true' : null"
+                    [attr.data-invalid]="displayAsInvalid() ? 'true' : null"
+                    aria-hidden="true"
+                >
+                    {{ 'Practices.Labels_Optional' | puiLabel }}
+                </span>
+            }
+        </div>
+        <div class="pui-form-field__control">
+            @if (overlayTextValue(); as overlayTextValue) {
+                <div [class]="overlayTextClassName()" aria-hidden="true">
+                    {{ overlayTextValue }}
+                </div>
+            }
+            <ng-content select="[puiInput]" />
+            <ng-content select="[puiNotice]" />
+            <div [class]="iconContainerClassName()" [attr.aria-hidden]="customIconClickable() ? 'false' : 'true'">
+                @if (displayAsInvalid()) {
+                    <div [class]="iconClassName">
+                        <pui-icon name="error" class="h-full w-full text-destructive" />
+                    </div>
+                }
+                @if (pending()) {
+                    <div [class]="iconClassName">
+                        <pui-icon name="spinner" class="h-full w-full" />
+                    </div>
+                }
+                @if (isClearable()) {
+                    <button
+                        type="button"
+                        [attr.title]="'Practices.Labels_FormField_Clear_Title' | puiLabel"
+                        [attr.aria-label]="'Practices.Labels_FormField_Clear_AriaLabel' | puiLabel"
+                        [class]="iconClassName"
+                        class="pointer-events-auto scale-50 cursor-pointer"
+                        (click)="onClear()"
+                    >
+                        <pui-icon name="close" class="h-full w-full" />
+                    </button>
+                }
+                @if (showCustomIcon() && customIconClassName()) {
+                    @if (customIconClickable()) {
+                        <button
+                            type="button"
+                            [attr.title]="customIconTitle()"
+                            [attr.aria-label]="customIconTitle()"
+                            [class]="customIconClassName()"
+                            data-form-field-icon-btn
+                            (click)="onIconClick($event)"
+                        >
+                            <ng-container *ngComponentOutlet="iconComponent(); inputs: clickableIconInputs()" />
+                        </button>
+                    } @else {
+                        <div
+                            [class]="customIconClassName()"
+                            [attr.title]="customIconTitle()"
+                            [attr.aria-label]="customIconTitle()"
+                        >
+                            <ng-container *ngComponentOutlet="iconComponent(); inputs: iconInputs()" />
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <ng-content select="[slot='below-input']" />
+        <div
+            [attr.id]="id() + '-error'"
+            class="text-destructive text-xs min-h-5 pt-1 font-medium"
+            [attr.aria-live]="dirty() ? 'assertive' : 'off'"
+            aria-atomic="true"
+        >
+            @for (error of errorMessages(); track error.key) {
+                <div>
+                    {{ error.message ?? (error.key | puiLabel: error.param) }}
+                </div>
+            }
+        </div>
+        <span [attr.id]="id() + '-description'" class="sr-only">{{ ariaDescription() }}</span>
+        <span class="sr-only" aria-live="polite" aria-atomic="true">
+            @if (pending()) {
+                <span>{{ 'Practices.Labels_Pending' | puiLabel }}</span>
+            }
+        </span>
+        <ng-content />
+    </div>
+} @else {
+    <pui-readonly-label-value [label]="labelText()" [useSmallLabel]="useSmallTextForReadonlyLabel()">
+        @if (hasReadonlyValue()) {
+            <ng-content select="[slot='readonly-prefix']" />
+            {{ readonlyValue() }}
+            <ng-content select="[slot='readonly-postfix']" />
+        } @else {
+            {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | puiLabel) }}
+        }
+    </pui-readonly-label-value>
+}

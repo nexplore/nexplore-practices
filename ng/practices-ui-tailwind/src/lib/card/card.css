@@ -1,0 +1,36 @@
+/* Card: host and semantic part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-card {
+        @apply bg-surface text-surface-foreground border-border rounded-surface-md flex flex-col gap-4 border p-card-padding;
+    }
+    .pui-card[data-variant='subtle'] {
+        @apply bg-surface-subtle border-border-subtle;
+    }
+    .pui-card[data-variant='outline'] {
+        @apply bg-background border-border;
+    }
+    .pui-card[data-variant='interactive'] {
+        @apply hover:bg-surface-subtle focus-within:outline-ring transition-colors focus-within:outline-2;
+    }
+    .pui-card-header {
+        @apply grid grid-cols-1 items-start gap-1.5;
+    }
+    .pui-card-header:has(.pui-card-action) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .pui-card-title {
+        @apply m-0 text-lead font-medium leading-tight;
+    }
+    .pui-card-description {
+        @apply text-muted-foreground m-0 text-sm;
+    }
+    .pui-card-action {
+        @apply col-start-2 row-span-2 row-start-1 self-start justify-self-end;
+    }
+    .pui-card-content {
+        @apply flex flex-col gap-2;
+    }
+    .pui-card-footer {
+        @apply border-border-subtle flex items-center gap-2 border-t pt-4;
+    }
+}

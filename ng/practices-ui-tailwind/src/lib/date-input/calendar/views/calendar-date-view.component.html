@@ -1,0 +1,58 @@
+<span class="sr-only" data-current-month tabindex="-1" aria-live="polite">
+    {{ periodLabelSignal() }}
+</span>
+<pui-calendar-grid-layout>
+    <button
+        class="-ml-2 px-2"
+        slot="left"
+        puiCalendarToolbarItem
+        [clickable]="canClickPeriodHeader()"
+        [disabled]="!canClickPeriodHeader()"
+        (click)="clickPeriodHeader.emit()"
+        [title]="'Practices.Labels_DatePicker_ChangeViewYear' | puiLabel"
+        [attr.aria-label]="periodLabelSignal() + ' - ' + ('Practices.Labels_DatePicker_ChangeViewYear' | puiLabel)"
+    >
+        {{ periodLabelSignal() }} <pui-icon name="chevron-down" class="ml-1 h-3 w-4" />
+    </button>
+    <ng-content select="[slot='left']" ngProjectAs="[slot='left-after']" />
+    <ng-content select="[slot='right']" ngProjectAs="[slot='right']" />
+
+    <div class="mb-1 flex gap-1">
+        <pui-calendar-row-label
+            [useFontLight]="true"
+            [label]="'Practices.Labels_DatePicker_Calendarweek' | puiLabel"
+            [labelShort]="'Practices.Labels_DatePicker_CalendarweekShort' | puiLabel"
+            [restrictSizeToCircle]="true"
+        />
+        @for (day of headers; track day) {
+            <div
+                class="flex min-w-8 flex-1 items-center justify-center"
+                [attr.aria-label]="day.long"
+                [title]="day.long"
+                role="columnheader"
+            >
+                <div class="text-center font-medium">{{ day.short }}</div>
+            </div>
+        }
+    </div>
+    @for (row of dateRowsSignal(); track $index) {
+        <div class="flex shrink-0 grow basis-0 gap-1">
+            <pui-calendar-row-label
+                [label]="row.rowLabelLong"
+                [labelShort]="row.rowLabel"
+                [restrictSizeToCircle]="true"
+            />
+            @for (item of row.items; track trackByShortLabel($index, item)) {
+                <pui-calendar-item
+                    [periodItem]="item"
+                    [selected]="item === selectedItemSignal()"
+                    [focused]="item === focusedItemSignal()"
+                    [today]="item === todayItemSignal()"
+                    [restrictSizeToCircle]="true"
+                    [disabled]="isItemDisabled(item)"
+                    (click)="clickItem.emit(item)"
+                />
+            }
+        </div>
+    }
+</pui-calendar-grid-layout>

@@ -1,0 +1,6 @@
+/* Radio button group: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-radio-button-group {
+        @apply block;
+    }
+}

@@ -1,0 +1,116 @@
+/** @jest-environment node */
+import { describe, expect, it } from '@jest/globals';
+import * as templateParser from '@angular-eslint/template-parser';
+import { Linter } from 'eslint';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const puiPlugin = require('./index.cjs');
+
+function lintTemplate(code: string, rules: Linter.RulesRecord) {
+    const linter = new Linter({ configType: 'flat' });
+    return linter.verify(
+        code,
+        [
+            {
+                files: ['**/*.html'],
+                languageOptions: {
+                    parser: templateParser as unknown as Linter.Parser,
+                },
+                plugins: { pui: puiPlugin },
+                rules,
+            },
+        ],
+        'test.component.html',
+    );
+}
+
+function lintScript(code: string, rules: Linter.RulesRecord) {
+    const linter = new Linter({ configType: 'flat' });
+    return linter.verify(
+        code,
+        [
+            {
+                files: ['**/*.js'],
+                languageOptions: {
+                    ecmaVersion: 2022,
+                    sourceType: 'module',
+                },
+                plugins: { pui: puiPlugin },
+                rules,
+            },
+        ],
+        'test.component.js',
+    );
+}
+
+describe('pui/no-host-class-binding-override (angular-eslint 22 template parser)', () => {
+    const rules: Linter.RulesRecord = { 'pui/no-host-class-binding-override': 'error' };
+
+    it('reports [class] binding on a pui-* component element', () => {
+        const messages = lintTemplate(`<pui-card [class]="cardClass()">Hello</pui-card>`, rules);
+        expect(messages).toHaveLength(1);
+        expect(messages[0].ruleId).toBe('pui/no-host-class-binding-override');
+    });
+
+    it('reports [class] binding on an element carrying a pui* attribute directive', () => {
+        const messages = lintTemplate(`<div puiContainer [class]="containerClass()">Hello</div>`, rules);
+        expect(messages).toHaveLength(1);
+        expect(messages[0].ruleId).toBe('pui/no-host-class-binding-override');
+    });
+
+    it('reports [class] binding on an element carrying a [pui*] input directive', () => {
+        const messages = lintTemplate(`<div [puiSticky]="true" [class]="stickyClass()">Hello</div>`, rules);
+        expect(messages).toHaveLength(1);
+        expect(messages[0].ruleId).toBe('pui/no-host-class-binding-override');
+    });
+
+    it('reports interpolated class="{{ ... }}" on a pui-* component element', () => {
+        const messages = lintTemplate(`<pui-side-navigation-pane class="{{ active() ? '' : 'hidden' }}" />`, rules);
+        expect(messages).toHaveLength(1);
+        expect(messages[0].ruleId).toBe('pui/no-host-class-binding-override');
+    });
+
+    it('allows static class and [class.x] on pui-* elements and [class] on plain HTML elements', () => {
+        const messages = lintTemplate(
+            `<pui-card class="px-6" [class.opacity-50]="muted()">Hello</pui-card>
+             <div [class]="plainClass()">Plain</div>`,
+            rules,
+        );
+        expect(messages).toHaveLength(0);
+    });
+});
+
+describe('pui/no-legacy-prefix', () => {
+    const rules: Linter.RulesRecord = { 'pui/no-legacy-prefix': 'error' };
+
+    it('reports PUIBE_ identifiers and PUIBE/ or puibe- strings in scripts', () => {
+        const idMessages = lintScript(`export const PUIBE_MODAL_CONFIG = {};`, rules);
+        expect(idMessages).toHaveLength(1);
+        expect(idMessages[0].ruleId).toBe('pui/no-legacy-prefix');
+
+        const titleMessages = lintScript(`export const meta = { title: 'PUIBE/card' };`, rules);
+        expect(titleMessages).toHaveLength(1);
+        expect(titleMessages[0].ruleId).toBe('pui/no-legacy-prefix');
+
+        const classMessages = lintScript(`export const cls = 'puibe-card';`, rules);
+        expect(classMessages).toHaveLength(1);
+        expect(classMessages[0].ruleId).toBe('pui/no-legacy-prefix');
+    });
+
+    it('reports puibe-* elements and attributes in Angular templates', () => {
+        const messages = lintTemplate(`<div class="puibe-header">Hi</div>`, rules);
+        expect(messages).toHaveLength(1);
+        expect(messages[0].ruleId).toBe('pui/no-legacy-prefix');
+    });
+
+    it('allows generic PUI_ / pui- / PUI/ identifiers and strings', () => {
+        const scriptMessages = lintScript(
+            `export const PUI_MODAL_CONFIG = { title: 'PUI/card', cls: 'pui-card' };`,
+            rules,
+        );
+        expect(scriptMessages).toHaveLength(0);
+
+        const templateMessages = lintTemplate(`<pui-card class="pui-card__body">Hi</pui-card>`, rules);
+        expect(templateMessages).toHaveLength(0);
+    });
+});

@@ -1,0 +1,45 @@
+/* Button and button arrows: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-button {
+        @apply rounded-button border-button-default-border bg-button-default text-button-default-foreground h-button-size px-button-padding-x py-button-padding-y inline-flex items-center justify-center gap-1 overflow-hidden border border-solid text-base font-medium no-underline transition-all duration-200 ease-linear aria-disabled:cursor-default;
+    }
+    .pui-button[data-variant='primary'] {
+        @apply bg-button-primary text-button-primary-foreground border-button-primary-border hover:text-button-primary-foreground focus:text-button-primary-foreground aria-disabled:bg-border aria-disabled:border-border disabled:bg-border disabled:border-border;
+    }
+    .pui-button[data-variant='secondary'] {
+        @apply bg-button-default text-button-default-foreground border-button-default-border hover:text-button-default-foreground focus:text-button-default-foreground aria-disabled:border-button-primary disabled:border-button-primary aria-disabled:opacity-30 disabled:opacity-30;
+    }
+    .pui-button[data-variant='neutral'] {
+        @apply bg-background text-foreground border-button-default-border hover:text-foreground focus:text-foreground aria-disabled:opacity-30 disabled:opacity-30;
+    }
+    .pui-button[data-variant='danger'] {
+        @apply bg-surface text-destructive border-destructive hover:text-destructive focus:text-destructive aria-disabled:opacity-30 disabled:opacity-30;
+    }
+    .pui-button[data-variant='danger-primary'] {
+        @apply bg-destructive text-destructive-foreground border-destructive hover:text-destructive-foreground focus:text-destructive-foreground aria-disabled:opacity-30 disabled:opacity-30;
+    }
+    .pui-button[data-variant='accept'] {
+        @apply bg-surface text-success border-success hover:text-success focus:text-success aria-disabled:opacity-30 disabled:opacity-30;
+    }
+    .pui-button[data-variant='accept-primary'] {
+        @apply bg-success text-success-foreground border-success hover:text-success-foreground focus:text-success-foreground aria-disabled:opacity-30 disabled:opacity-30;
+    }
+    .pui-button[data-size='default'] {
+        @apply h-button-size py-button-padding-y px-button-padding-x text-base font-medium;
+    }
+    .pui-button[data-size='large'] {
+        @apply h-button-size-lg px-10 py-3 text-base font-medium;
+    }
+    .pui-button[data-size='large-round'] {
+        @apply h-button-size-lg w-button-size-lg px-4 py-3 text-base font-medium;
+    }
+    .pui-button[data-size='small'] {
+        @apply h-button-size-sm p-1 text-sm;
+    }
+    .pui-button[data-size='small-round'] {
+        @apply h-button-size-sm w-button-size-sm rounded-full p-1 text-sm;
+    }
+    .pui-button[data-scale-on-hover='true'] {
+        @apply will-change-transform hover:scale-105 focus:scale-105 disabled:scale-100 aria-disabled:scale-100;
+    }
+}

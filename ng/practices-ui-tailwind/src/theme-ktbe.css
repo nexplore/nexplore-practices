@@ -1,0 +1,86 @@
+/* practices-ui-tailwind: KTBE theme overrides (inherits default tokens and @theme inline from theme.css) */
+@import './theme.css';
+
+:root {
+    /* Primitive palette overrides */
+    --primitive-neutral-50: #f8f8f8;
+    --primitive-neutral-100: #f2f2f2;
+    --primitive-neutral-200: #dedede;
+    --primitive-neutral-300: #b6b6b6;
+    --primitive-neutral-400: #8a8a8a;
+    --primitive-neutral-600: #707070;
+    --primitive-neutral-800: #565656;
+    --primitive-neutral-900: #404040;
+    --primitive-neutral-950: #000000;
+
+    --primitive-neutral-alpha-50: rgba(112, 112, 112, 0.5);
+    --primitive-neutral-alpha-68: rgba(112, 112, 112, 0.68);
+    --primitive-neutral-alpha-92: rgba(78, 78, 78, 0.95);
+    --primitive-dark-alpha-84: rgba(18, 18, 18, 0.84);
+
+    --primitive-brand-400: #f24a52;
+    --primitive-brand-500: #ea161f;
+    --primitive-brand-600: #d01018;
+
+    --primitive-secondary-50: #fcf8f3;
+    --primitive-secondary-100: #faf1e3;
+    --primitive-secondary-200: #f7e9d2;
+    --primitive-secondary-300: #f2e0c3;
+    --primitive-secondary-400: #ebd3ae;
+    --primitive-secondary-500: #d9be92;
+
+    --primitive-destructive-400: #f24a52;
+    --primitive-destructive-500: #ea161f;
+    --primitive-destructive-600: #d01018;
+
+    --primitive-success-100: #dcf7d2;
+    --primitive-success-400: #6cb838;
+    --primitive-success-600: #3d8608;
+    --primitive-success-900: #1b3d04;
+
+    /* Semantic & component overrides */
+    --foreground: var(--primitive-neutral-950);
+    --secondary-hover: var(--primitive-neutral-alpha-50);
+    --secondary-tint: var(--primitive-secondary-100);
+
+    --radius-size-surface-sm: 0;
+    --radius-size-surface-md: 0;
+    --radius-size-surface-lg: 0;
+
+    --button-primary: var(--surface-inverse-overlay);
+    --button-radius: calc(infinity * 1px);
+    --control-button-hover: var(--muted-foreground-subtle);
+    --control-button-inverted: var(--muted-foreground);
+    --control-button-inverted-hover: var(--surface-inverse-hover);
+    --control-icon-padding: 1rem;
+}
+
+.dark,
+[data-theme='dark'] {
+    /* Restore dark values of tokens this theme overrides in :root */
+    --foreground: var(--primitive-neutral-100);
+    --secondary-hover: var(--primitive-neutral-600);
+    --secondary-tint: var(--primitive-neutral-800);
+    --button-primary: var(--primary);
+
+    --surface: var(--primitive-neutral-700);
+    --surface-subtle: var(--primitive-neutral-900);
+    --surface-hover: var(--primitive-neutral-800);
+    --primary-foreground: var(--primitive-neutral-0);
+    --secondary: var(--primitive-neutral-800);
+    --secondary-subtle: var(--primitive-neutral-900);
+    --accent: var(--primitive-neutral-900);
+    --accent-strong: var(--primitive-neutral-800);
+    --muted: var(--primitive-neutral-900);
+    --muted-foreground: var(--primitive-neutral-200);
+    --muted-foreground-subtle: var(--primitive-neutral-300);
+    --muted-foreground-solid: var(--primitive-neutral-300);
+    --destructive-foreground: var(--primitive-neutral-0);
+    --border: var(--primitive-neutral-800);
+    --border-subtle: var(--primitive-neutral-900);
+    --border-muted: var(--primitive-neutral-400);
+    --input: var(--primitive-neutral-300);
+    --input-placeholder: var(--primitive-neutral-300);
+    --input-background: var(--primitive-neutral-700);
+    --input-disabled: var(--primitive-neutral-900);
+}

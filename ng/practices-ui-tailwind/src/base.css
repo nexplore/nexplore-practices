@@ -1,0 +1,103 @@
+/* practices-ui-tailwind: base styles (element and typography defaults). Component styles live next to each component. */
+
+/* ---------------------------------------------
+   Base Typography & Element Defaults
+   --------------------------------------------- */
+@layer base {
+    body {
+        background-color: var(--background);
+        color: var(--foreground);
+        fill: currentColor;
+    }
+    a {
+        font-size: var(--text-size-base);
+        line-height: var(--line-height-base);
+        font-weight: 300;
+        text-decoration: underline;
+    }
+    a:hover {
+        color: var(--link-hover);
+        cursor: pointer;
+    }
+    p {
+        font-size: var(--text-size-base);
+        line-height: var(--line-height-base);
+        font-weight: 300;
+    }
+    small {
+        font-size: var(--text-size-sm);
+        line-height: var(--line-height-sm);
+        font-weight: 400;
+    }
+    ul {
+        list-style-type: square;
+        line-height: var(--line-height-base);
+        margin: var(--list-margin-y) 0 var(--list-margin-y) var(--list-margin-x);
+        font-weight: 300;
+    }
+    li {
+        margin: 0 0 0 var(--list-item-indent);
+    }
+    li::marker {
+        color: var(--primary);
+    }
+    ul.list-none,
+    ul.list-none > li {
+        margin: 0;
+        list-style: none;
+    }
+}
+
+/* ---------------------------------------------
+   Headings: semantic elements + optional utility classes
+   --------------------------------------------- */
+@layer base {
+    h1 {
+        font-size: var(--text-size-h1);
+        line-height: var(--line-height-h1);
+        font-weight: 100;
+        margin: 0 0 var(--heading-gap-h1);
+    }
+    h2 {
+        font-size: var(--text-size-h2);
+        line-height: var(--line-height-h2);
+        font-weight: 300;
+        margin: 0 0 var(--heading-gap);
+    }
+    h3 {
+        font-size: var(--text-size-h3);
+        line-height: var(--line-height-h3);
+        font-weight: 300;
+        font-style: italic;
+        margin: 0 0 var(--heading-gap);
+    }
+    h4 {
+        font-size: var(--text-size-h4);
+        line-height: var(--line-height-h4);
+        font-weight: 300;
+        margin: 0 0 var(--heading-gap);
+    }
+    h5 {
+        font-size: var(--text-size-h5);
+        line-height: var(--line-height-h5);
+        font-weight: 300;
+        font-style: italic;
+        margin: 0 0 var(--heading-gap);
+    }
+    h6 {
+        font-size: var(--text-size-h6);
+        line-height: var(--line-height-h6);
+        font-weight: 300;
+        margin: 0 0 var(--heading-gap);
+    }
+}
+
+/* ---------------------------------------------
+   Color scheme of the dark theme (form controls, scrollbars)
+   --------------------------------------------- */
+@layer base {
+    .dark,
+    [data-theme='dark'] {
+        color-scheme: dark;
+    }
+}

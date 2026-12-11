@@ -1,0 +1,37 @@
+<ng-content select="pui-side-navigation" />
+<div class="flex h-screen flex-col justify-between">
+    <div class="px-5 md:px-7 lg:px-11">
+        <div puiContainer>
+            <ng-content select="[puiHeader], pui-header" />
+            @if (!loading()) {
+                @if (!hideBreadcrumbs()) {
+                    <div
+                        class="pui-shell__breadcrumbs"
+                        [attr.data-sticky]="stickyBreadcrumbs() ? 'true' : null"
+                        [puiSticky]="stickyBreadcrumbs()"
+                        [puiStickyClass]="'border-b-border border-b pb-3 shadow-sticky-header'"
+                        [puiStickyOffClass]="'border-b-surface'"
+                    >
+                        <span #breadcrumbContent><ng-content select="pui-breadcrumb" /></span>
+                        @if (breadcrumbContent.children.length === 0 && breadcrumbsRouterConfig()) {
+                            <pui-breadcrumb
+                                [useRouterConfig]="breadcrumbsRouterConfig()"
+                                [alwaysShowHome]="breadcrumbsAlwaysShowHome()"
+                            />
+                        }
+                    </div>
+                }
+                <div #content>
+                    <ng-content />
+                </div>
+            }
+            <div class="flex h-full w-full justify-center align-middle">
+                @if (loading()) {
+                    <pui-icon name="spinner" size="l" />
+                }
+            </div>
+        </div>
+    </div>
+
+    <ng-content select="[puiFooter], pui-footer" />
+</div>

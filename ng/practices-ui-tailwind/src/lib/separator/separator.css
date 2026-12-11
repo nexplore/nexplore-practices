@@ -1,0 +1,12 @@
+/* Separator: horizontal and vertical dividers. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-separator {
+        @apply bg-border block shrink-0;
+    }
+    .pui-separator[data-orientation='horizontal'] {
+        @apply h-px w-full;
+    }
+    .pui-separator[data-orientation='vertical'] {
+        @apply h-full w-px self-stretch;
+    }
+}

@@ -1,0 +1,70 @@
+/* Form field, label and notice: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-form-field {
+        @apply block;
+    }
+
+    .pui-form-field__wrapper {
+        @apply relative;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__wrapper {
+        @apply mt-5;
+    }
+
+    .pui-form-field__label-row {
+        @apply mb-1.5 flex items-baseline justify-between gap-2;
+    }
+
+    .pui-form-field__label-row:empty {
+        @apply hidden;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__label-row {
+        @apply mb-0 contents;
+    }
+
+    .pui-form-field__control {
+        @apply relative;
+    }
+
+    .pui-form-field__optional {
+        @apply text-muted-foreground text-xs font-normal;
+    }
+
+    .pui-form-field__optional[data-invalid='true'] {
+        @apply text-destructive;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__optional {
+        @apply bg-surface z-dropdown absolute -top-5 right-3 translate-y-2 rounded-lg px-1 py-0.5 text-xs;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__optional[data-filled-icon='true'] {
+        @apply right-19;
+    }
+
+    .pui-label {
+        @apply text-foreground block text-sm font-medium;
+    }
+
+    .pui-label[data-placement='floating'] {
+        @apply bg-surface z-dropdown absolute -top-5 left-6 rounded-lg px-1 py-0.5 text-xs font-normal transition-all duration-200 ease-out;
+    }
+
+    .pui-label[data-placement='floating'][data-state='visible'] {
+        @apply translate-y-2 opacity-100;
+    }
+
+    .pui-label[data-placement='floating'][data-state='hidden'] {
+        @apply translate-y-7 opacity-0;
+    }
+
+    .pui-label[data-invalid='true'] {
+        @apply text-destructive;
+    }
+
+    .pui-notice {
+        @apply mt-2 text-base font-light leading-tight;
+    }
+}

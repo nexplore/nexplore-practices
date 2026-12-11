@@ -1,0 +1,39 @@
+<pui-modal [hideCloseButton]="false" class="block w-[60vw] min-w-[600px]">
+    <h2 puiModalTitle>
+        {{ data.name }}
+        <pui-icon-enumeration
+            [color]="data.active ? 'green' : 'red'"
+            size="s"
+            [title]="data.active ? 'Active' : 'Inactive'"
+        ></pui-icon-enumeration>
+    </h2>
+    <h3 puiModalSubtitle>{{ data.type }}</h3>
+    <div puiModalContent>
+        <form [formRoot]="detailForm">
+            <pui-form-field>
+                <label puiLabel>Name</label>
+                <input puiInput type="text" [formField]="detailForm.name" [placeholder]="'Search'" />
+            </pui-form-field>
+
+            <pui-form-field>
+                <label puiLabel>Active</label>
+                <select puiInput [formField]="detailForm.active">
+                    @for (item of activeItems; track item.label) {
+                        <option [value]="item.value">{{ item.label }}</option>
+                    }
+                </select>
+            </pui-form-field>
+
+            <pui-form-field>
+                <label puiLabel>Type</label>
+                <select puiInput [formField]="detailForm.type">
+                    @for (item of typeItems; track item.label) {
+                        <option [value]="item.value">{{ item.label }}</option>
+                    }
+                </select>
+            </pui-form-field>
+        </form>
+    </div>
+    <button puiModalFooterAction puiButton variant="primary">Save</button>
+    <button puiModalFooterAction puiButton>Cancel</button>
+</pui-modal>

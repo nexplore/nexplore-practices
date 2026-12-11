@@ -1,0 +1,6 @@
+/* Step box: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-step-box {
+        @apply max-w-step-box-max;
+    }
+}

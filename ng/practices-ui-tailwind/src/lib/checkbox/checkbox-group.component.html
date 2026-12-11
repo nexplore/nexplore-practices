@@ -1,0 +1,100 @@
+@if (!isReadonly()) {
+    <div class="relative mt-5">
+        <div
+            [class.flex]="!hideGroupBorder()"
+            [class.justify-between]="!hideGroupBorder()"
+            [class.border]="!hideGroupBorder()"
+            [class.py-4]="!hideGroupBorder()"
+            [class.pl-7]="!hideGroupBorder()"
+            [class.pr-4]="!hideGroupBorder()"
+            [class.border-destructive]="!hideGroupBorder() && displayAsInvalid()"
+            [class.border-border-muted]="!hideGroupBorder() && !displayAsInvalid()"
+        >
+            <fieldset>
+                @if (!legendAsLabel()) {
+                    <legend class="my-control-inset block text-base font-medium">
+                        <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
+                        <span class="sr-only">{{ hint() }}</span>
+                    </legend>
+                }
+                @if (legendAsLabel()) {
+                    <legend
+                        class="text-xs absolute -top-5 left-6 translate-y-2 rounded-lg bg-surface px-1 py-0.5"
+                        [class.text-destructive]="displayAsInvalid()"
+                        [class.opacity-0]="hideGroupBorder()"
+                    >
+                        <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
+                    </legend>
+                }
+                <div
+                    class="flex flex-wrap"
+                    [class]="{
+                        'flex-col': displayInline() === false,
+                        'gap-5': displayInline() === false && gapVariant() === 'large',
+                    }"
+                >
+                    <ng-content select="pui-checkbox" />
+                    <ng-content />
+                </div>
+                @if (hint()) {
+                    <div class="mb-2 mt-4 text-base font-light leading-tight" aria-hidden="true">
+                        {{ hint() }}
+                    </div>
+                }
+            </fieldset>
+            @if (!hideGroupBorder()) {
+                <div class="flex gap-2" aria-hidden="true">
+                    @if (pending()) {
+                        <pui-icon name="spinner" class="h-8 w-8" />
+                    }
+                    @if (displayAsInvalid()) {
+                        <pui-icon name="error" class="h-8 w-8 text-destructive" />
+                    }
+                </div>
+            }
+        </div>
+        @if (!hideGroupBorder() && isOptional()) {
+            <span
+                class="text-xs absolute -top-5 right-3 translate-y-2 rounded-lg bg-surface px-1 py-0.5"
+                [class.text-destructive]="displayAsInvalid()"
+                aria-hidden="true"
+            >
+                {{ 'Practices.Labels_Optional' | puiLabel }}
+            </span>
+        }
+        <div
+            [attr.id]="id + '-error'"
+            class="text-destructive text-xs min-h-5 font-medium"
+            [attr.aria-live]="dirty() ? 'assertive' : 'off'"
+            aria-atomic="true"
+        >
+            @for (error of errors(); track error.key) {
+                <div>
+                    {{ error.message ?? (error.key | puiLabel: error.param) }}
+                </div>
+            }
+        </div>
+        <span class="sr-only" aria-live="polite" aria-atomic="true">
+            @if (pending()) {
+                <span>{{ 'Practices.Labels_Pending' | puiLabel }}</span>
+            }
+        </span>
+    </div>
+} @else {
+    <dl class="my-2">
+        <dt>{{ legend() }}</dt>
+        @if (checkedLabels().length > 0) {
+            <dd>
+                <ul class="my-0 ml-2">
+                    @for (label of checkedLabels(); track $index) {
+                        <li>{{ label }}</li>
+                    }
+                </ul>
+            </dd>
+        } @else {
+            <dd class="font-bold">
+                {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | puiLabel) }}
+            </dd>
+        }
+    </dl>
+}

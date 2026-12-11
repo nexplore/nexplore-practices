@@ -1,0 +1,15 @@
+/* Input and textarea: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-input {
+        @apply bg-surface disabled:bg-muted scrollbar-thin border-l-control-invalid pr-control text-foreground placeholder:text-muted-foreground placeholder-shown:text-muted-foreground border-input placeholder-shown:border-input-placeholder w-full border border-solid pl-6 placeholder-shown:border-l placeholder-shown:pl-7.5;
+    }
+    input.pui-input {
+        @apply h-control;
+    }
+    textarea.pui-input {
+        @apply py-control-padding-y min-h-20;
+    }
+    .pui-input[data-invalid='true'] {
+        @apply border-destructive placeholder-shown:border-l-control-invalid placeholder-shown:pl-6;
+    }
+}

@@ -1,0 +1,46 @@
+/* Combobox and its panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-combobox {
+        @apply bg-surface min-h-control border-l-control-invalid pr-control border-input focus-within:outline-ring flex w-full flex-wrap items-center gap-1 rounded-none border border-solid pl-6 focus-within:rounded-sm focus-within:outline-1;
+    }
+    .pui-combobox[data-invalid='true'] {
+        @apply border-destructive;
+    }
+    .pui-combobox[aria-disabled='true'] {
+        @apply bg-muted;
+    }
+    .pui-combobox[data-has-chips='true'] {
+        @apply py-2;
+    }
+    .pui-combobox-panel {
+        @apply border-border-strong bg-surface max-h-80 overflow-y-auto border border-solid p-0;
+    }
+    .pui-combobox-panel {
+        @apply w-full;
+    }
+    .pui-combobox-option {
+        @apply pl-control-padding-x border-l-control-invalid border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid py-4 pr-7;
+    }
+    .pui-combobox-option:hover,
+    .pui-combobox-option[data-active='true'] {
+        @apply bg-accent border-l-border-strong outline-none;
+    }
+    .pui-combobox-option[aria-selected='true'] {
+        @apply bg-accent-strong border-l-accent-strong font-medium;
+    }
+    .pui-combobox-option[aria-selected='true'][data-active='true'] {
+        @apply border-l-border-strong;
+    }
+    .pui-combobox-option[aria-disabled='true'] {
+        @apply text-muted-foreground cursor-default;
+    }
+    .pui-combobox-group-label {
+        @apply text-muted-foreground-subtle select-none px-2 py-1 font-medium;
+    }
+    .pui-combobox-message {
+        @apply text-muted-foreground px-control-padding-x py-4;
+    }
+    .pui-combobox-panel[aria-busy='true'] .pui-combobox-option {
+        @apply animate-pulse;
+    }
+}

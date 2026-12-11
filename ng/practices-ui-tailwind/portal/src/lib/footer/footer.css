@@ -1,0 +1,48 @@
+/* Footer: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-footer__inner {
+        @apply flex flex-col gap-y-8 px-5 pb-7 pt-9 md:px-8 lg:px-0;
+    }
+    .pui-footer__inner[data-breakpoint='lg'] {
+        @apply lg:flex lg:flex-initial lg:flex-row-reverse lg:items-center lg:justify-between;
+    }
+    .pui-footer__inner[data-breakpoint='md'] {
+        @apply md:flex md:flex-initial md:flex-row-reverse md:items-center md:justify-between;
+    }
+    .pui-footer__menu {
+        @apply flex list-none flex-wrap gap-x-10;
+    }
+    .pui-footer__inner[data-breakpoint='lg'] .pui-footer__menu {
+        @apply lg:flex-row lg:pb-0;
+    }
+    .pui-footer__inner[data-breakpoint='md'] .pui-footer__menu {
+        @apply md:flex-row md:pb-0;
+    }
+    .pui-footer__meta {
+        @apply flex flex-col;
+    }
+    .pui-footer__inner[data-breakpoint='lg'] .pui-footer__meta {
+        @apply lg:flex-row-reverse lg:pt-0;
+    }
+    .pui-footer__inner[data-breakpoint='md'] .pui-footer__meta {
+        @apply md:flex-row-reverse md:pt-0;
+    }
+    .pui-footer-copyright {
+        @apply text-xs font-light leading-normal;
+    }
+    .pui-footer-menu-item {
+        @apply mr-9 inline-block h-5 font-sans text-sm font-normal leading-normal no-underline outline-hidden last:mb-0 last-of-type:mr-0;
+    }
+    .pui-footer-menu-item[data-link='true'] {
+        @apply hover:text-surface-foreground w-fit after:block after:scale-x-0 after:border-b-2 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;
+    }
+    .pui-footer-menu-item[data-animated='false'] {
+        @apply after:border-b-0;
+    }
+    .pui-footer-menu-item[data-link='true'][data-animated='true'][data-state='inactive'] {
+        @apply after:border-border-strong after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;
+    }
+    .pui-footer-menu-item[data-animated='true'][data-state='active'] {
+        @apply after:border-primary after:scale-x-100;
+    }
+}

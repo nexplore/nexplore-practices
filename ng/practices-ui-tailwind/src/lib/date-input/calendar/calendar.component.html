@@ -1,0 +1,133 @@
+<div class="flex h-full items-stretch justify-stretch">
+    <div class="mx-auto flex flex-auto items-stretch justify-stretch py-4">
+        <div class="flex flex-auto flex-col">
+            <output class="sr-only" role="status" tabindex="-1" aria-live="polite" [attr.for]="idSignal()">
+                {{ ariaNotificationOutputSignal() }}
+            </output>
+            <span class="sr-only" [attr.id]="labeledByIdSignal()">
+                <p>{{ 'Practices.Labels_DatePicker_Calendar' | puiLabel }}</p>
+                @if (ariaInitialDateLabelSignal()) {
+                    <span>
+                        {{ 'Practices.Labels_DatePicker_SelectedDate' | puiLabel }}
+                        {{ ariaInitialDateLabelSignal() }}
+                    </span>
+                }
+                @if (!ariaInitialDateLabelSignal()) {
+                    <span>{{ noSelectedDateLabelSignal() }}</span>
+                }
+            </span>
+            <div class="sr-only" [attr.id]="describedByIdSignal()">
+                @if (!disabledSignal()) {
+                    <span>{{ helpDescriptionSignal() }}</span>
+                    @if (ariaAdditionalDescription()) {
+                        <span>{{ ariaAdditionalDescription() }}</span>
+                    }
+                }
+            </div>
+            @switch (activeViewModeSignal()) {
+                @case ('date') {
+                    <pui-calendar-date-view
+                        [view]="dateForCurrentPeriodViewSignal()"
+                        [disabled]="disabledSignal()"
+                        [focused]="focusedDateSignal()"
+                        [selected]="selectedDateSignal()"
+                        [hideWeekLabels]="hideWeekLabelsSignal()"
+                        [itemDisabledHandler]="itemDisabledHandler"
+                        (clickItem)="onItemClick($event)"
+                        [canClickPeriodHeader]="canChangePeriodView('year')"
+                        (clickPeriodHeader)="tryChangePeriodView('year')"
+                    >
+                        <ng-container *ngTemplateOutlet="btnTodayTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container *ngTemplateOutlet="btnPrevTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container *ngTemplateOutlet="btnNextTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container
+                            ngProjectAs="[slot='right']"
+                            *ngTemplateOutlet="toolbarAdditionalItemsTemplate()"
+                        />
+                    </pui-calendar-date-view>
+                }
+                @case ('month') {
+                    <pui-calendar-month-view
+                        [view]="dateForCurrentPeriodViewSignal()"
+                        [disabled]="disabledSignal()"
+                        [focused]="focusedDateSignal()"
+                        [selected]="selectedDateSignal()"
+                        [itemDisabledHandler]="itemDisabledHandler"
+                        (clickItem)="onItemClick($event)"
+                        [canClickPeriodHeader]="canChangePeriodView('year')"
+                        (clickPeriodHeader)="tryChangePeriodView('year')"
+                    >
+                        <ng-container *ngTemplateOutlet="btnTodayTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container *ngTemplateOutlet="btnPrevTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container *ngTemplateOutlet="btnNextTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container
+                            ngProjectAs="[slot='right']"
+                            *ngTemplateOutlet="toolbarAdditionalItemsTemplate()"
+                        />
+                    </pui-calendar-month-view>
+                }
+                @case ('year') {
+                    <pui-calendar-year-view
+                        [view]="dateForCurrentPeriodViewSignal()"
+                        [disabled]="disabledSignal()"
+                        [focused]="focusedDateSignal()"
+                        [selected]="selectedDateSignal()"
+                        [itemDisabledHandler]="itemDisabledHandler"
+                        (clickItem)="onItemClick($event)"
+                    >
+                        <ng-container *ngTemplateOutlet="btnTodayTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container *ngTemplateOutlet="btnPrevTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container *ngTemplateOutlet="btnNextTemplate" ngProjectAs="[slot='left']" />
+                        <ng-container
+                            ngProjectAs="[slot='right']"
+                            *ngTemplateOutlet="toolbarAdditionalItemsTemplate()"
+                        />
+                    </pui-calendar-year-view>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<ng-template #btnTodayTemplate>
+    @if (!hideTodayButtonSignal() && isTodayWithinMinMaxSignal()) {
+        <button
+            puiCalendarToolbarItem
+            [clickable]="true"
+            slot="left"
+            [title]="'Practices.Labels_DatePicker_ChangeToday' | puiLabel"
+            [attr.aria-label]="'Practices.Labels_DatePicker_ChangeToday' | puiLabel"
+            (click)="moveToday()"
+        >
+            <pui-icon name="calendar-today" size="fit" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
+        </button>
+    }
+</ng-template>
+
+<ng-template #btnPrevTemplate>
+    <button
+        puiCalendarToolbarItem
+        [clickable]="true"
+        (click)="movePrevPeriod()"
+        [title]="'Practices.Labels_DatePicker_PrevMonth' | puiLabel"
+        [attr.aria-label]="'Practices.Labels_DatePicker_PrevMonth' | puiLabel"
+        [disabled]="disabledSignal() || !canMovePrevPeriodSignal()"
+        [roundedFull]="true"
+    >
+        <pui-icon name="chevron-left" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
+    </button>
+</ng-template>
+
+<ng-template #btnNextTemplate>
+    <button
+        puiCalendarToolbarItem
+        [clickable]="true"
+        [title]="'Practices.Labels_DatePicker_NextMonth' | puiLabel"
+        [attr.aria-label]="'Practices.Labels_DatePicker_NextMonth' | puiLabel"
+        (click)="moveNextPeriod()"
+        [disabled]="disabledSignal() || !canMoveNextPeriodSignal()"
+        [roundedFull]="true"
+    >
+        <pui-icon name="chevron-right" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
+    </button>
+</ng-template>

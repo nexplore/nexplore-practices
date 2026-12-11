@@ -1,0 +1,16 @@
+<div
+    class="max-sm:text-h6 flex flex-auto items-center justify-center rounded-full leading-loose transition duration-100 ease-in-out"
+    [class]="itemClassName()"
+    [title]="labelSignal()"
+    role="button"
+    [attr.tabindex]="isFocusable() ? '0' : '-1'"
+    [ariaSelected]="selected()"
+    [ariaLabel]="labelSignal()"
+    [ariaHidden]="!selected() && !focused()"
+    [ariaDisabled]="disabled()"
+    [attr.data-selected-date]="selected()"
+    [attr.data-focused-date]="focused()"
+>
+    <span aria-hidden="true">{{ labelShortSignal() }}</span>
+    <span class="sr-only">{{ labelSignal() }}</span>
+</div>

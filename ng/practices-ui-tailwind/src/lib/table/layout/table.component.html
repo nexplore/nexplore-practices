@@ -1,0 +1,107 @@
+<ng-content select="pui-table-toolbar" />
+<div class="pui-table__scroll">
+    <table
+        class="pui-table__table"
+        [class.pui-table__table--fixed]="fixedLayout()"
+        [style.width]="tableWidth()"
+        [attr.role]="interactive() ? 'grid' : null"
+        [attr.aria-label]="caption() ? null : label()"
+        [attr.aria-multiselectable]="multiselectable() || null"
+        [attr.aria-busy]="core.busy() || null"
+        [attr.aria-rowcount]="ariaRowCount()"
+    >
+        @if (caption()) {
+            <caption class="pui-table__caption">
+                {{
+                    caption()
+                }}
+            </caption>
+        }
+        <colgroup>
+            @for (column of columns(); track column.id; let i = $index) {
+                <col [attr.data-column-id]="column.id" [style.width]="colWidth(i)" />
+            }
+        </colgroup>
+        <thead class="pui-table__head">
+            @if (headerGroups().length) {
+                <tr pui-header-row class="pui-header-row--groups">
+                    @for (group of headerGroups(); track $index) {
+                        <th
+                            class="pui-header-group"
+                            [attr.colspan]="group.span > 1 ? group.span : null"
+                            [attr.scope]="group.label ? 'colgroup' : null"
+                        >
+                            {{ group.label }}
+                        </th>
+                    }
+                </tr>
+            }
+            <tr pui-header-row>
+                @for (column of columns(); track column.id) {
+                    <th
+                        pui-header-cell
+                        scope="col"
+                        [column]="column"
+                        [puiSortHeader]="sortId(column)"
+                        [puiColumnResize]="resizeId(column)"
+                        [puiStickyColumn]="column.pinned ? column.id : null"
+                    ></th>
+                }
+            </tr>
+        </thead>
+        <tbody class="pui-table__body">
+            @for (item of renderRows(); track item.key) {
+                @if (item.kind === 'row') {
+                    <tr
+                        pui-row
+                        [row]="item.row"
+                        [puiSelectableRow]="selectable() ? item.row : null"
+                        [attr.aria-rowindex]="item.ariaRowIndex"
+                    >
+                        @for (column of columns(); track column.id) {
+                            <td
+                                pui-cell
+                                [column]="column"
+                                [row]="item.row"
+                                [puiStickyColumn]="column.pinned ? column.id : null"
+                            ></td>
+                        }
+                    </tr>
+                } @else {
+                    <tr class="pui-table__detail-row" [attr.aria-rowindex]="item.ariaRowIndex">
+                        <td class="pui-table__detail" [attr.colspan]="columns().length">
+                            <ng-container
+                                [ngTemplateOutlet]="detail()!.template"
+                                [ngTemplateOutletContext]="{ $implicit: item.row.item, row: item.row }"
+                            />
+                        </td>
+                    </tr>
+                }
+            } @empty {
+                <tr class="pui-table__state-row">
+                    <td class="pui-table__state" [attr.colspan]="columns().length || 1">
+                        @if (core.busy()) {
+                            <ng-content select="pui-table-loading"><pui-table-loading /></ng-content>
+                        } @else {
+                            <ng-content select="pui-table-empty"><pui-table-empty /></ng-content>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+        @if (hasFooter()) {
+            <tfoot class="pui-table__foot">
+                <tr pui-header-row>
+                    @for (column of columns(); track column.id) {
+                        <td pui-footer-cell [column]="column" [puiStickyColumn]="column.pinned ? column.id : null"></td>
+                    }
+                </tr>
+            </tfoot>
+        }
+    </table>
+</div>
+@if (core.busy() && renderRows().length) {
+    <pui-table-loading class="pui-table__busy" />
+}
+<pui-table-status />
+<ng-content select="pui-table-pagination" />

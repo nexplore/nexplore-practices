@@ -11,7 +11,12 @@ dist_dir="$(cd "$app_dir/../../dist" && pwd)"
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 
+# practices-ui-tailwind supports Angular 22 only (its peer @angular/aria >=22.3 requires @angular/cdk 22), so it is not
+# part of this check.
 for lib in "$dist_dir"/practices-*/; do
+    if [ "$(basename "$lib")" = "practices-ui-tailwind" ]; then
+        continue
+    fi
     npm pack "$lib" --pack-destination "$work_dir" --silent > /dev/null
 done
 

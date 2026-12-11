@@ -1,0 +1,90 @@
+/* practices-ui-tailwind: Nexplore theme overrides (inherits default tokens and @theme inline from theme.css) */
+@import './theme.css';
+
+:root {
+    /* Primitive palette overrides */
+    --primitive-neutral-50: #f8f8f8;
+    --primitive-neutral-100: #f2f2f2;
+    --primitive-neutral-200: #cccccc;
+    --primitive-neutral-300: #999999;
+    --primitive-neutral-400: #7a7a7a;
+    --primitive-neutral-600: #434343;
+    --primitive-neutral-800: #565656;
+    --primitive-neutral-900: #404040;
+    --primitive-neutral-950: #000000;
+
+    --primitive-neutral-alpha-50: rgba(51, 51, 51, 0.5);
+    --primitive-neutral-alpha-68: rgba(51, 51, 51, 0.68);
+    --primitive-neutral-alpha-92: rgba(78, 78, 78, 0.95);
+    --primitive-dark-alpha-84: rgba(18, 18, 18, 0.84);
+
+    --primitive-brand-400: #f59a50;
+    --primitive-brand-500: #ee7c26;
+    --primitive-brand-600: #d56e22;
+
+    --primitive-secondary-50: #e5f1f3;
+    --primitive-secondary-100: #f8f8f8;
+    --primitive-secondary-200: #f0f0f0;
+    --primitive-secondary-300: #d5f2f4;
+    --primitive-secondary-400: #007986;
+    --primitive-secondary-500: #005f66;
+
+    --primitive-destructive-400: #ef5a3c;
+    --primitive-destructive-500: #d32e0b;
+    --primitive-destructive-600: #ad2408;
+
+    --primitive-success-100: #d9f5dc;
+
+    /* Semantic & component overrides */
+    --surface-hover: var(--primitive-secondary-50);
+    --secondary-foreground: var(--primitive-neutral-0);
+    --secondary-tint: var(--primitive-secondary-300);
+    --input: var(--primitive-neutral-alpha-68);
+    --input-placeholder: var(--primitive-neutral-alpha-68);
+    --icon-action: var(--destructive);
+
+    --font-family-sans:
+        Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --space-control: 2.5rem;
+
+    --button-primary: var(--primary);
+    --button-primary-foreground: var(--primary-foreground);
+    --button-default: var(--secondary);
+    --button-default-foreground: var(--secondary-foreground);
+    --button-size-lg: 3rem;
+    --button-size-sm: 1.5rem;
+    --button-radius: calc(infinity * 1px);
+}
+
+.dark,
+[data-theme='dark'] {
+    /* Restore dark values of tokens this theme overrides in :root */
+    --secondary-foreground: var(--primitive-neutral-0);
+    --secondary-tint: var(--primitive-neutral-800);
+    --button-primary: var(--primary);
+    --button-primary-foreground: var(--primary-foreground);
+
+    --surface: var(--primitive-neutral-700);
+    --surface-subtle: var(--primitive-neutral-900);
+    --surface-hover: var(--primitive-neutral-800);
+    --secondary: var(--primitive-secondary-400);
+    --secondary-hover: var(--primitive-secondary-500);
+    --secondary-subtle: var(--primitive-neutral-900);
+    --accent: var(--primitive-neutral-900);
+    --accent-strong: var(--primitive-neutral-800);
+    --muted: var(--primitive-neutral-900);
+    --muted-foreground: var(--primitive-neutral-200);
+    --muted-foreground-subtle: var(--primitive-neutral-300);
+    --muted-foreground-solid: var(--primitive-neutral-300);
+    --border: var(--primitive-neutral-800);
+    --border-subtle: var(--primitive-neutral-900);
+    --border-muted: var(--primitive-neutral-400);
+    --input: var(--primitive-neutral-300);
+    --input-placeholder: var(--primitive-neutral-300);
+    --input-background: var(--primitive-neutral-700);
+    --input-disabled: var(--primitive-neutral-900);
+    --icon-action: var(--destructive);
+    --button-default: var(--secondary);
+    --button-default-foreground: var(--secondary-foreground);
+}

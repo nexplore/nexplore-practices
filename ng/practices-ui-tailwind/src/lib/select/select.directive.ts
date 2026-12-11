@@ -1,0 +1,89 @@
+import { Directive, ElementRef, OnInit, computed, effect, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormFieldService, connectFormField } from '../form-field/form-field.service';
+import { PuiIconComponent } from '../icons/icon.component';
+
+const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-transform duration-300 ease-in-out';
+
+/**
+ * A native `<select>` inside a `pui-form-field`, for single selection without search.
+ *
+ * The control and its dropdown are styled with `appearance: base-select` (customizable select, see
+ * `select/select.css`). Options are plain `<option>` / `<optgroup>` elements and may contain markup.
+ *
+ * ```html
+ * <pui-form-field>
+ *     <label puiLabel>Country</label>
+ *     <select puiInput [formField]="form.country">
+ *         <option value=""></option>
+ *         @for (country of countries; track country.code) {
+ *             <option [value]="country.code">{{ country.name }}</option>
+ *         }
+ *     </select>
+ * </pui-form-field>
+ * ```
+ *
+ * Like every native `<select>`, the value is the `value` string of the selected option. For other values (numbers,
+ * objects), search, multiple selection or items loaded from a server use `pui-combobox`.
+ */
+@Directive({
+    selector: 'select[puiInput]',
+    host: {
+        class: 'pui-select',
+        '[attr.data-invalid]': "_displayAsInvalid() ? 'true' : null",
+        '[attr.id]': 'fieldId()',
+        '[attr.aria-describedby]': 'describedBy()',
+        '[attr.required]': 'required() ? "" : null',
+        '(blur)': 'onBlur()',
+    },
+})
+export class PuiSelectDirective implements OnInit {
+    private readonly _elementRef = inject<ElementRef<HTMLSelectElement>>(ElementRef);
+    private readonly _formFieldService = inject(FormFieldService);
+
+    readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
+
+    readonly id = input<string>();
+
+    protected readonly fieldId = toSignal(this._formFieldService.id$, { requireSync: true });
+    protected readonly required = this._formFieldService.requiredSignal;
+    protected readonly _displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
+
+    protected readonly describedBy = computed(() => {
+        const id = this.fieldId();
+        return [this.ariaDescribedby(), `${id}-error`, `${id}-description`].filter(Boolean).join(' ');
+    });
+
+    constructor() {
+        connectFormField();
+
+        // Only forwards a bound id, so the form field keeps its generated id otherwise.
+        effect(() => {
+            const id = this.id();
+            if (id !== undefined) this._formFieldService.setId(id);
+        });
+    }
+
+    ngOnInit() {
+        const id = this.id();
+        if (id !== undefined) this._formFieldService.setId(id);
+        this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
+        this._formFieldService.setIcon({
+            component: PuiIconComponent,
+            inputs: { name: 'chevron-down', size: 'fit' },
+            className: arrowIconClassName,
+        });
+    }
+
+    /** The text of the selected option(s), used for the readonly display of the form field. */
+    getReadOnlyValue(): string {
+        return Array.from(this._elementRef.nativeElement.selectedOptions)
+            .map((option) => option.label || option.textContent?.trim() || '')
+            .filter(Boolean)
+            .join(', ');
+    }
+
+    protected onBlur() {
+        this._formFieldService.markAsTouched();
+    }
+}

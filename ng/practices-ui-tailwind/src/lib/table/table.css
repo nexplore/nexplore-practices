@@ -1,0 +1,198 @@
+/* Tables: pui-table, pui-grid-table and their parts. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-table,
+    .pui-grid-table {
+        @apply relative block;
+    }
+    .pui-table__scroll,
+    .pui-grid-table__scroll {
+        @apply overflow-auto;
+    }
+    .pui-table[data-busy] .pui-table__body,
+    .pui-grid-table[data-busy] .pui-grid-table__body {
+        @apply opacity-60 transition-opacity duration-150;
+    }
+
+    /* Native table layout */
+    .pui-table__table {
+        @apply w-full border-separate border-spacing-0 text-left;
+    }
+    .pui-table__table--fixed {
+        @apply table-fixed;
+    }
+    .pui-table__caption {
+        @apply text-muted-foreground mb-2 caption-top text-left text-sm;
+    }
+    .pui-table__head {
+        @apply z-sticky bg-surface sticky top-0;
+    }
+
+    /* Grid layout: rows are subgrids of the table's tracks */
+    .pui-grid-table__grid {
+        @apply grid min-w-full;
+    }
+    .pui-grid-table__head,
+    .pui-grid-table__body,
+    .pui-grid-table__foot,
+    .pui-grid-table .pui-header-row,
+    .pui-grid-table .pui-row,
+    .pui-grid-table__detail-row,
+    .pui-grid-table__state-row {
+        @apply col-span-full grid grid-cols-subgrid;
+    }
+    .pui-grid-table__head {
+        @apply z-sticky bg-surface sticky top-0;
+    }
+    .pui-grid-table__head--hidden {
+        @apply sr-only;
+    }
+    .pui-grid-table__detail,
+    .pui-grid-table__state {
+        @apply col-span-full;
+    }
+    .pui-grid-table .pui-cell,
+    .pui-grid-table .pui-footer-cell,
+    .pui-grid-table .pui-header-cell {
+        @apply content-center;
+    }
+    /* Rows over several lines: the row draws the separator instead of its cells */
+    .pui-grid-table:not([data-row-lines='1']) .pui-row {
+        @apply border-border-muted border-b py-1;
+    }
+    .pui-grid-table:not([data-row-lines='1']) .pui-cell {
+        @apply border-b-0 py-1;
+    }
+
+    /* Header */
+    .pui-header-group {
+        @apply border-border-muted border-b px-3 pt-3 pb-1 text-center text-sm font-medium;
+    }
+    .pui-header-cell {
+        @apply border-border-strong bg-surface relative border-b px-cell-x py-cell-y text-left align-middle leading-tight font-medium;
+    }
+    .pui-header-cell__sort {
+        @apply inline-flex cursor-pointer items-center gap-1 text-left font-medium;
+    }
+    .pui-header-cell__sort-icon {
+        @apply size-3.5 opacity-0 transition-opacity duration-150;
+    }
+    .pui-header-cell__sort:hover .pui-header-cell__sort-icon,
+    .pui-header-cell__sort:focus-visible .pui-header-cell__sort-icon {
+        @apply opacity-50;
+    }
+    .pui-header-cell__sort-icon[data-direction='asc'],
+    .pui-header-cell__sort-icon[data-direction='desc'] {
+        @apply opacity-100;
+    }
+    .pui-header-cell__sort-priority {
+        @apply text-muted-foreground text-xs;
+    }
+    .pui-column-resize-handle {
+        @apply absolute inset-y-0 end-0 z-1 w-2 cursor-col-resize touch-none outline-none select-none;
+    }
+    .pui-column-resize-handle::after {
+        @apply bg-border-muted absolute inset-y-2 end-0.5 w-0.5 rounded-full transition-colors content-[''];
+    }
+    .pui-column-resize-handle:hover::after,
+    .pui-column-resize-handle:focus-visible::after,
+    .pui-column-resize-handle[data-state='active']::after {
+        @apply bg-primary;
+    }
+
+    /* Body */
+    .pui-row {
+        @apply font-light transition-colors;
+    }
+    .pui-row[data-clickable],
+    .pui-row[data-selectable] {
+        @apply cursor-pointer;
+    }
+    .pui-row:focus-visible {
+        @apply outline-ring outline-2 -outline-offset-2;
+    }
+    .pui-row[data-clickable]:hover,
+    .pui-row[data-selectable]:hover,
+    [data-row-hover] .pui-row:hover {
+        @apply bg-secondary-subtle;
+    }
+    .pui-row[data-state='selected'] {
+        @apply bg-accent-strong;
+    }
+    .pui-cell {
+        @apply border-border-muted border-b px-cell-x py-cell-y align-middle leading-tight;
+    }
+    .pui-cell__label {
+        @apply text-muted-foreground mb-1 block text-xs font-medium;
+    }
+    .pui-footer-cell {
+        @apply border-border-strong border-t px-cell-x py-cell-y align-middle leading-tight font-medium;
+    }
+    :is(.pui-header-cell, .pui-cell, .pui-footer-cell)[data-align='center'] {
+        @apply text-center;
+    }
+    :is(.pui-header-cell, .pui-cell, .pui-footer-cell)[data-align='end'] {
+        @apply text-right;
+    }
+    .pui-table__detail,
+    .pui-grid-table__detail {
+        @apply border-border-muted bg-surface-subtle border-b p-3;
+    }
+    .pui-table__state,
+    .pui-grid-table__state {
+        @apply p-0;
+    }
+
+    /* Pinned columns */
+    [data-pinned] {
+        @apply bg-surface sticky z-1;
+    }
+    .pui-row[data-clickable]:hover [data-pinned],
+    .pui-row[data-selectable]:hover [data-pinned],
+    [data-row-hover] .pui-row:hover [data-pinned] {
+        @apply bg-secondary-subtle;
+    }
+    .pui-row[data-state='selected'] [data-pinned] {
+        @apply bg-accent-strong;
+    }
+    [data-pinned='start'][data-pinned-edge] {
+        @apply border-border-muted border-e;
+    }
+    [data-pinned='end'][data-pinned-edge] {
+        @apply border-border-muted border-s;
+    }
+
+    /* Toolbar, column menu, pagination and states */
+    .pui-table-toolbar {
+        @apply flex flex-wrap items-center gap-2 pb-3;
+    }
+    .pui-column-visibility-menu__menu {
+        @apply bg-surface flex min-w-48 flex-col py-1 drop-shadow-lg;
+    }
+    .pui-column-visibility-menu__item {
+        @apply hover:bg-surface-subtle flex cursor-pointer items-center gap-2 px-3 py-2 text-left;
+    }
+    .pui-column-visibility-menu__check {
+        @apply inline-block h-2.5 w-1.5 rotate-45 border-r-2 border-b-2 border-current opacity-0;
+    }
+    .pui-column-visibility-menu__item[aria-checked='true'] .pui-column-visibility-menu__check {
+        @apply opacity-100;
+    }
+    .pui-selection-column__checkbox {
+        @apply inline-flex items-center;
+    }
+    .pui-table-pagination {
+        @apply flex items-center justify-between gap-3 pt-3;
+    }
+    .pui-table-empty {
+        @apply block p-3 text-center;
+    }
+    .pui-table-loading {
+        @apply block;
+    }
+    .pui-table-status {
+        @apply sr-only;
+    }
+    .pui-table-infinite-scroll-sentinel {
+        @apply h-px;
+    }
+}

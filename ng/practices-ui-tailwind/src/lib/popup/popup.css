@@ -1,0 +1,27 @@
+/* Modal and flyout: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-modal[data-content-scroll='true'] {
+        @apply flex flex-col;
+    }
+    .pui-modal > [part='title-bar'] > *:where([puiModalTitle]),
+    pui-modal-title {
+        @apply text-h2 mx-6 mb-0 mt-6 font-light;
+    }
+    .pui-modal > *:where([puiModalSubtitle]),
+    pui-modal-subtitle {
+        @apply mx-6 text-base font-light not-italic;
+    }
+    :where([puiModalContent]) {
+        @apply m-6;
+    }
+    :where(.pui-modal[data-content-scroll='true'] > [puiModalContent]) {
+        @apply m-0 min-h-0 flex-auto overflow-auto px-6;
+    }
+    .pui-flyout > *:where([puiFlyoutTitle]),
+    pui-flyout-title {
+        @apply text-h2 mx-6 mb-0 mt-6 font-light;
+    }
+    :where([puiFlyoutContent]) {
+        @apply m-6;
+    }
+}

@@ -1,0 +1,4 @@
+/* Complete stylesheet of the library: Tailwind CSS, the default theme and the base styles. Import it instead of 'tailwindcss'. */
+@import 'tailwindcss';
+@import './theme.css';
+@import './tailwind.css';

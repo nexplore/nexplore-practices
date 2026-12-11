@@ -1,0 +1,97 @@
+/* Icons: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-icon {
+        @apply inline-flex shrink-0 items-center justify-center fill-current;
+    }
+    .pui-icon:not([data-size]) {
+        @apply h-4 w-4;
+    }
+    .pui-icon__glyph {
+        @apply inline-flex h-full w-full items-center justify-center;
+    }
+    .pui-icon__glyph > svg {
+        @apply h-full w-full;
+    }
+    .pui-icon__img {
+        @apply h-full w-full object-contain;
+    }
+    .pui-icon[data-ready='true'] > .pui-icon__glyph,
+    .pui-icon[data-ready='true'] > .pui-icon__img {
+        @apply transition-transform duration-150;
+    }
+    .pui-icon[data-rotation] > .pui-icon__glyph,
+    .pui-icon[data-rotation] > .pui-icon__img {
+        @apply origin-center;
+    }
+    .pui-icon[data-rotation='0'] > .pui-icon__glyph,
+    .pui-icon[data-rotation='0'] > .pui-icon__img {
+        @apply rotate-0;
+    }
+    .pui-icon[data-rotation='90'] > .pui-icon__glyph,
+    .pui-icon[data-rotation='90'] > .pui-icon__img {
+        @apply rotate-90;
+    }
+    .pui-icon[data-rotation='180'] > .pui-icon__glyph,
+    .pui-icon[data-rotation='180'] > .pui-icon__img {
+        @apply rotate-180;
+    }
+    .pui-icon[data-rotation='-90'] > .pui-icon__glyph,
+    .pui-icon[data-rotation='-90'] > .pui-icon__img {
+        @apply -rotate-90;
+    }
+    .pui-icon[data-size='fit'] {
+        @apply h-full w-full;
+    }
+    .pui-icon[data-size='xxs'] {
+        @apply h-2 w-2;
+    }
+    .pui-icon[data-size='xs'] {
+        @apply h-4 w-4;
+    }
+    .pui-icon[data-size='s'] {
+        @apply h-6 w-6;
+    }
+    .pui-icon[data-size='m'] {
+        @apply h-8 w-8;
+    }
+    .pui-icon[data-size='l'] {
+        @apply h-16 w-16;
+    }
+    .pui-icon-enumeration {
+        @apply bg-accent text-accent-foreground inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium;
+    }
+    .pui-icon-enumeration[data-size='none'],
+    .pui-icon-enumeration:not([data-size]) {
+        @apply h-8 w-8;
+    }
+    .pui-icon-enumeration[data-size='fit'] {
+        @apply h-full w-full;
+    }
+    .pui-icon-enumeration[data-size='xxs'] {
+        @apply h-2 w-2;
+    }
+    .pui-icon-enumeration[data-size='xs'] {
+        @apply h-4 w-4;
+    }
+    .pui-icon-enumeration[data-size='s'] {
+        @apply h-6 w-6;
+    }
+    .pui-icon-enumeration[data-size='m'] {
+        @apply h-8 w-8;
+    }
+    .pui-icon-enumeration[data-size='l'] {
+        @apply h-16 w-16;
+    }
+    .pui-icon-enumeration__label {
+        @apply truncate leading-none;
+    }
+    .pui-icon-enumeration[data-color='bgdark'] {
+        @apply bg-surface-inverse-overlay text-surface-inverse-foreground;
+    }
+    .pui-icon-enumeration[data-color='red'] {
+        @apply bg-destructive text-destructive-foreground;
+    }
+    .pui-icon-enumeration[data-color='green'] {
+        @apply bg-success text-success-foreground;
+    }
+}

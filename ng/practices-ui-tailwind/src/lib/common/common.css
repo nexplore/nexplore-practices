@@ -1,0 +1,12 @@
+/* Layout primitives (container, detail page, two column): host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-container {
+        @apply max-w-container-max container mx-auto;
+    }
+    .pui-detail-page {
+        @apply mt-11 md:mt-28 lg:mt-40;
+    }
+    .pui-two-column {
+        @apply block;
+    }
+}

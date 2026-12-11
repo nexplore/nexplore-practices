@@ -1,0 +1,54 @@
+/* Header menu items: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-header-language-menu-item {
+        @apply mx-1.5 inline-block h-5 text-sm font-normal uppercase leading-tight no-underline outline-hidden first-of-type:ml-0 last-of-type:mr-0;
+    }
+    .pui-header-language-menu-item[data-state='active'] {
+        @apply border-primary border-b-2;
+    }
+    .pui-header-language-menu-item[data-state='inactive'] {
+        @apply border-b-0 after:block after:scale-x-0 after:border-b-2 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;
+    }
+    .pui-header-main-menu-item {
+        @apply hover:text-surface-foreground inline-block cursor-pointer leading-normal no-underline outline-hidden after:block after:border-b-2;
+    }
+    .pui-header-main-menu-item:not([data-icon='true'])[data-size='small'] {
+        @apply h-6 text-base font-normal;
+    }
+    .pui-header-main-menu-item:not([data-icon='true'])[data-size='default'] {
+        @apply text-h4 mb-1 h-9 font-light;
+    }
+    .pui-header-main-menu-item[data-state='inactive'] {
+        @apply after:scale-x-0 after:transition-all after:duration-150 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;
+    }
+    .pui-header-main-menu-item[data-state='active'] {
+        @apply after:border-primary after:scale-x-100;
+    }
+    .pui-header-main-menu-item[data-icon='true'] {
+        @apply hover:animate-pop focus:animate-pop h-8 w-8;
+    }
+    .pui-header-main-menu-item[data-icon='true'][data-size='small'] {
+        @apply h-6 w-6;
+    }
+    .pui-header-main-menu-item[data-animated='false'] {
+        @apply after:border-b-0;
+    }
+    .pui-header-mobile-menu-item {
+        @apply hover:animate-pop focus:animate-pop hover:text-surface-foreground h-8 w-8 cursor-pointer;
+    }
+    .pui-header-service-menu-item {
+        @apply hover:text-surface-foreground my-0 inline-block h-4 font-sans text-sm font-normal leading-normal no-underline outline-hidden after:block;
+    }
+    .pui-header-service-menu-item[data-animated='false'] {
+        @apply after:border-b-0;
+    }
+    .pui-header-service-menu-item[data-animated='true'] {
+        @apply after:border-b-2;
+    }
+    .pui-header-service-menu-item[data-animated='true'][data-state='active'] {
+        @apply after:border-primary after:scale-x-100;
+    }
+    .pui-header-service-menu-item[data-animated='true'][data-state='inactive'] {
+        @apply after:border-border-strong after:scale-x-0 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;
+    }
+}

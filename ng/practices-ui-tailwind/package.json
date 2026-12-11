@@ -1,0 +1,93 @@
+{
+    "name": "@nexplore/practices-ui-tailwind",
+    "version": "0.0.0-VERSION",
+    "schematics": "./schematics/collection.json",
+    "scripts": {
+        "prepack:snapshot": "node ./schematics/tools/copy-snapshot.cjs",
+        "gen:manifest": "node schematics/tools/generate-manifest.ts",
+        "build:schematics": "npm run prepack:snapshot && npm run gen:manifest && tsc -p tsconfig.schematics.json",
+        "postbuild": "npm run build:schematics"
+    },
+    "peerDependencies": {
+        "@angular-devkit/core": ">=22.0.0 <23.0.0",
+        "@angular-devkit/schematics": ">=22.0.0 <23.0.0",
+        "@angular/aria": ">=22.3.0 <23.0.0",
+        "@angular/cdk": ">=22.3.0 <23.0.0",
+        "@angular/common": ">=22.0.0 <23.0.0",
+        "@angular/core": ">=22.0.0 <23.0.0",
+        "@angular/forms": ">=22.0.0 <23.0.0",
+        "@angular/platform-browser": ">=22.0.0 <23.0.0",
+        "@angular/router": ">=22.0.0 <23.0.0",
+        "@schematics/angular": ">=22.0.0 <23.0.0",
+        "date-fns": ">=4.0.0 <5.0.0",
+        "@nexplore/practices-ng-commands": "0.0.0-VERSION",
+        "@nexplore/practices-ng-dirty-guard": "0.0.0-VERSION",
+        "@nexplore/practices-ng-forms": "0.0.0-VERSION",
+        "@nexplore/practices-ng-list-view-source": "0.0.0-VERSION",
+        "@nexplore/practices-ng-status": "0.0.0-VERSION",
+        "@nexplore/practices-ui": "0.0.0-VERSION",
+        "@ngx-translate/core": ">=17.0.0 <18.0.0",
+        "rxjs": ">=7.0.0 <8.0.0",
+        "tailwindcss": ">=4 <5"
+    },
+    "peerDependenciesMeta": {
+        "@angular-devkit/core": {
+            "optional": true
+        },
+        "@angular-devkit/schematics": {
+            "optional": true
+        },
+        "@schematics/angular": {
+            "optional": true
+        },
+        "@ngx-translate/core": {
+            "optional": true
+        }
+    },
+    "dependencies": {
+        "minimatch": "^9.0.3",
+        "ts-morph": "^27.0.0",
+        "fast-glob": "^3.3.3"
+    },
+    "exports": {
+        "./styles.css": {
+            "style": "./styles.css",
+            "default": "./styles.css"
+        },
+        "./tailwind.css": {
+            "style": "./tailwind.css",
+            "default": "./tailwind.css"
+        },
+        "./portal.css": {
+            "style": "./portal/portal.css",
+            "default": "./portal/portal.css"
+        },
+        "./base.css": {
+            "style": "./base.css",
+            "default": "./base.css"
+        },
+        "./utilities.css": {
+            "style": "./utilities.css",
+            "default": "./utilities.css"
+        },
+        "./animations.css": {
+            "style": "./animations.css",
+            "default": "./animations.css"
+        },
+        "./theme.css": {
+            "style": "./theme.css",
+            "default": "./theme.css"
+        },
+        "./theme-*.css": {
+            "style": "./theme-*.css",
+            "default": "./theme-*.css"
+        },
+        "./lib/*/*.css": {
+            "style": "./lib/*/*.css",
+            "default": "./lib/*/*.css"
+        }
+    },
+    "sideEffects": [
+        "**/*.css"
+    ]
+}

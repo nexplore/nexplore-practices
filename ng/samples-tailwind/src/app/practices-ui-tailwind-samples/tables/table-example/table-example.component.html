@@ -1,0 +1,47 @@
+<form [formRoot]="filterForm" class="grid grid-cols-3 gap-4">
+    <pui-form-field [hideOptional]="true">
+        <label puiLabel>Search</label>
+        <input puiInput type="text" [formField]="filterForm.name" [placeholder]="'Search'" />
+    </pui-form-field>
+
+    <pui-form-field [hideOptional]="true">
+        <label puiLabel>Active only</label>
+        <select puiInput [formField]="filterForm.active">
+            @for (item of activeOnlyFilterItems; track item.label) {
+                <option [value]="item.value">{{ item.label }}</option>
+            }
+        </select>
+    </pui-form-field>
+
+    <pui-form-field [hideOptional]="true">
+        <label puiLabel>Type</label>
+        <select puiInput [formField]="filterForm.type">
+            @for (item of sampleTypeFilterItems; track item.label) {
+                <option [value]="item.value">{{ item.label }}</option>
+            }
+        </select>
+    </pui-form-field>
+</form>
+
+<pui-table
+    [puiTableViewSource]="itemSource"
+    [rowId]="rowId"
+    caption="Items (click a row to open it)"
+    (puiRowClick)="openModal($event)"
+>
+    <pui-column name="name" label="Name" size="25%" sortable />
+    <pui-column name="type" label="Type" size="25%" sortable />
+    <pui-column name="active" label="Active" size="25%">
+        <pui-icon-enumeration
+            *puiCell="let item"
+            [color]="item.active ? 'green' : 'red'"
+            size="xs"
+            [title]="item.active ? 'Active' : 'Inactive'"
+        />
+    </pui-column>
+    <pui-table-empty>Keine Einträge vorhanden</pui-table-empty>
+
+    <pui-table-pagination [pageSize]="5">
+        <pui-table-page-size [pageSizeOptions]="[5, 15, 30]">Items per page</pui-table-page-size>
+    </pui-table-pagination>
+</pui-table>

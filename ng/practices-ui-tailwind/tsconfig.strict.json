@@ -1,0 +1,37 @@
+// Type checks the library sources the way they compile in a new Angular 22 app (default strict settings, the
+// other @nexplore packages as built). Requires the dependencies to be built first.
+{
+    "extends": "./tsconfig.lib.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "strict": true,
+        "noImplicitOverride": true,
+        "noPropertyAccessFromIndexSignature": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "isolatedModules": true,
+        "skipLibCheck": true,
+        "target": "ES2022",
+        "lib": ["dom", "es2022"],
+        "paths": {
+            "@nexplore/practices-ng-commands": ["../dist/practices-ng-commands"],
+            "@nexplore/practices-ng-common-util": ["../dist/practices-ng-common-util"],
+            "@nexplore/practices-ng-dirty-guard": ["../dist/practices-ng-dirty-guard"],
+            "@nexplore/practices-ng-forms": ["../dist/practices-ng-forms"],
+            "@nexplore/practices-ng-list-view-source": ["../dist/practices-ng-list-view-source"],
+            "@nexplore/practices-ng-logging": ["../dist/practices-ng-logging"],
+            "@nexplore/practices-ng-signals": ["../dist/practices-ng-signals"],
+            "@nexplore/practices-ng-status": ["../dist/practices-ng-status"],
+            "@nexplore/practices-ui": ["../dist/practices-ui"],
+            "@nexplore/practices-ui-tailwind": ["./src/foundation.ts"]
+        }
+    },
+    "angularCompilerOptions": {
+        "strictTemplates": true,
+        "strictInjectionParameters": true,
+        "strictInputAccessModifiers": true,
+        "typeCheckHostBindings": true
+    },
+    "include": ["src/lib/**/*.ts"],
+    "exclude": ["**/*.spec.ts", "**/*.stories.ts", "**/stories/**", "**/spec/**"]
+}

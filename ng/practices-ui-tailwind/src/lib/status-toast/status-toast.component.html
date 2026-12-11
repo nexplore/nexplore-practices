@@ -1,0 +1,45 @@
+@let currentStatus = status();
+@if (currentStatus?.error) {
+    <pui-toast
+        variant="error"
+        [closeable]="true"
+        (dismissed)="onDismiss()"
+        class="min-w-screen max-w-screen flex overflow-hidden md:min-w-96 md:max-w-toast-max"
+        role="status"
+    >
+        <div
+            part="error-content"
+            class="flex min-w-0 flex-col items-stretch gap-2 text-ellipsis whitespace-pre-wrap pl-2"
+        >
+            @if (isFormularInvalidError(currentStatus.error)) {
+                <p>{{ 'Practices.Labels_FormularInvalid' | puiLabel }}</p>
+            } @else {
+                <ng-container *ngTemplateOutlet="errorTemplate() ?? null; context: { $implicit: currentStatus }" />
+                @if (!errorTemplate()) {
+                    {{ getErrorMessage(currentStatus.error) }}
+                    @if (getErrorStack(currentStatus.error); as stack) {
+                        <pui-expansion-panel
+                            caption="Details"
+                            class="flex-grow-0 text-surface-foreground"
+                            [enableContentScroll]="true"
+                        >
+                            <code class="whitespace-pre">{{ stack }}</code>
+                        </pui-expansion-panel>
+                    }
+                }
+            }
+        </div>
+    </pui-toast>
+}
+@if (currentStatus?.success) {
+    @if (getSuccessMessage(currentStatus); as successMessage) {
+        <pui-toast
+            variant="success"
+            [closeable]="true"
+            class="min-w-screen max-w-screen flex overflow-hidden md:min-w-40 lg:max-w-toast-max"
+            role="status"
+        >
+            {{ successMessage }}
+        </pui-toast>
+    }
+}

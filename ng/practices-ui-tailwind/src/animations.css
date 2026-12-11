@@ -1,0 +1,91 @@
+/* practices-ui-tailwind: enter and leave animations shared by several components (`animate.enter` / `animate.leave`).
+   Imported after the component stylesheets. */
+@keyframes pui-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes pui-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes pui-scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-scale-out {
+    to {
+        opacity: 0;
+        transform: scale(0);
+    }
+}
+@keyframes pui-pop-in {
+    0%,
+    50% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-pop-out {
+    50%,
+    100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-width-in {
+    from {
+        width: 0;
+        min-width: 0;
+    }
+}
+@keyframes pui-width-out {
+    to {
+        width: 0;
+        min-width: 0;
+    }
+}
+
+@layer components {
+    .pui-anim-fade-in-slow {
+        animation: pui-fade-in var(--duration-slower);
+    }
+    .pui-anim-fade-out {
+        animation: pui-fade-out var(--duration-fast) forwards;
+    }
+    .pui-anim-scale-in {
+        animation: pui-scale-in var(--duration-fast);
+    }
+    .pui-anim-scale-out {
+        animation: pui-scale-out var(--duration-fast) forwards;
+    }
+    .pui-anim-pop-in {
+        transform-origin: center;
+        animation: pui-pop-in var(--duration-slow);
+    }
+    .pui-anim-pop-out {
+        transform-origin: bottom center;
+        animation: pui-pop-out var(--duration-normal) forwards;
+    }
+    .pui-anim-width-in,
+    .pui-anim-width-out {
+        overflow: hidden;
+        interpolate-size: allow-keywords;
+    }
+    .pui-anim-width-in {
+        animation: pui-width-in var(--duration-width) var(--motion-ease-standard);
+    }
+    .pui-anim-width-out {
+        animation: pui-width-out var(--duration-width) var(--motion-ease-standard) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [class*='pui-anim-'] {
+            animation: none;
+            transition: none;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+<div class="flex w-full flex-row gap-x-6" [class.flex-row-reverse]="effectiveAlignment() === 'right'">
+    <div class="relative min-w-6">
+        <div
+            class="connecting-line bg-accent-strong absolute left-2.5 top-6 h-full w-0.5 transition duration-300"
+        ></div>
+        <div
+            class="bg-accent-strong absolute left-0 top-0 h-6 w-6 rounded-full transition duration-300"
+        ></div>
+    </div>
+    <div class="w-full">
+        <ng-content />
+    </div>
+</div>

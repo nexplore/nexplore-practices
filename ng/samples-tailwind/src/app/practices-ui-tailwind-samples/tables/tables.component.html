@@ -1,0 +1,120 @@
+<pui-two-column-nav [heading]="'Inhalt'" [headingSelectors]="['h2[id]']">
+    <div>
+        <h2 id="complete-example" class="mb-4">Table with filters</h2>
+        <pui-table-example></pui-table-example>
+
+        <h2 id="static-table" class="mt-12 mb-4">Static table</h2>
+
+        <pui-table [data]="staticRows" caption="Static table">
+            <pui-column name="h1" label="H1" />
+            <pui-column name="h2" label="H2" />
+            <pui-column name="h3" label="H3" />
+            <pui-column name="h4" label="H4" />
+        </pui-table>
+
+        <h2 id="local-features" class="mt-12 mb-4">Local data: sorting, resizing, pinning, footer</h2>
+
+        <pui-table
+            [data]="localRows"
+            [rowId]="rowId"
+            [(puiSorting)]="localSort"
+            [(puiColumnSizing)]="localSizes"
+            puiRowHover
+        >
+            <pui-table-toolbar>
+                <input puiTableFilter class="border-input border px-2 py-1" placeholder="Search" aria-label="Search" />
+                <pui-column-visibility-menu />
+            </pui-table-toolbar>
+            <pui-column name="id" label="Id" size="5rem" sortable pinned="start" />
+            <pui-column name="name" label="Name" size="20rem" sortable resizable>
+                <span *puiFooter="let rows">{{ count(rows) }} entries</span>
+            </pui-column>
+            <pui-column name="created" label="Created" sortable resizable>
+                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
+            </pui-column>
+            <pui-table-pagination pageSize="5" />
+        </pui-table>
+
+        <h2 id="table-with-viewsource" class="mt-12 mb-4">Table with ViewSource and row actions</h2>
+
+        <pui-table [puiTableViewSource]="tableSource1" [rowId]="rowId">
+            <pui-column name="id" label="Id" />
+            <pui-column name="name" label="Name" sortable />
+            <pui-column name="created" label="Created" sortable>
+                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
+            </pui-column>
+            <span *puiRowActions="let item" class="flex gap-2">
+                <a puiButton size="small" href="https://be.ch" target="_blank">
+                    <pui-icon name="chevron-right" class="mr-2 block h-3 w-3" />
+                    be.ch
+                </a>
+            </span>
+        </pui-table>
+
+        <h2 id="table-selectable" class="mt-12 mb-4">Selectable table</h2>
+
+        <pui-table [puiTableViewSource]="tableSource2" [rowId]="rowId" puiSelection="single" [(selected)]="selected2">
+            <pui-column name="id" label="Id" />
+            <pui-column name="name" label="Name" sortable />
+            <pui-column name="created" label="Created">
+                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
+            </pui-column>
+        </pui-table>
+        <h3 class="mt-2">Selected: {{ selected2()[0]?.name ?? 'None' }}</h3>
+
+        <h2 id="table-with-multiselect" class="mt-12 mb-4">Multi-select table (with paging)</h2>
+
+        <pui-table
+            [puiTableViewSource]="tableSource3"
+            [rowId]="rowId"
+            puiSelection="multi"
+            comparisonKey="id"
+            [(selected)]="selected3"
+        >
+            <pui-selection-column />
+            <pui-column name="id" label="Id" />
+            <pui-column name="name" label="Name" sortable />
+            <pui-column name="created" label="Created">
+                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
+            </pui-column>
+            <pui-table-pagination showFirstAndLastPageButton pageSize="5" />
+        </pui-table>
+        <h3 class="mt-2">{{ selected3().length }} items selected</h3>
+
+        <h2 id="table-with-paging" class="mt-12 mb-4">Table with paging</h2>
+
+        <pui-table [puiTableViewSource]="tableSource4" [rowId]="rowId">
+            <pui-column name="id" label="Id" />
+            <pui-column name="name" label="Name" sortable />
+            <pui-column name="created" label="Created" sortable>
+                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
+            </pui-column>
+            <pui-table-pagination showFirstAndLastPageButton>
+                <pui-table-page-size>Items per page</pui-table-page-size>
+            </pui-table-pagination>
+        </pui-table>
+
+        <h2 id="grid-table" class="mt-12 mb-4">Grid table with a two-line row layout</h2>
+
+        <pui-grid-table [data]="localRows" [rowId]="rowId" label="Grid table">
+            <pui-row-layout areas="'id name' 'id created'" columns="5rem 1fr" />
+            <pui-row-layout minWidth="720" areas="'id name created'" columns="5rem 2fr 1fr" />
+            <pui-column name="id" label="Id" />
+            <pui-column name="name" label="Name" sortable />
+            <pui-column name="created" label="Created">
+                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
+            </pui-column>
+            <pui-table-pagination pageSize="5" />
+        </pui-grid-table>
+
+        <h2 id="table-with-infinite-scroll" class="mt-12 mb-4">Table with infinite scroll</h2>
+
+        <pui-table [puiTableViewSource]="tableSource8" [rowId]="rowId" puiInfiniteScroll="10" puiRowHover>
+            <pui-column name="id" label="Id" />
+            <pui-column name="name" label="Name" sortable />
+            <pui-column name="created" label="Created" sortable>
+                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
+            </pui-column>
+        </pui-table>
+    </div>
+</pui-two-column-nav>

@@ -1,0 +1,126 @@
+@if (multiple()) {
+    @for (item of selectedItems(); track keyOf(item)) {
+        <span class="bg-accent text-surface-foreground inline-flex items-center">
+            <span class="inline-block px-1">{{ labelOf(item) }}</span>
+            @if (clearable() && !disabled()) {
+                <button
+                    type="button"
+                    tabindex="-1"
+                    class="hover:bg-surface-hover inline-flex h-full items-center px-1"
+                    [attr.aria-label]="('Practices.Labels_Select_Remove' | puiLabel) + ' ' + labelOf(item)"
+                    (click)="remove(item, $event)"
+                >
+                    <pui-icon name="close" class="h-3 w-3" />
+                </button>
+            }
+        </span>
+    }
+}
+
+@if (isSearchable()) {
+    <input
+        #searchInput
+        ngCombobox
+        #combobox="ngCombobox"
+        type="text"
+        autocomplete="off"
+        class="h-control text-surface-foreground placeholder:text-muted-foreground min-w-16 flex-1 bg-transparent outline-none"
+        [class.h-auto]="multiple() && selectedItems().length > 0"
+        [attr.id]="inputId()"
+        [attr.placeholder]="inputPlaceholder()"
+        [attr.aria-describedby]="describedBy()"
+        [attr.aria-required]="isRequired() || null"
+        [attr.aria-invalid]="displayAsInvalid() || null"
+        [disabled]="disabled()"
+        [value]="inputText()"
+        (valueChange)="onInputValueChange($event)"
+        [(expanded)]="expanded"
+        (keydown)="onKeydown($event)"
+    />
+    <ng-container *ngTemplateOutlet="popup; context: { $implicit: combobox }" />
+} @else {
+    <div
+        ngCombobox
+        #combobox="ngCombobox"
+        class="h-control text-surface-foreground flex min-w-16 flex-1 cursor-pointer items-center outline-none"
+        [class.h-auto]="multiple() && selectedItems().length > 0"
+        [class.text-muted-foreground]="!selectedItems().length"
+        [attr.id]="inputId()"
+        [attr.aria-describedby]="describedBy()"
+        [attr.aria-required]="isRequired() || null"
+        [attr.aria-invalid]="displayAsInvalid() || null"
+        [disabled]="disabled()"
+        [(expanded)]="expanded"
+        (keydown)="onKeydown($event)"
+    >
+        {{
+            multiple() ? (selectedItems().length ? '' : inputPlaceholder()) : selectedLabel() || inputPlaceholder()
+        }}
+    </div>
+    <ng-container *ngTemplateOutlet="popup; context: { $implicit: combobox }" />
+}
+
+<div class="sr-only" aria-live="polite" aria-atomic="true">
+    @if (expanded() && !isBusy() && !visibleItems().length) {
+        {{ 'Practices.Labels_Select_NotFound' | puiLabel }}
+    }
+</div>
+
+<ng-template #popup let-combobox>
+    <ng-template
+        [cdkConnectedOverlay]="{ origin: _elementRef, usePopover: 'inline', matchWidth: true }"
+        [cdkConnectedOverlayOpen]="expanded()"
+        (overlayOutsideClick)="expanded.set(false)"
+    >
+        <ng-template ngComboboxPopup [combobox]="combobox">
+            <div class="pui-combobox-panel" [attr.aria-busy]="isBusy()">
+                @if (isBusy()) {
+                    <div class="pui-combobox-message">{{ 'Practices.Labels_Pending' | puiLabel }}</div>
+                } @else if (!visibleItems().length) {
+                    <div class="pui-combobox-message">{{ 'Practices.Labels_Select_NotFound' | puiLabel }}</div>
+                }
+                <div
+                    ngListbox
+                    ngComboboxWidget
+                    #listbox="ngListbox"
+                    focusMode="activedescendant"
+                    selectionMode="explicit"
+                    tabindex="-1"
+                    [multi]="multiple()"
+                    [value]="listboxValue()"
+                    (valueChange)="onListboxValueChange($event)"
+                    [activeDescendant]="listbox.activeDescendant()"
+                    (click)="onCommit()"
+                    (keydown.enter)="onCommit()"
+                >
+                    @for (group of groups(); track group.id) {
+                        <div
+                            [attr.role]="group.label !== null ? 'group' : null"
+                            [attr.aria-labelledby]="group.label !== null ? group.id : null"
+                        >
+                            @if (group.label !== null) {
+                                <div class="pui-combobox-group-label" role="presentation" [id]="group.id">
+                                    {{ group.label }}
+                                </div>
+                            }
+                            @for (item of group.items; track keyOf(item)) {
+                                <div class="pui-combobox-option" ngOption [value]="keyOf(item)" [label]="labelOf(item)">
+                                    @if (optionTemplate(); as custom) {
+                                        <ng-container
+                                            *ngTemplateOutlet="
+                                                custom.template;
+                                                context: { $implicit: item, selected: isSelected(item) }
+                                            "
+                                        />
+                                    } @else {
+                                        {{ labelOf(item) }}
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </ng-template>
+    </ng-template>
+</ng-template>
