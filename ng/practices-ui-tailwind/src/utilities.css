@@ -426,3 +426,35 @@
 @utility fill-inherit {
     fill: inherit;
 }
+
+/* ---------------------------------------------
+   Safe-Area & Touch-Target Utilities (Mobile)
+   --------------------------------------------- */
+@utility p-safe {
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+}
+@utility pt-safe {
+    padding-top: env(safe-area-inset-top);
+}
+@utility pr-safe {
+    padding-right: env(safe-area-inset-right);
+}
+@utility pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pl-safe {
+    padding-left: env(safe-area-inset-left);
+}
+@utility inset-safe {
+    top: env(safe-area-inset-top);
+    right: env(safe-area-inset-right);
+    bottom: env(safe-area-inset-bottom);
+    left: env(safe-area-inset-left);
+}
+@utility pui-touch-target {
+    min-width: var(--size-touch-min);
+    min-height: var(--size-touch-min);
+}

@@ -8,11 +8,13 @@
 @import 'tailwindcss';
 @import '../../practices-ui-tailwind/src/theme-nexplore.css';
 @import '../../practices-ui-tailwind/src/tailwind.css';
+@import '../../practices-ui-tailwind/portal/src/portal.css';
 @import '@angular/cdk/overlay-prebuilt.css' layer(utilities);
 
 /* Source scanning: sample app + library (so utilities used only in library templates are preserved) */
 @source './**/*.{html,ts,css}';
-@source '../practices-ui-tailwind/src/**/*.{html,ts,css}';
+@source '../../practices-ui-tailwind/src/**/*.{html,ts,css}';
+@source '../../practices-ui-tailwind/portal/src/**/*.{html,ts,css}';
 
 /* v3 default border color compatibility (single block) */
 @layer base {

@@ -4,6 +4,12 @@ import { NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/rout
 import { PuiGlobalDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard';
 import { TitleService } from '@nexplore/practices-ui';
 import {
+    PuiIconComponent,
+    PuiSkipLinkComponent,
+    PuiStatusHubComponent,
+    RouterUtilService,
+} from '@nexplore/practices-ui-tailwind';
+import {
     PuiFooterComponent,
     PuiFooterCopyrightDirective,
     PuiFooterDirective,
@@ -15,16 +21,10 @@ import {
     PuiHeaderMainMenuItemDirective,
     PuiHeaderMobileMenuItemDirective,
     PuiHeaderServiceMenuItemDirective,
-    PuiIconComponent,
-    
-    
     PuiShellComponent,
     PuiShellService,
     PuiSidenavFooterComponent,
-    PuiSkipLinkComponent,
-    PuiStatusHubComponent,
-    RouterUtilService,
-} from '@nexplore/practices-ui-tailwind';
+} from '@nexplore/practices-ui-tailwind/portal';
 import { TranslateService } from '@ngx-translate/core';
 import { debounceTime, map, startWith } from 'rxjs';
 import { registerStatusForNavigation } from './practices-ui-tailwind-samples/status-hub/status.utils';

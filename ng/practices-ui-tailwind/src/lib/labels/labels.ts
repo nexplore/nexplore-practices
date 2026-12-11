@@ -1,0 +1,224 @@
+import { inject, InjectionToken, LOCALE_ID, Provider, Signal, signal, computed, isSignal } from '@angular/core';
+
+/**
+ * Default English labels used by `@nexplore/practices-ui-tailwind` components.
+ *
+ * Applications work out of the box with zero external i18n packages. Override individual labels or
+ * plug in any reactive i18n store via `provideLabels()`, or bridge `@ngx-translate/core` via
+ * `provideTranslateLabels()` from `@nexplore/practices-ui-tailwind/translate`.
+ */
+export const PUI_DEFAULT_LABELS = {
+    'Practices.Labels_Optional': 'optional',
+    'Practices.Labels_Pending': 'loading',
+    'Practices.Labels_DatePicker_Placeholder': 'DD.MM.YYYY',
+    'Practices.Labels_DatePicker_Placeholder_Month': 'MM.YYYY',
+    'Practices.Labels_DatePicker_Placeholder_Year': 'YYYY',
+    'Practices.Labels_DatePicker_SelectedDate': 'Selected date:',
+    'Practices.Labels_DatePicker_NoSelectedDate': 'No date selected.',
+    'Practices.Labels_DatePicker_NoSelectedDate_Month': 'No month selected.',
+    'Practices.Labels_DatePicker_NoSelectedDate_Year': 'No year selected.',
+    'Practices.Labels_DatePicker_Open': 'Open calendar',
+    'Practices.Labels_DatePicker_Calendar': 'Calendar',
+    'Practices.Labels_DatePicker_Calendarweek': 'Calendar week',
+    'Practices.Labels_DatePicker_CalendarweekShort': 'CW',
+    'Practices.Labels_DatePicker_Max': 'Maximum',
+    'Practices.Labels_DatePicker_Min': 'Minimum',
+    'Practices.Labels_DatePicker_NextMonth': 'Next month',
+    'Practices.Labels_DatePicker_NextYear': 'Next year',
+    'Practices.Labels_DatePicker_PrevMonth': 'Previous month',
+    'Practices.Labels_DatePicker_PrevYear': 'Previous year',
+    'Practices.Labels_DatePicker_ChangeViewYear': 'Switch to year view',
+    'Practices.Labels_DatePicker_ChangeViewMonth': 'Switch to month view',
+    'Practices.Labels_DatePicker_ChangeToday': 'Go to today',
+    'Practices.Labels_DatePicker_Input_Format': 'Input format: {{format}}.',
+    'Practices.Labels_DatePicker_Input_Keyboard': 'Press "Enter" or "Space" to open a calendar.',
+    'Practices.Labels_DatePicker_KeyboardSubmit':
+        'Press "Enter" or "Space" to enter the selected date and close the calendar.',
+    'Practices.Labels_DatePicker_HelpDescription':
+        'Use the arrow keys to move between days. Hold "PageUp/PageDown" to move between months and "Shift+PageUp/PageDown" to move between years. "Home" and "End" move to the first or last day of the week.',
+    'Practices.Labels_DatePicker_HelpDescription_Month':
+        'Use the arrow keys to move between months. Hold "PageUp/PageDown" to move between years and "Shift+PageUp/PageDown" to move between decades. "Home" and "End" move to the first or last month of the year.',
+    'Practices.Labels_DatePicker_HelpDescription_Year':
+        'Use the arrow keys to move between years. Hold "PageUp/PageDown" to move between pages. "Home" and "End" move to the first or last year of the current page.',
+    'Practices.Labels_Table_FirstPage': 'Go to the first page',
+    'Practices.Labels_Table_LastPage': 'Go to the last page',
+    'Practices.Labels_Table_NextPage': 'Go to the next page',
+    'Practices.Labels_Table_PreviousPage': 'Go to the previous page',
+    'Practices.Labels_Table_CurrentPage': 'Current page',
+    'Practices.Labels_Table_TotalPage': 'Total pages',
+    'Practices.Labels_Table_Of': 'of',
+    'Practices.Labels_Table_NoMoreDataAvailable': 'No more data',
+    'Practices.Labels_Table_Ascending': 'ascending',
+    'Practices.Labels_Table_Descending': 'descending',
+    'Practices.Labels_Table_ClickToSort': 'Click to sort {{dir}}',
+    'Practices.Labels_Table_NumberOfEntries': '{{count}} entries loaded.',
+    'Practices.Labels_Table_Notification_Sort': 'Sorting the table...',
+    'Practices.Labels_Table_Notification_Page': 'Loading page {{number}}...',
+    'Practices.Labels_Table_Notification_PageSize': 'Changing the page size to {{number}}...',
+    'Practices.Labels_Table_Notification_Filter': 'Searching the table...',
+    'Practices.Labels_Table_SelectRow': 'Select row',
+    'Practices.Labels_Table_SelectAll': 'Select all',
+    'Practices.Labels_Table_NoEntries': 'No entries',
+    'Practices.Labels_Table_Selection': 'Selection',
+    'Practices.Labels_Table_ResizeColumn': 'Resize column {{column}}',
+    'Practices.Labels_Table_Columns': 'Columns',
+    'Practices.Labels_Search': 'Search',
+    'Practices.Labels_Select_SearchText': 'Type to search or select',
+    'Practices.Labels_Select_NotFound': 'No entries found',
+    'Practices.Labels_Select_Remove': 'Remove:',
+    'Practices.Labels_Input_NoInputValue': 'Not specified',
+    'Practices.Labels_Input_CheckboxYes': 'Selected',
+    'Practices.Labels_Input_CheckboxNo': 'Not selected',
+    'Practices.Labels_ExpansionPanel': 'Expandable panel',
+    'Practices.Labels_Navigation_ServiceNavigation': 'Service navigation',
+    'Practices.Labels_Navigation_MainNavigation': 'Main navigation',
+    'Practices.Labels_Navigation_FooterNavigation': 'Footer navigation',
+    'Practices.Labels_Navigation_ChooseOtherLanguage': 'Choose another language',
+    'Practices.Labels_Navigation_ActiveMenuItem': 'Active menu item',
+    'Practices.Labels_Navigation_Close': 'Close navigation',
+    'Practices.Labels_Navigation_Back': 'Back',
+    'Practices.Labels_Navigation_Breadcrumbs': 'Breadcrumbs',
+    'Practices.Labels_Navigation_Home': 'Home',
+    'Practices.Labels_Modal_Close': 'Close modal',
+    'Practices.Labels_Dialog_Close': 'Close dialog',
+    'Practices.Labels_Hint': 'Note',
+    'Practices.Labels_Save': 'Save',
+    'Practices.Labels_Ok': 'OK',
+    'Practices.Labels_Confirm': 'Got it',
+    'Practices.Labels_Cancel': 'Cancel',
+    'Practices.Labels_Create': 'Create',
+    'Practices.Labels_Delete': 'Delete',
+    'Practices.Labels_DeletePrompt': 'This cannot be undone. Delete anyway?',
+    'Practices.Labels_DiscardChanges': 'Discard changes',
+    'Practices.Labels_DiscardChangesPrompt': 'All unsaved changes are lost when you leave the page.',
+    'Practices.Labels_Yes': 'Yes',
+    'Practices.Labels_No': 'No',
+    'Practices.Labels_No_File_Selected': 'No file selected',
+    'Practices.Labels_Toast_Close': 'Close notification',
+    'Practices.Labels_Status_Action': 'Running...',
+    'Practices.Labels_Status_Action_Save': 'Saving...',
+    'Practices.Labels_Status_Action_Save_Success': 'Saved.',
+    'Practices.Labels_Status_Action_Delete': 'Deleting...',
+    'Practices.Labels_Status_Action_Delete_Success': 'Deleted.',
+    'Practices.Labels_Status_Query': 'Loading data...',
+    'Practices.Labels_Status_Query_List': 'Loading entries...',
+    'Practices.Labels_FormField_Clear_Title': 'Clear selection',
+    'Practices.Labels_FormField_Clear_AriaLabel': 'Clear selection',
+    'Practices.Labels_FormularInvalid': 'The form is incomplete or contains invalid input.',
+} as const;
+
+export type PuiBuiltInLabelKey = keyof typeof PUI_DEFAULT_LABELS;
+
+/** Built-in label key with autocomplete, while also accepting any custom application key. */
+export type PuiLabelKey = PuiBuiltInLabelKey | (string & {});
+
+/** Partial map of label overrides. */
+export type PuiLabelsMap = Partial<Record<PuiBuiltInLabelKey, string>> & Record<string, string | undefined>;
+
+/** Optional interpolation values replacing `{{name}}` placeholders in a label template. */
+export type PuiLabelParams = Record<string, unknown>;
+
+/** Resolves a label key (with optional interpolation params) to a display string. */
+export type PuiLabelResolver = (key: PuiLabelKey, params?: PuiLabelParams) => string;
+
+/** Replaces `{{key}}` placeholders in `template` using values from `params`. */
+export function interpolateLabel(template: string, params?: PuiLabelParams): string {
+    if (!params) {
+        return template;
+    }
+    return template.replace(/\{\{\s*([^}\s]+)\s*\}\}/g, (match, key: string) => {
+        const value = params[key];
+        return value === undefined || value === null ? match : String(value);
+    });
+}
+
+/** Creates a label resolver backed by a static map, falling back to `PUI_DEFAULT_LABELS` and then the raw key. */
+export function createMapLabelResolver(overrides?: PuiLabelsMap): PuiLabelResolver {
+    return (key: PuiLabelKey, params?: PuiLabelParams) => {
+        const raw = overrides?.[key] ?? (PUI_DEFAULT_LABELS as Record<string, string>)[key] ?? key;
+        return interpolateLabel(raw, params);
+    };
+}
+
+/**
+ * Signal token providing the active `PuiLabelResolver`.
+ *
+ * Defaults to `PUI_DEFAULT_LABELS` (English). Override at the application or subtree level with
+ * `provideLabels()` or `provideTranslateLabels()` (from `@nexplore/practices-ui-tailwind/translate`).
+ */
+export const PUI_LABELS = new InjectionToken<Signal<PuiLabelResolver>>('PUI_LABELS', {
+    providedIn: 'root',
+    factory: () => signal(createMapLabelResolver()),
+});
+
+/**
+ * Signal token providing the active BCP-47 locale tag (e.g. `'en-US'`, `'de-CH'`, `'fr-CH'`).
+ *
+ * Used by `DateService` and formatting helpers. Defaults to Angular's `LOCALE_ID`.
+ */
+export const PUI_LOCALE = new InjectionToken<Signal<string>>('PUI_LOCALE', {
+    providedIn: 'root',
+    factory: () => signal(inject(LOCALE_ID, { optional: true }) ?? 'en-US'),
+});
+
+/**
+ * Provides custom labels at the current injector (app root, route, or component subtree).
+ *
+ * Accepts a static partial map, a reactive `Signal<PuiLabelsMap>`, or a reactive `Signal<PuiLabelResolver>`.
+ * Unspecified keys automatically fall back to any parent `PUI_LABELS` provider and then `PUI_DEFAULT_LABELS`.
+ */
+export function provideLabels(
+    labels: PuiLabelsMap | Signal<PuiLabelsMap> | Signal<PuiLabelResolver>,
+): Provider[] {
+    return [
+        {
+            provide: PUI_LABELS,
+            useFactory: () => {
+                const parent = inject(PUI_LABELS, { skipSelf: true, optional: true });
+                if (isSignal(labels)) {
+                    return computed<PuiLabelResolver>(() => {
+                        const value = labels();
+                        const fallback = parent?.() ?? createMapLabelResolver();
+                        if (typeof value === 'function') {
+                            return (key, params) => {
+                                const resolved = value(key, params);
+                                return resolved && resolved !== key ? resolved : fallback(key, params);
+                            };
+                        }
+                        return (key, params) => {
+                            const override = value[key];
+                            return override !== undefined ? interpolateLabel(override, params) : fallback(key, params);
+                        };
+                    });
+                }
+                return computed<PuiLabelResolver>(() => {
+                    const fallback = parent?.() ?? createMapLabelResolver();
+                    return (key, params) => {
+                        const override = labels[key];
+                        return override !== undefined ? interpolateLabel(override, params) : fallback(key, params);
+                    };
+                });
+            },
+        },
+    ];
+}
+
+/** Provides a static or reactive locale signal for `DateService` and locale-aware components. */
+export function provideLocale(locale: string | Signal<string>): Provider[] {
+    return [
+        {
+            provide: PUI_LOCALE,
+            useValue: isSignal(locale) ? locale : signal(locale),
+        },
+    ];
+}
+
+/**
+ * Injects a reactive label lookup function backed by `PUI_LABELS`.
+ *
+ * Calling the returned function inside a `computed()`, `effect()`, or template tracks signal updates automatically.
+ */
+export function injectLabel(): PuiLabelResolver {
+    const labels = inject(PUI_LABELS);
+    return (key: PuiLabelKey, params?: PuiLabelParams) => labels()(key, params);
+}

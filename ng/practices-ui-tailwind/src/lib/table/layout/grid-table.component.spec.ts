@@ -2,7 +2,6 @@ import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import { Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PUI_TABLE } from '../index';
 import { parseGridAreas, splitTracks } from './row-layout.component';
 
@@ -54,7 +53,7 @@ class FakeResizeObserver {
 }
 
 async function render<T>(component: Type<T>): Promise<ComponentFixture<T>> {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(component);
     await fixture.whenStable();
     return fixture;

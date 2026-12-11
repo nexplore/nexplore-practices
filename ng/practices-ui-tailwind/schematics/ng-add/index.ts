@@ -26,7 +26,6 @@ type NgAddOptions = JsonObject & {
 };
 
 const PROVIDER = 'providePracticesTailwind';
-const TRANSLATE_PKG = '@ngx-translate/core';
 const PRACTICES_UI_PKG = '@nexplore/practices-ui';
 const ICON_PACK_PROVIDERS: Record<Exclude<IconPackOption, 'none'>, { fn: string; pkg: string }> = {
     lucide: { fn: 'provideLucideIcons', pkg: `${LIB_PKG_NAME}/icons-lucide` },
@@ -83,21 +82,7 @@ export function ngAdd(options: NgAddOptions): Rule {
                 () => context.logger.info(`[ng-add] Added ${PROVIDER}() to the root providers`),
             );
         }
-        // The components translate their labels with ngx-translate; without a setup they would show the raw keys
-        if (!callsAny(tree, app, ['provideTranslateService', 'TranslateModule.forRoot'])) {
-            rules.push(
-                addRootProvider(
-                    appName,
-                    ({ code, external }) =>
-                        code`${external('provideTranslateService', TRANSLATE_PKG)}({ lang: 'en', fallbackLang: 'en', loader: ${external('provideTranslateLoader', TRANSLATE_PKG)}(${external('PracticesTailwindTranslateLoader', LIB_PKG_NAME)}) })`,
-                ),
-                () =>
-                    context.logger.info(
-                        '[ng-add] Added provideTranslateService() with the default texts of the library',
-                    ),
-            );
-        }
-        // providePractices() provides the TitleService (page titles, breadcrumbs of the side navigation)
+        // providePractices() provides the TitleService (page titles, breadcrumbs)
         if (!callsAny(tree, app, ['providePractices'])) {
             rules.push(
                 addRootProvider(

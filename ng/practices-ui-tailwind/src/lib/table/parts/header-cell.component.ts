@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../../labels/label.pipe';
 import { PuiIconComponent } from '../../icons/icon.component';
 import { PuiBuiltInIconName } from '../../icons/icon-names';
 import { PuiColumnResizeDirective, PuiColumnResizeHandleComponent } from '../behaviors/column-resize.directive';
@@ -33,7 +33,7 @@ import { PuiTableHost } from '../table-host';
         }
         @if (resize?.active()) {
             <pui-column-resize-handle
-                [label]="'Practices.Labels_Table_ResizeColumn' | translate: { column: label() }"
+                [label]="'Practices.Labels_Table_ResizeColumn' | puiLabel: { column: label() }"
             />
         }
         <ng-template #content>
@@ -47,7 +47,7 @@ import { PuiTableHost } from '../table-host';
         </ng-template>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgTemplateOutlet, PuiColumnResizeHandleComponent, PuiIconComponent, TranslatePipe],
+    imports: [NgTemplateOutlet, PuiColumnResizeHandleComponent, PuiIconComponent, PuiLabelPipe],
     host: {
         class: 'pui-header-cell',
         '[attr.role]': 'role()',

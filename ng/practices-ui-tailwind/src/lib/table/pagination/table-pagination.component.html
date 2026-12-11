@@ -14,9 +14,9 @@
                 class="pagination-first disabled:text-muted-foreground-subtle cursor-pointer transition-all duration-150 hover:scale-125 disabled:scale-100 disabled:cursor-default disabled:transition-none"
                 [disabled]="current() <= 1"
                 (click)="goTo(1)"
-                [attr.aria-label]="commonStringsKeys.firstPage | translate"
+                [attr.aria-label]="commonStringsKeys.firstPage | puiLabel"
             >
-                <span class="sr-only">{{ commonStringsKeys.firstPage | translate }}</span>
+                <span class="sr-only">{{ commonStringsKeys.firstPage | puiLabel }}</span>
                 <pui-icon name="chevrons-left" class="flex h-4 w-4" />
             </button>
         }
@@ -25,9 +25,9 @@
             class="pagination-previous disabled:text-muted-foreground-subtle cursor-pointer transition-all duration-150 hover:scale-125 disabled:scale-100 disabled:cursor-default disabled:transition-none"
             [disabled]="current() <= 1"
             (click)="goTo(current() - 1)"
-            [attr.aria-label]="commonStringsKeys.previousPage | translate"
+            [attr.aria-label]="commonStringsKeys.previousPage | puiLabel"
         >
-            <span class="sr-only">{{ commonStringsKeys.previousPage | translate }}</span>
+            <span class="sr-only">{{ commonStringsKeys.previousPage | puiLabel }}</span>
             <pui-icon name="arrow-left" class="flex h-4 w-6" />
         </button>
         @if (!disableCurrentPageInput()) {
@@ -38,23 +38,23 @@
                 [value]="current()"
                 (keydown.enter)="updateCurrentPage($event)"
                 (blur)="updateCurrentPage($event)"
-                [attr.aria-label]="commonStringsKeys.currentPage | translate"
+                [attr.aria-label]="commonStringsKeys.currentPage | puiLabel"
             />
         } @else {
-            <span class="min-w-8 text-right" [attr.aria-label]="commonStringsKeys.currentPage | translate">
+            <span class="min-w-8 text-right" [attr.aria-label]="commonStringsKeys.currentPage | puiLabel">
                 {{ current() }}
             </span>
         }
-        <span class="mx-1">{{ commonStringsKeys.of | translate }}</span>
-        <span class="min-w-8" [attr.aria-label]="commonStringsKeys.totalPages | translate">{{ last() }}</span>
+        <span class="mx-1">{{ commonStringsKeys.of | puiLabel }}</span>
+        <span class="min-w-8" [attr.aria-label]="commonStringsKeys.totalPages | puiLabel">{{ last() }}</span>
         <button
             type="button"
             class="pagination-next disabled:text-muted-foreground-subtle cursor-pointer transition-all duration-150 hover:scale-125 disabled:scale-100 disabled:cursor-default disabled:transition-none"
             [disabled]="current() >= last()"
             (click)="goTo(current() + 1)"
-            [attr.aria-label]="commonStringsKeys.nextPage | translate"
+            [attr.aria-label]="commonStringsKeys.nextPage | puiLabel"
         >
-            <span class="sr-only">{{ commonStringsKeys.nextPage | translate }}</span>
+            <span class="sr-only">{{ commonStringsKeys.nextPage | puiLabel }}</span>
             <pui-icon name="arrow-right" class="flex h-4 w-6" />
         </button>
         @if (showFirstAndLastPageButton()) {
@@ -63,9 +63,9 @@
                 class="pagination-last disabled:text-muted-foreground-subtle cursor-pointer transition-all duration-150 hover:scale-125 disabled:scale-100 disabled:cursor-default disabled:transition-none"
                 [disabled]="current() >= last()"
                 (click)="goTo(last())"
-                [attr.aria-label]="commonStringsKeys.lastPage | translate"
+                [attr.aria-label]="commonStringsKeys.lastPage | puiLabel"
             >
-                <span class="sr-only">{{ commonStringsKeys.lastPage | translate }}</span>
+                <span class="sr-only">{{ commonStringsKeys.lastPage | puiLabel }}</span>
                 <pui-icon name="chevrons-right" class="flex h-4 w-4" />
             </button>
         }

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { PuiPanelComponent, PuiTeaserComponent } from '@nexplore/practices-ui-tailwind';
+import { PuiPanelComponent } from '@nexplore/practices-ui-tailwind';
+import { PuiTeaserComponent } from '@nexplore/practices-ui-tailwind/portal';
 
 interface ComponentExample {
     title: string;

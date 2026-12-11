@@ -1,6 +1,5 @@
 import { JsonPipe } from '@angular/common';
 import { Directive, inject, signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
 import { PuiButtonDirective } from '../button/button.directive';
@@ -86,11 +85,11 @@ class ExampleRowExpansionDirective {
 // -------------------------------------------------------------------------------------------------------------------
 
 const meta: Meta = {
-    title: 'PUIBE/table',
+    title: 'PUI/table',
     tags: ['autodocs'],
     decorators: [
         moduleMetadata({
-            imports: [JsonPipe, TranslateModule, PuiButtonDirective, PUI_TABLE, ExampleRowExpansionDirective],
+            imports: [JsonPipe, PuiButtonDirective, PUI_TABLE, ExampleRowExpansionDirective],
         }),
     ],
 };

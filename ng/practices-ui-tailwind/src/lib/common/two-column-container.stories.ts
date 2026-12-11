@@ -7,7 +7,7 @@ type Args = {
 };
 
 const meta: Meta = {
-    title: 'PUIBE/two-column',
+    title: 'PUI/two-column',
     component: PuiTwoColumnLayoutComponent,
     tags: ['layout', 'two-column'],
     argTypes: {

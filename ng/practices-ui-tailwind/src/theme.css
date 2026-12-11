@@ -162,6 +162,11 @@
     --space-toast-max: 660px;
     --space-step-box-min: 5.3125rem;
     --space-step-box-max: 50rem;
+    --space-cell-x: 0.75rem;
+    --space-cell-y: 0.75rem;
+    --space-card-padding: 1.5rem;
+    --space-stack-gap: 0.5rem;
+    --size-touch-min: 2.75rem;
 
     /* Radius */
     --radius-size-surface-sm: 0.25rem;
@@ -237,6 +242,33 @@
     --arrowtip-border-offset: 1px;
     --arrowtip-surface: var(--surface);
     --arrowtip-border: var(--border);
+}
+
+/* =============================================================================
+   Density Modes (CSS variables only — applies to :root or any subtree)
+   ============================================================================= */
+[data-density='comfortable'] {
+    --space-control: 3.75rem;
+    --space-control-padding-x: 1.375rem;
+    --space-control-padding-y: 1.125rem;
+    --space-cell-x: 0.75rem;
+    --space-cell-y: 0.75rem;
+    --space-card-padding: 1.5rem;
+    --space-stack-gap: 0.5rem;
+    --button-padding-x: 1.5rem;
+    --button-padding-y: 0.5rem;
+}
+
+[data-density='compact'] {
+    --space-control: 2.5rem;
+    --space-control-padding-x: 0.75rem;
+    --space-control-padding-y: 0.5rem;
+    --space-cell-x: 0.5rem;
+    --space-cell-y: 0.375rem;
+    --space-card-padding: 1rem;
+    --space-stack-gap: 0.25rem;
+    --button-padding-x: 0.875rem;
+    --button-padding-y: 0.25rem;
 }
 
 /* =============================================================================
@@ -385,6 +417,11 @@
     --breakpoint-lg: 1180px;
     --breakpoint-xl: 1480px;
 
+    /* Container Queries (CSS @container tiers for composable shells) */
+    --container-compact: 37.5rem;
+    --container-medium: 56.25rem;
+    --container-expanded: 75rem;
+
     /* Typography */
     --font-sans: var(--font-family-sans);
 
@@ -442,6 +479,11 @@
     --spacing-button-padding-x: var(--button-padding-x);
     --spacing-button-padding-y: var(--button-padding-y);
     --spacing-control-icon-padding: var(--control-icon-padding);
+    --spacing-cell-x: var(--space-cell-x);
+    --spacing-cell-y: var(--space-cell-y);
+    --spacing-card-padding: var(--space-card-padding);
+    --spacing-stack-gap: var(--space-stack-gap);
+    --spacing-touch-min: var(--size-touch-min);
 
     /* Radius */
     --radius-surface-sm: var(--radius-size-surface-sm);

@@ -4,7 +4,6 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField, validate } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
-import { provideTranslateService } from '@ngx-translate/core';
 import { providePuiFormConfig } from '../form/form.config';
 import { PuiCheckboxGroupComponent } from './checkbox-group.component';
 import { PuiCheckboxComponent } from './checkbox.component';
@@ -33,7 +32,7 @@ class HostComponent {
 
 async function render(config: { hideInvalidIfUntouched?: boolean } = {}) {
     TestBed.configureTestingModule({
-        providers: [provideTranslateService(), providePuiFormConfig(config)],
+        providers: [providePuiFormConfig(config)],
     });
     const fixture = TestBed.createComponent(HostComponent);
     await settle(fixture);
@@ -109,7 +108,7 @@ describe('PuiCheckboxComponent', () => {
         await settle(fixture);
 
         const text = (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';
-        expect(text).toContain('Practices.Labels_Input_CheckboxYes');
+        expect(text).toContain('Selected');
         // label and value are separate elements
         expect(text).toMatch(/Group\s*Second/);
         expect(text).not.toContain('First');
@@ -133,7 +132,7 @@ describe('PuiCheckboxComponent', () => {
             readonly indeterminate = signal(true);
         }
 
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+        TestBed.configureTestingModule({});
         const fixture = TestBed.createComponent(InlineHostComponent);
         await settle(fixture);
 

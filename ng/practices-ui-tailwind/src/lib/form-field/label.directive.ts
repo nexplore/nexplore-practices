@@ -14,14 +14,18 @@ import { PuiFormFieldComponent } from './form-field.component';
 import { FormFieldService } from './form-field.service';
 
 /**
- * The label of a `pui-form-field`. It is displayed as placeholder of the control while the field is empty,
- * and above the field otherwise (or always with `alwaysVisible`).
+ * The label of a `pui-form-field`.
+ *
+ * In `'stacked'` placement (the default) it is always rendered above the control.
+ * In `'floating'` placement it acts as the control placeholder while empty and floats above the border once
+ * filled (or always with `alwaysVisible`).
  */
 @Directive({
     selector: 'label[puiLabel]',
     host: {
         class: 'pui-label',
         '[attr.for]': 'id()',
+        '[attr.data-placement]': "isFloating() ? 'floating' : 'stacked'",
         '[attr.data-state]': "isHidden() ? 'hidden' : 'visible'",
         '[attr.data-invalid]': "_displayAsInvalid() ? 'true' : null",
     },
@@ -40,24 +44,29 @@ export class PuiLabelDirective {
 
     protected readonly id = toSignal(this._formFieldService.id$, { requireSync: true });
     protected readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
+    protected readonly isFloating = computed(
+        () => this._formFieldComponent.effectiveLabelPlacement() === 'floating',
+    );
 
     protected readonly isHidden = computed(
-        () => !this._formFieldComponent.shouldShowLabelAboveField() && !this.alwaysVisible(),
+        () => this.isFloating() && !this._formFieldComponent.shouldShowLabelAboveField() && !this.alwaysVisible(),
     );
 
     constructor() {
         const element = this._elementRef.nativeElement;
         const readText = () => this._text.set(element.innerText ?? element.textContent ?? '');
 
-        // Observe both child list and character data, to be sure the change gets triggered (see https://www.quirksmode.org/dom/events/tests/mutation.html)
+        // Observe both child list and character data so dynamic label text stays synchronized
         const observer = new MutationObserver(readText);
         observer.observe(element, { childList: true, characterData: true, subtree: true });
         inject(DestroyRef).onDestroy(() => observer.disconnect());
         readText();
 
         effect(() => {
-            // An empty label is treated like no label by the placeholder logic
-            this._formFieldService.setLabelAsPlaceholder(this.alwaysVisible() ? '' : this._text());
+            // Only floating labels act as control placeholder while empty
+            this._formFieldService.setLabelAsPlaceholder(
+                this.isFloating() && !this.alwaysVisible() ? this._text() : '',
+            );
         });
     }
 }

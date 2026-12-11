@@ -1,17 +1,16 @@
 import { ApplicationRef, Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from '@jest/globals';
-import { TranslateModule } from '@ngx-translate/core';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { PuiActionDialogService } from './action-dialog.service';
-import { PUIBE_DIALOG_ACTIONS, PUIBE_DIALOG_PRESETS } from './action-dialog.types';
+import { PUI_DIALOG_ACTIONS, PUI_DIALOG_PRESETS } from './action-dialog.types';
 
 setupZonelessTestEnv();
 
 function setup() {
     TestBed.configureTestingModule({
         // The services are provided in the root injector, no providers needed
-        imports: [TranslateModule.forRoot()],
+        imports: [],
     });
     const service = TestBed.inject(PuiActionDialogService);
     const injector = TestBed.inject(Injector);
@@ -37,8 +36,8 @@ describe('PuiActionDialogService', () => {
                 title: 'My title',
                 content: 'My content',
                 actions: [
-                    { ...PUIBE_DIALOG_ACTIONS.OK, label: 'Okay' },
-                    { ...PUIBE_DIALOG_ACTIONS.CANCEL, label: 'Nope' },
+                    { ...PUI_DIALOG_ACTIONS.OK, label: 'Okay' },
+                    { ...PUI_DIALOG_ACTIONS.CANCEL, label: 'Nope' },
                 ],
             }),
         );
@@ -59,7 +58,7 @@ describe('PuiActionDialogService', () => {
     it('resolves with the result of an action command from an action map', async () => {
         const { service, injector, render } = setup();
         const result = runInInjectionContext(injector, () =>
-            service.showAsync(PUIBE_DIALOG_PRESETS.confirmDelete(() => 'deleted', { title: 'Delete it?' })),
+            service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => 'deleted', { title: 'Delete it?' })),
         );
         const el = render();
         expect(el.textContent).toContain('Delete it?');

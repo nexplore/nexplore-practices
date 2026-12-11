@@ -1,8 +1,31 @@
 /* Breadcrumb: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
+    .pui-breadcrumb {
+        @apply block;
+    }
+
+    .pui-breadcrumb__list {
+        @apply m-0 flex list-none flex-wrap items-center gap-3 p-0;
+    }
+
     .pui-breadcrumb-item {
         @apply fill-muted-foreground-solid flex items-center gap-3 text-sm;
     }
+
+    .pui-breadcrumb-item__link {
+        @apply hover:fill-surface-foreground flex items-center gap-1 text-sm no-underline;
+    }
+
+    .pui-breadcrumb-item__text {
+        @apply text-muted-foreground-solid flex items-center gap-1 text-sm no-underline;
+    }
+
+    .pui-breadcrumb-item__link[data-active='true'],
+    .pui-breadcrumb-item__link--active,
+    .pui-breadcrumb-item__text[data-active='true'] {
+        @apply text-muted-foreground-solid hover:text-muted-foreground-solid font-normal hover:cursor-text;
+    }
+
     .pui-breadcrumb-item:last-of-type .pui-breadcrumb-item__separator {
         @apply hidden;
     }

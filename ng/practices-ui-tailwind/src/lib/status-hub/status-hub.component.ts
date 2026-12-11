@@ -21,7 +21,8 @@ import {
     StatusHubConfig,
     StatusHubService,
 } from '@nexplore/practices-ng-status';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
+import { injectLabel } from '../labels/labels';
 import { debounceTime, delay, of, switchMap } from 'rxjs';
 import { PuiIconComponent } from '../icons/icon.component';
 import { IconSize } from '../icons/icon.interface';
@@ -40,7 +41,7 @@ type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom'
         PuiToastComponent,
         PuiIconComponent,
         NgTemplateOutlet,
-        TranslateModule,
+        PuiLabelPipe,
         A11yModule,
     ],
     host: { class: 'pui-status-hub' },
@@ -49,7 +50,7 @@ export class PuiStatusHubComponent {
     protected readonly IconSize = IconSize;
 
     private readonly _statusHub = inject(StatusHubService);
-    private readonly _translate = inject(TranslateService);
+    private readonly _label = injectLabel();
     private readonly _blockScroll = new BlockScrollStrategy(inject(ViewportRuler), inject(DOCUMENT));
 
     readonly statusError = contentChild(PuiErrorStatusDirective);
@@ -145,7 +146,7 @@ export class PuiStatusHubComponent {
         if (!this.disableDefaultProgressMessage() && status.statusCategory) {
             const key = getMessageKeyForStatusCategory(status.statusCategory);
             if (key) {
-                return this._translate.instant(key);
+                return this._label(key);
             }
         }
 

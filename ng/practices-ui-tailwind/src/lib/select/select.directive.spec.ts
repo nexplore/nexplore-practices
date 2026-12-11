@@ -3,10 +3,8 @@ import { describe, expect, it } from '@jest/globals';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField, required } from '@angular/forms/signals';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PuiFormFieldComponent } from '../form-field/form-field.component';
 import { PuiLabelDirective } from '../form-field/label.directive';
-import { PuiTabsComponent } from '../tabs/tabs.component';
 import { PuiSelectDirective } from './select.directive';
 
 setupZoneTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
@@ -30,7 +28,7 @@ class FormHostComponent {
 
 describe('PuiSelectDirective', () => {
     it('is a native select connected to the form field', async () => {
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+        TestBed.configureTestingModule({});
         const fixture = TestBed.createComponent(FormHostComponent);
         fixture.detectChanges();
         await fixture.whenStable();
@@ -57,32 +55,5 @@ describe('PuiSelectDirective', () => {
         fixture.detectChanges();
         expect(select.value).toBe('');
         expect(fixture.nativeElement.textContent).toContain('Messages.Validation_Required');
-    });
-});
-
-@Component({
-    standalone: true,
-    imports: [PuiTabsComponent],
-    template: `<pui-tabs [items]="items" selectedItemId="b" (selectedItemChange)="changes.push($event)" />`,
-})
-class TabsHostComponent {
-    readonly items = [
-        { id: 'a', label: 'A' },
-        { id: 'b', label: 'B' },
-    ];
-    readonly changes: string[] = [];
-}
-
-describe('PuiTabsComponent on small screens', () => {
-    it('offers the tabs in a native select', () => {
-        const fixture = TestBed.createComponent(TabsHostComponent);
-        fixture.detectChanges();
-
-        const select = fixture.nativeElement.querySelector('select.pui-select') as HTMLSelectElement;
-        expect(select.value).toBe('b');
-
-        select.value = 'a';
-        select.dispatchEvent(new Event('change'));
-        expect(fixture.componentInstance.changes).toEqual(['a']);
     });
 });

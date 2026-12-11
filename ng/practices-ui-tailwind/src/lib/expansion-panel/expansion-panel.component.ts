@@ -9,7 +9,7 @@ import {
     model,
     viewChild,
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 import { isElementVisibleInVerticalScrollView } from '../util/utils';
 
@@ -41,7 +41,7 @@ const bodyVariantClassNames: Record<Variant, string> = {
     selector: 'pui-expansion-panel',
     templateUrl: './expansion-panel.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CdkAccordionModule, PuiIconComponent, TranslateModule],
+    imports: [CdkAccordionModule, PuiIconComponent, PuiLabelPipe],
     host: { class: 'pui-expansion-panel' },
 })
 export class PuiExpansionPanelComponent {

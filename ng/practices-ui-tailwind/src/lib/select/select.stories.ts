@@ -59,7 +59,7 @@ function defaultLoadFn(params: IQueryParamsWithFilter<Item>) {
 }
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/select',
+    title: 'PUI/select',
     // pui-combobox; the native select is shown in the story NativeSelect
     component: PuiFormFieldComponent,
     tags: ['autodocs'],

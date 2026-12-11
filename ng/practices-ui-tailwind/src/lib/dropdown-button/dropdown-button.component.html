@@ -32,7 +32,7 @@
             >
                 <ng-container *ngTemplateOutlet="option.iconTemplate" />
                 @if (option.labelTranslationKey) {
-                    {{ option.labelTranslationKey | translate }}
+                    {{ option.labelTranslationKey | puiLabel }}
                 }
                 @if (option.labelContent) {
                     {{ option.labelContent }}

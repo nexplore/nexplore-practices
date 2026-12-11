@@ -9,8 +9,8 @@
         [clickable]="canClickPeriodHeader()"
         [disabled]="!canClickPeriodHeader()"
         (click)="clickPeriodHeader.emit()"
-        [title]="'Practices.Labels_DatePicker_ChangeViewYear' | translate"
-        [attr.aria-label]="periodLabelSignal() + ' - ' + ('Practices.Labels_DatePicker_ChangeViewYear' | translate)"
+        [title]="'Practices.Labels_DatePicker_ChangeViewYear' | puiLabel"
+        [attr.aria-label]="periodLabelSignal() + ' - ' + ('Practices.Labels_DatePicker_ChangeViewYear' | puiLabel)"
     >
         {{ periodLabelSignal() }} <pui-icon name="chevron-down" class="ml-1 h-3 w-4" />
     </button>
@@ -20,8 +20,8 @@
     <div class="mb-1 flex gap-1">
         <pui-calendar-row-label
             [useFontLight]="true"
-            [label]="'Practices.Labels_DatePicker_Calendarweek' | translate"
-            [labelShort]="'Practices.Labels_DatePicker_CalendarweekShort' | translate"
+            [label]="'Practices.Labels_DatePicker_Calendarweek' | puiLabel"
+            [labelShort]="'Practices.Labels_DatePicker_CalendarweekShort' | puiLabel"
             [restrictSizeToCircle]="true"
         />
         @for (day of headers; track day) {

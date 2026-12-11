@@ -7,6 +7,7 @@ import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
 import { providePractices } from '@nexplore/practices-ui';
 import { providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
 import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
+import { provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { AppComponent } from './app/app.component';
@@ -22,6 +23,7 @@ bootstrapApplication(AppComponent, {
         provideConsoleLogging(),
         provideRouter(APP_ROUTES),
         provideTranslateService(),
+        provideTranslateLabels(),
         providePractices({
             rewriteResourceConfig: {
                 rewriteTypeConfig: {

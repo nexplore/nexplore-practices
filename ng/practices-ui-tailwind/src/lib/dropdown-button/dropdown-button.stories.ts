@@ -67,7 +67,7 @@ const customDropdownMenuOptions = `[
 ]`;
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/dropdown-button',
+    title: 'PUI/dropdown-button',
     component: PuiDropdownButtonComponent,
     tags: ['autodocs'],
     argTypes: {},

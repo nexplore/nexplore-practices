@@ -16,7 +16,7 @@ import {
     numberAttribute,
     untracked,
 } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../../labels/label.pipe';
 
 import { PuiIconComponent } from '../../icons/icon.component';
 
@@ -43,7 +43,7 @@ const optionalNumberAttribute = (value: unknown) =>
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-pagination',
     templateUrl: './table-pagination.component.html',
-    imports: [TranslatePipe, PuiIconComponent],
+    imports: [PuiLabelPipe, PuiIconComponent],
     host: {
         class: 'pui-table-pagination',
     },

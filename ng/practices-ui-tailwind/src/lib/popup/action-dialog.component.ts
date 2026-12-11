@@ -11,7 +11,7 @@ import {
     signal,
 } from '@angular/core';
 import { Command, command, CommandInput, isCommand } from '@nexplore/practices-ng-commands';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
 import { PuiHideIfEmptyTextDirective } from '../util/hide-if-empty-text.directive';
@@ -34,7 +34,7 @@ import { PuiModalComponent } from './modal.component';
         PuiModalSubtitleDirective,
         PuiModalFooterActionDirective,
         PuiButtonDirective,
-        TranslateModule,
+        PuiLabelPipe,
         PuiIconComponent,
         DialogTemplateContentComponent,
         PuiHideIfEmptyTextDirective,

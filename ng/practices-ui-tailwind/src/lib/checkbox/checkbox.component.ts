@@ -11,7 +11,7 @@ import {
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { connectFormField, FormFieldService } from '../form-field/form-field.service';
 import { toValidationMessages } from '../form-field/validation-messages';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
@@ -30,7 +30,7 @@ let nextUniqueId = 0;
     selector: 'pui-checkbox',
     templateUrl: './checkbox.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslateModule, PuiReadonlyLabelValueComponent],
+    imports: [PuiLabelPipe, PuiReadonlyLabelValueComponent],
     hostDirectives: [PuiFormFieldDirective],
     host: {
         class: 'pui-checkbox',

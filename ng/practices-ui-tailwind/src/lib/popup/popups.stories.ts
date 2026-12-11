@@ -126,7 +126,7 @@ function getCustomClass(className: string | undefined) {
 }
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/popups',
+    title: 'PUI/popups',
     tags: ['autodocs'],
     decorators: [
         moduleMetadata({

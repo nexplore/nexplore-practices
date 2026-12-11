@@ -11,7 +11,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/toast',
+    title: 'PUI/toast',
     component: PuiToastComponent,
     tags: ['autodocs'],
     argTypes: {},

@@ -80,22 +80,22 @@
         >
             @for (error of validationMessages(); track error.key) {
                 <div>
-                    {{ error.message ?? (error.key | translate: error.param) }}
+                    {{ error.message ?? (error.key | puiLabel: error.param) }}
                 </div>
             }
         </div>
         <span class="sr-only" aria-live="polite" aria-atomic="true">
             @if (isPending()) {
-                <span>{{ 'Practices.Labels_Pending' | translate }}</span>
+                <span>{{ 'Practices.Labels_Pending' | puiLabel }}</span>
             }
         </span>
     }
 } @else {
     <pui-readonly-label-value [label]="label()" [useSmallLabel]="useSmallTextForReadonlyLabel()">
         @if (checked()) {
-            {{ 'Practices.Labels_Input_CheckboxYes' | translate }}
+            {{ 'Practices.Labels_Input_CheckboxYes' | puiLabel }}
         } @else {
-            {{ 'Practices.Labels_Input_CheckboxNo' | translate }}
+            {{ 'Practices.Labels_Input_CheckboxNo' | puiLabel }}
         }
     </pui-readonly-label-value>
 }

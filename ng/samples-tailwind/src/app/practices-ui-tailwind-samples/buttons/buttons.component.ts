@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import {
     DropdownMenuOption,
-    PuiButtonArrowsComponent,
     PuiButtonDirective,
     PuiButtonSpinnerComponent,
     PuiDropdownButtonComponent,
     PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
+import { PuiButtonArrowsComponent } from '@nexplore/practices-ui-tailwind/portal';
 import { CommandsComponent } from './commands/commands.component';
 
 @Component({

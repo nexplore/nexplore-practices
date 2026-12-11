@@ -2,7 +2,6 @@ import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { Component, signal, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PUI_TABLE } from '../index';
 import { TablePaginationState, TableSort } from '../core/table-state';
 
@@ -23,7 +22,7 @@ const PEOPLE: Person[] = [
 ];
 
 async function render<T>(component: Type<T>): Promise<ComponentFixture<T>> {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(component);
     await fixture.whenStable();
     return fixture;
@@ -226,7 +225,7 @@ describe('pui-table', () => {
         expect(root.querySelector('th[data-column-id="city"] pui-column-resize-handle')).toBeNull();
         expect(handle.getAttribute('role')).toBe('separator');
         expect(handle.getAttribute('tabindex')).toBe('0');
-        expect(handle.getAttribute('aria-label')).toBe('Practices.Labels_Table_ResizeColumn');
+        expect(handle.getAttribute('aria-label')).toBe('Resize column Name');
         expect(handle.getAttribute('aria-valuemin')).toBe('100');
         expect(handle.getAttribute('aria-valuemax')).toBe('260');
         expect(all(root, 'col')[0].style.width).toBe('200px');
@@ -431,7 +430,7 @@ describe('pui-table', () => {
         fixture.componentInstance.people.set([]);
         await fixture.whenStable();
         expect(root.querySelector('.pui-table__state')?.textContent?.trim()).toBe('Nobody here');
-        expect(root.querySelector('.pui-table-status')?.textContent?.trim()).toBe('Practices.Labels_Table_NoEntries');
+        expect(root.querySelector('.pui-table-status')?.textContent?.trim()).toBe('No entries');
 
         fixture.componentInstance.busy.set(true);
         await fixture.whenStable();
@@ -457,7 +456,7 @@ describe('pui-table', () => {
         const fixture = await render(Host);
         const root = fixture.nativeElement as HTMLElement;
         const trigger = root.querySelector<HTMLButtonElement>('.pui-column-visibility-menu__trigger')!;
-        expect(trigger.textContent?.trim()).toBe('Practices.Labels_Table_Columns');
+        expect(trigger.textContent?.trim()).toBe('Columns');
 
         trigger.click();
         await fixture.whenStable();

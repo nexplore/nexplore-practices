@@ -3,19 +3,18 @@ import { ChangeDetectionStrategy, Component, computed, contentChild, inject, inp
 import { toSignal } from '@angular/core/rxjs-interop';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms';
-import { TranslateModule } from '@ngx-translate/core';
 import { filter, fromEvent, map, switchMap } from 'rxjs';
+import { FORM_CONFIG, PuiFormFieldLabelPlacement } from '../form/form.config';
 import { PuiIconComponent } from '../icons/icon.component';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
 import { FormFieldIconConfig, FormFieldService } from './form-field.service';
 import { PuiLabelDirective } from './label.directive';
 import { toValidationMessages } from './validation-messages';
 
-const iconContainerDefaultClassName =
-    'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center';
+const iconContainerDefaultClassName = 'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center';
 const iconDefaultClassName = 'h-8 w-8 mb-0.5 mr-4';
-const iconFilledClassName =
-    'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
+const iconFilledClassName = 'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
 const iconInvertedClassName = 'bg-control-button-inverted fill-secondary-foreground text-secondary-foreground';
 
 const overlayTextDefaultClassName =
@@ -31,8 +30,8 @@ const overlayTextEmptyClassName = 'text-foreground/60';
 /**
  * Wraps a form control (`puiInput`) with its label, validation messages, icons and the readonly display.
  *
- * The control is bound with the Signal Forms `[formField]` directive. Its field state (value, required, errors,
- * disabled, pending, touched) is read through the `FormFieldService` (of `@nexplore/practices-ng-forms/signal-forms`).
+ * Defaults to a stacked label above the control (`labelPlacement="stacked"`). Floating labels and the
+ * optional badge can be opted into per field or configured globally through `providePracticesTailwind({ forms })`.
  *
  * ```html
  * <pui-form-field>
@@ -43,28 +42,53 @@ const overlayTextEmptyClassName = 'text-foreground/60';
  */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [
-        PuiIconComponent,
-        PuiReadonlyLabelValueComponent,
-        TranslateModule,
-        NgComponentOutlet,
-    ],
+    imports: [PuiIconComponent, PuiReadonlyLabelValueComponent, PuiLabelPipe, NgComponentOutlet],
     hostDirectives: [PuiFormFieldDirective],
     selector: 'pui-form-field',
     templateUrl: './form-field.component.html',
-    host: { class: 'pui-form-field' },
+    host: {
+        class: 'pui-form-field',
+        '[attr.data-label-placement]': 'effectiveLabelPlacement()',
+    },
 })
 export class PuiFormFieldComponent {
     private readonly _formFieldService = inject(FormFieldService);
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
+    private readonly _formConfig = inject(FORM_CONFIG, { optional: true });
 
     readonly useSmallTextForReadonlyLabel = input<boolean | null>(null);
+
+    /**
+     * Label placement variant (`'stacked'` or `'floating'`).
+     * Falls back to `providePracticesTailwind({ forms: { labelPlacement } })`, defaulting to `'stacked'`.
+     */
+    readonly labelPlacement = input<PuiFormFieldLabelPlacement | undefined>(undefined);
+
+    /**
+     * Whether to display the "optional" badge when the bound field is not required.
+     * Falls back to `providePracticesTailwind({ forms: { showOptionalBadge } })`, defaulting to `true`
+     * for `'floating'` and `false` for `'stacked'`.
+     */
+    readonly showOptionalBadge = input<boolean | undefined>(undefined);
 
     readonly hideOptional = input(false);
 
     readonly readonlyEmptyValuePlaceholder = input<string>();
 
     readonly label = contentChild(PuiLabelDirective);
+
+    /** Resolved label placement after combining per-field input, global `FORM_CONFIG`, and default `'stacked'`. */
+    readonly effectiveLabelPlacement = computed<PuiFormFieldLabelPlacement>(
+        () => this.labelPlacement() ?? this._formConfig?.labelPlacement ?? 'stacked',
+    );
+
+    /** Resolved optional-badge visibility after combining per-field input, global `FORM_CONFIG`, and placement default. */
+    readonly effectiveShowOptionalBadge = computed<boolean>(
+        () =>
+            this.showOptionalBadge() ??
+            this._formConfig?.showOptionalBadge ??
+            this.effectiveLabelPlacement() === 'floating',
+    );
 
     protected readonly isReadonly = computed(() => !!this._readonlyDirective?.isReadonlySignal());
 
@@ -102,7 +126,10 @@ export class PuiFormFieldComponent {
 
     protected readonly isOptional = computed(
         () =>
-            !!this._formFieldService.stateSignal() && !this._formFieldService.requiredSignal() && !this.hideOptional(),
+            !!this._formFieldService.stateSignal() &&
+            !this._formFieldService.requiredSignal() &&
+            this.effectiveShowOptionalBadge() &&
+            !this.hideOptional(),
     );
     private readonly _invalid = computed(() => this._status() === 'INVALID');
     protected readonly disabled = computed(() => this._status() === 'DISABLED');
@@ -162,8 +189,8 @@ export class PuiFormFieldComponent {
     });
 
     /**
-     * Whether the label should be shown above the form field: while the field has a value (or text was typed),
-     * or if it has a custom placeholder.
+     * Whether the floating label should be shown above the form field: while the field has a value
+     * (or text was typed), or if it has a custom placeholder.
      */
     readonly shouldShowLabelAboveField = computed(() => {
         const placeholder = this._placeholder();

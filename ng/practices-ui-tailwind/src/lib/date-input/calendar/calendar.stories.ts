@@ -69,7 +69,7 @@ const argTypes: Partial<ArgTypes<Args>> = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/calendar',
+    title: 'PUI/calendar',
     component: PuiCalendarComponent,
     tags: ['autodocs'],
     argTypes,

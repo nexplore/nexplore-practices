@@ -2,7 +2,7 @@ import { DialogConfig } from '@angular/cdk/dialog';
 import { Overlay, OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
 import { inject, Injectable, signal } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { injectLabel } from '../labels/labels';
 import { PuiSideOverlayPanelComponent } from './side-overlay-panel.component';
 
 export type PuiSideOverlayPanelOptions = {
@@ -14,7 +14,7 @@ export type PuiSideOverlayPanelOptions = {
 
 @Injectable({ providedIn: 'root' })
 export class PuiSideOverlayPanelService {
-    private readonly _translateService = inject(TranslateService);
+    private readonly _label = injectLabel();
     private readonly _overlay = inject(Overlay);
 
     private _overlayRef: OverlayRef | null = null;
@@ -67,7 +67,7 @@ export class PuiSideOverlayPanelService {
         this._panelInstance = panelInstance;
 
         if (titleKey) {
-            panelRef.setInput('title', this._translateService.instant(titleKey));
+            panelRef.setInput('title', this._label(titleKey));
         } else if (title) {
             panelRef.setInput('title', title);
         }

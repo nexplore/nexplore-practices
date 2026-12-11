@@ -7,34 +7,32 @@ const puiPlugin = require('./eslint-rules/index.cjs');
  * Every entry performs genuine async stream orchestration or bridges Observable-based framework/CDK/library APIs.
  */
 const RXJS_ALLOWLIST = [
-    // TranslateLoader interface returns Observable<TranslationObject>
-    'src/foundation-translations.ts',
     // Combines router NavigationEnd events with async route title Observables via combineLatest + switchMap
     'src/lib/breadcrumb/breadcrumb.component.ts',
     // Debounces server search queries and bridges SelectViewSource Observable streams via switchMap + timer
     'src/lib/combobox/combobox.component.ts',
-    // Mirrors TranslateService language-change Observable stream with distinctUntilChanged + startWith
-    'src/lib/date.service.ts',
     // Tracks dynamic host focus/blur DOM events via switchMap + fromEvent across changing field elements
     'src/lib/form-field/form-field.component.ts',
     // Maps BreakpointObserver media-query Observable to signal
-    'src/lib/header/header.component.ts',
+    'portal/src/lib/header/header.component.ts',
     // Merges DialogRef closed/backdropClick Observables and awaits result via firstValueFrom
     'src/lib/popup/action-dialog.service.ts',
     // Cancels CDK overlay backdropClick subscription via takeUntil(closed)
     'src/lib/popup/flyout.service.ts',
     // Debounces resize/navigation streams in shell layout coordination
-    'src/lib/shell/shell.component.ts',
+    'portal/src/lib/shell/shell.component.ts',
     // Combines router NavigationEnd and BreakpointObserver streams via combineLatest + switchMap
-    'src/lib/side-navigation/side-navigation.component.ts',
+    'portal/src/lib/side-navigation/side-navigation.component.ts',
     // Debounces and delays status-hub busy/error transitions via debounceTime + switchMap + delay
     'src/lib/status-hub/status-hub.component.ts',
     // Bridges TableViewSource streams (pageData$, busy$, page$, columnsArray$) into the table core via switchMap and
     // fetches further pages for infinite scrolling (prefetchNextPage)
     'src/lib/table/data-source/table-view-source.directive.ts',
+    // Optional ngx-translate bridge implements TranslateLoader (Observable) and merges TranslateService event streams
+    'translate/src/index.ts',
 ];
 
-const COMMON_RESTRICTED_IMPORTS = [
+const CORE_RESTRICTED_IMPORTS = [
     {
         name: '@angular/forms',
         importNames: [
@@ -76,6 +74,14 @@ const COMMON_RESTRICTED_IMPORTS = [
         message: 'Deprecated @angular/platform-browser/animations is forbidden.',
     },
 ];
+
+const NO_NGX_TRANSLATE_IMPORT = {
+    name: '@ngx-translate/core',
+    message:
+        'Core and portal components use PUI_LABELS / PuiLabelPipe instead of @ngx-translate/core. Only @nexplore/practices-ui-tailwind/translate may import it.',
+};
+
+const COMMON_RESTRICTED_IMPORTS = [...CORE_RESTRICTED_IMPORTS, NO_NGX_TRANSLATE_IMPORT];
 
 const RXJS_RESTRICTED_IMPORTS = [
     {
@@ -120,9 +126,9 @@ module.exports = [
     {
         ignores: ['**/schematics/**/*.ts', 'eslint-rules/**', 'stylelint-rules/**', 'stylelint.config.cjs'],
     },
-    // Core TS rules for all library TypeScript files
+    // Core TS rules for all library TypeScript files (core, portal, translate)
     {
-        files: ['src/**/*.ts'],
+        files: ['src/**/*.ts', 'portal/src/**/*.ts', 'translate/src/**/*.ts'],
         plugins: { pui: puiPlugin },
         languageOptions: {
             parserOptions: {
@@ -151,6 +157,7 @@ module.exports = [
             '@angular-eslint/prefer-output-emitter-ref': 'error',
             '@angular-eslint/prefer-standalone': 'error',
             '@angular-eslint/prefer-host-metadata-property': 'error',
+            'pui/no-legacy-prefix': 'error',
             'no-restricted-imports': [
                 'error',
                 {
@@ -161,7 +168,7 @@ module.exports = [
     },
     // Runtime library component/directive conventions (excludes specs and stories)
     {
-        files: ['src/lib/**/*.ts'],
+        files: ['src/lib/**/*.ts', 'portal/src/lib/**/*.ts'],
         ignores: ['**/*.spec.ts', '**/*.stories.ts', '**/*.stories.with-entrance-animation.ts'],
         plugins: { pui: puiPlugin },
         rules: {
@@ -179,7 +186,7 @@ module.exports = [
                     selector:
                         "Decorator[expression.callee.name='Component'] Property[key.name=/^(styles|styleUrl|styleUrls)$/]",
                     message:
-                        'Inline component styles/styleUrl are forbidden in practices-ui-tailwind. Put component styles inside @layer components in src/lib/<component>/<component>.css so Stylelint checks them and consumer utilities win.',
+                        'Inline component styles/styleUrl are forbidden in practices-ui-tailwind. Put component styles inside @layer components in <component>.css so Stylelint checks them and consumer utilities win.',
                 },
             ],
         },
@@ -204,14 +211,26 @@ module.exports = [
             ],
         },
     },
-    // Allowlist for files with legitimate RxJS stream work (still blocks legacy forms/decorators/animations)
+    // Allowlist for files with legitimate RxJS stream work (still blocks legacy forms/decorators/animations/@ngx-translate/core)
     {
-        files: [...RXJS_ALLOWLIST, 'src/**/*.spec.ts'],
+        files: [...RXJS_ALLOWLIST, 'src/**/*.spec.ts', 'portal/src/**/*.spec.ts'],
         rules: {
             'no-restricted-imports': [
                 'error',
                 {
                     paths: COMMON_RESTRICTED_IMPORTS,
+                },
+            ],
+        },
+    },
+    // Optional @ngx-translate/core bridge secondary entry point (permitted to import @ngx-translate/core and rxjs)
+    {
+        files: ['translate/src/**/*.ts'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: CORE_RESTRICTED_IMPORTS,
                 },
             ],
         },
@@ -232,7 +251,7 @@ module.exports = [
     },
     // Spec files: allow minimal test host components without OnPush or pui-* host class
     {
-        files: ['src/**/*.spec.ts'],
+        files: ['src/**/*.spec.ts', 'portal/src/**/*.spec.ts', 'translate/src/**/*.spec.ts'],
         rules: {
             '@angular-eslint/prefer-on-push-component-change-detection': 'off',
             '@angular-eslint/component-selector': 'off',
@@ -240,15 +259,16 @@ module.exports = [
             'pui/no-tailwind-raw-values': 'off',
         },
     },
-    // Angular templates in practices-ui-tailwind: tokens only, no [class] overrides on pui hosts, a11y rules at error
+    // Angular templates in practices-ui-tailwind (core + portal): tokens only, no [class] overrides on pui hosts, a11y rules at error
     {
-        files: ['src/**/*.html'],
+        files: ['src/**/*.html', 'portal/src/**/*.html'],
         plugins: { pui: puiPlugin },
         rules: {
             'pui/no-tailwind-raw-values': 'error',
             'pui/no-host-class-binding-override': 'error',
             'pui/table-templates-microsyntax': 'error',
             'pui/no-inline-svg-or-icon-url': 'error',
+            'pui/no-legacy-prefix': 'error',
             '@angular-eslint/template/alt-text': 'error',
             '@angular-eslint/template/click-events-have-key-events': 'error',
             '@angular-eslint/template/elements-content': 'error',

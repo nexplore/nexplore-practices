@@ -1,7 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { TestBed } from '@angular/core/testing';
 import { StatusEventExt } from '@nexplore/practices-ng-status';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PuiStatusToastComponent } from './status-toast.component';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 
@@ -12,7 +11,7 @@ function createStatus(partial: Partial<StatusEventExt>): StatusEventExt {
 }
 
 function render(status: StatusEventExt | undefined) {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(PuiStatusToastComponent);
     fixture.componentRef.setInput('status', status);
     fixture.detectChanges();
@@ -31,7 +30,7 @@ describe('PuiStatusToastComponent', () => {
         fixture.componentInstance.dismissed.subscribe(() => dismissed++);
         (
             fixture.nativeElement.querySelector(
-                'button[aria-label="Practices.Labels_Toast_Close"]',
+                'button[aria-label="Close notification"]',
             ) as HTMLButtonElement
         ).click();
 

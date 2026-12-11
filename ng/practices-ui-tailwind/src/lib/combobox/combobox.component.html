@@ -7,7 +7,7 @@
                     type="button"
                     tabindex="-1"
                     class="hover:bg-surface-hover inline-flex h-full items-center px-1"
-                    [attr.aria-label]="('Practices.Labels_Select_Remove' | translate) + ' ' + labelOf(item)"
+                    [attr.aria-label]="('Practices.Labels_Select_Remove' | puiLabel) + ' ' + labelOf(item)"
                     (click)="remove(item, $event)"
                 >
                     <pui-icon name="close" class="h-3 w-3" />
@@ -62,7 +62,7 @@
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">
     @if (expanded() && !isBusy() && !visibleItems().length) {
-        {{ 'Practices.Labels_Select_NotFound' | translate }}
+        {{ 'Practices.Labels_Select_NotFound' | puiLabel }}
     }
 </div>
 
@@ -75,9 +75,9 @@
         <ng-template ngComboboxPopup [combobox]="combobox">
             <div class="pui-combobox-panel" [attr.aria-busy]="isBusy()">
                 @if (isBusy()) {
-                    <div class="pui-combobox-message">{{ 'Practices.Labels_Pending' | translate }}</div>
+                    <div class="pui-combobox-message">{{ 'Practices.Labels_Pending' | puiLabel }}</div>
                 } @else if (!visibleItems().length) {
-                    <div class="pui-combobox-message">{{ 'Practices.Labels_Select_NotFound' | translate }}</div>
+                    <div class="pui-combobox-message">{{ 'Practices.Labels_Select_NotFound' | puiLabel }}</div>
                 }
                 <div
                     ngListbox

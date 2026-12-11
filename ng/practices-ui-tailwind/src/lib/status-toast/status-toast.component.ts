@@ -1,8 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, TemplateRef, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, input, output } from '@angular/core';
 import { PuiFormularInvalidError } from '@nexplore/practices-ng-forms';
 import { StatusError, StatusEventExt } from '@nexplore/practices-ng-status';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
+import { injectLabel } from '../labels/labels';
 import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.component';
 import { PuiToastComponent } from '../toast/toast.component';
 
@@ -14,11 +15,11 @@ export type StatusTemplateContext<TError = StatusError> = {
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-status-toast',
     templateUrl: './status-toast.component.html',
-    imports: [PuiToastComponent, NgTemplateOutlet, PuiExpansionPanelComponent, TranslateModule],
+    imports: [PuiToastComponent, NgTemplateOutlet, PuiExpansionPanelComponent, PuiLabelPipe],
     host: { class: 'pui-status-toast' },
 })
 export class PuiStatusToastComponent {
-    private readonly _translate = inject(TranslateService);
+    private readonly _label = injectLabel();
 
     readonly status = input<StatusEventExt | undefined>(undefined);
 
@@ -42,9 +43,9 @@ export class PuiStatusToastComponent {
             // Notice the special check for result !== `false` which is the equivalent of an cancelled action, for example dialog cancel.
             switch (ev.statusCategory) {
                 case 'action-delete':
-                    return this._translate.instant('Practices.Labels_Status_Action_Delete_Success');
+                    return this._label('Practices.Labels_Status_Action_Delete_Success');
                 case 'action-save':
-                    return this._translate.instant('Practices.Labels_Status_Action_Save_Success');
+                    return this._label('Practices.Labels_Status_Action_Save_Success');
             }
         }
 

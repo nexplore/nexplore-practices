@@ -11,7 +11,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { connectFormField, FormFieldService } from '../form-field/form-field.service';
 import { toValidationMessages } from '../form-field/validation-messages';
 import { PuiIconComponent } from '../icons/icon.component';
@@ -36,7 +36,7 @@ let nextUniqueId = 0;
     selector: 'pui-radio-button-group',
     templateUrl: './radio-button-group.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconComponent, TranslateModule, PuiReadonlyLabelValueComponent],
+    imports: [PuiIconComponent, PuiLabelPipe, PuiReadonlyLabelValueComponent],
     hostDirectives: [PuiFormFieldDirective],
     host: { class: 'pui-radio-button-group' },
 })

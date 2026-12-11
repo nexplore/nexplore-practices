@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Renderer2, ViewChild, inject } from '@angular/core';
-import {
-    PuiExpansionPanelComponent,
-    PuiTeaserComponent,
-    PuiTwoColumnNavComponent,
-} from '@nexplore/practices-ui-tailwind';
+import { PuiExpansionPanelComponent, PuiTwoColumnNavComponent } from '@nexplore/practices-ui-tailwind';
+import { PuiTeaserComponent } from '@nexplore/practices-ui-tailwind/portal';
 
 @Component({
     standalone: true,

@@ -51,7 +51,7 @@ const SVNrFormatter = (input: string): string => {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/input',
+    title: 'PUI/input',
     component: PuiFormFieldComponent,
     tags: ['autodocs'],
     argTypes: {

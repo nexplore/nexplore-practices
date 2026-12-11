@@ -9,7 +9,7 @@ import {
     output,
     viewChild,
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 
 const SLIDE_DURATION_MS = 300;
@@ -17,7 +17,7 @@ const SLIDE_DURATION_MS = 300;
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-overlay-panel',
-    imports: [CdkPortalOutlet, PuiIconComponent, A11yModule, TranslateModule],
+    imports: [CdkPortalOutlet, PuiIconComponent, A11yModule, PuiLabelPipe],
     templateUrl: './side-overlay-panel.component.html',
     host: { class: 'pui-side-overlay-panel' },
 })

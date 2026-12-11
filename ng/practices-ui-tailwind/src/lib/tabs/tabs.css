@@ -1,0 +1,36 @@
+/* Tabs: WAI-ARIA tablist and tab trigger styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-tabs {
+        @apply block w-full;
+    }
+
+    .pui-tabs__list {
+        @apply border-border-muted flex w-full items-center gap-2 overflow-x-auto pb-3;
+    }
+
+    .pui-tabs[data-bordered='true'] .pui-tabs__list {
+        @apply border-b;
+    }
+
+    .pui-tabs[data-orientation='vertical'] .pui-tabs__list {
+        @apply flex-col items-stretch overflow-x-visible border-b-0 pb-0 pr-3;
+    }
+
+    .pui-tabs[data-orientation='vertical'][data-bordered='true'] .pui-tabs__list {
+        @apply border-r;
+    }
+
+    .pui-tabs__tab {
+        @apply text-surface-foreground hover:bg-surface-subtle inline-flex min-h-touch-min shrink-0 cursor-pointer items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-fast ease-out;
+        @apply focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2;
+        @apply disabled:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
+    }
+
+    .pui-tabs[data-orientation='vertical'] .pui-tabs__tab {
+        @apply justify-start rounded-sm;
+    }
+
+    .pui-tabs__tab[data-state='active'] {
+        @apply bg-surface-inverse-overlay text-surface-inverse-foreground hover:bg-surface-inverse-overlay;
+    }
+}

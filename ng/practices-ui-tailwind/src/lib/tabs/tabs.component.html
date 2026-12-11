@@ -1,31 +1,24 @@
-<div class="border-border-muted hidden w-full sm:inline-block" [class.border-b]="showBorder()">
-    @for (item of items(); track item) {
+<div
+    role="tablist"
+    class="pui-tabs__list"
+    [attr.aria-orientation]="orientation()"
+    [attr.aria-label]="ariaLabel() || null"
+>
+    @for (item of items(); track item.id) {
+        @let selected = isSelected(item.id);
         <button
+            #tabButton
             type="button"
-            [class]="item.id === currentSelectedItemId() ? 'bg-surface-inverse-overlay text-surface-inverse-foreground' : ''"
-            (click)="onChange(item.id)"
-            class="mb-3 mr-5 h-12 items-center justify-center overflow-hidden rounded-full px-5 py-3 font-medium transition-all duration-200 ease-linear last:mr-0 hover:scale-105 focus:scale-105 disabled:scale-100"
+            role="tab"
+            class="pui-tabs__tab"
+            [attr.aria-selected]="selected"
+            [attr.aria-controls]="item.controls || null"
+            [attr.data-state]="selected ? 'active' : 'inactive'"
+            [disabled]="item.disabled ?? false"
+            [tabIndex]="selected ? 0 : -1"
+            (click)="select(item)"
         >
             {{ item.label }}
         </button>
     }
-</div>
-
-<div class="tabs-component relative inline-block w-full sm:hidden">
-    <select
-        #mobileSelect
-        class="pui-select peer min-h-control border-border-muted w-full border-0 border-b border-solid bg-surface pl-6 pr-12 text-surface-foreground focus-visible:rounded-sm focus-visible:border focus-visible:border-border-strong focus-visible:outline-0"
-        [attr.aria-label]="ariaLabel() || null"
-        (change)="onChange(mobileSelect.value)"
-    >
-        @for (item of items(); track item.id) {
-            <option [value]="item.id" [selected]="item.id === currentSelectedItemId()">{{ item.label }}</option>
-        }
-    </select>
-    <div
-        aria-hidden="true"
-        class="pointer-events-none absolute right-0 top-0 mr-6 mt-5 flex h-4 w-4 rotate-0 flex-col justify-center transition-all duration-300 ease-in-out peer-open:rotate-180"
-    >
-        <pui-icon name="chevron-down" size="fit" />
-    </div>
 </div>

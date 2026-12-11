@@ -3,7 +3,7 @@ import { PuiIconComponent } from '../icons/icon.component';
 
 
 
-import { PuiButtonArrowsComponent } from './button-arrows.component';
+import { PuiButtonArrowsComponent } from '@nexplore/practices-ui-tailwind/portal';
 import { PuiButtonSpinnerComponent } from './button-spinner.component';
 import { PUI_TABLE } from '../table';
 import { PuiButtonDirective } from './button.directive';
@@ -11,7 +11,7 @@ import { PuiButtonDirective } from './button.directive';
 type Args = {};
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/button',
+    title: 'PUI/button',
     tags: ['autodocs'],
     argTypes: {},
     decorators: [

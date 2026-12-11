@@ -1,15 +1,15 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 import { closeDialog, PuiModalService } from './modal.service';
-import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './types';
+import { PUI_MODAL_CONFIG, PuiModalConfig } from './types';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-modal',
     templateUrl: 'modal.component.html',
-    imports: [TranslateModule, PuiIconComponent],
+    imports: [PuiLabelPipe, PuiIconComponent],
     host: {
         class: 'pui-modal',
         '[attr.data-content-scroll]': "enableContentScroll() ? 'true' : null",
@@ -19,7 +19,7 @@ export class PuiModalComponent {
     private readonly _puiDialogService = inject(PuiModalService);
     private readonly _dialogRef = inject(DialogRef, { optional: true });
 
-    private readonly config = inject<PuiModalConfig>(PUIBE_MODAL_CONFIG, { optional: true });
+    private readonly config = inject<PuiModalConfig>(PUI_MODAL_CONFIG, { optional: true });
 
     readonly hideCloseButton = input(false, { transform: booleanAttribute });
 

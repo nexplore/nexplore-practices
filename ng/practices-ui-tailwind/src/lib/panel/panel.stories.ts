@@ -10,7 +10,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/panel',
+    title: 'PUI/panel',
     component: PuiPanelComponent,
     tags: ['autodocs'],
     argTypes: {

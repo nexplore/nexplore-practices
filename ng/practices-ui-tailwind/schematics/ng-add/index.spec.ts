@@ -343,35 +343,29 @@ describe('ng-add schematic', () => {
             expect(second.readContent('/src/app/app.config.ts').match(/providePracticesTailwind\(/g)).toHaveLength(1);
         });
 
-        it('adds the translate service with the default texts and providePractices()', async () => {
+        it('adds providePractices() without forcing @ngx-translate/core', async () => {
             const tree = await runner.runSchematic('ng-add', {}, seed());
             const config = tree.readContent('/src/app/app.config.ts');
 
-            expect(config).toContain(
-                "provideTranslateService({ lang: 'en', fallbackLang: 'en', loader: provideTranslateLoader(PracticesTailwindTranslateLoader) })",
-            );
-            expect(config).toMatch(/import \{[^}]*provideTranslateService[^}]*\} from '@ngx-translate\/core'/);
-            expect(config).toMatch(
-                /import \{[^}]*PracticesTailwindTranslateLoader[^}]*\} from '@nexplore\/practices-ui-tailwind'/,
-            );
+            expect(config).not.toContain('provideTranslateService');
+            expect(config).not.toContain('@ngx-translate/core');
             expect(config).toContain('providePractices()');
             expect(config).toContain("from '@nexplore/practices-ui'");
         });
 
-        it('keeps a translate setup and providePractices() of the app and adds nothing twice', async () => {
+        it('keeps an existing providePractices() setup of the app and adds nothing twice', async () => {
             const app = seed();
             const original = app.readContent('/src/app/app.config.ts');
             app.overwrite(
                 '/src/app/app.config.ts',
-                original.replace('providers: [', 'providers: [provideTranslateService(), providePractices({}), '),
+                original.replace('providers: [', 'providers: [providePractices({}), '),
             );
             const first = await runner.runSchematic('ng-add', {}, app);
             const second = await runner.runSchematic('ng-add', {}, first);
             const config = second.readContent('/src/app/app.config.ts');
 
-            expect(config.match(/provideTranslateService\(/g)).toHaveLength(1);
             expect(config.match(/providePractices\(/g)).toHaveLength(1);
-            expect(config).not.toContain('PracticesTailwindTranslateLoader');
+            expect(config).not.toContain('provideTranslateService');
         });
 
         it('does not touch the app config with skipProvider', async () => {

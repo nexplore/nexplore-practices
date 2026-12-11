@@ -1,6 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 
 
@@ -11,7 +11,7 @@ import { PuiIconComponent } from '../icons/icon.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-toast',
     templateUrl: './toast.component.html',
-    imports: [PuiIconComponent, TranslateModule, A11yModule],
+    imports: [PuiIconComponent, PuiLabelPipe, A11yModule],
     host: { class: 'pui-toast' },
 })
 export class PuiToastComponent {

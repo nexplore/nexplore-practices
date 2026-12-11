@@ -1,0 +1,189 @@
+import { computed, DestroyRef, inject, Injectable, Provider, signal } from '@angular/core';
+import {
+    interpolateLabel,
+    PUI_DEFAULT_LABELS,
+    PUI_LABELS,
+    PUI_LOCALE,
+    PuiLabelKey,
+    PuiLabelParams,
+    PuiLabelResolver,
+} from '@nexplore/practices-ui-tailwind';
+import { TranslateLoader, TranslateService, TranslationObject } from '@ngx-translate/core';
+import { merge, Observable, of } from 'rxjs';
+
+const ENGLISH_LABELS = Object.fromEntries(
+    Object.entries(PUI_DEFAULT_LABELS).map(([fullKey, value]) => [fullKey.replace(/^Practices\./, ''), value]),
+);
+
+const GERMAN_LABELS: Record<string, string> = {
+    Labels_Optional: 'optional',
+    Labels_Pending: 'wird geladen',
+    Labels_DatePicker_Placeholder: 'TT.MM.JJJJ',
+    Labels_DatePicker_Placeholder_Month: 'MM.JJJJ',
+    Labels_DatePicker_Placeholder_Year: 'JJJJ',
+    Labels_DatePicker_SelectedDate: 'Ausgewähltes Datum:',
+    Labels_DatePicker_NoSelectedDate: 'Kein Datum ausgewählt.',
+    Labels_DatePicker_NoSelectedDate_Month: 'Kein Monat ausgewählt.',
+    Labels_DatePicker_NoSelectedDate_Year: 'Kein Jahr ausgewählt.',
+    Labels_DatePicker_Open: 'Kalender öffnen',
+    Labels_DatePicker_Calendar: 'Kalender',
+    Labels_DatePicker_Calendarweek: 'Kalenderwoche',
+    Labels_DatePicker_CalendarweekShort: 'KW',
+    Labels_DatePicker_Max: 'Maximum',
+    Labels_DatePicker_Min: 'Minimum',
+    Labels_DatePicker_NextMonth: 'Nächster Monat',
+    Labels_DatePicker_NextYear: 'Nächstes Jahr',
+    Labels_DatePicker_PrevMonth: 'Vorheriger Monat',
+    Labels_DatePicker_PrevYear: 'Vorheriges Jahr',
+    Labels_DatePicker_ChangeViewYear: 'Zur Jahresansicht',
+    Labels_DatePicker_ChangeViewMonth: 'Zur Monatsansicht',
+    Labels_DatePicker_ChangeToday: 'Zu Heute springen',
+    Labels_DatePicker_Input_Format: 'Eingabeformat: {{format}}.',
+    Labels_DatePicker_Input_Keyboard: 'Mit "Enter" oder "Space" wird ein Kalender geöffnet.',
+    Labels_DatePicker_KeyboardSubmit:
+        'Mit "Enter" oder "Space" wird das ausgewählte Datum eingetragen und der Kalender geschlossen.',
+    Labels_DatePicker_HelpDescription:
+        'Die Daten können mit den Pfeiltasten navigiert werden. Halte "PageUp/PageDown" um über Monate zu springen und "Shift+PageUp/PageDown" um über Jahre zu springen. Mit der Taste "Home" oder "End" kann auf den ersten oder letzten Tag der Woche gesprungen werden.',
+    Labels_DatePicker_HelpDescription_Month:
+        'Die Monate können mit den Pfeiltasten navigiert werden. Halte "PageUp/PageDown" um über Jahre zu springen und "Shift+PageUp/PageDown" um über Jahrzehnte zu springen. Mit der Taste "Home" oder "End" kann auf den ersten oder letzten Monat des Jahres gesprungen werden.',
+    Labels_DatePicker_HelpDescription_Year:
+        'Die Jahre können mit den Pfeiltasten navigiert werden. Halte "PageUp/PageDown" um über Seiten zu springen. Mit der Taste "Home" oder "End" kann auf das erste oder letzte Jahr der aktuellen Seite gesprungen werden.',
+    Labels_Table_FirstPage: 'Zur ersten Seite',
+    Labels_Table_LastPage: 'Zur letzten Seite',
+    Labels_Table_NextPage: 'Zur nächsten Seite',
+    Labels_Table_PreviousPage: 'Zur vorherigen Seite',
+    Labels_Table_CurrentPage: 'Aktuelle Seite',
+    Labels_Table_TotalPage: 'Gesamtzahl Seiten',
+    Labels_Table_Of: 'von',
+    Labels_Table_NoMoreDataAvailable: 'Keine weiteren Daten',
+    Labels_Table_Ascending: 'Aufsteigend',
+    Labels_Table_Descending: 'Absteigend',
+    Labels_Table_ClickToSort: 'Klicken um {{dir}} zu sortieren',
+    Labels_Table_NumberOfEntries: '{{count}} Einträge wurden geladen.',
+    Labels_Table_Notification_Sort: 'Tabelle wird sortiert...',
+    Labels_Table_Notification_Page: 'Seite {{number}} wird geladen...',
+    Labels_Table_Notification_PageSize: 'Tabellengrösse wird auf {{number}} geändert...',
+    Labels_Table_Notification_Filter: 'Tabelle wird durchsucht...',
+    Labels_Table_SelectRow: 'Zeile auswählen',
+    Labels_Table_SelectAll: 'Alles auswählen',
+    Labels_Table_NoEntries: 'Keine Einträge vorhanden',
+    Labels_Table_Selection: 'Auswahl',
+    Labels_Table_ResizeColumn: 'Spaltenbreite {{column}} ändern',
+    Labels_Table_Columns: 'Spalten',
+    Labels_Search: 'Suche',
+    Labels_Select_SearchText: 'Suchtext eingeben oder auswählen',
+    Labels_Select_NotFound: 'Keine Einträge gefunden',
+    Labels_Select_Remove: 'Entfernen:',
+    Labels_Input_NoInputValue: 'Keine Angaben',
+    Labels_Input_CheckboxYes: 'Ausgewählt',
+    Labels_Input_CheckboxNo: 'Nicht ausgewählt',
+    Labels_ExpansionPanel: 'Klappmenü',
+    Labels_Navigation_ServiceNavigation: 'Service Navigation',
+    Labels_Navigation_MainNavigation: 'Main Navigation',
+    Labels_Navigation_FooterNavigation: 'Footer Navigation',
+    Labels_Navigation_ChooseOtherLanguage: 'Andere Sprache auswählen',
+    Labels_Navigation_ActiveMenuItem: 'Aktiver Menüpunkt',
+    Labels_Navigation_Close: 'Navigation schliessen',
+    Labels_Navigation_Back: 'Zurück',
+    Labels_Navigation_Breadcrumbs: 'Pfad',
+    Labels_Navigation_Home: 'Startseite',
+    Labels_Modal_Close: 'Modal schliessen',
+    Labels_Dialog_Close: 'Dialog schliessen',
+    Labels_Hint: 'Hinweis',
+    Labels_Save: 'Speichern',
+    Labels_Ok: 'Ok',
+    Labels_Confirm: 'Verstanden',
+    Labels_Cancel: 'Abbrechen',
+    Labels_Create: 'Erstellen',
+    Labels_Delete: 'Löschen',
+    Labels_DeletePrompt: 'Diese Aktion kann nicht rückgängig gemacht werden, wirklich löschen?',
+    Labels_DiscardChanges: 'Änderungen verwerfen',
+    Labels_DiscardChangesPrompt:
+        'Alle ungespeicherten Änderungen gehen verloren, wenn die Seite verlassen wird.',
+    Labels_Yes: 'Ja',
+    Labels_No: 'Nein',
+    Labels_No_File_Selected: 'Keine Datei ausgewählt',
+    Labels_Toast_Close: 'Benachrichtigung Schliessen',
+    Labels_Status_Action: 'Aktion wird ausgeführt...',
+    Labels_Status_Action_Save: 'Wird gespeichert...',
+    Labels_Status_Action_Save_Success: 'Speichern erfolgreich!',
+    Labels_Status_Action_Delete: 'Wird gelöscht...',
+    Labels_Status_Action_Delete_Success: 'Löschen erfolgreich!',
+    Labels_Status_Query: 'Daten werden geladen...',
+    Labels_Status_Query_List: 'Einträge werden geladen...',
+    Labels_FormField_Clear_Title: 'Auswahl entfernen',
+    Labels_FormField_Clear_AriaLabel: 'Auswahl entfernen',
+    Labels_FormularInvalid: 'Das Formular ist nicht vollständig oder hat invalide Eingaben.',
+};
+
+/**
+ * Default English and German translation tables for apps bridging `@ngx-translate/core`.
+ */
+export const PRACTICES_TAILWIND_TRANSLATIONS: Record<'en' | 'de', { Practices: Record<string, string> }> = {
+    en: { Practices: ENGLISH_LABELS },
+    de: { Practices: GERMAN_LABELS },
+};
+
+/**
+ * Optional `TranslateLoader` serving the default English and German library translations.
+ */
+@Injectable()
+export class PracticesTailwindTranslateLoader implements TranslateLoader {
+    getTranslation(lang: string): Observable<TranslationObject> {
+        const normalized = lang.toLowerCase().split('-')[0] as 'en' | 'de';
+        return of(PRACTICES_TAILWIND_TRANSLATIONS[normalized] ?? PRACTICES_TAILWIND_TRANSLATIONS.en);
+    }
+}
+
+/**
+ * Optional bridge connecting `@ngx-translate/core` (`TranslateService`) to `PUI_LABELS` and `PUI_LOCALE`.
+ *
+ * Components stay free of `@ngx-translate/core` imports; when this provider is registered, every label lookup
+ * delegates to `TranslateService.instant()` and updates reactively on language/translation changes, falling back
+ * to `PUI_DEFAULT_LABELS` for untranslated keys.
+ */
+export function provideTranslateLabels(): Provider[] {
+    return [
+        {
+            provide: PUI_LABELS,
+            useFactory: () => {
+                const translate = inject(TranslateService);
+                const destroyRef = inject(DestroyRef);
+                const version = signal(0);
+                const sub = merge(
+                    translate.onLangChange,
+                    translate.onTranslationChange,
+                    translate.onDefaultLangChange,
+                ).subscribe(() => version.update((n) => n + 1));
+                destroyRef.onDestroy(() => sub.unsubscribe());
+
+                return computed<PuiLabelResolver>(() => {
+                    version();
+                    return (key: PuiLabelKey, params?: PuiLabelParams) => {
+                        const translated = translate.instant(key, params) as unknown;
+                        if (typeof translated === 'string' && translated !== key) {
+                            return translated;
+                        }
+                        const fallback = (PUI_DEFAULT_LABELS as Record<string, string>)[key] ?? key;
+                        return interpolateLabel(fallback, params);
+                    };
+                });
+            },
+        },
+        {
+            provide: PUI_LOCALE,
+            useFactory: () => {
+                const translate = inject(TranslateService);
+                const destroyRef = inject(DestroyRef);
+                const locale = signal(translate.currentLang || translate.defaultLang || 'en-US');
+                const sub = translate.onLangChange.subscribe((event) => {
+                    if (event.lang) {
+                        locale.set(event.lang);
+                    }
+                });
+                destroyRef.onDestroy(() => sub.unsubscribe());
+                return locale.asReadonly();
+            },
+        },
+    ];
+}

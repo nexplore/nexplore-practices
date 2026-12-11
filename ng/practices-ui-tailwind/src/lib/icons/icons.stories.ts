@@ -164,7 +164,7 @@ class RuntimePackSwitcherStoryComponent {
 }
 
 const meta: Meta = {
-    title: 'PUIBE/icons',
+    title: 'PUI/icons',
     tags: ['autodocs'],
     decorators: [
         moduleMetadata({

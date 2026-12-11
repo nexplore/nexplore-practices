@@ -4,13 +4,16 @@
  */
 @import './base.css';
 @import './utilities.css';
+@import './lib/badge/badge.css';
 @import './lib/breadcrumb/breadcrumb.css';
 @import './lib/button/button.css';
+@import './lib/card/card.css';
 @import './lib/checkbox/checkbox.css';
 @import './lib/radio-button/radio-button.css';
 @import './lib/common/common.css';
 @import './lib/two-column-nav/two-column-nav.css';
 @import './lib/panel/panel.css';
+@import './lib/separator/separator.css';
 @import './lib/step-box/step-box.css';
 @import './lib/date-input/calendar.css';
 @import './lib/expansion-panel/expansion-panel.css';
@@ -20,13 +23,10 @@
 @import './lib/input/input.css';
 @import './lib/select/select.css';
 @import './lib/combobox/combobox.css';
-@import './lib/footer/footer.css';
-@import './lib/header/header.css';
 @import './lib/icons/icons.css';
 @import './lib/popup/popup.css';
-@import './lib/shell/shell.css';
-@import './lib/side-navigation/side-navigation.css';
 @import './lib/side-overlay-panel/side-overlay-panel.css';
+@import './lib/tabs/tabs.css';
 @import './lib/timeline/timeline.css';
 @import './lib/toast/toast.css';
 @import './lib/tooltip/tooltip.css';

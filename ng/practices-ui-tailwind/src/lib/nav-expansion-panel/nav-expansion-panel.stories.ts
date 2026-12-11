@@ -7,7 +7,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/nav-expansion-panel',
+    title: 'PUI/nav-expansion-panel',
     component: PuiNavExpansionPanelComponent,
     tags: ['autodocs'],
     argTypes: {

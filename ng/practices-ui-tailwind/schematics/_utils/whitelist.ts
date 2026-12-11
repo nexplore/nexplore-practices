@@ -24,10 +24,11 @@ const excludedPatterns: string[] = [
  */
 const foundationFiles: string[] = [
     'src/foundation.ts',
-    'src/foundation-translations.ts',
     'src/lib/form/form.config.ts',
     'src/lib/icons/icon-names.ts',
     'src/lib/icons/icon-registry.ts',
+    'src/lib/labels/labels.ts',
+    'src/lib/labels/label.pipe.ts',
     'src/lib/popup/types.ts',
     'src/lib/selection/selection.config.ts',
 ];

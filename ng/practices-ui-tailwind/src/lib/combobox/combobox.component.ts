@@ -22,7 +22,8 @@ import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox'
 import { Listbox, Option } from '@angular/aria/listbox';
 import { OverlayModule } from '@angular/cdk/overlay';
 import type { FormValueControl } from '@angular/forms/signals';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { injectLabel } from '../labels/labels';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { distinctUntilChanged, map, of, skip, switchMap, timer } from 'rxjs';
 import { connectFormField, FormFieldService } from '../form-field/form-field.service';
 import { FORM_CONFIG } from '../form/form.config';
@@ -76,7 +77,7 @@ let nextId = 0;
         Option,
         OverlayModule,
         NgTemplateOutlet,
-        TranslateModule,
+        PuiLabelPipe,
         PuiIconComponent,
     ],
     host: {
@@ -91,7 +92,7 @@ let nextId = 0;
 })
 export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>, AfterViewInit {
     private readonly _formFieldService = inject(FormFieldService, { optional: true });
-    private readonly _translate = inject(TranslateService);
+    private readonly _label = injectLabel();
     private readonly _config = inject(FORM_CONFIG, { optional: true });
     protected readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -343,7 +344,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
             className: searchIcon ? '' : arrowDownIconClassName,
         });
         if (this.isSearchable()) {
-            formField.setFocusedPlaceholder(this._translate.instant('Practices.Labels_Select_SearchText'));
+            formField.setFocusedPlaceholder(this._label('Practices.Labels_Select_SearchText'));
         }
     }
 

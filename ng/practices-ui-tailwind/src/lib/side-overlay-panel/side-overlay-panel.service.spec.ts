@@ -2,7 +2,6 @@ import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from '@jest/globals';
-import { TranslateModule } from '@ngx-translate/core';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { PuiSideOverlayPanelService } from './side-overlay-panel.service';
 
@@ -17,7 +16,7 @@ class PanelContentComponent {}
 describe('PuiSideOverlayPanelService', () => {
     it('shows the title and content and disposes the overlay when closed', async () => {
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
+            imports: [],
             providers: [provideRouter([])],
         });
         const service = TestBed.inject(PuiSideOverlayPanelService);

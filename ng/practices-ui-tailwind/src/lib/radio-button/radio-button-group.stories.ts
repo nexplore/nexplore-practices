@@ -25,7 +25,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/radio-button-group',
+    title: 'PUI/radio-button-group',
     component: PuiRadioButtonGroupComponent,
     tags: ['autodocs'],
     argTypes: {

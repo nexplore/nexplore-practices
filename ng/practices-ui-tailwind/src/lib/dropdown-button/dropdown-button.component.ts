@@ -14,7 +14,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 
 import { PuiButtonDirective, Size } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
@@ -55,7 +55,7 @@ let nextUniqueId = 0;
         CdkMenu,
         CdkMenuItem,
         CdkMenuTrigger,
-        TranslateModule,
+        PuiLabelPipe,
     ],
     host: { class: 'pui-dropdown-button' },
 })

@@ -3,7 +3,6 @@ import { describe, expect, it } from '@jest/globals';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField, required } from '@angular/forms/signals';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { PuiFormFieldComponent } from '../form-field/form-field.component';
 import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiInputDirective } from '../input/input.directive';
@@ -44,11 +43,7 @@ async function settle(fixture: ComponentFixture<unknown>) {
 }
 
 async function render() {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
-    TestBed.inject(TranslateService).setTranslation('en', {
-        Practices: { Labels_No_File_Selected: defaultPlaceholder },
-    });
-    void TestBed.inject(TranslateService).use('en');
+    TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(HostComponent);
     await settle(fixture);
     const element = fixture.nativeElement as HTMLElement;

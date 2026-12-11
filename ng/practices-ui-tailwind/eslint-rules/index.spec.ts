@@ -24,6 +24,25 @@ function lintTemplate(code: string, rules: Linter.RulesRecord) {
     );
 }
 
+function lintScript(code: string, rules: Linter.RulesRecord) {
+    const linter = new Linter({ configType: 'flat' });
+    return linter.verify(
+        code,
+        [
+            {
+                files: ['**/*.js'],
+                languageOptions: {
+                    ecmaVersion: 2022,
+                    sourceType: 'module',
+                },
+                plugins: { pui: puiPlugin },
+                rules,
+            },
+        ],
+        'test.component.js',
+    );
+}
+
 describe('pui/no-host-class-binding-override (angular-eslint 22 template parser)', () => {
     const rules: Linter.RulesRecord = { 'pui/no-host-class-binding-override': 'error' };
 
@@ -58,5 +77,40 @@ describe('pui/no-host-class-binding-override (angular-eslint 22 template parser)
             rules,
         );
         expect(messages).toHaveLength(0);
+    });
+});
+
+describe('pui/no-legacy-prefix', () => {
+    const rules: Linter.RulesRecord = { 'pui/no-legacy-prefix': 'error' };
+
+    it('reports PUIBE_ identifiers and PUIBE/ or puibe- strings in scripts', () => {
+        const idMessages = lintScript(`export const PUIBE_MODAL_CONFIG = {};`, rules);
+        expect(idMessages).toHaveLength(1);
+        expect(idMessages[0].ruleId).toBe('pui/no-legacy-prefix');
+
+        const titleMessages = lintScript(`export const meta = { title: 'PUIBE/card' };`, rules);
+        expect(titleMessages).toHaveLength(1);
+        expect(titleMessages[0].ruleId).toBe('pui/no-legacy-prefix');
+
+        const classMessages = lintScript(`export const cls = 'puibe-card';`, rules);
+        expect(classMessages).toHaveLength(1);
+        expect(classMessages[0].ruleId).toBe('pui/no-legacy-prefix');
+    });
+
+    it('reports puibe-* elements and attributes in Angular templates', () => {
+        const messages = lintTemplate(`<div class="puibe-header">Hi</div>`, rules);
+        expect(messages).toHaveLength(1);
+        expect(messages[0].ruleId).toBe('pui/no-legacy-prefix');
+    });
+
+    it('allows generic PUI_ / pui- / PUI/ identifiers and strings', () => {
+        const scriptMessages = lintScript(
+            `export const PUI_MODAL_CONFIG = { title: 'PUI/card', cls: 'pui-card' };`,
+            rules,
+        );
+        expect(scriptMessages).toHaveLength(0);
+
+        const templateMessages = lintTemplate(`<pui-card class="pui-card__body">Hi</pui-card>`, rules);
+        expect(templateMessages).toHaveLength(0);
     });
 });

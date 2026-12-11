@@ -9,7 +9,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/step-box',
+    title: 'PUI/step-box',
     component: PuiStepBoxComponent,
     tags: ['autodocs'],
     argTypes: {

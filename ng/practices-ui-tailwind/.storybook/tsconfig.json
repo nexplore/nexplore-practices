@@ -6,7 +6,7 @@
         "resolveJsonModule": true,
         "strictNullChecks": true
     },
-    "exclude": ["../src/test.ts", "../src/**/*.spec.ts"],
-    "include": ["../src/**/*", "./preview.ts"],
+    "exclude": ["../src/test.ts", "../src/**/*.spec.ts", "../portal/src/**/*.spec.ts", "../translate/src/**/*.spec.ts"],
+    "include": ["../src/**/*", "../portal/src/**/*", "../translate/src/**/*", "./preview.ts"],
     "files": ["./typings.d.ts"]
 }

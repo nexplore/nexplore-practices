@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from '@jest/globals';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { IQueryParams, OrderDirection } from '@nexplore/practices-ui';
-import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { PUI_TABLE } from '../index';
 import { TableViewSource } from '../table-view-source';
@@ -49,7 +48,7 @@ describe('[puiTableViewSource]', () => {
         class Host {
             source = createSource(requests);
         }
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+        TestBed.configureTestingModule({});
         const fixture = TestBed.createComponent(Host);
         // The view source debounces its requests
         const settle = async () => {

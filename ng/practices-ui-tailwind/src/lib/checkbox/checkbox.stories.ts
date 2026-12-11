@@ -21,7 +21,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/checkbox',
+    title: 'PUI/checkbox',
     component: PuiCheckboxComponent,
     tags: ['autodocs'],
     argTypes: {

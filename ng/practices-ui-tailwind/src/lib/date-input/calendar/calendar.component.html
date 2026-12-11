@@ -5,10 +5,10 @@
                 {{ ariaNotificationOutputSignal() }}
             </output>
             <span class="sr-only" [attr.id]="labeledByIdSignal()">
-                <p>{{ 'Practices.Labels_DatePicker_Calendar' | translate }}</p>
+                <p>{{ 'Practices.Labels_DatePicker_Calendar' | puiLabel }}</p>
                 @if (ariaInitialDateLabelSignal()) {
                     <span>
-                        {{ 'Practices.Labels_DatePicker_SelectedDate' | translate }}
+                        {{ 'Practices.Labels_DatePicker_SelectedDate' | puiLabel }}
                         {{ ariaInitialDateLabelSignal() }}
                     </span>
                 }
@@ -95,8 +95,8 @@
             puiCalendarToolbarItem
             [clickable]="true"
             slot="left"
-            [title]="'Practices.Labels_DatePicker_ChangeToday' | translate"
-            [attr.aria-label]="'Practices.Labels_DatePicker_ChangeToday' | translate"
+            [title]="'Practices.Labels_DatePicker_ChangeToday' | puiLabel"
+            [attr.aria-label]="'Practices.Labels_DatePicker_ChangeToday' | puiLabel"
             (click)="moveToday()"
         >
             <pui-icon name="calendar-today" size="fit" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
@@ -109,8 +109,8 @@
         puiCalendarToolbarItem
         [clickable]="true"
         (click)="movePrevPeriod()"
-        [title]="'Practices.Labels_DatePicker_PrevMonth' | translate"
-        [attr.aria-label]="'Practices.Labels_DatePicker_PrevMonth' | translate"
+        [title]="'Practices.Labels_DatePicker_PrevMonth' | puiLabel"
+        [attr.aria-label]="'Practices.Labels_DatePicker_PrevMonth' | puiLabel"
         [disabled]="disabledSignal() || !canMovePrevPeriodSignal()"
         [roundedFull]="true"
     >
@@ -122,8 +122,8 @@
     <button
         puiCalendarToolbarItem
         [clickable]="true"
-        [title]="'Practices.Labels_DatePicker_NextMonth' | translate"
-        [attr.aria-label]="'Practices.Labels_DatePicker_NextMonth' | translate"
+        [title]="'Practices.Labels_DatePicker_NextMonth' | puiLabel"
+        [attr.aria-label]="'Practices.Labels_DatePicker_NextMonth' | puiLabel"
         (click)="moveNextPeriod()"
         [disabled]="disabledSignal() || !canMoveNextPeriodSignal()"
         [roundedFull]="true"

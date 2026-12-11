@@ -16,7 +16,7 @@
     >
         @if (!hideScreenReaderHint()) {
             <span class="sr-only">
-                {{ screenReaderHint() ?? ('Practices.Labels_Hint' | translate) }}
+                {{ screenReaderHint() ?? ('Practices.Labels_Hint' | puiLabel) }}
             </span>
         }
         <div class="max-w-11/12 relative order-1 flex min-w-0 basis-full justify-stretch sm:max-w-none sm:pr-6">
@@ -46,7 +46,7 @@
             <button
                 type="button"
                 class="hover:animate-pop order-1 mt-1 cursor-pointer self-start sm:order-3 sm:ml-4"
-                [attr.aria-label]="'Practices.Labels_Toast_Close' | translate"
+                [attr.aria-label]="'Practices.Labels_Toast_Close' | puiLabel"
                 (click)="close()"
             >
                 <pui-icon name="close" class="block h-4 w-4" />

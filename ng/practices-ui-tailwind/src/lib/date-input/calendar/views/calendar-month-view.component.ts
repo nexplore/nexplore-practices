@@ -1,7 +1,8 @@
 import { A11yModule } from '@angular/cdk/a11y';
 
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../../../labels/label.pipe';
+import { injectLabel } from '../../../labels/labels';
 import { DateFormat, DateService } from '../../../date.service';
 import { PuiIconComponent } from '../../../icons/icon.component';
 import { CalendarPeriodItem, CalendarPeriodRow } from '../../services/calendar-period.service';
@@ -20,17 +21,17 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
         PuiCalendarGridLayoutComponent,
         PuiCalendarToolbarItemDirective,
         PuiIconComponent,
-        TranslateModule,
+        PuiLabelPipe,
         A11yModule,
     ],
 })
 export class PuiCalendarMonthViewComponent {
     private _dateService = inject(DateService);
-    private _translateService = inject(TranslateService);
+    private readonly _label = injectLabel();
 
     readonly rowLabelsHeader = {
-        long: this._translateService.instant('Practices.Labels_DatePicker_Calendarweek'),
-        short: this._translateService.instant('Practices.Labels_DatePicker_CalendarweekShort'),
+        long: this._label('Practices.Labels_DatePicker_Calendarweek'),
+        short: this._label('Practices.Labels_DatePicker_CalendarweekShort'),
     };
 
     readonly headers = this._dateService.getWeekdaysFormat();

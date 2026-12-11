@@ -2,7 +2,6 @@ import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PuiModalComponent } from './modal.component';
 import { PuiModalService } from './modal.service';
 
@@ -33,7 +32,7 @@ describe('PuiModalComponent', () => {
         }
 
         TestBed.configureTestingModule({
-            providers: [provideTranslateService(), PuiModalService],
+            providers: [PuiModalService],
         });
         const fixture = TestBed.createComponent(HostComponent);
         await fixture.whenStable();

@@ -1,48 +1,30 @@
 /*
  * Public API Surface of practices-ui-tailwind
  */
+export * from './lib/badge/badge.component';
 export * from './lib/breadcrumb/breadcrumb.component';
 export * from './lib/breadcrumb/item/breadcrumb-item.component';
+export * from './lib/card/card.component';
 
 export * from './lib/common-constants';
-
-export * from './lib/shell/footer.directive';
-export * from './lib/shell/header.directive';
-export * from './lib/shell/shell.component';
 
 export { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 export * from './lib/common/container.directive';
 export * from './lib/common/detail-page.directive';
 export * from './lib/common/two-column-container.component';
 
-export * from './lib/header/header-language-menu-item.directive';
-export * from './lib/header/header-logo.component';
-export * from './lib/header/header-main-menu-item.directive';
-export * from './lib/header/header-mobile-menu-item.directive';
-export * from './lib/header/header-service-menu-item.directive';
-export * from './lib/header/header.component';
-
-export * from './lib/footer/footer-copyright.directive';
-export * from './lib/footer/footer-language-menu-item.directive';
-export * from './lib/footer/footer-menu-item.directive';
-export * from './lib/footer/footer.component';
-export * from './lib/footer/sidenav-footer.component';
-
 export * from './lib/expansion-panel/expansion-panel.component';
 export * from './lib/panel/panel.component';
-export * from './lib/teaser/teaser.component';
+export * from './lib/separator/separator.component';
 export * from './lib/timeline/timeline-item/timeline-item.component';
 export * from './lib/timeline/timeline.component';
 
 export * from './lib/two-column-nav/two-column-nav.component';
 
-export * from './lib/button/button-arrows.component';
 export * from './lib/button/button-spinner.component';
 export * from './lib/button/button.directive';
 
 export { PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
-
-export * from './lib/link/arrow-link.component';
 
 export * from './lib/dropdown-button/dropdown-button.component';
 
@@ -72,17 +54,14 @@ export * from './lib/combobox/combobox-option.directive';
 export * from './lib/combobox/combobox.component';
 export * from './lib/select/select.directive';
 
-export * from './lib/side-navigation/item/side-navigation-item.component';
-export * from './lib/side-navigation/pane/side-navigation-pane.component';
-export * from './lib/side-navigation/side-navigation.component';
 export * from './lib/util/meta-route';
 
 export * from './lib/tabs/tabs.component';
 
 export * from './lib/step-box/step-box.component';
 
-export * from './lib/date-input/calendar-picker-anchor.directive'; // TODO: Actually I don't want to expose these public, but the compiler complains if I don't
-export * from './lib/date-input/calendar-picker-input.directive'; // TODO: Actually I don't want to expose these public, but the compiler complains if I don't
+export * from './lib/date-input/calendar-picker-anchor.directive';
+export * from './lib/date-input/calendar-picker-input.directive';
 export * from './lib/date-input/calendar/calendar.component';
 export * from './lib/date-input/date-input.directive';
 export * from './lib/date-input/month-input.directive';
@@ -105,7 +84,8 @@ export * from './lib/icons/icon-registry';
 export * from './lib/icons/icon.component';
 export * from './lib/icons/icon.interface';
 
-export * from './lib/inpage-search/inpage-search.component';
+export * from './lib/labels/label.pipe';
+export * from './lib/labels/labels';
 
 export * from './lib/popup/action-dialog.service';
 export * from './lib/popup/action-dialog.types';
@@ -120,14 +100,13 @@ export * from './lib/popup/modal-subtitle.directive';
 export * from './lib/popup/modal-title.directive';
 export * from './lib/popup/modal.component';
 export * from './lib/popup/modal.service';
+export { PUI_MODAL_CONFIG } from './lib/popup/types';
 export * from './lib/side-overlay-panel/side-overlay-panel.service';
 
 export * from './lib/status-hub/status-error.directive';
 export * from './lib/status-hub/status-hub.component';
 
 export * from './lib/router-util.service';
-
-export * from './lib/shell/shell.service';
 
 export * from './lib/providers/practices-tailwind.providers';
 
@@ -142,10 +121,14 @@ export * from './lib/util/constants';
 export * from './lib/util/utils';
 
 export {
-    applyParameterizedUrlSegmentToPathTemplate as applyParameterizedUrlSegmentToPathTemplate,
+    applyParameterizedUrlSegmentToPathTemplate,
     applyParamsToUrl,
+    applyUrlParams,
+    collectRouteParams,
     getHrefRelativePath,
+    getRoutesForUrl,
     getWindowHrefRelativePath,
     normalizeUrlForComparision,
+    routerLinkToString,
     type PuiMetaRouteMatch,
 } from './lib/util/router.utils';

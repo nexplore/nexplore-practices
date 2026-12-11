@@ -18,7 +18,7 @@ export interface PuiDialogActionTemplate<TResult = any, TArgs = void> {
 export type PuiDialogActionsTemplates<TResult = unknown, TArgs = void> = {
     [key: string]: PuiDialogActionTemplate<TResult, TArgs>;
 };
-export const PUIBE_DIALOG_ACTIONS = {
+export const PUI_DIALOG_ACTIONS = {
     SAVE: { labelKey: 'Practices.Labels_Save', primary: true },
     CONFIRM: { labelKey: 'Practices.Labels_Confirm', primary: true },
     CREATE: { labelKey: 'Practices.Labels_Create', primary: true },
@@ -95,7 +95,7 @@ export type PuiActionDialogConfigUntyped = PuiActionDialogConfigBasics & {
 export interface PuiActionDialogConfig<
     TAction extends PuiDialogActionTemplate<TResult, TArgs>,
     TResult,
-    TActionTemplates extends PuiDialogActionsTemplates<TResult, TArgs> = typeof PUIBE_DIALOG_ACTIONS,
+    TActionTemplates extends PuiDialogActionsTemplates<TResult, TArgs> = typeof PUI_DIALOG_ACTIONS,
     TArgs = void,
     TActions = TAction[] | PuiDialogActionMap<TActionTemplates, TResult, TArgs>,
 > extends PuiActionDialogConfigBasics {
@@ -109,15 +109,15 @@ export interface PuiActionDialogConfig<
     command?: CommandInput<TAction, TResult>;
 }
 
-export const PUIBE_DIALOG_PRESETS = {
+export const PUI_DIALOG_PRESETS = {
     confirmDelete: <TResult, TArgs = void>(
         deleteAction: CommandInput<TArgs, TResult>,
         overrideConfig?: Partial<PuiActionDialogConfigBasics>,
     ): NoInfer<
         PuiActionDialogConfig<
-            typeof PUIBE_DIALOG_ACTIONS.DELETE | typeof PUIBE_DIALOG_ACTIONS.CANCEL,
+            typeof PUI_DIALOG_ACTIONS.DELETE | typeof PUI_DIALOG_ACTIONS.CANCEL,
             TResult | false,
-            typeof PUIBE_DIALOG_ACTIONS,
+            typeof PUI_DIALOG_ACTIONS,
             TArgs
         >
     > => ({
@@ -135,9 +135,9 @@ export const PUIBE_DIALOG_PRESETS = {
         overrideConfig?: Partial<PuiActionDialogConfigBasics>,
     ): NoInfer<
         PuiActionDialogConfig<
-            typeof PUIBE_DIALOG_ACTIONS.DISCARD_CHANGES | typeof PUIBE_DIALOG_ACTIONS.CANCEL,
+            typeof PUI_DIALOG_ACTIONS.DISCARD_CHANGES | typeof PUI_DIALOG_ACTIONS.CANCEL,
             TResult | false,
-            typeof PUIBE_DIALOG_ACTIONS,
+            typeof PUI_DIALOG_ACTIONS,
             TArgs
         >
     > => ({

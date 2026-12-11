@@ -2,7 +2,6 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from '@jest/globals';
 import { StatusHubService } from '@nexplore/practices-ng-status';
-import { provideTranslateService } from '@ngx-translate/core';
 import { NEVER, of } from 'rxjs';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { PuiStatusHubComponent } from './status-hub.component';
@@ -13,7 +12,6 @@ function render(status$: unknown) {
     TestBed.configureTestingModule({
         providers: [
             provideZonelessChangeDetection(),
-            provideTranslateService(),
             {
                 provide: StatusHubService,
                 useValue: {

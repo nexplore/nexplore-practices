@@ -1,6 +1,4 @@
-import { Injectable, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslateService } from '@ngx-translate/core';
+import { computed, Injectable, inject } from '@angular/core';
 import { add } from 'date-fns/add';
 import { format } from 'date-fns/format';
 import { getDaysInMonth } from 'date-fns/getDaysInMonth';
@@ -13,7 +11,7 @@ import { setDay } from 'date-fns/setDay';
 import { startOfWeek } from 'date-fns/startOfWeek';
 import { startOfYear } from 'date-fns/startOfYear';
 import { Locale } from 'date-fns';
-import { EMPTY, distinctUntilChanged, filter, map, startWith } from 'rxjs';
+import { PUI_LOCALE } from './labels/labels';
 
 const dateParseFormats = ['d.M.yy', 'd.M.yyyy', 'dd-MM-yyyy'];
 
@@ -89,18 +87,13 @@ const localesByLanguage: Record<string, Locale> = {
 
 @Injectable({ providedIn: 'root' })
 export class DateService {
-    private readonly _translateService = inject(TranslateService, { optional: true });
+    private readonly _localeTag = inject(PUI_LOCALE);
 
-    /** The date-fns locale of the current language (English until a language is set). Read in computed signals, date labels follow language changes. */
-    private readonly _locale = toSignal(
-        (this._translateService?.onLangChange ?? EMPTY).pipe(
-            startWith({ lang: this._translateService?.currentLang }),
-            map(({ lang }) => localesByLanguage[lang ?? ''] ?? null),
-            filter((locale): locale is Locale => locale != null),
-            distinctUntilChanged(),
-        ),
-        { initialValue: enUS },
-    );
+    /** The date-fns locale of the current language (English until a language is set). Read in computed signals, date labels follow locale changes. */
+    private readonly _locale = computed<Locale>(() => {
+        const tag = (this._localeTag() ?? '').toLowerCase();
+        return localesByLanguage[tag] ?? localesByLanguage[tag.split('-')[0]] ?? enUS;
+    });
 
     get locale(): Locale {
         return this._locale();

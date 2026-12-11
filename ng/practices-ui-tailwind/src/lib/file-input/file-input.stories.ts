@@ -21,7 +21,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/file-input',
+    title: 'PUI/file-input',
     component: PuiFormFieldComponent,
     tags: ['autodocs'],
     argTypes: {

@@ -17,7 +17,8 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { getSignalsFirstValue } from '@nexplore/practices-ui';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../../labels/label.pipe';
+import { injectLabel } from '../../labels/labels';
 import { max } from 'date-fns/max';
 import { min } from 'date-fns/min';
 import { PuiIconComponent } from '../../icons/icon.component';
@@ -49,7 +50,7 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
         PuiCalendarYearViewComponent,
         PuiCalendarToolbarItemDirective,
         NgTemplateOutlet,
-        TranslateModule,
+        PuiLabelPipe,
         PuiIconComponent,
         A11yModule,
     ],
@@ -108,7 +109,7 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
     private _calendarKeyboardNavigation = inject(PuiCalendarKeyboardNavigationService);
     private _datePeriodService = inject(PuiCalendarPeriodService);
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-    private _translate = inject(TranslateService);
+    private readonly _label = injectLabel();
 
     /**
      * The initial date is used to determine which date to initially focus when the calendar is opened.
@@ -288,30 +289,30 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
     readonly helpDescriptionSignal = computed(() => {
         switch (this._selectionModeSignal()) {
             case 'month':
-                return this._translate.instant('Practices.Labels_DatePicker_HelpDescription_Month');
+                return this._label('Practices.Labels_DatePicker_HelpDescription_Month');
             case 'year':
-                return this._translate.instant('Practices.Labels_DatePicker_HelpDescription_Year');
+                return this._label('Practices.Labels_DatePicker_HelpDescription_Year');
             case 'date':
             default:
-                return this._translate.instant('Practices.Labels_DatePicker_HelpDescription');
+                return this._label('Practices.Labels_DatePicker_HelpDescription');
         }
     });
 
     readonly noSelectedDateLabelSignal = computed(() => {
         switch (this._selectionModeSignal()) {
             case 'month':
-                return this._translate.instant('Practices.Labels_DatePicker_NoSelectedDate_Month');
+                return this._label('Practices.Labels_DatePicker_NoSelectedDate_Month');
             case 'year':
-                return this._translate.instant('Practices.Labels_DatePicker_NoSelectedDate_Year');
+                return this._label('Practices.Labels_DatePicker_NoSelectedDate_Year');
             case 'date':
             default:
-                return this._translate.instant('Practices.Labels_DatePicker_NoSelectedDate');
+                return this._label('Practices.Labels_DatePicker_NoSelectedDate');
         }
     });
 
     readonly focusedDateLabelSignal = computed(
         () =>
-            this._translate.instant('Practices.Labels_DatePicker_SelectedDate') +
+            this._label('Practices.Labels_DatePicker_SelectedDate') +
             ': ' +
             this._datePeriodService.formatLong(this.activeViewModeSignal(), this.focusedDateSignal()),
     );
@@ -658,12 +659,12 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
         const focused = this.focusedDateSignal();
         if (focused && newDate > focused) {
             this.ariaNotificationOutputSignal.set(
-                this._translate.instant('Practices.Labels_DatePicker_Max') +
+                this._label('Practices.Labels_DatePicker_Max') +
                     `: ${this._datePeriodService.format(this.activeViewModeSignal(), this._maxDateSignal())}`,
             );
         } else if (focused && newDate < focused) {
             this.ariaNotificationOutputSignal.set(
-                this._translate.instant('Practices.Labels_DatePicker_Min') +
+                this._label('Practices.Labels_DatePicker_Min') +
                     `: ${this._datePeriodService.format(this.activeViewModeSignal(), this._minDateSignal())}`,
             );
         }

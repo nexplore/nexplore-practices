@@ -1,0 +1,61 @@
+import { Directive, ElementRef, OnDestroy, OnInit, Renderer2, effect, inject, input, signal } from '@angular/core';
+import { IsActiveMatchOptions } from '@angular/router';
+import { injectLabel } from '@nexplore/practices-ui-tailwind';
+
+import { menuItemActive } from '../menu-item.service';
+import {
+    createScreenReaderTextElement,
+    removeParentElementFromDom,
+    setScreenReaderText,
+    wrapHostWithListItemElement,
+} from '../util/menu-item-utils';
+
+@Directive({
+    selector: '[puiHeaderServiceMenuItem]',
+    host: {
+        class: 'pui-header-service-menu-item',
+        '[attr.data-state]': "active() ? 'active' : 'inactive'",
+        '[attr.data-animated]': "withAnimation() ? 'true' : 'false'",
+    },
+})
+export class PuiHeaderServiceMenuItemDirective implements OnInit, OnDestroy {
+    private _elementRef = inject(ElementRef);
+    private _renderer = inject(Renderer2);
+    private readonly _label = injectLabel();
+
+    readonly routerLink = input<string | null>();
+
+    readonly routerLinkActiveOptions = input<Partial<IsActiveMatchOptions>>();
+
+    /** Overrides the active state, which is otherwise derived from `routerLink` */
+    readonly isActive = input<boolean | null>();
+
+    readonly withAnimation = input(true);
+
+    /** Whether the item is active, either set by `isActive` or derived from `routerLink` */
+    readonly active = menuItemActive({
+        routerLink: this.routerLink,
+        routerLinkActiveOptions: this.routerLinkActiveOptions,
+        isActive: this.isActive,
+    });
+
+    private readonly _screenReaderTextElement = signal<HTMLSpanElement | null>(null);
+
+    constructor() {
+        effect(() => {
+            const screenReaderTextElement = this._screenReaderTextElement();
+            if (screenReaderTextElement) {
+                setScreenReaderText(this.active(), screenReaderTextElement, this._label);
+            }
+        });
+    }
+
+    ngOnInit(): void {
+        wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block');
+        this._screenReaderTextElement.set(createScreenReaderTextElement(this._elementRef, this._renderer));
+    }
+
+    ngOnDestroy(): void {
+        removeParentElementFromDom(this._elementRef, this._renderer);
+    }
+}

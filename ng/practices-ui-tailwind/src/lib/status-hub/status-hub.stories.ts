@@ -111,7 +111,7 @@ class StatusHubStoryComponent {
 }
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/status-hub',
+    title: 'PUI/status-hub',
     component: PuiStatusHubComponent,
     tags: ['autodocs'],
     argTypes: {

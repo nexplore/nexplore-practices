@@ -17,7 +17,7 @@
                 [class.rounded-b-surface-md]="!isExpanded()"
                 (click)="toggle(accordionItem)"
             >
-                <span class="sr-only">{{ 'Practices.Labels_ExpansionPanel' | translate }}</span>
+                <span class="sr-only">{{ 'Practices.Labels_ExpansionPanel' | puiLabel }}</span>
                 <div class="mr-6 flex flex-col items-start">
                     <div class="flex items-center gap-4">
                         @if (heading()) {

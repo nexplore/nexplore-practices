@@ -1,6 +1,5 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, booleanAttribute, Component, inject, input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
 import { PuiFlyoutService } from './flyout.service';
 import { closeDialog } from './modal.service';
 
@@ -8,7 +7,7 @@ import { closeDialog } from './modal.service';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-flyout',
     templateUrl: 'flyout.component.html',
-    imports: [TranslateModule],
+    imports: [],
     host: {
         class: 'pui-flyout',
     },

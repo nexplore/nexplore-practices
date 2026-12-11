@@ -8,7 +8,7 @@ import {
     TemplateRef,
     viewChild,
 } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../../labels/label.pipe';
 import { PuiCheckboxComponent } from '../../checkbox/checkbox.component';
 import { SELECTION } from '../core/features/selection.feature';
 import { TableColumnDef } from '../core/table-feature';
@@ -34,25 +34,25 @@ import { PuiCellContext, PuiColumnDefinition, PuiFooterContext, PuiTableHost } f
                     class="pui-selection-column__checkbox"
                     [checked]="selection.allSelected()"
                     [indeterminate]="selection.someSelected()"
-                    [title]="'Practices.Labels_Table_SelectAll' | translate"
+                    [title]="'Practices.Labels_Table_SelectAll' | puiLabel"
                     (checkedChange)="$event ? selection.selectAll() : selection.deselectAll()"
                 />
             } @else {
-                <span class="sr-only">{{ 'Practices.Labels_Table_Selection' | translate }}</span>
+                <span class="sr-only">{{ 'Practices.Labels_Table_Selection' | puiLabel }}</span>
             }
         </ng-template>
         <ng-template #cell let-item>
             <pui-checkbox
                 class="pui-selection-column__checkbox"
                 [checked]="selection.isSelected(item)"
-                [title]="'Practices.Labels_Table_SelectRow' | translate"
+                [title]="'Practices.Labels_Table_SelectRow' | puiLabel"
                 (checkedChange)="$event ? selection.select(item) : selection.deselect(item)"
                 (click)="$event.stopPropagation()"
             />
         </ng-template>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiCheckboxComponent, TranslatePipe],
+    imports: [PuiCheckboxComponent, PuiLabelPipe],
     providers: [{ provide: PuiColumnDefinition, useExisting: forwardRef(() => PuiSelectionColumnComponent) }],
     host: { class: 'pui-selection-column' },
 })

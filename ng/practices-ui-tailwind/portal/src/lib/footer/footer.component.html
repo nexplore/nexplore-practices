@@ -1,0 +1,14 @@
+<footer class="border-border-subtle bg-secondary-subtle border-t">
+    <div puiContainer class="pui-footer__inner" [attr.data-breakpoint]="flexBreakpoint()">
+        <ng-content />
+        <nav [attr.aria-label]="'Practices.Labels_Navigation_FooterNavigation' | puiLabel">
+            <ul class="pui-footer__menu">
+                <ng-content select="[puiFooterMenuItem], pui-footer-menu-item" />
+            </ul>
+        </nav>
+        <div class="pui-footer__meta">
+            <div><ng-content select="[puiFooterLanguageMenuItem]" /></div>
+            <ng-content select="[puiFooterCopyright], pui-footer-copyright" />
+        </div>
+    </div>
+</footer>

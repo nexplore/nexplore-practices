@@ -3,7 +3,6 @@ import { describe, expect, it } from '@jest/globals';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField, required } from '@angular/forms/signals';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PuiFormFieldComponent } from '../form-field/form-field.component';
 import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiInputDirective } from '../input/input.directive';
@@ -58,7 +57,7 @@ async function settle(fixture: ComponentFixture<unknown>) {
 }
 
 async function renderDateInput() {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(DateInputHostComponent);
     await settle(fixture);
     const element = fixture.nativeElement as HTMLElement;
@@ -105,7 +104,7 @@ describe('PuiDateInputDirective', () => {
         // The format is a parameter of the message
         const [error] = host.dateForm.date().errors() as Array<{ kind: string; format?: string }>;
         // Without translations the format is the translation key of the placeholder
-        expect([error.kind, error.format]).toEqual(['invalidDatePattern', 'Practices.Labels_DatePicker_Placeholder']);
+        expect([error.kind, error.format]).toEqual(['invalidDatePattern', 'DD.MM.YYYY']);
         expect(input().value).toBe('24.12.');
 
         enter(input(), '1.1.2024');
@@ -158,7 +157,7 @@ describe('PuiDateInputDirective', () => {
 
 describe('PuiCalendarComponent', () => {
     it('writes the clicked date to the field, without changing the field for the initial value', async () => {
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+        TestBed.configureTestingModule({});
         const fixture = TestBed.createComponent(CalendarHostComponent);
         await settle(fixture);
         const { calendarForm, model } = fixture.componentInstance;

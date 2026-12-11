@@ -11,6 +11,16 @@
             "glob": "**/*.css",
             "input": "src/lib",
             "output": "lib"
+        },
+        {
+            "glob": "portal.css",
+            "input": "portal/src",
+            "output": "portal"
+        },
+        {
+            "glob": "**/*.css",
+            "input": "portal/src/lib",
+            "output": "portal/lib"
         }
     ],
     "lib": {

@@ -2,13 +2,24 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { TitleService } from '@nexplore/practices-ui';
-import { TranslateService } from '@ngx-translate/core';
 import { Observable, combineLatest, filter, map, of, startWith, switchMap } from 'rxjs';
+import { injectLabel } from '../labels/labels';
 import { RouterUtilService } from '../router-util.service';
-import { PuiMetaRoute, PuiMetaRoutes } from '../side-navigation/side-navigation.interface';
+import { PuiMetaRoute, PuiMetaRoutes } from '../util/meta-route';
 import { getHrefRelativePath, getWindowHrefRelativePath, PuiMetaRouteMatch } from '../util/router.utils';
 import { compareUrlWithWildcards } from '../util/utils';
 import { PuiBreadcrumbItemComponent } from './item/breadcrumb-item.component';
+
+/** Data-driven breadcrumb entry for shell- and router-independent usage. */
+export interface PuiBreadcrumbItem {
+    readonly label?: string;
+    readonly routerLink?: string | string[] | null;
+    readonly href?: string | null;
+    readonly target?: string | null;
+    readonly rel?: string | null;
+    readonly active?: boolean;
+    readonly isHome?: boolean;
+}
 
 type PuiBreadcrumb = { route: PuiMetaRouteMatch & { active: boolean }; title: string | null };
 
@@ -20,18 +31,20 @@ type PuiBreadcrumb = { route: PuiMetaRouteMatch & { active: boolean }; title: st
     host: {
         class: 'pui-breadcrumb',
         role: 'navigation',
-        '[attr.aria-label]': 'ariaLabel',
+        '[attr.aria-label]': 'ariaLabel()',
     },
 })
 export class PuiBreadcrumbComponent {
-    private router = inject(Router, { optional: true });
-    private activatedRoute = inject(ActivatedRoute, { optional: true });
-    private titleService = inject(TitleService, { optional: true });
-    private translate = inject(TranslateService, { optional: true });
-    private routerUtilService = inject(RouterUtilService);
+    private readonly _router = inject(Router, { optional: true });
+    private readonly _activatedRoute = inject(ActivatedRoute, { optional: true });
+    private readonly _titleService = inject(TitleService, { optional: true });
+    private readonly _routerUtilService = inject(RouterUtilService);
+    private readonly _label = injectLabel();
 
-    protected readonly ariaLabel: string =
-        this.translate?.instant('Practices.Labels_Navigation_Breadcrumbs') ?? 'Breadcrumbs';
+    protected readonly ariaLabel = computed(() => this._label('Practices.Labels_Navigation_Breadcrumbs'));
+
+    /** Optional data-driven breadcrumb items (works without Angular Router or a shell). */
+    readonly items = input<readonly PuiBreadcrumbItem[]>([]);
 
     readonly useRouterConfig = input<boolean | PuiMetaRoutes>();
 
@@ -46,13 +59,13 @@ export class PuiBreadcrumbComponent {
     });
 
     private readonly _navigationEnd = toSignal(
-        this.router?.events.pipe(filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd)) ?? of(null),
+        this._router?.events.pipe(filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd)) ?? of(null),
     );
 
     /** The route path for the current url */
     private readonly _routePath = computed(() => {
         this._navigationEnd();
-        return this.router && this.useRouterConfig() ? this.getRoutePath(this.routerConfig()) : [];
+        return this._router && this.useRouterConfig() ? this.getRoutePath(this.routerConfig()) : [];
     });
 
     /**
@@ -78,8 +91,8 @@ export class PuiBreadcrumbComponent {
     );
 
     private getRoutePath(routerConfig: PuiMetaRoutes | null) {
-        const rootSnapshot = this.activatedRoute?.snapshot.root as ActivatedRouteSnapshot;
-        const routesForCurrentUrl = this.routerUtilService.getSegmentsForActivatedRouteSnapshot(
+        const rootSnapshot = this._activatedRoute?.snapshot.root as ActivatedRouteSnapshot;
+        const routesForCurrentUrl = this._routerUtilService.getSegmentsForActivatedRouteSnapshot(
             rootSnapshot,
             routerConfig ?? undefined,
         );
@@ -109,23 +122,20 @@ export class PuiBreadcrumbComponent {
 
     private getLocalizedTitle$(r: PuiMetaRouteMatch): Observable<string | null | undefined> {
         const title = r.data?.breadcrumb?.title ?? (r.title as string);
-        if (this.titleService) {
-            // Add the search query to the path
+        if (this._titleService) {
             const query = location.search;
             const relativeUrl = r.pathFromRoot + query;
 
-            // TODO: There is an edge case, if both a parent route and a child route have their own url-params, the breadcrumb title may no longer be found for the parent.
             const fallbackAliasUrls = [
-                r.pathFromRoot, // Fallback 1: Search for url without query params
-                getHrefRelativePath(r.data?.link?.href, { includeQuery: true }), // Fallback 2: Search for redirect link
+                r.pathFromRoot,
+                getHrefRelativePath(r.data?.link?.href, { includeQuery: true }),
             ].filter((url): url is string => !!url);
 
-            return this.titleService.getLocalizedBreadcrumbTitleForRoute$(relativeUrl, title, {
+            return this._titleService.getLocalizedBreadcrumbTitleForRoute$(relativeUrl, title, {
                 fallbackAliasUrls,
             });
-        } else {
-            return of(title);
         }
+        return of(title);
     }
 
     protected isHomePath(route: PuiMetaRouteMatch): boolean {
@@ -147,10 +157,9 @@ export class PuiBreadcrumbComponent {
             if (redirect.startsWith('http')) {
                 const currentAbsoluteHref = window.location.href.split('?')[0];
                 return compareUrlWithWildcards(currentAbsoluteHref, redirect);
-            } else {
-                const relativeRedirect = getHrefRelativePath(redirect);
-                return compareUrlWithWildcards(currentHrefPath, relativeRedirect);
             }
+            const relativeRedirect = getHrefRelativePath(redirect);
+            return compareUrlWithWildcards(currentHrefPath, relativeRedirect);
         }
 
         return false;

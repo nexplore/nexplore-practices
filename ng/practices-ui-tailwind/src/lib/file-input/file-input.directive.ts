@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FormValueControl } from '@angular/forms/signals';
-import { TranslateService } from '@ngx-translate/core';
+import { injectLabel } from '../labels/labels';
 import { FormFieldService } from '../form-field/form-field.service';
 import { PuiIconComponent } from '../icons/icon.component';
 
@@ -45,14 +45,14 @@ const MARK_TOUCHED_DELAY = 100;
 export class PuiFileInputDirective implements OnInit, FormValueControl<File | string | null> {
     private readonly _inputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
     private readonly _formFieldService = inject(FormFieldService);
-    private readonly _translate = inject(TranslateService);
+    private readonly _label = injectLabel();
     private readonly _destroyRef = inject(DestroyRef);
 
     /** The text shown while no file is selected. Defaults to a translated "No file selected". */
     readonly placeholder = input<string>();
 
     private readonly _placeholder = computed(
-        () => this.placeholder() || this._translate.instant('Practices.Labels_No_File_Selected'),
+        () => this.placeholder() || this._label('Practices.Labels_No_File_Selected'),
     );
 
     /** The selected file (the value of the field). */

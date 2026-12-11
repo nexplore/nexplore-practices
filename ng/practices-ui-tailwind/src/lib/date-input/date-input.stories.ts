@@ -49,7 +49,7 @@ const customValidator = (range: { min: Date; max: Date }) => (value: unknown) =>
     value instanceof Date && (value < range.min || value > range.max) ? { kind: 'customDateRange' } : undefined;
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/date-input',
+    title: 'PUI/date-input',
     component: PuiFormFieldComponent,
     tags: ['autodocs'],
     argTypes: {

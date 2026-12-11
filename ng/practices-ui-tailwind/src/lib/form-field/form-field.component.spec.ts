@@ -1,11 +1,11 @@
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { describe, expect, it } from '@jest/globals';
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField, minLength, required, validate } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
-import { provideTranslateService } from '@ngx-translate/core';
-import { providePuiFormConfig } from '../form/form.config';
+import { providePracticesTailwind } from '../../foundation';
+import { FormConfig, PuiFormFieldLabelPlacement } from '../form/form.config';
 import { PuiInputDirective } from '../input/input.directive';
 import { PuiFormFieldComponent } from './form-field.component';
 import { PuiLabelDirective } from './label.directive';
@@ -14,12 +14,21 @@ setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: t
 
 @Component({
     imports: [PuiFormFieldComponent, PuiLabelDirective, PuiInputDirective, FormField, PuiReadonlyDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `<div [puiReadonly]="readonly()">
-        <pui-form-field id="name">
+        <pui-form-field
+            id="name"
+            [labelPlacement]="labelPlacement()"
+            [showOptionalBadge]="showOptionalBadge()"
+        >
             <label puiLabel>{{ label() }}</label>
             <input puiInput [formField]="personForm.name" />
         </pui-form-field>
-        <pui-form-field id="nickname">
+        <pui-form-field
+            id="nickname"
+            [labelPlacement]="labelPlacement()"
+            [showOptionalBadge]="showOptionalBadge()"
+        >
             <label puiLabel>Nickname</label>
             <input puiInput [formField]="personForm.nickname" />
         </pui-form-field>
@@ -29,6 +38,8 @@ class HostComponent {
     readonly readonly = signal(false);
     readonly locked = signal(false);
     readonly label = signal('Name');
+    readonly labelPlacement = signal<PuiFormFieldLabelPlacement | undefined>(undefined);
+    readonly showOptionalBadge = signal<boolean | undefined>(undefined);
     readonly model = signal({ name: '', nickname: '' });
     readonly personForm = form(this.model, (path) => {
         required(path.name);
@@ -47,8 +58,8 @@ async function settle(fixture: ComponentFixture<unknown>) {
     }
 }
 
-async function render(config: { hideInvalidIfUntouched?: boolean } = {}) {
-    TestBed.configureTestingModule({ providers: [provideTranslateService(), providePuiFormConfig(config)] });
+async function render(forms: FormConfig = {}) {
+    TestBed.configureTestingModule({ providers: [providePracticesTailwind({ forms })] });
     const fixture = TestBed.createComponent(HostComponent);
     await settle(fixture);
     const element = fixture.nativeElement as HTMLElement;
@@ -57,10 +68,11 @@ async function render(config: { hideInvalidIfUntouched?: boolean } = {}) {
         fixture,
         host: fixture.componentInstance,
         element,
+        field,
         input: field('name').querySelector('input') as HTMLInputElement,
         label: () => field('name').querySelector('label') as HTMLLabelElement,
         errors: (id = 'name') => field(id).querySelector('[id$="-error"]')?.textContent?.trim() ?? '',
-        optional: (id: string) => field(id).textContent?.includes('Practices.Labels_Optional'),
+        optional: (id: string) => !!field(id).querySelector('.pui-form-field__optional'),
     };
 }
 
@@ -70,16 +82,57 @@ function type(input: HTMLInputElement, text: string) {
 }
 
 describe('PuiFormFieldComponent', () => {
-    it('connects the label and the input and marks only optional fields', async () => {
-        const { input, label, optional } = await render();
+    it('defaults to stacked label placement with visible label and no optional badge', async () => {
+        const { field, input, label, optional } = await render();
 
         expect(input.id).toBeTruthy();
         expect(label().htmlFor).toBe(input.id);
+        expect(field('name').getAttribute('data-label-placement')).toBe('stacked');
+        expect(label().getAttribute('data-placement')).toBe('stacked');
+        expect(label().getAttribute('data-state')).toBe('visible');
+        expect(input.placeholder.trim()).toBe('');
         expect(input.required).toBe(true);
         expect(input.getAttribute('aria-describedby')).toBe(`${input.id}-error ${input.id}-description`);
         expect(input.classList).toContain('pui-input');
         expect(optional('name')).toBe(false);
+        expect(optional('nickname')).toBe(false);
+    });
+
+    it('supports opt-in optional badge in stacked mode', async () => {
+        const { fixture, host, optional, field } = await render();
+        host.showOptionalBadge.set(true);
+        await settle(fixture);
+
+        expect(optional('name')).toBe(false);
         expect(optional('nickname')).toBe(true);
+        expect(field('nickname').querySelector('.pui-form-field__optional')?.textContent?.trim()).toBe('optional');
+    });
+
+    it('supports floating label placement and optional badge via global providePracticesTailwind({ forms })', async () => {
+        const { fixture, host, field, input, label, optional } = await render({
+            labelPlacement: 'floating',
+        });
+
+        expect(field('name').getAttribute('data-label-placement')).toBe('floating');
+        expect(label().getAttribute('data-placement')).toBe('floating');
+        expect(input.placeholder).toBe('Name');
+        expect(label().getAttribute('data-state')).toBe('hidden');
+        expect(optional('name')).toBe(false);
+        expect(optional('nickname')).toBe(true);
+
+        host.model.update((value) => ({ ...value, name: 'Ada' }));
+        await settle(fixture);
+
+        expect(label().getAttribute('data-state')).toBe('visible');
+    });
+
+    it('follows dynamic label text updates in floating mode', async () => {
+        const { fixture, host, input } = await render({ labelPlacement: 'floating' });
+
+        host.label.set('Full name');
+        await settle(fixture);
+
+        expect(input.placeholder).toBe('Full name');
     });
 
     it('writes what the user types to the field and shows field values', async () => {
@@ -93,29 +146,8 @@ describe('PuiFormFieldComponent', () => {
         expect(input.value).toBe('Grace');
     });
 
-    it('shows the label as placeholder while empty, and above the field with a value', async () => {
-        const { fixture, host, input, label } = await render();
-        expect(input.placeholder).toBe('Name');
-        expect(label().getAttribute('data-state')).toBe('hidden');
-
-        host.model.update((value) => ({ ...value, name: 'Ada' }));
-        await settle(fixture);
-
-        expect(label().getAttribute('data-state')).toBe('visible');
-    });
-
-    it('follows changes of the label text', async () => {
-        const { fixture, host, input } = await render();
-
-        host.label.set('Full name');
-        await settle(fixture);
-
-        expect(input.placeholder).toBe('Full name');
-    });
-
     it('shows the validation messages of the field', async () => {
         const { fixture, input, label, errors } = await render();
-        // hideInvalidIfUntouched is off by default: the required field is marked invalid right away
         expect(input.getAttribute('data-invalid')).toBe('true');
         expect(label().getAttribute('data-invalid')).toBe('true');
         expect(errors()).toContain('Messages.Validation_Required');
@@ -160,7 +192,6 @@ describe('PuiFormFieldComponent', () => {
         await settle(fixture);
 
         expect(input.disabled).toBe(true);
-        // a disabled field is not validated
         expect(errors()).toBe('');
     });
 

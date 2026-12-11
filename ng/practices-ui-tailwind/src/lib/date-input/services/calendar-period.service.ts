@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { injectLabel } from '../../labels/labels';
 import { getDecade } from 'date-fns/getDecade';
 import { getWeek } from 'date-fns/getWeek';
 import { isValid } from 'date-fns/isValid';
@@ -43,17 +43,17 @@ export type DateInput = string | number | Date | null;
 export class PuiCalendarPeriodService {
     private _dateService = inject(DateService);
     private _calendarYearViewService = inject(PuiCalendarYearViewService);
-    private _translateService = inject(TranslateService);
+    private readonly _label = injectLabel();
 
     getFormatPlaceholder(type: CalendarPeriodType) {
         switch (type) {
             case 'month':
-                return this._translateService.instant('Practices.Labels_DatePicker_Placeholder_Month');
+                return this._label('Practices.Labels_DatePicker_Placeholder_Month');
             case 'year':
-                return this._translateService.instant('Practices.Labels_DatePicker_Placeholder_Year');
+                return this._label('Practices.Labels_DatePicker_Placeholder_Year');
             default:
             case 'date':
-                return this._translateService.instant('Practices.Labels_DatePicker_Placeholder');
+                return this._label('Practices.Labels_DatePicker_Placeholder');
         }
     }
 

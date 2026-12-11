@@ -30,7 +30,7 @@
             puiModalFooterAction
             [shouldClose]="false"
         >
-            {{ action.label ?? (action.labelKey | translate) }}
+            {{ action.label ?? (action.labelKey | puiLabel) }}
         </button>
     }
 

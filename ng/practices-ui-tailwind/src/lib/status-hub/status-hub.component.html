@@ -14,7 +14,7 @@
             </div>
         }
     } @else if (busyAndBlocking()) {
-        <span class="sr-only" role="status" translate>Practices.Labels_Pending</span>
+        <span class="sr-only" role="status">{{ 'Practices.Labels_Pending' | puiLabel }}</span>
     }
 </div>
 @if (busyNoMessage()) {

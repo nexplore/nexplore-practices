@@ -9,7 +9,7 @@ type Args = {
 };
 
 const meta: Meta = {
-    title: 'PUIBE/two-column-nav',
+    title: 'PUI/two-column-nav',
     component: PuiTwoColumnNavComponent,
     tags: ['layout', 'two-column', 'nav'],
     argTypes: {

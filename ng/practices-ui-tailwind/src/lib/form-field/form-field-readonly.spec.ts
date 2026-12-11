@@ -1,10 +1,9 @@
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { describe, expect, it } from '@jest/globals';
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PuiInputDirective } from '../input/input.directive';
 import { PuiFormFieldComponent } from './form-field.component';
 
@@ -12,6 +11,7 @@ setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: t
 
 @Component({
     imports: [PuiFormFieldComponent, PuiInputDirective, FormField, PuiReadonlyDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `<div [puiReadonly]="true">
         <pui-form-field readonlyEmptyValuePlaceholder="none">
             <input puiInput [formField]="valueForm.value" />
@@ -26,7 +26,7 @@ class HostComponent {
 describe('pui-form-field in readonly mode', () => {
     /** Renders the field readonly with a field holding `value`, returns what the field displays. */
     async function displayedFor(value: unknown): Promise<string> {
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+        TestBed.configureTestingModule({});
         const fixture = TestBed.createComponent(HostComponent);
         fixture.componentInstance.model.set({ value });
         await fixture.whenStable();

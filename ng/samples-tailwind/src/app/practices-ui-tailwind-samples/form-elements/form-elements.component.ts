@@ -15,7 +15,6 @@ import {
     PuiFileInputDirective,
     PuiFormDirective,
     PuiFormFieldComponent,
-    PuiInpageSearchComponent,
     PuiInputDirective,
     PuiLabelDirective,
     PuiMonthInputDirective,
@@ -26,6 +25,7 @@ import {
     PuiYearInputDirective,
     SelectViewSource,
 } from '@nexplore/practices-ui-tailwind';
+import { PuiInpageSearchComponent } from '@nexplore/practices-ui-tailwind/portal';
 import { BehaviorSubject, debounceTime, firstValueFrom, map, timer } from 'rxjs';
 import { validateBob } from '../validators';
 

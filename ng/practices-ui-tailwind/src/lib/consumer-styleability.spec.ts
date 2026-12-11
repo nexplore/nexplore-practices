@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -103,7 +102,7 @@ describe('consumer styleability via CSS layers', () => {
             readonly rows = signal([{ name: 'Cell' }]);
         }
 
-        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+        TestBed.configureTestingModule({});
         const fixture = TestBed.createComponent(HostComponent);
         await fixture.whenStable();
 

@@ -5,7 +5,7 @@ import { ComponentWithEntraceAnimation } from './hide-if-empty-text.stories.with
 type Args = {};
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/hide-if-empty-text',
+    title: 'PUI/hide-if-empty-text',
     decorators: [
         moduleMetadata({
             imports: [PuiHideIfEmptyTextDirective, ComponentWithEntraceAnimation],

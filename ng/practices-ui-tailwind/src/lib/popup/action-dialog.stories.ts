@@ -11,7 +11,7 @@ import { PuiFormFieldComponent } from '../form-field/form-field.component';
 import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiInputDirective } from '../input/input.directive';
 import { PuiActionDialogService } from './action-dialog.service';
-import { PUIBE_DIALOG_ACTIONS, PUIBE_DIALOG_PRESETS } from './action-dialog.types';
+import { PUI_DIALOG_ACTIONS, PUI_DIALOG_PRESETS } from './action-dialog.types';
 import { PuiFlyoutService } from './flyout.service';
 
 /* Component to open modals from buttons */
@@ -64,12 +64,12 @@ class LaunchComponent {
 
     protected readonly formDialogCommand = this._actionDialog.createShowCommand<void>(() => ({
         title: 'Form dialog',
-        actions: [PUIBE_DIALOG_ACTIONS.SAVE, PUIBE_DIALOG_ACTIONS.CANCEL],
+        actions: [PUI_DIALOG_ACTIONS.SAVE, PUI_DIALOG_ACTIONS.CANCEL],
         content: this.formDlgTmpl(),
     }));
 
     protected readonly openConfirmDelete = command.action(
-        () => this._actionDialog.showAsync(PUIBE_DIALOG_PRESETS.confirmDelete(() => timer(1000).pipe(map(() => true)))),
+        () => this._actionDialog.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => timer(1000).pipe(map(() => true)))),
         {
             status: {
                 silent: true,
@@ -90,20 +90,20 @@ class LaunchComponent {
             await this._actionDialog.showAsync({
                 title: 'And the result is...',
                 content: result.id?.toString(),
-                actions: [PUIBE_DIALOG_ACTIONS.OK],
+                actions: [PUI_DIALOG_ACTIONS.OK],
             });
         }
     }
 
     protected openConfirmDiscard = () => {
-        return this._actionDialog.showAsync(PUIBE_DIALOG_PRESETS.confirmDiscardUnsavedChanges(true));
+        return this._actionDialog.showAsync(PUI_DIALOG_PRESETS.confirmDiscardUnsavedChanges(true));
     };
 }
 
 type Args = {};
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/action-dialog',
+    title: 'PUI/action-dialog',
     component: LaunchComponent,
     tags: ['autodocs'],
     decorators: [

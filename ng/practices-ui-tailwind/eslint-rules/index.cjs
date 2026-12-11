@@ -375,6 +375,63 @@ const noInlineSvgOrIconUrlRule = {
     },
 };
 
+const LEGACY_PREFIX_RE = /\bPUIBE_[A-Z0-9_]*|\bpuibe-[a-z0-9-]+|PUIBE\//;
+
+/**
+ * Forbids legacy `PUIBE_*` / `puibe-*` / `PUIBE/` prefixes in library source and templates.
+ * Use the generic `PUI_*` / `pui-*` / `PUI/` prefix instead.
+ */
+const noLegacyPrefixRule = {
+    meta: {
+        type: 'problem',
+        docs: {
+            description: 'Disallow legacy PUIBE_ / puibe- / PUIBE/ prefixes; use PUI_ / pui- / PUI/ instead',
+        },
+        schema: [],
+    },
+    create(context) {
+        const filename = (context.filename || context.getFilename()).replace(/\\/g, '/');
+        const checkText = (node, text) => {
+            if (!text) return;
+            const match = text.match(LEGACY_PREFIX_RE);
+            if (match) {
+                context.report({
+                    node,
+                    message: `Legacy prefix "${match[0]}" is forbidden. Use the generic PUI_ / pui- / PUI/ prefix instead.`,
+                });
+            }
+        };
+
+        if (filename.endsWith('.html')) {
+            const checkElement = (el) => {
+                checkText(el, el.name);
+                for (const attr of el.attributes || []) {
+                    checkText(attr, attr.name);
+                    checkText(attr, attr.value);
+                }
+            };
+            return {
+                Element: checkElement,
+                Element$1: checkElement,
+            };
+        }
+
+        return {
+            Identifier(node) {
+                checkText(node, node.name);
+            },
+            Literal(node) {
+                if (typeof node.value === 'string') {
+                    checkText(node, node.value);
+                }
+            },
+            TemplateElement(node) {
+                checkText(node, node.value?.cooked ?? node.value?.raw ?? '');
+            },
+        };
+    },
+};
+
 module.exports = {
     rules: {
         'host-class-convention': hostClassConventionRule,
@@ -382,5 +439,6 @@ module.exports = {
         'no-host-class-binding-override': noHostClassBindingOverrideRule,
         'table-templates-microsyntax': tableTemplatesMicrosyntaxRule,
         'no-inline-svg-or-icon-url': noInlineSvgOrIconUrlRule,
+        'no-legacy-prefix': noLegacyPrefixRule,
     },
 };

@@ -1,6 +1,6 @@
 import { CdkMenu, CdkMenuItemCheckbox, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../../labels/label.pipe';
 import { PuiButtonDirective } from '../../button/button.directive';
 import { COLUMN_VISIBILITY } from '../core/features/column-visibility.feature';
 import { PuiTableHost } from '../table-host';
@@ -21,7 +21,7 @@ import { PuiTableHost } from '../table-host';
         >
             <span #label><ng-content /></span>
             @if (!label.textContent?.trim()) {
-                {{ 'Practices.Labels_Table_Columns' | translate }}
+                {{ 'Practices.Labels_Table_Columns' | puiLabel }}
             }
         </button>
         <ng-template #menu>
@@ -42,7 +42,7 @@ import { PuiTableHost } from '../table-host';
         </ng-template>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CdkMenu, CdkMenuItemCheckbox, CdkMenuTrigger, PuiButtonDirective, TranslatePipe],
+    imports: [CdkMenu, CdkMenuItemCheckbox, CdkMenuTrigger, PuiButtonDirective, PuiLabelPipe],
     host: { class: 'pui-column-visibility-menu' },
 })
 export class PuiColumnVisibilityMenuComponent {

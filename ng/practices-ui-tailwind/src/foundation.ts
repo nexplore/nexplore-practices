@@ -1,28 +1,30 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Provider } from '@angular/core';
+import { inject, Provider, Signal } from '@angular/core';
 import { provideDirtyGuard } from '@nexplore/practices-ng-dirty-guard';
 import { provideFormStateConfig } from '@nexplore/practices-ng-forms/signal-forms';
 import { FormConfig, providePuiFormConfig } from './lib/form/form.config';
 import { provideIconResolver, provideIcons, PuiIconMap, PuiIconResolver } from './lib/icons/icon-registry';
-import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './lib/popup/types';
+import { provideLabels, provideLocale, PuiLabelResolver, PuiLabelsMap } from './lib/labels/labels';
+import { PUI_MODAL_CONFIG, PuiModalConfig } from './lib/popup/types';
 import { SELECTION_CONFIG, SelectionConfig } from './lib/selection/selection.config';
 
 export type PuiIconsConfigEntry = PuiIconMap | PuiIconResolver | Provider;
 export type PuiIconsConfig = PuiIconsConfigEntry | readonly PuiIconsConfigEntry[];
+export type PuiLabelsConfig = PuiLabelsMap | Signal<PuiLabelsMap> | Signal<PuiLabelResolver>;
 
 export type PracticesTailwindConfig = {
     /**
-     * Configure theme and functionality aspects of formular related components and services
+     * Configure theme and functionality aspects of form-related components and services.
      */
     forms?: FormConfig;
 
     /**
-     * Configure theme and functionality aspects of modal related components and services
+     * Configure theme and functionality aspects of modal-related components and services.
      */
     modals?: PuiModalConfig;
 
     /**
-     * Configure selection directives and components (e.g. `puiSelection` or selectable `puiTable`)
+     * Configure selection directives and components (e.g. `puiSelection` or selectable tables).
      */
     selection?: SelectionConfig;
 
@@ -31,6 +33,16 @@ export type PracticesTailwindConfig = {
      * Accepts a pack provider (e.g. `provideLucideIcons()`), a `PuiIconMap`, a `PuiIconResolver`, or an array of them.
      */
     icons?: PuiIconsConfig;
+
+    /**
+     * Override built-in UI labels with a partial map, a reactive `Signal<PuiLabelsMap>`, or a `Signal<PuiLabelResolver>`.
+     */
+    labels?: PuiLabelsConfig;
+
+    /**
+     * Set a static or reactive BCP-47 locale tag (e.g. `'en-US'`, `'de-CH'`) for date formatting and locale-aware helpers.
+     */
+    locale?: string | Signal<string>;
 
     confirmDiscardChanges?: () => boolean | Promise<boolean>;
 };
@@ -69,7 +81,7 @@ export const providePracticesTailwind = (config?: PracticesTailwindConfig): Prov
 
     if (config?.modals) {
         providers.push({
-            provide: PUIBE_MODAL_CONFIG,
+            provide: PUI_MODAL_CONFIG,
             useValue: config.modals,
         });
     }
@@ -92,6 +104,14 @@ export const providePracticesTailwind = (config?: PracticesTailwindConfig): Prov
         }
     }
 
+    if (config?.labels) {
+        providers.push(...provideLabels(config.labels));
+    }
+
+    if (config?.locale !== undefined) {
+        providers.push(...provideLocale(config.locale));
+    }
+
     return providers;
 };
 
@@ -102,7 +122,7 @@ function isProviderArray(value: readonly unknown[]): value is Provider[] {
     );
 }
 
-export { FORM_CONFIG, providePuiFormConfig, type FormConfig } from './lib/form/form.config';
+export { FORM_CONFIG, providePuiFormConfig, type FormConfig, type PuiFormFieldLabelPlacement } from './lib/form/form.config';
 export { PUI_ICON_NAMES, type PuiBuiltInIconName, type PuiIconName } from './lib/icons/icon-names';
 export {
     normalizeIconDefinition,
@@ -119,6 +139,44 @@ export {
     type PuiSvgIconDefinition,
     type PuiUrlIconDefinition,
 } from './lib/icons/icon-registry';
-export { PUIBE_MODAL_CONFIG, type PuiModalConfig } from './lib/popup/types';
+export { PuiIconComponent } from './lib/icons/icon.component';
+export type { IconDirection, IconDirectionInput, IconSize, IconSizeInput } from './lib/icons/icon.interface';
+export { PuiLabelPipe } from './lib/labels/label.pipe';
+export {
+    createMapLabelResolver,
+    injectLabel,
+    interpolateLabel,
+    provideLabels,
+    provideLocale,
+    PUI_DEFAULT_LABELS,
+    PUI_LABELS,
+    PUI_LOCALE,
+    type PuiBuiltInLabelKey,
+    type PuiLabelKey,
+    type PuiLabelParams,
+    type PuiLabelResolver,
+    type PuiLabelsMap,
+} from './lib/labels/labels';
+export { PuiBreadcrumbComponent, type PuiBreadcrumbItem } from './lib/breadcrumb/breadcrumb.component';
+export { PuiBreadcrumbItemComponent } from './lib/breadcrumb/item/breadcrumb-item.component';
+export { PuiContainerDirective } from './lib/common/container.directive';
+export { PUI_MODAL_CONFIG, type PuiModalConfig } from './lib/popup/types';
+export { RouterUtilService } from './lib/router-util.service';
 export { SELECTION_CONFIG, type SelectionConfig } from './lib/selection/selection.config';
-export { PRACTICES_TAILWIND_TRANSLATIONS, PracticesTailwindTranslateLoader } from './foundation-translations';
+export { PUI_BREAKPOINT_MAX_W_LG } from './lib/util/constants';
+export type { LinkRel, LinkTarget, PuiMetaRoute, PuiMetaRoutes } from './lib/util/meta-route';
+export { PuiObserveSizeDirective } from './lib/util/observe-size.directive';
+export {
+    applyParameterizedUrlSegmentToPathTemplate,
+    applyParamsToUrl,
+    applyUrlParams,
+    collectRouteParams,
+    getHrefRelativePath,
+    getRoutesForUrl,
+    getWindowHrefRelativePath,
+    normalizeUrlForComparision,
+    routerLinkToString,
+    type PuiMetaRouteMatch,
+} from './lib/util/router.utils';
+export { PuiStickyDirective } from './lib/util/sticky.directive';
+export { compareUrlWithWildcards, setHostAttr } from './lib/util/utils';

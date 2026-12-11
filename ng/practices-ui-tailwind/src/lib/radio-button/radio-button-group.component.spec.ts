@@ -4,7 +4,6 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
-import { provideTranslateService } from '@ngx-translate/core';
 import { PuiRadioButtonGroupComponent } from './radio-button-group.component';
 import { PuiRadioButtonComponent } from './radio-button.component';
 
@@ -37,7 +36,7 @@ async function settle(fixture: ComponentFixture<unknown>) {
 }
 
 async function render() {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(HostComponent);
     await settle(fixture);
     return fixture;

@@ -4,4 +4,4 @@ export type PuiModalConfig = {
     buttonsAlignment?: 'start' | 'end';
 };
 
-export const PUIBE_MODAL_CONFIG = new InjectionToken<PuiModalConfig>('PUIBE_MODAL_CONFIG');
+export const PUI_MODAL_CONFIG = new InjectionToken<PuiModalConfig>('PUI_MODAL_CONFIG');

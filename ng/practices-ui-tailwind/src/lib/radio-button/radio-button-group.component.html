@@ -59,7 +59,7 @@
                 [class.text-destructive]="displayAsInvalid()"
                 aria-hidden="true"
             >
-                {{ 'Practices.Labels_Optional' | translate }}
+                {{ 'Practices.Labels_Optional' | puiLabel }}
             </span>
         }
         <div
@@ -70,13 +70,13 @@
         >
             @for (error of validationMessages(); track error.key) {
                 <div>
-                    {{ error.message ?? (error.key | translate: error.param) }}
+                    {{ error.message ?? (error.key | puiLabel: error.param) }}
                 </div>
             }
         </div>
         <span class="sr-only" aria-live="polite" aria-atomic="true">
             @if (isPending()) {
-                <span>{{ 'Practices.Labels_Pending' | translate }}</span>
+                <span>{{ 'Practices.Labels_Pending' | puiLabel }}</span>
             }
         </span>
     </div>
@@ -85,7 +85,7 @@
         @if (selectedLabel(); as label) {
             <span>{{ label }}</span>
         } @else {
-            {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | translate) }}
+            {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | puiLabel) }}
         }
     </pui-readonly-label-value>
 }

@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { transformedValue, type ParseResult, type TransformedValueSignal } from '@angular/forms/signals';
-import { TranslateService } from '@ngx-translate/core';
+import { injectLabel } from '../labels/labels';
 import { isValid } from 'date-fns/isValid';
 import { FormFieldService } from '../form-field/form-field.service';
 import { PuiIconComponent } from '../icons/icon.component';
@@ -60,7 +60,7 @@ export class PuiCalendarPickerInputDirective implements OnInit {
     private readonly _formFieldService = inject(FormFieldService);
     private readonly _calendarPeriodService = inject(PuiCalendarPeriodService);
     private readonly _datepipe = inject(DatePipe);
-    private readonly _translate = inject(TranslateService);
+    private readonly _label = injectLabel();
     private readonly _calendarPicker = inject(PuiCalendarPickerAnchorDirective);
     private readonly _validationService = inject(PuiCalendarPeriodValidationService);
     private readonly _destroyRef = inject(DestroyRef);
@@ -155,7 +155,7 @@ export class PuiCalendarPickerInputDirective implements OnInit {
             fill: true,
             clickable: !this._calendarPicker.disableCalendar(),
             invert: true,
-            title: this._translate.instant('Practices.Labels_DatePicker_Open'),
+            title: this._label('Practices.Labels_DatePicker_Open'),
         });
 
         this._formFieldService.iconClick$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
@@ -213,7 +213,7 @@ export class PuiCalendarPickerInputDirective implements OnInit {
         const description = descriptions
             .filter((key): key is string => !!key)
             .map((key) =>
-                this._translate.instant(key, { format: this._calendarPeriodService.getFormatPlaceholder(this.type()) }),
+                this._label(key, { format: this._calendarPeriodService.getFormatPlaceholder(this.type()) }),
             )
             .join('\n');
 

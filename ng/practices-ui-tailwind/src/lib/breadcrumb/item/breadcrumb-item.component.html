@@ -1,30 +1,18 @@
 @switch (renderType()) {
-    @case ('sideNav') {
-        <a
-            role="button"
-            (click)="openSidenav()"
-            (keydown.enter)="openSidenav()"
-            (keydown.space)="$event.preventDefault(); openSidenav()"
-            [class]="active() ? classNamesAnchor + ' ' + classNamesActive : classNamesAnchor"
-            [ariaLabel]="isHome() ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
-            tabindex="0"
-        >
-            <ng-container *ngTemplateOutlet="homeIcon" />
-            <ng-container *ngTemplateOutlet="content" />
-        </a>
-    }
     @case ('routerLink') {
         <a
+            class="pui-breadcrumb-item__link"
+            [attr.data-active]="active() ? 'true' : null"
+            [attr.aria-current]="active() ? 'page' : null"
             [routerLink]="routerLink() || '/'"
-            [routerLinkActive]="classNamesActive"
+            routerLinkActive="pui-breadcrumb-item__link--active"
             [routerLinkActiveOptions]="{
                 paths: 'exact',
                 queryParams: 'ignored',
                 fragment: 'ignored',
                 matrixParams: 'ignored',
             }"
-            [class]="classNamesAnchor"
-            [ariaLabel]="isHome() ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
+            [attr.aria-label]="isHome() ? ('Practices.Labels_Navigation_Home' | puiLabel) : null"
             tabindex="0"
         >
             <ng-container *ngTemplateOutlet="homeIcon" />
@@ -33,24 +21,28 @@
     }
     @case ('anchor') {
         <a
+            class="pui-breadcrumb-item__link"
+            [attr.data-active]="active() ? 'true' : null"
+            [attr.aria-current]="active() ? 'page' : null"
             [attr.href]="href()"
             [attr.target]="target()"
             [attr.rel]="rel()"
-            [class]="active() ? classNamesAnchor + ' ' + classNamesActive : classNamesAnchor"
-            [ariaLabel]="isHome() ? ('Practices.Labels_Navigation_Home' | translate) : undefined"
+            [attr.aria-label]="isHome() ? ('Practices.Labels_Navigation_Home' | puiLabel) : null"
             tabindex="0"
         >
-            @if (isHome()) {
-                <pui-icon name="home" class="mb-0.5 h-5 w-5" />
-            }
+            <ng-container *ngTemplateOutlet="homeIcon" />
             <ng-container *ngTemplateOutlet="content" />
         </a>
     }
     @case ('default') {
-        <span [class]="active() ? classNamesFallback + ' ' + classNamesActive : classNamesFallback">
+        <span
+            class="pui-breadcrumb-item__text"
+            [attr.data-active]="active() ? 'true' : null"
+            [attr.aria-current]="active() ? 'page' : null"
+        >
             <ng-container *ngTemplateOutlet="homeIcon" />
-            <ng-container *ngTemplateOutlet="content"
-        /></span>
+            <ng-container *ngTemplateOutlet="content" />
+        </span>
     }
 }
 
@@ -62,8 +54,8 @@
     @if (isHome()) {
         <pui-icon
             name="home"
-            [attr.title]="'Practices.Labels_Navigation_Home' | translate"
-            [label]="'Practices.Labels_Navigation_Home' | translate"
+            [attr.title]="'Practices.Labels_Navigation_Home' | puiLabel"
+            [label]="'Practices.Labels_Navigation_Home' | puiLabel"
             class="mb-0.5 h-5 w-5"
         />
     }

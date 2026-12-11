@@ -39,6 +39,9 @@
         },
         "@schematics/angular": {
             "optional": true
+        },
+        "@ngx-translate/core": {
+            "optional": true
         }
     },
     "dependencies": {
@@ -54,6 +57,10 @@
         "./tailwind.css": {
             "style": "./tailwind.css",
             "default": "./tailwind.css"
+        },
+        "./portal.css": {
+            "style": "./portal/portal.css",
+            "default": "./portal/portal.css"
         },
         "./base.css": {
             "style": "./base.css",

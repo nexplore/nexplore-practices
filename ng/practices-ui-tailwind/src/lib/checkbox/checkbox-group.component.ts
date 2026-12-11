@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, contentChildren, inject, input } from '@angular/core';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 import { PuiValidationMessage } from '../form-field/validation-messages';
 import { PuiCheckboxComponent } from './checkbox.component';
@@ -14,7 +14,7 @@ let nextUniqueId = 0;
     selector: 'pui-checkbox-group',
     templateUrl: './checkbox-group.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconComponent, TranslateModule],
+    imports: [PuiIconComponent, PuiLabelPipe],
     host: { class: 'pui-checkbox-group' },
 })
 export class PuiCheckboxGroupComponent {

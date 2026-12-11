@@ -1,6 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
-import { translations } from './translations';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,12 +27,6 @@ import { translations } from './translations';
 })
 export class StorybookWrapperComponent {
     constructor() {
-        const translateService = inject(TranslateService);
-
-        translateService.setDefaultLang('de-CH');
-        translateService.use('de').subscribe();
-        translateService.setTranslation('de', translations);
-
         document.querySelectorAll('html, body').forEach((el: HTMLElement) => (el.style.height = '100%'));
     }
 }

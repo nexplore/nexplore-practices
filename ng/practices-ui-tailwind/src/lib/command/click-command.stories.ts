@@ -1,7 +1,7 @@
 import { command, PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
-import { PuiButtonArrowsComponent } from '../button/button-arrows.component';
+import { PuiButtonArrowsComponent } from '@nexplore/practices-ui-tailwind/portal';
 import { PuiButtonSpinnerComponent } from '../button/button-spinner.component';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
@@ -14,7 +14,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-    title: 'PUIBE/click-command',
+    title: 'PUI/click-command',
     tags: ['autodocs'],
     argTypes: {
         enableStatusHub: { type: 'boolean', defaultValue: true },

@@ -68,7 +68,7 @@
         @apply border-border-muted border-b px-3 pt-3 pb-1 text-center text-sm font-medium;
     }
     .pui-header-cell {
-        @apply border-border-strong bg-surface relative border-b p-3 text-left align-middle leading-tight font-medium;
+        @apply border-border-strong bg-surface relative border-b px-cell-x py-cell-y text-left align-middle leading-tight font-medium;
     }
     .pui-header-cell__sort {
         @apply inline-flex cursor-pointer items-center gap-1 text-left font-medium;
@@ -119,13 +119,13 @@
         @apply bg-accent-strong;
     }
     .pui-cell {
-        @apply border-border-muted border-b p-3 align-middle leading-tight;
+        @apply border-border-muted border-b px-cell-x py-cell-y align-middle leading-tight;
     }
     .pui-cell__label {
         @apply text-muted-foreground mb-1 block text-xs font-medium;
     }
     .pui-footer-cell {
-        @apply border-border-strong border-t p-3 align-middle leading-tight font-medium;
+        @apply border-border-strong border-t px-cell-x py-cell-y align-middle leading-tight font-medium;
     }
     :is(.pui-header-cell, .pui-cell, .pui-footer-cell)[data-align='center'] {
         @apply text-center;

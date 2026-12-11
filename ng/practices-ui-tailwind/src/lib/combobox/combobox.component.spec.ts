@@ -3,7 +3,6 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { disabled, form, FormField } from '@angular/forms/signals';
-import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { SelectViewSource } from '../select/select-view-source';
 import { PuiComboboxOptionDirective } from './combobox-option.directive';
@@ -63,7 +62,7 @@ class HostComponent {
 }
 
 function setup(configure?: (host: HostComponent) => void) {
-    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(HostComponent);
     configure?.(fixture.componentInstance);
     fixture.detectChanges();

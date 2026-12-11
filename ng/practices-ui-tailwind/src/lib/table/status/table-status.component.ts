@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { PuiLabelPipe } from '../../labels/label.pipe';
 import { PuiTableHost } from '../table-host';
 
 /**
@@ -11,14 +11,14 @@ import { PuiTableHost } from '../table-host';
     template: `
         @if (!busy()) {
             @if (count()) {
-                {{ 'Practices.Labels_Table_NumberOfEntries' | translate: { count: count() } }}
+                {{ 'Practices.Labels_Table_NumberOfEntries' | puiLabel: { count: count() } }}
             } @else {
-                {{ noItemsMessage() ?? ('Practices.Labels_Table_NoEntries' | translate) }}
+                {{ noItemsMessage() ?? ('Practices.Labels_Table_NoEntries' | puiLabel) }}
             }
         }
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe],
+    imports: [PuiLabelPipe],
     host: {
         class: 'pui-table-status',
         'aria-live': 'polite',

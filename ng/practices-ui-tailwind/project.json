@@ -110,7 +110,7 @@
         "lint-css": {
             "executor": "nx:run-commands",
             "options": {
-                "command": "npx stylelint \"src/**/*.css\" --config stylelint.config.cjs",
+                "command": "npx stylelint \"src/**/*.css\" \"portal/src/**/*.css\" --config stylelint.config.cjs",
                 "cwd": "{projectRoot}"
             }
         },

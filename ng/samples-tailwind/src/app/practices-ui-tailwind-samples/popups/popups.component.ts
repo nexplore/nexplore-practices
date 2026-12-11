@@ -4,14 +4,14 @@ import { StatusService } from '@nexplore/practices-ui';
 import {
     PuiActionDialogConfig,
     PuiActionDialogService,
-    PUIBE_DIALOG_ACTIONS,
-    PUIBE_DIALOG_PRESETS,
+    PUI_DIALOG_ACTIONS,
+    PUI_DIALOG_PRESETS,
     PuiDialogActionMap,
     PuiFlyoutService,
     PuiModalService,
     PuiStatusHubComponent,
-    PuiTeaserComponent,
 } from '@nexplore/practices-ui-tailwind';
+import { PuiTeaserComponent } from '@nexplore/practices-ui-tailwind/portal';
 import { map, timer } from 'rxjs';
 
 import { AppFlyoutComponent } from './flyout.component';
@@ -36,7 +36,7 @@ export class AppPopupsComponent {
     protected flyoutButtonRef: ElementRef<HTMLElement>;
 
     openConfirmDelete = this._actionDialog.createShowCommand(
-        PUIBE_DIALOG_PRESETS.confirmDelete((args: { specialNumber: number }) =>
+        PUI_DIALOG_PRESETS.confirmDelete((args: { specialNumber: number }) =>
             timer(1000).pipe(
                 map(() => {
                     this._status.showSuccessMessage(
@@ -49,7 +49,7 @@ export class AppPopupsComponent {
     );
 
     openConfirmDiscard = this._actionDialog.createShowCommand(
-        PUIBE_DIALOG_PRESETS.confirmDiscardUnsavedChanges(true),
+        PUI_DIALOG_PRESETS.confirmDiscardUnsavedChanges(true),
         {},
     );
 
@@ -79,12 +79,12 @@ export class AppPopupsComponent {
     openConfirmCustom = async () => {
         // Call dialog with simple yes/no choice
         const choice = await this._actionDialog.showAsync({
-            actions: [PUIBE_DIALOG_ACTIONS.YES, PUIBE_DIALOG_ACTIONS.NO],
+            actions: [PUI_DIALOG_ACTIONS.YES, PUI_DIALOG_ACTIONS.NO],
             title: 'Did you know?',
             content: 'You can use your own text and action configurations.',
         });
 
-        if (choice === PUIBE_DIALOG_ACTIONS.YES) {
+        if (choice === PUI_DIALOG_ACTIONS.YES) {
             // Async handler with custom (boolean) result
             const he_already_knew = await this._actionDialog.showAsync<boolean>({
                 actions: { YES: true, NO: () => timer(1500).pipe(map(() => false)) },
@@ -102,10 +102,10 @@ export class AppPopupsComponent {
         const customActionsTemplate = {
             THROW_ERROR: { label: 'Throw error' },
             RETURN_SUCCESS: { label: 'Calculate answer', primary: true },
-            CANCEL: PUIBE_DIALOG_ACTIONS.CANCEL,
+            CANCEL: PUI_DIALOG_ACTIONS.CANCEL,
         };
 
-        // Define a preset function (This is basically how the default `PUIBE_DIALOG_PRESETS` are defined)
+        // Define a preset function (This is basically how the default `PUI_DIALOG_PRESETS` are defined)
         const customActionDialogPreset = <TResult>(
             actions: PuiDialogActionMap<typeof customActionsTemplate, TResult>,
         ): PuiActionDialogConfig<
@@ -113,7 +113,7 @@ export class AppPopupsComponent {
             | typeof customActionsTemplate.RETURN_SUCCESS
             | typeof customActionsTemplate.CANCEL,
             TResult | false,
-            typeof customActionsTemplate // <-- Alternatively, you can leave this type parameter empty, and it will use the default `PUIBE_DIALOG_ACTIONS`
+            typeof customActionsTemplate // <-- Alternatively, you can leave this type parameter empty, and it will use the default `PUI_DIALOG_ACTIONS`
         > => ({
             actions: { ...actions, CANCEL: false }, // Cancel directly returns false
             actionTemplates: customActionsTemplate,
@@ -152,7 +152,7 @@ export class AppPopupsComponent {
 
     openConfirmNoContent = async () => {
         await this._actionDialog.showAsync({
-            actions: [PUIBE_DIALOG_ACTIONS.OK],
+            actions: [PUI_DIALOG_ACTIONS.OK],
             title: 'I only have a title!',
         });
     };
