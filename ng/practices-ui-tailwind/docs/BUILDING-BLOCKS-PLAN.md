@@ -170,28 +170,20 @@ Each phase is independently shippable and keeps all lint, Stylelint, unit, schem
 
 | Phase | Scope | Moves Out of Core into Optional Packs |
 | --- | --- | --- |
-| **Phase 1 — Foundation Decoupling & Density** | Introduce `PUI_LABELS` / `provideLabels()` i18n contract (with optional `@ngx-translate/core` adapter), density token layer (`compact`/`comfortable`), safe-area + touch-target CSS utilities, container-query breakpoint tokens, rename `PUIBE_*` tokens to `PUI_*`, add generic `pui-badge` / `pui-card` / `pui-separator`, refactor `pui-tabs` and `pui-breadcrumb` to be shell-agnostic. | Extract portal-specific components (`pui-header`, `pui-footer`, `pui-sidenav-footer`, `pui-side-navigation`, `pui-teaser`, `pui-arrow-link`, `pui-button-arrows`, `pui-inpage-search`) into an optional secondary entry point (`@nexplore/practices-ui-tailwind/portal-pack` or similar) alongside `icons-ktbe`. |
+| **Phase 1 — Foundation Decoupling & Density** | Introduce `PUI_LABELS` / `provideLabels()` i18n contract (with optional `@ngx-translate/core` adapter `provideTranslateLabels()`), density token layer (`compact`/`comfortable`), safe-area + touch-target CSS utilities, container-query breakpoint tokens, rename `PUIBE_*` tokens to `PUI_*`, add generic `pui-badge` / `pui-card` / `pui-separator`, refactor `pui-tabs` and `pui-breadcrumb` to be shell-agnostic, and default `pui-form-field` to stacked labels with `labelPlacement`. | Extract portal-specific components (`pui-header`, `pui-footer`, `pui-sidenav-footer`, `pui-side-navigation`, `pui-teaser`, `pui-arrow-link`, `pui-button-arrows`, `pui-inpage-search`) into the optional secondary entry point `@nexplore/practices-ui-tailwind/portal` alongside `icons-ktbe`. |
 | **Phase 2 — Headless `NavigationCore` & Primary Shells** | Ship `NavigationCore` + `ShellCore` + responsive container-tier behavior; ship `<pui-sidebar-shell>` (fixed, collapsible, rail, floating, inset, dual), `<pui-topnav-shell>`, `<pui-sheet>` (4 sides), `<pui-nav-tree>`, `<pui-menubar>`, `<pui-toc>`, `<pui-docs-shell>`, and `<pui-wizard-shell>` + headless `StepperCore`. | Keep `@nexplore/practices-ng-status` integration as an opt-in adapter on top of the new standalone `PuiToastService` + `<pui-toaster>`. |
 | **Phase 3 — Mobile & Responsive Layouts** | Ship `<pui-mobile-shell>` + `<pui-bottom-nav>`, bottom sheet snap points, `<pui-split-shell>` (master-detail with compact stack transition), `<pui-action-bar>`, `[puiPullToRefresh]`, `[puiSwipeActions]`, and `<pui-virtual-list>`. | — |
 | **Phase 4 — Power-User Desktop Blocks** | Ship `<pui-pane-group>` / `<pui-pane>` / `<pui-pane-handle>`, `<pui-workspace-shell>` (document tabs), `PuiShortcutService` + `<pui-shortcut-help-dialog>`, `<pui-command-palette>` (`Cmd/Ctrl+K`), `[puiContextMenu]`, `<pui-split-button>`, `<pui-toolbar>` overflow, `puiRangeSelect` (Shift+click/arrow), `<pui-inline-edit>`, and `<pui-notification-center>`. | — |
 
 ---
 
-## 8. Open Questions for the Owner
+## 8. Decisions
 
-1. **Optional portal pack location:** Should existing portal-shaped components (`pui-header`, `pui-footer`, `pui-side-navigation`, `pui-teaser`, `pui-arrow-link`, `pui-button-arrows`) move to a secondary entry point inside this package (`@nexplore/practices-ui-tailwind/portal`), or to a separate package?
-   - **Recommended:** Secondary entry point (`@nexplore/practices-ui-tailwind/portal`) matching `icons-ktbe` / `icons-lucide` — keeps schematics, versioning, and token coupling simple while keeping core lean and tree-shakable.
-2. **i18n dependency in core:** Should core components drop their hard dependency on `@ngx-translate/core` in favor of a lightweight signal `PUI_LABELS` DI token, with `@ngx-translate/core` shipped as an optional bridge?
-   - **Recommended:** Yes — apps without `@ngx-translate/core` (e.g. Angular `@angular/localize` or custom i18n) can adopt the library with zero extra peer dependencies, while existing apps wire `provideTranslateLabels()` in one line.
-3. **`@nexplore/practices-ng-status` coupling:** Should `PuiToastService` / `<pui-toaster>` work standalone with `pui-status-hub` as an optional adapter on top?
-   - **Recommended:** Yes — decouples basic toasts/notifications from the status hub while keeping full `StatusHubService` integration for apps that use it.
-4. **Form-field aesthetic defaults:** Should `pui-form-field` keep the floating-label + `"optional"` pill as the default, or switch to a neutral stacked-label default with floating-label as a composable variant/theme?
-   - **Recommended:** Neutral stacked-label default in core with floating-label and `"optional"` badge available via composable slot/attribute (`labelPlacement="floating"`), configurable globally in `providePracticesTailwind({ forms })`.
-5. **Responsive breakpoint model:** Should shells switch layouts via container queries (`ResizeObserver` on shell host) or viewport media queries?
-   - **Recommended:** Container queries (`ResizeObserver` + CSS `@container`) by default so shells work identically in full-page apps, embedded micro-frontends, split previews, and Storybook.
-6. **Router coupling in `NavigationCore`:** Should `NavigationCore` accept plain `NavNode[]` data first and offer `fromRouterConfig(routes)` as an optional adapter, or stay `Routes`-first?
-   - **Recommended:** Plain `NavNode[]` first + optional `fromRouterConfig()` adapter — supports dynamic/backend-driven menus, external links, and action items cleanly without distorting Angular route metadata.
-7. **Workspace tabs & dockable panes scope:** For Phase 4's `<pui-workspace-shell>`, is resizable splits + reorderable/closable tabs enough for v1, or do we need full drag-to-dock / floating tear-off windows?
-   - **Recommended:** Resizable nested splits + reorderable/closable/pinned tabs for v1; keep the headless layout tree serializable so drag-to-dock can layer on later without changing the core.
-8. **Schematics delivery for shells & blocks:** Should `ng add` offer an optional `--shell` starter flag (e.g. `sidebar`, `topnav`, `none`) that scaffolds a chosen shell in addition to `add-component`?
-   - **Recommended:** Keep `ng add` focused on setup (Tailwind, theme, icons, providers) and add a dedicated `add-shell` (or `add-component` group) schematic so apps can scaffold or swap shells independently.
+1. **Portal secondary entry point:** The portal components move to the secondary entry point `@nexplore/practices-ui-tailwind/portal`.
+2. **Signal-based labels & optional ngx-translate:** Labels come from a signal `PUI_LABELS` token with `provideLabels()`. `@ngx-translate/core` becomes an optional bridge, `provideTranslateLabels()`, and is no longer a hard dependency of core.
+3. **Standalone toasts:** `PuiToastService` and `pui-toaster` work standalone. `@nexplore/practices-ng-status` is an opt-in adapter.
+4. **Form-field stacked default:** `pui-form-field` defaults to a stacked label. The floating label and the optional badge become a composable variant (`labelPlacement`), configurable globally through `providePracticesTailwind({ forms })`.
+5. **Container-query shells:** Shells use container queries (CSS `@container`) by default.
+6. **Data-first navigation:** `NavigationCore` takes `NavNode[]` first. `fromRouterConfig(routes)` is an optional adapter.
+7. **Workspace v1 scope:** Workspace v1 has resizable nested splits and reorderable, closable, and pinned tabs. The layout tree must be serializable. Drag-to-dock comes later.
+8. **Dedicated `add-shell` schematic:** A dedicated `add-shell` schematic scaffolds shells. `ng add --shell=<sidebar|topnav|none>` only delegates to `add-shell`, with no duplicated logic.
