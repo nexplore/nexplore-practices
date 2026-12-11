@@ -65,9 +65,10 @@
     </span>
 
     @if (canExpand()) {
-        <pui-icon-arrow-breadcrumb
+        <pui-icon
+            name="chevron-right"
             class="duration-400 mr-8 flex h-6 w-6 shrink-0 basis-6 items-center justify-self-end transition-all ease-in-out group-hover:translate-x-2"
-            [class.fill-primary]="expanded()"
+            [class.text-primary]="expanded()"
         />
     }
 </ng-template>

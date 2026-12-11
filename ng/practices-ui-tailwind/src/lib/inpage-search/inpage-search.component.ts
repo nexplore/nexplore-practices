@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { TranslateModule } from '@ngx-translate/core';
-import { PuiIconSearchComponent } from '../icons/icon-search.component';
-import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
+import { PuiIconComponent } from '../icons/icon.component';
+
 
 /**
  * A search field for the content of a page. Bind the search term with `[(value)]` or a Signal Forms `[formField]`.
@@ -13,7 +13,7 @@ import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
  */
 @Component({
     selector: 'pui-inpage-search',
-    imports: [TranslateModule, PuiIconSearchComponent, PuiIconSpinnerComponent],
+    imports: [TranslateModule, PuiIconComponent],
     templateUrl: './inpage-search.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-inpage-search' },

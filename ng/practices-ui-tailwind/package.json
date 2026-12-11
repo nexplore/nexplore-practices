@@ -16,6 +16,7 @@
         "@angular/common": ">=22.0.0 <23.0.0",
         "@angular/core": ">=22.0.0 <23.0.0",
         "@angular/forms": ">=22.0.0 <23.0.0",
+        "@angular/platform-browser": ">=22.0.0 <23.0.0",
         "@angular/router": ">=22.0.0 <23.0.0",
         "@schematics/angular": ">=22.0.0 <23.0.0",
         "date-fns": ">=4.0.0 <5.0.0",

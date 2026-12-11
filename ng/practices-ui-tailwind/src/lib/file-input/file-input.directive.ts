@@ -15,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FormValueControl } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { FormFieldService } from '../form-field/form-field.service';
-import { PuiIconUploadComponent } from '../icons/icon-upload.component';
+import { PuiIconComponent } from '../icons/icon.component';
 
 const MARK_TOUCHED_DELAY = 100;
 
@@ -80,7 +80,8 @@ export class PuiFileInputDirective implements OnInit, FormValueControl<File | st
 
     ngOnInit() {
         this._formFieldService.setIcon({
-            component: PuiIconUploadComponent,
+            component: PuiIconComponent,
+            inputs: { name: 'upload' },
             fill: true,
             clickable: true,
             invert: true,

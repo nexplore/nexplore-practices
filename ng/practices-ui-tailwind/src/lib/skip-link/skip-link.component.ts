@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
+import { PuiIconComponent } from '../icons/icon.component';
 
 @Component({
     selector: 'pui-skip-link',
-    imports: [PuiIconGoNextComponent],
+    imports: [PuiIconComponent],
     templateUrl: './skip-link.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-skip-link' },

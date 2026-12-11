@@ -283,11 +283,102 @@ const tableTemplatesMicrosyntaxRule = {
     },
 };
 
+const ICON_URL_RE = /data:image\/svg\+xml|url\(\s*['"]?[^)'"]*(?:\.svg|icons?\/)/i;
+const INLINE_SVG_TAG_RE = /<\s*svg\b/i;
+
+/**
+ * Forbids inline `<svg>` elements and icon URLs / SVG data URIs in library component templates (both `.html` files
+ * and inline `@Component({ template })` strings). Components must render icons via `<pui-icon name="..." />`.
+ */
+const noInlineSvgOrIconUrlRule = {
+    meta: {
+        type: 'problem',
+        docs: {
+            description: 'Disallow inline <svg> and icon URLs in library component templates; use <pui-icon>',
+        },
+        schema: [],
+    },
+    create(context) {
+        const isTemplate = context.filename.endsWith('.html');
+
+        if (isTemplate) {
+            const checkElement = (el) => {
+                if (typeof el.name === 'string' && el.name.toLowerCase() === 'svg') {
+                    context.report({
+                        node: el,
+                        message:
+                            'Inline <svg> is forbidden in library component templates. Render icons via <pui-icon name="..." /> instead.',
+                    });
+                }
+                for (const attr of el.attributes || []) {
+                    if (typeof attr.value === 'string' && ICON_URL_RE.test(attr.value)) {
+                        context.report({
+                            node: attr,
+                            message:
+                                'Icon URLs and SVG data URIs are forbidden in library templates. Register icons through provideIcons() and render via <pui-icon name="..." />.',
+                        });
+                    }
+                }
+                for (const input of el.inputs || []) {
+                    const span = input.valueSpan || input.sourceSpan;
+                    const text =
+                        span && typeof span.start?.offset === 'number' && typeof span.end?.offset === 'number'
+                            ? context.sourceCode.text.slice(span.start.offset, span.end.offset)
+                            : '';
+                    if (ICON_URL_RE.test(text)) {
+                        context.report({
+                            node: input,
+                            message:
+                                'Icon URLs and SVG data URIs are forbidden in library templates. Register icons through provideIcons() and render via <pui-icon name="..." />.',
+                        });
+                    }
+                }
+            };
+            return {
+                Element: checkElement,
+                Element$1: checkElement,
+            };
+        }
+
+        return {
+            "Decorator[expression.callee.name='Component']"(decorator) {
+                const arg = decorator.expression.arguments?.[0];
+                if (!arg || arg.type !== 'ObjectExpression') return;
+                for (const prop of arg.properties) {
+                    if (prop.type !== 'Property') continue;
+                    const keyName = prop.key.type === 'Identifier' ? prop.key.name : prop.key.value;
+                    if (keyName !== 'template') continue;
+                    let text = '';
+                    if (prop.value.type === 'Literal' && typeof prop.value.value === 'string') {
+                        text = prop.value.value;
+                    } else if (prop.value.type === 'TemplateLiteral') {
+                        text = prop.value.quasis.map((q) => q.value.cooked ?? q.value.raw ?? '').join('');
+                    }
+                    if (INLINE_SVG_TAG_RE.test(text)) {
+                        context.report({
+                            node: prop.value,
+                            message:
+                                'Inline <svg> is forbidden in library component templates. Render icons via <pui-icon name="..." /> instead.',
+                        });
+                    } else if (ICON_URL_RE.test(text)) {
+                        context.report({
+                            node: prop.value,
+                            message:
+                                'Icon URLs and SVG data URIs are forbidden in library templates. Register icons through provideIcons() and render via <pui-icon name="..." />.',
+                        });
+                    }
+                }
+            },
+        };
+    },
+};
+
 module.exports = {
     rules: {
         'host-class-convention': hostClassConventionRule,
         'no-tailwind-raw-values': noTailwindRawValuesRule,
         'no-host-class-binding-override': noHostClassBindingOverrideRule,
         'table-templates-microsyntax': tableTemplatesMicrosyntaxRule,
+        'no-inline-svg-or-icon-url': noInlineSvgOrIconUrlRule,
     },
 };

@@ -13,7 +13,7 @@
                     tabindex="0"
                     [ariaLabel]="'Practices.Labels_Navigation_Back' | translate"
                 >
-                    <pui-icon-arrow direction="left" class="flex h-5 w-5" />
+                    <pui-icon name="chevron-left" class="flex h-5 w-5" />
                 </button>
             }
             <ng-content select="pui-header-logo, [puiHeader]" />
@@ -24,7 +24,7 @@
                     (click)="close()"
                     tabindex="0"
                 >
-                    <pui-icon-close class="flex h-5 w-5" />
+                    <pui-icon name="close" class="flex h-5 w-5" />
                 </button>
             }
         </div>

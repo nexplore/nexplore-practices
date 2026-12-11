@@ -3,7 +3,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DateFormat, DateService } from '../../../date.service';
-import { PuiIconArrowComponent } from '../../../icons/icon-arrow.component';
+import { PuiIconComponent } from '../../../icons/icon.component';
 import { CalendarPeriodItem, CalendarPeriodRow } from '../../services/calendar-period.service';
 import { PuiCalendarGridLayoutComponent } from '../presentation/calendar-grid-layout.component';
 import { PuiCalendarItemComponent } from '../presentation/calendar-item.component';
@@ -19,7 +19,7 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
         PuiCalendarItemComponent,
         PuiCalendarGridLayoutComponent,
         PuiCalendarToolbarItemDirective,
-        PuiIconArrowComponent,
+        PuiIconComponent,
         TranslateModule,
         A11yModule,
     ],

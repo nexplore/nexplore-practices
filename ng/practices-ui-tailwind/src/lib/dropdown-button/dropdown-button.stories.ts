@@ -1,9 +1,9 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 import { Size } from '../button/button.directive';
-import { PuiIconHamburgerComponent } from '../icons/icon-hamburger.component';
-import { PuiIconHomeComponent } from '../icons/icon-home.component';
-import { PuiIconLoginComponent } from '../icons/icon-login.component';
+import { PuiIconComponent } from '../icons/icon.component';
+
+
 import { DropdownMenuOption, PuiDropdownButtonComponent } from './dropdown-button.component';
 
 type Args = {
@@ -74,9 +74,9 @@ const meta: Meta<Args> = {
     decorators: [
         moduleMetadata({
             imports: [
-                PuiIconLoginComponent,
-                PuiIconHamburgerComponent,
-                PuiIconHomeComponent,
+                PuiIconComponent,
+
+
                 PuiDropdownButtonComponent,
             ],
         }),
@@ -87,7 +87,7 @@ const meta: Meta<Args> = {
                   (t, [templateId, iconName]) => `
             ${t}
             <ng-template #${templateId}>
-                <${iconName} class="inline-flex mr-2" size="s"></${iconName}>
+                <pui-icon name="${iconName}" class="inline-flex mr-2" size="s" />
             </ng-template>
         `,
                   '',
@@ -149,11 +149,11 @@ export const ShorterLabelsDropdown: Story = {
 
 export const CustomizedOptionsDropdown: Story = {
     args: {
-        triggerButtonContent: `<pui-icon-hamburger class="inline-flex" size="s"></pui-icon-hamburger>`,
+        triggerButtonContent: `<pui-icon name="menu" class="inline-flex" size="s" />`,
         hideArrows: true,
         size: 'large-round',
         options: customDropdownMenuOptions,
-        iconTemplateConfig: { loginIconTemplate: 'pui-icon-login', homeIconTemplate: 'pui-icon-home' },
+        iconTemplateConfig: { loginIconTemplate: 'login', homeIconTemplate: 'home' },
         clickHandlers: {
             optionOne: () => console.log('Action One triggered'),
             optionTwo: () => console.log('Action Two triggered'),

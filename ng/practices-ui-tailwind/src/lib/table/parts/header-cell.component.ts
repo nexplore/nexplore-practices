@@ -1,6 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PuiIconComponent } from '../../icons/icon.component';
+import { PuiBuiltInIconName } from '../../icons/icon-names';
 import { PuiColumnResizeDirective, PuiColumnResizeHandleComponent } from '../behaviors/column-resize.directive';
 import { PuiSortHeaderDirective } from '../behaviors/sort-header.directive';
 import { TableColumnModel } from '../core/table-feature';
@@ -17,11 +19,11 @@ import { PuiTableHost } from '../table-host';
         @if (sort?.active()) {
             <button type="button" class="pui-header-cell__sort">
                 <ng-container [ngTemplateOutlet]="content" />
-                <span
+                <pui-icon
+                    [name]="sortIcon()"
                     class="pui-header-cell__sort-icon"
-                    aria-hidden="true"
                     [attr.data-direction]="sort?.direction()"
-                ></span>
+                />
                 @if (sort?.priority(); as priority) {
                     <span class="pui-header-cell__sort-priority" aria-hidden="true">{{ priority }}</span>
                 }
@@ -45,7 +47,7 @@ import { PuiTableHost } from '../table-host';
         </ng-template>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgTemplateOutlet, PuiColumnResizeHandleComponent, TranslatePipe],
+    imports: [NgTemplateOutlet, PuiColumnResizeHandleComponent, PuiIconComponent, TranslatePipe],
     host: {
         class: 'pui-header-cell',
         '[attr.role]': 'role()',
@@ -66,6 +68,12 @@ export class PuiHeaderCellComponent<TData = any> {
     protected readonly hideLabel = computed(() => !!this._definition()?.hideHeaderLabel());
     protected readonly align = computed(() => this._definition()?.align() ?? 'start');
     protected readonly role = computed(() => (this._host.layout === 'grid' ? 'columnheader' : null));
+    protected readonly sortIcon = computed<PuiBuiltInIconName>(() => {
+        const direction = this.sort?.direction();
+        if (direction === 'asc') return 'sort-asc';
+        if (direction === 'desc') return 'sort-desc';
+        return 'sort-none';
+    });
 
     constructor() {
         const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

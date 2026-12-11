@@ -10,14 +10,14 @@ import {
     viewChild,
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { PuiIconCloseComponent } from '../icons/icon-close.component';
+import { PuiIconComponent } from '../icons/icon.component';
 
 const SLIDE_DURATION_MS = 300;
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-overlay-panel',
-    imports: [CdkPortalOutlet, PuiIconCloseComponent, A11yModule, TranslateModule],
+    imports: [CdkPortalOutlet, PuiIconComponent, A11yModule, TranslateModule],
     templateUrl: './side-overlay-panel.component.html',
     host: { class: 'pui-side-overlay-panel' },
 })

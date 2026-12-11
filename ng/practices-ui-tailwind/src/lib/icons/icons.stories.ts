@@ -1,352 +1,216 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { provideKtbeIcons } from '@nexplore/practices-ui-tailwind/icons-ktbe';
+import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { PuiIconArrowBreadcrumbComponent } from './icon-arrow-breadcrumb.component';
-import { PuiIconArrowEndComponent } from './icon-arrow-end.component';
-import { PuiIconArrowRightComponent } from './icon-arrow-right.component';
-import { PuiIconArrowSlidingComponent } from './icon-arrow-sliding.component';
-import { PuiIconArrowComponent } from './icon-arrow.component';
-import { PuiIconCloseComponent } from './icon-close.component';
-import { PuiIconDatepickerTodayComponent } from './icon-datepicker-today.component';
-import { PuiIconDatepickerComponent } from './icon-datepicker.component';
-import { PuiIconDownloadComponent } from './icon-download.component';
-import { PuiIconEditComponent } from './icon-edit.component';
+import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconEnumerationComponent } from './icon-enumeration.component';
-import { PuiIconExplanationMarkComponent } from './icon-explanation-mark.component';
-import { PuiIconFileComponent } from './icon-file.component';
-import { PuiIconGoBackComponent } from './icon-go-back.component';
-import { PuiIconGoNextComponent } from './icon-go-next.component';
-import { PuiIconHamburgerComponent } from './icon-hamburger.component';
-import { PuiIconHomeComponent } from './icon-home.component';
-import { PuiIconInvalidComponent } from './icon-invalid.component';
-import { PuiIconLoginComponent } from './icon-login.component';
-import { PuiIconLogoutComponent } from './icon-logout.component';
-import { PuiIconOptionsComponent } from './icon-options.component';
-import { PuiIconSearchMobileComponent } from './icon-search-mobile.component';
-import { PuiIconSearchComponent } from './icon-search.component';
-import { PuiIconSpinnerComponent } from './icon-spinner.component';
-import { PuiIconUploadComponent } from './icon-upload.component';
-import { PuiIconValidComponent } from './icon-valid.component';
-import { IconDirection, IconSize } from './icon.interface';
+import { PUI_ICON_NAMES, PuiBuiltInIconName } from './icon-names';
+import { provideIcons } from './icon-registry';
+import { PuiIconComponent } from './icon.component';
+import { IconSize } from './icon.interface';
 
-const icons = [
-    'arrow-breadcrumb',
-    'arrow-end',
-    'arrow-right',
-    'arrow-sliding',
-    'arrow',
-    'close',
-    'datepicker-today',
-    'datepicker',
-    'download',
-    'edit',
-    'explanation-mark',
-    'file',
-    'go-back',
-    'go-next',
-    'hamburger',
-    'home',
-    'invalid',
-    'login',
-    'logout',
-    'options',
-    'search-mobile',
-    'search',
-    'spinner',
-    'upload',
-    'valid',
-] as const;
+const GALLERY_TEMPLATE = `
+    <div class="grid grid-cols-3 gap-4 sm:grid-cols-5 md:grid-cols-6">
+        @for (name of iconNames; track name) {
+            <div class="border-border bg-surface flex flex-col items-center gap-2 rounded-md border p-3 text-center">
+                <pui-icon [name]="name" size="s" class="text-foreground" />
+                <span class="text-muted-foreground text-xs font-mono">{{ name }}</span>
+            </div>
+        }
+    </div>
+`;
 
-type Args = {
-    presentDirs?: boolean;
-    dir: IconDirection;
-    size?: IconSize;
-    icon: (typeof icons)[number];
-};
-
-function getTemplate(args: Args) {
-    if (args.presentDirs) {
-        return Object.values(IconDirection)
-            .map((dir) => `<pui-icon-${args.icon} class="max-w-20 block" direction=${dir}></pui-icon-${args.icon}>`)
-            .join('\n');
-    } else {
-        return `<pui-icon-${args.icon} class="max-w-20 block" ${args.dir ? `direction="${args.dir}"` : ''} ${
-            args.size ? `size="${args.size}"` : ''
-        }></pui-icon-${args.icon}>`;
-    }
+@Component({
+    selector: 'pui-story-lucide-gallery',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiIconComponent],
+    providers: [provideLucideIcons()],
+    template: GALLERY_TEMPLATE,
+})
+class LucideGalleryStoryComponent {
+    protected readonly iconNames = PUI_ICON_NAMES;
 }
 
-const meta: Meta<Args> = {
+@Component({
+    selector: 'pui-story-ktbe-gallery',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiIconComponent],
+    providers: [provideKtbeIcons()],
+    template: GALLERY_TEMPLATE,
+})
+class KtbeGalleryStoryComponent {
+    protected readonly iconNames = PUI_ICON_NAMES;
+}
+
+const SAMPLE_ICONS: readonly PuiBuiltInIconName[] = [
+    'search',
+    'calendar',
+    'chevron-down',
+    'arrow-right',
+    'sort-asc',
+    'close',
+    'menu',
+    'home',
+    'upload',
+    'warning',
+    'error',
+    'success',
+    'spinner',
+];
+
+const SAMPLE_STRIP_TEMPLATE = `
+    <div class="border-border bg-surface flex flex-wrap items-center gap-4 rounded-md border p-4">
+        @for (name of sampleIcons; track name) {
+            <div class="flex flex-col items-center gap-1">
+                <pui-icon [name]="name" size="s" class="text-foreground" />
+                <span class="text-muted-foreground text-xs font-mono">{{ name }}</span>
+            </div>
+        }
+    </div>
+`;
+
+@Component({
+    selector: 'pui-story-pack-lucide',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiIconComponent],
+    providers: [provideLucideIcons()],
+    template: SAMPLE_STRIP_TEMPLATE,
+})
+class LucideStripStoryComponent {
+    protected readonly sampleIcons = SAMPLE_ICONS;
+}
+
+@Component({
+    selector: 'pui-story-pack-ktbe',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiIconComponent],
+    providers: [provideKtbeIcons()],
+    template: SAMPLE_STRIP_TEMPLATE,
+})
+class KtbeStripStoryComponent {
+    protected readonly sampleIcons = SAMPLE_ICONS;
+}
+
+@Component({
+    selector: 'pui-story-pack-custom',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiIconComponent],
+    providers: [
+        provideLucideIcons(),
+        provideIcons({
+            search: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="11" cy="11" r="7"/><rect x="16" y="15" width="7" height="3" rx="1.5" transform="rotate(45 16 15)"/></svg>',
+            home: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3L12 3Z"/></svg>',
+        }),
+    ],
+    template: SAMPLE_STRIP_TEMPLATE,
+})
+class CustomOverrideStripStoryComponent {
+    protected readonly sampleIcons = SAMPLE_ICONS;
+}
+
+@Component({
+    selector: 'pui-story-runtime-pack-switcher',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        PuiButtonDirective,
+        LucideStripStoryComponent,
+        KtbeStripStoryComponent,
+        CustomOverrideStripStoryComponent,
+    ],
+    template: `
+        <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    puiButton
+                    [variant]="pack() === 'lucide' ? 'primary' : 'secondary'"
+                    (click)="pack.set('lucide')"
+                >
+                    Lucide (default)
+                </button>
+                <button
+                    type="button"
+                    puiButton
+                    [variant]="pack() === 'ktbe' ? 'primary' : 'secondary'"
+                    (click)="pack.set('ktbe')"
+                >
+                    KTBE
+                </button>
+                <button
+                    type="button"
+                    puiButton
+                    [variant]="pack() === 'custom' ? 'primary' : 'secondary'"
+                    (click)="pack.set('custom')"
+                >
+                    Lucide + Custom Override
+                </button>
+            </div>
+            @switch (pack()) {
+                @case ('lucide') {
+                    <pui-story-pack-lucide />
+                }
+                @case ('ktbe') {
+                    <pui-story-pack-ktbe />
+                }
+                @case ('custom') {
+                    <pui-story-pack-custom />
+                }
+            }
+        </div>
+    `,
+})
+class RuntimePackSwitcherStoryComponent {
+    protected readonly pack = signal<'lucide' | 'ktbe' | 'custom'>('lucide');
+}
+
+const meta: Meta = {
     title: 'PUIBE/icons',
     tags: ['autodocs'],
-    argTypes: {
-        icon: { type: { name: 'enum', value: [...icons] } },
-        dir: {
-            type: {
-                name: 'enum',
-                value: [IconDirection.DOWN, IconDirection.LEFT, IconDirection.UP, IconDirection.RIGHT],
-            },
-        },
-        size: {
-            type: {
-                name: 'enum',
-                value: [IconSize.NONE, IconSize.FIT, IconSize.L, IconSize.M, IconSize.S, IconSize.XS],
-            },
-        },
-    },
     decorators: [
         moduleMetadata({
             imports: [
-                PuiIconArrowBreadcrumbComponent,
-                PuiIconArrowComponent,
-                PuiIconArrowEndComponent,
-                PuiIconArrowRightComponent,
-                PuiIconArrowSlidingComponent,
-                PuiIconCloseComponent,
-                PuiIconDatepickerComponent,
-                PuiIconDatepickerTodayComponent,
-                PuiIconDownloadComponent,
-                PuiIconEditComponent,
+                PuiIconComponent,
                 PuiIconEnumerationComponent,
-                PuiIconExplanationMarkComponent,
-                PuiIconFileComponent,
-                PuiIconGoBackComponent,
-                PuiIconGoNextComponent,
-                PuiIconHamburgerComponent,
-                PuiIconHomeComponent,
-                PuiIconInvalidComponent,
-                PuiIconLoginComponent,
-                PuiIconLogoutComponent,
-                PuiIconOptionsComponent,
-                PuiIconSearchComponent,
-                PuiIconSearchMobileComponent,
-                PuiIconSpinnerComponent,
-                PuiIconUploadComponent,
-                PuiIconValidComponent,
+                LucideGalleryStoryComponent,
+                KtbeGalleryStoryComponent,
+                RuntimePackSwitcherStoryComponent,
             ],
         }),
     ],
-    render: (args) => ({
-        props: {
-            ...args,
-        },
-        template: getTemplate(args),
-    }),
 };
 
 export default meta;
 
-type Story = StoryObj<Args>;
+type Story = StoryObj;
 
-export const Demo: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'arrow',
-        presentDirs: false,
-    },
+export const LucidePackGallery: Story = {
+    render: () => ({
+        template: `<pui-story-lucide-gallery />`,
+    }),
 };
 
-export const Arrow: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'arrow',
-        presentDirs: true,
-    },
+export const KtbePackGallery: Story = {
+    render: () => ({
+        template: `<pui-story-ktbe-gallery />`,
+    }),
 };
 
-export const ArrowBreadcrumb: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'arrow-breadcrumb',
-        presentDirs: true,
-    },
+export const RuntimePackSwitch: Story = {
+    render: () => ({
+        template: `<pui-story-runtime-pack-switcher />`,
+    }),
 };
 
-export const Datepicker: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'datepicker',
-    },
-};
-
-export const Spinner: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'spinner',
-    },
-};
-
-export const Valid: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'valid',
-    },
-};
-
-export const Invalid: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'invalid',
-    },
-};
-
-export const Upload: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'upload',
-    },
-};
-export const ArrowEnd: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'arrow-end',
-    },
-};
-export const ArrowRight: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'arrow-right',
-    },
-};
-export const ArrowSliding: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'arrow-sliding',
-    },
-};
-export const Close: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'close',
-    },
-};
-export const DatepickerToday: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'datepicker-today',
-    },
-};
-export const Download: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'download',
-    },
-};
-export const Edit: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'edit',
-    },
-};
-export const ExplanationMark: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'explanation-mark',
-    },
-};
-export const FileIcon: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'file',
-    },
-};
-export const GoBack: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'go-back',
-    },
-};
-export const GoNext: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'go-next',
-    },
-};
-export const Hamburger: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'hamburger',
-    },
-};
-export const Home: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'home',
-    },
-};
-export const Login: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'login',
-    },
-};
-export const Logout: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'logout',
-    },
-};
-export const Options: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'options',
-    },
-};
-export const SearchMobile: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'search-mobile',
-    },
-};
-export const Search: Story = {
-    args: {
-        size: IconSize.FIT,
-        icon: 'search',
-    },
-};
-
-export const Enumeration: Story = {
-    render: (_args) => ({
+export const EnumerationBadge: Story = {
+    render: () => ({
+        props: { IconSize },
         template: `
-        <div class="flex gap-2 flex-col">
-        <div class="flex gap-1">
-            <pui-icon-enumeration>1</pui-icon-enumeration>
-            <pui-icon-enumeration color="red">2</pui-icon-enumeration>
-            <pui-icon-enumeration color="bgdark">3</pui-icon-enumeration>
-            <pui-icon-enumeration color="highlight">4</pui-icon-enumeration>
-            <pui-icon-enumeration color="green">5</pui-icon-enumeration>
-            <pui-icon-enumeration color="green">23</pui-icon-enumeration>
-            <pui-icon-enumeration color="green">23233</pui-icon-enumeration>
-        </div>
-        <div class="flex gap-1">
-            <pui-icon-enumeration size="xxs" color="highlight">1</pui-icon-enumeration>
-            <pui-icon-enumeration size="xxs" color="red">2</pui-icon-enumeration>
-            <pui-icon-enumeration size="xxs" color="bgdark">3</pui-icon-enumeration>
-            <pui-icon-enumeration size="xxs" color="green">4</pui-icon-enumeration>
-        </div>  
-        <div class="flex gap-1">
-            <pui-icon-enumeration size="xs" color="highlight">1</pui-icon-enumeration>
-            <pui-icon-enumeration size="xs" color="red">2</pui-icon-enumeration>
-            <pui-icon-enumeration size="xs" color="bgdark">3</pui-icon-enumeration>
-            <pui-icon-enumeration size="xs" color="green">4</pui-icon-enumeration>
-        </div>  
-        <div class="flex gap-1">
-            <pui-icon-enumeration size="s" color="highlight">1</pui-icon-enumeration>
-            <pui-icon-enumeration size="s" color="red">2</pui-icon-enumeration>
-            <pui-icon-enumeration size="s" color="bgdark">3</pui-icon-enumeration>
-            <pui-icon-enumeration size="s" color="green">4</pui-icon-enumeration>
-        </div>
-        <div class="flex gap-1">
-            <pui-icon-enumeration size="m" color="highlight">1</pui-icon-enumeration>
-            <pui-icon-enumeration size="m" color="red">2</pui-icon-enumeration>
-            <pui-icon-enumeration size="m" color="bgdark">3</pui-icon-enumeration>
-            <pui-icon-enumeration size="m" color="green">4</pui-icon-enumeration>
-        </div>  
-        <div class="flex gap-1">
-            <pui-icon-enumeration size="l" color="highlight">1</pui-icon-enumeration>
-            <pui-icon-enumeration size="l" color="red">2</pui-icon-enumeration>
-            <pui-icon-enumeration size="l" color="bgdark">3</pui-icon-enumeration>
-            <pui-icon-enumeration size="l" color="green">4</pui-icon-enumeration>
-        </div>  
-        </div>
+            <div class="flex items-center gap-4">
+                <pui-icon-enumeration color="highlight" [size]="IconSize.M">1</pui-icon-enumeration>
+                <pui-icon-enumeration color="bgdark" [size]="IconSize.M">2</pui-icon-enumeration>
+                <pui-icon-enumeration color="green" [size]="IconSize.M">3</pui-icon-enumeration>
+                <pui-icon-enumeration color="red" [size]="IconSize.M">!</pui-icon-enumeration>
+            </div>
         `,
     }),
 };

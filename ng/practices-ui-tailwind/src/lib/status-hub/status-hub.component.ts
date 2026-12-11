@@ -23,7 +23,7 @@ import {
 } from '@nexplore/practices-ng-status';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { debounceTime, delay, of, switchMap } from 'rxjs';
-import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { IconSize } from '../icons/icon.interface';
 import { PuiStatusToastComponent } from '../status-toast/status-toast.component';
 import { PuiToastComponent } from '../toast/toast.component';
@@ -38,7 +38,7 @@ type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom'
     imports: [
         PuiStatusToastComponent,
         PuiToastComponent,
-        PuiIconSpinnerComponent,
+        PuiIconComponent,
         NgTemplateOutlet,
         TranslateModule,
         A11yModule,

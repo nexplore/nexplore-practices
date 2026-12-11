@@ -5,7 +5,7 @@ import { getSignalsFirstValue } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { getWeek } from 'date-fns';
 import { DateFormat, DateService } from '../../../date.service';
-import { PuiIconArrowComponent } from '../../../icons/icon-arrow.component';
+import { PuiIconComponent } from '../../../icons/icon.component';
 import { splitArrayChunks } from '../../../util/utils';
 import { CalendarPeriodItem, CalendarPeriodRow } from '../../services/calendar-period.service';
 import { PuiCalendarGridLayoutComponent } from '../presentation/calendar-grid-layout.component';
@@ -23,7 +23,7 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
         PuiCalendarRowLabelComponent,
         PuiCalendarGridLayoutComponent,
         PuiCalendarToolbarItemDirective,
-        PuiIconArrowComponent,
+        PuiIconComponent,
         TranslateModule,
         A11yModule,
     ],

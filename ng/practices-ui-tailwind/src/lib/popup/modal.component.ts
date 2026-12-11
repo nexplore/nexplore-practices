@@ -1,7 +1,7 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { PuiIconCloseComponent } from '../icons/icon-close.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { closeDialog, PuiModalService } from './modal.service';
 import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './types';
 
@@ -9,7 +9,7 @@ import { PUIBE_MODAL_CONFIG, PuiModalConfig } from './types';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-modal',
     templateUrl: 'modal.component.html',
-    imports: [TranslateModule, PuiIconCloseComponent],
+    imports: [TranslateModule, PuiIconComponent],
     host: {
         class: 'pui-modal',
         '[attr.data-content-scroll]': "enableContentScroll() ? 'true' : null",

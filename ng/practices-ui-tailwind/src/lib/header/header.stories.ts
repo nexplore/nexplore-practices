@@ -3,10 +3,10 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 import { PuiContainerDirective } from '../common/container.directive';
-import { PuiIconHamburgerComponent } from '../icons/icon-hamburger.component';
-import { PuiIconLoginComponent } from '../icons/icon-login.component';
-import { PuiIconSearchMobileComponent } from '../icons/icon-search-mobile.component';
-import { PuiIconSearchComponent } from '../icons/icon-search.component';
+import { PuiIconComponent } from '../icons/icon.component';
+
+
+
 import { PuiShellComponent } from '../shell/shell.component';
 import { PuiHeaderLanguageMenuItemDirective } from './header-language-menu-item.directive';
 import { PuiHeaderLogoComponent } from './header-logo.component';
@@ -79,10 +79,10 @@ const meta: Meta<Args> = {
                 PuiHeaderMainMenuItemDirective,
                 PuiHeaderMobileMenuItemDirective,
                 PuiHeaderServiceMenuItemDirective,
-                PuiIconLoginComponent,
-                PuiIconSearchComponent,
-                PuiIconHamburgerComponent,
-                PuiIconSearchMobileComponent,
+                PuiIconComponent,
+
+
+
                 RouterTestingModule,
             ],
         }),
@@ -131,7 +131,7 @@ const meta: Meta<Args> = {
                     </pui-header-logo>
 
                     <button type="button" puiHeaderServiceMenuItem>
-                        <pui-icon-login class="inline-block w-5 mr-1"></pui-icon-login>
+                        <pui-icon name="login" class="inline-flex h-5 w-5 mr-1" />
                         Login
                     </button>
                     <button type="button" puiHeaderServiceMenuItem routerLink="/">Home</button>
@@ -149,14 +149,14 @@ const meta: Meta<Args> = {
 
                     <a puiHeaderMainMenuItem *ngFor="let mainMenuItem of mainMenuItems" [isSmall]="mainMenuItem.isSmall" [routerLink]="mainMenuItem.routerLink">{{mainMenuItem.label}}</a>
                     <button type="button" puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false" *ngIf="showSearchIcon">
-                        <pui-icon-search></pui-icon-search>
+                        <pui-icon name="search" size="s" />
                     </button>
                     <button type="button" puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false" *ngIf="showSideNav">
-                        <pui-icon-hamburger></pui-icon-hamburger>
+                        <pui-icon name="menu" size="s" />
                     </button>
 
                     <button type="button" puiHeaderMobileMenuItem class="w-8 h-8">
-                        <pui-icon-search-mobile ></pui-icon-search-mobile>
+                        <pui-icon name="search" size="fit" />
                     </button>
                 </pui-header>
         </pui-shell>`,

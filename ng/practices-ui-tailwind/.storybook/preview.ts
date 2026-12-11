@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Injectable, importProvidersFrom } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { providePractices } from '@nexplore/practices-ui';
+import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
 import { MissingTranslationHandler, MissingTranslationHandlerParams, TranslateModule } from '@ngx-translate/core';
 import type { Decorator, Parameters } from '@storybook/angular';
 import { DateService } from '../src/lib/date.service';
@@ -47,6 +48,7 @@ export const decorators: Decorator[] = [
             ),
             DateService,
             providePractices(),
+            provideLucideIcons(),
         ],
     }),
     componentWrapperDecorator((story) => `<pui-storybook-wrapper>${story}</pui-storybook-wrapper>`),

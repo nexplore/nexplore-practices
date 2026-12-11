@@ -34,13 +34,13 @@ describe('PuiStatusHubComponent', () => {
     it('renders before the aggregated status emitted (e.g. a second hub inside a page)', () => {
         const fixture = render(NEVER);
         expect(fixture.nativeElement.querySelector('[role="status"]')).not.toBeNull();
-        expect(fixture.nativeElement.querySelector('pui-icon-spinner')).toBeNull();
+        expect(fixture.nativeElement.querySelector('pui-icon[data-icon="spinner"]')).toBeNull();
     });
 
     it('shows nothing while idle', async () => {
         const fixture = render(of({ busy: false, numberOfBusyOperations: 0 }));
         await fixture.whenStable();
-        expect(fixture.nativeElement.querySelector('pui-icon-spinner')).toBeNull();
+        expect(fixture.nativeElement.querySelector('pui-icon[data-icon="spinner"]')).toBeNull();
         expect(fixture.nativeElement.querySelector('pui-toast')).toBeNull();
     });
 });

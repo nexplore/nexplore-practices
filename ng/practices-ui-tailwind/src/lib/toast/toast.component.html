@@ -23,15 +23,7 @@
             <div class="flex min-w-0 flex-auto justify-stretch">
                 @if (showAlertIcon()) {
                     <div>
-                        <pui-icon-explanation-mark
-                            class="ml-8 mr-14 mt-1 block w-4 shrink-0"
-                            [fillClassName]="{
-                                'fill-accent-foreground': variant() === 'default',
-                                'fill-surface-foreground': variant() === 'success',
-                                'fill-destructive-foreground': variant() === 'error',
-                                'fill-surface-inverse-foreground': variant() === 'info',
-                            }"
-                        />
+                        <pui-icon name="warning" class="ml-8 mr-14 mt-1 block h-5 w-4 shrink-0" />
                     </div>
                 }
                 <div class="min-w flex min-w-0 flex-auto flex-col">
@@ -57,15 +49,7 @@
                 [attr.aria-label]="'Practices.Labels_Toast_Close' | translate"
                 (click)="close()"
             >
-                <pui-icon-close
-                    class="block w-4"
-                    [colorClass]="{
-                        'fill-accent-foreground': variant() === 'default',
-                        'fill-surface-foreground': variant() === 'success',
-                        'fill-destructive-foreground': variant() === 'error',
-                        'fill-surface-inverse-foreground': variant() === 'info',
-                    }"
-                />
+                <pui-icon name="close" class="block h-4 w-4" />
             </button>
         }
     </div>

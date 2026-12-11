@@ -5,7 +5,7 @@ import {
     PuiButtonDirective,
     PuiButtonSpinnerComponent,
     PuiDropdownButtonComponent,
-    PuiIconLoginComponent,
+    PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { CommandsComponent } from './commands/commands.component';
 
@@ -14,7 +14,7 @@ import { CommandsComponent } from './commands/commands.component';
     selector: 'app-buttons',
     templateUrl: './buttons.component.html',
     imports: [
-        PuiIconLoginComponent,
+        PuiIconComponent,
         PuiButtonDirective,
         PuiButtonArrowsComponent,
         PuiButtonSpinnerComponent,

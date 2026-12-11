@@ -1,6 +1,6 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { PuiIconEditComponent } from '../icons/icon-edit.component';
-import { PuiIconInvalidComponent } from '../icons/icon-invalid.component';
+import { PuiIconComponent } from '../icons/icon.component';
+
 import { PuiExpansionPanelComponent } from './expansion-panel.component';
 
 type Args = {
@@ -32,7 +32,7 @@ const meta: Meta<Args> = {
     },
     decorators: [
         moduleMetadata({
-            imports: [PuiExpansionPanelComponent, PuiIconInvalidComponent, PuiIconEditComponent],
+            imports: [PuiExpansionPanelComponent, PuiIconComponent],
         }),
     ],
     render: (args) => ({
@@ -44,12 +44,12 @@ const meta: Meta<Args> = {
             <span>Test Content</span>
             ${
                 args.useHeadingAfter
-                    ? '<a href="http://www.google.ch" target="_blank" slot="heading-after"><pui-icon-edit class="w-[1.5em] inline-block translate-y-1"></pui-icon-edit></a>'
+                    ? '<a href="http://www.google.ch" target="_blank" slot="heading-after"><pui-icon name="edit" class="h-6 w-6 inline-flex translate-y-1" /></a>'
                     : ''
             }
             ${
                 args.useArrowBefore
-                    ? '<pui-icon-invalid class="h-6 w-6 block" slot="arrow-before"></pui-icon-invalid>'
+                    ? '<pui-icon name="error" class="h-6 w-6 block text-destructive" slot="arrow-before" />'
                     : ''
             }
         </pui-expansion-panel>`,

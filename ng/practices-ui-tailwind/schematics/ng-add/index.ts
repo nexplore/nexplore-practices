@@ -15,9 +15,12 @@ import {
     SHARED_STYLESHEETS,
 } from '../_utils/tailwind-setup';
 
+type IconPackOption = 'lucide' | 'ktbe' | 'none';
+
 type NgAddOptions = JsonObject & {
     project?: string;
     theme?: string;
+    iconPack?: IconPackOption;
     skipProvider?: boolean;
     dest?: string;
 };
@@ -25,6 +28,10 @@ type NgAddOptions = JsonObject & {
 const PROVIDER = 'providePracticesTailwind';
 const TRANSLATE_PKG = '@ngx-translate/core';
 const PRACTICES_UI_PKG = '@nexplore/practices-ui';
+const ICON_PACK_PROVIDERS: Record<Exclude<IconPackOption, 'none'>, { fn: string; pkg: string }> = {
+    lucide: { fn: 'provideLucideIcons', pkg: `${LIB_PKG_NAME}/icons-lucide` },
+    ktbe: { fn: 'provideKtbeIcons', pkg: `${LIB_PKG_NAME}/icons-ktbe` },
+};
 
 /**
  * Sets an application up for the library: Tailwind CSS, theme, base styles and the root provider.
@@ -99,6 +106,20 @@ export function ngAdd(options: NgAddOptions): Rule {
                 ),
                 () => context.logger.info('[ng-add] Added providePractices() to the root providers'),
             );
+        }
+        // Register the selected icon pack unless the user opted out or already wired an icon provider
+        const iconPack: IconPackOption = options.iconPack ?? 'lucide';
+        if (
+            iconPack !== 'none' &&
+            !callsAny(tree, app, ['provideLucideIcons', 'provideKtbeIcons', 'provideIcons', 'provideIconResolver'])
+        ) {
+            const pack = ICON_PACK_PROVIDERS[iconPack];
+            if (pack) {
+                rules.push(
+                    addRootProvider(appName, ({ code, external }) => code`${external(pack.fn, pack.pkg)}()`),
+                    () => context.logger.info(`[ng-add] Added ${pack.fn}() from ${pack.pkg} to the root providers`),
+                );
+            }
         }
         return rules.length ? chain(rules) : noop();
     };

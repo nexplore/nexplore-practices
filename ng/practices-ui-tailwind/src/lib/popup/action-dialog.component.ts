@@ -13,7 +13,7 @@ import {
 import { Command, command, CommandInput, isCommand } from '@nexplore/practices-ng-commands';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuiButtonDirective } from '../button/button.directive';
-import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { PuiHideIfEmptyTextDirective } from '../util/hide-if-empty-text.directive';
 import { DialogAction, DialogContent, PuiDialogActionTemplate } from './action-dialog.types';
 import { DialogTemplateContentComponent } from './dialog-template-content.component';
@@ -35,7 +35,7 @@ import { PuiModalComponent } from './modal.component';
         PuiModalFooterActionDirective,
         PuiButtonDirective,
         TranslateModule,
-        PuiIconSpinnerComponent,
+        PuiIconComponent,
         DialogTemplateContentComponent,
         PuiHideIfEmptyTextDirective,
     ],

@@ -17,7 +17,7 @@
                 [attr.aria-label]="commonStringsKeys.firstPage | translate"
             >
                 <span class="sr-only">{{ commonStringsKeys.firstPage | translate }}</span>
-                <pui-icon-arrow-end direction="left" class="flex h-4 w-4" />
+                <pui-icon name="chevrons-left" class="flex h-4 w-4" />
             </button>
         }
         <button
@@ -28,7 +28,7 @@
             [attr.aria-label]="commonStringsKeys.previousPage | translate"
         >
             <span class="sr-only">{{ commonStringsKeys.previousPage | translate }}</span>
-            <pui-icon-arrow-sliding direction="left" class="flex h-4 w-6" />
+            <pui-icon name="arrow-left" class="flex h-4 w-6" />
         </button>
         @if (!disableCurrentPageInput()) {
             <input
@@ -55,7 +55,7 @@
             [attr.aria-label]="commonStringsKeys.nextPage | translate"
         >
             <span class="sr-only">{{ commonStringsKeys.nextPage | translate }}</span>
-            <pui-icon-arrow-sliding direction="right" class="flex h-4 w-6" />
+            <pui-icon name="arrow-right" class="flex h-4 w-6" />
         </button>
         @if (showFirstAndLastPageButton()) {
             <button
@@ -66,7 +66,7 @@
                 [attr.aria-label]="commonStringsKeys.lastPage | translate"
             >
                 <span class="sr-only">{{ commonStringsKeys.lastPage | translate }}</span>
-                <pui-icon-arrow-end direction="right" class="flex h-4 w-4" />
+                <pui-icon name="chevrons-right" class="flex h-4 w-4" />
             </button>
         }
     </div>

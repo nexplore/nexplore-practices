@@ -9,7 +9,7 @@ export enum IconDirection {
 export type IconDirectionInput = IconDirection | `${IconDirection}`;
 
 export enum IconSize {
-    /** Do not apply any size (default) */
+    /** Do not apply any size */
     NONE = 'none',
     /** Adapt to container size */
     FIT = 'fit',
@@ -22,6 +22,3 @@ export enum IconSize {
 
 /** An icon size as enum member or as its string value, so that templates can use `size="m"`. */
 export type IconSizeInput = IconSize | `${IconSize}`;
-
-/** CSS classes for an icon, in any format supported by `[class]` bindings. */
-export type IconClassInput = string | string[] | { [klass: string]: unknown } | null | undefined;

@@ -26,9 +26,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { distinctUntilChanged, map, of, skip, switchMap, timer } from 'rxjs';
 import { connectFormField, FormFieldService } from '../form-field/form-field.service';
 import { FORM_CONFIG } from '../form/form.config';
-import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
-import { PuiIconCloseComponent } from '../icons/icon-close.component';
-import { PuiIconSearchComponent } from '../icons/icon-search.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { SelectViewSource } from '../select/select-view-source';
 import { isDefinedAndNotEmptyArray } from '../util/utils';
 import { PuiComboboxOptionDirective } from './combobox-option.directive';
@@ -79,7 +77,7 @@ let nextId = 0;
         OverlayModule,
         NgTemplateOutlet,
         TranslateModule,
-        PuiIconCloseComponent,
+        PuiIconComponent,
     ],
     host: {
         class: 'pui-combobox',
@@ -340,7 +338,8 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
 
         const searchIcon = this.useSearchIconIfSearchable() && this.isSearchable();
         formField.setIcon({
-            component: searchIcon ? PuiIconSearchComponent : PuiIconArrowComponent,
+            component: PuiIconComponent,
+            inputs: { name: searchIcon ? 'search' : 'chevron-down', size: 'fit' },
             className: searchIcon ? '' : arrowDownIconClassName,
         });
         if (this.isSearchable()) {

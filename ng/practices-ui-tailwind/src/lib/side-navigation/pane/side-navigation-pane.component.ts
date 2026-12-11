@@ -1,14 +1,14 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { PuiIconArrowComponent } from '../../icons/icon-arrow.component';
-import { PuiIconCloseComponent } from '../../icons/icon-close.component';
+import { PuiIconComponent } from '../../icons/icon.component';
+
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-navigation-pane',
     templateUrl: './side-navigation-pane.component.html',
-    imports: [TranslateModule, PuiIconCloseComponent, PuiIconArrowComponent, A11yModule],
+    imports: [TranslateModule, PuiIconComponent, A11yModule],
     host: { class: 'pui-side-navigation-pane' },
 })
 export class PuiSideNavigationPaneComponent {

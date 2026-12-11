@@ -18,8 +18,8 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { PuiIconArrowEndComponent } from '../../icons/icon-arrow-end.component';
-import { PuiIconArrowSlidingComponent } from '../../icons/icon-arrow-sliding.component';
+import { PuiIconComponent } from '../../icons/icon.component';
+
 import { PAGINATION } from '../core/features/pagination.feature';
 import { PuiTableHost } from '../table-host';
 import { DEFAULT_PAGE_SIZE } from './config';
@@ -43,7 +43,7 @@ const optionalNumberAttribute = (value: unknown) =>
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-pagination',
     templateUrl: './table-pagination.component.html',
-    imports: [TranslatePipe, PuiIconArrowEndComponent, PuiIconArrowSlidingComponent],
+    imports: [TranslatePipe, PuiIconComponent],
     host: {
         class: 'pui-table-pagination',
     },

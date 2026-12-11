@@ -33,6 +33,11 @@ export interface FormFieldIconConfig {
     component: Type<any>;
 
     /**
+     * Optional inputs bound to the instantiated icon component (e.g. `{ name: 'calendar' }` for `PuiIconComponent`).
+     */
+    inputs?: Record<string, unknown>;
+
+    /**
      * When true, the icon will fill the whole height of the form-field
      */
     fill?: boolean;

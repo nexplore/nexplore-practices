@@ -99,31 +99,10 @@ export * from './lib/checkbox/checkbox.component';
 export * from './lib/toast/toast-action.directive';
 export * from './lib/toast/toast.component';
 
-export * from './lib/icons/icon-arrow-breadcrumb.component';
-export * from './lib/icons/icon-arrow-end.component';
-export * from './lib/icons/icon-arrow-right.component';
-export * from './lib/icons/icon-arrow-sliding.component';
-export * from './lib/icons/icon-arrow.component';
-export * from './lib/icons/icon-datepicker-today.component';
-export * from './lib/icons/icon-datepicker.component';
-export * from './lib/icons/icon-download.component';
-export * from './lib/icons/icon-edit.component';
 export * from './lib/icons/icon-enumeration.component';
-export * from './lib/icons/icon-explanation-mark.component';
-export * from './lib/icons/icon-file.component';
-export * from './lib/icons/icon-go-back.component';
-export * from './lib/icons/icon-go-next.component';
-export * from './lib/icons/icon-hamburger.component';
-export * from './lib/icons/icon-home.component';
-export * from './lib/icons/icon-invalid.component';
-export * from './lib/icons/icon-login.component';
-export * from './lib/icons/icon-logout.component';
-export * from './lib/icons/icon-options.component';
-export * from './lib/icons/icon-search-mobile.component';
-export * from './lib/icons/icon-search.component';
-export * from './lib/icons/icon-spinner.component';
-export * from './lib/icons/icon-upload.component';
-export * from './lib/icons/icon-valid.component';
+export * from './lib/icons/icon-names';
+export * from './lib/icons/icon-registry';
+export * from './lib/icons/icon.component';
 export * from './lib/icons/icon.interface';
 
 export * from './lib/inpage-search/inpage-search.component';
@@ -145,8 +124,6 @@ export * from './lib/side-overlay-panel/side-overlay-panel.service';
 
 export * from './lib/status-hub/status-error.directive';
 export * from './lib/status-hub/status-hub.component';
-
-export * from './lib/icons/icon-close.component';
 
 export * from './lib/router-util.service';
 

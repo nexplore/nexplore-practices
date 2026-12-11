@@ -508,6 +508,45 @@ const tokenNaming = stylelint.createPlugin('pui/token-naming', (enabled) => {
     };
 });
 
+const ICON_URL_CSS_PROPS = new Set([
+    'background',
+    'background-image',
+    'mask',
+    'mask-image',
+    '-webkit-mask',
+    '-webkit-mask-image',
+    'content',
+    'list-style-image',
+]);
+
+/**
+ * Forbids CSS `url(...)` / `mask-image` icon assets and SVG data URIs in library stylesheets (outside `@font-face`).
+ * Icons must be provided through `provideIcons()` / `provideIconResolver()` and rendered via `<pui-icon>`.
+ */
+const noIconUrlInCss = stylelint.createPlugin('pui/no-icon-url-in-css', (enabled) => {
+    const messages = stylelint.utils.ruleMessages('pui/no-icon-url-in-css', {
+        rejected: (prop) =>
+            `Icon url() in CSS property "${prop}" is forbidden. Register icons via provideIcons() and render with <pui-icon>.`,
+    });
+
+    return (root, result) => {
+        if (!enabled) return;
+        root.walkDecls((decl) => {
+            if (isInsideAtRule(decl, (at) => at.name === 'font-face')) return;
+            const prop = decl.prop.toLowerCase();
+            if (!ICON_URL_CSS_PROPS.has(prop)) return;
+            if (/\burl\s*\(/i.test(decl.value)) {
+                stylelint.utils.report({
+                    result,
+                    ruleName: 'pui/no-icon-url-in-css',
+                    node: decl,
+                    message: messages.rejected(decl.prop),
+                });
+            }
+        });
+    };
+});
+
 module.exports = [
     noRawColors,
     noMagicNumbers,
@@ -515,4 +554,5 @@ module.exports = [
     noComponentStylesInEntry,
     themeCustomPropertiesOnly,
     tokenNaming,
+    noIconUrlInCss,
 ];

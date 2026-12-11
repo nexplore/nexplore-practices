@@ -74,15 +74,13 @@
         @apply inline-flex cursor-pointer items-center gap-1 text-left font-medium;
     }
     .pui-header-cell__sort-icon {
-        @apply inline-block size-2 rotate-45 border-r-2 border-b-2 border-current opacity-0 transition-all duration-150;
+        @apply size-3.5 opacity-0 transition-opacity duration-150;
     }
     .pui-header-cell__sort:hover .pui-header-cell__sort-icon,
     .pui-header-cell__sort:focus-visible .pui-header-cell__sort-icon {
         @apply opacity-50;
     }
-    .pui-header-cell__sort-icon[data-direction='asc'] {
-        @apply rotate-225 opacity-100;
-    }
+    .pui-header-cell__sort-icon[data-direction='asc'],
     .pui-header-cell__sort-icon[data-direction='desc'] {
         @apply opacity-100;
     }

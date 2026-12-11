@@ -167,6 +167,7 @@ module.exports = [
         rules: {
             'pui/host-class-convention': ['error', { requireComponentHostClass: true }],
             'pui/no-tailwind-raw-values': 'error',
+            'pui/no-inline-svg-or-icon-url': 'error',
             'no-restricted-syntax': [
                 'error',
                 {
@@ -247,6 +248,7 @@ module.exports = [
             'pui/no-tailwind-raw-values': 'error',
             'pui/no-host-class-binding-override': 'error',
             'pui/table-templates-microsyntax': 'error',
+            'pui/no-inline-svg-or-icon-url': 'error',
             '@angular-eslint/template/alt-text': 'error',
             '@angular-eslint/template/click-events-have-key-events': 'error',
             '@angular-eslint/template/elements-content': 'error',

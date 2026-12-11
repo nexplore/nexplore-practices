@@ -3,8 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
-import { PuiIconHomeComponent } from '../../icons/icon-home.component';
+import { PuiIconComponent } from '../../icons/icon.component';
 import { PuiShellService } from '../../shell/shell.service';
 import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
 
@@ -14,8 +13,7 @@ import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslateModule,
-        PuiIconHomeComponent,
-        PuiIconArrowBreadcrumbComponent,
+        PuiIconComponent,
         RouterLink,
         RouterLinkActive,
         NgTemplateOutlet,
@@ -29,8 +27,6 @@ import { PuiMetaRoutes } from '../../side-navigation/side-navigation.interface';
 export class PuiBreadcrumbItemComponent {
     private router = inject(Router, { optional: true });
     private shellService = inject(PuiShellService, { optional: true });
-
-    protected readonly classNamesHomeIcon = 'mb-0.5 h-5 w-5 inline-flex items-center';
 
     protected readonly classNamesAnchor = 'text-sm gap-1 flex items-center no-underline hover:fill-surface-foreground';
 

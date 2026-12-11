@@ -14,8 +14,8 @@ import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms
 import { TranslateModule } from '@ngx-translate/core';
 import { connectFormField, FormFieldService } from '../form-field/form-field.service';
 import { toValidationMessages } from '../form-field/validation-messages';
-import { PuiIconInvalidComponent } from '../icons/icon-invalid.component';
-import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
+import { PuiIconComponent } from '../icons/icon.component';
+
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
 import { PuiRadioButtonComponent } from './radio-button.component';
 
@@ -36,7 +36,7 @@ let nextUniqueId = 0;
     selector: 'pui-radio-button-group',
     templateUrl: './radio-button-group.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconInvalidComponent, TranslateModule, PuiIconSpinnerComponent, PuiReadonlyLabelValueComponent],
+    imports: [PuiIconComponent, TranslateModule, PuiReadonlyLabelValueComponent],
     hostDirectives: [PuiFormFieldDirective],
     host: { class: 'pui-radio-button-group' },
 })

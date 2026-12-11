@@ -12,7 +12,7 @@
         [title]="'Practices.Labels_DatePicker_ChangeViewYear' | translate"
         [attr.aria-label]="periodLabelSignal() + ' - ' + ('Practices.Labels_DatePicker_ChangeViewYear' | translate)"
     >
-        {{ periodLabelSignal() }} <pui-icon-arrow direction="down" class="ml-1 h-3 w-4" />
+        {{ periodLabelSignal() }} <pui-icon name="chevron-down" class="ml-1 h-3 w-4" />
     </button>
 
     <ng-content select="[slot='left']" ngProjectAs="[slot='left-after']" />

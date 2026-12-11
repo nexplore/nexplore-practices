@@ -20,9 +20,7 @@ import { getSignalsFirstValue } from '@nexplore/practices-ui';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { max } from 'date-fns/max';
 import { min } from 'date-fns/min';
-import { PuiIconArrowComponent } from '../../icons/icon-arrow.component';
-
-import { PuiIconDatepickerTodayComponent } from '../../icons/icon-datepicker-today.component';
+import { PuiIconComponent } from '../../icons/icon.component';
 import { PuiCalendarKeyboardNavigationService } from '../services/calendar-keyboard-navigation.service';
 import {
     CalendarPeriod,
@@ -52,8 +50,7 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
         PuiCalendarToolbarItemDirective,
         NgTemplateOutlet,
         TranslateModule,
-        PuiIconArrowComponent,
-        PuiIconDatepickerTodayComponent,
+        PuiIconComponent,
         A11yModule,
     ],
     host: {

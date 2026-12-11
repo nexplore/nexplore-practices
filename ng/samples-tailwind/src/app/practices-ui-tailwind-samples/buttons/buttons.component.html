@@ -8,7 +8,7 @@
     <a href="https://google.com" target="_blank" puiButton variant="primary">PrimaryLinkButton</a>
     <button type="button" puiButton variant="primary" disabled>DisabledPrimaryButton</button>
     <button type="button" puiButton>
-        <pui-icon-login class="inline-flex" size="s"></pui-icon-login>
+        <pui-icon name="login" class="inline-flex" size="s" />
         ButtonWithIcon
     </button>
 </div>
@@ -39,7 +39,7 @@
         >menuOpen/menuClose => Console output
     </pui-dropdown-button>
     <pui-dropdown-button [options]="options2">
-        <pui-icon-login class="inline-flex" size="s"></pui-icon-login>
+        <pui-icon name="login" class="inline-flex" size="s" />
         With Icon & onClickHandler auf option => Console output
     </pui-dropdown-button>
     <pui-dropdown-button
@@ -54,10 +54,10 @@
             },
         ]"
     >
-        <pui-icon-login class="inline-flex" size="s"></pui-icon-login>
+        <pui-icon name="login" class="inline-flex" size="s" />
     </pui-dropdown-button>
     <ng-template #customDropdownOptionIcon>
-        <pui-icon-login class="mr-2 inline-flex" size="s"></pui-icon-login>
+        <pui-icon name="login" class="mr-2 inline-flex" size="s" />
     </ng-template>
 </div>
 

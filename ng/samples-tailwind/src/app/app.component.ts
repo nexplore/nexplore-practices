@@ -15,9 +15,9 @@ import {
     PuiHeaderMainMenuItemDirective,
     PuiHeaderMobileMenuItemDirective,
     PuiHeaderServiceMenuItemDirective,
-    PuiIconLoginComponent,
-    PuiIconSearchComponent,
-    PuiIconSearchMobileComponent,
+    PuiIconComponent,
+    
+    
     PuiShellComponent,
     PuiShellService,
     PuiSidenavFooterComponent,
@@ -43,9 +43,9 @@ import { translations } from './translations';
         PuiHeaderServiceMenuItemDirective,
         PuiHeaderMainMenuItemDirective,
         PuiHeaderMobileMenuItemDirective,
-        PuiIconSearchComponent,
-        PuiIconSearchMobileComponent,
-        PuiIconLoginComponent,
+        
+        
+        PuiIconComponent,
         PuiFooterDirective,
         PuiFooterComponent,
         PuiSidenavFooterComponent,

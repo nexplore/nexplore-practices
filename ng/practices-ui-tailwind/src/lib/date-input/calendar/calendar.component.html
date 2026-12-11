@@ -99,7 +99,7 @@
             [attr.aria-label]="'Practices.Labels_DatePicker_ChangeToday' | translate"
             (click)="moveToday()"
         >
-            <pui-icon-datepicker-today size="fit" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
+            <pui-icon name="calendar-today" size="fit" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
         </button>
     }
 </ng-template>
@@ -114,7 +114,7 @@
         [disabled]="disabledSignal() || !canMovePrevPeriodSignal()"
         [roundedFull]="true"
     >
-        <pui-icon-arrow class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" direction="left" />
+        <pui-icon name="chevron-left" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
     </button>
 </ng-template>
 
@@ -128,6 +128,6 @@
         [disabled]="disabledSignal() || !canMoveNextPeriodSignal()"
         [roundedFull]="true"
     >
-        <pui-icon-arrow class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" direction="right" />
+        <pui-icon name="chevron-right" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
     </button>
 </ng-template>

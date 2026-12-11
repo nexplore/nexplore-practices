@@ -378,6 +378,44 @@ describe('ng-add schematic', () => {
             const tree = await runner.runSchematic('ng-add', { skipProvider: true }, seed());
 
             expect(tree.readContent('/src/app/app.config.ts')).not.toContain('providePracticesTailwind');
+            expect(tree.readContent('/src/app/app.config.ts')).not.toContain('provideLucideIcons');
+        });
+
+        it('registers the neutral Lucide icon pack by default', async () => {
+            const tree = await runner.runSchematic('ng-add', {}, seed());
+            const config = tree.readContent('/src/app/app.config.ts');
+
+            expect(config).toContain('provideLucideIcons()');
+            expect(config).toContain("from '@nexplore/practices-ui-tailwind/icons-lucide'");
+        });
+
+        it('registers the KTBE icon pack when iconPack is ktbe', async () => {
+            const tree = await runner.runSchematic('ng-add', { iconPack: 'ktbe' }, seed());
+            const config = tree.readContent('/src/app/app.config.ts');
+
+            expect(config).toContain('provideKtbeIcons()');
+            expect(config).toContain("from '@nexplore/practices-ui-tailwind/icons-ktbe'");
+            expect(config).not.toContain('provideLucideIcons');
+        });
+
+        it('skips icon pack registration when iconPack is none', async () => {
+            const tree = await runner.runSchematic('ng-add', { iconPack: 'none' }, seed());
+            const config = tree.readContent('/src/app/app.config.ts');
+
+            expect(config).not.toContain('provideLucideIcons');
+            expect(config).not.toContain('provideKtbeIcons');
+        });
+
+        it('does not add a default icon pack when the app already configures icons', async () => {
+            const app = seed();
+            const original = app.readContent('/src/app/app.config.ts');
+            app.overwrite('/src/app/app.config.ts', original.replace('providers: [', 'providers: [provideIcons({}), '));
+
+            const tree = await runner.runSchematic('ng-add', {}, app);
+            const config = tree.readContent('/src/app/app.config.ts');
+
+            expect(config).not.toContain('provideLucideIcons');
+            expect(config).toContain('provideIcons({})');
         });
     });
 

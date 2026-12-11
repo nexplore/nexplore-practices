@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
 import { providePractices } from '@nexplore/practices-ui';
 import { providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
+import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { AppComponent } from './app/app.component';
@@ -37,6 +38,7 @@ bootstrapApplication(AppComponent, {
             },
         }),
         providePracticesTailwind({
+            icons: provideLucideIcons(),
             selection: {
                 defaultSelectionComparisonKey: (item: unknown) =>
                     item != null && typeof item === 'object' && 'id' in item ? (item as { id: unknown }).id : item,

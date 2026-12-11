@@ -10,7 +10,7 @@
         [sidemenuFooterTemplate]="sideNavFooterTemplate"
     >
         <a puiHeaderServiceMenuItem>
-            <pui-icon-login class="mr-1 inline-block w-5"></pui-icon-login>
+            <pui-icon name="login" class="mr-1 inline-flex h-5 w-5" />
             Login
         </a>
 
@@ -38,11 +38,11 @@
             Components
         </button>
         <a puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false">
-            <pui-icon-search></pui-icon-search>
+            <pui-icon name="search" size="s" />
         </a>
 
         <button type="button" puiHeaderMobileMenuItem class="h-8 w-8">
-            <pui-icon-search-mobile></pui-icon-search-mobile>
+            <pui-icon name="search" size="fit" />
         </button>
     </pui-header>
 
@@ -60,7 +60,7 @@
 <ng-template #sideNavFooterTemplate>
     <pui-sidenav-footer>
         <a puiFooterMenuItem>
-            <pui-icon-login class="mr-1 inline-block w-5"></pui-icon-login>
+            <pui-icon name="login" class="mr-1 inline-flex h-5 w-5" />
             Login
         </a>
 

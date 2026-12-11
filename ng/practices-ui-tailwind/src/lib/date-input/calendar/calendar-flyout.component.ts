@@ -1,8 +1,7 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, output, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-
-import { A11yModule } from '@angular/cdk/a11y';
-import { PuiIconCloseComponent } from '../../icons/icon-close.component';
+import { PuiIconComponent } from '../../icons/icon.component';
 import { PuiCalendarComponent } from './calendar.component';
 import { PuiCalendarToolbarItemDirective } from './presentation/calendar-toolbar-item.directive';
 
@@ -15,7 +14,7 @@ import { PuiCalendarToolbarItemDirective } from './presentation/calendar-toolbar
         PuiCalendarToolbarItemDirective,
         A11yModule,
         TranslateModule,
-        PuiIconCloseComponent,
+        PuiIconComponent,
     ],
     host: { class: 'pui-calendar-flyout' },
 })

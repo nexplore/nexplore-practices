@@ -45,10 +45,10 @@
             @if (!hideGroupBorder()) {
                 <div class="ml-2 flex" aria-hidden="true">
                     @if (displayAsInvalid()) {
-                        <pui-icon-invalid class="h-8 w-8" />
+                        <pui-icon name="error" class="h-8 w-8 text-destructive" />
                     }
                     @if (isPending()) {
-                        <pui-icon-spinner class="h-8 w-8" />
+                        <pui-icon name="spinner" class="h-8 w-8" />
                     }
                 </div>
             }

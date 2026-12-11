@@ -4,7 +4,7 @@ import { NavigationEnd, Router, Routes } from '@angular/router';
 import { debounceTime, filter } from 'rxjs';
 import { PuiBreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
 import { PuiContainerDirective } from '../common/container.directive';
-import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { PuiStickyDirective } from '../util/sticky.directive';
 
 export type AutofocusContentOnRouterNavigationConfig = {
@@ -39,7 +39,7 @@ export type AutofocusContentOnRouterNavigationConfig = {
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-shell',
     templateUrl: './shell.component.html',
-    imports: [PuiContainerDirective, PuiBreadcrumbComponent, PuiIconSpinnerComponent, PuiStickyDirective],
+    imports: [PuiContainerDirective, PuiBreadcrumbComponent, PuiIconComponent, PuiStickyDirective],
     host: { class: 'pui-shell' },
 })
 export class PuiShellComponent {

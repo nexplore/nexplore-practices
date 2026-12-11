@@ -18,7 +18,7 @@ import { transformedValue, type ParseResult, type TransformedValueSignal } from 
 import { TranslateService } from '@ngx-translate/core';
 import { isValid } from 'date-fns/isValid';
 import { FormFieldService } from '../form-field/form-field.service';
-import { PuiIconDatepickerComponent } from '../icons/icon-datepicker.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { PuiCalendarPickerAnchorDirective } from './calendar-picker-anchor.directive';
 import { AllowedViewModesArray } from './calendar/calendar.component';
 import { PuiCalendarPeriodValidationService } from './services/calendar-period-validation.service';
@@ -149,7 +149,9 @@ export class PuiCalendarPickerInputDirective implements OnInit {
         this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
 
         this._formFieldService.setIcon({
-            component: PuiIconDatepickerComponent,
+            component: PuiIconComponent,
+            inputs: { name: 'calendar' },
+            className: 'p-control-icon-padding',
             fill: true,
             clickable: !this._calendarPicker.disableCalendar(),
             invert: true,

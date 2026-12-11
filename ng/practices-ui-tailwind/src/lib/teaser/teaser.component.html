@@ -18,16 +18,12 @@
             <ng-content select="[slot='title']" />{{ title() }}
         </div>
         @if (isNavigatable()) {
-            <pui-icon-arrow
-                direction="right"
+            <pui-icon
+                name="chevron-right"
                 class="h-4 w-6"
-                [colorClass]="
-    variant() === 'red'
-        ? 'fill-destructive-foreground'
-        : variant() === 'brand'
-          ? 'fill-primary-foreground'
-          : 'fill-icon-action'
-"
+                [class.text-destructive-foreground]="variant() === 'red'"
+                [class.text-primary-foreground]="variant() === 'brand'"
+                [class.text-icon-action]="variant() !== 'red' && variant() !== 'brand'"
             />
         }
     </div>

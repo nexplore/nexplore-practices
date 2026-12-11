@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
-import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
+import { PuiIconComponent } from '../icons/icon.component';
 
 let nextUniqueId = 0;
 
@@ -9,7 +9,7 @@ let nextUniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-teaser',
     templateUrl: './teaser.component.html',
-    imports: [PuiIconArrowComponent],
+    imports: [PuiIconComponent],
     hostDirectives: [
         {
             directive: PuiClickCommandDirective,

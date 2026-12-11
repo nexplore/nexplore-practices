@@ -20,7 +20,7 @@ import { BreakpointObserver, LayoutModule } from '@angular/cdk/layout';
 import { Routes } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { PuiObserveSizeDirective } from '../../lib/util/observe-size.directive';
-import { PuiIconHamburgerComponent } from '../icons/icon-hamburger.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { PuiShellService } from '../shell/shell.service';
 import { PuiMetaRoute } from '../side-navigation/side-navigation.interface';
 import { PUIBE_BREAKPOINT_MAX_W_LG } from '../util/constants';
@@ -36,7 +36,7 @@ import { PuiHeaderMobileMenuItemDirective } from './header-mobile-menu-item.dire
         PuiHeaderLogoComponent,
         PortalModule,
         LayoutModule,
-        PuiIconHamburgerComponent,
+        PuiIconComponent,
         PuiHeaderMobileMenuItemDirective,
         PuiObserveSizeDirective,
     ],
@@ -108,7 +108,7 @@ export class PuiHeaderComponent {
      * <ng-template #sideNavFooterTemplate>
      *     <pui-sidenav-footer>
      *         <a puiFooterMenuItem>
-     *             <pui-icon-login class="mr-1 inline-block w-5"></pui-icon-login>
+     *             <pui-icon name="login" class="mr-1 inline-flex h-5 w-5" />
      *             Login
      *         </a>
      *

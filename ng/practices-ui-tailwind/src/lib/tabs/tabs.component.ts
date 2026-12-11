@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, input, linkedSignal, output } from '@angular/core';
-import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
+import { PuiIconComponent } from '../icons/icon.component';
 
 export interface PuiTabSelectionItem {
     id: string;
@@ -10,7 +10,7 @@ export interface PuiTabSelectionItem {
     selector: 'pui-tabs',
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconArrowComponent],
+    imports: [PuiIconComponent],
     host: { class: 'pui-tabs' },
 })
 export class PuiTabsComponent implements OnInit {

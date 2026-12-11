@@ -4,9 +4,9 @@ import { map, timer } from 'rxjs';
 import { PuiButtonArrowsComponent } from '../button/button-arrows.component';
 import { PuiButtonSpinnerComponent } from '../button/button-spinner.component';
 import { PuiButtonDirective } from '../button/button.directive';
-import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
-import { PuiIconLoginComponent } from '../icons/icon-login.component';
-import { PuiIconSearchComponent } from '../icons/icon-search.component';
+import { PuiIconComponent } from '../icons/icon.component';
+
+
 import { PuiStatusHubComponent } from '../status-hub/status-hub.component';
 
 type Args = {
@@ -25,9 +25,9 @@ const meta: Meta<Args> = {
                 PuiButtonDirective,
                 PuiButtonArrowsComponent,
                 PuiButtonSpinnerComponent,
-                PuiIconLoginComponent,
-                PuiIconGoNextComponent,
-                PuiIconSearchComponent,
+                PuiIconComponent,
+
+
                 PuiClickCommandDirective,
                 PuiStatusHubComponent,
             ],

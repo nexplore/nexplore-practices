@@ -4,7 +4,7 @@ import { IQueryParamsWithFilter, OrderDirection } from '@nexplore/practices-ui';
 import {
     PUI_TABLE,
     PuiButtonDirective,
-    PuiIconArrowComponent,
+    PuiIconComponent,
     PuiTwoColumnNavComponent,
     TableRow,
     TableSort,
@@ -81,7 +81,7 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     imports: [
         PUI_TABLE,
         PuiButtonDirective,
-        PuiIconArrowComponent,
+        PuiIconComponent,
         PuiTwoColumnNavComponent,
         TableExampleComponent,
         DatePipe,

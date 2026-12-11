@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { PuiIconLoginComponent, PuiToastActionDirective, PuiToastComponent } from '@nexplore/practices-ui-tailwind';
+import { PuiIconComponent, PuiToastActionDirective, PuiToastComponent } from '@nexplore/practices-ui-tailwind';
 
 @Component({
     standalone: true,
     selector: 'app-toasts',
     templateUrl: './toasts.component.html',
-    imports: [PuiIconLoginComponent, PuiToastComponent, PuiToastActionDirective],
+    imports: [PuiIconComponent, PuiToastComponent, PuiToastActionDirective],
 })
 export class ToastsComponent {
     visible = false;

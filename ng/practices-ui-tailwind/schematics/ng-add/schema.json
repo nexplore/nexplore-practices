@@ -10,6 +10,21 @@
             "default": "theme.css",
             "x-prompt": "Which theme file do you want to use?"
         },
+        "iconPack": {
+            "type": "string",
+            "description": "Icon pack to register in root providers (lucide, ktbe, or none)",
+            "enum": ["lucide", "ktbe", "none"],
+            "default": "lucide",
+            "x-prompt": {
+                "message": "Which icon pack do you want to configure?",
+                "type": "list",
+                "items": [
+                    { "value": "lucide", "label": "Lucide (neutral default)" },
+                    { "value": "ktbe", "label": "KTBE" },
+                    { "value": "none", "label": "None (configure custom icon resolver manually)" }
+                ]
+            }
+        },
         "skipProvider": {
             "type": "boolean",
             "description": "Skip provider injection",

@@ -5,9 +5,7 @@ import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { filter, fromEvent, map, switchMap } from 'rxjs';
-import { PuiIconCloseComponent } from '../icons/icon-close.component';
-import { PuiIconInvalidComponent } from '../icons/icon-invalid.component';
-import { PuiIconSpinnerComponent } from '../icons/icon-spinner.component';
+import { PuiIconComponent } from '../icons/icon.component';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
 import { FormFieldIconConfig, FormFieldService } from './form-field.service';
 import { PuiLabelDirective } from './label.directive';
@@ -18,7 +16,7 @@ const iconContainerDefaultClassName =
 const iconDefaultClassName = 'h-8 w-8 mb-0.5 mr-4';
 const iconFilledClassName =
     'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
-const iconInvertedClassName = 'bg-control-button-inverted fill-secondary-foreground';
+const iconInvertedClassName = 'bg-control-button-inverted fill-secondary-foreground text-secondary-foreground';
 
 const overlayTextDefaultClassName =
     'pr-control pl-6 h-control border w-full flex items-center pointer-events-none cursor-default absolute top-0';
@@ -46,9 +44,7 @@ const overlayTextEmptyClassName = 'text-foreground/60';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        PuiIconInvalidComponent,
-        PuiIconSpinnerComponent,
-        PuiIconCloseComponent,
+        PuiIconComponent,
         PuiReadonlyLabelValueComponent,
         TranslateModule,
         NgComponentOutlet,
@@ -113,6 +109,8 @@ export class PuiFormFieldComponent {
     protected readonly pending = computed(() => this._status() === 'PENDING' || this._loading() === true);
 
     protected readonly iconComponent = computed(() => this._icon()?.component ?? null);
+    protected readonly iconInputs = computed(() => this._icon()?.inputs);
+    protected readonly clickableIconInputs = computed(() => ({ size: 'fit', ...this._icon()?.inputs }));
 
     protected readonly showCustomIcon = computed(() => {
         const icon = this._icon();

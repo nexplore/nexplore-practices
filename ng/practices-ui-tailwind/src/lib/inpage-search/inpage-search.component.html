@@ -1,10 +1,10 @@
 <div class="bg-accent block p-4">
     <div class="relative" aria-hidden="true">
         @if (!loading()) {
-            <pui-icon-search class="absolute right-0 block h-10 w-10 p-0.5" />
+            <pui-icon name="search" class="absolute right-0 block h-10 w-10 p-2" />
         }
         @if (loading()) {
-            <pui-icon-spinner class="absolute right-0 block h-10 w-10 p-2" />
+            <pui-icon name="spinner" class="absolute right-0 block h-10 w-10 p-2" />
         }
     </div>
     <input

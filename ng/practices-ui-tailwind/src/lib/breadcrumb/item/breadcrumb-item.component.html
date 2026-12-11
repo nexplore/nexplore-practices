@@ -41,7 +41,7 @@
             tabindex="0"
         >
             @if (isHome()) {
-                <pui-icon-home [class]="classNamesHomeIcon" />
+                <pui-icon name="home" class="mb-0.5 h-5 w-5" />
             }
             <ng-container *ngTemplateOutlet="content" />
         </a>
@@ -60,12 +60,13 @@
 
 <ng-template #homeIcon>
     @if (isHome()) {
-        <pui-icon-home
-            [title]="'Practices.Labels_Navigation_Home' | translate"
-            [attr.aria-label]="'Practices.Labels_Navigation_Home' | translate"
-            [class]="classNamesHomeIcon"
+        <pui-icon
+            name="home"
+            [attr.title]="'Practices.Labels_Navigation_Home' | translate"
+            [label]="'Practices.Labels_Navigation_Home' | translate"
+            class="mb-0.5 h-5 w-5"
         />
     }
 </ng-template>
 
-<pui-icon-arrow-breadcrumb direction="right" class="pui-breadcrumb-item__separator h-3 w-4" />
+<pui-icon name="chevron-right" class="pui-breadcrumb-item__separator h-3 w-4" />

@@ -25,7 +25,7 @@
         [class.h-screen]="busyAndBlocking()"
         [class.h-20]="!busyAndBlocking()"
     >
-        <pui-icon-spinner [size]="IconSize.L" class="flex" />
+        <pui-icon name="spinner" [size]="IconSize.L" class="flex" />
     </div>
 }
 <div
@@ -63,7 +63,8 @@
     >
         <div class="flex items-center justify-between gap-2">
             <span class="flex-auto whitespace-pre-wrap">{{ message }}</span>
-            <pui-icon-spinner
+            <pui-icon
+                name="spinner"
                 animate.enter="pui-anim-scale-in"
                 animate.leave="pui-anim-scale-out"
                 [size]="IconSize.M"

@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PuiButtonDirective, Size } from '../button/button.directive';
-import { PuiIconArrowComponent } from '../icons/icon-arrow.component';
+import { PuiIconComponent } from '../icons/icon.component';
 
 export interface DropdownMenuOption {
     routerLink?: string;
@@ -51,7 +51,7 @@ let nextUniqueId = 0;
     imports: [
         NgTemplateOutlet,
         PuiButtonDirective,
-        PuiIconArrowComponent,
+        PuiIconComponent,
         CdkMenu,
         CdkMenuItem,
         CdkMenuTrigger,

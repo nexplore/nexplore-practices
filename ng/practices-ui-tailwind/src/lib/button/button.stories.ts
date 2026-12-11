@@ -1,8 +1,8 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { PuiIconGoNextComponent } from '../icons/icon-go-next.component';
-import { PuiIconHomeComponent } from '../icons/icon-home.component';
-import { PuiIconLoginComponent } from '../icons/icon-login.component';
-import { PuiIconSearchComponent } from '../icons/icon-search.component';
+import { PuiIconComponent } from '../icons/icon.component';
+
+
+
 import { PuiButtonArrowsComponent } from './button-arrows.component';
 import { PuiButtonSpinnerComponent } from './button-spinner.component';
 import { PUI_TABLE } from '../table';
@@ -20,10 +20,10 @@ const meta: Meta<Args> = {
                 PuiButtonDirective,
                 PuiButtonArrowsComponent,
                 PuiButtonSpinnerComponent,
-                PuiIconLoginComponent,
-                PuiIconGoNextComponent,
-                PuiIconSearchComponent,
-                PuiIconHomeComponent,
+                PuiIconComponent,
+
+
+
                 PUI_TABLE,
             ],
         }),
@@ -146,7 +146,7 @@ export const DisabledAcceptPrimaryButton: Story = {
 export const ButtonWithIcon: Story = {
     render: (_) => ({
         template: `<button type="button" puiButton>
-            <pui-icon-login class="w-5 h-4"></pui-icon-login>
+            <pui-icon name="login" class="h-4 w-5" />
             Button
         </button>`,
     }),
@@ -351,7 +351,7 @@ export const PrimarySmallButton: Story = {
 export const SecondarySmallButton: Story = {
     render: (_) => ({
         template: `<button type="button" puiButton size="small">
-            <pui-icon-search class="w-full"></pui-icon-search>
+            <pui-icon name="search" size="fit" />
         </button>`,
     }),
 };
@@ -389,7 +389,7 @@ export const DisabledPrimarySmallButton: Story = {
 export const DisabledSecondarySmallButton: Story = {
     render: (_) => ({
         template: `<button type="button" puiButton size="small" disabled>
-            <pui-icon-search class="w-full"></pui-icon-search>
+            <pui-icon name="search" size="fit" />
         </button>`,
     }),
 };
@@ -488,7 +488,7 @@ export const SmallButtonInTable: Story = {
             <pui-column name="h2" label="H2" />
             <pui-column name="h3" label="H3" />
             <span *puiRowActions="let row" class="flex gap-1">
-                <button puiButton size="small" type="button" title="Details" aria-label="Details" (click)="onActionClick(row.action)"><pui-icon-search size="s"></pui-icon-search></button>
+                <button puiButton size="small" type="button" title="Details" aria-label="Details" (click)="onActionClick(row.action)"><pui-icon name="search" size="s" /></button>
                 <button puiButton variant="danger" size="small" type="button" title="Löschen" aria-label="Löschen">x</button>
             </span>
         </pui-table>`,
@@ -498,7 +498,7 @@ export const SmallButtonInTable: Story = {
 export const PrimaryLargeRoundButton: Story = {
     render: (_) => ({
         template: `<button type="button" puiButton variant="primary" size="large-round">
-            <pui-icon-home size="m"></pui-icon-home>
+            <pui-icon name="home" size="m" />
         </button>`,
     }),
 };
@@ -506,7 +506,7 @@ export const PrimaryLargeRoundButton: Story = {
 export const SecondaryLargeRoundButton: Story = {
     render: (_) => ({
         template: `<button type="button" puiButton size="large-round">
-            <pui-icon-search size="m"></pui-icon-search>
+            <pui-icon name="search" size="m" />
         </button>`,
     }),
 };

@@ -11,12 +11,12 @@
         <div [class]="iconContainerClassName()" [attr.aria-hidden]="customIconClickable() ? 'false' : 'true'">
             @if (displayAsInvalid()) {
                 <div [class]="iconClassName">
-                    <pui-icon-invalid class="h-full w-full" />
+                    <pui-icon name="error" class="h-full w-full text-destructive" />
                 </div>
             }
             @if (pending()) {
                 <div [class]="iconClassName">
-                    <pui-icon-spinner class="h-full w-full" />
+                    <pui-icon name="spinner" class="h-full w-full" />
                 </div>
             }
             @if (isClearable()) {
@@ -28,7 +28,7 @@
                     class="pointer-events-auto scale-50 cursor-pointer"
                     (click)="onClear()"
                 >
-                    <pui-icon-close class="h-full w-full" />
+                    <pui-icon name="close" class="h-full w-full" />
                 </button>
             }
             @if (showCustomIcon() && customIconClassName()) {
@@ -41,7 +41,7 @@
                         data-form-field-icon-btn
                         (click)="onIconClick($event)"
                     >
-                        <ng-container *ngComponentOutlet="iconComponent(); inputs: { size: 'fit' }" />
+                        <ng-container *ngComponentOutlet="iconComponent(); inputs: clickableIconInputs()" />
                     </button>
                 } @else {
                     <div
@@ -49,7 +49,7 @@
                         [attr.title]="customIconTitle()"
                         [attr.aria-label]="customIconTitle()"
                     >
-                        <ng-container *ngComponentOutlet="iconComponent()" />
+                        <ng-container *ngComponentOutlet="iconComponent(); inputs: iconInputs()" />
                     </div>
                 }
             }

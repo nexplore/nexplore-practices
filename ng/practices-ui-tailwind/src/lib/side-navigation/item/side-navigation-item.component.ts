@@ -1,13 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { PuiIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
+import { PuiIconComponent } from '../../icons/icon.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-navigation-item',
     templateUrl: './side-navigation-item.component.html',
-    imports: [PuiIconArrowBreadcrumbComponent, RouterLink, RouterLinkActive, NgTemplateOutlet],
+    imports: [PuiIconComponent, RouterLink, RouterLinkActive, NgTemplateOutlet],
     host: {
         class: 'pui-side-navigation-item',
         role: 'listitem',
