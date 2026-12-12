@@ -1,0 +1,12 @@
+@layer components {
+    .pui-bottom-nav > nav {
+        @apply flex justify-around bg-surface shadow-md;
+        padding-block-end: env(safe-area-inset-bottom);
+    }
+    .pui-bottom-nav > nav > :is(a, button) {
+        @apply min-h-12 min-w-12 text-center justify-center;
+    }
+    .pui-bottom-nav .pui-nav-caption {
+        @apply flex flex-col items-center;
+    }
+}

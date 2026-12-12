@@ -16,6 +16,12 @@
 @import './lib/toc/toc.css';
 @import './lib/wizard-shell/wizard-shell.css';
 @import './lib/toaster/toaster.css';
+@import './lib/mobile-shell/mobile-shell.css';
+@import './lib/bottom-nav/bottom-nav.css';
+@import './lib/split-shell/split-shell.css';
+@import './lib/action-bar/action-bar.css';
+@import './lib/gestures/gestures.css';
+@import './lib/virtual-list/virtual-list.css';
 @import './lib/badge/badge.css';
 @import './lib/breadcrumb/breadcrumb.css';
 @import './lib/button/button.css';

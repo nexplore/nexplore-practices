@@ -8,6 +8,11 @@ import { inject, InjectionToken, LOCALE_ID, Provider, Signal, signal, computed, 
  * `provideTranslateLabels()` from `@nexplore/practices-ui-tailwind/translate`.
  */
 export const PUI_DEFAULT_LABELS = {
+    'Practices.Blocks_actions': 'Actions',
+    'Practices.Blocks_list': 'List',
+    'Practices.Blocks_refresh': 'Refresh',
+    'Practices.Blocks_release': 'Release to refresh',
+    'Practices.Blocks_resize': 'Resize',
     'Practices.Blocks_back': 'Back',
     'Practices.Blocks_close': 'Close',
     'Practices.Blocks_finish': 'Finish',

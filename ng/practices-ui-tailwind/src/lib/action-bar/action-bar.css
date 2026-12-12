@@ -1,0 +1,13 @@
+@layer components {
+    .pui-action-bar {
+        @apply sticky flex items-center justify-end gap-2 p-3 shadow-md bg-surface z-10;
+    }
+    .pui-action-bar[data-position='top'] {
+        top: 0;
+        padding-top: max(var(--space-cell-y), env(safe-area-inset-top));
+    }
+    .pui-action-bar[data-position='bottom'] {
+        bottom: 0;
+        padding-bottom: max(var(--space-cell-y), env(safe-area-inset-bottom));
+    }
+}

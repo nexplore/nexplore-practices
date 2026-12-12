@@ -140,6 +140,12 @@ export {
     type PuiUrlIconDefinition,
 } from './lib/icons/icon-registry';
 export { PuiIconComponent } from './lib/icons/icon.component';
+export * from './lib/mobile-shell/mobile-shell';
+export * from './lib/bottom-nav/bottom-nav';
+export * from './lib/action-bar/action-bar';
+export * from './lib/split-shell/split-shell';
+export * from './lib/gestures/gestures';
+export * from './lib/virtual-list/virtual-list';
 export * from './lib/navigation-core/navigation-core';
 export * from './lib/shell-core/shell-core';
 export * from './lib/sheet/sheet';

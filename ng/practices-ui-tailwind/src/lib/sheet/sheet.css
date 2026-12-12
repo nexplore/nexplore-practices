@@ -1,4 +1,8 @@
 @layer components {
+    .pui-sheet .pui-snap {
+        @apply block w-full touch-none cursor-ns-resize;
+        min-height: var(--size-touch-min);
+    }
     .pui-sheet {
         display: contents;
     }

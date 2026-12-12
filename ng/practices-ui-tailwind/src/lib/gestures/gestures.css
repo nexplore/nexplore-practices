@@ -1,0 +1,23 @@
+@layer components {
+    .pui-pull-to-refresh {
+        overflow: auto;
+        overscroll-behavior-y: contain;
+    }
+    .pui-pull-to-refresh[data-top='true'] {
+        touch-action: pan-x pan-up pinch-zoom;
+    }
+    .pui-refresh-indicator {
+        @apply sticky top-0 block text-center bg-surface;
+    }
+    .pui-swipe-actions {
+        touch-action: pan-y pinch-zoom;
+    }
+    .pui-swipe-action {
+        @apply inline-flex gap-2;
+    }
+    .pui-swipe-action button,
+    .pui-refresh-indicator button {
+        min-block-size: var(--size-touch-min);
+        min-inline-size: var(--size-touch-min);
+    }
+}
