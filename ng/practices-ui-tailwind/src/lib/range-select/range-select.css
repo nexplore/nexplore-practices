@@ -1,0 +1,8 @@
+@layer components {
+    .pui-range-item {
+        user-select: none;
+    }
+    .pui-range-item[aria-selected='true'] {
+        @apply bg-muted text-primary;
+    }
+}

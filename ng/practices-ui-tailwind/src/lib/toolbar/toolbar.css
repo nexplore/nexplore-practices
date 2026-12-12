@@ -1,0 +1,15 @@
+@layer components {
+    .pui-toolbar {
+        @apply relative flex items-center overflow-hidden;
+    }
+    .pui-toolbar-probes {
+        @apply invisible absolute flex w-max;
+    }
+    .pui-toolbar button,
+    .pui-toolbar-menu button {
+        @apply whitespace-nowrap p-2 shrink-0;
+    }
+    .pui-toolbar-menu {
+        @apply flex flex-col rounded-md bg-surface shadow-lg;
+    }
+}

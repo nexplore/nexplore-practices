@@ -117,6 +117,8 @@ describe('ng-add schematic', () => {
         const file = '/src/app/app-shell.ts';
         expect(direct.readText(file)).toContain(`<pui-${shell}-shell>`);
         expect(viaSetup.readText(file)).toEqual(direct.readText(file));
+        const rerun = await runner.runSchematic('add-shell', {shell}, viaSetup);
+        expect(rerun.readText('/src/styles.css').match(/@nexplore\/practices-ui-tailwind\/shells\.css/g)).toHaveLength(1);
         direct.overwrite(file, 'custom shell');
         await expect(runner.runSchematic('add-shell', { shell }, direct)).rejects.toThrow(/app-shell/);
     });

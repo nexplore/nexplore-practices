@@ -2,6 +2,10 @@
 
 module.exports = {
     plugins: ['./stylelint-rules/index.cjs'],
+    overrides: [{
+        files: ['src/lib/{*-shell,shell-core,panes,toolbar,sidebar,bottom-nav,action-bar,virtual-list}/**/*.css'],
+        rules: { 'pui/container-layout': true },
+    }],
     rules: {
         'declaration-no-important': true,
         'pui/no-raw-colors': true,

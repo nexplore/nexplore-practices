@@ -1,0 +1,31 @@
+@layer components {
+    @container (width < 37.5rem) {
+        .pui-doc-tabs > div:has([aria-selected='false']) {
+            display: none;
+        }
+        .pui-workspace-shell > .pui-sheet button {
+            display: block;
+            min-height: var(--size-touch-min);
+        }
+    }
+    .pui-workspace-shell {
+        display: block;
+        block-size: 100%;
+        min-inline-size: 0;
+    }
+    .pui-doc-tabs {
+        @apply flex gap-1 overflow-auto bg-muted;
+    }
+    .pui-doc-tabs > div {
+        @apply flex items-center gap-2 p-2 whitespace-nowrap;
+    }
+    .pui-doc-tabs > div:has([aria-selected='true']) {
+        @apply bg-surface text-primary;
+    }
+    .pui-doc-tabs [data-pinned='true'] {
+        @apply border-b border-primary;
+    }
+    .pui-workspace-shell [role='tabpanel'] {
+        @apply p-3;
+    }
+}

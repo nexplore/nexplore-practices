@@ -225,7 +225,7 @@ function isComponentCssFile(filename) {
 }
 
 function isEntryCssFile(filename) {
-    return /\/(?:tailwind|styles|portal)\.css$/.test(filename);
+    return /\/(?:tailwind|styles|portal|shells)\.css$/.test(filename);
 }
 
 function isInsideAtRule(node, predicate) {
@@ -547,7 +547,20 @@ const noIconUrlInCss = stylelint.createPlugin('pui/no-icon-url-in-css', (enabled
     };
 });
 
+const containerLayouts = stylelint.createPlugin('pui/container-layout', (enabled) => (root, result) => {
+    if (!enabled) return;
+    root.walkAtRules((node) => {
+        const viewport = node.name === 'media' && /\b(?:width|height|orientation)\b/i.test(node.params);
+        const responsiveUtility = node.name === 'apply' && /(?:^|\s)(?:max-)?(?:sm|md|lg|xl|2xl):/.test(node.params);
+        if (viewport || responsiveUtility) {
+            stylelint.utils.report({ result, node, ruleName: 'pui/container-layout',
+                message: 'Use a container query for shell layout changes.' });
+        }
+    });
+});
+
 module.exports = [
+    containerLayouts,
     noRawColors,
     noMagicNumbers,
     componentStylesInLayer,

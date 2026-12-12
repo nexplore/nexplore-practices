@@ -15,6 +15,7 @@
 @source './**/*.{html,ts,css}';
 @source '../../practices-ui-tailwind/src/**/*.{html,ts,css}';
 @source '../../practices-ui-tailwind/portal/src/**/*.{html,ts,css}';
+@source '../../practices-ui-tailwind/status/src/**/*.{html,ts,css}';
 
 /* v3 default border color compatibility (single block) */
 @layer base {

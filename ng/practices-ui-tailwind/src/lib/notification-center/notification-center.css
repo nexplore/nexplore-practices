@@ -1,0 +1,11 @@
+@layer components {
+    .pui-notification-center article {
+        @apply flex flex-wrap gap-2 justify-between rounded-lg p-3;
+    }
+    .pui-notification-center article[data-read='false'] {
+        @apply bg-muted;
+    }
+    .pui-notification-center h3 {
+        @apply py-2 text-sm;
+    }
+}

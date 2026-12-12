@@ -1,0 +1,11 @@
+@layer components {
+    .pui-inline-edit input {
+        @apply bg-surface border border-border rounded-md p-1;
+    }
+    .pui-inline-edit [role='alert'] {
+        @apply text-destructive;
+    }
+    .pui-inline-edit[aria-busy='true'] {
+        cursor: progress;
+    }
+}

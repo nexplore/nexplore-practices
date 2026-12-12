@@ -51,6 +51,10 @@
         "fast-glob": "^3.3.3"
     },
     "exports": {
+        "./shells.css": {
+            "style": "./shells.css",
+            "default": "./shells.css"
+        },
         "./styles.css": {
             "style": "./styles.css",
             "default": "./styles.css"

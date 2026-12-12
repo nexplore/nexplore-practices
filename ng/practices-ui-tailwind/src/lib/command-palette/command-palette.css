@@ -1,0 +1,17 @@
+@layer components {
+    .pui-command-palette input {
+        @apply w-full border-b border-border p-3;
+    }
+    .pui-command-palette [role='listbox'] {
+        @apply max-h-80 overflow-auto;
+    }
+    .pui-command-palette [role='option'] {
+        @apply flex justify-between w-full p-2;
+    }
+    .pui-command-palette [aria-selected='true'] {
+        @apply bg-muted text-foreground;
+    }
+    .pui-command-palette h3 {
+        @apply text-sm p-2 text-muted-foreground;
+    }
+}

@@ -45,6 +45,7 @@ export function addStylesheetImports(tree: Tree, entry: string | undefined, styl
     const content = tree.readText(entry);
     const specifiers = stylesheets
         .map((file) => {
+            if (file.startsWith('@nexplore/practices-ui-tailwind/')) return file;
             const rel = posix.relative(posix.dirname(entry), file);
             return rel.startsWith('.') ? rel : './' + rel;
         })
