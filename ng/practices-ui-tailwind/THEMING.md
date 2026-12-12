@@ -79,7 +79,7 @@ attribute selectors, raise the specificity and skip Tailwind, so consumer utilit
 
 ## Switching Themes & Dark Mode
 
-- **Built-in themes**: `theme.css` (default), `theme-nexplore.css`, `theme-ktbe.css` (chosen via `ng add --theme <file>`).
+- **Built-in themes**: `theme.css` (default), `theme-nexplore.css` (Nexplore brand colours 2026: Signalblau actions, Orange focus, derived dark mode), `theme-ktbe.css` (choose via `ng add --theme <file>`).
 - **Dark mode**: add `class="dark"` or `data-theme="dark"` on `<html>` or any subtree.
 - **Custom theme**: import `theme.css` and override the semantic (or component) CSS variables that differ, on `:root` or a `[data-theme="..."]` selector—no component edits needed. A token overridden on `:root` that also has a dark value has to be declared again in `.dark, [data-theme='dark']` (both selectors have the same specificity, so the later `:root` would win in dark mode too):
 
