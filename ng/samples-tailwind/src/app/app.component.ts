@@ -1,3 +1,4 @@
+import { PuiStatusHubComponent } from '@nexplore/practices-ui-tailwind/status';
 import { AsyncPipe } from '@angular/common';
 import { Component, Injector, inject } from '@angular/core';
 import { NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -6,7 +7,6 @@ import { TitleService } from '@nexplore/practices-ui';
 import {
     PuiIconComponent,
     PuiSkipLinkComponent,
-    PuiStatusHubComponent,
     RouterUtilService,
 } from '@nexplore/practices-ui-tailwind';
 import {

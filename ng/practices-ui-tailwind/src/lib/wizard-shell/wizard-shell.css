@@ -1,0 +1,13 @@
+@layer components {
+    .pui-wizard-shell > header ol,
+    .pui-wizard-shell > footer {
+        @apply flex flex-wrap justify-between gap-3 p-3;
+    }
+    .pui-wizard-shell [aria-current='step'] {
+        @apply text-primary underline;
+    }
+    .pui-wizard-shell > main {
+        @apply mx-auto p-4;
+        max-inline-size: var(--container-medium);
+    }
+}

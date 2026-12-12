@@ -1,0 +1,11 @@
+@layer components {
+    .pui-nav-link {
+        @apply flex items-center gap-2 rounded-md p-2 cursor-pointer;
+    }
+    .pui-nav-link:is(:hover, [aria-current='page']) {
+        @apply bg-muted text-foreground;
+    }
+    .pui-nav-link[aria-disabled='true'] {
+        @apply opacity-50 cursor-default;
+    }
+}

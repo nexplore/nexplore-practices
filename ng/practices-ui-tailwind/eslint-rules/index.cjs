@@ -434,6 +434,36 @@ const noLegacyPrefixRule = {
 
 module.exports = {
     rules: {
+        'container-layout': {
+            meta: {type:'problem',schema:[]},
+            create(context) {
+                return {
+                    MemberExpression(node) {
+                        if (['window','globalThis'].includes(node.object.name) && ['innerWidth','outerWidth','matchMedia'].includes(node.property.name ?? node.property.value)) {
+                            context.report({node,message:'Measure the shell container instead of the viewport.'});
+                        }
+                    },
+                    ImportDeclaration(node) {
+                        if (['@angular/cdk/layout','tailwind-merge','@nexplore/practices-ng-status'].includes(node.source.value)) {
+                            context.report({node,message:'Keep viewport, class merging and status dependencies outside standalone blocks.'});
+                        }
+                    },
+                };
+            },
+        },
+        'translated-controls': {
+            meta: {type:'problem',schema:[]},
+            create(context) {
+                return {Element(node) {
+                    for (const attr of node.attributes ?? []) {
+                        if (['aria-label','placeholder','title'].includes(attr.name) && attr.value) context.report({node:attr,message:'Resolve control labels through PUI_LABELS.'});
+                    }
+                    for (const child of node.children ?? []) {
+                        if (child.type === 'Text' && /[a-z]/i.test(child.value)) context.report({node:child,message:'Resolve text through PUI_LABELS.'});
+                    }
+                }};
+            },
+        },
         'host-class-convention': hostClassConventionRule,
         'no-tailwind-raw-values': noTailwindRawValuesRule,
         'no-host-class-binding-override': noHostClassBindingOverrideRule,

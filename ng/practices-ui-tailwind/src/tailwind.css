@@ -4,6 +4,18 @@
  */
 @import './base.css';
 @import './utilities.css';
+@import './lib/shell-core/shell-core.css';
+@import './lib/sheet/sheet.css';
+@import './lib/sidebar/sidebar.css';
+@import './lib/sidebar-shell/sidebar-shell.css';
+@import './lib/topnav-shell/topnav-shell.css';
+@import './lib/docs-shell/docs-shell.css';
+@import './lib/nav-link/nav-link.css';
+@import './lib/nav-tree/nav-tree.css';
+@import './lib/menubar/menubar.css';
+@import './lib/toc/toc.css';
+@import './lib/wizard-shell/wizard-shell.css';
+@import './lib/toaster/toaster.css';
 @import './lib/badge/badge.css';
 @import './lib/breadcrumb/breadcrumb.css';
 @import './lib/button/button.css';

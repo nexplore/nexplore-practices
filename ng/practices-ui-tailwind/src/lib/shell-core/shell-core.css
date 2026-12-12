@@ -1,0 +1,18 @@
+@layer components {
+    .pui-shell-responsive {
+        display: block;
+    }
+    .pui-skip:not(:focus) {
+        @apply sr-only;
+    }
+    .pui-shell-responsive {
+        container-type: inline-size;
+        min-inline-size: 0;
+    }
+    .pui-shell-responsive main {
+        min-inline-size: 0;
+    }
+    .pui-shell-responsive [hidden] {
+        display: none;
+    }
+}

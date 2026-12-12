@@ -21,13 +21,13 @@ import {
     StatusHubConfig,
     StatusHubService,
 } from '@nexplore/practices-ng-status';
-import { PuiLabelPipe } from '../labels/label.pipe';
-import { injectLabel } from '../labels/labels';
+import { PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
+import { injectLabel } from '@nexplore/practices-ui-tailwind';
 import { debounceTime, delay, of, switchMap } from 'rxjs';
-import { PuiIconComponent } from '../icons/icon.component';
-import { IconSize } from '../icons/icon.interface';
+import { PuiIconComponent } from '@nexplore/practices-ui-tailwind';
+import { IconSize } from '@nexplore/practices-ui-tailwind';
 import { PuiStatusToastComponent } from '../status-toast/status-toast.component';
-import { PuiToastComponent } from '../toast/toast.component';
+import { PuiToastComponent } from '@nexplore/practices-ui-tailwind';
 import { PuiErrorStatusDirective } from './status-error.directive';
 
 type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom' | 'bottom-right';

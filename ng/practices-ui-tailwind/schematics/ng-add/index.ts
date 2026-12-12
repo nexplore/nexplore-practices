@@ -1,5 +1,5 @@
 import { JsonObject } from '@angular-devkit/core';
-import { chain, noop, Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
+import { chain, noop, Rule, schematic, SchematicContext, Tree } from '@angular-devkit/schematics';
 import { addRootProvider } from '@schematics/angular/utility';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -19,6 +19,7 @@ type IconPackOption = 'lucide' | 'ktbe' | 'none';
 
 type NgAddOptions = JsonObject & {
     project?: string;
+    shell?: 'sidebar' | 'topnav' | 'none';
     theme?: string;
     iconPack?: IconPackOption;
     skipProvider?: boolean;
@@ -73,7 +74,9 @@ export function ngAdd(options: NgAddOptions): Rule {
             `[ng-add] Done. Add components with: ng generate ${LIB_PKG_NAME}:add-component --names button${projectOption}`,
         );
 
-        if (options.skipProvider || !app.name) return noop();
+        const shell = options.shell && options.shell !== 'none'
+            ? schematic('add-shell', { project: options.project, shell: options.shell }) : noop();
+        if (options.skipProvider || !app.name) return shell;
         const appName = app.name;
         const rules: Rule[] = [];
         if (!callsAny(tree, app, [PROVIDER])) {
@@ -106,7 +109,7 @@ export function ngAdd(options: NgAddOptions): Rule {
                 );
             }
         }
-        return rules.length ? chain(rules) : noop();
+        return chain([...rules, shell]);
     };
 }
 

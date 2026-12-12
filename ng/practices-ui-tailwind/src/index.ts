@@ -1,6 +1,19 @@
 /*
  * Public API Surface of practices-ui-tailwind
  */
+export * from './lib/navigation-core/navigation-core';
+export * from './lib/shell-core/shell-core';
+export * from './lib/sheet/sheet';
+export * from './lib/sidebar/sidebar';
+export * from './lib/sidebar-shell/sidebar-shell';
+export * from './lib/topnav-shell/topnav-shell';
+export * from './lib/docs-shell/docs-shell';
+export * from './lib/nav-link/nav-link';
+export * from './lib/nav-tree/nav-tree';
+export * from './lib/menubar/menubar';
+export * from './lib/toc/toc';
+export * from './lib/wizard-shell/wizard-shell';
+export * from './lib/toaster/toaster';
 export * from './lib/badge/badge.component';
 export * from './lib/breadcrumb/breadcrumb.component';
 export * from './lib/breadcrumb/item/breadcrumb-item.component';
@@ -103,8 +116,6 @@ export * from './lib/popup/modal.service';
 export { PUI_MODAL_CONFIG } from './lib/popup/types';
 export * from './lib/side-overlay-panel/side-overlay-panel.service';
 
-export * from './lib/status-hub/status-error.directive';
-export * from './lib/status-hub/status-hub.component';
 
 export * from './lib/router-util.service';
 

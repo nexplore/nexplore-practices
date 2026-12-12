@@ -16,6 +16,16 @@ const ENGLISH_LABELS = Object.fromEntries(
 );
 
 const GERMAN_LABELS: Record<string, string> = {
+    Blocks_back: 'Zurück',
+    Blocks_close: 'Schliessen',
+    Blocks_finish: 'Abschliessen',
+    Blocks_menu: 'Menü',
+    Blocks_more: 'Mehr',
+    Blocks_nav: 'Navigation',
+    Blocks_next: 'Weiter',
+    Blocks_notifications: 'Benachrichtigungen',
+    Blocks_skip: 'Zum Inhalt',
+    Blocks_toc: 'Auf dieser Seite',
     Labels_Optional: 'optional',
     Labels_Pending: 'wird geladen',
     Labels_DatePicker_Placeholder: 'TT.MM.JJJJ',

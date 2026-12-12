@@ -140,7 +140,22 @@ export {
     type PuiUrlIconDefinition,
 } from './lib/icons/icon-registry';
 export { PuiIconComponent } from './lib/icons/icon.component';
-export type { IconDirection, IconDirectionInput, IconSize, IconSizeInput } from './lib/icons/icon.interface';
+export * from './lib/navigation-core/navigation-core';
+export * from './lib/shell-core/shell-core';
+export * from './lib/sheet/sheet';
+export * from './lib/sidebar/sidebar';
+export * from './lib/sidebar-shell/sidebar-shell';
+export * from './lib/topnav-shell/topnav-shell';
+export * from './lib/docs-shell/docs-shell';
+export * from './lib/nav-link/nav-link';
+export * from './lib/nav-tree/nav-tree';
+export * from './lib/menubar/menubar';
+export * from './lib/toc/toc';
+export * from './lib/wizard-shell/wizard-shell';
+export * from './lib/toaster/toaster';
+export {PuiToastComponent} from './lib/toast/toast.component';
+export {PuiExpansionPanelComponent} from './lib/expansion-panel/expansion-panel.component';
+export {type IconDirection, type IconDirectionInput, IconSize, type IconSizeInput} from './lib/icons/icon.interface';
 export { PuiLabelPipe } from './lib/labels/label.pipe';
 export {
     createMapLabelResolver,

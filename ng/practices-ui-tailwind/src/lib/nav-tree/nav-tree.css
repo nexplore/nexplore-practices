@@ -1,0 +1,8 @@
+@layer components {
+    .pui-nav-tree li {
+        @apply flex items-center gap-1;
+    }
+    .pui-nav-tree .pui-nav-link {
+        flex: 1;
+    }
+}

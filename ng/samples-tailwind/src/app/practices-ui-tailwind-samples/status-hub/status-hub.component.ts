@@ -1,15 +1,14 @@
+import { PuiStatusHubComponent, PuiErrorStatusDirective } from '@nexplore/practices-ui-tailwind/status';
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { command } from '@nexplore/practices-ng-commands';
 import { StatusCategory, StatusService } from '@nexplore/practices-ui';
 import {
     PuiButtonDirective,
-    PuiErrorStatusDirective,
     PuiExpansionPanelComponent,
     PuiFormFieldComponent,
     PuiLabelDirective,
     PuiComboboxComponent,
-    PuiStatusHubComponent,
     PuiToastComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { BehaviorSubject, map, merge, Observable, takeWhile, timer } from 'rxjs';

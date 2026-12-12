@@ -111,6 +111,16 @@ describe('ng-add schematic', () => {
         runner = new SchematicTestRunner('practices-ui-tailwind', collectionPath);
     });
 
+    it.each(['sidebar', 'topnav'])('delegates %s to add-shell even without providers', async (shell) => {
+        const direct = await runner.runSchematic('add-shell', { shell }, seed());
+        const viaSetup = await runner.runSchematic('ng-add', { shell, skipProvider: true }, seed());
+        const file = '/src/app/app-shell.ts';
+        expect(direct.readText(file)).toContain(`<pui-${shell}-shell>`);
+        expect(viaSetup.readText(file)).toEqual(direct.readText(file));
+        direct.overwrite(file, 'custom shell');
+        await expect(runner.runSchematic('add-shell', { shell }, direct)).rejects.toThrow(/app-shell/);
+    });
+
     describe('Tailwind CSS setup of an app with a CSS stylesheet', () => {
         it('imports Tailwind, theme and library styles and registers the destination as @source', async () => {
             const tree = await runner.runSchematic('ng-add', {}, seed());

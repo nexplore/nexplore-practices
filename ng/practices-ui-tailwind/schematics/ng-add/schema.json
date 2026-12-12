@@ -4,6 +4,7 @@
     "title": "@nexplore/practices-ui-tailwind ng-add Schema",
     "type": "object",
     "properties": {
+        "shell": { "type": "string", "enum": ["sidebar", "topnav", "none"], "default": "none" },
         "theme": {
             "type": "string",
             "description": "Theme filename to use (theme.css or theme-*.css)",

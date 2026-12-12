@@ -6,6 +6,19 @@ import { Linter } from 'eslint';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const puiPlugin = require('./index.cjs');
 
+describe('standalone blocks', () => {
+    it('uses container metrics and excludes coupled dependencies', () => {
+        const rules = { 'pui/container-layout': 'error' } as const;
+        expect(lintScript("import layout from '@angular/cdk/layout'; window.innerWidth; globalThis.matchMedia('screen');", rules)).toHaveLength(3);
+        expect(lintScript('new ResizeObserver(update);', rules)).toHaveLength(0);
+    });
+    it('requires translated text and accessible labels', () => {
+        const rules = { 'pui/translated-controls': 'error' } as const;
+        expect(lintTemplate('<button aria-label="Save">Save</button>', rules)).toHaveLength(2);
+        expect(lintTemplate('<button [attr.aria-label]="name()">{{ name() }}</button>', rules)).toHaveLength(0);
+    });
+});
+
 function lintTemplate(code: string, rules: Linter.RulesRecord) {
     const linter = new Linter({ configType: 'flat' });
     return linter.verify(

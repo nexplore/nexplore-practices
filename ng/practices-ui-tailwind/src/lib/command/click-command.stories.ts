@@ -7,7 +7,7 @@ import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
 
 
-import { PuiStatusHubComponent } from '../status-hub/status-hub.component';
+import { PuiStatusHubComponent } from '@nexplore/practices-ui-tailwind/status';
 
 type Args = {
     enableStatusHub: boolean;

@@ -8,6 +8,16 @@ import { inject, InjectionToken, LOCALE_ID, Provider, Signal, signal, computed, 
  * `provideTranslateLabels()` from `@nexplore/practices-ui-tailwind/translate`.
  */
 export const PUI_DEFAULT_LABELS = {
+    'Practices.Blocks_back': 'Back',
+    'Practices.Blocks_close': 'Close',
+    'Practices.Blocks_finish': 'Finish',
+    'Practices.Blocks_menu': 'Menu',
+    'Practices.Blocks_more': 'More',
+    'Practices.Blocks_nav': 'Navigation',
+    'Practices.Blocks_next': 'Next',
+    'Practices.Blocks_notifications': 'Notifications',
+    'Practices.Blocks_skip': 'Skip to content',
+    'Practices.Blocks_toc': 'On this page',
     'Practices.Labels_Optional': 'optional',
     'Practices.Labels_Pending': 'loading',
     'Practices.Labels_DatePicker_Placeholder': 'DD.MM.YYYY',

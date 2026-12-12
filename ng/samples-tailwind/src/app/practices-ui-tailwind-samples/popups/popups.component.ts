@@ -1,3 +1,4 @@
+import { PuiStatusHubComponent } from '@nexplore/practices-ui-tailwind/status';
 import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { StatusService } from '@nexplore/practices-ui';
@@ -9,7 +10,6 @@ import {
     PuiDialogActionMap,
     PuiFlyoutService,
     PuiModalService,
-    PuiStatusHubComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { PuiTeaserComponent } from '@nexplore/practices-ui-tailwind/portal';
 import { map, timer } from 'rxjs';

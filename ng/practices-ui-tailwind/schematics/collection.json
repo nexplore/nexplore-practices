@@ -1,6 +1,11 @@
 {
     "$schema": "../../node_modules/@angular-devkit/schematics/collection-schema.json",
     "schematics": {
+        "add-shell": {
+            "description": "Generate a standalone application shell.",
+            "factory": "./add-shell/index#addShell",
+            "schema": "./add-shell/schema.json"
+        },
         "add-component": {
             "description": "Copy component source code into consumer app with hashing.",
             "factory": "./add-component/index#addComponent",

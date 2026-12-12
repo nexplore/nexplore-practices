@@ -3,11 +3,11 @@ import { command } from '@nexplore/practices-ng-commands';
 import { StatusCategory, StatusHubConfig, StatusService } from '@nexplore/practices-ui';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { BehaviorSubject, map, merge, Observable, takeWhile, timer } from 'rxjs';
-import { PuiComboboxComponent } from '../combobox/combobox.component';
-import { PuiFormFieldComponent } from '../form-field/form-field.component';
-import { PuiLabelDirective } from '../form-field/label.directive';
-import { PuiButtonDirective } from '../button/button.directive';
-import { PuiExpansionPanelComponent } from '../expansion-panel/expansion-panel.component';
+import { PuiComboboxComponent } from '@nexplore/practices-ui-tailwind';
+import { PuiFormFieldComponent } from '@nexplore/practices-ui-tailwind';
+import { PuiLabelDirective } from '@nexplore/practices-ui-tailwind';
+import { PuiButtonDirective } from '@nexplore/practices-ui-tailwind';
+import { PuiExpansionPanelComponent } from '@nexplore/practices-ui-tailwind';
 import { PuiErrorStatusDirective } from './status-error.directive';
 import { PuiStatusHubComponent } from './status-hub.component';
 

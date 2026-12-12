@@ -1,0 +1,11 @@
+@layer components {
+    .pui-menubar > [role='menubar'] {
+        @apply flex gap-3 flex-wrap;
+    }
+    .pui-menubar-popup {
+        @apply flex flex-col rounded-lg bg-surface p-2 shadow-lg;
+    }
+    .pui-menubar-popup button {
+        @apply p-2 text-start;
+    }
+}
