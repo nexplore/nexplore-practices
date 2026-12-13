@@ -1,4 +1,9 @@
 @layer components {
+    .pui-mobile-shell {
+        display: block;
+        container-type: inline-size;
+        min-inline-size: 0;
+    }
     .pui-mobile-frame > header {
         @apply bg-surface px-5 py-4 font-semibold text-lead border-b border-border;
     }
@@ -10,6 +15,7 @@
     }
     .pui-mobile-frame > main {
         @apply bg-surface-subtle;
+        min-inline-size: 0;
         overflow: auto;
     }
     @container (width >= 56.25rem) {

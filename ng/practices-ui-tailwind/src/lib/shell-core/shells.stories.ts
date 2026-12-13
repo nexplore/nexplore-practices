@@ -110,7 +110,7 @@ export const Inset = sidebar('inset');
 export const Dual = story(
     `<pui-sidebar-shell><strong puiTopBar>Component guide</strong><button puiTopBar puiShellToggle="end">Inspector</button><pui-sidebar><pui-nav-tree [core]="nav"/></pui-sidebar>${overview}<pui-sidebar side="end"><h3>Layout</h3><p>Two sidebars with independent drawers on small screens.</p></pui-sidebar></pui-sidebar-shell>`,
 );
-export const Topnav = story(`<pui-topnav-shell><pui-menubar [core]="nav"/>${overview}</pui-topnav-shell>`);
+export const Topnav = story(`<pui-topnav-shell #shell><pui-menubar [core]="nav" [vertical]="shell.core.compact()"/>${overview}</pui-topnav-shell>`);
 export const DocsAndScrollSpy = story(
     '<pui-docs-shell><pui-sidebar><pui-nav-tree [core]="nav"/></pui-sidebar><article class="story-page" puiScrollSpy #spy="puiScrollSpy"><h2 id="home">Navigation</h2><p>One navigation tree can power a sidebar, a menu bar and bottom navigation.</p><h3 id="read">Compact layouts</h3><p>The sidebar opens in a sheet when the shell is narrower than 37.5rem.</p></article><pui-toc [spy]="spy"/></pui-docs-shell>',
 );

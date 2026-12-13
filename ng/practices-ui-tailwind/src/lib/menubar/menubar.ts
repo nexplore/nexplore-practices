@@ -9,9 +9,16 @@ import { injectLabel } from '../labels/labels';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgTemplateOutlet, CdkMenuModule, PuiNavLinkDirective, PuiNavLabelComponent],
     host: { class: 'pui-menubar' },
-    template: ` <div cdkMenuBar [attr.aria-label]="label('Practices.Blocks_nav')">
-            <ng-container *ngTemplateOutlet="items; injector: 'outlet'; context: { $implicit: core().nodes() }" />
-        </div>
+    template: `
+        @if (vertical()) {
+            <div cdkMenu [attr.aria-label]="label('Practices.Blocks_nav')">
+                <ng-container *ngTemplateOutlet="items; injector: 'outlet'; context: { $implicit: core().nodes() }" />
+            </div>
+        } @else {
+            <div cdkMenuBar [attr.aria-label]="label('Practices.Blocks_nav')">
+                <ng-container *ngTemplateOutlet="items; injector: 'outlet'; context: { $implicit: core().nodes() }" />
+            </div>
+        }
         <ng-template #items let-nodes>
             @for (node of nodes; track node.id) {
                 @if (node.children?.length) {
@@ -32,5 +39,6 @@ import { injectLabel } from '../labels/labels';
 })
 export class PuiMenubarComponent {
     readonly core = input.required<NavigationCore>();
+    readonly vertical = input(false);
     readonly label = injectLabel();
 }

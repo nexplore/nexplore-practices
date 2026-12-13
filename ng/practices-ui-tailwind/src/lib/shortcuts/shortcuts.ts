@@ -121,7 +121,7 @@ export class PuiShortcutDirective {
     imports: [PuiSheetComponent],
     host: { class: 'pui-shortcut-help-dialog' },
     template: `<pui-sheet [(open)]="open" side="auto" titleKey="Practices.Blocks_help"
-        ><h2>{{ label('Practices.Blocks_help') }}</h2>
+        ><h2 slot="title" class="m-0">{{ label('Practices.Blocks_help') }}</h2>
         <dl>
             @for (entry of service.entries(); track entry) {
                 <dt>{{ label(entry.label) }}</dt>

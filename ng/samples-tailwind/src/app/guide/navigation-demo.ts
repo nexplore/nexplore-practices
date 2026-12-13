@@ -6,10 +6,8 @@ import {
     PuiNavTreeComponent,
     PuiNavListDirective,
     PuiNavGroupComponent,
-    PuiSidebarShellComponent,
     PuiSidebarComponent,
     PuiMenubarComponent,
-    PuiTopnavShellComponent,
     PuiSheetComponent,
     PuiShellResponsiveDirective,
     PuiShellToggleDirective,
@@ -26,6 +24,7 @@ import {
     PuiLabelDirective,
 } from '@nexplore/practices-ui-tailwind';
 import { WizardDemo } from './wizard-demo';
+import { CityServicesDemo } from './city-services-demo';
 
 @Component({
     selector: 'app-navigation-demo',
@@ -39,10 +38,9 @@ import { WizardDemo } from './wizard-demo';
         PuiNavTreeComponent,
         PuiNavListDirective,
         PuiNavGroupComponent,
-        PuiSidebarShellComponent,
+        CityServicesDemo,
         PuiSidebarComponent,
         PuiMenubarComponent,
-        PuiTopnavShellComponent,
         WizardDemo,
         PuiSheetComponent,
         PuiShellResponsiveDirective,
@@ -74,17 +72,10 @@ import { WizardDemo } from './wizard-demo';
                 </nav>
             }
             @case ('sidebar-shell') {
-                <pui-sidebar-shell class="h-80"
-                    ><button puiTopBar puiButton puiShellToggle="start">Navigation</button>
-                    <pui-sidebar><pui-nav-tree [core]="nav" /></pui-sidebar>
-                    <p class="p-4">Examples open in the guide.</p>
-                </pui-sidebar-shell>
+                <app-city-services-demo layout="sidebar" />
             }
             @case ('top-navigation') {
-                <pui-topnav-shell
-                    ><pui-menubar [core]="nav" />
-                    <p class="p-4">Examples open in the guide.</p></pui-topnav-shell
-                >
+                <app-city-services-demo layout="top" />
             }
             @case ('documentation-shell')
             @case ('table-of-contents') {
@@ -169,7 +160,7 @@ import { WizardDemo } from './wizard-demo';
                     @for (edge of edges; track edge) {
                         <button puiButton (click)="sheet.open.set(true)">Open from {{ edge }}</button>
                         <pui-sheet #sheet [side]="edge" titleKey="Examples"
-                            ><h2>Examples</h2>
+                            ><h2 slot="title" class="m-0">Examples</h2>
                             <pui-nav-tree [core]="nav"
                         /></pui-sheet>
                     }

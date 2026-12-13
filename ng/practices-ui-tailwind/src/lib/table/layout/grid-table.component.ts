@@ -1,16 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { PuiLayoutMotionDirective } from '../../common/layout-motion.directive';
 import {
-    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
     contentChildren,
-    DestroyRef,
     forwardRef,
     inject,
-    signal,
 } from '@angular/core';
+import { PuiObserveSizeDirective } from '../../util/observe-size.directive';
 import { PuiColumnResizeDirective } from '../behaviors/column-resize.directive';
 import { PuiSelectableRowDirective } from '../behaviors/selectable-row.directive';
 import { PuiSortHeaderDirective } from '../behaviors/sort-header.directive';
@@ -60,6 +58,7 @@ export interface PuiGridHeaderGroup {
 @Component({
     selector: 'pui-grid-table',
     exportAs: 'puiGridTable',
+    hostDirectives: [PuiObserveSizeDirective],
     templateUrl: './grid-table.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: PuiTableHost, useExisting: forwardRef(() => PuiGridTableComponent) }],
@@ -88,15 +87,15 @@ export interface PuiGridHeaderGroup {
 export class PuiGridTableComponent<TData = any> extends PuiTableLayoutBase<TData> {
     readonly layout = 'grid' as const;
     private readonly _sizing = this.core.use(COLUMN_SIZING);
-    private readonly _containerWidth = signal(0);
-    readonly containerWidth = this._containerWidth.asReadonly();
+    private readonly _size = inject(PuiObserveSizeDirective);
+    readonly containerWidth = computed(() => Math.round(this._size.width()));
 
     protected readonly rowLayouts = contentChildren(PuiRowLayoutComponent, { descendants: true });
 
     /** The row layout for the current width: the largest `minWidth` that fits, else the smallest */
     readonly activeLayout = computed(() => {
         const layouts = [...this.rowLayouts()].sort((a, b) => a.minWidth() - b.minWidth());
-        const width = this._containerWidth();
+        const width = this.containerWidth();
         let active: PuiRowLayoutComponent | null = layouts[0] ?? null;
         for (const layout of layouts) {
             if (layout.minWidth() <= width) active = layout;
@@ -233,16 +232,4 @@ export class PuiGridTableComponent<TData = any> extends PuiTableLayoutBase<TData
         return !tracks || tracks[1] - tracks[0] === 1 ? column.id : null;
     }
 
-    constructor() {
-        super();
-        const destroyRef = inject(DestroyRef);
-        afterNextRender(() => {
-            if (typeof ResizeObserver === 'undefined') return;
-            const observer = new ResizeObserver(([entry]) =>
-                this._containerWidth.set(Math.round(entry.contentRect.width)),
-            );
-            observer.observe(this.element);
-            destroyRef.onDestroy(() => observer.disconnect());
-        });
-    }
 }

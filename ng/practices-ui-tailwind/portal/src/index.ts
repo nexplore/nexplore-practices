@@ -6,6 +6,7 @@
 export * from './lib/button-arrows/button-arrows.component';
 export * from './lib/footer/footer-copyright.directive';
 export * from './lib/footer/footer-language-menu-item.directive';
+export { PuiMenuItemDirective } from './lib/menu-item.directive';
 export * from './lib/footer/footer-menu-item.directive';
 export * from './lib/footer/footer.component';
 export * from './lib/footer/sidenav-footer.component';

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, inject, input } from '@angular/core';
 import { PuiIconComponent } from '../icons/icon.component';
 
 @Component({
@@ -9,14 +9,15 @@ import { PuiIconComponent } from '../icons/icon.component';
     host: { class: 'pui-skip-link' },
 })
 export class PuiSkipLinkComponent {
+    private readonly document = inject(DOCUMENT);
     readonly href = input('');
 
-    onClick(ev: Event) {
-        if (this.href()?.startsWith('#')) {
-            setTimeout(() => {
-                document.querySelector<HTMLElement>(this.href())?.focus();
-            });
-            ev.preventDefault();
-        }
+    protected onClick(event: MouseEvent) {
+        const href = this.href();
+        if (!href.startsWith('#') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const target = this.document.getElementById(href.slice(1));
+        if (!target) return;
+        event.preventDefault();
+        target.focus();
     }
 }

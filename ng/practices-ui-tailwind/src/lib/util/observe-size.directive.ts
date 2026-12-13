@@ -1,28 +1,26 @@
-import { Directive, ElementRef, OnDestroy, OnInit, inject, output } from '@angular/core';
+import { afterNextRender, DestroyRef, Directive, ElementRef, inject, output, signal } from '@angular/core';
 
 export type SizeChange = DOMRect;
 
 @Directive({
     selector: '[puiObserveSize]',
 })
-export class PuiObserveSizeDirective implements OnInit, OnDestroy {
-    private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-
-    private obs?: ResizeObserver;
-
+export class PuiObserveSizeDirective {
+    private readonly _width = signal(0);
+    readonly width = this._width.asReadonly();
     readonly puiObserveSize = output<SizeChange>();
 
-    ngOnInit(): void {
-        const obs = new ResizeObserver((ch) => {
-            this.puiObserveSize.emit(ch[0].contentRect);
+    constructor() {
+        const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+        const destroy = inject(DestroyRef);
+        afterNextRender(() => {
+            if (typeof ResizeObserver === 'undefined') return;
+            const observer = new ResizeObserver(([entry]) => {
+                this._width.set(entry.contentRect.width);
+                this.puiObserveSize.emit(entry.contentRect);
+            });
+            observer.observe(host);
+            destroy.onDestroy(() => observer.disconnect());
         });
-        this.obs = obs;
-        obs.observe(this.elementRef.nativeElement);
-
-        this.puiObserveSize.emit(this.elementRef.nativeElement.getBoundingClientRect());
-    }
-
-    ngOnDestroy(): void {
-        this.obs?.disconnect();
     }
 }

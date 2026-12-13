@@ -94,22 +94,23 @@
 /* derived: guide defines no dark UI */
 .dark,
 [data-theme='dark'] {
-    --primitive-neutral-100: #eeedf6;
-    --primitive-neutral-200: #d5d4e3;
-    --primitive-neutral-300: #b9b8cb;
-    --primitive-neutral-400: #a09fb6;
-    --primitive-neutral-600: #56566e;
-    --primitive-neutral-700: #404055;
-    --primitive-neutral-800: #2c2c40;
-    --primitive-neutral-900: #202032;
-    --primitive-neutral-950: #13131f;
+    --primitive-neutral-100: #f6f5f1;
+    --primitive-neutral-200: #e1e2e0;
+    --primitive-neutral-300: #c1c6ca;
+    --primitive-neutral-400: #a2aab1;
+    --primitive-neutral-600: #69737c;
+    --primitive-neutral-700: #42494f;
+    --primitive-neutral-800: #2b3035;
+    --primitive-neutral-900: #1d2125;
+    --primitive-neutral-950: #101315;
+    --primitive-dark-alpha-84: rgba(7, 10, 12, 0.84);
     --primitive-brand-400: #ff9964;
     --primitive-destructive-400: #ffadbf;
     --primitive-destructive-500: #ffc1ce;
     --primitive-success-400: #87edb0;
     --primitive-neutral-alpha-92: rgba(238, 238, 238, 0.92);
     --primitive-secondary-300: #bcb6ff;
-    --primitive-secondary-100: #393754;
+    --primitive-secondary-100: #36334e;
 
     --foreground: var(--primitive-neutral-100);
     --surface-foreground: var(--foreground);
@@ -118,7 +119,9 @@
     --surface-inverse-hover: var(--primitive-neutral-200);
     --primary: var(--primitive-secondary-300);
     --primary-foreground: var(--primitive-neutral-950);
-    --primary-hover: var(--primitive-neutral-200);
+    --primary-hover: var(--primitive-secondary-200);
+    --link: var(--primitive-sky-300);
+    --link-hover: var(--primitive-sky-200);
     --secondary: var(--surface-hover);
     --secondary-foreground: var(--foreground);
     --secondary-hover: var(--primitive-neutral-700);
@@ -131,7 +134,8 @@
     --input: var(--primitive-neutral-400);
     --input-placeholder: var(--primitive-neutral-400);
     --ring: var(--primitive-brand-400);
-    --button-primary: var(--primary);
+    --brand-mark: var(--primitive-brand-400);
+    --button-primary: var(--primitive-brand-400);
     --button-primary-foreground: var(--primary-foreground);
-    --button-primary-border: var(--primary);
+    --button-primary-border: var(--button-primary);
 }

@@ -63,7 +63,13 @@ const automatic: PuiAdaptivePattern<PuiSheetSide> = { compact: 'bottom', touch: 
                 <ng-content select="[slot='close-icon']"><pui-icon name="close" /></ng-content>
             </button>
         }
-        <div class="pui-sheet-title"><ng-content select="[slot='title']" /></div>
+        <div class="pui-sheet-title">
+            <ng-content select="[slot='title']">
+                @if (!inline()) {
+                    <h2 class="m-0 text-lg font-semibold">{{ label(titleKey()) }}</h2>
+                }
+            </ng-content>
+        </div>
         <div class="pui-sheet-content"><ng-content /></div>
         <div class="pui-sheet-actions"><ng-content select="[slot='actions']" /></div>
     </dialog>`,

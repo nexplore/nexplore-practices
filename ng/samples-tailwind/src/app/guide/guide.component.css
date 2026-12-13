@@ -139,9 +139,6 @@
         text-underline-offset: 0.2em;
         white-space: normal;
     }
-    footer {
-        flex-wrap: wrap;
-    }
     pui-workspace-shell {
         block-size: auto;
     }
@@ -176,9 +173,17 @@
         color: var(--muted-foreground);
     }
     footer {
-        padding-block: var(--space-stack-gap) var(--space-section-gap);
+        flex-wrap: wrap;
+        padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
         border-top: 1px solid var(--border);
-        gap: calc(var(--space-stack-gap) / 2);
+        gap: 0.5rem;
+    }
+    footer .feedback {
+        margin-inline-start: auto;
+        gap: 0.5rem;
+    }
+    .brand {
+        margin-inline-end: clamp(0.5rem, 1.5cqi, 1.5rem);
     }
     :host([data-mode='desktop']) {
         --gutter: 1.5rem;

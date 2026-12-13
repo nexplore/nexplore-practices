@@ -25,31 +25,6 @@
         --line-height-h3: 1.35;
         --heading-gap: var(--space-stack-gap);
     }
-    app-root {
-        --feedback-inset: max(0.75rem, env(safe-area-inset-right));
-        --feedback-size: 2.75rem;
-    }
-    app-root .pui-footer__inner {
-        padding-inline-end: calc(var(--feedback-size) + var(--feedback-inset) + var(--space-stack-gap));
-    }
-    .sample-feedback:where(:not([hidden], [aria-expanded='true'])) {
-        @apply fixed z-20 grid cursor-pointer place-items-center rounded-full bg-surface text-primary shadow-md;
-        inline-size: var(--feedback-size);
-        block-size: var(--feedback-size);
-        inset-inline-end: var(--feedback-inset);
-        bottom: calc(0.75rem + env(safe-area-inset-bottom));
-        border: 1px solid var(--border);
-
-        &:hover, &:focus-visible {
-            @apply bg-primary text-primary-foreground;
-        }
-    }
-    .sample-feedback[aria-expanded='true'] { display: none; }
-    @media (width < 48rem) {
-        app-root:has(.dock) .sample-feedback {
-            display: none;
-        }
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

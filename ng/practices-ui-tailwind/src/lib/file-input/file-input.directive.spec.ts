@@ -80,7 +80,16 @@ describe('PuiFileInputDirective', () => {
         await settle(fixture);
 
         expect(host.model().file).toBe(file);
+        expect(host.fileForm.file().touched()).toBe(true);
         expect(overlayText()).toBe('document.pdf');
+    });
+
+    it.each(['cancel', 'blur'])('marks the file touched on %s without losing the value', async (event) => {
+        const { host, input } = await render();
+        expect(host.fileForm.file().touched()).toBe(false);
+        input().dispatchEvent(new Event(event));
+        expect(host.fileForm.file().touched()).toBe(true);
+        expect(host.model().file).toBe('existing.pdf');
     });
 
     it('shows the placeholder again and the required error when the value is reset', async () => {

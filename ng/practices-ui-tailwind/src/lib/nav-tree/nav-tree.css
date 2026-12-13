@@ -1,4 +1,7 @@
 @layer components {
+    .pui-nav-tree .pui-nav-link[aria-current='page'] {
+        box-shadow: inset var(--selection-width) 0 var(--primary);
+    }
     .pui-nav-list :is([puiNavItem], details[puiNavGroup] > summary) {
         @apply flex w-full min-w-0 items-center gap-2 rounded-button px-2 py-1 min-h-touch-min text-sm text-start cursor-pointer hover:bg-muted;
         overflow-wrap: anywhere;

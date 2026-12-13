@@ -4,7 +4,7 @@
         padding-block-end: calc(0.25rem + env(safe-area-inset-bottom));
     }
     .pui-bottom-nav > nav > :is(a, button) {
-        @apply flex flex-1 flex-col min-h-14 min-w-0 items-center justify-center p-1 text-center text-xs font-medium text-muted-foreground;
+        @apply flex flex-auto flex-col min-h-14 min-w-0 items-center justify-center px-0.5 py-1 text-center text-xs font-medium text-muted-foreground;
         overflow-wrap: anywhere;
     }
     .pui-bottom-nav > nav > button,

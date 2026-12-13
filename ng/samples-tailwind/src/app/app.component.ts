@@ -7,6 +7,7 @@ import { GuideComponent } from './guide/guide.component';
 import { Related } from './guide/related';
 import { TitleService } from '@nexplore/practices-ui';
 import {
+    PuiFeedbackTriggerDirective,
     PuiIconComponent,
     PuiSkipLinkComponent,
     RouterUtilService,
@@ -43,6 +44,7 @@ import { translations } from './translations';
         PuiHeaderLanguageMenuItemDirective,
         PuiHeaderServiceMenuItemDirective,
         PuiHeaderMainMenuItemDirective,
+        PuiFeedbackTriggerDirective,
         PuiIconComponent,
         PuiFooterDirective,
         PuiFooterComponent,

@@ -115,7 +115,8 @@ describe('ng-add schematic', () => {
         const direct = await runner.runSchematic('add-shell', { shell }, seed());
         const viaSetup = await runner.runSchematic('ng-add', { shell, skipProvider: true }, seed());
         const file = '/src/app/app-shell.ts';
-        expect(direct.readText(file)).toContain(`<pui-${shell}-shell>`);
+        expect(direct.readText(file)).toContain(shell === 'sidebar' ? '<pui-sidebar-shell>' : '<pui-topnav-shell #shell>');
+        if (shell === 'topnav') expect(direct.readText(file)).toContain('[vertical]="shell.core.compact()"');
         expect(viaSetup.readText(file)).toEqual(direct.readText(file));
         const rerun = await runner.runSchematic('add-shell', {shell}, viaSetup);
         expect(rerun.readText('/src/styles.css').match(/@nexplore\/practices-ui-tailwind\/shells\.css/g)).toHaveLength(1);

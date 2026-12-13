@@ -21,8 +21,6 @@ import {
     PuiFeedbackComponent,
     PuiFeedbackController,
     PuiFeedbackPartDirective,
-    PuiFeedbackTriggerDirective,
-    PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { sampleFeedback } from './app/feedback';
 import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
@@ -44,11 +42,8 @@ try {
 @Component({
     selector: 'app-root',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterOutlet, PuiGlobalDirtyGuardDirective, PuiFeedbackComponent, PuiFeedbackPartDirective, PuiFeedbackTriggerDirective, PuiIconComponent],
+    imports: [RouterOutlet, PuiGlobalDirtyGuardDirective, PuiFeedbackComponent, PuiFeedbackPartDirective],
     template: `<router-outlet puiGlobalDirtyGuard />
-        <button type="button" class="sample-feedback" puiFeedbackTrigger aria-label="Feedback" title="Feedback">
-            <pui-icon name="feedback" size="s" />
-        </button>
         @defer (when feedback && feedback.phase() !== 'idle') {
             <pui-feedback><ng-template puiFeedbackPart="trigger" /></pui-feedback>
         }`,

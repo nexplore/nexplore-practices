@@ -22,12 +22,11 @@ export class RouterUtilService {
         routeConfig?: Routes,
         options?: { fullMatch?: boolean; includeHomeSlashRoute?: boolean },
     ) {
-        const res = getRoutesForUrl(url, routeConfig ?? this.router.config, {
+        return getRoutesForUrl(url, routeConfig ?? this.router.config, {
             ...options,
             baseUrl: this.getBaseUrl(),
+            activeRoot: this.router.routerState.snapshot.root,
         });
-
-        return res;
     }
 
     getUrlForRoutePath(routes: PuiMetaRoute[]) {

@@ -41,12 +41,13 @@
             <pui-icon name="arrow-left" /> Components
         </a>
         <h1 class="m-0">{{ title$ | async }}</h1>
-        <p>This example replaces the guide layout with a portal header, side menu and footer.</p>
+        <p>A city portal can put permits, taxes and appointments under one roof. Residents can switch services or change language without going back to the home page.</p>
         <app-related route="/portal-shell" />
     </main>
     <pui-footer puiFooter>
         <span puiFooterCopyright>Practices UI · Portal shell example</span>
-        <a puiFooterMenuItem routerLink="/">Back to component guide</a>
+        <a puiFooterMenuItem routerLink="/" [routerLinkActiveOptions]="{ paths: 'exact' }">Back to component guide</a>
+        <button type="button" puiFooterMenuItem puiFeedbackTrigger>Feedback</button>
     </pui-footer>
 </pui-shell>
 

@@ -11,20 +11,15 @@ import {
     output,
     viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import {
-    PUI_BREAKPOINT_MAX_W_LG,
     PuiContainerDirective,
     PuiIconComponent,
     PuiLabelPipe,
-    PuiObserveSizeDirective,
 } from '@nexplore/practices-ui-tailwind';
 import { PuiSideNavigationComponent } from '../side-navigation/side-navigation.component';
 import { PuiHeaderLogoComponent } from './header-logo.component';
 
-import { BreakpointObserver, LayoutModule } from '@angular/cdk/layout';
 import { Routes } from '@angular/router';
-import { map } from 'rxjs/operators';
 
 
 import { PuiShellService } from '../shell/shell.service';
@@ -42,15 +37,12 @@ import { PuiHeaderMobileMenuItemDirective } from './header-mobile-menu-item.dire
         PuiSideNavigationComponent,
         PuiHeaderLogoComponent,
         PortalModule,
-        LayoutModule,
         PuiIconComponent,
         PuiHeaderMobileMenuItemDirective,
-        PuiObserveSizeDirective,
     ],
     host: { class: 'pui-header' },
 })
 export class PuiHeaderComponent {
-    private breakpointObserver = inject(BreakpointObserver);
     private shellService = inject(PuiShellService);
 
     readonly logoLink = input('/');
@@ -154,11 +146,6 @@ export class PuiHeaderComponent {
         const headerLogoWrapper = this._headerLogoWrapper();
         return headerLogoWrapper ? new DomPortal(headerLogoWrapper) : null;
     });
-
-    protected readonly isMobileBreakpoint = toSignal(
-        this.breakpointObserver.observe(PUI_BREAKPOINT_MAX_W_LG).pipe(map((state) => state.matches)),
-        { initialValue: false },
-    );
 
     protected onClickHamburgerMenu() {
         // Open current route by default

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Route, Router } from '@angular/router';
-import { getRoutesForUrl, routerLinkToString } from '@nexplore/practices-ui-tailwind';
+import { Route } from '@angular/router';
+import { RouterUtilService, routerLinkToString } from '@nexplore/practices-ui-tailwind';
 
 type RequestOpenRouteInSideMenuOptionsParam = ({ routePath: Route[] } | { routerLink: string | string[] }) & {
     routerConfig?: Route[];
@@ -28,7 +28,7 @@ export type RequestOpenRouteInSideMenuConfig = Omit<
 
 @Injectable({ providedIn: 'root' })
 export class PuiShellService {
-    private router = inject(Router);
+    private readonly routes = inject(RouterUtilService);
 
     private readonly _sideMenuHandlers = new Set<(config: RequestOpenRouteInSideMenuConfig) => void>();
 
@@ -44,24 +44,19 @@ export class PuiShellService {
     openRouteInSideMenu(options: RequestOpenRouteInSideMenuOptionsParam): void;
     openRouteInSideMenu(route: Route[] | string, routerConfig?: Route[]): void;
     openRouteInSideMenu(options: RequestOpenRouteInSideMenuOptionsParam | Route[] | string, routerConfig?: Route[]) {
-        routerConfig =
-            (typeof options === 'object' && 'routerConfig' in options ? options.routerConfig : routerConfig) ??
-            routerConfig ??
-            this.router.config;
-
         let config: RequestOpenRouteInSideMenuConfig = { routePath: [] };
         if (options instanceof Array) {
             config = { routePath: options };
         } else if (typeof options === 'object') {
             if ('routerLink' in options) {
                 const url = routerLinkToString(options.routerLink);
-                config = { ...options, routePath: getRoutesForUrl(url, routerConfig) };
+                config = { ...options, routePath: this.routes.getRoutesForUrl(url, options.routerConfig ?? routerConfig) };
             } else if ('routePath' in options) {
                 config = options as RequestOpenRouteInSideMenuConfig;
             }
         } else if (typeof options === 'string') {
             const url = routerLinkToString(options);
-            config = { routePath: getRoutesForUrl(url, routerConfig) };
+            config = { routePath: this.routes.getRoutesForUrl(url, routerConfig) };
         } else {
             // Empty array, means open the path for the current url of the window
             config = { routePath: [] };

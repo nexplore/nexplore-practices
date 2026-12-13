@@ -2,7 +2,6 @@ import { afterRenderEffect, ChangeDetectionStrategy, Component, effect, ElementR
 import { injectRouteSelection } from '../util/route-selection';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
-import { PuiShellResponsiveDirective } from '../shell-core/shell-core';
 export interface WizardStep {
     id?: string;
     label: string;
@@ -64,7 +63,6 @@ export class StepperCore {
     selector: 'pui-wizard-shell',
     imports: [PuiIconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    hostDirectives: [PuiShellResponsiveDirective],
     host: { class: 'pui-wizard-shell', '[attr.data-embedded]': 'embedded() || null', '[attr.aria-busy]': 'busy()' },
     template: `
         @let current = core().steps[core().index()];

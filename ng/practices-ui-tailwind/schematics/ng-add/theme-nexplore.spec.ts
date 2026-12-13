@@ -67,6 +67,11 @@ const backgrounds: Record<string, string[]> = {
     'border-strong': ['surface'],
 };
 
+it('distinguishes navigation selection, links and primary actions in Nexplore dark mode', () => {
+    const color = palette('theme-nexplore.css', true);
+    expect(new Set(['primary', 'link', 'button-primary'].map((role) => color(role).join(','))).size).toBe(3);
+});
+
 describe.each([
     ['theme-nexplore.css', 'light'],
     ['theme-nexplore.css', 'dark'],

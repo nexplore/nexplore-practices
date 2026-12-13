@@ -1,7 +1,5 @@
 import {
-    afterNextRender,
     computed,
-    DestroyRef,
     Directive,
     ElementRef,
     inject,
@@ -9,6 +7,7 @@ import {
     input,
     signal,
 } from '@angular/core';
+import { PuiObserveSizeDirective } from '../util/observe-size.directive';
 export type ShellTier = 'compact' | 'medium' | 'expanded' | 'wide';
 export function shellTier(width: number, rem = 16): ShellTier {
     return width < 37.5 * rem ? 'compact' : width < 56.25 * rem ? 'medium' : width < 75 * rem ? 'expanded' : 'wide';
@@ -21,6 +20,13 @@ export class ShellCore {
     readonly drawer = signal<string | null>(null);
     readonly compact = computed(() => this.tier() === 'compact');
     private trigger?: HTMLElement;
+    resize(tier: ShellTier) {
+        if (tier === this.tier()) return;
+        this.drawer.set(null);
+        this.activePane.set('main');
+        this.trigger = undefined;
+        this.tier.set(tier);
+    }
     overlay(name: string) {
         return this.compact() || (name === 'end' && this.tier() === 'medium');
     }
@@ -52,38 +58,35 @@ export class ShellCore {
     selector: '[puiShellResponsive]',
     providers: [ShellCore],
     exportAs: 'puiShellResponsive',
-    host: { class: 'pui-shell-responsive', '[attr.data-tier]': 'core.tier()', '(keydown)': 'shortcut($event)' },
+    hostDirectives: [PuiObserveSizeDirective],
+    host: { class: 'pui-shell-responsive', '[attr.data-tier]': 'core.tier()' },
 })
 export class PuiShellResponsiveDirective {
     readonly core = inject(ShellCore);
-    private readonly host = inject(ElementRef<HTMLElement>).nativeElement;
     constructor() {
-        const destroy = inject(DestroyRef);
-        afterNextRender(() => {
-            if (typeof ResizeObserver === 'undefined') return;
-            const observer = new ResizeObserver(([entry]) => {
-                const tier = shellTier(
-                    entry.contentRect.width,
-                    parseFloat(getComputedStyle(this.host.ownerDocument.documentElement).fontSize) || 16,
-                );
-                if (tier !== this.core.tier()) {
-                    this.core.drawer.set(null);
-                    this.core.tier.set(tier);
-                }
-            });
-            observer.observe(this.host);
-            destroy.onDestroy(() => observer.disconnect());
+        const root = inject(ElementRef<HTMLElement>).nativeElement.ownerDocument.documentElement;
+        inject(PuiObserveSizeDirective).puiObserveSize.subscribe(({ width }) => {
+            this.core.resize(shellTier(width, parseFloat(getComputedStyle(root).fontSize) || 16));
         });
     }
+}
+@Directive({
+    selector: '[puiSidebarShortcut]',
+    host: { '(keydown)': 'shortcut($event)' },
+})
+export class PuiSidebarShortcutDirective {
+    private readonly core = inject(ShellCore);
     shortcut(event: KeyboardEvent) {
         if (
+            !event.defaultPrevented && !event.repeat && !event.altKey && !event.shiftKey &&
             (event.ctrlKey || event.metaKey) &&
             event.key.toLowerCase() === 'b' &&
-            !(event.target as Element).closest('input,textarea,[contenteditable]')
+            event.target instanceof HTMLElement &&
+            !event.target.closest('input,textarea,select,[contenteditable],[role="textbox"]')
         ) {
             event.preventDefault();
             event.stopPropagation();
-            this.core.toggle('start', event.target as HTMLElement);
+            this.core.toggle('start', event.target);
         }
     }
 }

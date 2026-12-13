@@ -88,7 +88,7 @@ import { ComparisonPreview } from './comparison-preview';
             font-size: 1.08rem;
         }
         a {
-            color: var(--primary);
+            color: var(--link);
             text-decoration: none;
         }
         a:hover {

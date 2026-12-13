@@ -237,10 +237,18 @@ export function applyParameterizedUrlSegmentToPathTemplate({
 export function getRoutesForUrl(
     url: string,
     routeConfig: PuiMetaRoute[],
-    options?: { fullMatch?: boolean; baseUrl?: string; includeHomeSlashRoute?: boolean },
+    options?: { fullMatch?: boolean; baseUrl?: string; includeHomeSlashRoute?: boolean; activeRoot?: ActivatedRouteSnapshot },
 ): PuiMetaRouteMatch[] {
     url = url.split('?')[0];
     const normalizedUrl = normalizeUrlForComparision(url, options?.baseUrl);
+    const activeChildren = new Map<PuiMetaRoute, PuiMetaRoute[]>();
+    function collectActiveChildren(snapshot: ActivatedRouteSnapshot) {
+        if (snapshot.routeConfig?.loadChildren) {
+            activeChildren.set(snapshot.routeConfig, snapshot.children.flatMap(child => child.routeConfig ?? []));
+        }
+        snapshot.children.forEach(collectActiveChildren);
+    }
+    if (options?.activeRoot) collectActiveChildren(options.activeRoot);
 
     function getAliasUrlMatch(route: PuiMetaRoute<unknown>): string | RegExp | undefined {
         const aliasUrls = [getHrefRelativePath(route?.data?.link?.href), ...(route?.data?.subChildrenAliasUrls ?? [])];
@@ -348,6 +356,7 @@ export function getRoutesForUrl(
 
         const mappedResult = {
             ...route,
+            ...(activeChildren.has(route) ? { children: activeChildren.get(route) } : {}),
             ...appliedParams,
             aliasMatch,
             isExactMatch,
@@ -376,7 +385,6 @@ export function getRoutesForUrl(
         params: { url: string; currentSegment?: string; exactMatch?: boolean; routePath?: PuiMetaRoute[] },
     ) {
         const currentSegment = params.currentSegment ?? normalizeUrlForComparision(params.url, '');
-        params.currentSegment = currentSegment;
 
         return routes
             .map((route) => applyRouteMatch(route, params.url, currentSegment, params.routePath))
@@ -396,13 +404,9 @@ export function getRoutesForUrl(
         return allRoutes.reduce<{ longestRoutePath: PuiMetaRouteMatch[]; longestRouteScore: number }>(
             (previousMatch, routePath) => {
                 const { longestRouteScore } = previousMatch;
-                const routeScore = routePath.reduce((score, route) => {
-                    const routeScore = getRouteMatchScore(route);
-                    return score + routeScore;
-                }, 0);
+                const routeScore = routePath.reduce((score, route) => score + getRouteMatchScore(route), 0);
 
                 if (routeScore > longestRouteScore) {
-                    (routePath as any)._score = routeScore;
                     return { longestRoutePath: routePath, longestRouteScore: routeScore };
                 } else {
                     return previousMatch;
@@ -417,7 +421,6 @@ export function getRoutesForUrl(
         params: { url: string; currentSegment?: string; exactMatch?: boolean; routePath?: PuiMetaRoute[] },
     ) {
         const currentSegment = params.currentSegment ?? normalizeUrlForComparision(params.url, '');
-        params.currentSegment = currentSegment;
 
         return routes
             .map((route) => applyRouteMatch(route, params.url, currentSegment, params.routePath))
@@ -432,7 +435,7 @@ export function getRoutesForUrl(
     ): PuiMetaRouteMatch[][] => {
         currentSegment = normalizeUrlForComparision(currentSegment ?? url, '');
         const routes: PuiMetaRouteMatch[] = getAllMatchingRoutes(
-            parentRoute.children ?? (parentRoute as any)._loadedRoutes,
+            parentRoute.children ?? [],
             {
                 url,
                 currentSegment,
@@ -450,7 +453,7 @@ export function getRoutesForUrl(
                 route.pathFromRoot = '/' + route.pathFromRoot;
             }
 
-            if (!route.children?.length && !(route as any)._loadedRoutes?.length) {
+            if (!route.children?.length) {
                 return [newRoutes];
             } else if (route.isExactMatch) {
                 return recurse(

@@ -34,6 +34,8 @@
     --primitive-shadow-overlay: 0 4px 10px rgb(16 26 23 / 10%), 0 24px 68px -12px rgb(16 26 23 / 30%);
     --primitive-brand-500: #17604c;
     --primitive-brand-600: #103f34;
+    --primitive-sky-200: #c4e8ff;
+    --primitive-sky-300: #95d6ff;
 
     --primitive-secondary-50: #f6faf7;
     --primitive-secondary-100: #eef6f1;
@@ -61,6 +63,7 @@
     /* Page & surfaces */
     --background: var(--primitive-neutral-0);
     --foreground: var(--primitive-neutral-700);
+    --brand-mark: currentColor;
     --surface: var(--primitive-neutral-0);
     --surface-foreground: var(--primitive-neutral-950);
     --surface-subtle: var(--primitive-neutral-50);

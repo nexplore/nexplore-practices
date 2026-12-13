@@ -16,7 +16,7 @@ export function addShell(options: { project?: string; shell: 'sidebar' | 'topnav
             : 'PuiTopnavShellComponent, PuiMenubarComponent';
         const nav = sidebar
             ? '<pui-sidebar><pui-nav-tree [core]="nav" /></pui-sidebar>'
-            : '<pui-menubar [core]="nav" />';
+            : '<pui-menubar [core]="nav" [vertical]="shell.core.compact()" />';
         const source = `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { NavigationCore, fromRouterConfig, ${parts} } from '@nexplore/practices-ui-tailwind';
@@ -25,7 +25,7 @@ import { NavigationCore, fromRouterConfig, ${parts} } from '@nexplore/practices-
     selector: 'app-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RouterOutlet, ${parts}],
-    template: \`<pui-${options.shell}-shell>${nav}<router-outlet /></pui-${options.shell}-shell>\`,
+    template: \`<pui-${options.shell}-shell${sidebar ? '' : ' #shell'}>${nav}<router-outlet /></pui-${options.shell}-shell>\`,
 })
 export class AppShell {
     readonly nav = new NavigationCore(fromRouterConfig(inject(Router).config));

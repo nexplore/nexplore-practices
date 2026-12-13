@@ -329,9 +329,9 @@ export const guidance: Guidance = {
         related: ['Button spinner', 'Notification center', 'Toasts'],
     },
     'Portal shell · Changes layout': {
-        use: 'Provide site-wide identity, service links, language choices and a footer across sections.',
-        avoid: 'When a feature belongs inside an existing shell.',
-        caution: 'Keep local examples inside the host layout unless showing the shell itself.',
+        use: 'Give several services a shared header, language switcher and footer while each service has its own pages.',
+        avoid: 'For a single workspace where people switch often between tools. A sidebar keeps those tools in view.',
+        caution: 'Keep the service menu consistent across pages. Put actions like “Save application” next to the form, not in the site header.',
         related: ['Sidebar shell', 'Top navigation', 'Mobile shell'],
     },
     Breadcrumbs: {
@@ -494,9 +494,9 @@ export const guidance: Guidance = {
         related: ['Toasts', 'Status hub'],
     },
     'Mobile shell': {
-        use: 'Keep top context and thumb-reachable destinations around scrolling content.',
-        avoid: 'When the host already supplies persistent navigation.',
-        caution: 'Reserve space for the dock and device safe areas. Avoid stacking fixed bars.',
+        use: 'When people often switch between sections like Inbox, Files and Calendar on a phone.',
+        avoid: 'For a single task like checkout. Show the next step instead of a row of unrelated destinations.',
+        caution: 'Keep the same sections in the same order as people move between screens. Put actions like “Send” next to the message.',
         related: ['Bottom navigation', 'Top navigation', 'Action bar'],
     },
     'Bottom navigation': {

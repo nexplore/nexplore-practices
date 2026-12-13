@@ -71,6 +71,7 @@
         white-space: nowrap;
     }
     .brand pui-icon {
+        color: var(--brand-mark);
         width: 1.65rem;
         height: 1.65rem;
     }
@@ -108,7 +109,7 @@
         inline-size: 1.125rem;
         block-size: 1.125rem;
         border-radius: 50%;
-        background: linear-gradient(135deg, var(--primary) 50%, var(--primitive-secondary-200) 50%);
+        background: linear-gradient(135deg, var(--primary) 50%, var(--ring) 50%);
         box-shadow: 0 0 0 1px var(--border);
     }
     .theme-menu {

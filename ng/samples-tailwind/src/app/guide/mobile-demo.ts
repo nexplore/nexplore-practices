@@ -3,7 +3,6 @@ import { ActivatedRoute } from '@angular/router';
 import {
     NavigationCore,
     PuiIconComponent,
-    PuiMobileShellComponent,
     PuiBottomNavComponent,
     PuiActionBarComponent,
     PuiSheetComponent,
@@ -15,13 +14,14 @@ import {
     PuiVirtualListComponent,
     PuiButtonDirective,
 } from '@nexplore/practices-ui-tailwind';
+import { CityServicesDemo } from './city-services-demo';
 
 @Component({
     selector: 'app-mobile-demo',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         PuiIconComponent,
-        PuiMobileShellComponent,
+        CityServicesDemo,
         PuiBottomNavComponent,
         PuiActionBarComponent,
         PuiSheetComponent,
@@ -87,15 +87,7 @@ import {
                 </pui-sheet>
             }
             @case ('mobile-shell') {
-                <pui-mobile-shell class="[--mobile-shell-height:24rem]"
-                    ><span puiTopBar>{{ current() }}</span>
-                    <div class="grid gap-control-padding-x p-control-padding-x">
-                        @for (item of destinations; track item.label) {
-                            <button puiButton (click)="item.action()">{{ item.label }}</button>
-                        }
-                    </div>
-                    <pui-bottom-nav [core]="nav" />
-                </pui-mobile-shell>
+                <app-city-services-demo layout="mobile" />
             }
             @case ('bottom-navigation') {
                 <p role="status">{{ current() }}</p>
@@ -144,7 +136,7 @@ export class MobileDemo {
     }));
     readonly nav = new NavigationCore(this.destinations);
     readonly details = computed(() =>
-        this.current() === 'Inbox' ? 'Component guide' : 'No items in ' + this.current(),
+        this.current() === 'Inbox' ? 'Your appointment is confirmed.' : 'No items in ' + this.current(),
     );
     readonly rows = computed(() => Array.from({ length: this.preview() ? 100 : 5000 }, (_, index) => index + 1));
     readonly section = (row: number) => `Section ${Math.ceil(row / 50)}`;

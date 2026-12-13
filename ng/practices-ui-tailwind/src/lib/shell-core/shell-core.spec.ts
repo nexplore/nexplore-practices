@@ -8,13 +8,15 @@ it('keeps independent desktop choices across drawer changes', () => {
     const shell = new ShellCore();
     shell.toggle('end');
     expect(shell.open('start')).toBe(true);
-    shell.tier.set(shellTier(599));
+    shell.resize(shellTier(599));
     expect(shell.open('start')).toBe(false);
     shell.toggle('start');
     shell.toggle('end');
     expect(shell.open('start')).toBe(false);
-    shell.tier.set(shellTier(1200));
+    shell.resize(shellTier(1200));
     expect(shell.open('end')).toBe(false);
+    shell.resize(shellTier(599));
+    expect(shell.drawer()).toBeNull();
 });
 it('filters nested destinations reactively and matches path segments', () => {
     const allowed = signal(false);

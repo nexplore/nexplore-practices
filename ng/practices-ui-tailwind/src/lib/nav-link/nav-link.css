@@ -11,7 +11,6 @@
     .pui-nav-link[aria-current='page'] {
         @apply text-primary font-semibold;
         background: color-mix(in srgb, var(--primary) 10%, var(--surface));
-        box-shadow: inset var(--selection-width) 0 var(--primary);
     }
     .pui-nav-link[aria-disabled='true'] {
         @apply opacity-50 cursor-default;

@@ -17,8 +17,6 @@ import { injectLabel } from '../labels/labels';
 import { FormFieldService } from '../form-field/form-field.service';
 import { PuiIconComponent } from '../icons/icon.component';
 
-const MARK_TOUCHED_DELAY = 100;
-
 /**
  * A file input inside a `pui-form-field`. The native input is hidden, the form field shows the file name
  * (or the placeholder) and an upload button instead.
@@ -36,8 +34,7 @@ const MARK_TOUCHED_DELAY = 100;
         // Hides the native file input content (the default button and label)
         class: 'pui-file-input',
         '(change)': 'onChange()',
-        '(click)': 'onClick()',
-        '(keydown)': 'onKeydown($event)',
+        '(cancel)': 'touch.emit()',
         '(focus)': 'onFocus()',
         '(blur)': 'onBlur()',
     },
@@ -61,12 +58,7 @@ export class PuiFileInputDirective implements OnInit, FormValueControl<File | st
     /** Emits when the file dialog closed or the user left the input, which marks the field as touched. */
     readonly touch = output<void>();
 
-    private _fileDialogIsOpen = false;
-    private _destroyed = false;
-
     constructor() {
-        this._destroyRef.onDestroy(() => (this._destroyed = true));
-
         effect(() => {
             const value = this.value();
             untracked(() => {
@@ -98,34 +90,16 @@ export class PuiFileInputDirective implements OnInit, FormValueControl<File | st
 
     protected onChange() {
         this.value.set(this._inputElement.files?.[0] ?? null);
-    }
-
-    protected onClick() {
-        this._fileDialogIsOpen = true;
-    }
-
-    protected onKeydown(ev: KeyboardEvent) {
-        if (ev.code === 'Tab' && document.activeElement === this._inputElement) {
-            this.touch.emit();
-        }
+        this.touch.emit();
     }
 
     protected onFocus() {
         this._formFieldService.updateOverlayText({ isFocused: true });
-
-        // Marks the field as touched when the file dialog closes (the input gets the focus back)
-        if (this._fileDialogIsOpen) {
-            // Delays the validation display while the file input is changing
-            setTimeout(() => {
-                // The directive may be destroyed meanwhile, emitting on a destroyed output would throw
-                if (!this._destroyed) this.touch.emit();
-            }, MARK_TOUCHED_DELAY);
-            this._fileDialogIsOpen = false;
-        }
     }
 
     protected onBlur() {
         this._formFieldService.updateOverlayText({ isFocused: false });
+        this.touch.emit();
     }
 
     /**
