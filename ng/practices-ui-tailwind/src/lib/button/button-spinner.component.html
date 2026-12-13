@@ -1,0 +1,12 @@
+@if (busy()) {
+    <pui-icon
+        name="spinner"
+        class="block"
+        [class.h-8]="buttonSize() === 'large'"
+        [class.w-8]="buttonSize() === 'large'"
+        [class.h-4]="buttonSize() === 'small'"
+        [class.w-4]="buttonSize() === 'small'"
+    />
+} @else {
+    <ng-content />
+}

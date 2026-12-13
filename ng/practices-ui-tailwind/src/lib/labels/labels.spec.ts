@@ -1,0 +1,86 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from '@jest/globals';
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { PuiLabelPipe } from './label.pipe';
+import { injectLabel, interpolateLabel, provideLabels, PUI_LABELS, PuiLabelsMap } from './labels';
+
+setupZonelessTestEnv();
+
+describe('PUI_LABELS & provideLabels', () => {
+    it('interpolates {{param}} placeholders', () => {
+        expect(interpolateLabel('Page {{number}} of {{total}}', { number: 2, total: 5 })).toBe('Page 2 of 5');
+        expect(interpolateLabel('Hello {{missing}}', {})).toBe('Hello {{missing}}');
+    });
+
+    it('falls back to PUI_DEFAULT_LABELS without any provider', () => {
+        TestBed.configureTestingModule({});
+        const resolve = TestBed.runInInjectionContext(() => injectLabel());
+        expect(resolve('Practices.Labels_Optional')).toBe('optional');
+        expect(resolve('Practices.Labels_Table_NumberOfEntries', { count: 4 })).toBe('4 entries loaded.');
+    });
+
+    it('merges static partial overrides while keeping parent defaults', () => {
+        TestBed.configureTestingModule({
+            providers: [provideLabels({ 'Practices.Labels_Cancel': 'Dismiss' })],
+        });
+        const resolve = TestBed.inject(PUI_LABELS)();
+        expect(resolve('Practices.Labels_Cancel')).toBe('Dismiss');
+        expect(resolve('Practices.Labels_Save')).toBe('Save');
+    });
+
+    it('updates templates reactively when a signal label map changes', async () => {
+        const labels = signal<PuiLabelsMap>({ 'Practices.Labels_Save': 'Save' });
+
+        @Component({
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [PuiLabelPipe],
+            template: `<span id="save">{{ 'Practices.Labels_Save' | puiLabel }}</span>
+                <span id="count">{{ 'Practices.Labels_Table_NumberOfEntries' | puiLabel: { count: 3 } }}</span>`,
+        })
+        class HostComponent {}
+
+        TestBed.configureTestingModule({
+            providers: [provideLabels(labels)],
+        });
+
+        const fixture = TestBed.createComponent(HostComponent);
+        await fixture.whenStable();
+        expect(fixture.nativeElement.querySelector('#save').textContent).toBe('Save');
+        expect(fixture.nativeElement.querySelector('#count').textContent).toBe('3 entries loaded.');
+
+        labels.set({ 'Practices.Labels_Save': 'Speichern' });
+        await fixture.whenStable();
+        expect(fixture.nativeElement.querySelector('#save').textContent).toBe('Speichern');
+    });
+
+    it('supports subtree overrides that fall back to root labels', async () => {
+        @Component({
+            selector: 'test-child',
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [PuiLabelPipe],
+            providers: [provideLabels({ 'Practices.Labels_Save': 'Apply' })],
+            template: `<span id="child-save">{{ 'Practices.Labels_Save' | puiLabel }}</span>
+                <span id="child-cancel">{{ 'Practices.Labels_Cancel' | puiLabel }}</span>`,
+        })
+        class ChildComponent {}
+
+        @Component({
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [PuiLabelPipe, ChildComponent],
+            template: `<span id="root-save">{{ 'Practices.Labels_Save' | puiLabel }}</span><test-child />`,
+        })
+        class RootComponent {}
+
+        TestBed.configureTestingModule({
+            providers: [provideLabels({ 'Practices.Labels_Cancel': 'Abort' })],
+        });
+
+        const fixture = TestBed.createComponent(RootComponent);
+        await fixture.whenStable();
+
+        expect(fixture.nativeElement.querySelector('#root-save').textContent).toBe('Save');
+        expect(fixture.nativeElement.querySelector('#child-save').textContent).toBe('Apply');
+        expect(fixture.nativeElement.querySelector('#child-cancel').textContent).toBe('Abort');
+    });
+});

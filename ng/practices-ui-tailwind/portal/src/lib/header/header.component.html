@@ -1,0 +1,72 @@
+<div class="border-border border-b bg-surface px-5 py-stack-gap md:px-7 lg:px-11">
+    <div puiContainer class="flex items-center justify-between gap-stack-gap">
+        <div class="flex min-w-0 flex-col" #headerLogoWrapper>
+            <ng-content select="pui-header-logo">
+                <pui-header-logo
+                    [link]="logoLink()"
+                    [image]="logoImage()"
+                    [alt]="logoAltTitle()"
+                    [caption]="logoCaption()"
+                    (clickLink)="onClickLogoLink()"
+                />
+            </ng-content>
+        </div>
+        <div class="ms-auto flex flex-col justify-center gap-stack-gap">
+            <div class="hidden lg:flex lg:items-center lg:justify-end lg:gap-section-gap">
+                <nav
+                    class="flex gap-section-gap"
+                    [attr.aria-label]="'Practices.Labels_Navigation_ServiceNavigation' | puiLabel"
+                >
+                    <ng-content select="[puiHeaderServiceMenuItem]" />
+                </nav>
+                <div class="flex items-center gap-stack-gap">
+                    <ng-content select="[puiHeaderLanguageMenuItem]" />
+                </div>
+            </div>
+            <nav
+                class="flex items-center gap-section-gap lg:hidden"
+                [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | puiLabel"
+            >
+                <ng-content select="[puiHeaderMobileMenuItem]" />
+                <button
+                    type="button"
+                    puiHeaderMobileMenuItem
+                    class="grid size-11 place-items-center"
+                    [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | puiLabel"
+                    [attr.aria-expanded]="openSideNav() ? 'true' : 'false'"
+                    (click)="onClickHamburgerMenu()"
+                >
+                    <pui-icon name="menu" size="s" />
+                </button>
+            </nav>
+            <div class="hidden justify-end lg:flex">
+                <nav
+                    class="flex flex-wrap items-center"
+                    [class]="narrowMainMenu() ? 'gap-x-9' : 'gap-x-14'"
+                    [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | puiLabel"
+                >
+                    <ng-content select="[puiHeaderMainMenuItem]" />
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<pui-side-navigation
+    [(open)]="openSideNav"
+    (itemClick)="sideNavItemClick.emit($event)"
+    [useRouterConfig]="routerConfig()"
+    [routeComparableFn]="routeComparableFn()"
+    [itemAfterTemplate]="sidemenuItemAfterTemplate()"
+    [sidemenuFooterTemplate]="sidemenuFooterTemplate()"
+>
+    <ng-container ngProjectAs="pui-header-logo">
+        <div>
+            @if (openSideNav()) {
+                <ng-container *cdkPortalOutlet="headerLogoWrapperPortal()" />
+            }
+        </div>
+    </ng-container>
+
+    <ng-content select="pui-side-navigation-pane" />
+</pui-side-navigation>

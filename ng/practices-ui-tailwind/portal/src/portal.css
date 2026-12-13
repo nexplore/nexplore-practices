@@ -1,0 +1,9 @@
+/*
+ * @nexplore/practices-ui-tailwind/portal: optional portal component styles.
+ * Import after @nexplore/practices-ui-tailwind/styles.css (or tailwind.css).
+ */
+@import './lib/button-arrows/button-arrows.css';
+@import './lib/footer/footer.css';
+@import './lib/header/header.css';
+@import './lib/shell/shell.css';
+@import './lib/side-navigation/side-navigation.css';

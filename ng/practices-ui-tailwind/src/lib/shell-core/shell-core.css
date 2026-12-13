@@ -1,0 +1,21 @@
+@layer components {
+    .pui-shell-toggle, .pui-shell-collapse, .pui-workspace-shell > button, .pui-menubar button {
+        @apply inline-flex items-center justify-center min-h-touch-min min-w-touch-min px-3 rounded-button font-medium text-sm hover:bg-muted;
+    }
+    .pui-shell-responsive {
+        display: block;
+    }
+    .pui-skip:not(:focus) {
+        @apply sr-only;
+    }
+    .pui-shell-responsive {
+        container-type: inline-size;
+        min-inline-size: 0;
+    }
+    .pui-shell-responsive main {
+        min-inline-size: 0;
+    }
+    .pui-shell-responsive [hidden] {
+        display: none;
+    }
+}

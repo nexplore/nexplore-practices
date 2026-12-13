@@ -1,0 +1,117 @@
+/* practices-ui-tailwind: enter and leave animations shared by several components (`animate.enter` / `animate.leave`).
+   Imported after the component stylesheets. */
+@keyframes pui-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes pui-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes pui-scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-scale-out {
+    to {
+        opacity: 0;
+        transform: scale(0);
+    }
+}
+@keyframes pui-pop-in {
+    0%,
+    50% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-pop-out {
+    50%,
+    100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+@keyframes pui-width-in {
+    from {
+        width: 0;
+        min-width: 0;
+    }
+}
+@keyframes pui-width-out {
+    to {
+        width: 0;
+        min-width: 0;
+    }
+}
+
+@layer components {
+    @media (prefers-reduced-motion: no-preference) {
+        :is(.pui-nav-tree li, .pui-toaster section, .pui-menubar-popup, .pui-split-menu, .pui-toolbar-menu,
+            .pui-column-visibility-menu__menu, .pui-workspace-shell [role='tabpanel'], .pui-notification-center article,
+            .pui-table__detail, .pui-grid-table__detail, .pui-split-frame > aside) {
+            transition: translate var(--motion-layout), scale var(--motion-layout);
+            transform-origin: top left;
+            @starting-style {
+                translate: 0 0.6rem;
+                scale: 0.97;
+            }
+        }
+        :is(.pui-nav-link, .pui-range-item, .pui-doc-tabs button, .pui-command-palette [role='option']) {
+            transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
+        }
+        .pui-doc-tabs > div {
+            transition: background-color var(--duration-fast), box-shadow var(--duration-fast);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :is(.pui-button, .pui-tabs__tab, .pui-row, .pui-card) {
+            transition: none;
+        }
+        .pui-button[data-scale-on-hover='true']:is(:hover, :focus) {
+            scale: none;
+        }
+    }
+    .pui-anim-fade-in-slow {
+        animation: pui-fade-in var(--duration-slower);
+    }
+    .pui-anim-fade-out {
+        animation: pui-fade-out var(--duration-fast) forwards;
+    }
+    .pui-anim-scale-in {
+        animation: pui-scale-in var(--duration-fast);
+    }
+    .pui-anim-scale-out {
+        animation: pui-scale-out var(--duration-fast) forwards;
+    }
+    .pui-anim-pop-in {
+        transform-origin: center;
+        animation: pui-pop-in var(--duration-slow);
+    }
+    .pui-anim-pop-out {
+        transform-origin: bottom center;
+        animation: pui-pop-out var(--duration-normal) forwards;
+    }
+    .pui-anim-width-in,
+    .pui-anim-width-out {
+        overflow: hidden;
+        interpolate-size: allow-keywords;
+    }
+    .pui-anim-width-in {
+        animation: pui-width-in var(--duration-width) var(--motion-ease-standard);
+    }
+    .pui-anim-width-out {
+        animation: pui-width-out var(--duration-width) var(--motion-ease-standard) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [class*='pui-anim-'] {
+            animation: none;
+            transition: none;
+        }
+    }
+}

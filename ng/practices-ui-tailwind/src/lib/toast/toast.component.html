@@ -1,0 +1,56 @@
+@if (isShown()) {
+    <div
+        [class]="{
+            'bg-accent-strong': variant() === 'default',
+            'bg-destructive': variant() === 'error',
+            'bg-surface-inverse-overlay': variant() === 'info',
+            'bg-success-subtle': variant() === 'success',
+            'text-accent-foreground': variant() === 'default',
+            'text-surface-foreground': variant() === 'success',
+            'text-destructive-foreground': variant() === 'error',
+            'text-surface-inverse-foreground': variant() === 'info',
+        }"
+        class="flex min-w-0 flex-auto flex-row flex-wrap items-baseline justify-between p-6 sm:flex-row sm:flex-nowrap"
+        animate.enter="pui-anim-pop-in"
+        animate.leave="pui-anim-pop-out"
+    >
+        @if (!hideScreenReaderHint()) {
+            <span class="sr-only">
+                {{ screenReaderHint() ?? ('Practices.Labels_Hint' | puiLabel) }}
+            </span>
+        }
+        <div class="max-w-11/12 relative order-1 flex min-w-0 basis-full justify-stretch sm:max-w-none sm:pr-6">
+            <div class="flex min-w-0 flex-auto justify-stretch">
+                @if (showAlertIcon()) {
+                    <div>
+                        <pui-icon name="warning" class="ml-8 mr-14 mt-1 block h-5 w-4 shrink-0" />
+                    </div>
+                }
+                <div class="min-w flex min-w-0 flex-auto flex-col">
+                    <ng-content />
+                </div>
+            </div>
+        </div>
+        <div
+            class="order-3 mt-2 flex min-w-fit grow flex-col space-y-1 self-start empty:hidden sm:order-2 sm:mt-0 sm:items-end"
+            [class]="{
+                '[&>a:hover]:text-accent-foreground': variant() === 'default',
+                '[&>a:hover]:text-surface-foreground': variant() === 'success',
+                '[&>a:hover]:text-destructive-foreground': variant() === 'error',
+                '[&>a:hover]:text-surface-inverse-foreground': variant() === 'info',
+            }"
+        >
+            <ng-content select="[puiToastAction]" />
+        </div>
+        @if (closeable()) {
+            <button
+                type="button"
+                class="hover:animate-pop order-1 mt-1 cursor-pointer self-start sm:order-3 sm:ml-4"
+                [attr.aria-label]="'Practices.Labels_Toast_Close' | puiLabel"
+                (click)="close()"
+            >
+                <pui-icon name="close" class="block h-4 w-4" />
+            </button>
+        }
+    </div>
+}

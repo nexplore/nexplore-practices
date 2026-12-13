@@ -1,0 +1,52 @@
+@layer components {
+    .pui-sidebar {
+        display: block;
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface);
+        box-shadow: var(--elevation-panel);
+        max-block-size: 100dvh;
+        overflow: auto;
+    }
+    .pui-sidebar[data-overlay='true'] {
+        display: contents;
+    }
+    .pui-sidebar:is([data-variant='floating'], [data-variant='inset']) {
+        background: transparent;
+        box-shadow: none;
+    }
+    .pui-sidebar[data-overlay='false'] {
+        inline-size: 16rem;
+        flex-shrink: 0;
+        overflow-x: clip;
+    }
+    .pui-sidebar[data-overlay='false']:is([data-variant='floating'], [data-variant='inset']) {
+        inline-size: 17rem;
+    }
+    .pui-sidebar[data-overlay='false'][data-collapsed='true']:not([data-variant='fixed']) {
+        inline-size: 0;
+    }
+    .pui-sidebar[data-overlay='false'][data-collapsed='true'][data-variant='rail'] {
+        inline-size: 4rem;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .pui-sidebar[data-overlay='false'] {
+            transition: inline-size var(--motion-layout);
+        }
+    }
+    .pui-sidebar aside {
+        @apply w-64 p-3 bg-surface;
+    }
+    .pui-sidebar[data-variant='floating'] aside {
+        @apply shadow-lg rounded-lg m-2;
+    }
+    .pui-sidebar[data-variant='inset'] aside {
+        @apply bg-muted rounded-lg m-2;
+    }
+    .pui-sidebar[data-variant='rail'][data-collapsed='true'][data-overlay='false'] aside {
+        @apply w-16 overflow-hidden;
+    }
+    .pui-sidebar[data-variant='rail'][data-collapsed='true'][data-overlay='false'] .pui-nav-label {
+        @apply sr-only;
+    }
+}

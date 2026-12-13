@@ -1,0 +1,29 @@
+/* Layout primitives (container, detail page, two column): host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-container {
+        @apply max-w-container-max container mx-auto;
+    }
+    .pui-detail-page {
+        @apply flex min-w-0 flex-col gap-section-gap;
+    }
+    .pui-two-column {
+        @apply block min-w-0;
+        container-type: inline-size;
+    }
+    .pui-two-column > [data-part='columns'] {
+        display: grid;
+        grid-auto-flow: row dense;
+        gap: var(--two-column-gap, var(--space-control-padding-x));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--two-column-min, 20rem)), 1fr));
+        overflow-wrap: anywhere;
+    }
+    .pui-two-column[data-order='right first'] > [data-part='columns'] > :last-child {
+        order: -1;
+        grid-column: -2 / -1;
+    }
+    @container (width >= 48rem) {
+        .pui-two-column[data-distribution='66/33'] > [data-part='columns'] {
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        }
+    }
+}

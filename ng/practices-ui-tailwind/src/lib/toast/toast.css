@@ -1,0 +1,6 @@
+/* Toast: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-toast-action {
+        @apply max-w-fit cursor-pointer font-light no-underline after:block after:scale-x-0 after:border-b after:transition-all after:duration-150 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100 sm:text-right;
+    }
+}

@@ -1,0 +1,37 @@
+import { Rule, SchematicsException } from '@angular-devkit/schematics';
+import { resolveApplication } from '../_utils/project';
+import { readHashDb } from '../_utils/hash-db';
+import { addStylesheetImports, findGlobalStylesEntry } from '../_utils/styles-entry';
+export function addShell(options: { project?: string; shell: 'sidebar' | 'topnav' }): Rule {
+    return (tree) => {
+        const app = resolveApplication(tree, options.project);
+        const entry = readHashDb(tree, app).globalStylesEntry ?? findGlobalStylesEntry(app);
+        if (entry && tree.exists(entry) && !/@nexplore\/practices-ui-tailwind\/(?:styles|tailwind)\.css/.test(tree.readText(entry))) {
+            addStylesheetImports(tree, entry, ['@nexplore/practices-ui-tailwind/shells.css']);
+        }
+        const file = `${app.sourceRoot}/app/app-shell.ts`;
+        const sidebar = options.shell === 'sidebar';
+        const parts = sidebar
+            ? 'PuiSidebarShellComponent, PuiSidebarComponent, PuiNavTreeComponent'
+            : 'PuiTopnavShellComponent, PuiMenubarComponent';
+        const nav = sidebar
+            ? '<pui-sidebar><pui-nav-tree [core]="nav" /></pui-sidebar>'
+            : '<pui-menubar [core]="nav" [vertical]="shell.core.compact()" />';
+        const source = `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import { NavigationCore, fromRouterConfig, ${parts} } from '@nexplore/practices-ui-tailwind';
+
+@Component({
+    selector: 'app-shell',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RouterOutlet, ${parts}],
+    template: \`<pui-${options.shell}-shell${sidebar ? '' : ' #shell'}>${nav}<router-outlet /></pui-${options.shell}-shell>\`,
+})
+export class AppShell {
+    readonly nav = new NavigationCore(fromRouterConfig(inject(Router).config));
+}
+`;
+        if (!tree.exists(file)) tree.create(file, source);
+        else if (tree.readText(file) !== source) throw new SchematicsException(`Refusing to replace ${file}`);
+    };
+}

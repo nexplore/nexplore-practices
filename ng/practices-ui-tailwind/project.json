@@ -1,0 +1,61 @@
+{
+    "name": "practices-ui-tailwind",
+    "$schema": "../node_modules/nx/schemas/project-schema.json",
+    "projectType": "library",
+    "generators": {
+        "@schematics/angular:component": {
+            "standalone": true
+        }
+    },
+    "sourceRoot": "practices-ui-tailwind/src",
+    "prefix": "pui",
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "dependsOn": [
+                "^build"
+            ],
+            "options": {
+                "tsConfig": "practices-ui-tailwind/tsconfig.lib.json",
+                "project": "practices-ui-tailwind/ng-package.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "practices-ui-tailwind/tsconfig.lib.prod.json"
+                }
+            }
+        },
+        "build-schematics": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "npm run build:schematics",
+                "cwd": "{projectRoot}"
+            },
+            "dependsOn": [
+                "build"
+            ]
+        },
+        "test-schematics": {
+            "executor": "nx:run-commands",
+            "outputs": [
+                "{workspaceRoot}/coverage/practices-ui-tailwind-schematics"
+            ],
+            "options": {
+                "command": "jest --config practices-ui-tailwind/jest-schematics.config.js --passWithNoTests=false",
+                "cwd": "{workspaceRoot}"
+            }
+        },
+        "lint-css": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test stylelint-rules/container-layout.check.mjs && npx stylelint \"src/**/*.css\" \"portal/src/**/*.css\" --config stylelint.config.cjs",
+                "cwd": "{projectRoot}"
+            }
+        },
+        "lint": {
+            "dependsOn": [
+                "lint-css"
+            ]
+        }
+    }
+}

@@ -1,0 +1,16 @@
+<footer class="border-border-subtle bg-accent border-t">
+    <div puiContainer class="flex flex-col gap-y-16 p-6">
+        <ng-content />
+        <nav class="flex flex-col flex-wrap gap-x-10 gap-y-8" [attr.aria-label]="'Practices.Labels_Navigation_FooterNavigation' | puiLabel">
+            <ng-content select="[puiHeaderServiceMenuItem], [puiFooterMenuItem], pui-footer-menu-item" />
+        </nav>
+        <div
+            class="flex flex-wrap items-baseline justify-between gap-y-8 has-[>div:first-child:empty]:flex-row-reverse"
+        >
+            <div>
+                <ng-content select="[puiFooterLanguageMenuItem], [puiHeaderLanguageMenuItem]" />
+            </div>
+            <ng-content select="[puiFooterCopyright], pui-footer-copyright" />
+        </div>
+    </div>
+</footer>

@@ -28,6 +28,7 @@ partial class Build : NukeBuild
         "practices-ui",
         "practices-ui-clarity",
         "practices-ui-ktbe",
+        "practices-ui-tailwind",
         "practices-ng-status",
         "practices-ng-signals",
         "practices-ng-logging",

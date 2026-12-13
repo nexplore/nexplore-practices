@@ -1,0 +1,9 @@
+/* Shell: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-shell__breadcrumbs {
+        @apply mt-3 max-sm:hidden;
+    }
+    .pui-shell__breadcrumbs[data-sticky='true'] {
+        @apply z-sticky bg-surface mt-0 pt-3 transition-all;
+    }
+}

@@ -1,0 +1,15 @@
+@if (variant() === 'left-arrow') {
+    <pui-icon name="arrow-left" class="pui-button-arrows__icon pui-button-arrows__icon--left-start" />
+}
+@if (variant() === 'right-arrow') {
+    <pui-icon name="arrow-right" class="pui-button-arrows__icon pui-button-arrows__icon--right-start" />
+}
+<div class="pui-button-arrows__content">
+    <ng-content />
+</div>
+@if (variant() === 'left-arrow') {
+    <pui-icon name="arrow-left" class="pui-button-arrows__icon pui-button-arrows__icon--left-end" />
+}
+@if (variant() === 'right-arrow') {
+    <pui-icon name="arrow-right" class="pui-button-arrows__icon pui-button-arrows__icon--right-end" />
+}
