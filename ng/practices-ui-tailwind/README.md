@@ -67,6 +67,8 @@ Pin or close a tab directly, or open its menu to split or join groups. Drop a ta
 
 ## Adaptive layouts
 
+Keep search and filters visible beside `pui-toolbar`. Put related actions such as Grid and Table inside one `pui-toolbar-group` so they move into More together when space runs out. Bind `[checked]` on each action to keep its state visible in both places.
+
 Use `gap-x-action-gap` for independent actions. It follows `--space-action-gap` (12px in Classic, 16px in Nexplore, 20px in KTBE at the default root size). Use `gap-y-stack-gap` for wrapped rows. Joined controls and icon-to-label spacing stay separate.
 
 Set `--layout-alignment` on the theme root or a surrounding region. In a wide wizard, `center` (Classic and Nexplore) centers each step in an equal column. `stretch` (KTBE) moves the first and last steps closer to the edges and distributes the others evenly. The markers, labels and compact summary stay the same. Tabs, segmented controls and toggle groups size to their content independently of this setting.

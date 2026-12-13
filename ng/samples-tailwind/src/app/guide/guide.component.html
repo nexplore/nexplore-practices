@@ -147,38 +147,34 @@
                     </div>
                 }
                 @if (!workspaceOpen()) {
-                    <label class="finder"
-                        ><pui-icon name="search" /><input
-                            type="search"
-                            placeholder="Search"
-                            aria-label="Search features"
-                            [formField]="search"
-                    /></label>
-                }
-                @if (!workspaceOpen()) {
-                    <span class="filter pui-select-trigger">
-                        <select aria-label="Collection" [formField]="collection">
-                            @for (category of groups; track category) {
-                                <option [value]="category">{{ category === 'All' ? 'All groups' : category }}</option>
-                            }
-                        </select>
-                        <pui-icon name="chevron-down" />
-                    </span>
-                }
-                @if (!workspaceOpen()) {
-                    <div class="view-options">
+                    <div class="directory-controls">
+                        <label class="finder"
+                            ><pui-icon name="search" /><input
+                                type="search"
+                                placeholder="Search"
+                                aria-label="Search features"
+                                [formField]="search"
+                        /></label>
+                        <span class="filter pui-select-trigger">
+                            <select aria-label="Collection" [formField]="collection">
+                                @for (category of groups; track category) {
+                                    <option [value]="category">{{ category }}</option>
+                                }
+                            </select>
+                            <pui-icon name="chevron-down" />
+                        </span>
                         @if (touch()) {
                             <span class="count" role="status">{{ resultCount() }}</span>
-                            @if (!query() && visible().length) {
-                                <button class="summaries" [attr.aria-pressed]="summaries()" (click)="summaries.set(!summaries())">
-                                    {{ summaries() ? 'Less detail' : 'More detail' }}
-                                </button>
-                            }
                         }
-                        <div class="views" role="group" aria-label="Directory view">
-                            <button aria-label="Grid" title="Grid" [attr.aria-pressed]="cards()" (click)="cards.set(true)"><pui-icon name="collection" size="s" /></button>
-                            <button aria-label="Table" title="Table" [attr.aria-pressed]="!cards()" (click)="cards.set(false)"><pui-icon name="data" size="s" /></button>
-                        </div>
+                        <pui-toolbar titleKey="Directory view">
+                            <pui-toolbar-group label="View">
+                                <pui-toolbar-action label="Grid" icon="collection" [checked]="cards()" (triggered)="cards.set(true)" />
+                                <pui-toolbar-action label="Table" icon="data" [checked]="!cards()" (triggered)="cards.set(false)" />
+                            </pui-toolbar-group>
+                            @if (touch() && !query() && visible().length) {
+                                <pui-toolbar-action label="Descriptions" [checked]="summaries()" (triggered)="summaries.set(!summaries())" />
+                            }
+                        </pui-toolbar>
                     </div>
                 }
             </div>

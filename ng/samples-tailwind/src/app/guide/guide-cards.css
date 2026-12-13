@@ -74,21 +74,19 @@
         width: 1.65rem;
         height: 1.65rem;
     }
-    .view-options, .views {
-        display: flex;
-        align-items: center;
-        justify-content: end;
-        gap: var(--space-action-gap);
+    .directory-controls {
+        display: contents;
     }
-    .views button {
-        border-radius: var(--nav-item-radius);
-        padding-inline: 0;
-        min-width: var(--size-touch-min);
-        color: var(--muted-foreground);
+    .tools pui-toolbar {
+        flex: 0 1 calc(2 * var(--size-touch-min) + var(--space-action-gap));
+        justify-content: flex-end;
+        min-inline-size: var(--size-touch-min);
+        border: 0;
+        box-shadow: none;
+        background: transparent;
     }
-    .views button[aria-pressed='true'] {
-        color: var(--primary);
-        background: var(--nav-active-background);
+    :host([data-mode='touch']) .tools pui-toolbar {
+        flex: 1 1 18rem;
     }
     .extras {
         margin-inline-start: auto;
@@ -172,7 +170,6 @@
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
         gap: var(--space-stack-gap);
     }
-    .summaries { display: none; }
     .category {
         grid-column: 1 / -1;
         display: flex;
@@ -234,6 +231,9 @@
         line-height: 1.35;
         font-weight: 400;
         font-size: var(--text-size-sm);
+    }
+    .collection[data-summaries='false'] .feature small {
+        display: none;
     }
     .collection pui-icon {
         color: var(--muted-foreground);
