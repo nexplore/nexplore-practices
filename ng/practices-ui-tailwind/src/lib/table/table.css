@@ -272,11 +272,14 @@
             min-width: min(var(--size-touch-min), 15cqi);
         }
     }
-    .pui-table-empty {
-        @apply block p-3 text-center;
-    }
+    .pui-table-empty,
     .pui-table-loading {
-        @apply block;
+        @apply relative block p-3 text-center;
+        min-block-size: calc(1lh + 2 * --spacing(3));
+    }
+    .pui-table__busy,
+    .pui-grid-table__busy {
+        @apply pointer-events-none absolute top-1/2 left-1/2 z-10 size-9 min-h-0 -translate-1/2 rounded-full bg-surface p-0 text-primary shadow-sm;
     }
     .pui-table-status {
         @apply sr-only;

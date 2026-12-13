@@ -436,6 +436,13 @@ describe('pui-table', () => {
         expect(details[0].getAttribute('colspan')).toBe('2');
         expect(root.querySelector('tfoot td[data-column-id="name"]')?.textContent?.trim()).toBe('4 people');
 
+        fixture.componentInstance.busy.set(true);
+        await fixture.whenStable();
+        expect(root.querySelector('table')?.getAttribute('aria-busy')).toBe('true');
+        expect(root.querySelector('tr.pui-table__detail-row td')).toBe(details[0]);
+        expect(root.querySelector('pui-table > pui-table-loading')).not.toBeNull();
+
+        fixture.componentInstance.busy.set(false);
         fixture.componentInstance.people.set([]);
         await fixture.whenStable();
         expect(root.querySelector('.pui-table__state')?.textContent?.trim()).toBe('Nobody here');

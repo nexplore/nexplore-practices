@@ -33,8 +33,7 @@
         max-block-size: var(--pui-visible-height, 100dvh);
     }
     .pui-sheet > dialog::backdrop {
-        background: color-mix(in srgb, var(--primitive-neutral-950) 42%, transparent);
-        backdrop-filter: blur(3px);
+        background: var(--scrim);
     }
     .pui-sheet[data-inline='false'] > dialog > button:not(.pui-snap):first-of-type {
         @apply grid place-items-center size-10 rounded-full bg-muted hover:bg-surface-hover ms-auto mb-2;
