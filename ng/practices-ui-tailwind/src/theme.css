@@ -28,6 +28,7 @@
     --primitive-neutral-alpha-84: rgba(255, 255, 255, 0.84);
     --primitive-neutral-alpha-92: rgba(23, 30, 34, 0.92);
     --primitive-dark-alpha-84: rgba(14, 15, 17, 0.84);
+    --primitive-black-alpha-54: rgba(0, 0, 0, 0.54);
 
     --primitive-brand-400: #90d9bd;
     --primitive-shadow-panel: 0 1px 2px rgb(27 43 33 / 5%), 0 10px 28px -15px rgb(27 43 33 / 22%);
@@ -75,6 +76,7 @@
     --surface-inverse-hover: var(--primitive-neutral-900);
     --surface-inverse-overlay: var(--primitive-neutral-alpha-92);
     --overlay: var(--primitive-neutral-alpha-84);
+    --scrim: color-mix(in srgb, var(--primitive-neutral-950) 34%, transparent);
 
     /* Brand, secondary, accent, muted */
     --primary: var(--primitive-brand-500);
@@ -433,6 +435,7 @@
     --surface-inverse-hover: var(--primitive-neutral-200);
     --surface-inverse-overlay: var(--primitive-neutral-alpha-92);
     --overlay: var(--primitive-dark-alpha-84);
+    --scrim: var(--primitive-black-alpha-54);
 
     --primary: var(--primitive-brand-400);
     --primary-foreground: var(--primitive-neutral-950);
@@ -502,6 +505,7 @@
     --color-surface-inverse-hover: var(--surface-inverse-hover);
     --color-surface-inverse-overlay: var(--surface-inverse-overlay);
     --color-overlay: var(--overlay);
+    --color-scrim: var(--scrim);
 
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
