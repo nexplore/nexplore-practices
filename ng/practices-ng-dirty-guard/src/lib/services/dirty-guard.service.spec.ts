@@ -76,6 +76,18 @@ describe('PuiDirtyGuardService initial navigation', () => {
         expect(navigated).toBe(true);
     });
 
+    it('keeps an existing token-based guard when registering automatic dirty protection', async () => {
+        const existingGuard = jest.fn(() => false);
+        const { router, defaultDialogHandler } = await bootstrapApp({
+            userConfirmsDiscardingChanges: true,
+            existingGuard,
+        });
+
+        expect(await router.navigateByUrl('/test/b')).toBe(false);
+        expect(existingGuard).toHaveBeenCalledTimes(1);
+        expect(defaultDialogHandler).toHaveBeenCalledTimes(1);
+    });
+
     it('uses the configured dialog handler when the guard is created after initial navigation', async () => {
         // Arrange
         const { app, router, defaultDialogHandler, customOutletDialogHandler } = await bootstrapApp({
@@ -250,9 +262,10 @@ describe('PuiDirtyGuardService initial navigation', () => {
         pageHasUnsavedChanges = true,
         userConfirmsDiscardingChanges = false,
         useCustomOutletDialogHandler = false,
-        useCustomLazyOutletDialogHandler = useCustomOutletDialogHandler,
+        useCustomLazyOutletDialogHandler,
         disableLazyOutletGuard = false,
         initialPath = '/test/a',
+        existingGuard = (): boolean => true,
     }: {
         useBlockingInitialNavigation?: boolean;
         showGuardedOutletInitially?: boolean;
@@ -262,6 +275,7 @@ describe('PuiDirtyGuardService initial navigation', () => {
         useCustomLazyOutletDialogHandler?: boolean;
         disableLazyOutletGuard?: boolean;
         initialPath?: string;
+        existingGuard?: () => boolean;
     } = {}) {
         const host = document.createElement('pui-test-dirty-guard-app');
         hosts.push(host);
@@ -277,6 +291,7 @@ describe('PuiDirtyGuardService initial navigation', () => {
                 },
                 { provide: SHOW_GUARDED_OUTLET_INITIALLY, useValue: showGuardedOutletInitially },
                 { provide: PAGE_HAS_UNSAVED_CHANGES, useValue: pageHasUnsavedChanges },
+                { provide: 'existing-can-deactivate', useValue: existingGuard },
                 {
                     provide: OUTLET_DIALOG_HANDLER,
                     useValue: useCustomOutletDialogHandler ? customOutletDialogHandler : defaultDialogHandler,
@@ -286,7 +301,11 @@ describe('PuiDirtyGuardService initial navigation', () => {
                         {
                             path: 'test',
                             children: [
-                                { path: 'a', component: TestDirtyPageComponent },
+                                {
+                                    path: 'a',
+                                    component: TestDirtyPageComponent,
+                                    canDeactivate: ['existing-can-deactivate'],
+                                },
                                 { path: 'b', component: TestOtherPageComponent },
                                 {
                                     path: 'c',
@@ -310,7 +329,7 @@ describe('PuiDirtyGuardService initial navigation', () => {
                                         { provide: LAZY_OUTLET_GUARD_DISABLED, useValue: disableLazyOutletGuard },
                                         {
                                             provide: OUTLET_DIALOG_HANDLER,
-                                            useValue: useCustomLazyOutletDialogHandler
+                                            useValue: (useCustomLazyOutletDialogHandler ?? useCustomOutletDialogHandler)
                                                 ? customOutletDialogHandler
                                                 : defaultDialogHandler,
                                         },

@@ -1,0 +1,23 @@
+@layer components {
+    .pui-command-palette .pui-sheet[data-side='top'] > dialog {
+        @apply rounded-surface-lg mx-auto;
+        inline-size: min(36rem, 94%);
+        inset-block-start: 8dvh;
+        max-block-size: 84dvh;
+    }
+    .pui-command-palette input {
+        @apply w-full border border-input rounded-button p-3 mb-2;
+    }
+    .pui-command-palette [role='listbox'] {
+        @apply max-h-80 overflow-auto;
+    }
+    .pui-command-palette [role='option'] {
+        @apply flex items-center justify-between w-full px-3 min-h-touch-min rounded-button hover:bg-muted;
+    }
+    .pui-command-palette [aria-selected='true'] {
+        @apply bg-primary text-primary-foreground hover:bg-primary;
+    }
+    .pui-command-palette h3 {
+        @apply text-sm p-2 m-0 text-muted-foreground;
+    }
+}

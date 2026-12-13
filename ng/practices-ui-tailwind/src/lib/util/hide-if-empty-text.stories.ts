@@ -1,0 +1,89 @@
+import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { PuiHideIfEmptyTextDirective } from './hide-if-empty-text.directive';
+import { ComponentWithEntraceAnimation } from './hide-if-empty-text.stories.with-entrance-animation';
+
+type Args = {};
+
+const meta: Meta<Args> = {
+    title: 'PUI/hide-if-empty-text',
+    decorators: [
+        moduleMetadata({
+            imports: [PuiHideIfEmptyTextDirective, ComponentWithEntraceAnimation],
+        }),
+    ],
+    render: (args) => {
+        return {
+            props: {
+                ...args,
+                content: '',
+            },
+            template: `<div>
+                <textarea #text [value]="content" (input)="content = text.value" placeholder="Type here..." ></textarea>
+
+                <br/>
+                <p>Content goes here (always visible)</p>
+                <hr/>
+
+                <pre class="bg-primary text-white p-10" >{{content}}</pre>
+                <br/>
+                <p>Following content will only be visible if not empty</p>
+                <hr/>
+                <pre class="bg-success text-white p-10" puiHideIfEmptyText>{{content}}</pre>
+                </div>`,
+        };
+    },
+};
+
+export default meta;
+
+type Story = StoryObj<Args>;
+
+export const Basic: Story = {
+    args: {},
+};
+
+export const WithEntranceAnimation: Story = {
+    args: {},
+    render: (args) => {
+        return {
+            props: {
+                ...args,
+                show: true,
+            },
+            template: `
+            <div class="flex flex-col min-h-96 min-w-96 gap-4">
+                <button (click)="show = !show" class="p-6 bg-muted rounded-full cursor-pointer hover:shadow-inner transition-all border border-border">toggle content</button>
+                <p>Is empty: {{isEmpty}}</p>
+                <div puiHideIfEmptyText (emptyTextChange)="isEmpty = $event">
+
+                    <component-with-entrace-animation [show]="show"/>
+
+                </div>
+            </div>`,
+        };
+    },
+};
+
+export const WithEntranceAnimationAndNestedDirectives: Story = {
+    args: {},
+    render: (args) => {
+        return {
+            props: {
+                ...args,
+                show: true,
+            },
+            template: `
+            <div class="flex flex-col min-h-96 min-w-96 gap-4">
+                <button (click)="show = !show" class="p-6 bg-muted rounded-full cursor-pointer hover:shadow-inner transition-all border border-border">toggle content</button>
+                <p>Is child empty: {{isEmpty}}, Is parent empty: {{isParentEmpty}}</p>
+                <div puiHideIfEmptyText (emptyTextChange)="isParentEmpty = $event">
+                    <div puiHideIfEmptyText (emptyTextChange)="isEmpty = $event">
+
+                        <component-with-entrace-animation [show]="show"/>
+
+                    </div>
+                </div>
+            </div>`,
+        };
+    },
+};

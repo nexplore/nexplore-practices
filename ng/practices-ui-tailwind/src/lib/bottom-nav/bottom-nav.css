@@ -1,0 +1,30 @@
+@layer components {
+    .pui-bottom-nav > nav {
+        @apply flex bg-surface border-t border-border py-1;
+        padding-block-end: calc(0.25rem + env(safe-area-inset-bottom));
+    }
+    .pui-bottom-nav > nav > :is(a, button) {
+        @apply flex flex-auto flex-col min-h-14 min-w-0 items-center justify-center px-0.5 py-1 text-center text-xs font-medium text-muted-foreground;
+        overflow-wrap: anywhere;
+    }
+    .pui-bottom-nav > nav > button,
+    .pui-bottom-nav > nav > a > .pui-nav-caption {
+        @apply relative flex flex-col items-center gap-1 max-w-full;
+    }
+    .pui-bottom-nav > nav > a > .pui-nav-caption > small {
+        @apply absolute top-0 rounded-full bg-primary text-primary-foreground px-1;
+        inset-inline-start: calc(50% + 0.5rem);
+    }
+    .pui-bottom-nav > nav > :is(a, button) .pui-icon {
+        @apply w-12 h-7 py-1 rounded-full;
+    }
+    .pui-bottom-nav > nav > a[aria-current='page'] {
+        @apply bg-transparent text-primary font-semibold shadow-none;
+    }
+    .pui-bottom-nav > nav > a[aria-current='page'] .pui-icon {
+        background: var(--accent-strong);
+    }
+    .pui-bottom-nav > nav > button:hover {
+        @apply bg-muted rounded-button;
+    }
+}

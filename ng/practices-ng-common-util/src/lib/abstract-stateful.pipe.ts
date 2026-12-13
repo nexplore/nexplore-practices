@@ -32,6 +32,8 @@ export abstract class AbstractStatefulPipe<TResult, TInput = any, TArgs extends 
             !args.every((arg, i) => arg === this._previousArgs?.[i])
         ) {
             try {
+                this.currentSubscription?.unsubscribe();
+                this.currentSubscription = undefined;
                 this._previousInput = value;
                 this._previousArgs = args;
                 const awaitable = this.transformAsync(value, ...(args as any));
@@ -50,7 +52,6 @@ export abstract class AbstractStatefulPipe<TResult, TInput = any, TArgs extends 
                 }
 
                 if (observable) {
-                    this.currentSubscription?.unsubscribe();
                     this.currentSubscription = new Subscription();
 
                     this.currentSubscription.add(observable.subscribe((result) => this._setResult(result)));

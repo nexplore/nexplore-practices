@@ -1,0 +1,31 @@
+@layer components {
+    .pui-split-frame {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+    .pui-split-frame > aside,
+    .pui-split-frame > main {
+        @apply p-4;
+        overflow: auto;
+    }
+    .pui-split-frame > aside {
+        @apply bg-surface-subtle;
+    }
+    @container (width < 37.5rem) {
+        .pui-split-frame {
+            display: block;
+        }
+        .pui-split-shell[data-detail='true'] > .pui-split-frame > aside,
+        .pui-split-shell[data-detail='false'] > .pui-split-frame > main {
+            display: none;
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .pui-split-shell[data-detail='true'] > .pui-split-frame > main {
+            @apply transition-transform;
+            @starting-style {
+                transform: translateX(10%);
+            }
+        }
+    }
+}

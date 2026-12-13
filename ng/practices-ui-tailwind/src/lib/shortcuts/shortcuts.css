@@ -1,0 +1,8 @@
+@layer components {
+    .pui-shortcut-help-dialog dl {
+        @apply grid grid-cols-2 gap-3 py-4;
+    }
+    .pui-shortcut-help-dialog kbd {
+        @apply rounded-md p-1 bg-muted;
+    }
+}

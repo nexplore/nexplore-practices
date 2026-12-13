@@ -1,0 +1,37 @@
+@layer components {
+    .pui-mobile-shell {
+        display: block;
+        container-type: inline-size;
+        min-inline-size: 0;
+    }
+    .pui-mobile-frame > header {
+        @apply bg-surface px-5 py-4 font-semibold text-lead border-b border-border;
+    }
+    .pui-mobile-frame {
+        display: grid;
+        block-size: var(--mobile-shell-height, 100dvh);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        padding-block-start: env(safe-area-inset-top);
+    }
+    .pui-mobile-frame > main {
+        @apply bg-surface-subtle;
+        min-inline-size: 0;
+        overflow: auto;
+    }
+    @container (width >= 56.25rem) {
+        .pui-mobile-frame {
+            grid-template-columns: auto 1fr;
+            grid-template-rows: auto minmax(0, 1fr);
+        }
+        .pui-mobile-frame > header {
+            grid-column: span 2;
+        }
+        .pui-mobile-frame > .pui-bottom-nav {
+            grid-row: 2;
+            grid-column: 1;
+        }
+        .pui-mobile-frame > .pui-bottom-nav > nav {
+            flex-direction: column;
+        }
+    }
+}
