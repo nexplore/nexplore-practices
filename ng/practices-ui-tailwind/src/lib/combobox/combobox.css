@@ -1,8 +1,14 @@
 /* Combobox and its panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-combobox {
-        @apply bg-surface min-h-control pr-control border-input focus-within:outline-ring flex w-full flex-wrap items-center gap-1 rounded-field border border-solid pl-4 focus-within:outline-1;
+        @apply bg-surface min-h-control pr-control border-input flex w-full flex-wrap items-center gap-1 rounded-field border border-solid pl-field-start focus-within:outline-1;
         border-bottom-width: max(1px, var(--field-edge-width));
+    }
+    .pui-form-field__control[data-filled='false'] > .pui-combobox:not([data-invalid]) {
+        padding-left: var(--field-empty-padding);
+    }
+    .pui-combobox > [ngCombobox] {
+        box-shadow: none;
     }
     .pui-combobox[data-invalid='true'] {
         @apply border-destructive border-l-control-invalid;

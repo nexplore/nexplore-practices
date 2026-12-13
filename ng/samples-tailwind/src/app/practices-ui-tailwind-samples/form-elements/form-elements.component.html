@@ -13,7 +13,7 @@
                 <label puiLabel>Company</label>
                 <input puiInput autocomplete="organization" [formField]="fields.company" />
             </pui-form-field>
-            <div class="flex flex-wrap gap-stack-gap">
+            <div class="flex flex-wrap gap-y-stack-gap gap-x-action-gap">
                 <button puiButton type="submit" variant="primary">Create badge</button>
                 <button puiButton type="button" (click)="reset()">Reset</button>
             </div>
@@ -31,7 +31,7 @@
             </div>
         </div>
         @if (ready()) {
-            <div class="flex flex-wrap gap-stack-gap">
+            <div class="flex flex-wrap gap-y-stack-gap gap-x-action-gap">
                 <button puiButton (click)="ready.set(false)">Edit badge</button>
                 <button puiButton (click)="reset()">Start over</button>
             </div>

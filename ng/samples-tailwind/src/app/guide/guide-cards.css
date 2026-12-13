@@ -20,7 +20,6 @@
         margin-inline: auto;
     }
     .mast .frame,
-    .mode,
     .brand,
     .extras,
     .tools,
@@ -43,7 +42,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.91em;
+        font-size: var(--text-size-sm);
         font-weight: 550;
         padding-inline: 0.85rem;
         border-radius: var(--button-radius);
@@ -75,25 +74,21 @@
         width: 1.65rem;
         height: 1.65rem;
     }
-    .mode {
-        gap: 0.375rem;
-        padding-inline: 0.5rem;
-        color: var(--muted-foreground);
-    }
     .view-options, .views {
         display: flex;
         align-items: center;
         justify-content: end;
-        gap: 0.25rem;
+        gap: var(--space-action-gap);
     }
     .views button {
+        border-radius: var(--nav-item-radius);
         padding-inline: 0;
         min-width: var(--size-touch-min);
         color: var(--muted-foreground);
     }
     .views button[aria-pressed='true'] {
         color: var(--primary);
-        background: var(--accent-strong);
+        background: var(--nav-active-background);
     }
     .extras {
         margin-inline-start: auto;
@@ -101,6 +96,7 @@
     }
     .theme-trigger {
         gap: var(--space-stack-gap);
+        min-width: 2.75rem;
     }
     .swatch {
         inline-size: 1.125rem;
@@ -123,24 +119,20 @@
     }
     .theme-menu div > span {
         display: block;
-        padding: 0.625rem 0.75rem 0.375rem;
+        padding: 0.5rem 0.75rem 0.25rem;
         color: var(--muted-foreground);
         font-size: 0.8125rem;
     }
     .theme-menu button {
         width: 100%;
-    }
-    .theme-menu button:focus-visible {
-        outline: 2px solid var(--ring);
-        outline-offset: -2px;
-        box-shadow: none;
+        justify-content: flex-start;
+        font-weight: 400;
     }
     .theme-menu button pui-icon {
         margin-inline-start: auto;
     }
     .theme-menu button[aria-checked='true'] {
-        color: var(--primary);
-        background: var(--muted);
+        font-weight: 600;
     }
     @container (width < 56rem) {
         .theme-trigger {
@@ -157,7 +149,7 @@
         align-items: center;
         border-radius: var(--radius-size-surface-lg);
         min-height: clamp(10rem, 15cqi, 13rem);
-        padding: 2rem;
+        padding: var(--space-section-gap);
         background: var(--muted) url('./hills.svg') right bottom / auto 100% no-repeat;
         color: var(--foreground);
     }
@@ -191,7 +183,7 @@
         color: var(--muted-foreground);
     }
     .collection h2 {
-        font-size: 1.23rem;
+        font-size: var(--text-size-h5);
         font-weight: 700;
         margin: 0;
         letter-spacing: -0.035em;
@@ -199,7 +191,7 @@
     }
     .collection h2 small {
         font-weight: 500;
-        font-size: 0.85rem;
+        font-size: var(--text-size-sm);
         letter-spacing: 0;
     }
     .collection article {
@@ -207,7 +199,7 @@
         align-items: center;
         grid-template-columns: minmax(0, 1fr) auto;
         background: var(--surface);
-        padding: 0.5rem;
+        padding: var(--space-stack-gap);
         scroll-margin-block-end: 6rem;
         border-radius: var(--radius-size-surface-md);
         box-shadow: var(--elevation-panel);
@@ -217,8 +209,8 @@
         align-items: start;
         justify-content: space-between;
         min-width: 0;
-        min-height: 4.5rem;
-        padding: 0.5rem;
+        min-height: calc(var(--size-touch-min) + 1.5rem);
+        padding: var(--space-stack-gap);
         overflow-wrap: anywhere;
         text-align: start;
         white-space: normal;
@@ -232,7 +224,7 @@
     .feature strong {
         display: block;
         letter-spacing: -0.02em;
-        font-size: 1.06rem;
+        font-size: var(--text-size-base);
         font-weight: 680;
         color: var(--surface-foreground);
     }
@@ -241,7 +233,7 @@
         color: var(--muted-foreground);
         line-height: 1.35;
         font-weight: 400;
-        font-size: 0.91rem;
+        font-size: var(--text-size-sm);
     }
     .collection pui-icon {
         color: var(--muted-foreground);

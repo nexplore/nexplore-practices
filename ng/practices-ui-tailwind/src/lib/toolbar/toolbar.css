@@ -1,9 +1,11 @@
 @layer components {
     .pui-toolbar {
+        column-gap: var(--space-action-gap);
         @apply relative flex items-center overflow-hidden rounded-surface-md bg-surface border border-border;
         box-shadow: var(--elevation-panel);
     }
     .pui-toolbar-probes {
+        column-gap: inherit;
         @apply invisible absolute flex w-max;
     }
     .pui-toolbar button,

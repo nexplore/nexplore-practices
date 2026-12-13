@@ -18,17 +18,17 @@
             [attr.aria-describedby]="group.groupName() + '-error'"
         />
         <div
-            class="relative box-border inline-block size-choice rounded-full peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring peer-checked:[&_.check-target]:opacity-100"
+            class="pointer-events-none relative box-border inline-block size-choice rounded-full peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring peer-checked:[&_.check-target]:opacity-100"
         >
             <div
                 class="absolute left-0 top-0 box-border h-full w-full rounded-full border"
                 [class.border-destructive]="group.displayAsInvalid()"
-                [class.border-border-muted]="!group.displayAsInvalid()"
+                [class.border-choice-border]="!group.displayAsInvalid()"
                 [class.bg-muted]="group.disabled()"
                 [class.opacity-50]="group.disabled()"
             ></div>
             <div
-                class="check-target absolute inset-1/4 box-border rounded-full bg-primary opacity-0 transition-all duration-150 ease-in-out"
+                class="check-target absolute box-border rounded-full bg-choice-mark opacity-0 transition-all duration-150 ease-in-out"
                 [class.!opacity-50]="group.disabled() && checked()"
             ></div>
         </div>

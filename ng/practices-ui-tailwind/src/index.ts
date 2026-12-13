@@ -2,6 +2,9 @@
  * Public API Surface of practices-ui-tailwind
  */
 export * from './lib/navigation-core/navigation-core';
+export * from './lib/change-review/drafts';
+export * from './lib/change-review/diff';
+export * from './lib/change-review/change-review';
 export * from './lib/feedback/contracts';
 export * from './lib/feedback/controller';
 export * from './lib/feedback/providers';

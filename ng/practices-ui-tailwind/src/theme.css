@@ -125,6 +125,7 @@
         'Apple Color Emoji', 'Segoe UI Emoji';
 
     --text-size-2xs: 0.75rem;
+    --text-size-touch-input: 1rem;
     --text-size-xs: 0.8125rem;
     --text-size-sm: 0.875rem;
     --text-size-caption: 1rem;
@@ -173,10 +174,13 @@
     --space-card-padding: 1.5rem;
     --layout-alignment: center;
     --space-stack-gap: 0.5rem;
+    --space-action-gap: 1rem;
     --size-touch-min: 2.75rem;
     --workspace-action-size: var(--size-touch-min);
     --workspace-tab-padding: 0.75rem;
     --workspace-padding: 1rem;
+    --workspace-tab-size: var(--size-touch-min);
+    --workspace-divider: var(--border);
 
     /* Radius */
     --radius-size-surface-sm: 0.25rem;
@@ -187,6 +191,14 @@
     --elevation-control: 0 2px 3px var(--primitive-shadow-soft);
     --elevation-focus: 0 0 0 2px var(--surface);
     --selection-width: 3px;
+    --nav-item-radius: var(--radius-size-surface-sm);
+    --nav-item-size: var(--text-size-sm);
+    --nav-item-weight: 500;
+    --nav-item-inset: 0.25rem;
+    --nav-active-weight: 600;
+    --nav-active-background: var(--accent-strong);
+    --nav-active-stripe: var(--selection-width);
+    --nav-width: 13rem;
     --motion-layout: var(--duration-normal) cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Shadows */
@@ -219,6 +231,7 @@
     --button-primary: var(--primary);
     --button-primary-foreground: var(--primary-foreground);
     --button-primary-border: var(--primary);
+    --button-primary-image: linear-gradient(to bottom, color-mix(in srgb, var(--button-primary-foreground) 8%, transparent), transparent);
     --button-default: var(--surface);
     --button-default-foreground: var(--foreground);
     --button-default-border: var(--input);
@@ -231,10 +244,41 @@
     --field-radius: var(--radius-size-surface-sm);
     --choice-size: 1.5rem;
     --choice-radius: var(--field-radius);
+    --choice-border: var(--border-muted);
+    --choice-mark: var(--primary);
+    --checkbox-mark-inset: 0;
+    --checkbox-icon-display: grid;
+    --radio-mark-inset: 25%;
     --field-edge-width: 0px;
+    --field-focus-offset: 2px;
+    --field-focus-shadow: var(--elevation-focus);
+    --field-focus-color: var(--ring);
+    --field-padding-start: 1rem;
+    --field-empty-padding: var(--field-padding-start);
+    --field-filled-edge: 1px;
+    --field-empty-border: var(--input);
+    --tab-radius: 0;
+    --tab-padding: var(--space-cell-x);
+    --tab-gap: var(--space-stack-gap);
+    --tab-list-inset: 0;
+    --tab-size: var(--size-touch-min);
+    --tab-text-size: var(--text-size-sm);
+    --tab-color: var(--muted-foreground);
+    --tab-active-background: transparent;
+    --tab-active-color: var(--foreground);
+    --tab-active-weight: 600;
+    --tab-indicator: var(--primary);
+    --table-heading-background: var(--surface-subtle);
+    --table-heading-color: var(--muted-foreground);
+    --table-heading-size: var(--text-size-sm);
+    --table-heading-weight: 600;
+    --table-divider: var(--border-subtle);
+    --table-hover: color-mix(in srgb, var(--primary) 6%, var(--surface));
+    --table-selected: color-mix(in srgb, var(--primary) 16%, var(--surface));
 
     --control-button-hover: var(--surface-hover);
     --control-button-inverted: var(--secondary);
+    --control-button-inverted-color: var(--secondary-foreground);
     --control-button-inverted-hover: var(--secondary-hover);
     --control-invalid-border-width: 6px;
     --control-icon-padding: 0.5rem;
@@ -277,11 +321,30 @@
     --space-stack-gap: 0.75rem;
 }
 
-:root[data-experience='desktop'] {
+:root:where(:not([data-experience='touch'])) {
+    --radius-size-surface-md: 0.25rem;
+    --radius-size-surface-lg: 0.375rem;
+    --button-radius: 0.25rem;
+    --choice-size: 1rem;
+    --field-padding-start: 0.625rem;
+    --workspace-tab-size: 2rem;
+    --selection-width: 2px;
+    --text-size-xs: 0.75rem;
+    --text-size-sm: 0.8125rem;
+    --text-size-caption: 0.8125rem;
+    --text-size-lead: 0.9375rem;
+    --text-size-h6: 0.9375rem;
+    --text-size-h5: 1rem;
+    --text-size-h4: 1.125rem;
+    --text-size-h3: 1.25rem;
+    --text-size-h2: 1.375rem;
+    --text-size-h1: clamp(1.5rem, 3vw, 2rem);
+    --space-section-gap: 1rem;
+    --space-action-gap: 0.75rem;
     --size-touch-min: 1.625rem;
     --text-size-base: 0.8125rem;
     --workspace-action-size: 1.25rem;
-    --workspace-tab-padding: 0.375rem;
+    --workspace-tab-padding: 0.5rem;
     --workspace-padding: 0.5rem;
     --line-height-base: 1.4;
     --space-control: 1.75rem;
@@ -297,6 +360,19 @@
     --motion-layout: var(--duration-fast) ease-out;
 }
 
+@media (pointer: coarse) {
+    :root:where(:not([data-experience='touch'])) {
+        --size-touch-min: 2.75rem;
+        --space-control: 2.75rem;
+        --button-size-sm: var(--size-touch-min);
+        --workspace-action-size: var(--size-touch-min);
+        --workspace-tab-size: var(--size-touch-min);
+        --space-cell-y: 0.5rem;
+        --text-size-base: 0.875rem;
+    }
+}
+
+:root[data-density='comfortable'],
 [data-density='comfortable'] {
     --space-control: 3.75rem;
     --space-control-padding-x: 1.375rem;
@@ -309,6 +385,7 @@
     --button-padding-y: 0.5rem;
 }
 
+:root[data-density='compact'],
 [data-density='compact'] {
     --space-control: 2.5rem;
     --space-control-padding-x: 0.75rem;
@@ -326,16 +403,16 @@
    ============================================================================= */
 .dark,
 [data-theme='dark'] {
-    --primitive-neutral-100: #fff4e7;
-    --primitive-neutral-200: #ffdbac;
-    --primitive-neutral-300: #cfc1b7;
-    --primitive-neutral-400: #b4a298;
-    --primitive-neutral-600: #746056;
-    --primitive-neutral-700: #514035;
-    --primitive-neutral-800: #382e29;
-    --primitive-neutral-900: #292321;
-    --primitive-neutral-950: #191616;
-    --primitive-brand-400: #ffb560;
+    --primitive-neutral-100: #e8ecef;
+    --primitive-neutral-200: #d9dfe3;
+    --primitive-neutral-300: #bec7cd;
+    --primitive-neutral-400: #a1acb5;
+    --primitive-neutral-600: #58636e;
+    --primitive-neutral-700: #39434c;
+    --primitive-neutral-800: #2a333b;
+    --primitive-neutral-900: #1e252b;
+    --primitive-neutral-950: #161b20;
+    --primitive-brand-400: #85dbbd;
     --primitive-destructive-400: #ff9a96;
     --primitive-destructive-500: #ffb3ae;
     --primitive-success-400: #87cf91;
@@ -473,6 +550,9 @@
     --color-button-default-border: var(--button-default-border);
     --color-control-button-hover: var(--control-button-hover);
     --color-control-button-inverted: var(--control-button-inverted);
+    --color-control-button-inverted-foreground: var(--control-button-inverted-color);
+    --color-choice-border: var(--choice-border);
+    --color-choice-mark: var(--choice-mark);
     --color-control-button-inverted-hover: var(--control-button-inverted-hover);
 
     /* Breakpoints */
@@ -529,6 +609,7 @@
 
     /* Spacing */
     --spacing-control: var(--space-control);
+    --spacing-field-start: var(--field-padding-start);
     --spacing-control-inset: var(--space-control-inset);
     --spacing-control-padding-x: var(--space-control-padding-x);
     --spacing-control-padding-y: var(--space-control-padding-y);
@@ -548,6 +629,7 @@
     --spacing-cell-y: var(--space-cell-y);
     --spacing-card-padding: var(--space-card-padding);
     --spacing-stack-gap: var(--space-stack-gap);
+    --spacing-action-gap: var(--space-action-gap);
     --spacing-touch-min: var(--size-touch-min);
 
     /* Radius */

@@ -49,7 +49,7 @@
         outline-offset: -2px;
     }
     .pui-wizard-shell > footer {
-        @apply flex items-center flex-wrap gap-2 pt-4 border-t border-border;
+        @apply flex items-center flex-wrap gap-y-2 gap-x-action-gap pt-4 border-t border-border;
     }
     .pui-wizard-shell > footer > button[data-part] {
         @apply inline-flex items-center justify-center gap-2 rounded-button px-control-padding-x min-h-touch-min font-medium hover:bg-muted disabled:opacity-60;

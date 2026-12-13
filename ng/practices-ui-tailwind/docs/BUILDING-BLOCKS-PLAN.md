@@ -1,5 +1,7 @@
 # Building Blocks & Composable Shell Plan
 
+This is the original design plan, not an inventory of shipped APIs. See the [library guide](../README.md) for current examples and [theming](../THEMING.md) for the available presets.
+
 Roadmap to decouple `@nexplore/practices-ui-tailwind` from single-product portal assumptions and turn it into a composable, general-purpose Angular 22 + Tailwind 4 UI toolkit covering common and specialized app shells, navigation, mobile, and power-user desktop workflows.
 
 **Design principle (matching the 3-layer table architecture):**
@@ -55,7 +57,7 @@ Every shell shares a **headless `ShellCore`** (signal state for open/collapsed r
 | **Drawer / sheet nav** | `<pui-topnav-shell>` + `<pui-sheet side="start">` | Hidden navigation triggered by menu button; focus trap, Escape/backdrop/swipe-to-close | Same across breakpoints (ideal for focused/content-first apps) |
 | **Split view / Master-detail** | `<pui-split-shell>` + `<pui-split-master>` + `<pui-split-detail>` | Persistent list pane beside detail pane; optional resizable divider and URL-synced selection | `< md` -> single-pane stack (list -> detail with back button transition) |
 | **Multi-pane / Resizable panes** | `<pui-pane-group orientation="horizontal\|vertical">` + `<pui-pane>` + `<pui-pane-handle>` | Arbitrary nested splits, min/max/collapsible constraints, keyboard resize (`Arrow`/`Home`/`End`), persisted ratios | `< md` -> collapses secondary panes into tabs or bottom/side sheets |
-| **Workspace with tabs (power user)** | `<pui-workspace-shell>` + `<pui-tab-strip>` + `<pui-pane-group>` | Closable/reorderable/pinned document tabs, dirty indicators, split-pane drop targets, quick switcher | `< md` -> single active tab + tab switcher sheet |
+| **Workspace with tabs (power user)** | `<pui-workspace-shell>` with `[(layout)]` | Closable/reorderable/pinned document tabs, dirty indicators and nested split targets | Narrow layout: single active tab and document switcher |
 | **Full-screen / Kiosk** | `<pui-fullscreen-shell>` | Zero-chrome `100dvh` viewport (`safe-area` aware), optional floating HUD/exit control, Escape guard | Viewport-native across all sizes |
 | **Docs layout with TOC** | `<pui-docs-shell>` + `<pui-sidebar>` + `<pui-shell-main>` + `<pui-toc>` | 3-column reading layout (nav tree, prose max-width, sticky "On this page" scroll-spy TOC) | `< xl` -> TOC moves to collapsible disclosure above article; `< md` -> sidebar moves to drawer |
 | **Wizard / Stepper shell** | `<pui-wizard-shell>` + `<pui-stepper>` + `<pui-shell-main>` + `<pui-action-bar>` | Focused header (progress/exit), step indicator (sidebar or top), validated step outlet, sticky back/next footer | `< md` -> compact progress bar header + sticky bottom action bar |
@@ -121,7 +123,7 @@ A single signal-based tree model shared by every navigation renderer:
 | **Multi-select with range / Shift** | `SelectionCore` extension (`puiRangeSelect`) | `Shift+Click` / `Shift+Arrow` range selection, `Ctrl/Cmd+Click` toggle, `Ctrl/Cmd+A` select-all; shared by tables, lists, and grids |
 | **Inline editing** | `<pui-inline-edit>` + `[puiEditableCell]` | Click/Enter/F2 to activate Signal Forms control in place, Enter/blur commits, Escape reverts, async save busy/error states |
 | **Toasts & notification center** | `PuiToastService` + `<pui-toaster>` + `<pui-notification-center>` | Stackable auto-dismiss toasts (pause on hover/focus, undo action, `aria-live`) + persistent inbox drawer with read/unread, grouping, clear-all |
-| **Density setting** | `data-density="compact\|comfortable\|spacious"` token layer | Pure CSS variable scaling (`--spacing-control`, `--spacing-cell`, `--text-control`) scoped to `:root` or any subtree — zero component branching |
+| **Density setting** | Theme defaults and `data-density="compact\|comfortable"` | CSS spacing tokens and coarse-pointer target sizes independent of shell layout |
 | **Split buttons** | `<pui-split-button>` | Primary action button paired with adjacent dropdown trigger sharing height/border tokens, separate accessible labels |
 | **Toolbar overflow** | `<pui-toolbar>` + `[puiToolbarOverflow]` | `ResizeObserver` measures items and moves overflowing actions into a trailing `"more"` dropdown menu automatically, preserving keyboard navigation |
 
@@ -185,5 +187,5 @@ Each phase is independently shippable and keeps all lint, Stylelint, unit, schem
 4. **Form-field stacked default:** `pui-form-field` defaults to a stacked label. The floating label and the optional badge become a composable variant (`labelPlacement`), configurable globally through `providePracticesTailwind({ forms })`.
 5. **Container-query shells:** Shells use container queries (CSS `@container`) by default.
 6. **Data-first navigation:** `NavigationCore` takes `NavNode[]` first. `fromRouterConfig(routes)` is an optional adapter.
-7. **Workspace v1 scope:** Workspace v1 has resizable nested splits and reorderable, closable, and pinned tabs. The layout tree must be serializable. Drag-to-dock comes later.
+7. **Workspace:** A serializable layout tree holds nested splits and tab groups. Tabs support pinning, closing, reordering and drag-to-dock. The application owns document state.
 8. **Dedicated `add-shell` schematic:** A dedicated `add-shell` schematic scaffolds shells. `ng add --shell=<sidebar|topnav|none>` only delegates to `add-shell`, with no duplicated logic.

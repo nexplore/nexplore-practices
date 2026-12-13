@@ -9,6 +9,9 @@ type PublicPart = Extract<
 >;
 
 export const componentIndex = {
+    PuiChangeItemComponent: 'Bulk review',
+    PuiChangeSetComponent: 'Bulk review',
+    PuiDiffComponent: 'Bulk review',
     PuiActionBarComponent: 'Action bar',
     PuiAddTitleIfEllipsisDirective: 'Tooltip',
     PuiBadgeComponent: 'Badge',

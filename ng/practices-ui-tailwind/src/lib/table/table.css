@@ -72,9 +72,10 @@
     .pui-header-cell {
         @apply border-border bg-surface-subtle relative border-b px-cell-x py-cell-y text-left align-middle leading-tight text-sm font-medium;
         padding-block: max(var(--space-control-inset), var(--space-cell-y));
-        color: var(--muted-foreground);
-        font-size: var(--text-size-sm);
-        font-weight: 600;
+        background-color: var(--table-heading-background);
+        color: var(--table-heading-color);
+        font-size: var(--table-heading-size);
+        font-weight: var(--table-heading-weight);
     }
     [data-column-id='__actions']:has(.pui-toolbar) {
         padding-block: 0;
@@ -149,13 +150,14 @@
     .pui-row[data-clickable]:hover,
     .pui-row[data-selectable]:hover,
     [data-row-hover] .pui-row:hover {
-        background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+        background: var(--table-hover);
     }
     .pui-row[data-state='selected'], [data-row-hover] .pui-row[data-state='selected']:hover {
-        background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+        background: var(--table-selected);
     }
     .pui-cell {
         @apply border-border-subtle border-b px-cell-x py-cell-y align-middle leading-normal;
+        border-bottom-color: var(--table-divider);
         padding-block: max(calc(1.5 * var(--spacing)), var(--space-cell-y));
     }
     :is(.pui-grid-table__body, .pui-table__body) > .pui-row:last-child > .pui-cell {
@@ -211,7 +213,7 @@
 
     /* Toolbar, column menu, pagination and states */
     .pui-table-toolbar {
-        @apply flex flex-wrap items-center gap-2 pb-3;
+        @apply flex flex-wrap items-center gap-y-2 gap-x-action-gap pb-3;
     }
     .pui-table-toolbar .pui-column-visibility-menu {
         margin-inline-start: auto;

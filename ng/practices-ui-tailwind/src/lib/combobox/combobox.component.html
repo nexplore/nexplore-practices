@@ -33,7 +33,7 @@
         class="text-surface-foreground placeholder:text-muted-foreground flex-1 bg-transparent outline-none"
         [class.min-w-16]="!!inputText()"
         [class.min-w-2]="!inputText()"
-        [class.h-control]="!multiple() || !selectedItems().length"
+        [class.self-stretch]="!multiple() || !selectedItems().length"
         [attr.id]="inputId()"
         [attr.placeholder]="inputPlaceholder()"
         [attr.aria-describedby]="describedBy()"
@@ -51,7 +51,7 @@
         ngCombobox
         #combobox="ngCombobox"
         class="text-surface-foreground flex min-w-16 flex-1 cursor-pointer items-center outline-none"
-        [class.h-control]="!multiple() || !selectedItems().length"
+        [class.self-stretch]="!multiple() || !selectedItems().length"
         [class.text-muted-foreground]="!selectedItems().length"
         [attr.id]="inputId()"
         [attr.aria-describedby]="describedBy()"

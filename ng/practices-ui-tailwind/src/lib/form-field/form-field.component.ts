@@ -15,10 +15,10 @@ import { toValidationMessages } from './validation-messages';
 const iconContainerDefaultClassName = 'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center rounded-r-field';
 const iconDefaultClassName = 'size-5 mx-3';
 const iconFilledClassName = 'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
-const iconInvertedClassName = 'bg-control-button-inverted fill-secondary-foreground text-secondary-foreground';
+const iconInvertedClassName = 'bg-control-button-inverted fill-current text-control-button-inverted-foreground';
 
 const overlayTextDefaultClassName =
-    'pr-control pl-4 h-control border rounded-field w-full flex items-center pointer-events-none cursor-default absolute top-0';
+    'pr-control pl-field-start h-control border rounded-field w-full flex items-center pointer-events-none cursor-default absolute top-0';
 const overlayTextInvalidClassName = 'border-destructive border-l-control-invalid';
 const overlayTextValidClassName = 'border-input';
 const overlayTextDisabledClassName = 'bg-muted';
@@ -108,6 +108,10 @@ export class PuiFormFieldComponent {
     private readonly _clearable = toSignal(this._formFieldService.clearable$, { requireSync: true });
     private readonly _overlayText = toSignal(this._formFieldService.overlayText$, { requireSync: true });
     private readonly _value = this._formFieldService.valueSignal;
+    protected readonly filled = computed(() => {
+        const value = this._value();
+        return Array.isArray(value) ? value.length > 0 : value != null && value !== '';
+    });
     private readonly _placeholder = toSignal(this._formFieldService.placeholder$);
     private readonly _labelAsPlaceholder = toSignal(this._formFieldService.labelAsPlaceholder$, { requireSync: true });
 

@@ -104,6 +104,18 @@ function type(input: HTMLInputElement, text: string) {
 }
 
 describe('PuiFormFieldComponent', () => {
+    it('tracks the filled state on edits and model resets', async () => {
+        const { fixture, input, host } = await render();
+        const control = input.closest('.pui-form-field__control');
+        expect(control?.getAttribute('data-filled')).toBe('false');
+        type(input, 'Bern');
+        await settle(fixture);
+        expect(control?.getAttribute('data-filled')).toBe('true');
+        host.model.set({ name: '', nickname: '' });
+        await settle(fixture);
+        expect(control?.getAttribute('data-filled')).toBe('false');
+    });
+
     it('defaults to stacked label placement with visible label and no optional badge', async () => {
         const { field, input, label, optional } = await render();
 

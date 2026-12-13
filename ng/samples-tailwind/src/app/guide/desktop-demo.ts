@@ -53,7 +53,7 @@ import {
     template: `
         @switch (path) {
             @case ('workspace') {
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-y-2 gap-x-action-gap">
                     <strong class="me-auto">Workshop invitation</strong>
                     @for (title of closed(); track title) {
                         <button puiButton (click)="reopen(title)">Open {{ title }}</button>
@@ -76,7 +76,7 @@ import {
                                     <textarea class="min-h-24 w-full min-w-0 resize-none rounded-field border border-input bg-surface p-2 font-normal [field-sizing:content]" [formField]="tab.id === 'Agenda' ? fields.Agenda : fields.Welcome"></textarea>
                                 </label>
                                 @if (tab.dirty) {
-                                    <div class="flex flex-wrap items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-y-2 gap-x-action-gap">
                                         <button puiButton variant="primary" (click)="apply(tab.id)">Keep changes</button>
                                         <button puiButton (click)="revert(tab.id)">Revert</button>
                                     </div>
@@ -178,7 +178,7 @@ import {
                 <div puiEditableCell>Document title <pui-inline-edit value="Workspace guide" /></div>
             }
             @case ('notification-center') {
-                <div class="flex items-center gap-stack-gap">
+                <div class="flex items-center gap-y-stack-gap gap-x-action-gap">
                     <button puiButton (click)="center.service.show('Guide saved', { group: 'Documents' })">
                         Save guide</button
                     ><pui-notification-center #center />

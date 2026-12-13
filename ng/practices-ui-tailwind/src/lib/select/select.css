@@ -32,11 +32,16 @@
         appearance: base-select;
     }
     select.pui-select {
-        @apply bg-surface disabled:bg-muted rounded-field h-control border-l-control-invalid pr-control text-foreground border-input flex w-full cursor-pointer items-center border border-solid pl-6;
+        @apply bg-surface disabled:bg-muted rounded-field h-control pr-control text-foreground border-input flex w-full cursor-pointer items-center border border-solid pl-field-start;
+        border-left-width: var(--field-filled-edge);
         border-bottom-width: max(1px, var(--field-edge-width));
     }
+    .pui-form-field__control[data-filled='false'] > select.pui-select:not([data-invalid]) {
+        border-left-width: 1px;
+        padding-left: var(--field-empty-padding);
+    }
     select.pui-select[data-invalid='true'] {
-        @apply border-destructive;
+        @apply border-destructive border-l-control-invalid;
     }
     select.pui-select::picker-icon,
     select.pui-select option::checkmark {

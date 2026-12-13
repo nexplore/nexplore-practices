@@ -16,6 +16,12 @@ const ENGLISH_LABELS = Object.fromEntries(
 );
 
 const GERMAN_LABELS: Record<string, string> = {
+    Review_count: '{{count}} Eigenschaften geändert',
+    Review_one: '1 Eigenschaft geändert',
+    Review_include: '{{name}} einschliessen',
+    Review_add: 'Hinzufügen',
+    Review_update: 'Ändern',
+    Review_remove: 'Entfernen',
     Choices_filter: 'Optionen filtern',
     Choices_all: 'Alle angezeigten auswählen',
     Choices_showAll: 'Alle anzeigen',

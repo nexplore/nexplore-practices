@@ -2,7 +2,7 @@
 <ng-content select="[puiFlyoutContent]" />
 @if (!hideFooter()) {
     <div
-        class="m-6 flex flex-col items-stretch justify-end gap-4 sm:flex-row sm:items-center"
+        class="m-6 flex flex-col items-stretch justify-end gap-y-4 gap-x-action-gap sm:flex-row sm:items-center"
         [class]="{
             'sm:justify-start': buttonsAlignment() === 'start',
             'sm:justify-end': buttonsAlignment() === 'end',

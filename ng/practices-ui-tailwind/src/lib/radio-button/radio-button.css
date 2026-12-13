@@ -3,4 +3,13 @@
     .pui-radio-button-group {
         @apply block;
     }
+    .pui-radio-button-group .check-target {
+        inset: var(--radio-mark-inset);
+    }
+    @media (forced-colors: active) {
+        .pui-radio-button-group .check-target {
+            background: CanvasText;
+            forced-color-adjust: none;
+        }
+    }
 }

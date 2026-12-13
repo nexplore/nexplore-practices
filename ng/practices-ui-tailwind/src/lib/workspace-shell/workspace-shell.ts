@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, contentChild, ElementRef, inject, model, signal, TemplateRef } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, contentChild, Directive, ElementRef, inject, input, model, signal, TemplateRef } from '@angular/core';
 import { PuiSheetComponent } from '../sheet/sheet';
 import { NgTemplateOutlet } from '@angular/common';
 import { CdkDrag, CdkDragHandle, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
@@ -89,11 +89,25 @@ function span(node: WorkspaceLayout, axis: PaneDirection, extra?: string): numbe
     return node.orientation === axis ? first + second : Math.max(first, second);
 }
 
+@Directive({ selector: '[puiRevealTab]' })
+class RevealTabDirective {
+    readonly puiRevealTab = input.required<boolean>();
+
+    constructor() {
+        const tab = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+        const nearest = { block: 'nearest', inline: 'nearest', container: 'nearest' } as const;
+        afterRenderEffect(() => {
+            if (this.puiRevealTab()) tab.scrollIntoView?.(nearest);
+        });
+    }
+}
+
 @Component({
     selector: 'pui-workspace-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
     hostDirectives: [PuiShellResponsiveDirective, CdkDropListGroup],
     imports: [
+        RevealTabDirective,
         PuiPaneGroupComponent,
         PuiSheetComponent,
         PuiPaneComponent,
@@ -169,7 +183,7 @@ function span(node: WorkspaceLayout, axis: PaneDirection, extra?: string): numbe
                             role="tablist" [attr.aria-label]="label('Practices.Blocks_documents')">
                             @for (tab of node.tabs; track tab.id; let index = $index) {
                                 <div class="pui-doc-tab" cdkDrag (cdkDragStarted)="dragging.set(node)" (cdkDragEnded)="dragging.set(null)"
-                                    [attr.data-pinned]="!!tab.pinned">
+                                    [puiRevealTab]="tab.id === node.active" [attr.data-pinned]="!!tab.pinned">
                                     <button type="button" role="tab" cdkDragHandle [puiContextMenu]="actions"
                                         [puiContextMenuData]="{ tab, index }" [title]="label(tab.title)"
                                         [attr.aria-selected]="tab.id === node.active" [attr.tabindex]="tab.id === node.active ? 0 : -1"

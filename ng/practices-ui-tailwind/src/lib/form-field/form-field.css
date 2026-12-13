@@ -35,6 +35,18 @@
     .pui-form-field__control {
         @apply relative;
     }
+    .pui-form-field__control[data-filled='true'] > :is(.pui-input, .pui-combobox):not([data-invalid]) {
+        border-left-width: var(--field-filled-edge);
+    }
+    :is(.pui-input, .pui-select):focus-visible,
+    .pui-combobox:focus-within {
+        outline-offset: var(--field-focus-offset);
+        outline-color: var(--field-focus-color);
+        box-shadow: var(--field-focus-shadow);
+    }
+    :is(.pui-input, .pui-select, .pui-combobox)[data-invalid='true']:focus-within {
+        outline-color: var(--destructive);
+    }
 
     .pui-form-field__optional {
         @apply text-muted-foreground text-xs font-normal;

@@ -40,7 +40,7 @@ export const sampleFeedback = [
             feedbackConsole(),
             feedbackLogging(),
             {
-                ...feedbackSource('layout', () => document.documentElement.dataset.experience, true),
+                ...feedbackSource('layout', () => document.documentElement.dataset.layout, true),
                 labelKey: 'Demo layout',
             },
         ],

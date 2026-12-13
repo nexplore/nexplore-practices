@@ -34,10 +34,9 @@ registerLocaleData(localeDECH);
 
 try {
     const layout = localStorage.getItem('guide-experience');
-    document.documentElement.dataset.experience = layout === 'desktop' || layout === 'top' ? 'desktop' : 'touch';
-    if (layout === 'top') document.documentElement.dataset.layout = layout;
+    document.documentElement.dataset.layout = layout === 'desktop' || layout === 'top' || layout === 'workpanes' ? layout : 'touch';
 } catch {
-    document.documentElement.dataset.experience = 'touch';
+    document.documentElement.dataset.layout = 'touch';
 }
 
 @Component({

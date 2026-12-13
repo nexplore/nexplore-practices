@@ -1,6 +1,6 @@
 @layer components {
     .pui-action-bar {
-        @apply sticky flex items-center justify-end gap-2 p-3 shadow-md bg-surface z-10;
+        @apply sticky flex flex-wrap items-center justify-end gap-y-2 gap-x-action-gap p-3 shadow-md bg-surface z-10;
     }
     .pui-action-bar[data-position='top'] {
         top: 0;

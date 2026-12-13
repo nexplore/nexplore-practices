@@ -57,6 +57,7 @@ const parts: Record<string, readonly string[]> = {
     'Master and detail': ['Split shell'],
     'Pull to refresh': ['Refresh indicator'],
     'Swipe actions': ['Swipe action'],
+    'Bulk review': ['Draft', 'Diff', 'Change set', 'Bulk edit'],
 };
 
 export function matchesFeature(item: Feature, term: string): boolean {
@@ -186,6 +187,7 @@ export const catalog = [
         ['Signal Forms', 'Bind controls to fields in a signal model.', '/form-elements'],
         ['Form validation', 'Show errors after a field is touched.', '/form-with-hide-invalid'],
     ]),
+    ...section('Data', [['Bulk review', 'Edit proposed changes and choose which ones to apply.']], 'controls'),
     ...section('Data', [
         ['Grid table', 'Span rows and columns to fit live controls beside their guidance.', '/grid-table'],
         ['Native table', 'Sort, pin and resize columns.', '/tables'],

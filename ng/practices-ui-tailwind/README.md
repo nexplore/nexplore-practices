@@ -37,7 +37,37 @@ For example, `PuiNavListDirective` and `PuiNavGroupComponent` work inside a side
 </nav>
 ```
 
+## Bulk review
+
+Use `pui-diff` anywhere, or project previews into `pui-change-item` inside a `pui-change-set`. No form registration is needed. `reviewPreview` accepts permitted display pairs, a count or a note. `reviewFields` compares only explicitly listed keys present on both records. Missing fields never imply removals. Send only data the reviewer may see.
+
+```html
+<pui-change-set heading="Guide shortcuts">
+    @for (item of batch.items(); track item.id) {
+        <pui-change-item [name]="item.id" [kind]="item.kind" [changes]="preview(item)"
+            [included]="batch.includes(item.id)" (includedChange)="batch.include(item.id, !!$event)">
+            @if (item.kind !== 'remove') {
+                <button type="button" slot="action" (click)="edit(item.id)">Edit</button>
+            }
+        </pui-change-item>
+    }
+    <button slot="actions" type="button" (click)="apply(batch.selected())">Apply selected</button>
+</pui-change-set>
+```
+
+`new PuiDraftBatch(items)` selects additions and updates by default. Use selection only for independent operations. Treat the supplied records as immutable. `batch.edit(id)` returns a working copy in `session.model` for a Signal Form or an existing editor. Pass a copy function for models that cannot use `structuredClone`. Validate, then call `session.update()` to replace the proposal or `session.cancel()` to discard it. Neither saves to a server. The application owns authorization, revision checks, persistence and error handling.
+
+See the [review story](./src/lib/change-review/change-review.stories.ts) for independent diff previews and the [shortcut editor](../samples-tailwind/src/app/guide/bulk-review-demo.ts) for editing and applying a batch.
+
+## Workpanes
+
+Use `pui-workspace-shell` when people need to keep several documents open and compare them side by side. For a single view with a few sections, use tabs instead. Bind `[(layout)]` to a `WorkspaceLayout` tree of tab groups and splits. Render the active document of each group with a projected `<ng-template let-tab>`. Keep edits in the application keyed by stable document IDs, not in a panel that can be replaced.
+
+Pin or close a tab directly, or open its menu to split or join groups. Drop a tab on a group edge to split it again. Narrow containers show a document switcher instead. See the [workspace story](./src/lib/workspace-shell/desktop.stories.ts) and the guide’s Workpanes layout.
+
 ## Adaptive layouts
+
+Use `gap-x-action-gap` for independent actions. It follows `--space-action-gap` (12px in Classic, 16px in Nexplore, 20px in KTBE at the default root size). Use `gap-y-stack-gap` for wrapped rows. Joined controls and icon-to-label spacing stay separate.
 
 Set `--layout-alignment` on the theme root or a surrounding region. In a wide wizard, `center` (Classic and Nexplore) centers each step in an equal column. `stretch` (KTBE) moves the first and last steps closer to the edges and distributes the others evenly. The markers, labels and compact summary stay the same. Tabs, segmented controls and toggle groups size to their content independently of this setting.
 
@@ -69,19 +99,19 @@ For a command palette, bind `[side]="{ compact: 'bottom', touch: 'bottom', wide:
 
 ### Layout Components
 
-- [Shell components](./src/lib/shell/shell.component.ts) - Application layout structure
+- [Shell components](./portal/src/lib/shell/shell.component.ts) - Application layout structure
 - [Two-column container](./src/lib/common/two-column-container.component.ts) - Flexible layout patterns ([Storybook](./src/lib/common/two-column-container.stories.ts))
-- [Header](./src/lib/header/header.component.ts) - Header component ([Storybook](./src/lib/header/header.stories.ts))
-- [Footer](./src/lib/footer/footer.component.ts) - Footer component
+- [Header](./portal/src/lib/header/header.component.ts) - Header component ([Storybook](./portal/src/lib/header/header.stories.ts))
+- [Footer](./portal/src/lib/footer/footer.component.ts) - Footer component
 - [Skip Link](./src/lib/skip-link/skip-link.component.ts) - Accessibility feature to skip to main content
 
 ### Navigation Components
 
 - [Breadcrumb](./src/lib/breadcrumb/breadcrumb.component.ts) - Path-based navigation ([Storybook](./src/lib/breadcrumb/breadcrumb.stories.ts))
-- [Side Navigation](./src/lib/side-navigation/side-navigation.component.ts) - Collapsible side menu ([Storybook](./src/lib/side-navigation/side-navigation.stories.ts))
+- [Side Navigation](./portal/src/lib/side-navigation/side-navigation.component.ts) - Collapsible side menu ([Storybook](./portal/src/lib/side-navigation/side-navigation.stories.ts))
 - [Tabs](./src/lib/tabs/tabs.component.ts) - Tabbed interface ([Storybook](./src/lib/tabs/tabs.stories.ts))
 - [Step Box](./src/lib/step-box/step-box.component.ts) - Step-by-step progression indicator ([Storybook](./src/lib/step-box/step-box.stories.ts))
-- [Arrow Link](./src/lib/link/arrow-link.component.ts) - Links with arrow indicators
+- [Arrow Link](./portal/src/lib/link/arrow-link.component.ts) - Links with arrow indicators
 
 ### Display Components
 
@@ -89,22 +119,22 @@ For a command palette, bind `[side]="{ compact: 'bottom', touch: 'bottom', wide:
 
 ### Form Components
 
-- [Teaser](./src/lib/teaser/teaser.component.ts) - Content preview ([Storybook](./src/lib/teaser/teaser.stories.ts))
+- [Teaser](./portal/src/lib/teaser/teaser.component.ts) - Content preview ([Storybook](./portal/src/lib/teaser/teaser.stories.ts))
 - [Two-column navigation](./src/lib/two-column-nav/two-column-nav.component.ts) - Split-view navigation layout ([Storybook](./src/lib/two-column-nav/two-column-nav.stories.ts))
 
 ### Feedback & Status
 
-- [Status Hub](./src/lib/status-hub/status-hub.component.ts) - Central status management for providing user feedback ([Storybook](./src/lib/status-hub/status-hub.stories.ts))
+- [Status Hub](./status/src/lib/status-hub/status-hub.component.ts) - Central status management for providing user feedback ([Storybook](./status/src/lib/status-hub/status-hub.stories.ts))
 - [Toast](./src/lib/toast/toast.component.ts) - Notification messages ([Storybook](./src/lib/toast/toast.stories.ts))
 - [Modal](./src/lib/popup/modal.component.ts) and [Flyout](./src/lib/popup/flyout.component.ts) - Dialog interfaces ([Storybook](./src/lib/popup/popups.stories.ts))
 - [Action Dialog](./src/lib/popup/action-dialog.service.ts) - Pre-configured confirmation dialogs ([Storybook](./src/lib/popup/action-dialog.stories.ts))
-- [In-page Search](./src/lib/inpage-search/inpage-search.component.ts) - Search within the current page ([Storybook](./src/lib/inpage-search/inpage-search.stories.ts))
+- [In-page Search](./portal/src/lib/inpage-search/inpage-search.component.ts) - Search within the current page ([Storybook](./portal/src/lib/inpage-search/inpage-search.stories.ts))
 - [Side Overlay Panel](./src/lib/side-overlay-panel/side-overlay-panel.service.ts) – Service-based slide-in panel for contextual content or workflows, supporting dynamic content injection, title translation, and full lifecycle management via Angular CDK overlay
 
 ### Buttons & Interactions
 
 - [Button](./src/lib/button/button.directive.ts) - Standard and variant buttons ([Storybook](./src/lib/button/button.stories.ts))
-- [Button Arrows](./src/lib/button/button-arrows.component.ts) - Buttons with directional arrows
+- [Button Arrows](./portal/src/lib/button-arrows/button-arrows.component.ts) - Buttons with directional arrows
 - [Button Spinner](./src/lib/button/button-spinner.component.ts) - Loading indicator for buttons
 - [Dropdown Button](./src/lib/dropdown-button/dropdown-button.component.ts) - Button with dropdown menu
 - [Selection](./src/lib/selection/index.ts) - Components for item selection
@@ -222,7 +252,7 @@ complete stylesheet instead of `tailwindcss` (it imports Tailwind CSS itself):
 
 See [THEMING.md](THEMING.md) for the three-layer design-token system (primitives, semantic tokens, component tokens), dark mode (`.dark` / `data-theme="dark"`), and custom themes via CSS variables.
 
-Set `data-experience="touch"` or `data-experience="desktop"` on the document root to switch the default theme, including overlays. Touch uses generous spacing and larger targets. Desktop uses compact controls and tighter rows. Leave the attribute off for the standard density. The Storybook toolbar switches these presets. The sample also changes its interaction model, keeping the same feature collection and saved items.
+In the guide, Appearance switches theme, layout and color mode independently. Classic is compact, Nexplore is intermediate and KTBE is spacious. Selecting Sidebar, Top navigation, Workpanes or Touch changes navigation, not the theme. Coarse pointers get larger targets automatically. Storybook’s Touch preset explicitly requests generous spacing with `data-experience="touch"`; Desktop uses the theme defaults.
 
 ### Keeping copied components up to date
 
@@ -879,7 +909,7 @@ For auto-generating from routes:
 <pui-side-navigation [useRouterConfig]="routes" [open]="true"></pui-side-navigation>
 ```
 
-For more examples, see the [Side Navigation stories](./src/lib/side-navigation/side-navigation.stories.ts).
+For more examples, see the [Side Navigation stories](./portal/src/lib/side-navigation/side-navigation.stories.ts).
 
 #### Drop-down Button
 
@@ -975,4 +1005,4 @@ You can customize with additional options:
 <pui-inpage-search [(value)]="searchTerm"> </pui-inpage-search>
 ```
 
-For more examples, see the [In-page Search stories](./src/lib/inpage-search/inpage-search.stories.ts).
+For more examples, see the [In-page Search stories](./portal/src/lib/inpage-search/inpage-search.stories.ts).

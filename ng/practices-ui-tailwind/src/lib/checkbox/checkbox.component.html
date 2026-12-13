@@ -32,20 +32,20 @@
                 [attr.tabindex]="tabIndex() ?? null"
             />
             <div
-                class="absolute box-border inline-block size-choice rounded-choice peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
+                class="pointer-events-none absolute box-border inline-block size-choice rounded-choice peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
                 [style.height.px]="size() ?? null"
                 [style.width.px]="size() ?? null"
             >
                 <div
                     class="absolute left-0 top-0 box-border h-full w-full rounded-choice border"
                     [class.border-destructive]="displayAsInvalid()"
-                    [class.border-border-muted]="!displayAsInvalid()"
+                    [class.border-choice-border]="!displayAsInvalid()"
                     [class.bg-muted]="disabled()"
                     [class.opacity-50]="disabled()"
                 ></div>
                 @if (checked() || indeterminate()) {
-                    <div class="absolute inset-0 grid place-items-center rounded-choice bg-primary text-primary-foreground" [class.opacity-50]="disabled()">
-                        <pui-icon class="size-4/5" [name]="checked() ? 'check' : 'minus'" />
+                    <div class="pui-checkbox__mark" [class.opacity-50]="disabled()" [attr.data-mixed]="indeterminate()">
+                        <pui-icon class="size-4/5" [name]="indeterminate() ? 'minus' : 'check'" />
                     </div>
                 }
             </div>

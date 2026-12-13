@@ -18,11 +18,11 @@ import { CdkMenuModule } from '@angular/cdk/menu';
 
 import { injectLabel } from '../labels/labels';
 import { PuiIconComponent } from '../icons/icon.component';
-export function visibleActions(widths: number[], available: number, trigger: number, reserveMore = false) {
-    const total = widths.reduce((sum, width) => sum + width, 0);
+export function visibleActions(widths: number[], available: number, trigger: number, reserveMore = false, gap = 0) {
+    const total = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, widths.length - 1) * gap;
     if (!reserveMore && total <= available) return widths.length;
     let remaining = available - trigger;
-    const end = widths.findIndex((width) => (remaining -= width) < 0);
+    const end = widths.findIndex((width) => (remaining -= width + gap) < 0);
     return end === -1 ? widths.length : end;
 }
 @Directive({
@@ -49,6 +49,7 @@ export class PuiToolbarOverflowDirective {
                             this.host.clientWidth,
                             trigger.getBoundingClientRect().width,
                             this.reserveMore(),
+                            Number.parseFloat(getComputedStyle(this.host).columnGap) || 0,
                         ),
                     );
             };

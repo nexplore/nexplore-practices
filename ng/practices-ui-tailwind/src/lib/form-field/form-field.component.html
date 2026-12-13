@@ -13,7 +13,7 @@
                 </span>
             }
         </div>
-        <div class="pui-form-field__control">
+        <div class="pui-form-field__control" [attr.data-filled]="filled()">
             @if (overlayTextValue(); as overlayTextValue) {
                 <div [class]="overlayTextClassName()" aria-hidden="true">
                     <span class="truncate" [class.pr-11]="displayAsInvalid()">{{ overlayTextValue }}</span>

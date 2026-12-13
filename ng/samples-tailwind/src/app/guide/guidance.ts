@@ -209,6 +209,12 @@ export const guidance: Guidance = {
             'Keep selected rows visible or easy to review. Add filtering and bulk actions when repeated clicks dominate.',
         related: ['Checkbox group', 'Bulk selection', 'Multiselect combobox', 'Grid table'],
     },
+    'Bulk review': {
+        use: 'Check proposed edits, additions and removals together before committing them.',
+        avoid: 'For a single change that can be reviewed directly in its form.',
+        caution: 'Only allow independent changes to be excluded. Keep removals explicit and separate editing a draft from applying it.',
+        related: ['Bulk selection', 'Inline edit', 'Signal Forms'],
+    },
     'Bulk selection': {
         use: 'Choose most matches at once, then remove exceptions or review the final set.',
         avoid: 'When the scope of “all” is unclear.',

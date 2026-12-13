@@ -43,7 +43,7 @@
             <pui-column name="created" label="Created" sortable>
                 <span *puiCell="let item of localRows">{{ item.created | date }}</span>
             </pui-column>
-            <span *puiRowActions="let item" class="flex gap-2">
+            <span *puiRowActions="let item" class="flex gap-y-2 gap-x-action-gap">
                 <a puiButton size="small" href="https://be.ch" target="_blank">
                     <pui-icon name="chevron-right" class="mr-2 block h-3 w-3" />
                     be.ch

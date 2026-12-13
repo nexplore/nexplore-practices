@@ -83,7 +83,8 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: var(--sheet-actions-align, flex-end);
-        gap: var(--sheet-actions-gap, var(--space-stack-gap));
+        row-gap: var(--sheet-actions-gap, var(--space-stack-gap));
+        column-gap: var(--sheet-actions-gap, var(--space-action-gap));
         padding-block-start: var(--space-stack-gap);
         border-block-start: 1px solid var(--border);
     }

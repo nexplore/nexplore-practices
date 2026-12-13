@@ -156,7 +156,7 @@ import { CityServicesDemo } from './city-services-demo';
                 </pui-sheet>
             }
             @case ('sheet') {
-                <div class="flex flex-wrap gap-stack-gap">
+                <div class="flex flex-wrap gap-y-stack-gap gap-x-action-gap">
                     @for (edge of edges; track edge) {
                         <button puiButton (click)="sheet.open.set(true)">Open from {{ edge }}</button>
                         <pui-sheet #sheet [side]="edge" titleKey="Examples"

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 import { SelectionGuide } from './selection-guide';
+import { BulkReviewDemo } from './bulk-review-demo';
 import { features } from './features';
 import { PuiInpageSearchComponent } from '@nexplore/practices-ui-tailwind/portal';
 import {
@@ -56,10 +57,14 @@ import {
         PuiToggleGroupComponent,
         PuiSelectableListComponent,
         SelectionGuide,
+        BulkReviewDemo,
     ],
     host: { class: 'grid min-w-0 max-w-xl gap-stack-gap' },
     template: `
         @switch (path) {
+            @case ('bulk-review') {
+                <app-bulk-review-demo />
+            }
             @case ('choosing-a-control') {
                 <app-selection-guide />
             }

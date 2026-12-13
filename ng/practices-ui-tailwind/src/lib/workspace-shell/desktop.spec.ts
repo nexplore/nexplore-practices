@@ -155,6 +155,10 @@ it('detects collisions, suppresses typing and disposes shortcuts', () => {
 it('reserves the overflow trigger only when needed', () => {
     expect(visibleActions([40, 40, 40], 120, 25)).toBe(3);
     expect(visibleActions([40, 40, 40], 100, 25)).toBe(1);
+    expect(visibleActions([40, 40], 96, 25, false, 16)).toBe(2);
+    expect(visibleActions([40, 40], 95, 25, false, 16)).toBe(1);
+    expect(visibleActions([40, 40], 80, 25, false, 16)).toBe(0);
+    expect(visibleActions([40, 40], 137, 25, true, 16)).toBe(2);
 });
 @Component({
     selector: 'pui-toolbar-fixture',
@@ -245,12 +249,18 @@ it('preserves the committed value after a failed save', async () => {
     expect(edit.editing()).toBe(false);
 });
 it('keeps dismissed toasts until the inbox is cleared', () => {
-    const center = TestBed.createComponent(PuiNotificationCenterComponent).componentInstance;
+    const fixture = TestBed.createComponent(PuiNotificationCenterComponent);
+    const center = fixture.componentInstance;
+    const badge = () => fixture.nativeElement.querySelector('.pui-unread-count')?.textContent;
     const id = center.service.show('saved');
     center.service.dismiss(id);
     expect(center.unread()).toBe(1);
+    fixture.detectChanges();
+    expect(badge()).toBe('1');
     center.mark(id);
     expect(center.unread()).toBe(0);
+    fixture.detectChanges();
+    expect(badge()).toBeUndefined();
     center.clear();
     expect(center.groups()).toEqual([]);
 });

@@ -42,16 +42,23 @@ import { Appearance } from '../appearance';
 import { Feature, features, matchesFeature } from './features';
 import { GuideNavigationComponent } from './guide-navigation';
 import { Related } from './related';
+import { ComparisonPreview } from './comparison-preview';
+import { guidance } from './guidance';
 
-type Experience = 'touch' | 'desktop' | 'top';
+type Experience = 'touch' | 'desktop' | 'top' | 'workpanes';
 
 function initialWorkspace(): WorkspaceLayout {
-    return { kind: 'tabs', id: 'reading', active: null, tabs: [] };
+    const tab = (title: string) => ({ id: title, title });
+    return {
+        kind: 'split', id: 'comparison', orientation: 'horizontal', ratio: 0.5,
+        first: { kind: 'tabs', id: 'reading', active: 'Select', tabs: [tab('Select'), tab('Radio buttons')] },
+        second: { kind: 'tabs', id: 'alternative', active: 'Combobox', tabs: [tab('Combobox'), tab('Multiselect combobox')] },
+    };
 }
 
 @Injectable({ providedIn: 'root' })
 class GuideSession {
-    readonly cards = signal(inject(DOCUMENT).documentElement.dataset.experience !== 'desktop');
+    readonly cards = signal(inject(DOCUMENT).documentElement.dataset.layout === 'touch');
     readonly saved = signal<Feature[]>([]);
     readonly notes = signal<Record<string, string>>({});
     readonly workspace = signal(initialWorkspace());
@@ -63,9 +70,10 @@ class GuideSession {
     selector: 'app-guide',
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './guide.component.html',
-    styleUrls: ['./guide-cards.css', './guide.component.css', './guide-compact.css'],
+    styleUrls: ['./guide-cards.css', './guide.component.css', './guide-compact.css', './guide-workpanes.css'],
     imports: [
         GuideNavigationComponent,
+        ComparisonPreview,
         Related,
         PuiBreadcrumbComponent,
         PuiBreadcrumbItemComponent,
@@ -90,6 +98,8 @@ class GuideSession {
         PuiCommandRegistry,
         PuiToastService,
         provideIcons({
+            keyboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg>',
+            bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7ZM10 20a2.5 2.5 0 0 0 4 0"/></svg>',
             guide: '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M0 100V45L31 7V65L38 58V25L61 0V54L68 47V22L100 0V63L65 100Z"/></svg>',
             data: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10v10"/></svg>',
             mobile: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
@@ -120,12 +130,14 @@ export class GuideComponent {
     private readonly view = inject(ChangeDetectorRef);
     private readonly toast = inject(PuiToastService);
     readonly layouts = [
-        { id: 'desktop', name: 'Sidebar', icon: 'workspace' },
-        { id: 'top', name: 'Top navigation', icon: 'navigation' },
-        { id: 'touch', name: 'Touch', icon: 'mobile' },
+        { id: 'desktop', name: 'Sidebar' },
+        { id: 'top', name: 'Top navigation' },
+        { id: 'workpanes', name: 'Workpanes' },
+        { id: 'touch', name: 'Touch' },
     ] as const;
-    readonly mode = signal<Experience>(this.root.dataset.layout === 'top' ? 'top' : this.root.dataset.experience === 'desktop' ? 'desktop' : 'touch');
+    readonly mode = signal<Experience>(this.layouts.find(layout => layout.id === this.root.dataset.layout)?.id ?? 'touch');
     readonly touch = computed(() => this.mode() === 'touch');
+    readonly layoutName = computed(() => this.layouts.find(layout => layout.id === this.mode())?.name);
     readonly summaries = signal(true);
     private readonly session = inject(GuideSession);
     readonly cards = this.session.cards;
@@ -152,7 +164,7 @@ export class GuideComponent {
     readonly saved = this.session.saved;
     readonly selected = signal<Feature | null>(null);
     readonly visible = computed(() => {
-        const group = this.group();
+        const group = this.workpanes() ? 'All' : this.group();
         const search = this.query().toLowerCase().trim();
         const source =
             group === 'Saved' ? this.saved() : features.filter((item) => group === 'All' || item.group === group);
@@ -164,7 +176,13 @@ export class GuideComponent {
         return `${count} feature${count === 1 ? '' : 's'}`;
     });
     readonly byName = new Map(features.map((item) => [item.name, item]));
-    readonly workspaceOpen = signal(false);
+    readonly touchWorkspace = signal(false);
+    readonly workpanes = computed(() => this.mode() === 'workpanes' && !this.example());
+    readonly workspaceOpen = computed(() => this.workpanes() || (this.touch() && this.touchWorkspace()));
+    readonly guide = new Map(Object.entries(guidance));
+    readonly stacks = computed(() => tabStacks(this.workspace()));
+    readonly activeDocuments = computed(() => new Set(this.stacks().map(stack => stack.active)));
+    readonly tabCount = computed(() => this.stacks().reduce((count, stack) => count + stack.tabs.length, 0));
     readonly pane = signal<string | undefined>('reading');
     readonly counts = computed(() => new Map(
         this.groups.map((group) => [group, features.filter((item) => group === 'All' || (group === 'Saved' ? this.saved().includes(item) : item.group === group)).length]),
@@ -191,7 +209,6 @@ export class GuideComponent {
             if (this.example()) this.selected.set(null);
         });
         effect(() => {
-            this.root.dataset.experience = this.touch() ? 'touch' : 'desktop';
             this.root.dataset.layout = this.mode();
             try {
                 localStorage.setItem('guide-experience', this.mode());
@@ -214,20 +231,27 @@ export class GuideComponent {
         if (this.example() && !(await this.router.navigateByUrl('/'))) return;
         this.group.set(group);
         this.query.set('');
-        this.workspaceOpen.set(false);
+        this.touchWorkspace.set(false);
     }
 
     async showWorkspace() {
         if (this.example() && !(await this.router.navigateByUrl('/'))) return;
-        this.workspaceOpen.set(true);
+        this.touchWorkspace.set(true);
     }
 
     openFeature(item: Feature) {
+        if (this.workpanes()) return this.openDocument(item.name);
         void this.router.navigateByUrl(item.route);
     }
 
-    switchTo(mode: Experience) {
+    async switchTo(mode: Experience) {
+        if (mode === 'workpanes' && this.example()) {
+            const current = this.example();
+            if (!(await this.router.navigateByUrl('/'))) return;
+            if (current) this.openDocument(current.name);
+        }
         if (this.mode() === mode) return;
+        this.touchWorkspace.set(false);
         const document = this.root.ownerDocument;
         if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             this.mode.set(mode);

@@ -25,7 +25,7 @@
     <button puiButton size="small">Small button</button>
     <button puiButton size="default">Default button</button>
     <button puiButton size="large">Large button</button>
-    <div class="flex flex-wrap gap-4 items-center">
+    <div class="flex flex-wrap gap-y-4 gap-x-action-gap items-center">
         <button type="button" puiButton variant="accept-primary" size="large-round" aria-label="Accept"><pui-icon name="check" /></button>
         <button type="button" puiButton variant="accept-primary" size="small-round" aria-label="Accept"><pui-icon name="check" /></button>
         <button type="button" puiButton variant="danger" size="large-round" aria-label="Cancel"><pui-icon name="close" /></button>
@@ -33,7 +33,7 @@
     </div>
 </div>
 
-<div class="mt-8 flex flex-wrap gap-3">
+<div class="mt-8 flex flex-wrap gap-y-3 gap-x-action-gap">
     <pui-dropdown-button [options]="options1">Router Links</pui-dropdown-button>
     <pui-dropdown-button [options]="options1" (menuOpen)="menuOpenHandler()" (menuClose)="menuCloseHandler()"
         >Log menu events
@@ -65,7 +65,7 @@
     <pui-dropdown-button [options]="options3" menuAlignment="right"> Right aligned Menu</pui-dropdown-button>
 </div>
 
-<div class="mt-2 flex flex-wrap gap-2">
+<div class="mt-2 flex flex-wrap gap-y-2 gap-x-action-gap">
     <button type="button" puiButton class="grow">
         <pui-button-arrows variant="left-arrow">Previous</pui-button-arrows>
     </button>
@@ -74,7 +74,7 @@
     </button>
 </div>
 
-<div class="mt-2 flex flex-wrap gap-2">
+<div class="mt-2 flex flex-wrap gap-y-2 gap-x-action-gap">
     <button type="button" puiButton class="grow" disabled="true">
         <pui-button-arrows variant="left-arrow">Previous (disabled)</pui-button-arrows>
     </button>

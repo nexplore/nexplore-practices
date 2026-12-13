@@ -14,7 +14,7 @@
 - **Foreground pairs**: every filled surface/role pairs `X` with `X-foreground` (e.g. `--primary` / `--primary-foreground`, `--destructive` / `--destructive-foreground`, `--surface` / `--surface-foreground`, `--accent` / `--accent-foreground`, `--button-primary` / `--button-primary-foreground`).
 - **Explicit state suffixes**: `-hover`, `-subtle`, `-strong`, `-tint`, `-disabled`, `-placeholder`.
 - **Semantic z-index & motion**: `z-sticky`, `z-dropdown`, `z-header`, `z-overlay`, `z-modal`, `z-toast`; `duration-fast`, `duration-normal`, `duration-slow`, `ease-bounce`.
-- **Density & touch targets**: `[data-density='comfortable']` (default) and `[data-density='compact']` switch `--space-cell-x`, `--space-cell-y`, `--space-card-padding`, `--space-stack-gap`, and `--size-control` / `--size-touch-min` purely through CSS variables. Use `pui-touch-target` and `p-safe` / `pt-safe` / `pb-safe` / `inset-safe` for mobile-friendly touch targets and viewport safe areas.
+- **Density & touch targets**: themes provide the default type and spacing. Use `data-density="compact"` or `data-density="comfortable"` on a region for fixed spacing presets (`--space-control`, cell padding, card padding and stack gaps). These do not change `--size-touch-min`. Use `pui-touch-target` and `p-safe` / `pt-safe` / `pb-safe` / `inset-safe` for touch targets and viewport safe areas.
 - **Container-query tiers**: `--container-compact` (`37.5rem`), `--container-medium` (`56.25rem`), `--container-expanded` (`75rem`) for `@container`-driven responsive shells and grids.
 
 ## Do / Don't
@@ -79,7 +79,7 @@ attribute selectors, raise the specificity and skip Tailwind, so consumer utilit
 
 ## Switching Themes & Dark Mode
 
-- **Built-in themes**: `theme.css` (default), `theme-nexplore.css` (Nexplore brand colours 2026: Signalblau actions, Orange focus, derived dark mode), `theme-ktbe.css` (choose via `ng add --theme <file>`).
+- **Built-in themes**: `theme.css` (Classic), `theme-nexplore.css` (Signalblau actions and Orange focus in light mode, a separate dark palette), `theme-ktbe.css` (choose via `ng add --theme <file>`).
 - **Dark mode**: add `class="dark"` or `data-theme="dark"` on `<html>` or any subtree.
 - **Custom theme**: import `theme.css` and override the semantic (or component) CSS variables that differ, on `:root` or a `[data-theme="..."]` selector—no component edits needed. A token overridden on `:root` that also has a dark value has to be declared again in `.dark, [data-theme='dark']` (both selectors have the same specificity, so the later `:root` would win in dark mode too):
 
@@ -99,6 +99,9 @@ attribute selectors, raise the specificity and skip Tailwind, so consumer utilit
 2. Add the semantic (Layer 2) or component (Layer 3) variable to `:root` and `.dark, [data-theme='dark']` in `theme.css`; add it to `theme-ktbe.css` / `theme-nexplore.css` only where their value differs.
 3. Expose it in `@theme inline` (or `@utility` in `utilities.css` for z-index/duration utilities).
 4. Run `nx lint practices-ui-tailwind`, `nx test practices-ui-tailwind`, and `nx run practices-ui-tailwind:test-schematics` to verify tokens, CSS layers, and theme parity.
+
 ## Shape and density
 
-Use `--field-radius` and `--field-edge-width` for inputs and selects, `--button-radius` for actions, and `--radius-size-surface-md` for cards. The KTBE theme pairs square fields and flat panels with pill buttons. Nexplore uses softer corners and elevated panels. Set `--font-family-sans` in the theme and load the font in the application. Touch and desktop adjust spacing and target sizes without replacing those shapes.
+With a 16px root and a fine pointer, Classic uses 13px body text and a 28px control token, Nexplore 14px and 34px, KTBE 16px and 60px. These are tokens, not fixed heights for every control. Coarse pointers raise the minimum target token to at least 44px. Set `data-experience="touch"` on the document root to request generous spacing even with a mouse.
+
+Use `--field-radius` and `--field-edge-width` for fields, `--button-radius` for actions and `--radius-size-surface-md` for cards. Navigation uses `--nav-item-radius`, `--nav-active-background` and `--nav-active-stripe` independently. KTBE pairs pill buttons with square navigation rows, a light sand selection and a 6px red stripe in light mode. Set `--font-family-sans` in the theme and load the font in the application.

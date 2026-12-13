@@ -17,6 +17,8 @@ The schematics provide automation for installing and synchronizing UI component 
 
 ### add-component
 
+Use `ng g @nexplore/practices-ui-tailwind:add-component --names change-review` for diff previews and draft batches, or `--names workspace-shell` for document groups and splits. The generated manifest includes local dependencies. Choose the default Classic theme at setup by omitting `--theme`, or supply `--theme theme-nexplore.css` or `--theme theme-ktbe.css`.
+
 Copies one or more components (plus their transitive dependency components) from the packaged snapshot into the destination folder.
 
 Command example:

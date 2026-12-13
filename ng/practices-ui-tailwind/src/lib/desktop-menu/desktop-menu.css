@@ -14,7 +14,12 @@
         max-block-size: 85dvh;
     }
     .pui-split-menu button {
-        @apply flex items-center gap-3 px-3 min-h-touch-min text-sm text-start rounded-surface-sm hover:bg-muted focus:bg-muted;
+        @apply flex items-center gap-3 px-3 min-h-touch-min text-sm text-start rounded-surface-sm hover:bg-muted;
+    }
+    .pui-split-menu button:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+        box-shadow: none;
     }
     .pui-split-menu button[aria-disabled='true'] {
         @apply text-muted-foreground cursor-not-allowed;

@@ -8,6 +8,12 @@ import { inject, InjectionToken, LOCALE_ID, Provider, Signal, signal, computed, 
  * `provideTranslateLabels()` from `@nexplore/practices-ui-tailwind/translate`.
  */
 export const PUI_DEFAULT_LABELS = {
+    'Practices.Review_count': '{{count}} properties changed',
+    'Practices.Review_one': '1 property changed',
+    'Practices.Review_include': 'Include {{name}}',
+    'Practices.Review_add': 'Add',
+    'Practices.Review_update': 'Update',
+    'Practices.Review_remove': 'Remove',
     'Practices.Choices_filter': 'Filter options',
     'Practices.Choices_all': 'Select all shown',
     'Practices.Choices_showAll': 'Show all',

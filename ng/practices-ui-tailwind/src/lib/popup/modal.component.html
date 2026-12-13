@@ -19,10 +19,10 @@
 }
 
 <div
-    class="m-6 flex flex-wrap items-center gap-2 sm:gap-4"
+    class="m-6 flex flex-wrap items-center gap-y-2 gap-x-action-gap sm:gap-y-4"
     [class.justify-end]="buttonsAlignment() === 'end'"
 >
-    <div class="flex max-w-full flex-wrap gap-2 sm:gap-4" [class.justify-end]="buttonsAlignment() === 'end'">
+    <div class="flex max-w-full flex-wrap gap-y-2 gap-x-action-gap sm:gap-y-4" [class.justify-end]="buttonsAlignment() === 'end'">
         <ng-content select="[puiModalFooterAction]" />
     </div>
     <div class="min-w-0 empty:hidden" [class]="buttonsAlignment() === 'end' ? '-order-1 mr-auto' : 'ml-auto'">

@@ -33,6 +33,6 @@
         @apply flex flex-col gap-2;
     }
     .pui-card-footer {
-        @apply border-border-subtle flex items-center gap-2 border-t pt-4;
+        @apply border-border-subtle flex flex-wrap items-center gap-y-2 gap-x-action-gap border-t pt-4;
     }
 }

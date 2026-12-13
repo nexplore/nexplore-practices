@@ -9,6 +9,7 @@
 @import './lib/docs-shell/docs-shell.css';
 @import './lib/toc/toc.css';
 @import './lib/wizard-shell/wizard-shell.css';
+@import './lib/change-review/change-review.css';
 @import './lib/toaster/toaster.css';
 @import './lib/mobile-shell/mobile-shell.css';
 @import './lib/bottom-nav/bottom-nav.css';
