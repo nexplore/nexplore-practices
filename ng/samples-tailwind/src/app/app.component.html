@@ -10,8 +10,6 @@
         logoCaption="Component guide"
         [sidemenuFooterTemplate]="sideNavFooterTemplate"
     >
-        <button type="button" puiHeaderServiceMenuItem puiFeedbackTrigger>Feedback</button>
-
         <div puiHeaderServiceMenuItem [withAnimation]="false">
             <span>Mandat:</span>
             <select class="cursor-pointer bg-transparent font-bold">
@@ -38,10 +36,6 @@
         <a puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false">
             <pui-icon name="search" size="s" />
         </a>
-
-        <button type="button" puiHeaderMobileMenuItem puiFeedbackTrigger class="h-8 w-8" aria-label="Feedback">
-            <pui-icon name="info" size="s" />
-        </button>
     </pui-header>
 
     <main id="main" class="mt-4 min-w-0 focus:outline-hidden sm:mt-8" tabindex="-1">

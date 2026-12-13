@@ -13,7 +13,16 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet, withViewTransitions } from '@angular/router';
 import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
 import { providePractices } from '@nexplore/practices-ui';
-import { feedbackHttpInterceptor, providePracticesTailwind, PuiFeedbackComponent, PuiFeedbackController, PuiFeedbackPartDirective } from '@nexplore/practices-ui-tailwind';
+import {
+    feedbackHttpInterceptor,
+    provideIcons,
+    providePracticesTailwind,
+    PuiFeedbackComponent,
+    PuiFeedbackController,
+    PuiFeedbackPartDirective,
+    PuiFeedbackTriggerDirective,
+    PuiIconComponent,
+} from '@nexplore/practices-ui-tailwind';
 import { sampleFeedback } from './app/feedback';
 import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
 import { provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
@@ -34,14 +43,17 @@ try {
 @Component({
     selector: 'app-root',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterOutlet,PuiFeedbackComponent,PuiFeedbackPartDirective],
+    imports: [RouterOutlet, PuiFeedbackComponent, PuiFeedbackPartDirective, PuiFeedbackTriggerDirective, PuiIconComponent],
     template: `<router-outlet />
+        <button type="button" class="sample-feedback" puiFeedbackTrigger aria-label="Feedback" title="Feedback">
+            <pui-icon name="feedback" size="s" />
+        </button>
         @defer (when feedback && feedback.phase() !== 'idle') {
             <pui-feedback><ng-template puiFeedbackPart="trigger" /></pui-feedback>
         }`,
 })
 class SampleRootComponent {
-    readonly feedback = inject(PuiFeedbackController,{optional:true});
+    readonly feedback = inject(PuiFeedbackController, { optional: true });
 }
 
 bootstrapApplication(SampleRootComponent, {
@@ -64,6 +76,9 @@ bootstrapApplication(SampleRootComponent, {
         ),
         provideTranslateService(),
         provideTranslateLabels(),
+        provideIcons({
+            feedback: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 3h10a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-1-3V7a4 4 0 0 1 4-4Z"/><path d="M8 9h8M8 13h5"/></svg>',
+        }),
         providePractices({
             rewriteResourceConfig: {
                 rewriteTypeConfig: {

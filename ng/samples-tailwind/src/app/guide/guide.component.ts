@@ -24,6 +24,7 @@ import {
     PuiCommandPaletteComponent,
     PuiCommandRegistry,
     PuiContextMenuDirective,
+    PuiFeedbackTriggerDirective,
     PuiIconComponent,
     PuiNotificationCenterComponent,
     PuiSheetComponent,
@@ -44,7 +45,6 @@ import {
 } from '@nexplore/practices-ui-tailwind';
 import { Appearance } from '../appearance';
 import { Feature, features } from './features';
-import { PuiFeedbackTriggerDirective } from '@nexplore/practices-ui-tailwind';
 import { GuideNavigationComponent } from './guide-navigation';
 
 type Experience = 'touch' | 'desktop';
@@ -92,12 +92,12 @@ class GuideSession {
     imports: [
         PUI_TABLE,
         GuideNavigationComponent,
-        PuiFeedbackTriggerDirective,
         PuiBreadcrumbComponent,
         PuiBreadcrumbItemComponent,
         FormField,
         RouterLink,
         PuiCommandPaletteComponent,
+        PuiFeedbackTriggerDirective,
         PuiIconComponent,
         PuiNotificationCenterComponent,
         PuiSheetComponent,

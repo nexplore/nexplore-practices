@@ -56,7 +56,6 @@
             <a routerLink="/" [attr.aria-current]="!examples() ? 'page' : null">Field guide</a>
             <a routerLink="/" [queryParams]="{view: 'examples'}" [attr.aria-current]="examples() ? 'page' : null">Examples</a>
             <small>Angular {{ angularVersion }} · Tailwind CSS 4</small>
-            <button type="button" puiFeedbackTrigger>Feedback</button>
         </div>
     }
     @if (touch() && !workspaceOpen()) {
@@ -244,7 +243,8 @@
                         }
                     </button>
                     <button (click)="workspaceOpen.set(true)"><pui-icon name="workspace" />Workspace</button>
-                    <button (click)="palette.open.set(true)"><pui-icon name="menu" />Commands</button>
+                    <button (click)="palette.open.set(true)"><pui-icon name="menu" />Menu</button>
+                    <button type="button" puiFeedbackTrigger><pui-icon name="feedback" />Feedback</button>
                 </div>
             } @else {
                 <pui-grid-table
