@@ -70,5 +70,5 @@ class NexploreStoryComponent {
 }
 
 export default { title: 'PUI/Nexplore', component: NexploreStoryComponent } satisfies Meta<NexploreStoryComponent>;
-export const Light: StoryObj<NexploreStoryComponent> = { args: { mode: 'light' } };
-export const Dark: StoryObj<NexploreStoryComponent> = { args: { mode: 'dark' } };
+export const Light: StoryObj<NexploreStoryComponent> = { args: { mode: 'light' }, globals: { appearance: 'light' } };
+export const Dark: StoryObj<NexploreStoryComponent> = { args: { mode: 'dark' }, globals: { appearance: 'dark' } };

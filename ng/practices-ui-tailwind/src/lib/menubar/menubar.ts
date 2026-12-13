@@ -10,7 +10,7 @@ import { injectLabel } from '../labels/labels';
     imports: [NgTemplateOutlet, CdkMenuModule, PuiNavLinkDirective, PuiNavLabelComponent],
     host: { class: 'pui-menubar' },
     template: ` <div cdkMenuBar [attr.aria-label]="label('Practices.Blocks_nav')">
-            <ng-container *ngTemplateOutlet="items; context: { $implicit: core().nodes() }" />
+            <ng-container *ngTemplateOutlet="items; injector: 'outlet'; context: { $implicit: core().nodes() }" />
         </div>
         <ng-template #items let-nodes>
             @for (node of nodes; track node.id) {
@@ -18,7 +18,9 @@ import { injectLabel } from '../labels/labels';
                     <button type="button" cdkMenuItem [cdkMenuItemDisabled]="node.disabled" [cdkMenuTriggerFor]="popup">
                         {{ label(node.label) }}</button><ng-template #popup
                         ><div class="pui-menubar-popup" cdkMenu>
-                            <ng-container *ngTemplateOutlet="items; context: { $implicit: node.children }" /></div
+                            <ng-container
+                                *ngTemplateOutlet="items; injector: 'outlet'; context: { $implicit: node.children }"
+                            /></div
                     ></ng-template>
                 } @else {
                     <a cdkMenuItem [cdkMenuItemDisabled]="node.disabled" [puiNavLink]="node" [core]="core()"

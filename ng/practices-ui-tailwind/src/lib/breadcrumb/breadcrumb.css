@@ -9,7 +9,7 @@
     }
 
     .pui-breadcrumb-item {
-        @apply fill-muted-foreground-solid flex items-center gap-3 text-sm;
+        @apply fill-muted-foreground flex items-center gap-3 text-sm;
     }
 
     .pui-breadcrumb-item__link {
@@ -17,13 +17,13 @@
     }
 
     .pui-breadcrumb-item__text {
-        @apply text-muted-foreground-solid flex items-center gap-1 text-sm no-underline;
+        @apply text-muted-foreground flex items-center gap-1 text-sm no-underline;
     }
 
     .pui-breadcrumb-item__link[data-active='true'],
     .pui-breadcrumb-item__link--active,
     .pui-breadcrumb-item__text[data-active='true'] {
-        @apply text-muted-foreground-solid hover:text-muted-foreground-solid font-normal hover:cursor-text;
+        @apply text-foreground font-medium hover:cursor-text;
     }
 
     .pui-breadcrumb-item:last-of-type .pui-breadcrumb-item__separator {

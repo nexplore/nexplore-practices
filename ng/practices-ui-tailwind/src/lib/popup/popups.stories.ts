@@ -59,7 +59,7 @@ class AppFlyoutComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-modal',
     template: `
-        <pui-modal [hideCloseButton]="data.hideCloseButton" class="block min-w-[400px]">
+        <pui-modal [hideCloseButton]="data.hideCloseButton" class="w-[400px] max-w-full">
             <h2 puiModalTitle>Modal Title</h2>
             <h3 puiModalSubtitle>Modal Subtitle</h3>
             <div puiModalContent>Do you really want to get free diamonds?</div>

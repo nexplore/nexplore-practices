@@ -109,7 +109,7 @@ export class PuiCalendarDateViewComponent {
                 month: newDate.getMonth(),
                 year: newDate.getFullYear(),
                 labelShort: newDate.getDate().toString(),
-                label: this._dateService.format(newDate, DateFormat.DATE_LONG_MONTH_DAY_YEAR),
+                label: this._dateService.format(newDate, DateFormat.DATE_ABBR_MONTH_DAY_YEAR),
                 isOtherPeriod: true,
                 date: newDate,
             });
@@ -122,7 +122,7 @@ export class PuiCalendarDateViewComponent {
                 month: date.getMonth(),
                 year: date.getFullYear(),
                 labelShort: date.getDate().toString(),
-                label: this._dateService.format(date, DateFormat.DATE_LONG_MONTH_DAY_YEAR),
+                label: this._dateService.format(date, DateFormat.DATE_ABBR_MONTH_DAY_YEAR),
                 isOtherPeriod: false,
                 date,
             });
@@ -140,7 +140,7 @@ export class PuiCalendarDateViewComponent {
                 month: newDate.getMonth(),
                 year: newDate.getFullYear(),
                 labelShort: newDate.getDate().toString(),
-                label: this._dateService.format(newDate, DateFormat.DATE_LONG_MONTH_DAY_YEAR),
+                label: this._dateService.format(newDate, DateFormat.DATE_ABBR_MONTH_DAY_YEAR),
                 isOtherPeriod: true,
                 date: newDate,
             });

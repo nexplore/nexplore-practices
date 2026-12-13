@@ -18,7 +18,7 @@ import { PuiCellContext, PuiColumnDefinition, PuiFooterContext } from '../table-
 export class PuiRowActionsDirective<TData = any> extends PuiColumnDefinition<TData> {
     private readonly _template = inject<TemplateRef<PuiCellContext<TData>>>(TemplateRef);
 
-    /** Header text of the actions column (visually hidden) */
+    /** Header text of the actions column */
     readonly puiRowActionsLabel = input('');
     readonly puiRowActionsPinned = input<'start' | 'end' | null>('end');
 
@@ -28,7 +28,7 @@ export class PuiRowActionsDirective<TData = any> extends PuiColumnDefinition<TDa
     readonly placement = computed(() => ({ area: 'actions' }));
     readonly align = computed(() => 'end' as const);
     readonly group = computed(() => null);
-    readonly hideHeaderLabel = computed(() => true);
+    readonly hideHeaderLabel = computed(() => !this.puiRowActionsLabel());
     readonly def = computed<TableColumnDef<TData>>(() => ({
         id: '__actions',
         label: this.puiRowActionsLabel(),

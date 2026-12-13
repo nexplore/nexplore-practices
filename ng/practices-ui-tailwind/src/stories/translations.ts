@@ -110,6 +110,7 @@ export const translations = {
         Labels_Yes: 'Ja',
         Labels_No: 'Nein',
         Labels_No_File_Selected: 'Keine Datei ausgewählt',
+        Labels_Choose_File: 'Datei auswählen',
         Labels_Toast_Close: 'Benachrichtigung Schliessen',
 
         Labels_Status_Action: 'Aktion wird ausgeführt...',

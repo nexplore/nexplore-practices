@@ -11,7 +11,7 @@
     <div class="flex items-center justify-between" [class.mb-4]="!subtitle() && ref.children.length">
         <div
             role="heading"
-            [attr.aria-level]="titleLevel()"
+            [attr.aria-level]="titleLevel() || '2'"
             [attr.id]="'teaser-title-' + id()"
             class="text-h5 font-light not-italic"
         >
@@ -31,7 +31,7 @@
         <div [class.mb-4]="ref.children.length">
             <div
                 role="heading"
-                [attr.aria-level]="subtitleLevel()"
+                [attr.aria-level]="subtitleLevel() || '3'"
                 [attr.id]="'teaser-subtitle-' + id()"
                 class="text-xs"
             >

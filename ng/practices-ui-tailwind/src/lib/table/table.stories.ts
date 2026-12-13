@@ -1,8 +1,9 @@
-import { JsonPipe } from '@angular/common';
 import { Directive, inject, signal } from '@angular/core';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { map, timer } from 'rxjs';
 import { PuiButtonDirective } from '../button/button.directive';
+import { PuiIconComponent } from '../icons/icon.component';
+import { PuiToolbarActionComponent, PuiToolbarComponent, PuiToolbarGroupComponent } from '../toolbar/toolbar';
 import { defineStateKey, defineTableFeature, TableRow } from './core';
 import { PUI_TABLE } from './index';
 import { TableViewSource } from './table-view-source';
@@ -89,7 +90,15 @@ const meta: Meta = {
     tags: ['autodocs'],
     decorators: [
         moduleMetadata({
-            imports: [JsonPipe, PuiButtonDirective, PUI_TABLE, ExampleRowExpansionDirective],
+            imports: [
+                PuiButtonDirective,
+                PuiIconComponent,
+                PUI_TABLE,
+                ExampleRowExpansionDirective,
+                PuiToolbarComponent,
+                PuiToolbarActionComponent,
+                PuiToolbarGroupComponent,
+            ],
         }),
     ],
 };
@@ -134,12 +143,15 @@ export const FullFeaturedNativeTable: Story = story(
 >
     <pui-table-toolbar>
         <input puiTableFilter class="border-input border px-2 py-1" placeholder="Search" aria-label="Search" />
-        <select puiColumnFilter="city" class="border-input border px-2 py-1" aria-label="City">
+        <span class="pui-select-trigger">
+        <select puiColumnFilter="city" aria-label="City">
             <option value="">All cities</option>
             <option value="Bern">Bern</option>
             <option value="Zürich">Zürich</option>
             <option value="Basel">Basel</option>
         </select>
+        <pui-icon name="chevron-down" />
+        </span>
         <pui-column-visibility-menu />
     </pui-table-toolbar>
 
@@ -156,11 +168,11 @@ export const FullFeaturedNativeTable: Story = story(
     <button *puiRowActions="let person" type="button" puiButton size="small" (click)="edited.set(person.name)">Edit</button>
 
     <pui-table-pagination pageSize="5">
-        <pui-table-page-size>Rows per page</pui-table-page-size>
+        <pui-table-page-size [pageSizeOptions]="[5, 10, 15, 25]">Rows per page</pui-table-page-size>
     </pui-table-pagination>
 </pui-table>
-<p class="mt-4 text-sm">
-    Selected: {{ selected().length }} · Sort: {{ sort() | json }} · Widths: {{ sizes() | json }} · Edited: {{ edited() }}
+<p class="mt-2 text-sm" role="status">
+    @if(selected().length){ {{ selected().length }} selected } @if(edited() !== '-'){ Editing {{ edited() }} }
 </p>`,
     {
         people: people(23),
@@ -202,13 +214,19 @@ export const FullFeaturedGridTable: Story = story(
     <pui-column name="age" label="Age" size="6rem" align="end" sortable resizable>
         <span *puiFooter="let rows">Ø {{ average(rows) }}</span>
     </pui-column>
-    <button *puiRowActions="let person" type="button" puiButton size="small" (click)="opened.set('Edit ' + person.name)">Edit</button>
+    <pui-toolbar *puiRowActions="let person; label: 'Actions'" [titleKey]="'Actions for ' + person.name">
+        <pui-toolbar-action icon="edit" label="Edit" (triggered)="opened.set('Edit ' + person.name)" />
+        <pui-toolbar-group label="Details">
+            <pui-toolbar-action icon="info" label="Show notes" (triggered)="opened.set(person.notes)" />
+            <pui-toolbar-action icon="file" label="Show contact" (triggered)="opened.set(person.email)" />
+        </pui-toolbar-group>
+    </pui-toolbar>
 
     <pui-table-pagination pageSize="5">
-        <pui-table-page-size>Rows per page</pui-table-page-size>
+        <pui-table-page-size [pageSizeOptions]="[5, 10, 15, 25]">Rows per page</pui-table-page-size>
     </pui-table-pagination>
 </pui-grid-table>
-<p class="mt-4 text-sm">Selected: {{ selected().length }} · Opened: {{ opened() }} · Widths: {{ sizes() | json }}</p>`,
+<p class="mt-2 text-sm" role="status">@if(selected().length){ {{ selected().length }} selected } @if(opened() !== '-'){ {{ opened() }} }</p>`,
     {
         people: people(23),
         selected: signal<readonly Person[]>([]),
@@ -340,7 +358,7 @@ export const ServerDataWithViewSource: Story = story(
 
 export const InfiniteScroll: Story = story(
     `
-<div class="h-96 overflow-auto">
+<div class="h-96 overflow-auto" tabindex="0" role="region" aria-label="Infinite scrolling table">
     <pui-grid-table [puiTableViewSource]="source" puiInfiniteScroll="15" label="Infinite scrolling">
         <pui-column name="name" label="Name" size="2fr" />
         <pui-column name="role" label="Role" size="1fr" />

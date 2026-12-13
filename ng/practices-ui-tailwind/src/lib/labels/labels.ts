@@ -125,6 +125,7 @@ export const PUI_DEFAULT_LABELS = {
     'Practices.Labels_Yes': 'Yes',
     'Practices.Labels_No': 'No',
     'Practices.Labels_No_File_Selected': 'No file selected',
+    'Practices.Labels_Choose_File': 'Choose file',
     'Practices.Labels_Toast_Close': 'Close notification',
     'Practices.Labels_Status_Action': 'Running...',
     'Practices.Labels_Status_Action_Save': 'Saving...',

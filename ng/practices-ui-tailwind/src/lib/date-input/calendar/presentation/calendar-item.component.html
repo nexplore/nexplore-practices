@@ -4,13 +4,12 @@
     [title]="labelSignal()"
     role="button"
     [attr.tabindex]="isFocusable() ? '0' : '-1'"
-    [ariaSelected]="selected()"
+    [attr.aria-pressed]="selected()"
+    [attr.aria-current]="today() ? 'date' : null"
     [ariaLabel]="labelSignal()"
-    [ariaHidden]="!selected() && !focused()"
     [ariaDisabled]="disabled()"
     [attr.data-selected-date]="selected()"
     [attr.data-focused-date]="focused()"
 >
     <span aria-hidden="true">{{ labelShortSignal() }}</span>
-    <span class="sr-only">{{ labelSignal() }}</span>
 </div>

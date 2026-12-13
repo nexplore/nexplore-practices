@@ -22,7 +22,8 @@ describe('PuiSideOverlayPanelService', () => {
         const service = TestBed.inject(PuiSideOverlayPanelService);
         const appRef = TestBed.inject(ApplicationRef);
 
-        service.open({ title: 'Panel title', content: PanelContentComponent });
+        const overlay = service.open({ title: 'Panel title', content: PanelContentComponent });
+        expect(overlay.getConfig().minWidth).toBe('min(100vw, 500px)');
         appRef.tick();
 
         const panel = document.querySelector('pui-side-overlay-panel') as HTMLElement;

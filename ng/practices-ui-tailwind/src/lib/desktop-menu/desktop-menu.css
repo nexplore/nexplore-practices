@@ -1,17 +1,17 @@
 @layer components {
     .pui-split-button {
-        @apply inline-flex items-stretch rounded-md bg-primary text-primary-foreground;
+        @apply inline-flex items-stretch rounded-button bg-primary text-primary-foreground;
     }
     .pui-split-button > button {
-        @apply p-2;
+        @apply inline-flex items-center justify-center px-3 min-h-touch-min hover:bg-primary-hover rounded-s-button;
     }
     .pui-split-button > button + button {
-        @apply border-s;
+        @apply min-w-touch-min px-0 rounded-s-none rounded-e-button border-s border-current/30;
     }
     .pui-split-menu {
         @apply flex flex-col bg-surface rounded-md shadow-lg p-2;
     }
     .pui-split-menu button {
-        @apply p-2 text-start;
+        @apply px-3 min-h-touch-min text-start rounded-button hover:bg-muted;
     }
 }

@@ -10,6 +10,7 @@ export * from './lib/topnav-shell/topnav-shell';
 export * from './lib/docs-shell/docs-shell';
 export * from './lib/nav-link/nav-link';
 export * from './lib/nav-tree/nav-tree';
+export * from './lib/nav-tree/nav-list';
 export * from './lib/menubar/menubar';
 export * from './lib/toc/toc';
 export * from './lib/wizard-shell/wizard-shell';

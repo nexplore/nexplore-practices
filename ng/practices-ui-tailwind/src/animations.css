@@ -50,6 +50,32 @@
 }
 
 @layer components {
+    @media (prefers-reduced-motion: no-preference) {
+        :is(.pui-nav-tree li, .pui-toaster section, .pui-menubar-popup, .pui-split-menu, .pui-toolbar-menu,
+            .pui-column-visibility-menu__menu, .pui-workspace-shell [role='tabpanel'], .pui-notification-center article,
+            .pui-table__detail, .pui-grid-table__detail, .pui-split-frame > aside) {
+            transition: translate var(--motion-layout), scale var(--motion-layout);
+            transform-origin: top left;
+            @starting-style {
+                translate: 0 0.6rem;
+                scale: 0.97;
+            }
+        }
+        :is(.pui-nav-link, .pui-range-item, .pui-doc-tabs button, .pui-command-palette [role='option']) {
+            transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
+        }
+        .pui-doc-tabs > div {
+            transition: background-color var(--duration-fast), box-shadow var(--duration-fast);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :is(.pui-button, .pui-tabs__tab, .pui-row, .pui-card) {
+            transition: none;
+        }
+        .pui-button[data-scale-on-hover='true']:is(:hover, :focus) {
+            scale: none;
+        }
+    }
     .pui-anim-fade-in-slow {
         animation: pui-fade-in var(--duration-slower);
     }

@@ -57,7 +57,7 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
     host: {
         class: 'pui-calendar',
         // Note: Role 'application' allows the keyboard shortcuts to work consistently. Role 'dialog' does not allow this.
-        '[attr.role]': 'ariaRole',
+        '[attr.role]': 'ariaRole()',
         '[attr.aria-disabled]': 'disabledSignal()',
         '[attr.id]': 'idSignal()',
         '[attr.aria-labelledby]': 'labeledByIdSignal()',
@@ -322,7 +322,7 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
     readonly valueLabelIdSignal = computed(() => this._getValueLabelBy(this.idSignal()));
 
 
-    readonly ariaRole = 'application';
+    readonly ariaRole = input<'application' | 'dialog'>('application');
 
     /**
      * Emits the date that the user clicked on

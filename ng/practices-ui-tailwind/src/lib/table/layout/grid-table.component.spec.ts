@@ -313,6 +313,17 @@ describe('pui-grid-table', () => {
         expect(ageHeader.style.insetInlineStart).toBe('120px');
         expect(ageHeader.hasAttribute('data-pinned-edge')).toBe(true);
         expect(nameHeader.hasAttribute('data-pinned-edge')).toBe(false);
+
+        const table = root.querySelector('pui-grid-table')!;
+        FakeResizeObserver.resize(ageHeader, 80);
+        FakeResizeObserver.resize(table, 320);
+        await fixture.whenStable();
+        expect(nameHeader.style.insetInlineStart).toBe('');
+        expect(ageHeader.style.insetInlineStart).toBe('');
+
+        FakeResizeObserver.resize(table, 800);
+        await fixture.whenStable();
+        expect(ageHeader.style.insetInlineStart).toBe('120px');
     });
 });
 

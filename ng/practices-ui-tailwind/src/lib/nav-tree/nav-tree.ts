@@ -3,6 +3,7 @@ import { NavigationCore, NavNode } from '../navigation-core/navigation-core';
 import { PuiNavLinkDirective, PuiNavLabelComponent } from '../nav-link/nav-link';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
+import { PuiLayoutMotionDirective } from '../common/layout-motion.directive';
 interface Row {
     node: NavNode;
     depth: number;
@@ -11,10 +12,10 @@ interface Row {
 @Component({
     selector: 'pui-nav-tree',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiNavLinkDirective, PuiNavLabelComponent, PuiIconComponent],
+    imports: [PuiNavLinkDirective, PuiNavLabelComponent, PuiIconComponent, PuiLayoutMotionDirective],
     host: { class: 'pui-nav-tree' },
     template: `<nav [attr.aria-label]="label('Practices.Blocks_nav')">
-        <ul>
+        <ul puiLayoutMotion>
             @for (row of rows(); track row.node.id; let index = $index) {
                 <li [style.padding-inline-start.em]="row.depth">
                     @if (row.node.children?.length) {

@@ -82,6 +82,7 @@ export class PuiFileInputDirective implements OnInit, FormValueControl<File | st
         this._formFieldService.setIcon({
             component: PuiIconComponent,
             inputs: { name: 'upload' },
+            title: this._label('Practices.Labels_Choose_File'),
             fill: true,
             clickable: true,
             invert: true,

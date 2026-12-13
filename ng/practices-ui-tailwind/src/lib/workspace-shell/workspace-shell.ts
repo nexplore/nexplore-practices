@@ -77,16 +77,6 @@ export function closeTab(stack: TabStack, index: number): TabStack {
     ],
     host: { class: 'pui-workspace-shell' },
     template: `@if (core.compact()) {
-            <button type="button" (click)="switcher.open.set(true)">{{ label('Practices.Blocks_documents') }}</button>
-            <pui-sheet #switcher side="bottom" titleKey="Practices.Blocks_documents">
-                @for (stack of stacks(); track stack.id) {
-                    @for (tab of stack.tabs; track tab.id) {
-                        <button type="button" (click)="activate(stack, tab.id); switcher.open.set(false)">
-                            {{ label(tab.title) }}
-                        </button>
-                    }
-                }
-            </pui-sheet>
             @if (compactStack(); as stack) {
                 <ng-container *ngTemplateOutlet="branch; context: { $implicit: stack }" />
             }
@@ -106,31 +96,77 @@ export function closeTab(stack: TabStack, index: number): TabStack {
                         ><ng-container *ngTemplateOutlet="branch; context: { $implicit: node.second }" /></pui-pane
                 ></pui-pane-group>
             } @else {
-                <div
-                    class="pui-doc-tabs"
-                    cdkDropList
-                    cdkDropListOrientation="horizontal"
-                    (cdkDropListDropped)="move(node, $event.previousIndex, $event.currentIndex)"
-                    role="tablist"
-                    [attr.aria-label]="label('Practices.Blocks_documents')"
-                >
+                <div class="pui-doc-bar">
+                    @if (core.compact()) {
+                        <button
+                            type="button"
+                            class="pui-doc-switch"
+                            aria-haspopup="dialog"
+                            (click)="switcher.open.set(true)"
+                        >
+                            @for (tab of node.tabs; track tab.id) {
+                                @if (tab.id === node.active) {
+                                    <span>{{ label(tab.title) }}</span>
+                                }
+                            }
+                            <pui-icon name="chevron-down" />
+                        </button>
+                        <pui-sheet #switcher side="bottom" titleKey="Practices.Blocks_documents">
+                            @for (stack of stacks(); track stack.id) {
+                                @for (tab of stack.tabs; track tab.id) {
+                                    <button
+                                        type="button"
+                                        class="pui-doc-option"
+                                        [attr.aria-current]="(node.id === stack.id && tab.id === node.active) || null"
+                                        (click)="activate(stack, tab.id); switcher.open.set(false)"
+                                    >
+                                        {{ label(tab.title) }}
+                                    </button>
+                                }
+                            }
+                        </pui-sheet>
+                    } @else {
+                        <div
+                            class="pui-doc-tabs"
+                            cdkDropList
+                            cdkDropListOrientation="horizontal"
+                            (cdkDropListDropped)="move(node, $event.previousIndex, $event.currentIndex)"
+                            role="tablist"
+                            [attr.aria-label]="label('Practices.Blocks_documents')"
+                        >
+                            @for (tab of node.tabs; track tab.id; let index = $index) {
+                                <div cdkDrag [attr.data-pinned]="!!tab.pinned">
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        [attr.aria-selected]="tab.id === node.active"
+                                        [attr.tabindex]="tab.id === node.active ? 0 : -1"
+                                        (keydown)="key($event, node, index)"
+                                        (click)="activate(node, tab.id)"
+                                    >
+                                        {{ label(tab.title) }}
+                                        @if (tab.dirty) {
+                                            <span [attr.title]="label('Practices.Blocks_modified')">•</span>
+                                        }
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
                     @for (tab of node.tabs; track tab.id; let index = $index) {
-                        <div cdkDrag [attr.data-pinned]="!!tab.pinned">
+                        @if (tab.id === node.active) {
                             <button
                                 type="button"
-                                role="tab"
-                                [attr.aria-selected]="tab.id === node.active"
-                                [attr.tabindex]="tab.id === node.active ? 0 : -1"
-                                (keydown)="key($event, node, index)"
-                                (click)="activate(node, tab.id)"
+                                (click)="pin(node, index)"
+                                [attr.aria-pressed]="!!tab.pinned"
+                                [attr.aria-label]="label('Practices.Blocks_pin') + ' ' + label(tab.title)"
+                                [title]="
+                                    label(tab.pinned ? 'Practices.Blocks_unpin' : 'Practices.Blocks_pin') +
+                                    ' ' +
+                                    label(tab.title)
+                                "
                             >
-                                {{ label(tab.title) }}
-                                @if (tab.dirty) {
-                                    <span [attr.title]="label('Practices.Blocks_modified')">•</span>
-                                }
-                            </button>
-                            <button type="button" (click)="pin(node, index)">
-                                {{ label(tab.pinned ? 'Practices.Blocks_unpin' : 'Practices.Blocks_pin') }}
+                                <pui-icon name="pin" />
                             </button>
                             @if (!tab.pinned) {
                                 <button
@@ -141,12 +177,16 @@ export function closeTab(stack: TabStack, index: number): TabStack {
                                     <pui-icon name="close" />
                                 </button>
                             }
-                        </div>
+                        }
                     }
                 </div>
                 @for (tab of node.tabs; track tab.id) {
                     @if (tab.id === node.active) {
-                        <section role="tabpanel" [attr.aria-label]="label(tab.title)">
+                        <section
+                            class="pui-doc-content"
+                            [attr.role]="core.compact() ? 'region' : 'tabpanel'"
+                            [attr.aria-label]="label(tab.title)"
+                        >
                             <ng-container *ngTemplateOutlet="document(); context: { $implicit: tab, stack: node.id }" />
                         </section>
                     }

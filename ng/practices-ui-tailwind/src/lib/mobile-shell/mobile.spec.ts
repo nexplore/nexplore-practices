@@ -15,6 +15,34 @@ it('normalizes sheet stops and clamps keyboard resizing', () => {
     for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown']) sheet.resize(new KeyboardEvent('keydown', { key }));
     expect(sheet.index()).toBe(0);
 });
+it('snaps from the initial height and ignores a cancelled drag', () => {
+    const fixture = TestBed.createComponent(PuiSheetComponent);
+    fixture.componentRef.setInput('side', 'bottom');
+    fixture.componentRef.setInput('snapPoints', ['40%', '90%']);
+    fixture.detectChanges();
+    const sheet = fixture.componentInstance;
+    const panel = fixture.nativeElement.querySelector('dialog');
+    panel.getBoundingClientRect = () => ({ height: 400 });
+    const pointer = (clientY: number) =>
+        ({
+            button: 0,
+            pointerId: 1,
+            clientY,
+            currentTarget: { setPointerCapture: () => undefined },
+        }) as unknown as PointerEvent;
+    sheet.drag(pointer(600));
+    sheet.move(pointer(250));
+    fixture.detectChanges();
+    expect(panel.style.height).toBe('75dvh');
+    sheet.cancelDrag(pointer(250));
+    sheet.snap(pointer(250));
+    expect(sheet.index()).toBe(0);
+    sheet.drag(pointer(600));
+    sheet.move(pointer(250));
+    panel.getBoundingClientRect = () => ({ height: 750 });
+    sheet.snap(pointer(250));
+    expect(sheet.index()).toBe(1);
+});
 it('does not hijack vertical swipes', () => {
     const point = (clientX: number, clientY: number) => ({ clientX, clientY }) as PointerEvent;
     expect(swipeDistance(point(0, 0), point(80, 90))).toBe(0);

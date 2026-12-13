@@ -21,7 +21,7 @@ export function applyLanguageAriaAttributes(elementRef: ElementRef<HTMLElement>,
         }
 
         if (label) {
-            setHostAttr('aria-label', label, elementRef);
+            setHostAttr('aria-label', `${locale.toUpperCase()} – ${label}`, elementRef);
             setHostAttr('title', label, elementRef);
         }
 

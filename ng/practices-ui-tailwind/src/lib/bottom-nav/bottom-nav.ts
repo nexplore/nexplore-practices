@@ -3,17 +3,21 @@ import { NavigationCore } from '../navigation-core/navigation-core';
 import { PuiNavLinkDirective, PuiNavLabelComponent } from '../nav-link/nav-link';
 import { PuiSheetComponent } from '../sheet/sheet';
 import { injectLabel } from '../labels/labels';
+import { PuiIconComponent } from '../icons/icon.component';
 @Component({
     selector: 'pui-bottom-nav',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiNavLinkDirective, PuiNavLabelComponent, PuiSheetComponent],
+    imports: [PuiNavLinkDirective, PuiNavLabelComponent, PuiSheetComponent, PuiIconComponent],
     host: { class: 'pui-bottom-nav' },
     template: `<nav [attr.aria-label]="label('Practices.Blocks_nav')">
         @for (node of primary(); track node.id) {
             <a [puiNavLink]="node" [core]="core()"><pui-nav-label /></a>
         }
         @if (overflow().length) {
-            <button type="button" (click)="more.open.set(true)">{{ label('Practices.Blocks_more') }}</button><pui-sheet
+            <button type="button" (click)="more.open.set(true)" aria-haspopup="dialog">
+                <pui-icon name="more" />{{ label('Practices.Blocks_more') }}
+            </button>
+            <pui-sheet
                 #more
                 side="bottom"
                 titleKey="Practices.Blocks_more"

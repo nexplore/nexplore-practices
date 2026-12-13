@@ -6,6 +6,7 @@
 
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { PAGINATION } from '../core/features/pagination.feature';
+import { PuiIconComponent } from '../../icons/icon.component';
 import { PuiTableHost } from '../table-host';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from './config';
 
@@ -15,6 +16,7 @@ let nextUniqueId = 0;
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-table-page-size',
+    imports: [PuiIconComponent],
     templateUrl: './table-page-size.component.html',
     host: { class: 'pui-table-page-size' },
 })
@@ -24,10 +26,10 @@ export class PuiTablePageSizeComponent {
     readonly pageSizeOptions = input<number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
     readonly pageSizeOptionsId = input('pui-table-page-size-' + nextUniqueId++);
 
-    /** The page size options offered, falls back to the current page size if no options are set */
     readonly currentPageSizeOptions = computed(() => {
-        const pageSizeOptions = this.pageSizeOptions();
-        return !pageSizeOptions || pageSizeOptions.length === 0 ? [this.pagination.pageSize()] : pageSizeOptions;
+        const options = this.pageSizeOptions() ?? [];
+        const current = this.pagination.pageSize();
+        return options.includes(current) ? options : [current, ...options];
     });
 
     changePageSize(event: Event) {

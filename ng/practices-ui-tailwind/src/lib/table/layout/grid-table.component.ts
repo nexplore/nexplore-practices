@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { PuiLayoutMotionDirective } from '../../common/layout-motion.directive';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -63,6 +64,7 @@ export interface PuiGridHeaderGroup {
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: PuiTableHost, useExisting: forwardRef(() => PuiGridTableComponent) }],
     imports: [
+        PuiLayoutMotionDirective,
         NgTemplateOutlet,
         PuiHeaderRowComponent,
         PuiRowComponent,
@@ -87,6 +89,7 @@ export class PuiGridTableComponent<TData = any> extends PuiTableLayoutBase<TData
     readonly layout = 'grid' as const;
     private readonly _sizing = this.core.use(COLUMN_SIZING);
     private readonly _containerWidth = signal(0);
+    readonly containerWidth = this._containerWidth.asReadonly();
 
     protected readonly rowLayouts = contentChildren(PuiRowLayoutComponent, { descendants: true });
 

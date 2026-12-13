@@ -7,10 +7,32 @@ import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { providePracticesTailwind } from '../../foundation';
 import { FormConfig, PuiFormFieldLabelPlacement } from '../form/form.config';
 import { PuiInputDirective } from '../input/input.directive';
+import { PuiComboboxComponent } from '../combobox/combobox.component';
 import { PuiFormFieldComponent } from './form-field.component';
 import { PuiLabelDirective } from './label.directive';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
+
+@Component({
+    imports: [PuiFormFieldComponent, PuiComboboxComponent, PuiLabelDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<pui-form-field>
+        <label puiLabel>Food</label>
+        <pui-combobox [items]="foods" />
+    </pui-form-field>`,
+})
+class ComboboxFieldComponent {
+    readonly foods = ['Pizza', 'Fondue'];
+}
+
+it('places the combobox between its label and validation messages', async () => {
+    TestBed.configureTestingModule({ providers: [providePracticesTailwind()] });
+    const fixture = TestBed.createComponent(ComboboxFieldComponent);
+    await settle(fixture);
+    const host: HTMLElement = fixture.nativeElement;
+    expect(Array.from(host.querySelectorAll('label, pui-combobox, [id$="-error"]'), element => element.localName))
+        .toEqual(['label', 'pui-combobox', 'div']);
+});
 
 @Component({
     imports: [PuiFormFieldComponent, PuiLabelDirective, PuiInputDirective, FormField, PuiReadonlyDirective],

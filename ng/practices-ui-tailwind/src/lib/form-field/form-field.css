@@ -24,6 +24,14 @@
         @apply mb-0 contents;
     }
 
+    .pui-calendar-trigger {
+        @apply grid place-items-center;
+        border-start-end-radius: var(--button-radius);
+        border-end-end-radius: var(--button-radius);
+    }
+    .pui-calendar-trigger > .pui-icon {
+        @apply max-h-5 max-w-5;
+    }
     .pui-form-field__control {
         @apply relative;
     }

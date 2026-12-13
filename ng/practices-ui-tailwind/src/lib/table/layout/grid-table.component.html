@@ -41,7 +41,7 @@
                 }
             </div>
         </div>
-        <div class="pui-grid-table__body" role="rowgroup">
+        <div puiLayoutMotion class="pui-grid-table__body" role="rowgroup">
             @for (item of renderRows(); track item.key) {
                 @if (item.kind === 'row') {
                     <div

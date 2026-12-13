@@ -1,7 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { PuiLabelPipe } from '../../../labels/label.pipe';
 import { CalendarPeriodItem, CalendarPeriodRow } from '../../services/calendar-period.service';
 import { PuiCalendarYearViewService } from '../../services/calendar-year-view.service';
 import { PuiCalendarGridLayoutComponent } from '../presentation/calendar-grid-layout.component';
@@ -18,7 +17,6 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
         PuiCalendarItemComponent,
         PuiCalendarGridLayoutComponent,
         PuiCalendarToolbarItemDirective,
-        PuiLabelPipe,
         A11yModule,
     ],
 })

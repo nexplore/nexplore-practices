@@ -1,5 +1,31 @@
 /* Native select and its picker: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
+    .pui-select-trigger {
+        @apply relative inline-grid max-w-full items-center;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .pui-select-trigger > select {
+        @apply bg-surface text-foreground min-h-touch-min cursor-pointer rounded-button text-sm;
+        appearance: none;
+        @apply ps-3.5 pe-10 inset-ring-1 inset-ring-border;
+        text-overflow: ellipsis;
+    }
+    .pui-select-trigger > select:disabled {
+        @apply bg-muted cursor-default;
+    }
+    .pui-select-trigger > .pui-icon {
+        @apply absolute pointer-events-none size-4 text-muted-foreground;
+        @apply end-3.5;
+    }
+    @media (forced-colors: active) {
+        .pui-select-trigger > select {
+            appearance: auto;
+            @apply pe-3.5;
+        }
+        .pui-select-trigger > .pui-icon {
+            display: none;
+        }
+    }
     select.pui-select,
     select.pui-select::picker(select) {
         appearance: base-select;

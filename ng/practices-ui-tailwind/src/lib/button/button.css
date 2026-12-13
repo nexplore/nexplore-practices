@@ -1,9 +1,11 @@
 /* Button and button arrows: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-button {
+        box-shadow: var(--elevation-control);
         @apply rounded-button border-button-default-border bg-button-default text-button-default-foreground h-button-size px-button-padding-x py-button-padding-y inline-flex items-center justify-center gap-1 overflow-hidden border border-solid text-base font-medium no-underline transition-all duration-200 ease-linear aria-disabled:cursor-default;
     }
     .pui-button[data-variant='primary'] {
+        background-image: linear-gradient(to bottom, color-mix(in srgb, var(--button-primary-foreground) 8%, transparent), transparent);
         @apply bg-button-primary text-button-primary-foreground border-button-primary-border hover:text-button-primary-foreground focus:text-button-primary-foreground aria-disabled:bg-border aria-disabled:border-border disabled:bg-border disabled:border-border;
     }
     .pui-button[data-variant='secondary'] {

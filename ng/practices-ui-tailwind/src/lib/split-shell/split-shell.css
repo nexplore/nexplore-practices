@@ -5,7 +5,11 @@
     }
     .pui-split-frame > aside,
     .pui-split-frame > main {
+        @apply p-4;
         overflow: auto;
+    }
+    .pui-split-frame > aside {
+        @apply bg-surface-subtle;
     }
     @container (width < 37.5rem) {
         .pui-split-frame {

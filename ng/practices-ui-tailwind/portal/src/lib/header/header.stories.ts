@@ -138,24 +138,27 @@ const meta: Meta<Args> = {
                     <button type="button" puiHeaderServiceMenuItem routerLink="/practices-ui-tailwind-samples">Subnav</button>
                     <div puiHeaderServiceMenuItem [withAnimation]="false">
                         <span>Mandat:</span>
-                        <select class="cursor-pointer font-bold">
+                        <span class="pui-select-trigger">
+                        <select aria-label="Mandat">
                             <option>Mandat 1</option>
                             <option>Mandat 2</option>
                         </select>
+                        <pui-icon name="chevron-down" />
+                        </span>
                     </div>
                     <a puiHeaderServiceMenuItem routerLink="/practices-ui-tailwind-samples/header">Header</a>
 
                     <button type="button" puiHeaderLanguageMenuItem *ngFor="let language of languages" [language]="language.language" (languageChanged)="onLanguageChange($event)" [isActive]="language.isActive">{{language.language}}</button>
 
                     <a puiHeaderMainMenuItem *ngFor="let mainMenuItem of mainMenuItems" [isSmall]="mainMenuItem.isSmall" [routerLink]="mainMenuItem.routerLink">{{mainMenuItem.label}}</a>
-                    <button type="button" puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false" *ngIf="showSearchIcon">
+                    <button type="button" aria-label="Search" puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false" *ngIf="showSearchIcon">
                         <pui-icon name="search" size="s" />
                     </button>
-                    <button type="button" puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false" *ngIf="showSideNav">
+                    <button type="button" aria-label="Navigation" puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false" *ngIf="showSideNav">
                         <pui-icon name="menu" size="s" />
                     </button>
 
-                    <button type="button" puiHeaderMobileMenuItem class="w-8 h-8">
+                    <button type="button" aria-label="Search" puiHeaderMobileMenuItem class="w-8 h-8">
                         <pui-icon name="search" size="fit" />
                     </button>
                 </pui-header>

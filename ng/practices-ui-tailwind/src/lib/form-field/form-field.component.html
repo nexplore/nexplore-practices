@@ -19,9 +19,9 @@
                     {{ overlayTextValue }}
                 </div>
             }
-            <ng-content select="[puiInput]" />
+            <ng-content select="[puiInput], pui-combobox" />
             <ng-content select="[puiNotice]" />
-            <div [class]="iconContainerClassName()" [attr.aria-hidden]="customIconClickable() ? 'false' : 'true'">
+            <div [class]="iconContainerClassName()" [attr.aria-hidden]="customIconClickable() || isClearable() ? 'false' : 'true'">
                 @if (displayAsInvalid()) {
                     <div [class]="iconClassName">
                         <pui-icon name="error" class="h-full w-full text-destructive" />
@@ -37,11 +37,10 @@
                         type="button"
                         [attr.title]="'Practices.Labels_FormField_Clear_Title' | puiLabel"
                         [attr.aria-label]="'Practices.Labels_FormField_Clear_AriaLabel' | puiLabel"
-                        [class]="iconClassName"
-                        class="pointer-events-auto scale-50 cursor-pointer"
+                        class="pointer-events-auto flex h-full w-control cursor-pointer items-center justify-center"
                         (click)="onClear()"
                     >
-                        <pui-icon name="close" class="h-full w-full" />
+                        <pui-icon name="close" size="xs" />
                     </button>
                 }
                 @if (showCustomIcon() && customIconClassName()) {

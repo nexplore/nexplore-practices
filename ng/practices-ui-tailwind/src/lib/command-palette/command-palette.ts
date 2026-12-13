@@ -67,6 +67,7 @@ let paletteId = 0;
         <input
             #search
             role="combobox"
+            [placeholder]="label('Practices.Blocks_search')"
             [formField]="field"
             [attr.aria-label]="label('Practices.Blocks_search')"
             [attr.aria-expanded]="open()"

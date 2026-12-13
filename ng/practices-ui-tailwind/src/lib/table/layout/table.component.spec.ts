@@ -291,7 +291,9 @@ describe('pui-table', () => {
             template: `
                 <pui-table [data]="people" [(puiPagination)]="page">
                     <pui-column name="name" />
-                    <pui-table-pagination pageSize="3" />
+                    <pui-table-pagination pageSize="3">
+                        <pui-table-page-size>Rows per page</pui-table-page-size>
+                    </pui-table-pagination>
                 </pui-table>
             `,
         })
@@ -303,6 +305,8 @@ describe('pui-table', () => {
         const root = fixture.nativeElement as HTMLElement;
 
         expect(columnTexts(root, 'name')).toEqual(['Mara', 'Jonas', 'Alice']);
+        const size = root.querySelector<HTMLSelectElement>('pui-table-page-size select')!;
+        expect(size.value).toBe('3');
         expect(root.querySelector('table')?.getAttribute('aria-rowcount')).toBe('5');
         expect(all(root, 'tbody tr').map((row) => row.getAttribute('aria-rowindex'))).toEqual(['2', '3', '4']);
 
@@ -311,6 +315,11 @@ describe('pui-table', () => {
         expect(columnTexts(root, 'name')).toEqual(['Bruno']);
         expect(fixture.componentInstance.page()).toEqual({ pageIndex: 1, pageSize: 3 });
         expect(all(root, 'tbody tr')[0].getAttribute('aria-rowindex')).toBe('5');
+        size.value = '15';
+        size.dispatchEvent(new Event('change'));
+        await fixture.whenStable();
+        expect(size.value).toBe('15');
+        expect(columnTexts(root, 'name')).toHaveLength(4);
     });
 
     it('filters globally and by column from the toolbar', async () => {

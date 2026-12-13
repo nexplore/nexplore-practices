@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChild, forwardRef, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiFormFieldDirective } from '@nexplore/practices-ng-forms/signal-forms';
@@ -13,7 +13,7 @@ import { PuiLabelDirective } from './label.directive';
 import { toValidationMessages } from './validation-messages';
 
 const iconContainerDefaultClassName = 'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center';
-const iconDefaultClassName = 'h-8 w-8 mb-0.5 mr-4';
+const iconDefaultClassName = 'size-5 mx-3';
 const iconFilledClassName = 'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
 const iconInvertedClassName = 'bg-control-button-inverted fill-secondary-foreground text-secondary-foreground';
 
@@ -25,7 +25,7 @@ const overlayTextDisabledClassName = 'bg-muted';
 const overlayTextFocusClassName = 'border-2 rounded';
 const overlayTextEmptyUntouchedAndValidClassName = 'border-input/60';
 const overlayTextFilledClassName = 'border-l-control-invalid text-foreground';
-const overlayTextEmptyClassName = 'text-foreground/60';
+const overlayTextEmptyClassName = 'text-muted-foreground';
 
 /**
  * Wraps a form control (`puiInput`) with its label, validation messages, icons and the readonly display.
@@ -75,7 +75,7 @@ export class PuiFormFieldComponent {
 
     readonly readonlyEmptyValuePlaceholder = input<string>();
 
-    readonly label = contentChild(PuiLabelDirective);
+    readonly label = contentChild<PuiLabelDirective>(forwardRef(() => PuiLabelDirective));
 
     /** Resolved label placement after combining per-field input, global `FORM_CONFIG`, and default `'stacked'`. */
     readonly effectiveLabelPlacement = computed<PuiFormFieldLabelPlacement>(

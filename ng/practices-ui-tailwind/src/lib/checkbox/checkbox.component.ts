@@ -16,6 +16,7 @@ import { connectFormField, FormFieldService } from '../form-field/form-field.ser
 import { toValidationMessages } from '../form-field/validation-messages';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
 import { PuiCheckboxGroupComponent } from './checkbox-group.component';
+import { PuiIconComponent } from '../icons/icon.component';
 
 let nextUniqueId = 0;
 
@@ -30,7 +31,7 @@ let nextUniqueId = 0;
     selector: 'pui-checkbox',
     templateUrl: './checkbox.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiLabelPipe, PuiReadonlyLabelValueComponent],
+    imports: [PuiLabelPipe, PuiReadonlyLabelValueComponent, PuiIconComponent],
     hostDirectives: [PuiFormFieldDirective],
     host: {
         class: 'pui-checkbox',

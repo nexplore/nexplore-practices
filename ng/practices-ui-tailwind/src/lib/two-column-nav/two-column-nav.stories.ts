@@ -26,7 +26,7 @@ const meta: Meta = {
         },
         template: `
         <div class="bg-white pb-80 mb-4">
-            <h1 class="italic p-3 text-border">&lt;content&gt;</h1>
+            <h1 class="p-3 text-muted-foreground">Content</h1>
         </div>
         
         <pui-two-column-nav [heading]="heading" [headingSelectors]="headingSelectors">
@@ -59,7 +59,7 @@ const meta: Meta = {
         </pui-two-column-nav>
 
         <div class="bg-white pb-10 mt-4">
-            <h1 class="italic p-3 text-border">&lt;less content&gt;</h1>
+            <h1 class="p-3 text-muted-foreground">Summary</h1>
         </div>`,
     }),
 };

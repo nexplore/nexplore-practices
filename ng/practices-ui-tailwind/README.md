@@ -10,6 +10,31 @@ See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
 This library provides a comprehensive set of Angular components, directives, and services. It uses Tailwind CSS for styling and Angular CDK for enhanced functionality.
 
+## Composition first
+
+Every component must let the application own its markup. Start with native elements, standalone directives and projected children. Use inputs for state and options, not for a description of the UI. Data adapters can be convenient, but never make an array of configuration objects the only way to supply content or actions.
+
+Keep behavior local: a group owns disclosure, a link owns navigation, and a sibling button owns its action. Allow `@if`, `@for`, custom components and ordinary HTML between the parts. Preserve native focus and keyboard behavior. For each new or changed component, show a mixed-content example and test that the parts work independently.
+
+Use `pui-icon` for every icon, including disclosure arrows and checkmarks. Resolve names through the icon registry so the active pack controls their appearance. Do not draw icons with borders, pseudo-elements or text characters.
+
+For example, `PuiNavListDirective` and `PuiNavGroupComponent` work inside a sidebar, a sheet or a plain page. Bind `[(open)]` to control a group or leave it unbound for local state. Arrow keys move through visible entries and into or out of groups; Tab still reaches custom actions.
+
+```html
+<nav puiNavList aria-label="Field guide">
+    <pui-nav-group [open]="true">
+        <span puiNavHeading>Collections</span>
+        <pui-nav-group [open]="true">
+            <span puiNavHeading>Data</span>
+            <div puiNavRow>
+                <a puiNavItem routerLink="/tables">Grid table</a>
+                <button type="button" (click)="saveGrid()">Save</button>
+            </div>
+        </pui-nav-group>
+    </pui-nav-group>
+</nav>
+```
+
 ## Key Features
 
 - **Fully styled UI components** easily themable
@@ -175,6 +200,8 @@ complete stylesheet instead of `tailwindcss` (it imports Tailwind CSS itself):
 ```
 
 See [THEMING.md](THEMING.md) for the three-layer design-token system (primitives, semantic tokens, component tokens), dark mode (`.dark` / `data-theme="dark"`), and custom themes via CSS variables.
+
+Set `data-experience="touch"` or `data-experience="desktop"` on the document root to switch the default theme, including overlays. Touch uses generous spacing and larger targets. Desktop uses compact controls and tighter rows. Leave the attribute off for the standard density. The Storybook toolbar switches these presets. The sample also changes its interaction model, keeping the same feature collection and saved items.
 
 ### Keeping copied components up to date
 

@@ -1,4 +1,7 @@
 @layer components {
+    .pui-mobile-frame > header {
+        @apply bg-surface px-5 py-4 font-semibold text-lead border-b border-border;
+    }
     .pui-mobile-frame {
         display: grid;
         block-size: 100dvh;
@@ -6,6 +9,7 @@
         padding-block-start: env(safe-area-inset-top);
     }
     .pui-mobile-frame > main {
+        @apply bg-surface-subtle;
         overflow: auto;
     }
     @container (width >= 56.25rem) {

@@ -58,6 +58,12 @@ async function render() {
 }
 
 describe('PuiFileInputDirective', () => {
+    it('names the button that opens the file picker', async () => {
+        const { fixture } = await render();
+        const button = fixture.nativeElement.querySelector('#default [data-form-field-icon-btn]');
+        expect(button.getAttribute('aria-label')).toBe('Choose file');
+    });
+
     it('shows a string value as is and the placeholder without a value', async () => {
         const { overlayText } = await render();
 

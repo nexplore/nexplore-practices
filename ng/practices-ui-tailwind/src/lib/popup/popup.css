@@ -1,5 +1,8 @@
 /* Modal and flyout: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
+    .pui-modal {
+        @apply block max-h-dvh overflow-auto;
+    }
     .pui-modal[data-content-scroll='true'] {
         @apply flex flex-col;
     }

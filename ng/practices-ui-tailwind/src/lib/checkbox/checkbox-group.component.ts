@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, contentChildren, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChildren, forwardRef, inject, input } from '@angular/core';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
@@ -40,7 +40,7 @@ export class PuiCheckboxGroupComponent {
 
     readonly hideGroupBorder = input(false);
 
-    private readonly _checkboxes = contentChildren(PuiCheckboxComponent, { descendants: true });
+    private readonly _checkboxes = contentChildren<PuiCheckboxComponent>(forwardRef(() => PuiCheckboxComponent), { descendants: true });
 
     /** The labels of the checked checkboxes, for the readonly display. */
     protected readonly checkedLabels = computed(() =>

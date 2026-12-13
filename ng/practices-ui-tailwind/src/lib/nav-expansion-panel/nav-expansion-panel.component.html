@@ -16,13 +16,14 @@
         ></div>
         <ul class="list-none">
             @for (navHeading of navigationHeadings(); track navHeading; let i = $index) {
-                <li [attr.aria-selected]="activeIndex() === i">
+                <li>
                     <a
                         #navHeading
                         role="button"
                         tabindex="0"
                         class="pui-nav-expansion-panel__link"
                         [attr.data-active]="activeIndex() === i ? 'true' : null"
+                        [attr.aria-current]="activeIndex() === i ? 'location' : null"
                         (click)="onHeadingClick(i, $event)"
                         (keydown.enter)="onHeadingClick(i, $event)"
                         (keydown.space)="$event.preventDefault(); onHeadingClick(i, $event)"

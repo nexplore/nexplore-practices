@@ -36,18 +36,21 @@ function story(template: string): StoryObj {
     return {
         render: () => {
             const status = signal('Inbox');
+            const nav = new NavigationCore(
+                ['Home', 'Inbox', 'Files', 'Calendar', 'Settings', 'Help'].map((label, index) => ({
+                    icon: ['home', 'download', 'file', 'calendar', 'edit', 'info'][index],
+                    id: label,
+                    label,
+                    action: () => status.set(label),
+                })),
+            );
+            nav.url.set(status());
             return {
                 template,
                 props: {
                     status,
                     actions: [{ label: 'Archive', run: () => status.set('Archived') }],
-                    nav: new NavigationCore(
-                        ['Home', 'Inbox', 'Files', 'People', 'Settings', 'Help'].map((label) => ({
-                            id: label,
-                            label,
-                            action: () => status.set(label),
-                        })),
-                    ),
+                    nav,
                     rows: Array.from({ length: 5000 }, (_, index) => index + 1),
                     section: (row: number) => `Section ${Math.ceil(row / 50)}`,
                 },
@@ -55,24 +58,25 @@ function story(template: string): StoryObj {
         },
     };
 }
+const inbox = `<article class="story-page"><h2>Component guide</h2>@for(item of ['Navigation and shells','Mobile layouts','Desktop workspace','Data tables'];track item){<div class="story-row">{{item}}<small>Guide</small></div>}</article>`;
 export const MobileShell = story(
-    '<pui-mobile-shell><span puiTopBar>{{status()}}</span>Content<pui-bottom-nav [core]="nav"/></pui-mobile-shell>',
+    `<pui-mobile-shell><span puiTopBar>{{status()}}</span>${inbox}<pui-bottom-nav [core]="nav"/></pui-mobile-shell>`,
 );
-export const BottomNavigation = story('<pui-bottom-nav [core]="nav"/>{{status()}}');
+export const BottomNavigation = story('<h2>{{status()}}</h2><pui-bottom-nav [core]="nav"/>');
 export const SnapPoints = story(
-    `<button (click)="sheet.open.set(true)">Open</button><pui-sheet #sheet side="bottom" [snapPoints]="['40%','90%']">Details</pui-sheet>`,
+    `<button (click)="sheet.open.set(true)">Open guide</button><pui-sheet #sheet side="bottom" [snapPoints]="['40%','90%']">${inbox}</pui-sheet>`,
 );
 export const MasterDetail = story(
-    '<pui-split-shell #split><button puiSplitMaster (click)="split.detail.set(true)">Inbox</button>Messages</pui-split-shell>',
+    `<pui-split-shell #split><div puiSplitMaster>@for(folder of ['Inbox','Archive','Drafts'];track folder){<button class="story-row w-full" (click)="status.set(folder); split.detail.set(true)">{{folder}}</button>}</div><h2>{{status()}}</h2>@if(status()==='Inbox'){${inbox}}@else{No guides in this folder.}</pui-split-shell>`,
 );
 export const ActionBar = story(
-    `<pui-action-bar><button (click)="status.set('Saved')">Save</button></pui-action-bar>{{status()}}`,
+    `<h2>Component guide</h2><p>Save the current guide to your inbox.</p><pui-action-bar>{{status()}}<button class="bg-primary text-primary-foreground rounded-button px-4 py-2" (click)="status.set('Saved')">Save</button></pui-action-bar>`,
 );
 export const Refresh = story(
-    `<div (puiPullToRefresh)="status.set('Refreshed')"><pui-refresh-indicator/>{{status()}}</div>`,
+    `<div (puiPullToRefresh)="status.set('Refreshed')"><pui-refresh-indicator/>{{status()}}${inbox}</div>`,
 );
 export const SwipeActions = story(
-    '<div puiSwipeActions [leading]="actions" [fullSwipe]="true">{{status()}} <pui-swipe-action/></div>',
+    '<div class="story-row" puiSwipeActions [leading]="actions" [fullSwipe]="true"><div>Component guide<small>{{status()}}</small></div><pui-swipe-action/></div>',
 );
 export const VirtualList = story(
     '<pui-virtual-list [items]="rows" [group]="section"><ng-template let-row>Row {{row}}</ng-template></pui-virtual-list>',

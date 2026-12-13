@@ -27,10 +27,11 @@
                 [canClose]="last && !noOverlay()"
                 [canGoBack]="pane.parents.length > 0"
                 [noHeader]="pane.parents.length === 0 && noHeader()"
-                [attr.aria-modal]="!noOverlay()"
+                [attr.aria-modal]="!noOverlay() && last ? 'true' : null"
                 [data]="pane"
                 style="scroll-snap-align: start"
-                role="navigation"
+                [attr.role]="!noOverlay() && last ? 'dialog' : 'navigation'"
+                [attr.aria-label]="title(pane.route)"
                 [hidden]="isMobileBreakpoint() && !last"
                 [attr.data-inactive]="
                     pane.comparableKey === activeSidePane()?.comparableKey || noOverlay() ? null : 'true'

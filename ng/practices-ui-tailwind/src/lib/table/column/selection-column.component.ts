@@ -32,6 +32,8 @@ import { PuiCellContext, PuiColumnDefinition, PuiFooterContext, PuiTableHost } f
             @if (selection.mode() === 'multi') {
                 <pui-checkbox
                     class="pui-selection-column__checkbox"
+                    inline
+                    [size]="16"
                     [checked]="selection.allSelected()"
                     [indeterminate]="selection.someSelected()"
                     [title]="'Practices.Labels_Table_SelectAll' | puiLabel"
@@ -44,6 +46,8 @@ import { PuiCellContext, PuiColumnDefinition, PuiFooterContext, PuiTableHost } f
         <ng-template #cell let-item>
             <pui-checkbox
                 class="pui-selection-column__checkbox"
+                inline
+                [size]="16"
                 [checked]="selection.isSelected(item)"
                 [title]="'Practices.Labels_Table_SelectRow' | puiLabel"
                 (checkedChange)="$event ? selection.select(item) : selection.deselect(item)"

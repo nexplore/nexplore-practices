@@ -8,13 +8,13 @@
     aria-modal="true"
     aria-labelledby="panelTitle"
 >
-    <h2 id="panelTitle" class="m-0 p-6 outline-hidden" tabindex="-1" cdkFocusInitial>{{ title() }}</h2>
+    <h2 id="panelTitle" class="m-0 p-6 pe-16 wrap-anywhere outline-hidden" tabindex="-1" cdkFocusInitial>{{ title() }}</h2>
     <div class="scrollbar-gutter-stable flex-1 overflow-auto p-6">
         <ng-template [cdkPortalOutlet]="portal()" />
     </div>
     <button
         type="button"
-        class="absolute right-6 top-6 h-min w-4"
+        class="absolute right-3 top-3 grid size-11 place-items-center"
         [attr.aria-label]="'Practices.Labels_Dialog_Close' | puiLabel"
         (click)="close()"
     >

@@ -1,6 +1,43 @@
 @layer components {
-    .pui-nav-tree li {
+    .pui-nav-list :is([puiNavItem], details[puiNavGroup] > summary) {
+        @apply flex w-full min-w-0 items-center gap-2 rounded-button px-2 py-1 min-h-touch-min text-sm text-start cursor-pointer hover:bg-muted;
+        overflow-wrap: anywhere;
+    }
+    .pui-nav-group:not([hidden]) {
+        @apply block;
+    }
+    .pui-nav-list details[puiNavGroup] > summary {
+        @apply font-semibold list-none gap-1;
+    }
+    .pui-nav-list summary::-webkit-details-marker {
+        display: none;
+    }
+    .pui-nav-list summary > .pui-icon {
+        @apply text-muted-foreground;
+    }
+    .pui-nav-list details[puiNavGroup] > :not(summary) {
+        @apply ms-5;
+    }
+    .pui-nav-list details[puiNavGroup][open]:not(:has(details[puiNavGroup][open])) > :not(summary) {
+        @apply ms-4 ps-1 border-s border-border;
+    }
+    .pui-nav-list [puiNavItem][aria-current='page'] {
+        @apply bg-muted text-primary;
+    }
+    .pui-nav-list [puiNavRow] {
         @apply flex items-center gap-1;
+    }
+    .pui-nav-list [puiNavRow] > [puiNavItem] {
+        @apply flex-1;
+    }
+    .pui-nav-tree ul {
+        @apply m-0 grid gap-1 list-none;
+    }
+    .pui-nav-tree button {
+        @apply size-8 grid place-items-center rounded-button hover:bg-muted;
+    }
+    .pui-nav-tree li {
+        @apply flex items-center gap-1 m-0;
     }
     .pui-nav-tree .pui-nav-link {
         flex: 1;

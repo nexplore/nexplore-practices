@@ -180,7 +180,7 @@ const RADIUS_TOKENS = [
                             [class]="swatch.bgClass + ' ' + swatch.fgClass"
                         >
                             <div class="text-sm font-medium">{{ swatch.name }}</div>
-                            <div class="text-2xs opacity-80">{{ swatch.cssVar }}</div>
+                            <div class="text-2xs">{{ swatch.cssVar }}</div>
                         </div>
                     }
                 </div>

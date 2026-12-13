@@ -1,12 +1,14 @@
 /* Card: host and semantic part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-card {
+        box-shadow: var(--elevation-panel);
         @apply bg-surface text-surface-foreground border-border rounded-surface-md flex flex-col gap-4 border p-card-padding;
     }
     .pui-card[data-variant='subtle'] {
         @apply bg-surface-subtle border-border-subtle;
     }
     .pui-card[data-variant='outline'] {
+        box-shadow: none;
         @apply bg-background border-border;
     }
     .pui-card[data-variant='interactive'] {

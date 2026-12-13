@@ -43,6 +43,7 @@ export const LUCIDE_ICON_LOGOUT = `${SVG_OPEN}<path d="M9 21H5a2 2 0 0 1-2-2V5a2
 export const LUCIDE_ICON_EXTERNAL_LINK = `${SVG_OPEN}<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>${SVG_CLOSE}`;
 export const LUCIDE_ICON_RESIZE_HANDLE = `${SVG_OPEN}<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>${SVG_CLOSE}`;
 
+export const LUCIDE_ICON_PIN = `${SVG_OPEN}<path d="m15 3 6 6-2 1-4 5v4L5 9h4l5-4zM10 14l-7 7"/>${SVG_CLOSE}`;
 export const LUCIDE_ICON_SPINNER =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
 export const LUCIDE_ICON_INFO = `${SVG_OPEN}<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>${SVG_CLOSE}`;
@@ -71,6 +72,7 @@ export const LUCIDE_ICONS: Readonly<Record<PuiBuiltInIconName, string>> = {
     'calendar-today': LUCIDE_ICON_CALENDAR_TODAY,
     menu: LUCIDE_ICON_MENU,
     more: LUCIDE_ICON_MORE,
+    pin: LUCIDE_ICON_PIN,
     home: LUCIDE_ICON_HOME,
     upload: LUCIDE_ICON_UPLOAD,
     download: LUCIDE_ICON_DOWNLOAD,

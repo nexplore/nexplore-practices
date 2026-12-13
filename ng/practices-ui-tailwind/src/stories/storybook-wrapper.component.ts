@@ -1,32 +1,17 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-storybook-wrapper',
-    template: `<ng-content />`,
+    template: `@if (storySection()) {
+        <header class="story-title"><span>{{ storySection() === storyExample() ? 'Practices UI' : storySection() }}</span><h1>{{ storyExample() }}</h1></header>
+    }
+    <div class="story-stage"><ng-content /></div>`,
+    host: { '[attr.data-section]': 'storySection() || null' },
     encapsulation: ViewEncapsulation.None,
-    styles: [
-        `
-            #storybook-root,
-            storybook-root,
-            pui-storybook-wrapper {
-                display: block;
-                height: 100%;
-                width: 100%;
-            }
-
-            pui-storybook-wrapper {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                font-family: 'Roboto';
-            }
-        `,
-    ],
+    styleUrl: './storybook-wrapper.css',
 })
 export class StorybookWrapperComponent {
-    constructor() {
-        document.querySelectorAll('html, body').forEach((el: HTMLElement) => (el.style.height = '100%'));
-    }
+    readonly storySection = input('');
+    readonly storyExample = input('');
 }

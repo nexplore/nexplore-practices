@@ -1,7 +1,7 @@
 /* Calendar and date input: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-calendar {
-        @apply relative block h-80 w-80 overflow-hidden max-sm:h-96 max-sm:w-screen;
+        @apply relative block h-80 w-80 max-w-full overflow-hidden max-sm:h-96 max-sm:w-full;
     }
     .pui-calendar[aria-disabled='true'] {
         @apply pointer-events-none opacity-70;
@@ -10,20 +10,15 @@
         @apply flex flex-auto flex-col;
     }
     .pui-calendar-grid-layout {
-        @apply grid flex-1 gap-2 px-4;
-        grid-template-columns: var(--calendar-col-label) auto 1fr auto;
+        @apply grid flex-1 gap-1 px-2;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         grid-template-rows: auto 1fr;
     }
-    @media (width < 600px) {
-        .pui-calendar-grid-layout {
-            grid-template-columns: var(--calendar-col-label-sm) 1fr auto;
-        }
-    }
     .pui-calendar-toolbar {
-        @apply flex items-center justify-between gap-1;
+        @apply flex min-w-0 items-center justify-between gap-1;
     }
     .pui-calendar-toolbar-item {
-        @apply max-sm:text-h5 inline-flex items-center justify-center rounded-md p-1 transition duration-100 ease-in-out;
+        @apply text-base inline-flex items-center justify-center rounded-md p-1 transition duration-100 ease-in-out;
     }
     .pui-calendar-toolbar-item[data-rounded='full'] {
         @apply rounded-full;

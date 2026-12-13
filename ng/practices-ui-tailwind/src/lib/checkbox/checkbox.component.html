@@ -32,35 +32,21 @@
                 [attr.tabindex]="tabIndex() ?? null"
             />
             <div
-                class="absolute box-border inline-block h-7 w-7 peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring peer-checked:[&_.check-target]:opacity-100"
+                class="absolute box-border inline-block h-7 w-7 rounded-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
                 [style.height.px]="size() ?? null"
                 [style.width.px]="size() ?? null"
             >
                 <div
-                    class="absolute left-0 top-0 box-border h-full w-full border"
+                    class="absolute left-0 top-0 box-border h-full w-full rounded-sm border"
                     [class.border-destructive]="displayAsInvalid()"
                     [class.border-border-muted]="!displayAsInvalid()"
                     [class.bg-muted]="disabled()"
                     [class.opacity-50]="disabled()"
                 ></div>
-                @if (indeterminate() && !checked()) {
-                    <div
-                        class="absolute left-1/4 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-surface-foreground transition-all duration-150 ease-in-out"
-                        [class.!opacity-50]="disabled()"
-                    ></div>
-                } @else {
-                    <div
-                        class="check-target absolute box-border bg-surface-foreground opacity-0 transition-all duration-150 ease-in-out"
-                        [class.left-2]="!size()"
-                        [class.top-2]="!size()"
-                        [class.h-3]="!size()"
-                        [class.w-3]="!size()"
-                        [class.left-1/4]="!!size()"
-                        [class.top-1/4]="!!size()"
-                        [class.h-1/2]="!!size()"
-                        [class.w-1/2]="!!size()"
-                        [class.!opacity-50]="disabled() && checked()"
-                    ></div>
+                @if (checked() || indeterminate()) {
+                    <div class="absolute inset-0 grid place-items-center rounded-sm bg-primary text-primary-foreground" [class.opacity-50]="disabled()">
+                        <pui-icon class="size-4/5" [name]="checked() ? 'check' : 'minus'" />
+                    </div>
                 }
             </div>
         </div>

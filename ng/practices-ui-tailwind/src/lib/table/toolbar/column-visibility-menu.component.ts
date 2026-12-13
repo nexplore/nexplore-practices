@@ -1,5 +1,6 @@
 import { CdkMenu, CdkMenuItemCheckbox, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { PuiIconComponent } from '../../icons/icon.component';
 import { PuiLabelPipe } from '../../labels/label.pipe';
 import { PuiButtonDirective } from '../../button/button.directive';
 import { COLUMN_VISIBILITY } from '../core/features/column-visibility.feature';
@@ -12,17 +13,12 @@ import { PuiTableHost } from '../table-host';
 @Component({
     selector: 'pui-column-visibility-menu',
     template: `
-        <button
-            type="button"
-            puiButton
-            size="small"
-            class="pui-column-visibility-menu__trigger"
-            [cdkMenuTriggerFor]="menu"
-        >
+        <button type="button" puiButton class="pui-column-visibility-menu__trigger" [cdkMenuTriggerFor]="menu">
             <span #label><ng-content /></span>
             @if (!label.textContent?.trim()) {
                 {{ 'Practices.Labels_Table_Columns' | puiLabel }}
             }
+            <pui-icon name="chevron-down" />
         </button>
         <ng-template #menu>
             <div class="pui-column-visibility-menu__menu" cdkMenu>
@@ -34,7 +30,7 @@ import { PuiTableHost } from '../table-host';
                         [cdkMenuItemChecked]="visibility.isVisible(column.id)"
                         (cdkMenuItemTriggered)="visibility.toggle(column.id)"
                     >
-                        <span class="pui-column-visibility-menu__check" aria-hidden="true"></span>
+                        <pui-icon class="pui-column-visibility-menu__check" name="check" />
                         {{ column.def.label ?? column.id }}
                     </button>
                 }
@@ -42,7 +38,7 @@ import { PuiTableHost } from '../table-host';
         </ng-template>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CdkMenu, CdkMenuItemCheckbox, CdkMenuTrigger, PuiButtonDirective, PuiLabelPipe],
+    imports: [CdkMenu, CdkMenuItemCheckbox, CdkMenuTrigger, PuiButtonDirective, PuiLabelPipe, PuiIconComponent],
     host: { class: 'pui-column-visibility-menu' },
 })
 export class PuiColumnVisibilityMenuComponent {

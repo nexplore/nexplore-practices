@@ -107,6 +107,7 @@ export abstract class PuiTableLayoutBase<TData = any> extends PuiTableHost<TData
     });
 
     private readonly _widths = signal<Readonly<Record<string, number>>>({});
+    private readonly _availableWidth = signal(Infinity);
     readonly columnWidths = this._widths.asReadonly();
     private _observer: ResizeObserver | null = null;
     private readonly _observed = new Map<Element, string>();
@@ -134,6 +135,7 @@ export abstract class PuiTableLayoutBase<TData = any> extends PuiTableHost<TData
         }
         if (lastStart) edges.add(lastStart);
         if (firstEnd) edges.add(firstEnd);
+        if (start + end > this._availableWidth() / 2) offsets.clear();
         return { offsets, edges };
     });
 
@@ -168,6 +170,10 @@ export abstract class PuiTableLayoutBase<TData = any> extends PuiTableHost<TData
             const next = { ...this._widths() };
             let changed = false;
             for (const entry of entries) {
+                if (entry.target === this.element) {
+                    this._availableWidth.set(entry.contentRect.width);
+                    continue;
+                }
                 const columnId = this._observed.get(entry.target);
                 if (!columnId) continue;
                 const width = Math.round(
@@ -180,6 +186,7 @@ export abstract class PuiTableLayoutBase<TData = any> extends PuiTableHost<TData
             }
             if (changed) this._widths.set(next);
         });
+        if (!this._observed.size) this._observer.observe(this.element);
         this._observed.set(element, id);
         this._observer.observe(element);
         return () => {

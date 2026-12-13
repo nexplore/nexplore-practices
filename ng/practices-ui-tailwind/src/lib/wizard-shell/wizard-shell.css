@@ -1,10 +1,16 @@
 @layer components {
     .pui-wizard-shell > header ol,
     .pui-wizard-shell > footer {
-        @apply flex flex-wrap justify-between gap-3 p-3;
+        @apply flex flex-wrap justify-between gap-3 p-4 bg-surface-subtle;
+    }
+    .pui-wizard-shell button {
+        @apply rounded-button px-4 py-2 min-h-11 font-medium hover:bg-muted disabled:opacity-60;
+    }
+    .pui-wizard-shell > footer button:last-child {
+        @apply bg-primary text-primary-foreground hover:bg-primary-hover;
     }
     .pui-wizard-shell [aria-current='step'] {
-        @apply text-primary underline;
+        @apply text-primary bg-surface shadow-sm underline underline-offset-4;
     }
     .pui-wizard-shell > main {
         @apply mx-auto p-4;

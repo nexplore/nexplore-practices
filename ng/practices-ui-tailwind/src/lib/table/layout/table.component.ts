@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { PuiLayoutMotionDirective } from '../../common/layout-motion.directive';
 import { ChangeDetectionStrategy, Component, computed, forwardRef, input } from '@angular/core';
 import { PuiColumnResizeDirective } from '../behaviors/column-resize.directive';
 import { PuiSelectableRowDirective } from '../behaviors/selectable-row.directive';
@@ -43,6 +44,7 @@ const FIXED_LENGTH = /^\d+(\.\d+)?(px|rem|em|ch|%)$/;
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: PuiTableHost, useExisting: forwardRef(() => PuiTableComponent) }],
     imports: [
+        PuiLayoutMotionDirective,
         NgTemplateOutlet,
         PuiHeaderRowComponent,
         PuiRowComponent,

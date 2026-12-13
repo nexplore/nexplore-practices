@@ -1,5 +1,7 @@
-import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { CdkMenuModule } from '@angular/cdk/menu';
+import { PuiSplitButtonComponent } from '../desktop-menu/desktop-menu';
 import { describe, expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import {
@@ -13,17 +15,29 @@ import {
 import { constrainRatio } from '../panes/panes';
 import { PuiShortcutDirective, PuiShortcutService } from '../shortcuts/shortcuts';
 import { fuzzyMatch, PuiCommandPaletteComponent } from '../command-palette/command-palette';
-import { visibleActions } from '../toolbar/toolbar';
+import {
+    PuiToolbarActionComponent,
+    PuiToolbarComponent,
+    PuiToolbarGroupComponent,
+    visibleActions,
+} from '../toolbar/toolbar';
 import { SelectionCore } from '../range-select/range-select';
 import { PuiInlineEditComponent } from '../inline-edit/inline-edit';
 import { PuiNotificationCenterComponent } from '../notification-center/notification-center';
 import { injectLabel } from '../labels/labels';
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
+it('keeps room for a permanent settings menu even when the actions alone would fit', () => {
+    expect(visibleActions([60, 40], 100, 32, true)).toBe(1);
+    expect(visibleActions([60, 40], 132, 32, true)).toBe(2);
+    expect(visibleActions([60, 40], 80, 32, true)).toBe(0);
+});
 @Component({
     selector: 'pui-shortcut-fixture',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiShortcutDirective],
-    template: `<button [puiShortcut]="keys()" shortcutLabel="Practices.Blocks_documents">{{label('Practices.Blocks_documents')}}</button>`,
+    template: `<button [puiShortcut]="keys()" shortcutLabel="Practices.Blocks_documents">
+        {{ label('Practices.Blocks_documents') }}
+    </button>`,
 })
 class ShortcutFixture {
     readonly label = injectLabel();
@@ -111,6 +125,75 @@ it('detects collisions, suppresses typing and disposes shortcuts', () => {
 it('reserves the overflow trigger only when needed', () => {
     expect(visibleActions([40, 40, 40], 120, 25)).toBe(3);
     expect(visibleActions([40, 40, 40], 100, 25)).toBe(1);
+});
+@Component({
+    selector: 'pui-toolbar-fixture',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiToolbarComponent, PuiToolbarGroupComponent, PuiToolbarActionComponent],
+    template: `<pui-toolbar>
+        <pui-toolbar-action label="First" />
+        <pui-toolbar-group label="File">
+            <pui-toolbar-action label="Disabled" disabled />
+            <pui-toolbar-action label="Last" (triggered)="run()" />
+        </pui-toolbar-group>
+    </pui-toolbar>`,
+})
+class ToolbarFixture {
+    readonly toolbar = viewChild.required(PuiToolbarComponent);
+    readonly run = jest.fn();
+}
+it('keeps a single toolbar tab stop and skips disabled actions', () => {
+    const fixture = TestBed.createComponent(ToolbarFixture);
+    fixture.detectChanges();
+    const host = fixture.nativeElement.querySelector('pui-toolbar') as HTMLElement;
+    const buttons = () => Array.from(host.querySelectorAll<HTMLButtonElement>(':scope > button'));
+    expect(buttons().map((button) => button.tabIndex)).toEqual([0, -1, -1]);
+    buttons()[0].focus();
+    buttons()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons()[2]);
+    expect(buttons().map((button) => button.tabIndex)).toEqual([-1, -1, 0]);
+    fixture.componentInstance.toolbar().overflow.fit(2);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons()[1]);
+    expect(buttons().map((button) => button.tabIndex)).toEqual([-1, 0]);
+    fixture.componentInstance.toolbar().overflow.fit(1);
+    fixture.detectChanges();
+    expect(buttons().map((button) => button.tabIndex)).toEqual([-1, 0]);
+    buttons()[1].click();
+    fixture.detectChanges();
+    const options = document.querySelectorAll<HTMLButtonElement>('[role="group"][aria-label="File"] button');
+    expect(options).toHaveLength(2);
+    expect(options[0].getAttribute('aria-disabled')).toBe('true');
+    options[1].click();
+    expect(fixture.componentInstance.run).toHaveBeenCalledTimes(1);
+});
+@Component({
+    selector: 'pui-split-fixture',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [CdkMenuModule, PuiSplitButtonComponent],
+    template: `<pui-split-button>
+        <button type="button" (click)="run('save')">{{ label('Save') }}</button>
+        <ng-template>
+            <div cdkMenu>
+                <button cdkMenuItem (cdkMenuItemTriggered)="run('export')">{{ label('Export') }}</button>
+            </div>
+        </ng-template>
+    </pui-split-button>`,
+})
+class SplitFixture {
+    readonly label = injectLabel();
+    readonly run = jest.fn();
+}
+it('keeps projected primary and menu actions independent', () => {
+    const fixture = TestBed.createComponent(SplitFixture);
+    fixture.detectChanges();
+    const [primary, more] = fixture.nativeElement.querySelectorAll('pui-split-button > button');
+    primary.click();
+    more.click();
+    fixture.detectChanges();
+    document.querySelector<HTMLButtonElement>('[role="menuitem"]')?.click();
+    expect(fixture.componentInstance.run.mock.calls).toEqual([['save'], ['export']]);
 });
 it('extends from the original anchor and toggles one item', () => {
     const core = new SelectionCore<number>();

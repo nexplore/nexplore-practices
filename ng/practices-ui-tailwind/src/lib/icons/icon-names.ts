@@ -29,6 +29,7 @@ export const PUI_ICON_NAMES = [
     'calendar-today',
     'menu',
     'more',
+    'pin',
     'home',
     'upload',
     'download',

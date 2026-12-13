@@ -21,7 +21,7 @@
     }
 
     .pui-tabs__tab {
-        @apply text-surface-foreground hover:bg-surface-subtle inline-flex min-h-touch-min shrink-0 cursor-pointer items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-fast ease-out;
+        @apply text-surface-foreground hover:bg-surface-subtle inline-flex min-h-touch-min shrink-0 cursor-pointer items-center justify-center rounded-button px-cell-x py-1 text-sm font-medium whitespace-nowrap transition-colors duration-fast ease-out;
         @apply focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2;
         @apply disabled:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
     }
@@ -31,6 +31,6 @@
     }
 
     .pui-tabs__tab[data-state='active'] {
-        @apply bg-surface-inverse-overlay text-surface-inverse-foreground hover:bg-surface-inverse-overlay;
+        @apply bg-primary text-primary-foreground hover:bg-primary-hover;
     }
 }

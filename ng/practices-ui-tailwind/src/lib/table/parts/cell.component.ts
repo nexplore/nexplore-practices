@@ -10,7 +10,7 @@ import { PuiCellContext, PuiFooterContext, PuiTableHost } from '../table-host';
 @Component({
     selector: '[pui-cell]',
     template: `
-        @if (showLabel()) {
+        @if (showLabel() && !hideLabel()) {
             <span class="pui-cell__label" aria-hidden="true">{{ label() }}</span>
         }
         @if (template(); as template) {
@@ -45,6 +45,7 @@ export class PuiCellComponent<TData = any> {
     }));
     protected readonly value = computed(() => defaultColumnValue(this.row().item, this.column().id) ?? '');
     protected readonly label = computed(() => this.column().def.label ?? this.column().id);
+    protected readonly hideLabel = computed(() => this._definition()?.hideHeaderLabel());
     protected readonly align = computed(() => this._definition()?.align() ?? 'start');
     protected readonly role = computed(() =>
         this._host.interactive() ? 'gridcell' : this._host.layout === 'grid' ? 'cell' : null,

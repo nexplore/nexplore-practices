@@ -21,6 +21,7 @@ import { CalendarPeriodType, DateInput, PuiCalendarPeriodService } from './servi
     selector: '[puiCalendarPickerAnchor]',
     host: {
         '[attr.autocomplete]': 'disableCalendar() ? null : "off"',
+        '[attr.role]': 'disableCalendar() ? null : "combobox"',
         '[attr.aria-haspopup]': 'disableCalendar() ? null : "dialog"',
         '[attr.aria-expanded]': 'disableCalendar() ? null : isOpen() ? "true" : "false"',
         '[attr.aria-controls]': 'calendarId()',

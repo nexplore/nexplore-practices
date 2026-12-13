@@ -61,6 +61,8 @@ export const KTBE_ICON_CALENDAR_TODAY =
 export const KTBE_ICON_MENU =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor"><g transform="translate(-206 -16)"><path d="M208.5,22.5h27c0.8,0,1.5,0.7,1.5,1.5s-0.7,1.5-1.5,1.5h-27c-0.8,0-1.5-0.7-1.5-1.5S207.7,22.5,208.5,22.5z"/><path d="M208.5,30.5h27c0.8,0,1.5,0.7,1.5,1.5s-0.7,1.5-1.5,1.5h-27c-0.8,0-1.5-0.7-1.5-1.5S207.7,30.5,208.5,30.5z"/><path d="M208.5,38.5h27c0.8,0,1.5,0.7,1.5,1.5s-0.7,1.5-1.5,1.5h-27c-0.8,0-1.5-0.7-1.5-1.5S207.7,38.5,208.5,38.5z"/></g></svg>';
 
+export const KTBE_ICON_PIN =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M15 2l7 7-2 1-4 5v5l-5-5-8 7-1-1 7-8-5-5h5l5-4z"/></svg>';
 export const KTBE_ICON_MORE =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 0 24 24" fill="currentColor"><path d="M2.667 5.333A2.667 2.667 0 1 0 2.667 0a2.667 2.667 0 0 0 0 5.333Z"/><path d="M2.667 14.667a2.667 2.667 0 1 0 0-5.334 2.667 2.667 0 0 0 0 5.334Z"/><path d="M2.667 24a2.667 2.667 0 1 0 0-5.333A2.667 2.667 0 0 0 2.667 24Z"/></svg>';
 
@@ -135,6 +137,7 @@ export const KTBE_ICONS: Readonly<Record<PuiBuiltInIconName, string>> = {
     'calendar-today': KTBE_ICON_CALENDAR_TODAY,
     menu: KTBE_ICON_MENU,
     more: KTBE_ICON_MORE,
+    pin: KTBE_ICON_PIN,
     home: KTBE_ICON_HOME,
     upload: KTBE_ICON_UPLOAD,
     download: KTBE_ICON_DOWNLOAD,

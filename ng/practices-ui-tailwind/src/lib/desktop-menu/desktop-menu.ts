@@ -1,5 +1,5 @@
 import { CdkContextMenuTrigger, CdkMenuModule } from '@angular/cdk/menu';
-import { ChangeDetectionStrategy, Component, Directive, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, contentChild, Directive, inject, TemplateRef } from '@angular/core';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
 @Directive({
@@ -22,43 +22,21 @@ export class PuiContextMenuDirective {
         this.trigger.open({ x: rect.left, y: rect.bottom });
     }
 }
-export interface ToolbarAction {
-    label: string;
-    disabled?: boolean;
-    run: () => void;
-}
 @Component({
     selector: 'pui-split-button',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CdkMenuModule, PuiIconComponent],
     host: { class: 'pui-split-button' },
-    template: `<button type="button" [disabled]="primary().disabled" (click)="primary().run()">
-            {{ label(primary().label) }}</button
-        ><button
+    template: `<ng-content select="button" />
+        <button
             type="button"
-            [disabled]="!options().length"
             [attr.aria-label]="label('Practices.Blocks_more')"
-            [cdkMenuTriggerFor]="actions"
+            [cdkMenuTriggerFor]="menu()"
         >
             <pui-icon name="chevron-down" />
-        </button>
-        <ng-template #actions
-            ><div class="pui-split-menu" cdkMenu>
-                @for (option of options(); track option) {
-                    <button
-                        type="button"
-                        cdkMenuItem
-                        [cdkMenuItemDisabled]="!!option.disabled"
-                        (cdkMenuItemTriggered)="option.run()"
-                    >
-                        {{ label(option.label) }}
-                    </button>
-                }
-            </div></ng-template
-        >`,
+        </button>`,
 })
 export class PuiSplitButtonComponent {
-    readonly primary = input.required<ToolbarAction>();
-    readonly options = input.required<readonly ToolbarAction[]>();
+    protected readonly menu = contentChild.required(TemplateRef);
     readonly label = injectLabel();
 }

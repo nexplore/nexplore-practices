@@ -1,4 +1,7 @@
 @layer components {
+    .pui-inline-edit button {
+        @apply rounded-button min-h-10 px-2 text-primary underline decoration-dotted underline-offset-4 hover:bg-muted;
+    }
     .pui-inline-edit input {
         @apply bg-surface border border-border rounded-md p-1;
     }

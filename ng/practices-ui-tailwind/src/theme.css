@@ -11,16 +11,17 @@
        Layer 1: Primitives (raw scale — never expose in @theme or components)
        ------------------------------------------------------------------------- */
     --primitive-neutral-0: #ffffff;
-    --primitive-neutral-50: #f7f9fa;
-    --primitive-neutral-100: #eef2f4;
-    --primitive-neutral-200: #d5dadd;
-    --primitive-neutral-300: #bcc2c6;
-    --primitive-neutral-400: #909da6;
-    --primitive-neutral-600: #5b6871;
-    --primitive-neutral-700: #333333;
-    --primitive-neutral-800: #1d2529;
-    --primitive-neutral-900: #152025;
-    --primitive-neutral-950: #0e0f11;
+    --primitive-neutral-50: #f8f8f4;
+    --primitive-neutral-100: #eeefe9;
+    --primitive-neutral-200: #dbded6;
+    --primitive-neutral-300: #c1c9c2;
+    --primitive-neutral-400: #9aa69e;
+    --primitive-neutral-500: #77847d;
+    --primitive-neutral-600: #56635e;
+    --primitive-neutral-700: #24332f;
+    --primitive-neutral-800: #22302d;
+    --primitive-neutral-900: #162420;
+    --primitive-neutral-950: #101a17;
 
     --primitive-neutral-alpha-50: rgba(91, 104, 113, 0.5);
     --primitive-neutral-alpha-68: rgba(91, 104, 113, 0.68);
@@ -28,20 +29,22 @@
     --primitive-neutral-alpha-92: rgba(23, 30, 34, 0.92);
     --primitive-dark-alpha-84: rgba(14, 15, 17, 0.84);
 
-    --primitive-brand-400: #38cfc9;
-    --primitive-brand-500: #24b7b1;
-    --primitive-brand-600: #159696;
+    --primitive-brand-400: #90d9bd;
+    --primitive-shadow-panel: 0 1px 2px rgb(27 43 33 / 5%), 0 10px 28px -15px rgb(27 43 33 / 22%);
+    --primitive-shadow-overlay: 0 4px 10px rgb(16 26 23 / 10%), 0 24px 68px -12px rgb(16 26 23 / 30%);
+    --primitive-brand-500: #17604c;
+    --primitive-brand-600: #103f34;
 
-    --primitive-secondary-50: #fafcfc;
-    --primitive-secondary-100: #f3f6f7;
-    --primitive-secondary-200: #e7edf0;
-    --primitive-secondary-300: #e0e7eb;
-    --primitive-secondary-400: #c3ccd1;
-    --primitive-secondary-500: #b0bcc2;
+    --primitive-secondary-50: #f6faf7;
+    --primitive-secondary-100: #eef6f1;
+    --primitive-secondary-200: #e2f0e9;
+    --primitive-secondary-300: #e1eae3;
+    --primitive-secondary-400: #d0dfd7;
+    --primitive-secondary-500: #b7cdc1;
 
     --primitive-destructive-400: #e57370;
-    --primitive-destructive-500: #d9534f;
-    --primitive-destructive-600: #b93c38;
+    --primitive-destructive-500: #b82940;
+    --primitive-destructive-600: #951b34;
 
     --primitive-success-100: #daf4dd;
     --primitive-success-400: #5cb860;
@@ -103,8 +106,8 @@
     --border-muted: var(--primitive-neutral-alpha-68);
     --border-strong: var(--primitive-neutral-950);
 
-    --input: var(--primitive-neutral-950);
-    --input-placeholder: var(--primitive-neutral-950);
+    --input: var(--primitive-neutral-500);
+    --input-placeholder: var(--muted-foreground);
     --input-background: var(--primitive-neutral-0);
     --input-disabled: var(--primitive-neutral-100);
 
@@ -115,7 +118,7 @@
 
     /* Typography */
     --font-family-sans:
-        Roboto, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+        system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji';
 
     --text-size-2xs: 0.75rem;
@@ -130,7 +133,7 @@
     --text-size-h3: 1.625rem;
     --text-size-display-sm: 1.75rem;
     --text-size-h2: 1.875rem;
-    --text-size-h1: 3.375rem;
+    --text-size-h1: clamp(1.875rem, 4vw, 2.5rem);
     --text-size-display: 4.0625rem;
 
     --line-height-2xs: 1.125rem;
@@ -145,14 +148,14 @@
     --line-height-h3: 2rem;
     --line-height-display-sm: 2.25rem;
     --line-height-h2: 2.25rem;
-    --line-height-h1: 3.875rem;
+    --line-height-h1: 1.15;
     --line-height-display: 4.625rem;
 
-    --heading-gap-h1: 2.75rem;
+    --heading-gap-h1: 1.5rem;
     --heading-gap: 0.75rem;
 
     /* Spacing */
-    --space-control: 3.75rem;
+    --space-control: 3rem;
     --space-control-inset: 0.625rem;
     --space-control-padding-x: 1.375rem;
     --space-control-padding-y: 1.125rem;
@@ -170,8 +173,14 @@
 
     /* Radius */
     --radius-size-surface-sm: 0.25rem;
-    --radius-size-surface-md: 0.5rem;
-    --radius-size-surface-lg: 0.75rem;
+    --radius-size-surface-md: 0.75rem;
+    --radius-size-surface-lg: 1rem;
+    --elevation-panel: var(--primitive-shadow-panel);
+    --elevation-overlay: var(--primitive-shadow-overlay);
+    --elevation-control: 0 2px 3px var(--primitive-shadow-soft);
+    --elevation-focus: 0 0 0 2px var(--surface);
+    --selection-width: 3px;
+    --motion-layout: var(--duration-normal) cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Shadows */
     --elevation-sidepane: var(--primitive-shadow-medium) 0px 3px 6px;
@@ -200,18 +209,18 @@
     /* -------------------------------------------------------------------------
        Layer 3: Component Tokens (reference Layer 2 semantic tokens only)
        ------------------------------------------------------------------------- */
-    --button-primary: var(--surface-inverse);
-    --button-primary-foreground: var(--surface-inverse-foreground);
-    --button-primary-border: var(--border-strong);
+    --button-primary: var(--primary);
+    --button-primary-foreground: var(--primary-foreground);
+    --button-primary-border: var(--primary);
     --button-default: var(--surface);
     --button-default-foreground: var(--foreground);
-    --button-default-border: var(--border-strong);
+    --button-default-border: var(--input);
     --button-size: var(--space-control);
     --button-size-lg: calc(var(--space-control) * 1.2);
     --button-size-sm: calc(var(--space-control) * 0.8);
-    --button-padding-x: 1.5rem;
+    --button-padding-x: 1.125rem;
     --button-padding-y: 0.5rem;
-    --button-radius: 0.375rem;
+    --button-radius: 0.55rem;
 
     --control-button-hover: var(--surface-hover);
     --control-button-inverted: var(--secondary);
@@ -247,6 +256,39 @@
 /* =============================================================================
    Density Modes (CSS variables only — applies to :root or any subtree)
    ============================================================================= */
+:root[data-experience='touch'] {
+    --size-touch-min: 3rem;
+    --radius-size-surface-md: 1.125rem;
+    --radius-size-surface-lg: 1.5rem;
+    --button-radius: 1rem;
+    --button-size-sm: 3rem;
+    --space-cell-x: 1rem;
+    --space-cell-y: 1rem;
+    --space-control: 3.5rem;
+    --space-card-padding: 1.75rem;
+    --space-stack-gap: 0.75rem;
+}
+
+:root[data-experience='desktop'] {
+    --size-touch-min: 2rem;
+    --text-size-base: 0.875rem;
+    --line-height-base: 1.4;
+    --space-control: 2.125rem;
+    --space-control-inset: 0.25rem;
+    --space-control-padding-x: 0.625rem;
+    --space-control-padding-y: 0.25rem;
+    --space-cell-x: 0.625rem;
+    --space-cell-y: 0.25rem;
+    --space-card-padding: 1rem;
+    --space-stack-gap: 0.25rem;
+    --button-padding-x: 0.75rem;
+    --button-padding-y: 0.125rem;
+    --button-radius: 0.375rem;
+    --radius-size-surface-md: 0.5rem;
+    --radius-size-surface-lg: 0.75rem;
+    --motion-layout: var(--duration-fast) ease-out;
+}
+
 [data-density='comfortable'] {
     --space-control: 3.75rem;
     --space-control-padding-x: 1.375rem;
@@ -290,7 +332,7 @@
 
     --primary: var(--primitive-brand-400);
     --primary-foreground: var(--primitive-neutral-950);
-    --primary-hover: var(--primitive-brand-500);
+    --primary-hover: color-mix(in srgb, var(--primary), var(--primitive-neutral-0) 20%);
 
     --secondary: var(--primitive-neutral-700);
     --secondary-foreground: var(--primitive-neutral-0);

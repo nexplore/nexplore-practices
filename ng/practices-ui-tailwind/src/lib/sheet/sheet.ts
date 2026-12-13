@@ -6,6 +6,7 @@ import {
     ElementRef,
     input,
     model,
+    signal,
     viewChild,
 } from '@angular/core';
 import { injectLabel } from '../labels/labels';
@@ -19,7 +20,8 @@ import { PuiIconComponent } from '../icons/icon.component';
         #panel
         [attr.aria-label]="label(titleKey())"
         [attr.aria-modal]="inline() ? null : modal()"
-        [style.height.dvh]="points()[index()] ?? null"
+        [style.height.dvh]="dragHeight() ?? points()[index()] ?? null"
+        [attr.data-dragging]="dragHeight() !== null || null"
         (cancel)="open.set(false)"
         (pointerdown)="start($event)"
         (pointerup)="end($event)"
@@ -37,10 +39,10 @@ import { PuiIconComponent } from '../icons/icon.component';
                     [attr.aria-valuemax]="points()[points().length - 1]"
                     (keydown)="resize($event)"
                     (pointerdown)="drag($event)"
+                    (pointermove)="move($event)"
+                    (lostpointercapture)="cancelDrag($event)"
                     (pointerup)="snap($event)"
-                >
-                    <pui-icon name="minus" />
-                </button>
+                ></button>
             }
             <button type="button" [attr.aria-label]="label('Practices.Blocks_close')" (click)="open.set(false)">
                 <pui-icon name="close" />
@@ -66,7 +68,8 @@ export class PuiSheetComponent {
             : [],
     );
     readonly index = computed(() => Math.max(0, Math.min(this.snapIndex(), this.points().length - 1)));
-    private dragTop = 0;
+    protected readonly dragHeight = signal<number | null>(null);
+    private gesture?: { pointerId: number; top: number; height: number; point: number };
     resize(event: KeyboardEvent) {
         const last = this.points().length - 1;
         const destinations: Record<string, number> = {
@@ -80,14 +83,32 @@ export class PuiSheetComponent {
         this.snapIndex.set(Math.min(last, Math.max(0, destinations[event.key])));
     }
     drag(event: PointerEvent) {
-        this.dragTop = event.clientY;
+        const height = this.panel().nativeElement.getBoundingClientRect().height;
+        if (event.button !== 0 || this.gesture || !height) return;
+        this.gesture = { pointerId: event.pointerId, top: event.clientY, height, point: this.points()[this.index()] };
         (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    }
+    private target(event: PointerEvent) {
+        const drag = this.gesture;
+        if (!drag || drag.pointerId !== event.pointerId) return null;
+        return drag.point * (1 + (drag.top - event.clientY) / drag.height);
+    }
+    move(event: PointerEvent) {
+        const target = this.target(event);
+        const points = this.points();
+        if (target !== null && points.length)
+            this.dragHeight.set(Math.max(0, Math.min(target, points[points.length - 1])));
+    }
+    cancelDrag(event: PointerEvent) {
+        if (this.gesture?.pointerId !== event.pointerId) return;
+        this.gesture = undefined;
+        this.dragHeight.set(null);
     }
     snap(event: PointerEvent) {
         const points = this.points();
-        const height = this.panel().nativeElement.getBoundingClientRect().height;
-        if (!height) return;
-        const target = points[this.index()] * (1 + (this.dragTop - event.clientY) / height);
+        const target = this.target(event);
+        this.cancelDrag(event);
+        if (target === null || !points.length) return;
         if (target < points[0] / 2) {
             this.open.set(false);
             return;
