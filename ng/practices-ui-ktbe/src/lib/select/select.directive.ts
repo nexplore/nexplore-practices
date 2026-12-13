@@ -127,11 +127,13 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         this._formFieldService.loading$
             .pipe(takeUntil(this._destroy$))
             .subscribe((loading) => setHostClassNames({ 'puibe-loading': loading }, this._elementRef));
-        this._formFieldService.displayAsInvalid$
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((displayAsInvalid) =>
-                setHostClassNames({ 'puibe-hide-invalid': !displayAsInvalid }, this._elementRef)
-            );
+        this._formFieldService.displayAsInvalid$.pipe(takeUntil(this._destroy$)).subscribe((displayAsInvalid) =>
+            // `puibe-invalid` is copied to the dropdown panel, `ng-invalid` is not
+            setHostClassNames(
+                { 'puibe-hide-invalid': !displayAsInvalid, 'puibe-invalid': displayAsInvalid },
+                this._elementRef
+            )
+        );
 
         // Displays the label as placeholder, until focused, then switches to actual placeholder (if defined)
         this._formFieldService.placeholder$.pipe(takeUntil(this._destroy$)).subscribe((placeholder) => {

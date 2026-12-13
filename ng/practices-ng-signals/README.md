@@ -66,6 +66,8 @@ export class MyComponent {
 }
 ```
 
+It also behaves like a regular effect: any signal read synchronously inside the effect function is tracked as a dependency. Whenever such a signal changes, the current subscription is disposed and a new one is created. Signals read later inside the `subscribe` callback are not tracked. To read a signal in the effect function without re-creating the subscription when it changes, wrap the read in `untracked()`.
+
 ### Signal Transformations - [`computedPipe`](./src/lib/computed-pipe.ts)
 
 Apply a series of transformations to a signal value, similar to RxJS pipe but returns a signal (shorthand for toSignal with pipe).
@@ -73,7 +75,7 @@ Apply a series of transformations to a signal value, similar to RxJS pipe but re
 ```typescript
 import { signal } from '@angular/core';
 import { computedPipe } from '@nexplore/practices-ng-signals';
-import { map, filter } from 'rxjs/operators';
+import { debounceTime, filter } from 'rxjs/operators';
 
 @Component({...})
 export class MyComponent {
@@ -82,13 +84,15 @@ export class MyComponent {
   // Transform the signal value through a series of operations
   protected readonly transformedValueSignal = computedPipe(
     this._valueSignal,
-    map(value => value * 2),
-    filter(value => value > 15)
+    debounceTime(100),
+    filter(value => value > 5)
   );
 
-  // Result: signal that will have the value 20 (10 * 2)
+  // Result: undefined at first, then 10 after 100ms
 }
 ```
+
+The main use case is when you want to alter the timing of the produced values. Because the result is created with `toSignal` and no initial value, its type is `Signal<T | undefined>`, and it holds `undefined` until the pipe emits its first value.
 
 ### Type Conversion Utilities
 

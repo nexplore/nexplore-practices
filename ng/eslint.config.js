@@ -70,7 +70,13 @@ module.exports = [
         files: ['**/*.html'],
         rules: {
             '@angular-eslint/template/label-has-associated-control': 'off',
+            '@angular-eslint/template/no-negated-async': 'off',
             '@angular-eslint/template/prefer-control-flow': 'warn',
+            '@angular-eslint/template/alt-text': 'warn',
+            '@angular-eslint/template/click-events-have-key-events': 'warn',
+            '@angular-eslint/template/eqeqeq': 'warn',
+            '@angular-eslint/template/interactive-supports-focus': 'warn',
+            '@angular-eslint/template/no-autofocus': 'warn',
         },
     },
     {

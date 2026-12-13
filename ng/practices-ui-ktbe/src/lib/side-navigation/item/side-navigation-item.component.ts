@@ -1,9 +1,9 @@
-import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, HostBinding, Input, Output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { PuibeIconArrowBreadcrumbComponent } from '../../icons/icon-arrow-breadcrumb.component';
-import { PuibeIconHomeComponent } from '../../icons/icon-home.component';
+import { IconSize } from '../../icons/icon.interface';
 
 @Component({
     standalone: true,
@@ -13,9 +13,6 @@ import { PuibeIconHomeComponent } from '../../icons/icon-home.component';
     imports: [
         NgClass,
         TranslateModule,
-        NgIf,
-        TranslateModule,
-        PuibeIconHomeComponent,
         PuibeIconArrowBreadcrumbComponent,
         RouterLink,
         RouterLinkActive,
@@ -23,6 +20,8 @@ import { PuibeIconHomeComponent } from '../../icons/icon-home.component';
     ],
 })
 export class PuibeSideNavigationItemComponent {
+    readonly IconSize = IconSize;
+
     @HostBinding('class')
     readonly className = 'flex gap-2 items-center outline-none bg-white';
 

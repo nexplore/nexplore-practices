@@ -1,5 +1,6 @@
-import { lastValueFrom, of } from 'rxjs';
-import { StatusHubConfig } from './model';
+import { firstValueFrom, lastValueFrom, of, Subject } from 'rxjs';
+import { StatusEvent, StatusHubConfig } from './model';
+import { StatusHubService } from './status-hub.service';
 import { getLatestStatusEventsList$, StatusMap } from './status-hub.util-internal';
 
 describe('getLatestStatusEventsList', () => {
@@ -79,5 +80,52 @@ describe('getLatestStatusEventsList', () => {
         const result = await lastValueFrom(getLatestStatusEventsList$(of(eventMap), config));
 
         expect(result).toEqual([eventMap['1'], eventMap['0']]);
+    });
+
+    it('Should ignore double errors, even though their ids differ', async () => {
+        const error = new Error('Test error');
+        const now = performance.now();
+        const eventMap: StatusMap = {
+            ['0']: { error, timestamp: now - 10, id: 1, busy: false, dismiss: () => {}, autohide: false },
+            ['1']: { error, timestamp: now, id: 2, busy: false, dismiss: () => {}, autohide: false },
+        };
+
+        const result = await lastValueFrom(getLatestStatusEventsList$(of(eventMap), config));
+
+        expect(result).toEqual([eventMap['1']]);
+    });
+});
+
+describe('StatusHubService', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('Should assign unique ids to events with the same timestamp', async () => {
+        jest.spyOn(performance, 'now').mockReturnValue(1000);
+        const statusHub = new StatusHubService();
+
+        statusHub.register(of<StatusEvent>({ busy: false, error: 'Error' }));
+        statusHub.register(of<StatusEvent>({ busy: false, success: 'Success' }));
+
+        const events = await firstValueFrom(statusHub.latestStatusEvents$);
+
+        expect(events.map((ev) => ev.timestamp)).toEqual([1000, 1000]);
+        expect(events.every((ev) => typeof ev.id === 'number')).toBe(true);
+        expect(new Set(events.map((ev) => ev.id)).size).toBe(2);
+    });
+
+    it('Should assign a new id when an event of an operation is updated', () => {
+        const statusHub = new StatusHubService();
+        const operation = new Subject<StatusEvent>();
+        const ids: (number | undefined)[] = [];
+        const subscription = statusHub.latestStatusEvents$.subscribe((events) => ids.push(events[0]?.id));
+
+        statusHub.register(operation);
+        operation.next({ busy: false, error: 'First' });
+        operation.next({ busy: false, error: 'Second' });
+        subscription.unsubscribe();
+
+        const definedIds = ids.filter((id) => id !== undefined);
+        expect(definedIds.length).toBeGreaterThanOrEqual(2);
+        expect(new Set(definedIds).size).toBe(definedIds.length);
     });
 });

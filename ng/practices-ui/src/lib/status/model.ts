@@ -13,6 +13,11 @@ export interface StatusEvent {
     error?: StatusError;
     success?: StatusSuccess;
     timestamp?: number;
+    /**
+     * Unique id of the event, assigned by the `StatusHubService` whenever it creates or updates an event.
+     * Use it to track the events in a list: unlike `timestamp`, two events never share an id.
+     */
+    id?: number;
     result?: unknown;
 }
 

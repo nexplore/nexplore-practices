@@ -1,8 +1,13 @@
-import { signal, untracked } from '@angular/core';
 import { AbstractCommand } from '@nexplore/practices-ng-commands';
 import { unwrapSignalLike, ValueOrGetter } from '@nexplore/practices-ng-common-util';
-import { tap } from 'rxjs/operators';
-import { commandToListResultObservable, refreshListViewSourceWhenCommandTriggered } from '../utils/command-list-util';
+import { Observable, of } from 'rxjs';
+import { commandToListResultObservable } from '../utils/command-list-util';
+import {
+    createViewSourceResultLoader,
+    reloadOnCommandChange,
+    reloadOnNewResults,
+} from '../utils/view-source-result-loader';
+import { arrayToInMemorySortedListResult, arrayToListResult } from '../utils/list-result-util';
 import { createSelectViewSourceInternal } from './extensions';
 import {
     SelectViewSourceFilterType,
@@ -11,38 +16,44 @@ import {
     TypedSelectViewSourceConfig,
 } from './types';
 
+type QueryCommand<TArgs, TData> = AbstractCommand<TArgs, TData[] | null | undefined>;
+
 type AdditionalConfig = {
     /**
      * If `true`, the data will be sorted in memory.
      *
-     * DEfaults to `true`.
+     * Defaults to `false`.
      */
     sortInMemory?: boolean;
 
     /**
-     * If `true`, the query command will be triggered with the filter of the table view source.
+     * If `true`, the query command will be triggered with the filter of the select view source.
      *
-     * Defaults to `false`.
+     * Defaults to `true`.
      */
     triggerQueryCommandWithFilter?: boolean;
 };
 
 /**
- * Creates a new `TableViewSource` from a query command.
+ * Creates a new `SelectViewSource` from a query command.
  *
  * Expects the query command to return an array of items.
  *
- * Notice: By default does NOT trigger the query command automatically (unless the command was created with `withAutoTrigger`).
+ * By default, the select view source triggers the query command with its filter whenever it loads,
+ * unless the command already has a result for that filter (e.g. from `withAutoTrigger`). `refresh()` always triggers it.
+ * A failed run is not triggered again until the filter changes or `refresh()` is called.
+ * A command that never completes (e.g. a store) keeps the select view source busy when a filter is applied, unless it uses `cancelRunning`.
  *
- * This can be overridden by setting `config.triggerQueryCommandWithFilter` to `true`.
+ * When `command` is a signal or getter that returns another command, the select view source loads again with the same rules.
+ * If it returns no command, the list is empty.
+ *
+ * Select view sources that share a command also share its `result`. A select view source ignores a result that another one
+ * loaded for a different filter, and keeps showing its own one. Still, give each select view source its own command where possible.
  *
  * @param command The query command to use.
- * @param config The configuration for the TableViewSource.
- * - `columns`: The columns to display in the table.
- * - `columnTranslationPrefix`: Optional prefix for the column translations.
- * - `transformFieldForOrdering`: Optional function to transform the field name for ordering.
- * - `sortInMemory`: Optional flag to sort the data in memory. Default is `true`.
- * - `triggerQueryCommandWithFilter`: Optional flag to trigger the query command with the filter. Default is `false`. f `false` the `QueryCommand` will never be triggered by the `TableViewSource`.
+ * @param config The configuration for the SelectViewSource.
+ * - `sortInMemory`: Optional flag to sort the data in memory. Default is `false`.
+ * - `triggerQueryCommandWithFilter`: Optional flag to trigger the query command with the filter. Default is `true`. If `false` the `QueryCommand` will never be triggered by the `SelectViewSource`.
  */
 export function createSelectViewSourceFromCommand<
     TData,
@@ -51,23 +62,49 @@ export function createSelectViewSourceFromCommand<
     TQueryParams = TData,
     TFilter extends SelectViewSourceFilterType<TData, TLabelKey> = SelectViewSourceFilterType<TData, TLabelKey>
 >(
-    command: ValueOrGetter<AbstractCommand<TArgs, TData[] | null | undefined>>,
+    command: ValueOrGetter<QueryCommand<TArgs, TData>>,
     config?: AdditionalConfig & Omit<TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>, 'loadFn'>
 ): SelectViewSourceWithSignals<TData, TFilter> {
-    const isBeingTriggerredByListViewSourceSignal = signal(false);
+    const options = { sortInMemory: false, triggerQueryCommandWithFilter: true, ...config };
+    const currentCommand = () => unwrapSignalLike(command) as QueryCommand<TArgs, TData> | undefined;
+    const loader = createViewSourceResultLoader(currentCommand);
+
+    const toListResult = (result$: Observable<TData[] | null | undefined>, params: any) =>
+        result$.pipe(
+            options.sortInMemory
+                ? arrayToInMemorySortedListResult<TData, TFilter>(params, { disableFiltering: true })
+                : arrayToListResult()
+        );
+
     const selectViewSource = createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter>({
         ...config,
         loadFn: (params: any) => {
-            untracked(() => isBeingTriggerredByListViewSourceSignal.set(true));
-            return commandToListResultObservable(unwrapSignalLike(command), params, {
-                sortInMemory: false,
-                triggerQueryCommandWithFilter: true,
-                ...config,
-            }).pipe(tap(() => setTimeout(() => isBeingTriggerredByListViewSourceSignal.set(false))));
+            if (!options.triggerQueryCommandWithFilter) {
+                loader.setLoadedFilter(params.filter);
+                const cmd = currentCommand();
+                return cmd
+                    ? commandToListResultObservable(cmd, params, { sortInMemory: options.sortInMemory })
+                    : toListResult(of([]), params);
+            }
+            return toListResult(loader.load(params.filter), params);
         },
     } as TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>);
 
-    refreshListViewSourceWhenCommandTriggered(selectViewSource, command, isBeingTriggerredByListViewSourceSignal);
+    const reload = selectViewSource.refresh.bind(selectViewSource);
+    // Without triggering the command, the select view source shows any result of the command.
+    reloadOnNewResults(
+        currentCommand,
+        reload,
+        options.triggerQueryCommandWithFilter ? loader.isResultOfOtherListViewSource : undefined
+    );
+    reloadOnCommandChange(currentCommand, reload);
+
+    selectViewSource.refresh = () => {
+        if (options.triggerQueryCommandWithFilter) {
+            loader.requestFreshResult();
+        }
+        reload();
+    };
 
     return selectViewSource;
 }

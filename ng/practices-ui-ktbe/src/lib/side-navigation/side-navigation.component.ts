@@ -1,6 +1,6 @@
-import { A11yModule } from '@angular/cdk/a11y';
+import { A11yModule, InputModalityDetector } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { AsyncPipe, NgClass, NgFor, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
+import { AsyncPipe, NgClass, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -35,14 +35,9 @@ import {
     take,
     takeUntil,
 } from 'rxjs';
-import { PuibeFooterComponent } from '../footer/footer.component';
-import { PuibeHeaderLogoComponent } from '../header/header-logo.component';
 import { RouterUtilService } from '../router-util.service';
 import { PuibeShellService } from '../shell/shell.service';
 import { PUIBE_BREAKPOINT_MAX_W_LG } from '../util/constants';
-import { ObserveScreenPositionDirective } from '../util/observe-screen-position.directive';
-import { ObserveScrollPositionDirective } from '../util/observe-scroll-position.directive';
-import { PuibeObserveSizeDirective } from '../util/observe-size.directive';
 import {
     applyUrlParams,
     collectRouteParams,
@@ -88,20 +83,12 @@ type NavPane = { route: PuibeMetaRouteExt; parents: PuibeMetaRoute[]; comparable
     animations: [panelExpansionAnimation],
     imports: [
         NgClass,
-        NgIf,
-        NgFor,
-        NgForOf,
         NgTemplateOutlet,
         AsyncPipe,
         TranslateModule,
         PuibeSideNavigationPaneComponent,
         PuibeSideNavigationItemComponent,
-        PuibeHeaderLogoComponent,
-        PuibeFooterComponent,
         A11yModule,
-        PuibeObserveSizeDirective,
-        ObserveScreenPositionDirective,
-        ObserveScrollPositionDirective,
     ],
     providers: [DestroyService],
 })
@@ -220,7 +207,8 @@ export class PuibeSideNavigationComponent implements OnChanges {
         @Optional() private _shellService: PuibeShellService,
         private _breakpointObserver: BreakpointObserver,
         private _routerUtilService: RouterUtilService,
-        private _destroy$: DestroyService
+        private _destroy$: DestroyService,
+        private _inputModality: InputModalityDetector
     ) {
         if (!title) {
             console.warn('<puibe-side-navigation> requested TitleService is not provided.');
@@ -454,7 +442,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
 
             if (sidePaneEl) {
                 // Focus the item that was the parent for the previously opened nav-pane route
-                sidePaneEl.focusFirstItem(`[data-path="${pane.route.path}"]`);
+                sidePaneEl.focusFirstItem(`[data-path="${pane.route.path}"]`, this._focusOptions());
             }
         });
 
@@ -613,13 +601,19 @@ export class PuibeSideNavigationComponent implements OnChanges {
                     navPane.scrollIntoView();
 
                     // Also focus the first item in the scrolled-to nav-pane
-                    navPane.focusFirstItem();
+                    navPane.focusFirstItem(undefined, this._focusOptions());
                     resolve(true);
                 } else {
                     resolve(false);
                 }
             }, 225);
         });
+    }
+
+    /** Safari treats scripted focus after a mouse click as `:focus-visible`, so only show it after keyboard input. */
+    private _focusOptions(): FocusOptions {
+        // `focusVisible` is not yet part of the TypeScript DOM typings.
+        return { focusVisible: this._inputModality.mostRecentModality === 'keyboard' } as FocusOptions;
     }
 
     private _getExpandedPath(): PuibeMetaRoute[] {

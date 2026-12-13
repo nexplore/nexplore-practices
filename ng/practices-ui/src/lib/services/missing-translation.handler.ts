@@ -36,6 +36,9 @@ export type RewriteResourceConfig = {
     missingKeyTransformFn?: (key: string) => string;
 };
 
+/** Maximum number of nested rewrites for one key, see {@link RewriteMissingTranslationHandler.handle}. */
+const MAX_REWRITE_DEPTH = 10;
+
 export const REWRITE_RESOURCE_CONFIG = new InjectionToken<RewriteResourceConfig>('RewriteResourceTypesConfig');
 
 @Injectable()
@@ -44,7 +47,33 @@ export class RewriteMissingTranslationHandler extends MissingTranslationHandler 
         super();
     }
 
+    /** Keys that this handler is resolving at the moment. */
+    private readonly _keysInResolution = new Set<string>();
+
+    /**
+     * A rewritten key that is missing too calls the handler again, so a cyclic config would recurse forever.
+     * Two guards treat such a key as missing instead:
+     * - a key that is already being resolved stops a repeating cycle (e.g. `A -> B -> A`) right away.
+     * - {@link MAX_REWRITE_DEPTH} stops a cycle where the keys grow and never repeat
+     *   (e.g. `A -> B.Sub` and `B -> A`: `A.x -> B.Sub.x -> A.Sub.x -> B.Sub.Sub.x ...`).
+     *   It counts distinct keys, so it cannot stop a repeating cycle on its own; both guards are needed.
+     */
     public override handle(params: MissingTranslationHandlerParams) {
+        const key = params.key;
+
+        if (this._keysInResolution.has(key) || this._keysInResolution.size >= MAX_REWRITE_DEPTH) {
+            return this._formatMissingKey(key);
+        }
+
+        this._keysInResolution.add(key);
+        try {
+            return this._resolve(params);
+        } finally {
+            this._keysInResolution.delete(key);
+        }
+    }
+
+    private _resolve(params: MissingTranslationHandlerParams) {
         const rewriteConfig = this._rewriteConfigs?.rewriteTypeConfig;
         const key = params.key;
 
