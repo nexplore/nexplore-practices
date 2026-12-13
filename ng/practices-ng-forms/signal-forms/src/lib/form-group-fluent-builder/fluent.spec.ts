@@ -39,9 +39,14 @@ describe('fluent signal form group builder', () => {
             const mapped = formGroup
                 .withBuilder(({ control }) => ({ name: control('') }))
                 .withResetFromSignal(source, { mapValue: (dto) => ({ name: dto.full.toUpperCase() }) });
+            TestBed.tick();
+            expect(mapped.value.name).toBeNull();
             source.set({ full: 'lara' });
             TestBed.tick();
             expect(mapped.value).toEqual({ name: 'LARA' });
+            source.set(null);
+            TestBed.tick();
+            expect(mapped.value.name).toBeNull();
             expect(fg.value.name).toBeNull();
         }));
 

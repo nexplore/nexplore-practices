@@ -3,6 +3,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const { Project, SyntaxKind } = require('ts-morph');
 const snapshotExcludes: string[] = require('./snapshot-excludes.cjs');
+const { componentDirectory } = require('./component-directory.cjs');
 
 interface ManifestComponentEntry {
     files: string[];
@@ -49,7 +50,7 @@ async function main() {
                 const spec = imp.getModuleSpecifierValue();
                 if (spec.startsWith('./') || spec.startsWith('../')) {
                     const resolved = path.normalize(path.join(path.dirname(path.join(absDir, tsFile)), spec));
-                    const maybeComponent = componentDirs.find((c) => resolved.startsWith(path.join(libSrc, c)));
+                    const maybeComponent = componentDirectory(libSrc, resolved, componentDirs);
                     if (maybeComponent && maybeComponent !== dir) deps.add(maybeComponent);
                 } else if (spec.startsWith('@nexplore/practices-ui-tailwind')) {
                     const after = spec.split('@nexplore/practices-ui-tailwind')[1];

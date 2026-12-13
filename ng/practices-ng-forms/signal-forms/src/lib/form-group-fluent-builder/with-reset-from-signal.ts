@@ -24,11 +24,9 @@ export function extendWithResetFromSignal<TFormGroup extends SignalFormGroup<any
 ): TFormGroup {
     runInInjectionContext(this.injector, () => {
         effect(() => {
-            let dto: any = dtoSignal();
-            if (config?.mapValue) {
-                dto = config.mapValue(dto);
-            }
-            untracked(() => this.reset(dto));
+            const dto = dtoSignal();
+            const value = dto != null && config?.mapValue ? config.mapValue(dto) : dto;
+            untracked(() => this.reset(value));
         });
     });
     return this;
