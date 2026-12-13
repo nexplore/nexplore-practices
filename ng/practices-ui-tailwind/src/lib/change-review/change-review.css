@@ -63,7 +63,6 @@
         min-block-size: var(--size-touch-min);
         min-inline-size: var(--size-touch-min);
         cursor: pointer;
-        border-radius: var(--button-radius);
     }
     .pui-change-item > details > summary {
         display: grid;
@@ -93,8 +92,8 @@
         inline-size: 1rem;
         block-size: 1rem;
     }
-    .pui-change-item > button:hover,
-    .pui-change-item > details > summary:hover {
+    .pui-change-item:has(> details > summary:hover),
+    .pui-change-item > button:hover {
         background: var(--muted);
     }
     .pui-change-item > details > .excerpt {

@@ -3,7 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { TextEncoder } from 'node:util';
-import { feedbackRedactors, PuiFeedbackBuffer, PuiFeedbackReport, PuiFeedbackSink } from './contracts';
+import {
+    feedbackRedactors,
+    PUI_FEEDBACK_SCREENSHOT,
+    PuiFeedbackBuffer,
+    PuiFeedbackReport,
+    PuiFeedbackSink,
+} from './contracts';
 import { PuiFeedbackController } from './controller';
 import { PuiFeedbackTriggerDirective } from './directives';
 import { PuiFeedbackComponent } from './flow';
@@ -52,6 +58,30 @@ function setup() {
     });
     return { controller: TestBed.inject(PuiFeedbackController), collect, submit };
 }
+it('previews the picked area locally without granting consent and clears it on removal', async () => {
+    const image = new Blob(['preview']);
+    const capture = jest.fn<(target?: Element | DOMRect) => Promise<Blob>>().mockResolvedValue(image);
+    TestBed.configureTestingModule({
+        providers: [
+            provideFeedback({ enabled: true, host: 'custom', sinks: [sink] }),
+            { provide: PUI_FEEDBACK_SCREENSHOT, useValue: { previewOnPick: true, capture } },
+        ],
+    });
+    const controller = TestBed.inject(PuiFeedbackController);
+    controller.open();
+    controller.pick();
+    const area = new DOMRect(10, 20, 120, 60);
+    controller.choose(area);
+    await Promise.resolve();
+    expect(capture).toHaveBeenCalledWith(area);
+    expect(controller.screenshot()).toBe(image);
+    expect(controller.screenshotConsent()).toBe(false);
+    expect(controller.consent().element).toBe(false);
+    controller.clearSelection();
+    expect(controller.screenshot()).toBeNull();
+    expect(controller.target()).toBeUndefined();
+    expect(controller.selected()).toBeNull();
+});
 it('only collects chosen data, freezes the review and prevents duplicate submission', async () => {
     const { controller, collect, submit } = setup();
     controller.open();

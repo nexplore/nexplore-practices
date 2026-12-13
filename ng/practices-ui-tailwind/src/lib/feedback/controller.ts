@@ -144,6 +144,15 @@ export class PuiFeedbackController {
             this.resetImage();
         }
         this.state.set('composing');
+        if (target && this.primary?.previewOnPick) void this.capture();
+    }
+    clearSelection() {
+        if (!this.editing() || this.capturing()) return;
+        this.invalidate();
+        this.target.set(undefined);
+        this.selected.set(null);
+        this.consent.update((items) => ({ ...items, element: false }));
+        this.resetImage();
     }
     async capture(fallback = false) {
         if (!this.editing() || this.capturing()) return;

@@ -42,6 +42,8 @@ const GERMAN_LABELS: Record<string, string> = {
     Feedback_retry: 'Zurück zur Nachricht',
     Feedback_agent: 'Von einem Agenten erstellt. Bitte vor dem Absenden prüfen.',
     Feedback_pick: 'Bereich auswählen',
+    Feedback_repick: 'Bereich ändern',
+    Feedback_remove: 'Entfernen',
     Feedback_pickHint: 'Element wählen oder Bereich aufziehen. Pfeiltasten zum Navigieren, Eingabe zum Auswählen, Esc zum Abbrechen.',
     Feedback_capture: 'Bildschirmfoto hinzufügen',
     Feedback_unavailable: 'Kein Bildschirmfoto verfügbar.',

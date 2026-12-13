@@ -29,7 +29,13 @@
         grid-template-columns: minmax(0, 1fr);
     }
     .pui-feedback-body fieldset {
-        @apply gap-5;
+        @apply gap-2;
+    }
+    .pui-feedback-tools {
+        @apply flex flex-wrap items-center gap-x-4;
+    }
+    .pui-feedback-tools small {
+        @apply basis-full;
     }
     .pui-feedback-note {
         @apply bg-muted rounded-surface-md p-4;
@@ -49,7 +55,7 @@
     .pui-feedback-body summary::-webkit-details-marker {
         display: none;
     }
-    .pui-feedback-body details[open] summary pui-icon {
+    .pui-feedback-body details[open] > summary pui-icon {
         @apply rotate-180;
     }
     .pui-feedback-body small {
@@ -71,7 +77,7 @@
         @apply text-muted-foreground max-h-24 overflow-auto;
     }
     .pui-feedback-screenshot canvas {
-        @apply max-w-full touch-none cursor-crosshair ring-2 ring-primary;
+        @apply max-w-full max-h-48 w-auto h-auto justify-self-start touch-none cursor-crosshair rounded-surface-sm;
     }
     .pui-feedback-picker {
         @apply fixed inset-0 touch-none cursor-crosshair;

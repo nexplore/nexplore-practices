@@ -23,20 +23,31 @@
                         <ng-template #composer>
                             <div class="pui-feedback-note">
                                 <label>{{ label('Practices.Feedback_message') }}
-                                    <textarea #note rows="5" [placeholder]="label('Practices.Feedback_hint')" [formField]="flow.form.message"></textarea>
+                                    <textarea #note rows="3" [placeholder]="label('Practices.Feedback_hint')" [formField]="flow.form.message"></textarea>
                                 </label>
                                 <ng-container *ngTemplateOutlet="part('fields'); context: context" />
+                            </div>
+                            <div class="pui-feedback-tools">
+                                @if (selection()) {
+                                    <small role="status">{{ label('Practices.Feedback_element') }} · {{ selection() }}</small>
+                                }
                                 @if (flow.capturing()) {
                                     <small role="status">{{ label('Practices.Feedback_working') }}</small>
-                                } @else if (!flow.screenshot() && flow.primary) {
-                                    <button type="button" (click)="flow.capture()"><pui-icon name="file" size="xs" />{{ label('Practices.Feedback_capture') }}</button>
+                                } @else {
+                                    <button type="button" puiFeedbackPick>{{ label(selection() ? 'Practices.Feedback_repick' : 'Practices.Feedback_pick') }}</button>
+                                    @if (!flow.screenshot() && flow.primary) {
+                                        <button type="button" (click)="flow.capture()">{{ label('Practices.Feedback_capture') }}</button>
+                                    }
+                                    @if (selection() || flow.screenshot()) {
+                                        <button type="button" (click)="flow.clearSelection()">{{ label('Practices.Feedback_remove') }}</button>
+                                    }
                                 }
                             </div>
                             @if (flow.screenshot()) {
                                 <ng-container *ngTemplateOutlet="part('screenshot') ?? screenshot; context: context" />
                                 <ng-template #screenshot><pui-feedback-screenshot /></ng-template>
                             }
-                            @if (flow.unavailable() || !flow.primary) {
+                            @if (flow.unavailable() || (!flow.primary && flow.fallback && !flow.screenshot())) {
                                 <small role="status">{{ label('Practices.Feedback_unavailable') }}</small>
                                 @if (flow.fallback) { <button type="button" (click)="flow.capture(true)">{{ label('Practices.Feedback_share') }}</button> }
                             }
@@ -45,13 +56,16 @@
                                     <span>{{ label('Practices.Feedback_details') }}<small>{{ included() || label('Practices.Feedback_none') }}</small></span>
                                     <pui-icon name="chevron-down" size="xs" />
                                 </summary>
-                                <button type="button" puiFeedbackPick>{{ label('Practices.Feedback_pick') }}</button>
                                 <ng-container *ngTemplateOutlet="part('context') ?? sources; context: context" />
                                 <ng-template #sources><pui-feedback-context /></ng-template>
                                 <ng-container *ngTemplateOutlet="part('review') ?? review; context: context" />
                                 <ng-template #review>
-                                    <h3>{{ label('Practices.Feedback_preview') }}</h3>
-                                    <pre>{{ flow.preview() }}</pre>
+                                    @if (flow.preview()) {
+                                        <details [open]="flow.origin() === 'agent'">
+                                            <summary>{{ label('Practices.Feedback_preview') }}<pui-icon name="chevron-down" size="xs" /></summary>
+                                            <pre>{{ flow.preview() }}</pre>
+                                        </details>
+                                    }
                                 </ng-template>
                             </details>
                             @if (flow.sinks.length > 1) {

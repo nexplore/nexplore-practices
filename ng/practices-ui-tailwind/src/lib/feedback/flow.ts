@@ -78,6 +78,13 @@ export class PuiFeedbackComponent {
     private readonly image = viewChild(PuiFeedbackScreenshotComponent);
     private readonly note = viewChild<ElementRef<HTMLTextAreaElement>>('note');
     readonly notice = signal('');
+    readonly selection = computed(() => {
+        const target = this.controller?.target();
+        if (!target) return '';
+        const rect = target instanceof Element ? target.getBoundingClientRect() : target;
+        const size = `${Math.round(rect.width)} × ${Math.round(rect.height)} px`;
+        return target instanceof Element ? `${target.localName} · ${size}` : size;
+    });
     part(name: string) {
         return this.slots().find((slot) => slot.name() === name)?.template;
     }

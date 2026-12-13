@@ -9,6 +9,7 @@ import {
 
 export function domFeedbackScreenshot(): PuiFeedbackScreenshotProvider {
     return {
+        previewOnPick: true,
         async capture(target) {
             try {
                 const { domToCanvas } = await import('modern-screenshot');

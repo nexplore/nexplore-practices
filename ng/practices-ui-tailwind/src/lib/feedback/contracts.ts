@@ -45,6 +45,7 @@ export interface PuiFeedbackContextSource {
     start?(): () => void;
 }
 export interface PuiFeedbackScreenshotProvider {
+    readonly previewOnPick?: boolean;
     capture(target?: Element | DOMRect): Promise<Blob | null>;
     close?(): void;
 }
