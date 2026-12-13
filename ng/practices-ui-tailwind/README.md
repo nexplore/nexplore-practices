@@ -6,6 +6,8 @@ Component library built with Angular and Tailwind CSS.
 
 See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
+[Feedback](./src/lib/feedback/README.md) is opt-in. Compose the picker, review sheet and submission destinations or use the default flow.
+
 ## Overview
 
 This library provides a comprehensive set of Angular components, directives, and services. It uses Tailwind CSS for styling and Angular CDK for enhanced functionality.

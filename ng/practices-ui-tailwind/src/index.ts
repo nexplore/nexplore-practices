@@ -2,6 +2,18 @@
  * Public API Surface of practices-ui-tailwind
  */
 export * from './lib/navigation-core/navigation-core';
+export * from './lib/feedback/contracts';
+export * from './lib/feedback/controller';
+export * from './lib/feedback/providers';
+export * from './lib/feedback/sources';
+export * from './lib/feedback/http';
+export * from './lib/feedback/sinks';
+export * from './lib/feedback/capture';
+export * from './lib/feedback/directives';
+export * from './lib/feedback/picker';
+export * from './lib/feedback/screenshot';
+export * from './lib/feedback/flow';
+export * from './lib/feedback/webmcp';
 export * from './lib/shell-core/shell-core';
 export * from './lib/sheet/sheet';
 export * from './lib/sidebar/sidebar';

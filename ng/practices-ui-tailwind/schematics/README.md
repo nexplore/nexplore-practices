@@ -13,6 +13,8 @@ The schematics provide automation for installing and synchronizing UI component 
 
 ## Available Schematics
 
+`ng g @nexplore/practices-ui-tailwind:add-component --names feedback` copies the feedback parts and their local dependencies. Use `provideFeedback({enabled: true, host: 'custom', sinks: [...]})` from the package with the copied host. The controller and tokens stay shared. Like `/portal` and `/status`, `/feedback-logging` and `/feedback-screenshot` are package imports, not component names.
+
 ### add-component
 
 Copies one or more components (plus their transitive dependency components) from the packaged snapshot into the destination folder.

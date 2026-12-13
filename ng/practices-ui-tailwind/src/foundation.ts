@@ -140,6 +140,18 @@ export {
     type PuiUrlIconDefinition,
 } from './lib/icons/icon-registry';
 export { PuiIconComponent } from './lib/icons/icon.component';
+export * from './lib/feedback/contracts';
+export * from './lib/feedback/controller';
+export * from './lib/feedback/providers';
+export * from './lib/feedback/sources';
+export * from './lib/feedback/http';
+export * from './lib/feedback/sinks';
+export * from './lib/feedback/capture';
+export * from './lib/feedback/directives';
+export * from './lib/feedback/picker';
+export * from './lib/feedback/screenshot';
+export * from './lib/feedback/flow';
+export * from './lib/feedback/webmcp';
 export * from './lib/mobile-shell/mobile-shell';
 export * from './lib/bottom-nav/bottom-nav';
 export * from './lib/action-bar/action-bar';

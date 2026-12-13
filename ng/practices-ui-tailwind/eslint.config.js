@@ -7,6 +7,8 @@ const puiPlugin = require('./eslint-rules/index.cjs');
  * Every entry performs genuine async stream orchestration or bridges Observable-based framework/CDK/library APIs.
  */
 const RXJS_ALLOWLIST = [
+    // Observe failed HttpInterceptorFn responses without changing the request stream.
+    'src/lib/feedback/http.ts',
     // Combines router NavigationEnd events with async route title Observables via combineLatest + switchMap
     'src/lib/breadcrumb/breadcrumb.component.ts',
     // Debounces server search queries and bridges SelectViewSource Observable streams via switchMap + timer

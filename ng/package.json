@@ -99,6 +99,7 @@
         "jsonc-eslint-parser": "^2.1.0",
         "lodash": "^4.18.1",
         "minimatch": "^9.0.3",
+        "modern-screenshot": "^4.7.0",
         "ng-packagr": "22.2.6",
         "nx": "24.0.7",
         "postcss": "^8.5.19",

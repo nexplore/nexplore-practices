@@ -24,6 +24,10 @@ const excludedPatterns: string[] = [
  */
 const foundationFiles: string[] = [
     'src/foundation.ts',
+    'src/lib/feedback/contracts.ts',
+    'src/lib/feedback/controller.ts',
+    'src/lib/feedback/sources.ts',
+    'src/lib/feedback/providers.ts',
     'src/lib/form/form.config.ts',
     'src/lib/icons/icon-names.ts',
     'src/lib/icons/icon-registry.ts',
