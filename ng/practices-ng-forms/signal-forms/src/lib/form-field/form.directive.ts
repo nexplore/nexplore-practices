@@ -6,17 +6,15 @@ import { trace } from '@nexplore/practices-ng-logging';
 import { Observable } from 'rxjs';
 import type { SignalFormGroup } from '../nodes/nodes';
 
+const attachedForms = new WeakMap<object, PuiFormDirective>();
+
 /**
  * @internal
  *
  * Returns the `PuiFormDirective` instance that is associated with the given form group.
  */
 export function getPuiFormDirectiveForFormGroup(formGroup: unknown): PuiFormDirective | undefined {
-    return (formGroup as any)?.$$puiFormDirective;
-}
-
-function assignPuiFormDirectiveToFormGroup(formGroup: SignalFormGroup<any>, directive: PuiFormDirective) {
-    (formGroup as any).$$puiFormDirective = directive;
+    return formGroup && typeof formGroup === 'object' ? attachedForms.get(formGroup) : undefined;
 }
 
 /**
@@ -72,12 +70,13 @@ export class PuiFormDirective implements PuiCanDeactivate {
             dirtyGuardService?.deactivateComponent(this);
         });
 
-        effect(() => {
+        effect((onCleanup) => {
             const formGroup = this.formGroupSignal();
-
-            if (formGroup) {
-                assignPuiFormDirectiveToFormGroup(formGroup, this);
-            }
+            if (!formGroup) return;
+            attachedForms.set(formGroup, this);
+            onCleanup(() => {
+                if (attachedForms.get(formGroup) === this) attachedForms.delete(formGroup);
+            });
         });
     }
 
