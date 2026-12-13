@@ -11,11 +11,20 @@
             ><pui-icon name="guide" /><span class="brand-name">Practices UI</span
             ><span class="compact-title" role="heading" aria-level="1">Components</span></a
         >
-        <span class="layout-label">Demo layout</span>
-        <div class="mode" role="group" aria-label="Demo layout">
-            <button [attr.aria-pressed]="touch()" (click)="switchTo('touch')">Touch</button>
-            <button [attr.aria-pressed]="!touch()" (click)="switchTo('desktop')">Desktop</button>
-        </div>
+        <button class="mode" [cdkMenuTriggerFor]="layoutMenu" aria-label="Layout">
+            <pui-icon [name]="touch() ? 'mobile' : mode() === 'top' ? 'navigation' : 'workspace'" size="s" />
+            Layout <pui-icon name="chevron-down" size="xs" />
+        </button>
+        <ng-template #layoutMenu>
+            <div class="pui-split-menu theme-menu" cdkMenu aria-label="Guide layout">
+                @for (layout of layouts; track layout.id) {
+                    <button cdkMenuItemRadio [cdkMenuItemChecked]="mode() === layout.id" (cdkMenuItemTriggered)="switchTo(layout.id)">
+                        {{ layout.name }}
+                        @if (mode() === layout.id) { <pui-icon name="check" /> }
+                    </button>
+                }
+            </div>
+        </ng-template>
         <div class="extras">
             <button (click)="help.open.set(true)" aria-label="Keyboard shortcuts"><pui-icon name="info" /></button>
             @if (!touch()) {
@@ -113,18 +122,14 @@
             }
             <div class="tools">
                 @if (!touch() || workspaceOpen()) {
-                    <h1>{{ workspaceOpen() ? 'Workspace' : group() === 'All' ? 'Component library' : group() }}</h1>
-                    @if (!workspaceOpen()) {
-                        <span role="status">
-                            @if (selection().length) {
-                                {{ selection().length }} selected
-                            } @else {
-                                {{ resultCount() }}
-                            }
-                        </span>
-                    }
+                    <div class="collection-title">
+                        <h1>{{ workspaceOpen() ? 'Workspace' : group() === 'All' ? 'Component library' : group() }}</h1>
+                        @if (!workspaceOpen()) {
+                            <span role="status">{{ resultCount() }}</span>
+                        }
+                    </div>
                 }
-                @if (!workspaceOpen() && touch()) {
+                @if (!workspaceOpen()) {
                     <label class="finder"
                         ><pui-icon name="search" /><input
                             type="search"
@@ -147,15 +152,23 @@
                     <span class="count" role="status"
                         >{{ resultCount() }}</span
                     >
-                    @if (!query() && visible().length) {
+                }
+                @if (!workspaceOpen()) {
+                    <div class="view-options">
+                    @if (touch() && !query() && visible().length) {
                         <button
                             class="summaries"
                             [attr.aria-pressed]="summaries()"
                             (click)="summaries.set(!summaries())"
                         >
-                            {{ summaries() ? 'Hide descriptions' : 'Show descriptions' }}
+                            {{ summaries() ? 'Less detail' : 'More detail' }}
                         </button>
                     }
+                        <div class="views" role="group" aria-label="Directory view">
+                            <button aria-label="Grid" title="Grid" [attr.aria-pressed]="cards()" (click)="cards.set(true)"><pui-icon name="collection" size="s" /></button>
+                            <button aria-label="Table" title="Table" [attr.aria-pressed]="!cards()" (click)="cards.set(false)"><pui-icon name="data" size="s" /></button>
+                        </div>
+                    </div>
                 }
                 @if (!workspaceOpen()) {
                     <button class="workspace" (click)="workspaceOpen.set(true)">
@@ -165,9 +178,18 @@
             </div>
             @if (workspaceOpen()) {
                 <p class="workspace-intro">
-                    Compare features and keep notes for this visit. Open more features from the list.
+                    Open components to compare them and keep notes for this visit.
                 </p>
-                <pui-workspace-shell [(layout)]="workspace">
+                <label class="pui-select-trigger justify-self-start">
+                    <select #picker aria-label="Open component" (change)="openDocument(picker.value); picker.value = ''">
+                        <option value="">Open component…</option>
+                        @for (item of byName.values(); track item.name) {
+                            <option [value]="item.name">{{ item.name }}</option>
+                        }
+                    </select>
+                    <pui-icon name="chevron-down" />
+                </label>
+                <pui-workspace-shell [(layout)]="workspace" [(activePane)]="pane">
                     <ng-template let-tab>
                         @if (byName.get(tab.id); as item) {
                             <article>
@@ -189,183 +211,50 @@
                         }
                     </ng-template>
                 </pui-workspace-shell>
-                <button class="restore" (click)="resetLayout()">Restore default tabs</button>
-            } @else if (touch()) {
+            } @else {
                 <div
                     class="collection"
+                    [attr.data-view]="cards() ? 'grid' : 'table'"
                     role="region"
                     aria-label="Features"
                     tabindex="0"
-                    [attr.data-summaries]="summaries() || !!query()"
+                    [attr.data-summaries]="!touch() || summaries() || !!query()"
                 >
                     @for (section of sections(); track section.group) {
                         <section>
-                            <h2 class="category">
-                                <pui-icon [name]="groupIcons[section.group]" />
-                                {{ section.group }} <small>{{ section.items.length }}</small>
-                            </h2>
+                            @if (group() !== section.group) {
+                                <h2 class="category">
+                                    <pui-icon [name]="groupIcons[section.group]" />
+                                    {{ section.group }} <small>{{ section.items.length }}</small>
+                                </h2>
+                            }
                             @for (item of section.items; track item.name) {
-                                <article
-                                    puiSwipeActions
-                                    #swipe="puiSwipeActions"
-                                    [leading]="actions.get(item)"
-                                    [fullSwipe]="true"
-                                >
-                                    @if (swipe.side()) {
-                                        <button class="primary" (click)="openDocument(item)">Open in workspace</button>
-                                        <button (click)="swipe.side.set(null)">Cancel</button>
-                                    } @else {
-                                            <a class="feature" [routerLink]="item.route">
-                                                <strong>{{ item.name }}</strong>
-                                                <pui-icon [name]="item.route === '/portal-shell' ? 'workspace' : 'chevron-right'" />
-                                                <small>{{ item.description }}</small>
-                                            </a>
-                                            <button class="details" [attr.aria-label]="'Edit note for ' + item.name" (click)="inspect(item)">
-                                                <pui-icon name="edit" />
-                                            </button>
-                                        <button
-                                            class="save"
-                                            [attr.aria-label]="'Save ' + item.name"
-                                            [attr.aria-pressed]="saved().includes(item)"
-                                            (click)="toggle(item)"
-                                        >
-                                            <pui-icon [name]="saved().includes(item) ? 'bookmarked' : 'bookmark'" />
-                                        </button>
-                                    }
+                                <article>
+                                    <a class="feature" [routerLink]="item.route">
+                                        <strong>{{ item.name }}</strong>
+                                        <small>{{ item.description }}</small>
+                                    </a>
+                                    <button
+                                        class="save"
+                                        [attr.aria-label]="'Bookmark ' + item.name"
+                                        [attr.aria-pressed]="saved().includes(item)"
+                                        (click)="toggle(item)"
+                                    >
+                                        <pui-icon [name]="saved().includes(item) ? 'bookmarked' : 'bookmark'" />
+                                    </button>
                                 </article>
                             }
                         </section>
                     } @empty {
                         <p>{{ emptyMessage }}</p>
                     }
-                    <footer class="compact-footer">
-                        <pui-notification-center />
-                        <button (click)="help.open.set(true)">Shortcuts</button>
-                    </footer>
-                </div>
-            } @else {
-                <pui-grid-table
-                    #grid="puiGridTable"
-                    label="Component features"
-                    [attr.data-compact]="compact()"
-                    [data]="visible()"
-                    [rowId]="rowId"
-                    puiRowHover
-                    puiSelection="multi"
-                    comparisonKey="name"
-                    [(selected)]="selection"
-                    [(puiSorting)]="sorting"
-                    multiSort
-                    [(puiColumnVisibility)]="columns"
-                    #columnState="puiColumnVisibility"
-                    [puiColumnSizing]="grid.containerWidth() < 740 ? {} : sizes()"
-                    (puiColumnSizingChange)="sizes.set($event ?? {})"
-                >
-                    <pui-table-toolbar>
-                        <label class="finder"
-                            ><pui-icon name="search" /><input
-                                type="search"
-                                aria-label="Search features"
-                                placeholder="Search"
-                                [formField]="search"
-                        /></label>
-                        <pui-toolbar titleKey="Table settings">
-                            @if (selection().length) {
-                                <pui-toolbar-group>
-                                    <pui-toolbar-action
-                                        primary
-                                        [label]="'Save ' + selection().length + ' selected'"
-                                        (triggered)="saveSelection()"
-                                    />
-                                    <pui-toolbar-action label="Clear selection" (triggered)="selection.set([])" />
-                                </pui-toolbar-group>
-                            }
-                            <pui-toolbar-group overflow label="Columns">
-                                @for (column of columnState.visibility.hideableColumns(); track column.id) {
-                                    <pui-toolbar-action
-                                        [label]="column.def.label ?? column.id"
-                                        [checked]="columnState.visibility.isVisible(column.id)"
-                                        (triggered)="columnState.visibility.toggle(column.id)"
-                                    />
-                                }
-                            </pui-toolbar-group>
-                            <pui-toolbar-group overflow>
-                                <pui-toolbar-action
-                                    label="Compact rows"
-                                    [checked]="compact()"
-                                    (triggered)="compact.set(!compact())"
-                                />
-                                @if (layoutChanged()) {
-                                    <pui-toolbar-action label="Reset table" (triggered)="resetTable()" />
-                                }
-                            </pui-toolbar-group>
-                        </pui-toolbar>
-                    </pui-table-toolbar>
-                    @let stacked = grid.containerWidth() < 740;
-                    @if (stacked) {
-                        <pui-row-layout areas="selection name actions" columns="auto minmax(0, 1fr) auto" />
+                    @if (touch()) {
+                        <footer class="compact-footer">
+                            <pui-notification-center />
+                            <button (click)="help.open.set(true)">Shortcuts</button>
+                        </footer>
                     }
-                    <pui-selection-column />
-                    <pui-column
-                        name="name"
-                        label="Feature"
-                        size="13rem"
-                        minSize="130"
-                        [hideable]="false"
-                        sortable
-                        [resizable]="!stacked"
-                    >
-                        <ng-template puiCell let-item [puiCellOf]="visible()">
-                                <a class="feature" [routerLink]="item.route" [puiContextMenu]="menu" (click)="$event.stopPropagation()">{{ item.name }} <pui-icon [name]="item.route === '/portal-shell' ? 'workspace' : 'arrow-right'" /></a>
-                            @if (stacked) {
-                                <small class="feature-context">
-                                    @if (columnState.visibility.isVisible('group')) {
-                                        <span>{{ item.group }}</span>
-                                    }
-                                    @if (columnState.visibility.isVisible('description')) {
-                                        <span>{{ item.description }}</span>
-                                    }
-                                </small>
-                            }
-                            <ng-template #menu
-                                ><div class="pui-split-menu" cdkMenu>
-                                    <button cdkMenuItem (cdkMenuItemTriggered)="openDocument(item)">
-                                        Open in workspace
-                                    </button>
-                                    <button cdkMenuItem (cdkMenuItemTriggered)="inspect(item)">Edit note</button>
-                                    <button cdkMenuItem (cdkMenuItemTriggered)="toggle(item)">
-                                        {{ saved().includes(item) ? 'Remove from saved' : 'Save' }}
-                                    </button>
-                                </div></ng-template
-                            >
-                        </ng-template>
-                    </pui-column>
-                    <pui-column name="group" label="Collection" size="9rem" sortable resizable>
-                        <span *puiCell="let item of visible()">{{ item.group }}</span>
-                    </pui-column>
-                    <pui-column name="description" label="Description" size="minmax(17rem, 1fr)" resizable>
-                        <span class="summary" *puiCell="let item of visible()" [title]="item.description">{{
-                            item.description
-                        }}</span>
-                    </pui-column>
-                    <pui-toolbar *puiRowActions="let item; label: 'Actions'" [titleKey]="'Actions for ' + item.name">
-                        <pui-toolbar-action
-                            label="Save"
-                            [icon]="saved().includes(item) ? 'bookmarked' : 'bookmark'"
-                            [checked]="saved().includes(item)"
-                            (triggered)="toggle(item)"
-                        />
-                        <pui-toolbar-group>
-                            <pui-toolbar-action label="Edit note" icon="edit" (triggered)="inspect(item)" />
-                            <pui-toolbar-action
-                                label="Open in workspace"
-                                icon="workspace"
-                                (triggered)="openDocument(item)"
-                            />
-                        </pui-toolbar-group>
-                    </pui-toolbar>
-                    <pui-table-empty>{{ emptyMessage }}</pui-table-empty>
-                </pui-grid-table>
+                </div>
             }
             }
             @if (touch()) {
@@ -408,14 +297,6 @@
         <article class="detail">
             <small>{{ item.group }}</small>
             <p>{{ item.description }}</p>
-            @if (!workspaceOpen()) {
-                <div class="detail-links">
-                    <button (click)="openDocument(item)">Open in workspace</button>
-                    @if (item.route) {
-                        <a [routerLink]="item.route">{{ item.route === '/portal-shell' ? 'Open portal layout' : 'Open example' }}</a>
-                    }
-                </div>
-            }
             <pui-form-field>
                 <label puiLabel>Note for this visit</label>
                 <textarea rows="3" puiInput [formField]="note"></textarea>

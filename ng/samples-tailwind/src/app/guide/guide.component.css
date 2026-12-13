@@ -12,8 +12,7 @@
         align-content: start;
         gap: var(--space-stack-gap);
     }
-    .content > pui-breadcrumb,
-    .content > .restore {
+    .content > pui-breadcrumb {
         justify-self: start;
     }
     .example-heading {
@@ -85,6 +84,13 @@
         color: var(--muted-foreground);
         font-size: 0.9em;
     }
+    .collection-title {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.875rem;
+        margin-inline-end: auto;
+    }
     .tools .workspace {
         margin-inline-start: auto;
         background: var(--surface);
@@ -120,27 +126,8 @@
         text-decoration: underline;
         text-underline-offset: 0.2em;
     }
-    .detail-links {
-        display: flex;
-        align-items: center;
-        gap: var(--space-section-gap);
-        width: 100%;
-        border-bottom: 1px solid var(--border);
-    }
-    .detail-links :is(a, button) {
-        display: inline-flex;
-        align-items: center;
-        min-height: var(--size-touch-min);
-        padding: 0;
-        color: var(--link);
-        font-size: var(--text-size-sm);
-        font-weight: 500;
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
-        white-space: normal;
-    }
     pui-workspace-shell {
-        block-size: auto;
+        block-size: clamp(18rem, 58dvh, 42rem);
     }
     .workspace-intro {
         color: var(--muted-foreground);
@@ -169,9 +156,6 @@
     .workspace-note button {
         background: var(--muted);
     }
-    .restore {
-        color: var(--muted-foreground);
-    }
     footer {
         flex-wrap: wrap;
         padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
@@ -195,13 +179,6 @@
         }
         .brand {
             font-size: 1rem;
-        }
-        .mode {
-            border-radius: 0.5rem;
-        }
-        .mode button {
-            border-radius: 0.35rem;
-            min-width: 5rem;
         }
         .mast button:hover,
         .extras a:hover {
@@ -234,6 +211,7 @@
             gap: var(--space-stack-gap);
         }
         nav button .total {
+            flex: none;
             margin-inline-start: auto;
             font-variant-numeric: tabular-nums;
         }
@@ -243,7 +221,15 @@
             box-shadow: inset 3px 0 var(--primary);
         }
         .tools {
-            padding-block: 1rem 0.75rem;
+            padding-block: 1.25rem 1rem;
+            gap: 0.875rem;
+        }
+        .tools .workspace {
+            margin-inline-start: 0;
+        }
+        .tools .finder {
+            flex: 0 1 20rem;
+            gap: 0.625rem;
         }
         h1 {
             font-size: 1.4rem;
@@ -274,58 +260,37 @@
         .finder input::placeholder {
             color: var(--muted-foreground);
         }
-        pui-table-toolbar {
-            flex-wrap: nowrap;
+    }
+    :host([data-layout='top']) .body {
+        display: block;
+    }
+    :host([data-layout='top']) nav {
+        display: flex;
+    }
+    .collection[data-view='table'] {
+        section {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0;
         }
-        pui-table-toolbar pui-toolbar {
-            flex: 1 1 auto;
-            min-width: var(--size-touch-min);
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            font-size: 0.9rem;
-        }
-        .summary {
-            color: var(--muted-foreground);
-        }
-        .feature-context {
-            display: block;
-            color: var(--muted-foreground);
-            font-size: var(--text-size-sm);
-            line-height: 1.4;
-            text-wrap: pretty;
-        }
-        .feature-context span + span::before {
-            content: ' · ';
-        }
-        pui-grid-table[data-compact='true'] .summary {
-            display: block;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .feature:hover,
-        .feature:focus-visible {
-            text-decoration: underline;
-            text-underline-offset: 0.2rem;
-        }
-        pui-grid-table {
-            display: block;
-            min-inline-size: 0;
-            --space-cell-y: 0.5rem;
-        }
-        .feature {
-            min-height: 1.75rem;
-            font-size: inherit;
-            color: var(--foreground);
-            font-weight: 550;
+        article {
             padding: 0;
-            white-space: normal;
-            text-align: start;
-        }
-        .feature:is(:hover, :focus-visible) {
-            color: var(--primary);
+            border-radius: 0;
+            box-shadow: none;
             background: transparent;
+            border-block-end: 1px solid var(--border);
+        }
+        a.feature {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+            align-items: center;
+            min-height: var(--size-touch-min);
+            padding-block: 0.75rem;
+        }
+        h2 {
+            padding-block: 0.75rem;
+        }
+        a.feature:is(:hover, :focus-visible) strong {
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
         }
     }
     @container (width < 64rem) {
@@ -346,11 +311,6 @@
         .mast .frame {
             min-height: 4.75rem;
             gap: calc(var(--space-stack-gap) / 2);
-        }
-        .mode button,
-        :host([data-mode='desktop']) .mode button {
-            min-width: 0;
-            padding-inline: 0.8rem;
         }
         .brand {
             font-size: 1rem;
@@ -382,14 +342,10 @@
         :host([data-mode='desktop']) .tools {
             padding-block: 0.5rem;
         }
-        :host([data-mode='desktop']) h1 {
-            flex-basis: 100%;
-        }
     }
     @media (prefers-reduced-motion: no-preference) {
         .collection article,
         pui-workspace-shell,
-        pui-grid-table,
         .detail {
             transition:
                 translate var(--motion-layout),

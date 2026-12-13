@@ -1,4 +1,4 @@
-import { afterNextRender, DestroyRef, Directive, ElementRef, inject, output, signal } from '@angular/core';
+import { afterNextRender, computed, DestroyRef, Directive, ElementRef, inject, output, signal } from '@angular/core';
 
 export type SizeChange = DOMRect;
 
@@ -6,8 +6,9 @@ export type SizeChange = DOMRect;
     selector: '[puiObserveSize]',
 })
 export class PuiObserveSizeDirective {
-    private readonly _width = signal(0);
-    readonly width = this._width.asReadonly();
+    private readonly _size = signal<SizeChange | null>(null);
+    readonly size = this._size.asReadonly();
+    readonly width = computed(() => this.size()?.width ?? 0);
     readonly puiObserveSize = output<SizeChange>();
 
     constructor() {
@@ -16,7 +17,7 @@ export class PuiObserveSizeDirective {
         afterNextRender(() => {
             if (typeof ResizeObserver === 'undefined') return;
             const observer = new ResizeObserver(([entry]) => {
-                this._width.set(entry.contentRect.width);
+                this._size.set(entry.contentRect);
                 this.puiObserveSize.emit(entry.contentRect);
             });
             observer.observe(host);

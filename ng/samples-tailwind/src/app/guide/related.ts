@@ -131,8 +131,7 @@ import { ComparisonPreview } from './comparison-preview';
         .sample {
             min-width: 0;
             min-height: 9rem;
-            max-height: 19rem;
-            overflow: auto;
+            --table-max-height: 13rem;
             display: grid;
             align-items: safe center;
             grid-template-columns: minmax(0, 1fr);
@@ -143,7 +142,7 @@ import { ComparisonPreview } from './comparison-preview';
         }
         @media (min-width: 48rem) {
             .sample {
-                height: 16rem;
+                min-height: 16rem;
             }
         }
     `,

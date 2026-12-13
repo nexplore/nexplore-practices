@@ -4,6 +4,7 @@
     }
     .pui-selectable-list > [data-part='options'] {
         max-block-size: var(--selectable-list-max-height, 20rem);
-        gap: var(--selectable-list-row-gap, 0px);
+        grid-auto-rows: max-content;
+        gap: var(--selectable-list-row-gap, 0.25rem);
     }
 }

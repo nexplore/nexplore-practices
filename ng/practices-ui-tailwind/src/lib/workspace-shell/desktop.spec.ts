@@ -7,6 +7,7 @@ import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import {
     TabStack,
     WorkspaceLayout,
+    tabStacks,
     moveTab,
     closeTab,
     updateLayout,
@@ -66,6 +67,35 @@ const stack: TabStack = {
     ],
 };
 describe('workspace', () => {
+    it('moves a modified document without allowing accidental close and collapses empty groups', () => {
+        const fixture = TestBed.createComponent(PuiWorkspaceShellComponent);
+        const source = { ...stack, tabs: stack.tabs.map((tab) => ({ ...tab, dirty: tab.id === 'b' })) };
+        fixture.componentRef.setInput('layout', source);
+        const shell = fixture.componentInstance;
+        shell.close(source, 1);
+        expect(shell.layout()).toBe(source);
+        shell.dock(source, 1, source, 'down');
+        const [first, second] = tabStacks(shell.layout());
+        expect(first.active).toBe('c');
+        expect(second.active).toBe('b');
+        shell.core.resize('compact');
+        expect(shell.compactStack()).toBe(second);
+        shell.transfer(second, 0, first, 0);
+        expect(shell.layout()).toEqual(source);
+        expect(shell.activePane()).toBe(first.id);
+    });
+    it('keeps the focused document and pinned order when joining nested splits', () => {
+        const fixture = TestBed.createComponent(PuiWorkspaceShellComponent);
+        fixture.componentRef.setInput('layout', stack);
+        const shell = fixture.componentInstance;
+        shell.dock(stack, 0, stack, 'right');
+        const first = tabStacks(shell.layout())[0];
+        shell.dock(first, 1, first, 'down');
+        const groups = tabStacks(shell.layout());
+        expect(groups).toHaveLength(3);
+        shell.join(groups[1]);
+        expect(shell.layout()).toEqual({ ...stack, id: groups[1].id, active: 'c' });
+    });
     it('keeps pinned tabs ahead and selects a neighbour when closing', () => {
         expect(closeTab(stack, 0)).toBe(stack);
         expect(closeTab(stack, 1).active).toBe('c');

@@ -1,10 +1,13 @@
 import { CdkMenuModule } from '@angular/cdk/menu';
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 import {
     PuiButtonDirective,
     PuiWorkspaceShellComponent,
     WorkspaceLayout,
+    tabStacks,
+    updateLayout,
     PuiPaneGroupComponent,
     PuiPaneComponent,
     PuiPaneHandleComponent,
@@ -29,6 +32,7 @@ import {
         CdkMenuModule,
         PuiButtonDirective,
         PuiWorkspaceShellComponent,
+        FormField,
         PuiPaneGroupComponent,
         PuiPaneComponent,
         PuiPaneHandleComponent,
@@ -49,12 +53,39 @@ import {
     template: `
         @switch (path) {
             @case ('workspace') {
-                <pui-workspace-shell [(layout)]="workspace"
-                    ><ng-template let-tab
-                        ><h2>{{ tab.title }}</h2>
-                        <p>{{ documents[tab.id] }}</p></ng-template
-                    ></pui-workspace-shell
-                >
+                <div class="flex flex-wrap items-center gap-2">
+                    <strong class="me-auto">Workshop invitation</strong>
+                    @for (title of closed(); track title) {
+                        <button puiButton (click)="reopen(title)">Open {{ title }}</button>
+                    }
+                </div>
+                <pui-workspace-shell class="h-[clamp(21rem,52dvh,36rem)]" [layout]="layout()" (layoutChange)="workspace.set($event)" [(activePane)]="pane">
+                    <ng-template let-tab>
+                        @if (tab.id === 'Preview') {
+                            <article class="grid gap-4 [overflow-wrap:anywhere]">
+                                <div class="text-sm text-muted-foreground">Thursday · 14:00–16:00 · Studio 3</div>
+                                <h2 class="text-xl font-semibold">Designing for small screens</h2>
+                                <p class="whitespace-pre-wrap">{{ drafts().Welcome }}</p>
+                                <h3 class="font-semibold">Agenda</h3>
+                                <p class="whitespace-pre-wrap">{{ drafts().Agenda }}</p>
+                            </article>
+                        } @else {
+                            <div class="grid min-w-0 gap-3">
+                                <label class="grid gap-2 font-medium">
+                                    {{ tab.title }} text
+                                    <textarea class="min-h-24 w-full min-w-0 resize-none rounded-field border border-input bg-surface p-2 font-normal [field-sizing:content]" [formField]="tab.id === 'Agenda' ? fields.Agenda : fields.Welcome"></textarea>
+                                </label>
+                                @if (tab.dirty) {
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button puiButton variant="primary" (click)="apply(tab.id)">Keep changes</button>
+                                        <button puiButton (click)="revert(tab.id)">Revert</button>
+                                    </div>
+                                    <small role="status" class="text-muted-foreground">Keep or revert changes before closing.</small>
+                                }
+                            </div>
+                        }
+                    </ng-template>
+                </pui-workspace-shell>
             }
             @case ('pane-group') {
                 <pui-pane-group [collapsible]="true" class="h-72"
@@ -177,6 +208,14 @@ export class DesktopDemo {
         Preview: 'Drag the divider to resize the preview.',
     };
     readonly names = Object.keys(this.documents);
+    readonly pane = signal<string | undefined>('editor');
+    readonly drafts = signal({
+        Welcome: 'Bring a phone and a screen you want to improve. We’ll test it together, then sketch a simpler version.',
+        Agenda: '14:00   Test the current design\n14:30   Sketch in pairs\n15:30   Share the results',
+    });
+    readonly kept = signal(this.drafts());
+    readonly fields = form(this.drafts);
+    readonly titles = ['Welcome', 'Agenda', 'Preview'];
     readonly workspace = signal<WorkspaceLayout>({
         kind: 'split',
         id: 'root',
@@ -185,9 +224,41 @@ export class DesktopDemo {
         first: {
             kind: 'tabs',
             id: 'editor',
-            active: 'Guide',
-            tabs: this.names.slice(0, 2).map((title) => ({ id: title, title })),
+            active: 'Welcome',
+            tabs: this.titles.slice(0, 2).map((title) => ({ id: title, title })),
         },
         second: { kind: 'tabs', id: 'preview', active: 'Preview', tabs: [{ id: 'Preview', title: 'Preview' }] },
     });
+    readonly closed = computed(() => {
+        const open = tabStacks(this.workspace()).flatMap((stack) => stack.tabs.map((tab) => tab.id));
+        return this.titles.filter((title) => !open.includes(title));
+    });
+    readonly layout = computed(() => {
+        let layout = this.workspace();
+        for (const stack of tabStacks(layout)) {
+            const tabs = stack.tabs.map((tab) => ({
+                ...tab,
+                dirty: (tab.id === 'Welcome' || tab.id === 'Agenda') && this.drafts()[tab.id] !== this.kept()[tab.id],
+            }));
+            layout = updateLayout(layout, stack.id, () => ({ ...stack, tabs }));
+        }
+        return layout;
+    });
+
+    apply(id: 'Welcome' | 'Agenda') {
+        this.kept.update((values) => ({ ...values, [id]: this.drafts()[id] }));
+    }
+
+    revert(id: 'Welcome' | 'Agenda') {
+        this.drafts.update((values) => ({ ...values, [id]: this.kept()[id] }));
+    }
+
+    reopen(title: string) {
+        const stacks = tabStacks(this.workspace());
+        const target = stacks.find((stack) => stack.id === this.pane()) ?? stacks[0];
+        this.workspace.update((layout) => updateLayout(layout, target.id, () => ({
+            ...target, active: title, tabs: [...target.tabs, { id: title, title }],
+        })));
+        this.pane.set(target.id);
+    }
 }

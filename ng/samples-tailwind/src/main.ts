@@ -33,8 +33,9 @@ import { Appearance } from './app/appearance';
 registerLocaleData(localeDECH);
 
 try {
-    document.documentElement.dataset.experience =
-        localStorage.getItem('guide-experience') === 'desktop' ? 'desktop' : 'touch';
+    const layout = localStorage.getItem('guide-experience');
+    document.documentElement.dataset.experience = layout === 'desktop' || layout === 'top' ? 'desktop' : 'touch';
+    if (layout === 'top') document.documentElement.dataset.layout = layout;
 } catch {
     document.documentElement.dataset.experience = 'touch';
 }

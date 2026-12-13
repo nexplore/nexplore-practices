@@ -1,214 +1,40 @@
-<div class="container mx-auto flex flex-col items-start gap-stack-gap">
-    <p>Signal Forms connects each control to a field in a signal model. Editing a field updates the model. Changing the model updates the control. Toggle read-only to see the same values without editors.</p>
-    <div class="flex flex-wrap gap-stack-gap">
-        <button
-            puiButton
-            [clickCommand]="saveCommand"
-            [commandOptions]="{ statusCategory: 'action-save' }"
-            variant="primary"
-        >
-            Save
-        </button>
-        <button
-            puiButton
-            [clickCommand]="saveCommand"
-            [commandArgs]="{ navigateBackToList: true }"
-            [commandOptions]="{ statusCategory: 'action-save' }"
-        >
-            Save and close
-        </button>
-
-        <button puiButton (click)="logFormFields()">Log all values</button>
-    </div>
-    <pui-inpage-search
-        class="block w-full max-w-3xl"
-        (valueChange)="search()"
-        [loading]="searchPending$ | async"
-        [label]="'Seite durchsuchen'"
-    ></pui-inpage-search>
-    <button puiButton (click)="toggleReadonly()">Toggle read-only</button>
-    <form class="grid w-full grid-cols-1 gap-stack-gap" [formRoot]="mainForm" puiForm [enableDirtyFormNavigationGuard]="true" [puiReadonly]="readonly()">
-        <pui-checkbox-group legend="Checkboxes" [displayInline]="false" class="w-full max-w-xl">
-            <pui-checkbox label="Checkbox 1" [formField]="mainForm.basic1"></pui-checkbox>
-            <pui-checkbox label="Checkbox 2" [formField]="mainForm.basic2"></pui-checkbox>
-            <pui-checkbox label="Checkbox 3" [formField]="mainForm.basic3"></pui-checkbox>
-        </pui-checkbox-group>
-        <div>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basic4"></pui-checkbox>
+<p class="mb-section-gap max-w-prose text-muted-foreground">
+    Design a conference badge. The preview follows the form as you type. Include a company to make its name required.
+</p>
+<div class="grid max-w-4xl grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] items-start gap-section-gap">
+    @if (!ready()) {
+        <form [formRoot]="fields" puiForm class="grid min-w-0 gap-stack-gap">
+            <pui-form-field>
+                <label puiLabel>Name on badge</label>
+                <input puiInput autocomplete="name" [formField]="fields.name" />
+            </pui-form-field>
+            <pui-checkbox label="Include my company" [formField]="fields.showCompany" />
+            <pui-form-field>
+                <label puiLabel>Company</label>
+                <input puiInput autocomplete="organization" [formField]="fields.company" />
+            </pui-form-field>
+            <div class="flex flex-wrap gap-stack-gap">
+                <button puiButton type="submit" variant="primary">Create badge</button>
+                <button puiButton type="button" (click)="reset()">Reset</button>
+            </div>
+        </form>
+    }
+    <section class="grid min-w-0 max-w-sm gap-stack-gap">
+        <h2 class="text-sm text-muted-foreground" role="status">{{ ready() ? 'Badge ready' : 'Live preview' }}</h2>
+        <div class="overflow-hidden rounded-surface-md bg-surface text-center shadow-panel">
+            <div class="bg-accent p-3 font-medium text-accent-foreground">Design systems meetup</div>
+            <div class="grid min-h-36 content-center gap-1 p-4 [overflow-wrap:anywhere]">
+                <strong class="text-2xl">{{ badge().name.trim() || 'Your name' }}</strong>
+                @if (badge().showCompany) {
+                    <span class="text-muted-foreground">{{ badge().company.trim() || 'Your company' }}</span>
+                }
+            </div>
         </div>
-        <div>
-            <pui-checkbox
-                [puiReadonly]="false"
-                label="Always Active Checkbox"
-                [formField]="mainForm.basic5"
-            ></pui-checkbox>
-        </div>
-        <pui-radio-button-group legend="Radio Buttons" [formField]="mainForm.radio" class="w-full max-w-xl">
-            <pui-radio-button value="1" label="Option 1"></pui-radio-button>
-            <pui-radio-button value="2" label="Option 2"></pui-radio-button>
-            <pui-radio-button value="3" label="Option 3"></pui-radio-button>
-        </pui-radio-button-group>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Text input</label>
-            <input puiInput type="text" placeholder="Text input" [formField]="mainForm.basicText" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Text input with notice</label>
-            <input puiInput type="text" placeholder="Text input" [formField]="mainForm.basicTextWithNotice" />
-            <p puiNotice>This hint stays visible below the field.</p>
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xs">
-            <label puiLabel>Number</label>
-            <input puiInput type="number" placeholder="Number" [formField]="mainForm.basicNumber" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xs">
-            <label puiLabel>Date</label>
-            <input puiInput type="date" placeholder="Date" [formField]="mainForm.basicDate" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xs">
-            <label puiLabel>Date of birth</label>
-            <input puiInput type="date" calendarViewMode="year" [formField]="mainForm.birthDate" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xs">
-            <label puiLabel>Month</label>
-            <input puiInput type="month" [formField]="mainForm.monthDate" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xs">
-            <label puiLabel>Year</label>
-            <input puiInput type="year" [formField]="mainForm.year" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Combobox · single selection</label>
-            <pui-combobox [items]="foods" bindLabel="name" bindValue="id" [formField]="mainForm.basicCombobox" placeholder="Choose one food" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Combobox · multiple selection</label>
-            <pui-combobox
-                [items]="foods"
-                bindLabel="name"
-                bindValue="id"
-                [formField]="mainForm.multipleFoods"
-                placeholder="Choose one or more foods"
-                [multiple]="true"
-            >
-                <ng-template puiComboboxOption let-item>
-                    <pui-select-option [item]="item" bindMetadata="category" bindLabel="name"></pui-select-option>
-                </ng-template>
-            </pui-combobox>
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Required Combobox</label>
-            <pui-combobox
-                [items]="foods"
-                bindLabel="name"
-                bindValue="id"
-                [formField]="mainForm.requiredCombobox"
-                placeholder="Choose food"
-            ></pui-combobox>
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Async Combobox</label>
-            <pui-combobox
-                [puiSelectViewSource]="foodSource"
-                [formField]="mainForm.asyncCombobox"
-                placeholder="Async Combobox"
-            ></pui-combobox>
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Non Searchable Combobox</label>
-            <pui-combobox
-                [puiSelectViewSource]="foodSource"
-                [formField]="mainForm.nonSearchableCombobox"
-                placeholder="Choose food"
-                [searchable]="false"
-            ></pui-combobox>
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Required text</label>
-            <input puiInput type="text" placeholder="Required text" [formField]="mainForm.requiredText" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xs">
-            <label puiLabel>Required number</label>
-            <input puiInput type="number" placeholder="Number" [formField]="mainForm.requiredNumber" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel [alwaysVisible]="true">Input with always visible label</label>
-            <input
-                puiInput
-                type="text"
-                placeholder="E.g. Pizza, Hamburger, ..."
-                [formField]="mainForm.inputWithPlaceholder"
-            />
-        </pui-form-field>
-        <pui-form-field [hideOptional]="true" class="w-full max-w-xl">
-            <label puiLabel>Input with hidden optional label</label>
-            <input
-                puiInput
-                type="text"
-                placeholder="Optional text"
-                [formField]="mainForm.inputWithHiddenOptionalLabel"
-            />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Required input with initial value</label>
-            <input
-                puiInput
-                type="text"
-                placeholder="Required input with initial value"
-                [formField]="mainForm.requiredInputWithInitialValue"
-            />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xs">
-            <label puiLabel>Validator with parameter</label>
-            <input
-                puiInput
-                type="number"
-                placeholder="Enter a value"
-                [formField]="mainForm.validatorWithParameter"
-            />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Async Validator</label>
-            <input puiInput type="text" placeholder="Async Validator" [formField]="mainForm.asyncValidator" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Disabled</label>
-            <input puiInput type="text" placeholder="Disabled" [formField]="mainForm.disabled" />
-        </pui-form-field>
-
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Text input with custom id</label>
-            <input
-                puiInput
-                id="ownid"
-                type="text"
-                placeholder="Text"
-                [formField]="mainForm.basicTextWithCustomId"
-            />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>SV Nummer</label>
-            <input
-                puiInput
-                type="text"
-                placeholder="SV Nummer"
-                [formField]="mainForm.svnumber"
-                [valueFormatter]="svNrFormatter"
-            />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel [alwaysVisible]="true">Basic file input</label>
-            <input puiInput type="file" [formField]="mainForm.file" />
-        </pui-form-field>
-        <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Required file input</label>
-            <input puiInput type="file" [formField]="mainForm.requiredFile" />
-        </pui-form-field>
-    </form>
-
-    <pui-form-field class="w-full max-w-xl">
-        <label puiLabel>Without a form ([(value)])</label>
-        <pui-combobox [items]="foods" bindLabel="name" bindValue="id" [(value)]="favouriteFood"></pui-combobox>
-    </pui-form-field>
-    <p>Favourite food: {{ favouriteFood() ?? '-' }}</p>
+        @if (ready()) {
+            <div class="flex flex-wrap gap-stack-gap">
+                <button puiButton (click)="ready.set(false)">Edit badge</button>
+                <button puiButton (click)="reset()">Start over</button>
+            </div>
+        }
+    </section>
 </div>

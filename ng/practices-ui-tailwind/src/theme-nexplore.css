@@ -1,5 +1,16 @@
 @import './theme.css';
 
+:root[data-experience='desktop'] {
+    --size-touch-min: 2rem;
+    --text-size-base: 0.875rem;
+    --space-control: 2.125rem;
+    --space-cell-y: 0.25rem;
+    --space-card-padding: 1rem;
+    --workspace-action-size: 1.5rem;
+    --workspace-tab-padding: 0.625rem;
+    --workspace-padding: 1rem;
+}
+
 /* Nexplore brand colours 2026 */
 :root {
     --primitive-brand-400: #ff9964; /* derived */
