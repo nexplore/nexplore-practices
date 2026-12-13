@@ -1,0 +1,24 @@
+@layer components {
+    .pui-docs-shell > header {
+        @apply sticky top-0 z-10 flex items-center gap-3 bg-surface;
+    }
+    .pui-docs-layout {
+        display: flex;
+        align-items: start;
+    }
+    .pui-docs-layout > main {
+        flex: 1 1 1px;
+        min-inline-size: 0;
+        max-inline-size: var(--container-expanded);
+        margin-inline: auto;
+    }
+    @container (width < 75rem) {
+        .pui-docs-layout {
+            flex-wrap: wrap;
+        }
+        .pui-docs-layout > .pui-toc {
+            order: -1;
+            flex-basis: 100%;
+        }
+    }
+}

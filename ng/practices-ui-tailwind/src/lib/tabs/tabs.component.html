@@ -1,0 +1,29 @@
+<div
+    role="tablist"
+    class="pui-tabs__list"
+    [attr.aria-orientation]="orientation()"
+    [attr.aria-label]="ariaLabel() || null"
+>
+    @for (item of items(); track item.id) {
+        @let selected = isSelected(item.id);
+        <button
+            #tabButton
+            type="button"
+            role="tab"
+            [attr.id]="item.tabId ?? null"
+            class="pui-tabs__tab"
+            [attr.aria-selected]="selected"
+            [attr.aria-controls]="item.controls || null"
+            [attr.data-state]="selected ? 'active' : 'inactive'"
+            [disabled]="item.disabled ?? false"
+            [tabIndex]="selected ? 0 : -1"
+            (click)="select(item)"
+        >
+            @if (tabTemplate(); as custom) {
+                <ng-container *ngTemplateOutlet="custom; context: { $implicit: item, selected: selected }" />
+            } @else {
+                {{ item.label }}
+            }
+        </button>
+    }
+</div>

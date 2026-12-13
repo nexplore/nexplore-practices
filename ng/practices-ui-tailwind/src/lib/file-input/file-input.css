@@ -1,0 +1,6 @@
+/* File input: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-file-input {
+        @apply opacity-0;
+    }
+}

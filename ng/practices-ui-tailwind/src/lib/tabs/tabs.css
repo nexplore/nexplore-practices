@@ -1,0 +1,62 @@
+/* Tabs: WAI-ARIA tablist and tab trigger styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-tabs {
+        @apply block min-w-0 w-full;
+    }
+
+    .pui-tabs__list {
+        @apply flex w-full items-stretch overflow-x-auto;
+        gap: var(--tab-gap);
+        padding-block-end: var(--tab-list-inset);
+        scrollbar-width: thin;
+    }
+
+    .pui-tabs[data-bordered='true'] .pui-tabs__list {
+        box-shadow: inset 0 -1px var(--border);
+    }
+
+    .pui-tabs[data-orientation='vertical'] .pui-tabs__list {
+        @apply flex-col overflow-visible;
+    }
+
+    .pui-tabs[data-orientation='vertical'][data-bordered='true'] .pui-tabs__list {
+        box-shadow: none;
+        border-inline-start: 1px solid var(--border);
+    }
+
+    .pui-tabs__tab {
+        @apply text-muted-foreground hover:text-foreground hover:bg-surface-subtle relative inline-flex min-h-touch-min shrink-0 cursor-pointer items-center justify-center px-cell-x py-1 text-sm font-medium whitespace-nowrap transition-colors duration-fast ease-out;
+        @apply focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2;
+        @apply disabled:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
+        min-height: var(--tab-size);
+        padding-inline: var(--tab-padding);
+        border-radius: var(--tab-radius);
+        color: var(--tab-color);
+        font-size: var(--tab-text-size);
+    }
+
+    .pui-tabs[data-orientation='vertical'] .pui-tabs__tab {
+        @apply justify-start whitespace-normal text-start;
+    }
+
+    .pui-tabs__tab[data-state='active'] {
+        background: var(--tab-active-background);
+        color: var(--tab-active-color);
+        font-weight: var(--tab-active-weight);
+    }
+
+    .pui-tabs__tab[aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        border-block-end: 3px solid var(--tab-indicator);
+    }
+
+    .pui-tabs[data-orientation='vertical'] .pui-tabs__tab[aria-selected='true']::after {
+        inset-block: 0;
+        inset-inline-end: auto;
+        border-block-end: none;
+        border-inline-start: 3px solid var(--tab-indicator);
+    }
+}

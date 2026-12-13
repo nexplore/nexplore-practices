@@ -1,0 +1,15 @@
+<pui-two-column>
+    <div left-column>
+        <ng-content />
+    </div>
+    <div right-column class="sticky top-4 self-start">
+        <ng-content select="[above-nav]" />
+        <pui-nav-expansion-panel
+            [heading]="heading()"
+            [navigationHeadings]="navigationHeadings()"
+            (headingClicked)="scrollIntoView($event)"
+            (activeIndexChanged)="updateLocationHash($event)"
+        />
+        <ng-content select="[below-nav]" />
+    </div>
+</pui-two-column>

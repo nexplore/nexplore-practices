@@ -1,0 +1,11 @@
+@layer components {
+    .pui-toc {
+        @apply sticky top-0 block p-3;
+    }
+    .pui-toc a {
+        @apply block py-1;
+    }
+    .pui-toc a[aria-current] {
+        @apply text-primary underline;
+    }
+}

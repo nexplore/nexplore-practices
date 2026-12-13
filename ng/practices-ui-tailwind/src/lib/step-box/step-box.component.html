@@ -1,0 +1,13 @@
+<div
+    class="flex min-h-step-box-min flex-row items-stretch justify-stretch"
+    [class]="inactive() ? 'opacity-50' : 'opacity-100'"
+>
+    <div class="bg-secondary flex items-center justify-center">
+        <span class="text-display min-w-step-box-min self-start px-4 pt-1.5 text-center font-medium">{{
+            step()
+        }}</span>
+    </div>
+    <div class="bg-accent flex items-center justify-center whitespace-break-spaces break-words">
+        <span class="md:text-h4 text-h6 m-5 font-light md:m-6">{{ text() }}</span>
+    </div>
+</div>

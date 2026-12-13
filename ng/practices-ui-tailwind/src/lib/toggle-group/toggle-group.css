@@ -1,0 +1,54 @@
+@layer components {
+    .pui-toggle-group {
+        display: inline-flex;
+        inline-size: fit-content;
+        flex-wrap: wrap;
+        max-inline-size: 100%;
+        overflow: hidden;
+        border-radius: var(--toggle-group-radius, var(--button-radius));
+        background: var(--toggle-group-divider, var(--border));
+        gap: var(--toggle-group-divider-width, 1px);
+        padding: var(--toggle-group-divider-width, 1px);
+    }
+    .pui-toggle-group > [data-part='option'] {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: var(--size-touch-min);
+        min-block-size: var(--size-touch-min);
+        padding-inline: var(--toggle-group-inset, var(--space-control-inset));
+        gap: var(--toggle-group-gap, .4em);
+        overflow-wrap: anywhere;
+        cursor: pointer;
+        color: var(--toggle-group-foreground, var(--surface-foreground));
+        background: var(--toggle-group-background, var(--surface));
+    }
+    .pui-toggle-group > [aria-pressed='true'] {
+        background: var(--toggle-group-active, var(--accent));
+        color: var(--toggle-group-active-foreground, var(--primary));
+    }
+    .pui-toggle-group > [data-part='option']:enabled:hover {
+        text-decoration: underline;
+        text-underline-offset: .2em;
+    }
+    .pui-toggle-group > [data-part='option']:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -3px;
+    }
+    .pui-toggle-group > [data-part='option']:disabled {
+        cursor: not-allowed;
+        color: var(--muted-foreground);
+    }
+    .pui-toggle-group > [aria-pressed='false'] [data-part='check'] {
+        visibility: hidden;
+    }
+    .pui-toggle-group [data-part='check'] {
+        flex: none;
+        width: var(--toggle-check-width, 0.42em);
+        height: var(--toggle-check-height, 0.75em);
+        border: solid currentColor;
+        border-width: 0 .13em .13em 0;
+        transform: translateY(-.08em) rotate(45deg);
+    }
+}

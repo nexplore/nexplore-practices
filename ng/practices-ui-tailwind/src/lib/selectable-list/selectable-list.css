@@ -1,0 +1,10 @@
+@layer components {
+    .pui-selectable-list {
+        @apply grid min-w-0 gap-stack-gap;
+    }
+    .pui-selectable-list > [data-part='options'] {
+        max-block-size: var(--selectable-list-max-height, 20rem);
+        grid-auto-rows: max-content;
+        gap: var(--selectable-list-row-gap, 0.25rem);
+    }
+}
