@@ -10,6 +10,7 @@
             #tabButton
             type="button"
             role="tab"
+            [attr.id]="item.tabId ?? null"
             class="pui-tabs__tab"
             [attr.aria-selected]="selected"
             [attr.aria-controls]="item.controls || null"
@@ -18,7 +19,11 @@
             [tabIndex]="selected ? 0 : -1"
             (click)="select(item)"
         >
-            {{ item.label }}
+            @if (tabTemplate(); as custom) {
+                <ng-container *ngTemplateOutlet="custom; context: { $implicit: item, selected: selected }" />
+            } @else {
+                {{ item.label }}
+            }
         </button>
     }
 </div>

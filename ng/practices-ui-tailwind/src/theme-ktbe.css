@@ -2,6 +2,8 @@
 @import './theme.css';
 
 :root {
+    --layout-alignment: stretch;
+
     /* Primitive palette overrides */
     --primitive-neutral-50: #f8f8f8;
     --primitive-neutral-100: #f2f2f2;
@@ -44,6 +46,7 @@
     --secondary-tint: var(--primitive-secondary-100);
 
     --radius-size-surface-sm: 0;
+    --choice-size: 1.75rem;
     --radius-size-surface-md: 0;
     --radius-size-surface-lg: 0;
     --font-family-sans: 'Roboto', Arial, sans-serif;

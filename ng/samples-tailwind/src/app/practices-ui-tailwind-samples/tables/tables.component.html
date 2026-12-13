@@ -1,9 +1,9 @@
-<pui-two-column-nav [heading]="'Inhalt'" [headingSelectors]="['h2[id]']">
-    <div>
-        <h2 id="complete-example" class="mb-4">Table with filters</h2>
+<pui-two-column-nav heading="On this page" [headingSelectors]="['h2[id]']">
+    <div class="flex min-w-0 flex-col gap-stack-gap">
+        <h2 id="complete-example" class="m-0">Table with filters</h2>
         <pui-table-example></pui-table-example>
 
-        <h2 id="static-table" class="mt-12 mb-4">Static table</h2>
+        <h2 id="static-table" class="m-0 pt-section-gap">Static table</h2>
 
         <pui-table [data]="staticRows" caption="Static table">
             <pui-column name="h1" label="H1" />
@@ -12,7 +12,7 @@
             <pui-column name="h4" label="H4" />
         </pui-table>
 
-        <h2 id="local-features" class="mt-12 mb-4">Local data: sorting, resizing, pinning, footer</h2>
+        <h2 id="local-features" class="m-0 pt-section-gap">Local data: sorting, resizing, pinning, footer</h2>
 
         <pui-table
             [data]="localRows"
@@ -35,7 +35,7 @@
             <pui-table-pagination pageSize="5" />
         </pui-table>
 
-        <h2 id="table-with-viewsource" class="mt-12 mb-4">Table with ViewSource and row actions</h2>
+        <h2 id="table-with-viewsource" class="m-0 pt-section-gap">Table with ViewSource and row actions</h2>
 
         <pui-table [puiTableViewSource]="tableSource1" [rowId]="rowId">
             <pui-column name="id" label="Id" />
@@ -51,7 +51,7 @@
             </span>
         </pui-table>
 
-        <h2 id="table-selectable" class="mt-12 mb-4">Selectable table</h2>
+        <h2 id="table-selectable" class="m-0 pt-section-gap">Selectable table</h2>
 
         <pui-table [puiTableViewSource]="tableSource2" [rowId]="rowId" puiSelection="single" [(selected)]="selected2">
             <pui-column name="id" label="Id" />
@@ -60,9 +60,9 @@
                 <span *puiCell="let item of localRows">{{ item.created | date }}</span>
             </pui-column>
         </pui-table>
-        <h3 class="mt-2">Selected: {{ selected2()[0]?.name ?? 'None' }}</h3>
+        <p class="text-muted-foreground text-sm">Selected: {{ selected2()[0]?.name ?? 'None' }}</p>
 
-        <h2 id="table-with-multiselect" class="mt-12 mb-4">Multi-select table (with paging)</h2>
+        <h2 id="table-with-multiselect" class="m-0 pt-section-gap">Multi-select table (with paging)</h2>
 
         <pui-table
             [puiTableViewSource]="tableSource3"
@@ -79,9 +79,9 @@
             </pui-column>
             <pui-table-pagination showFirstAndLastPageButton pageSize="5" />
         </pui-table>
-        <h3 class="mt-2">{{ selected3().length }} items selected</h3>
+        <p class="text-muted-foreground text-sm">{{ selected3().length }} items selected</p>
 
-        <h2 id="table-with-paging" class="mt-12 mb-4">Table with paging</h2>
+        <h2 id="table-with-paging" class="m-0 pt-section-gap">Table with paging</h2>
 
         <pui-table [puiTableViewSource]="tableSource4" [rowId]="rowId">
             <pui-column name="id" label="Id" />
@@ -94,20 +94,7 @@
             </pui-table-pagination>
         </pui-table>
 
-        <h2 id="grid-table" class="mt-12 mb-4">Grid table with a two-line row layout</h2>
-
-        <pui-grid-table [data]="localRows" [rowId]="rowId" label="Grid table">
-            <pui-row-layout areas="'id name' 'id created'" columns="5rem 1fr" />
-            <pui-row-layout minWidth="720" areas="'id name created'" columns="5rem 2fr 1fr" />
-            <pui-column name="id" label="Id" />
-            <pui-column name="name" label="Name" sortable />
-            <pui-column name="created" label="Created">
-                <span *puiCell="let item of localRows">{{ item.created | date }}</span>
-            </pui-column>
-            <pui-table-pagination pageSize="5" />
-        </pui-grid-table>
-
-        <h2 id="table-with-infinite-scroll" class="mt-12 mb-4">Table with infinite scroll</h2>
+        <h2 id="table-with-infinite-scroll" class="m-0 pt-section-gap">Table with infinite scroll</h2>
 
         <pui-table [puiTableViewSource]="tableSource8" [rowId]="rowId" puiInfiniteScroll="10" puiRowHover>
             <pui-column name="id" label="Id" />

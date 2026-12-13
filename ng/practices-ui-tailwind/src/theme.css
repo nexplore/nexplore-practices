@@ -168,6 +168,7 @@
     --space-cell-x: 0.75rem;
     --space-cell-y: 0.75rem;
     --space-card-padding: 1.5rem;
+    --layout-alignment: center;
     --space-stack-gap: 0.5rem;
     --size-touch-min: 2.75rem;
 
@@ -222,6 +223,8 @@
     --button-padding-y: 0.5rem;
     --button-radius: 0.55rem;
     --field-radius: var(--radius-size-surface-sm);
+    --choice-size: 1.5rem;
+    --choice-radius: var(--field-radius);
     --field-edge-width: 0px;
 
     --control-button-hover: var(--surface-hover);
@@ -544,6 +547,8 @@
     --radius-surface-lg: var(--radius-size-surface-lg);
     --radius-button: var(--button-radius);
     --radius-field: var(--field-radius);
+    --radius-choice: var(--choice-radius);
+    --spacing-choice: var(--choice-size);
 
     /* Shadows */
     --shadow-sidepane: var(--elevation-sidepane);

@@ -1,5 +1,6 @@
-<div class="container mx-auto">
-    <div class="flex flex-wrap gap-2">
+<div class="container mx-auto flex flex-col items-start gap-stack-gap">
+    <p>Signal Forms connects each control to a field in a signal model. Editing a field updates the model. Changing the model updates the control. Toggle read-only to see the same values without editors.</p>
+    <div class="flex flex-wrap gap-stack-gap">
         <button
             puiButton
             [clickCommand]="saveCommand"
@@ -20,13 +21,13 @@
         <button puiButton (click)="logFormFields()">Log all values</button>
     </div>
     <pui-inpage-search
-        class="w-full max-w-3xl mt-4 block"
+        class="block w-full max-w-3xl"
         (valueChange)="search()"
         [loading]="searchPending$ | async"
         [label]="'Seite durchsuchen'"
     ></pui-inpage-search>
-    <button puiButton (click)="toggleReadonly()" class="my-2">Toggle read-only</button>
-    <form [formRoot]="mainForm" puiForm [enableDirtyFormNavigationGuard]="true" [puiReadonly]="readonly()">
+    <button puiButton (click)="toggleReadonly()">Toggle read-only</button>
+    <form class="grid w-full grid-cols-1 gap-stack-gap" [formRoot]="mainForm" puiForm [enableDirtyFormNavigationGuard]="true" [puiReadonly]="readonly()">
         <pui-checkbox-group legend="Checkboxes" [displayInline]="false" class="w-full max-w-xl">
             <pui-checkbox label="Checkbox 1" [formField]="mainForm.basic1"></pui-checkbox>
             <pui-checkbox label="Checkbox 2" [formField]="mainForm.basic2"></pui-checkbox>
@@ -77,13 +78,17 @@
             <input puiInput type="year" [formField]="mainForm.year" />
         </pui-form-field>
         <pui-form-field class="w-full max-w-xl">
-            <label puiLabel>Basic Combobox</label>
+            <label puiLabel>Combobox · single selection</label>
+            <pui-combobox [items]="foods" bindLabel="name" bindValue="id" [formField]="mainForm.basicCombobox" placeholder="Choose one food" />
+        </pui-form-field>
+        <pui-form-field class="w-full max-w-xl">
+            <label puiLabel>Combobox · multiple selection</label>
             <pui-combobox
                 [items]="foods"
                 bindLabel="name"
                 bindValue="id"
-                [formField]="mainForm.basicCombobox"
-                placeholder="Basic Combobox"
+                [formField]="mainForm.multipleFoods"
+                placeholder="Choose one or more foods"
                 [multiple]="true"
             >
                 <ng-template puiComboboxOption let-item>

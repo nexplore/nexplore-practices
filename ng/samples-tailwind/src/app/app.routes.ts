@@ -28,7 +28,19 @@ import { TimelineExampleComponent } from './practices-ui-tailwind-samples/timeli
 import { ToastsComponent } from './practices-ui-tailwind-samples/toasts/toasts.component';
 import { TypographyComponent } from './practices-ui-tailwind-samples/typography/typography.component';
 
+import { features } from './guide/features';
+
+const demos = {
+    mobile: () => import('./guide/mobile-demo').then(module => module.MobileDemo),
+    desktop: () => import('./guide/desktop-demo').then(module => module.DesktopDemo),
+    layout: () => import('./guide/layout-demo').then(module => module.LayoutDemo),
+    navigation: () => import('./guide/navigation-demo').then(module => module.NavigationDemo),
+    controls: () => import('./guide/controls-demo').then(module => module.ControlsDemo),
+};
+
 const examples: PuiMetaRoute[] = [
+    ...features.flatMap(({demo, route, name}) => demo ? [{path:route.slice(1), title:name, loadComponent:demos[demo]}] : []),
+    {path:'grid-table', title:'Grid table', loadComponent: () => import('./guide/grid-table-demo').then(module => module.GridTableDemo)},
     {path:'feedback',title:'Feedback',loadComponent:()=>import('./feedback.component').then(module=>module.FeedbackExampleComponent)},
     {
         path: 'typography',
@@ -211,6 +223,10 @@ const examples: PuiMetaRoute[] = [
 
 export const APP_ROUTES: PuiMetaRoute[] = [
     { path: 'examples', pathMatch: 'full', redirectTo: '/' },
-    {path: '', pathMatch: 'full', title: 'Component guide', loadComponent: () => import('./guide/guide.component').then(module => module.GuideComponent)},
-    {path: '', component: AppComponent, children: examples},
+    { path: 'portal-shell', title: 'Portal shell', component: AppComponent, data: { portal: true } },
+    {
+        path: '',
+        component: AppComponent,
+        children: [{ path: '', pathMatch: 'full', title: 'Component guide', children: [] }, ...examples],
+    },
 ];

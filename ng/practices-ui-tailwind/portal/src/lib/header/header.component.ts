@@ -14,6 +14,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
     PUI_BREAKPOINT_MAX_W_LG,
+    PuiContainerDirective,
     PuiIconComponent,
     PuiLabelPipe,
     PuiObserveSizeDirective,
@@ -36,6 +37,7 @@ import { PuiHeaderMobileMenuItemDirective } from './header-mobile-menu-item.dire
     selector: 'pui-header',
     templateUrl: './header.component.html',
     imports: [
+        PuiContainerDirective,
         PuiLabelPipe,
         PuiSideNavigationComponent,
         PuiHeaderLogoComponent,

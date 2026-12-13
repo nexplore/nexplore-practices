@@ -1,8 +1,8 @@
 <ng-content select="pui-side-navigation" />
-<div class="flex h-screen flex-col justify-between">
-    <div class="px-5 md:px-7 lg:px-11">
+<div class="flex min-h-dvh flex-col">
+    <ng-content select="[puiHeader], pui-header" />
+    <div class="grow px-5 md:px-7 lg:px-11">
         <div puiContainer>
-            <ng-content select="[puiHeader], pui-header" />
             @if (!loading()) {
                 @if (!hideBreadcrumbs()) {
                     <div

@@ -1,19 +1,129 @@
 @layer components {
-    .pui-wizard-shell > header ol,
+    .pui-wizard-shell {
+        display: block;
+        min-inline-size: 0;
+        container-type: inline-size;
+    }
+    .pui-wizard-shell > header > :is([data-part='summary'], [data-part='meter']) {
+        display: none;
+    }
+    .pui-wizard-steps {
+        @apply flex list-none m-0 overflow-x-auto px-0 py-1;
+    }
+    .pui-wizard-steps > li {
+        @apply relative flex-1;
+        min-inline-size: 4rem;
+    }
+    .pui-wizard-steps > li:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 1rem;
+        inset-inline-start: calc(var(--wizard-marker-center, 50%) + 1.4rem);
+        inline-size: calc(100% - 2.8rem);
+        block-size: 2px;
+        background: var(--border);
+        pointer-events: none;
+    }
+    .pui-wizard-steps > li.complete::after {
+        background: var(--primary);
+    }
+    .pui-wizard-steps button {
+        @apply grid w-full justify-items-center gap-2 px-1 text-sm text-muted-foreground rounded-button;
+        overflow-wrap: anywhere;
+    }
+    .pui-wizard-steps [data-part='marker'] {
+        @apply grid place-items-center size-8 rounded-full bg-surface border border-border font-medium;
+    }
+    .pui-wizard-steps button:enabled:hover [data-part='marker'],
+    .pui-wizard-steps .complete [data-part='marker'] {
+        @apply border-primary text-primary;
+    }
+    .pui-wizard-steps button[aria-current] {
+        @apply text-foreground font-semibold;
+    }
+    .pui-wizard-steps button[aria-current] [data-part='marker'] {
+        @apply bg-primary border-primary text-primary-foreground ring-4 ring-primary/15;
+    }
+    .pui-wizard-shell > [data-part='panel'] {
+        @apply py-6 min-w-0;
+        outline-offset: -2px;
+    }
     .pui-wizard-shell > footer {
-        @apply flex flex-wrap justify-between gap-3 p-4 bg-surface-subtle;
+        @apply flex items-center flex-wrap gap-2 pt-4 border-t border-border;
     }
-    .pui-wizard-shell button {
-        @apply rounded-button px-4 py-2 min-h-11 font-medium hover:bg-muted disabled:opacity-60;
+    .pui-wizard-shell > footer > button[data-part] {
+        @apply inline-flex items-center justify-center gap-2 rounded-button px-control-padding-x min-h-touch-min font-medium hover:bg-muted disabled:opacity-60;
     }
-    .pui-wizard-shell > footer button:last-child {
-        @apply bg-primary text-primary-foreground hover:bg-primary-hover;
+    .pui-wizard-shell > footer > button:is([data-part='next'], [data-part='finish']) {
+        @apply ms-auto bg-primary text-primary-foreground enabled:hover:bg-primary-hover;
     }
-    .pui-wizard-shell [aria-current='step'] {
-        @apply text-primary bg-surface shadow-sm underline underline-offset-4;
+    .pui-wizard-steps .invalid button [data-part='marker'] {
+        @apply bg-destructive text-destructive-foreground border-destructive ring-destructive/15;
     }
-    .pui-wizard-shell > main {
-        @apply mx-auto p-4;
-        max-inline-size: var(--container-medium);
+    .pui-wizard-shell > [data-part='panel'] > [data-part='error'] {
+        @apply flex items-center gap-2 text-sm text-destructive mb-3;
+    }
+    .pui-wizard-shell[data-embedded] {
+        @apply grid grid-cols-1 min-h-0 h-full;
+        overflow: auto;
+        grid-template-rows: auto minmax(calc(2 * var(--size-touch-min)), 1fr) auto;
+    }
+    .pui-wizard-shell[data-embedded] > [data-part='panel'] {
+        @apply overflow-auto overscroll-contain py-4;
+    }
+    @container (width >= 32rem) and style(--layout-alignment: stretch) {
+        .pui-wizard-steps:has(> li + li) {
+            --wizard-step-width: clamp(6rem, 18cqi, 9rem);
+            --wizard-marker-center: calc(var(--wizard-step-width) / 2);
+        }
+        .pui-wizard-steps > li {
+            flex-basis: var(--wizard-step-width, auto);
+            min-inline-size: var(--wizard-step-width, auto);
+        }
+        .pui-wizard-steps > li:last-child:not(:only-child) {
+            flex-grow: 0;
+        }
+        .pui-wizard-steps button {
+            inline-size: var(--wizard-step-width, 100%);
+        }
+    }
+    @container (width < 32rem) {
+        .pui-wizard-shell > header > [data-part='summary'] {
+            @apply flex items-center gap-3 w-full min-h-touch-min text-sm text-muted-foreground;
+        }
+        .pui-wizard-shell > header > [data-part='summary'] strong {
+            @apply flex-1 min-w-0 truncate text-start font-medium text-foreground;
+        }
+        .pui-wizard-shell > header > [data-part='meter'] {
+            @apply flex gap-1;
+        }
+        .pui-wizard-shell [data-part='meter'] span {
+            @apply flex-1 h-1 bg-border rounded-full;
+        }
+        .pui-wizard-shell [data-part='meter'] .filled {
+            @apply bg-primary;
+        }
+        .pui-wizard-shell [data-part='meter'] .invalid {
+            @apply bg-destructive;
+        }
+        .pui-wizard-steps:not(.expanded) {
+            display: none;
+        }
+        .pui-wizard-steps.expanded {
+            @apply flex-col overflow-auto;
+            max-height: min(calc(3 * var(--size-touch-min)), calc(var(--pui-visible-height, 100dvh) * 0.24));
+        }
+        .pui-wizard-steps > li:not(:last-child)::after {
+            display: none;
+        }
+        .pui-wizard-steps button {
+            @apply flex items-center text-start gap-3 min-h-touch-min;
+        }
+        .pui-wizard-steps [data-part='marker'] {
+            @apply size-6 text-xs shrink-0;
+        }
+        .pui-wizard-shell > footer > button[data-part] {
+            @apply px-2 gap-1 text-sm;
+        }
     }
 }

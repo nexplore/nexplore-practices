@@ -7,9 +7,8 @@
         align-items: start;
     }
     .pui-docs-layout > main {
-        flex: 1;
-    }
-    .pui-docs-layout > main {
+        flex: 1 1 1px;
+        min-inline-size: 0;
         max-inline-size: var(--container-expanded);
         margin-inline: auto;
     }

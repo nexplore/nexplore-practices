@@ -1,18 +1,19 @@
 @if (!isReadonly()) {
-    <div class="relative mt-5">
+    <div class="relative grid gap-stack-gap" [class.pt-3]="!hideGroupBorder()">
         <div
             [class.flex]="!hideGroupBorder()"
             [class.justify-between]="!hideGroupBorder()"
             [class.border]="!hideGroupBorder()"
-            [class.py-4]="!hideGroupBorder()"
-            [class.pl-7]="!hideGroupBorder()"
-            [class.pr-4]="!hideGroupBorder()"
+            [class.rounded-field]="!hideGroupBorder()"
+            [class.bg-surface]="!hideGroupBorder()"
+            [class.p-control-padding-x]="!hideGroupBorder()"
+            class="relative"
             [class.border-destructive]="!hideGroupBorder() && displayAsInvalid()"
             [class.border-border-muted]="!hideGroupBorder() && !displayAsInvalid()"
         >
-            <fieldset>
+            <fieldset class="min-w-0">
                 @if (!legendAsLabel()) {
-                    <legend class="my-control-inset block text-base font-medium">
+                    <legend class="block pb-stack-gap text-base font-medium">
                         <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
                         <span class="sr-only">{{ hint() }}</span>
                     </legend>
@@ -27,10 +28,10 @@
                     </legend>
                 }
                 <div
-                    class="flex flex-wrap"
+                    class="flex flex-wrap gap-x-control-padding-x"
                     [class]="{
                         'flex-col': displayInline() === false,
-                        'gap-5': displayInline() === false && gapVariant() === 'large',
+                        'gap-y-stack-gap': displayInline() === false && gapVariant() === 'large',
                     }"
                 >
                     <ng-content select="pui-radio-button" />
@@ -55,7 +56,7 @@
         </div>
         @if (!hideGroupBorder() && isOptional()) {
             <span
-                class="text-xs absolute -top-5 right-3 translate-y-2 rounded-lg bg-surface px-1 py-0.5"
+                class="text-xs absolute top-3 right-control-padding-x -translate-y-1/2 rounded-field bg-surface px-1 py-0.5"
                 [class.text-destructive]="displayAsInvalid()"
                 aria-hidden="true"
             >
@@ -64,7 +65,7 @@
         }
         <div
             [attr.id]="groupName() + '-error'"
-            class="text-destructive text-xs min-h-5 font-medium"
+            class="text-destructive text-xs font-medium empty:absolute"
             [attr.aria-live]="isDirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >

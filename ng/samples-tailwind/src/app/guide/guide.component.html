@@ -1,4 +1,5 @@
-<header class="mast">
+<pui-skip-link href="#main">Skip to content</pui-skip-link>
+<header class="mast" #mast tabindex="-1">
     <div class="frame">
         <app-guide-navigation
             [saved]="saved()"
@@ -50,8 +51,8 @@
         </ng-template>
     </div>
 </header>
-<main class="frame">
-    @if (touch() && !workspaceOpen()) {
+<main id="main" class="frame" tabindex="-1">
+    @if (touch() && !workspaceOpen() && !example()) {
         <section class="cover">
             <div>
                 <h1>Component library</h1>
@@ -63,8 +64,8 @@
         <nav aria-label="Collections">
             @for (category of groups; track category) {
                 <button
-                    [attr.aria-pressed]="!workspaceOpen() && group() === category"
-                    (click)="group.set(category); workspaceOpen.set(false); query.set('')"
+                    [attr.aria-pressed]="example() ? example()?.group === category : !workspaceOpen() && group() === category"
+                    (click)="showCollection(category)"
                 >
                     @if (!touch()) {
                         <pui-icon [name]="groupIcons[category]" />
@@ -77,6 +78,29 @@
             }
         </nav>
         <section class="content">
+            <div class="example" [hidden]="!example()">
+            @if (example(); as current) {
+                <div class="example-heading">
+                    <a routerLink="/" class="inline-flex min-h-touch-min items-center gap-stack-gap text-sm no-underline hover:underline">
+                        <pui-icon name="arrow-left" size="s" />
+                        {{ workspaceOpen() ? 'Workspace' : query() ? 'Search results' : group() === 'All' ? 'Components' : group() }}
+                    </a>
+                    <h1 #exampleTitle class="example-title outline-hidden" tabindex="-1">{{ current.name }}</h1>
+                    @if (current.demo && current.route !== '/choosing-a-control') { <p>{{ current.description }}</p> }
+                </div>
+                @if (current.route === '/command-palette') {
+                    <button class="primary" (click)="palette.open.set(true)">Open commands · Ctrl / ⌘ K</button>
+                }
+                @if (current.route === '/keyboard-shortcuts') {
+                    <button class="primary" (click)="help.open.set(true)">Show shortcuts</button>
+                }
+            }
+                <router-outlet />
+                @if (example(); as current) {
+                    <app-related [route]="current.route" (commands)="palette.open.set(true)" (shortcuts)="help.open.set(true)" />
+                }
+            </div>
+            @if (!example()) {
             @if (workspaceOpen()) {
                 <pui-breadcrumb>
                     <pui-breadcrumb-item>
@@ -150,7 +174,7 @@
                                 <h2>{{ item.name }}</h2>
                                 <p>{{ item.description }}</p>
                                 @if (item.route) {
-                                    <a [routerLink]="item.route">Open example</a>
+                                    <a [routerLink]="item.route">{{ item.route === '/portal-shell' ? 'Open portal layout' : 'Open example' }}</a>
                                 }
                                 <div class="workspace-note">
                                     <h3>Notes</h3>
@@ -191,23 +215,14 @@
                                         <button class="primary" (click)="openDocument(item)">Open in workspace</button>
                                         <button (click)="swipe.side.set(null)">Cancel</button>
                                     } @else {
-                                        @if (item.route) {
                                             <a class="feature" [routerLink]="item.route">
                                                 <strong>{{ item.name }}</strong>
-                                                <pui-icon name="chevron-right" />
+                                                <pui-icon [name]="item.route === '/portal-shell' ? 'workspace' : 'chevron-right'" />
                                                 <small>{{ item.description }}</small>
                                             </a>
-                                            <button class="details" [attr.aria-label]="'Details for ' + item.name" (click)="inspect(item)">
-                                                <pui-icon name="info" />
+                                            <button class="details" [attr.aria-label]="'Edit note for ' + item.name" (click)="inspect(item)">
+                                                <pui-icon name="edit" />
                                             </button>
-                                        } @else {
-                                            <button class="feature" (click)="inspect(item)">
-                                                <span>
-                                                    <strong [style.view-transition-name]="transitions.get(item)">{{ item.name }}</strong>
-                                                    <small>{{ item.description }}</small>
-                                                </span>
-                                            </button>
-                                        }
                                         <button
                                             class="save"
                                             [attr.aria-label]="'Save ' + item.name"
@@ -224,23 +239,9 @@
                         <p>{{ emptyMessage }}</p>
                     }
                     <footer class="compact-footer">
-                        <pui-notification-center /><span>Angular {{ angularVersion }} · Tailwind CSS 4</span>
+                        <pui-notification-center />
                         <button (click)="help.open.set(true)">Shortcuts</button>
                     </footer>
-                </div>
-                <div class="dock" role="group" aria-label="Guide actions">
-                    <button [attr.aria-pressed]="group() !== 'Saved'" (click)="group.set('All'); query.set('')">
-                        <pui-icon name="collection" />Browse
-                    </button>
-                    <button [attr.aria-pressed]="group() === 'Saved'" (click)="group.set('Saved'); query.set('')">
-                        <pui-icon name="bookmark" />Saved
-                        @if (saved().length) {
-                            <span class="saved-count">{{ saved().length }}</span>
-                        }
-                    </button>
-                    <button (click)="workspaceOpen.set(true)"><pui-icon name="workspace" />Workspace</button>
-                    <button (click)="palette.open.set(true)"><pui-icon name="menu" />Menu</button>
-                    <button type="button" puiFeedbackTrigger><pui-icon name="feedback" />Feedback</button>
                 </div>
             } @else {
                 <pui-grid-table
@@ -315,17 +316,7 @@
                         [resizable]="!stacked"
                     >
                         <ng-template puiCell let-item [puiCellOf]="visible()">
-                            @if (item.route) {
-                                <a class="feature" [routerLink]="item.route" [puiContextMenu]="menu" (click)="$event.stopPropagation()">{{ item.name }} <pui-icon name="arrow-right" /></a>
-                            } @else {
-                            <button
-                                class="feature"
-                                [puiContextMenu]="menu"
-                                (click)="$event.stopPropagation(); inspect(item)"
-                            >
-                                <span [style.view-transition-name]="transitions.get(item)">{{ item.name }}</span>
-                            </button>
-                            }
+                                <a class="feature" [routerLink]="item.route" [puiContextMenu]="menu" (click)="$event.stopPropagation()">{{ item.name }} <pui-icon [name]="item.route === '/portal-shell' ? 'workspace' : 'arrow-right'" /></a>
                             @if (stacked) {
                                 <small class="feature-context">
                                     @if (columnState.visibility.isVisible('group')) {
@@ -376,29 +367,51 @@
                     <pui-table-empty>{{ emptyMessage }}</pui-table-empty>
                 </pui-grid-table>
             }
+            }
+            @if (touch()) {
+                <div class="dock" role="group" aria-label="Guide actions">
+                    <button [attr.aria-pressed]="!workspaceOpen() && !example() && group() !== 'Saved'" (click)="showCollection('All')">
+                        <pui-icon name="collection" />Browse
+                    </button>
+                    <button [attr.aria-pressed]="!workspaceOpen() && !example() && group() === 'Saved'" (click)="showCollection('Saved')">
+                        <pui-icon name="bookmark" />Saved
+                        @if (saved().length) {
+                            <span class="saved-count">{{ saved().length }}</span>
+                        }
+                    </button>
+                    <button [attr.aria-pressed]="workspaceOpen() && !example()" (click)="showWorkspace()"><pui-icon name="workspace" />Workspace</button>
+                    <button (click)="palette.open.set(true)"><pui-icon name="menu" />Menu</button>
+                    <button type="button" puiFeedbackTrigger><pui-icon name="feedback" />Feedback</button>
+                </div>
+            }
             <footer>
-                <pui-notification-center /><button (click)="help.open.set(true)">Shortcuts</button>
+                @if (example(); as current) {
+                    <button (click)="showCollection(current.group)"><pui-icon name="collection" />More in {{ current.group }}</button>
+                }
+                <button (click)="mast.scrollIntoView(); mast.focus()">Back to top</button>
+                <button (click)="help.open.set(true)">Keyboard shortcuts</button>
+                <pui-notification-center />
             </footer>
         </section>
     </div>
 </main>
 <pui-sheet
-    [side]="touch() ? 'bottom' : 'end'"
+    side="auto"
     [snapPoints]="['65%', '92%']"
     [open]="!!selected()"
     (openChange)="selected.set(null)"
     [titleKey]="selected()?.name || 'Feature'"
 >
+    <h2 slot="title" class="m-0">{{ selected()?.name }}</h2>
     @if (selected(); as item) {
         <article class="detail">
             <small>{{ item.group }}</small>
-            <h2>{{ item.name }}</h2>
             <p>{{ item.description }}</p>
             @if (!workspaceOpen()) {
                 <div class="detail-links">
                     <button (click)="openDocument(item)">Open in workspace</button>
                     @if (item.route) {
-                        <a [routerLink]="item.route">Open example</a>
+                        <a [routerLink]="item.route">{{ item.route === '/portal-shell' ? 'Open portal layout' : 'Open example' }}</a>
                     }
                 </div>
             }
@@ -406,10 +419,10 @@
                 <label puiLabel>Note for this visit</label>
                 <textarea rows="3" puiInput [formField]="note"></textarea>
             </pui-form-field>
-            <div class="detail-actions">
-                <button class="primary" [disabled]="!draft().trim()" (click)="saveNote(item)">Save note</button>
-            </div>
         </article>
+    }
+    @if (selected(); as item) {
+        <button slot="actions" class="primary" [disabled]="!draft().trim()" (click)="saveNote(item)">Save note</button>
     }
 </pui-sheet>
 <pui-command-palette #palette />

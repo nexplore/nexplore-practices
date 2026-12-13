@@ -87,9 +87,15 @@ export interface SwipeAction {
     host: {
         class: 'pui-swipe-actions',
         '[attr.data-reveal]': 'side()',
+        '[attr.data-drag]': 'drag() ? (drag() > 0 ? "leading" : "trailing") : null',
+        '[style.--swipe-shift]': 'drag() * direction + "px"',
+        '[style.--swipe-width]': 'width() + "px"',
         '(pointerdown)': 'start($event)',
+        '(pointermove)': 'move($event)',
         '(pointerup)': 'end($event)',
-        '(pointercancel)': 'cancel()',
+        '(pointercancel)': 'cancel($event)',
+        '(lostpointercapture)': '$event.target === $event.currentTarget && cancel($event)',
+        '(click)': 'suppressClick($event)',
         '(keydown.escape)': 'side.set(null)',
     },
 })
@@ -98,21 +104,59 @@ export class PuiSwipeActionsDirective {
     readonly trailing = input<readonly SwipeAction[]>([]);
     readonly fullSwipe = input(false);
     readonly side = signal<'leading' | 'trailing' | 'all' | null>(null);
+    readonly drag = signal(0);
+    readonly width = () => Math.abs(this.drag());
+    readonly armed = signal(false);
+    direction = 1;
+    private dragged = false;
     private origin?: PointerEvent;
     start(event: PointerEvent) {
-        if (event.isPrimary) this.origin = event;
+        if (!event.isPrimary || event.button !== 0) return;
+        this.dragged = false;
+        if (event.target instanceof Element && event.target.closest('button, input, select, textarea')) return;
+        this.direction = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl' ? -1 : 1;
+        this.origin = event;
     }
-    cancel() {
+    move(event: PointerEvent) {
+        const start = this.origin;
+        if (!start || start.pointerId !== event.pointerId) return;
+        const delta = (event.clientX - start.clientX) * this.direction;
+        const vertical = Math.abs(event.clientY - start.clientY);
+        if (!this.dragged && Math.max(Math.abs(delta), vertical) < 8) return;
+        if (!this.dragged && vertical * 1.5 >= Math.abs(delta)) return this.cancel(event);
+        const host = event.currentTarget as HTMLElement;
+        if (!this.dragged) {
+            host.setPointerCapture(event.pointerId);
+            this.dragged = true;
+        }
+        const available = delta > 0 ? this.leading() : this.trailing();
+        this.drag.set(available.length && !this.side() ? Math.sign(delta) * Math.min(Math.abs(delta), host.clientWidth) : 0);
+        this.armed.set(this.fullSwipe() && this.width() > host.clientWidth * 0.75);
+    }
+    suppressClick(event: MouseEvent) {
+        if (this.dragged && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }
+    cancel(event: PointerEvent) {
+        if (this.origin?.pointerId !== event.pointerId) return;
         this.origin = undefined;
+        this.drag.set(0);
+        this.armed.set(false);
     }
     end(event: PointerEvent) {
         const start = this.origin;
-        this.cancel();
         if (!start || event.pointerId !== start.pointerId) return;
+        this.cancel(event);
         const host = event.currentTarget as HTMLElement;
-        const offset = swipeDistance(start, event) * (getComputedStyle(host).direction === 'rtl' ? -1 : 1);
+        const offset = swipeDistance(start, event) * this.direction;
         if (!offset) return;
         const side = offset > 0 ? 'leading' : 'trailing';
+        if (this.side()) {
+            if (this.side() !== side) this.side.set(null);
+            return;
+        }
         const actions = this[side]();
         if (!actions.length) {
             this.side.set(null);
@@ -132,17 +176,26 @@ export class PuiSwipeActionsDirective {
     imports: [PuiIconComponent],
     host: { class: 'pui-swipe-action' },
     template: `<button
+            #toggle
+            data-part="toggle"
             type="button"
             [attr.aria-label]="label('Practices.Blocks_actions')"
             [attr.aria-expanded]="!!swipe.side()"
             (click)="swipe.side.set(swipe.side() ? null : 'all')"
         >
-            <pui-icon name="more" />
+            <pui-icon [name]="swipe.side() ? 'close' : 'more'" />
         </button>
-        @if (swipe.side()) {
-            @for (action of actions(); track action) {
-                <button type="button" (click)="swipe.invoke(action)">{{ label(action.label) }}</button>
-            }
+        @if (swipe.drag()) {
+            <span data-part="hint" aria-hidden="true" [class.armed]="swipe.armed()">
+                @if (swipe.armed()) { <pui-icon name="check" size="s" /> }
+                {{ label((swipe.drag() > 0 ? swipe.leading() : swipe.trailing())[0].label) }}
+            </span>
+        } @else if (swipe.side()) {
+            <div data-part="tray">
+                @for (action of actions(); track action) {
+                    <button type="button" (keydown.escape)="toggle.focus()" (click)="toggle.focus(); swipe.invoke(action)">{{ label(action.label) }}</button>
+                }
+            </div>
         }`,
 })
 export class PuiSwipeActionComponent {

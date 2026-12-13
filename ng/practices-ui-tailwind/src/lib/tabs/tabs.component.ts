@@ -1,17 +1,22 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
-    OnInit,
+    TemplateRef,
+    afterRenderEffect,
+    effect,
     input,
-    linkedSignal,
+    model,
     output,
     viewChildren,
 } from '@angular/core';
+import { injectRouteSelection } from '../util/route-selection';
 
 export interface PuiTabSelectionItem {
     id: string;
     label: string;
+    tabId?: string;
     disabled?: boolean;
     /** Optional `id` of the associated tabpanel element for `aria-controls`. */
     controls?: string;
@@ -21,6 +26,7 @@ export type PuiTabsOrientation = 'horizontal' | 'vertical';
 
 @Component({
     selector: 'pui-tabs',
+    imports: [NgTemplateOutlet],
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
@@ -30,12 +36,15 @@ export type PuiTabsOrientation = 'horizontal' | 'vertical';
         '(keydown)': 'onKeydown($event)',
     },
 })
-export class PuiTabsComponent implements OnInit {
+export class PuiTabsComponent {
     private readonly _tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 
     readonly items = input<readonly PuiTabSelectionItem[]>([]);
+    readonly tabTemplate = input<TemplateRef<{ $implicit: PuiTabSelectionItem; selected: boolean }>>();
 
-    readonly selectedItemId = input('');
+    readonly selectedItemId = model('');
+    readonly routeParam = input<string>();
+    private readonly route = injectRouteSelection(this.routeParam);
 
     readonly ariaLabel = input('');
 
@@ -45,16 +54,37 @@ export class PuiTabsComponent implements OnInit {
 
     readonly selectedItemChange = output<string>();
 
-    /** The currently selected item id (bound via `selectedItemId` or updated by user interaction). */
-    readonly currentSelectedItemId = linkedSignal(() => this.selectedItemId());
+    readonly currentSelectedItemId = this.selectedItemId;
 
-    ngOnInit(): void {
-        if (!this.currentSelectedItemId()) {
-            const firstEnabled = this.items().find((item) => !item.disabled);
-            if (firstEnabled) {
-                this.select(firstEnabled);
+    constructor() {
+        effect(() => {
+            const items = this.items();
+            const requested = this.route.value();
+            if (requested !== undefined) {
+                const target = items.find((item) => item.id === requested && !item.disabled) ?? items.find((item) => !item.disabled);
+                if (target) {
+                    this.activate(target);
+                    if (requested !== null && requested !== target.id) this.route.navigate(target.id, true);
+                }
+                return;
             }
-        }
+            const selected = this.selectedItemId();
+            if (!items.some((item) => item.id === selected && !item.disabled)) {
+                const first = items.find((item) => !item.disabled);
+                if (first) this.select(first);
+            }
+        });
+
+        afterRenderEffect(() => {
+            const index = this.items().findIndex((item) => item.id === this.selectedItemId());
+            const button = this._tabButtons()[index]?.nativeElement;
+            const list = button?.parentElement;
+            if (!button || !list || this.orientation() === 'vertical') return;
+            const bounds = list.getBoundingClientRect();
+            const tab = button.getBoundingClientRect();
+            if (tab.left < bounds.left) list.scrollLeft += tab.left - bounds.left;
+            else if (tab.right > bounds.right) list.scrollLeft += tab.right - bounds.right;
+        });
     }
 
     protected isSelected(itemId: string): boolean {
@@ -62,7 +92,11 @@ export class PuiTabsComponent implements OnInit {
     }
 
     protected select(item: PuiTabSelectionItem): void {
-        if (item.disabled) {
+        if (!item.disabled && !this.isSelected(item.id) && !this.route.navigate(item.id)) this.activate(item);
+    }
+
+    private activate(item: PuiTabSelectionItem): void {
+        if (item.disabled || this.isSelected(item.id)) {
             return;
         }
         this.currentSelectedItemId.set(item.id);
@@ -71,13 +105,14 @@ export class PuiTabsComponent implements OnInit {
 
     protected onKeydown(event: KeyboardEvent): void {
         const items = this.items();
-        if (items.length === 0) {
+        if (!items.length || event.altKey || event.ctrlKey || event.metaKey) {
             return;
         }
 
         const isVertical = this.orientation() === 'vertical';
-        const nextKey = isVertical ? 'ArrowDown' : 'ArrowRight';
-        const prevKey = isVertical ? 'ArrowUp' : 'ArrowLeft';
+        const rtl = !isVertical && this._tabButtons()[0]?.nativeElement.matches(':dir(rtl)');
+        const nextKey = isVertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+        const prevKey = isVertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
 
         if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') {
             return;

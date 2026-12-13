@@ -63,6 +63,14 @@ export const MobileShell = story(
     `<pui-mobile-shell><span puiTopBar>{{status()}}</span>${inbox}<pui-bottom-nav [core]="nav"/></pui-mobile-shell>`,
 );
 export const BottomNavigation = story('<h2>{{status()}}</h2><pui-bottom-nav [core]="nav"/>');
+export const AdaptiveSheet = story(
+    `<button (click)="sheet.open.set(true)">Open guide</button>
+     <pui-sheet #sheet side="auto" titleKey="Component guide" [snapPoints]="['60%','90%']">
+         <h2 slot="title">Component guide</h2>
+         <p>{{sheet.resolvedSide()}} · {{sheet.interaction()}}</p>
+         <button slot="actions" (click)="sheet.open.set(false)">Done</button>
+     </pui-sheet>`,
+);
 export const SnapPoints = story(
     `<button (click)="sheet.open.set(true)">Open guide</button><pui-sheet #sheet side="bottom" [snapPoints]="['40%','90%']">${inbox}</pui-sheet>`,
 );

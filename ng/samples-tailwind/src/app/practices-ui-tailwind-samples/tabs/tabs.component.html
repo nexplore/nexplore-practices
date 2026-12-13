@@ -1,16 +1,18 @@
-<div puiDetailPage>
-    <h1>Tabs</h1>
-    <div class="block">
-        <pui-tabs
-            [items]="items"
-            (selectedItemChange)="onChange($event)"
-            ariaLabel="Details"
-            selectedItemId="3"
-        ></pui-tabs>
-    </div>
-    @if (selectedElement$ | async; as item) {
-        <div class="mt-8 block">
-            <p>{{ item | json }}</p>
-        </div>
+<div class="grid min-w-0 max-w-2xl gap-stack-gap pb-section-gap">
+    <pui-tabs routeParam="tab" [items]="items" [(selectedItemId)]="selected" ariaLabel="Example categories" />
+    @for (item of items; track item.id) {
+        <section role="tabpanel" [id]="item.controls" [attr.aria-labelledby]="item.tabId" [hidden]="selected() !== item.id">
+            <div class="grid divide-border divide-y">
+                @for (link of item.links; track link.name) {
+                    <a [routerLink]="link.route" class="group flex min-h-touch-min items-center justify-between gap-stack-gap py-stack-gap no-underline">
+                        <span class="grid gap-1">
+                            <span class="font-semibold group-hover:underline">{{ link.name }}</span>
+                            <span class="text-muted-foreground text-sm">{{ link.description }}</span>
+                        </span>
+                        <pui-icon name="chevron-right" size="s" />
+                    </a>
+                }
+            </div>
+        </section>
     }
 </div>

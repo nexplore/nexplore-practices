@@ -1,3 +1,4 @@
+import '@angular/compiler';
 import { signal } from '@angular/core';
 import { expect, it } from '@jest/globals';
 import { ShellCore, shellTier } from './shell-core';
@@ -38,4 +39,9 @@ it('does not skip a pending gate', () => {
     valid.set(true);
     steps.go(2);
     expect(steps.index()).toBe(2);
+    expect(steps.completed(0)).toBe(true);
+    expect(steps.completed(1)).toBe(false);
+    valid.set(false);
+    expect(steps.completed(0)).toBe(false);
+    expect(steps.complete()).toBe(false);
 });

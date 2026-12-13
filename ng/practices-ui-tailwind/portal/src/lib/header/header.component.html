@@ -1,6 +1,6 @@
-<div class="border-border border-b bg-surface pt-2 lg:min-h-40 lg:pt-3" #container>
-    <div class="flex min-h-full justify-between">
-        <div class="flex flex-col justify-end pb-3 lg:pb-6" #headerLogoWrapper>
+<div class="border-border border-b bg-surface px-5 py-stack-gap md:px-7 lg:px-11" #container>
+    <div puiContainer class="flex items-center justify-between gap-stack-gap">
+        <div class="flex min-w-0 flex-col" #headerLogoWrapper>
             <div
                 #headerLogoContent
                 class="flex flex-col justify-end"
@@ -23,8 +23,8 @@
                 <!-- Placeholder retaining the logo-width, for when the logo moved to the sidenav using cdkPortal-->
             </div>
         }
-        <div class="flex flex-col justify-between">
-            <div class="hidden lg:flex lg:justify-end lg:gap-x-10">
+        <div class="flex flex-col justify-center gap-stack-gap">
+            <div class="hidden lg:flex lg:items-center lg:justify-end lg:gap-section-gap">
                 <nav
                     class="inline-block"
                     [attr.aria-label]="'Practices.Labels_Navigation_ServiceNavigation' | puiLabel"
@@ -32,35 +32,35 @@
                 >
                     <ul
                         class="flex list-none"
-                        [class]="isMobileBreakpoint() ? 'flex-col gap-y-section-gap' : 'flex-row gap-x-10'"
+                        [class]="isMobileBreakpoint() ? 'flex-col gap-section-gap' : 'flex-row gap-section-gap'"
                     >
                         <ng-content select="[puiHeaderServiceMenuItem]" />
                     </ul>
                 </nav>
-                <div class="flex items-baseline max-lg:mt-8" #puiHeaderLanguageMenuItems>
+                <div class="flex items-center gap-stack-gap" #puiHeaderLanguageMenuItems>
                     <ng-content select="[puiHeaderLanguageMenuItem]" />
                 </div>
             </div>
             <nav
-                class="mt-3 block sm:mt-7 lg:hidden"
+                class="block lg:hidden"
                 [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | puiLabel"
             >
-                <ul class="flex list-none gap-x-6">
+                <ul class="flex list-none items-center gap-section-gap">
                     <ng-content select="[puiHeaderMobileMenuItem]" />
 
                     <button
                         type="button"
                         puiHeaderMobileMenuItem
-                        class="h-8 w-8"
+                        class="grid size-11 place-items-center"
                         [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | puiLabel"
                         [attr.aria-expanded]="openSideNav() ? 'true' : 'false'"
                         (click)="onClickHamburgerMenu()"
                     >
-                        <pui-icon name="menu" size="fit" />
+                        <pui-icon name="menu" size="s" />
                     </button>
                 </ul>
             </nav>
-            <div class="mb-5 flex justify-end">
+            <div class="hidden justify-end lg:flex">
                 <nav
                     class="hidden lg:inline-block"
                     [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | puiLabel"

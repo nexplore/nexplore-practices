@@ -9,9 +9,17 @@
         @apply min-w-touch-min px-0 rounded-s-none rounded-e-button border-s border-current/30;
     }
     .pui-split-menu {
-        @apply flex flex-col bg-surface rounded-md shadow-lg p-2;
+        @apply flex flex-col bg-surface text-foreground rounded-surface-md shadow-lg p-1 border border-border overflow-auto;
+        min-inline-size: min(13rem, 90vw);
+        max-block-size: 85dvh;
     }
     .pui-split-menu button {
-        @apply px-3 min-h-touch-min text-start rounded-button hover:bg-muted;
+        @apply flex items-center gap-3 px-3 min-h-touch-min text-sm text-start rounded-surface-sm hover:bg-muted focus:bg-muted;
+    }
+    .pui-split-menu button[aria-disabled='true'] {
+        @apply text-muted-foreground cursor-not-allowed;
+    }
+    .pui-split-menu [role='separator'] {
+        @apply my-1 border-t border-border;
     }
 }

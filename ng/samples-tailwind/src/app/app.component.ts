@@ -2,8 +2,9 @@ import { PuiStatusHubComponent } from '@nexplore/practices-ui-tailwind/status';
 import { AsyncPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, Injector, inject } from '@angular/core';
-import { NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { PuiGlobalDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard';
+import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
+import { GuideComponent } from './guide/guide.component';
+import { Related } from './guide/related';
 import { TitleService } from '@nexplore/practices-ui';
 import {
     PuiIconComponent,
@@ -51,12 +52,13 @@ import { translations } from './translations';
         PuiFooterLanguageMenuItemDirective,
         PuiSkipLinkComponent,
         AsyncPipe,
-        RouterOutlet,
-        PuiGlobalDirtyGuardDirective,
+        GuideComponent,
+        Related,
         PuiStatusHubComponent,
     ],
 })
 export class AppComponent {
+    readonly portal = inject(ActivatedRoute).snapshot.data.portal === true;
     private _translateService = inject(TranslateService);
     private _titleService = inject(TitleService);
     private _shellService = inject(PuiShellService);

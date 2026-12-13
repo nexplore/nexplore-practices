@@ -1,16 +1,22 @@
 @if (multiple()) {
     @for (item of selectedItems(); track keyOf(item)) {
-        <span class="bg-accent text-surface-foreground inline-flex items-center">
-            <span class="inline-block px-1">{{ labelOf(item) }}</span>
+        <span data-part="chip" class="bg-accent text-surface-foreground inline-flex max-w-full items-center rounded-surface-sm">
+            <span class="truncate px-1">
+                @if (chipTemplate(); as custom) {
+                    <ng-container *ngTemplateOutlet="custom; context: { $implicit: item, label: labelOf(item) }" />
+                } @else { {{ labelOf(item) }} }
+            </span>
             @if (clearable() && !disabled()) {
                 <button
                     type="button"
                     tabindex="-1"
-                    class="hover:bg-surface-hover inline-flex h-full items-center px-1"
+                    class="hover:bg-surface-hover inline-grid size-8 shrink-0 place-items-center"
                     [attr.aria-label]="('Practices.Labels_Select_Remove' | puiLabel) + ' ' + labelOf(item)"
                     (click)="remove(item, $event)"
                 >
-                    <pui-icon name="close" class="h-3 w-3" />
+                    @if (removeIconTemplate(); as custom) {
+                        <ng-container *ngTemplateOutlet="custom; context: { $implicit: item }" />
+                    } @else { <pui-icon name="close" class="h-3 w-3" /> }
                 </button>
             }
         </span>
@@ -24,8 +30,10 @@
         #combobox="ngCombobox"
         type="text"
         autocomplete="off"
-        class="h-control text-surface-foreground placeholder:text-muted-foreground min-w-16 flex-1 bg-transparent outline-none"
-        [class.h-auto]="multiple() && selectedItems().length > 0"
+        class="text-surface-foreground placeholder:text-muted-foreground flex-1 bg-transparent outline-none"
+        [class.min-w-16]="!!inputText()"
+        [class.min-w-2]="!inputText()"
+        [class.h-control]="!multiple() || !selectedItems().length"
         [attr.id]="inputId()"
         [attr.placeholder]="inputPlaceholder()"
         [attr.aria-describedby]="describedBy()"
@@ -42,8 +50,8 @@
     <div
         ngCombobox
         #combobox="ngCombobox"
-        class="h-control text-surface-foreground flex min-w-16 flex-1 cursor-pointer items-center outline-none"
-        [class.h-auto]="multiple() && selectedItems().length > 0"
+        class="text-surface-foreground flex min-w-16 flex-1 cursor-pointer items-center outline-none"
+        [class.h-control]="!multiple() || !selectedItems().length"
         [class.text-muted-foreground]="!selectedItems().length"
         [attr.id]="inputId()"
         [attr.aria-describedby]="describedBy()"
@@ -75,9 +83,9 @@
         <ng-template ngComboboxPopup [combobox]="combobox">
             <div class="pui-combobox-panel" [attr.aria-busy]="isBusy()">
                 @if (isBusy()) {
-                    <div class="pui-combobox-message">{{ 'Practices.Labels_Pending' | puiLabel }}</div>
+                    <div class="pui-combobox-message"><ng-content select="[slot='loading']">{{ 'Practices.Labels_Pending' | puiLabel }}</ng-content></div>
                 } @else if (!visibleItems().length) {
-                    <div class="pui-combobox-message">{{ 'Practices.Labels_Select_NotFound' | puiLabel }}</div>
+                    <div class="pui-combobox-message"><ng-content select="[slot='empty']">{{ 'Practices.Labels_Select_NotFound' | puiLabel }}</ng-content></div>
                 }
                 <div
                     ngListbox
@@ -100,7 +108,9 @@
                         >
                             @if (group.label !== null) {
                                 <div class="pui-combobox-group-label" role="presentation" [id]="group.id">
-                                    {{ group.label }}
+                                    @if (groupTemplate(); as custom) {
+                                        <ng-container *ngTemplateOutlet="custom; context: { $implicit: group.label }" />
+                                    } @else { {{ group.label }} }
                                 </div>
                             }
                             @for (item of group.items; track keyOf(item)) {

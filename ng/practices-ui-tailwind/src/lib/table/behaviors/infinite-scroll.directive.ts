@@ -71,7 +71,8 @@ export class PuiInfiniteScrollDirective {
             const sentinel = this._renderer.createElement('div') as HTMLElement;
             this._renderer.addClass(sentinel, 'pui-table-infinite-scroll-sentinel');
             this._renderer.setAttribute(sentinel, 'aria-hidden', 'true');
-            this._renderer.appendChild(this._host.element, sentinel);
+            const viewport = this._host.element.querySelector(':scope > [data-table-scroll]');
+            this._renderer.appendChild(viewport ?? this._host.element, sentinel);
             const observer = new IntersectionObserver(([entry]) => this._intersecting.set(entry.isIntersecting));
             observer.observe(sentinel);
             destroyRef.onDestroy(() => {

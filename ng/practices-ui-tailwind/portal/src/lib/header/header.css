@@ -1,7 +1,7 @@
 /* Header menu items: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-header-language-menu-item {
-        @apply mx-1.5 inline-block h-5 text-sm font-normal uppercase leading-tight no-underline outline-hidden first-of-type:ml-0 last-of-type:mr-0;
+        @apply inline-block text-sm font-normal uppercase leading-tight no-underline outline-hidden;
     }
     .pui-header-language-menu-item[data-state='active'] {
         @apply border-primary border-b-2;
@@ -16,7 +16,7 @@
         @apply h-6 text-base font-normal;
     }
     .pui-header-main-menu-item:not([data-icon='true'])[data-size='default'] {
-        @apply text-h4 mb-1 h-9 font-light;
+        @apply text-h4 font-light;
     }
     .pui-header-main-menu-item[data-state='inactive'] {
         @apply after:scale-x-0 after:transition-all after:duration-150 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;
@@ -37,7 +37,7 @@
         @apply hover:animate-pop focus:animate-pop hover:text-surface-foreground h-8 w-8 cursor-pointer;
     }
     .pui-header-service-menu-item {
-        @apply hover:text-surface-foreground my-0 inline-block h-4 font-sans text-sm font-normal leading-normal no-underline outline-hidden after:block;
+        @apply hover:text-surface-foreground inline-flex items-center gap-stack-gap font-sans text-sm font-normal leading-normal no-underline outline-hidden;
     }
     .pui-header-service-menu-item[data-animated='false'] {
         @apply after:border-b-0;

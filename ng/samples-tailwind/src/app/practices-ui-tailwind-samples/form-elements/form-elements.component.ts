@@ -62,7 +62,8 @@ interface MainFormModel {
     birthDate: Date | null;
     monthDate: Date | null;
     year: number | null;
-    basicCombobox: number[];
+    basicCombobox: number | null;
+    multipleFoods: number[];
     requiredCombobox: number | null;
     asyncCombobox: number | null;
     nonSearchableCombobox: number | null;
@@ -94,7 +95,8 @@ const initialModel: MainFormModel = {
     birthDate: null,
     monthDate: null,
     year: null,
-    basicCombobox: [],
+    basicCombobox: null,
+    multipleFoods: [],
     requiredCombobox: null,
     asyncCombobox: null,
     nonSearchableCombobox: null,

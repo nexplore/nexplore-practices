@@ -1,27 +1,24 @@
-import { AsyncPipe, JsonPipe } from '@angular/common';
-import { Component } from '@angular/core';
-import { PuiDetailPageDirective, PuiTabsComponent, PuiTabSelectionItem } from '@nexplore/practices-ui-tailwind';
-import { BehaviorSubject } from 'rxjs';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PuiIconComponent, PuiTabsComponent } from '@nexplore/practices-ui-tailwind';
+import { features } from '../../guide/features';
 
 @Component({
-    standalone: true,
     selector: 'app-tabs',
     templateUrl: './tabs.component.html',
-    imports: [PuiTabsComponent, JsonPipe, AsyncPipe, PuiDetailPageDirective],
+    imports: [PuiIconComponent, PuiTabsComponent, RouterLink],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabsComponent {
-    items: Array<PuiTabSelectionItem> = [
-        { label: 'Overview', id: '1' },
-        { label: 'Details', id: '2' },
-        { label: 'Notes', id: '3' },
-    ];
-
-    selectedElement$ = new BehaviorSubject<PuiTabSelectionItem>(this.items[2]);
-
-    onChange(id: string) {
-        const found = this.items.find((element) => element.id === id);
-        if (found) {
-            this.selectedElement$.next(found);
-        }
-    }
+    readonly items = [
+        { id: 'forms', label: 'Forms', group: 'Form controls' },
+        { id: 'data', label: 'Data', group: 'Data' },
+        { id: 'feedback', label: 'Feedback', group: 'Feedback & notifications' },
+    ].map((item) => ({
+        ...item,
+        tabId: `tab-${item.id}`,
+        controls: `panel-${item.id}`,
+        links: features.filter((feature) => feature.group === item.group && feature.route),
+    }));
+    readonly selected = signal(this.items[0].id);
 }

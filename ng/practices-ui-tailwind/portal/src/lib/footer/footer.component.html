@@ -1,8 +1,8 @@
-<footer class="border-border-subtle bg-secondary-subtle border-t">
+<footer class="border-border-subtle bg-secondary-subtle border-t px-5 md:px-7 lg:px-11">
     <div puiContainer class="pui-footer__inner" [attr.data-breakpoint]="flexBreakpoint()">
         <ng-content />
         <nav [attr.aria-label]="'Practices.Labels_Navigation_FooterNavigation' | puiLabel">
-            <ul class="pui-footer__menu">
+            <ul class="pui-footer__menu m-0 p-0">
                 <ng-content select="[puiFooterMenuItem], pui-footer-menu-item" />
             </ul>
         </nav>

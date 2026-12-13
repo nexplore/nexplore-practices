@@ -12,6 +12,7 @@ import {
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet, withViewTransitions } from '@angular/router';
 import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
+import { PuiGlobalDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard';
 import { providePractices } from '@nexplore/practices-ui';
 import {
     feedbackHttpInterceptor,
@@ -43,8 +44,8 @@ try {
 @Component({
     selector: 'app-root',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterOutlet, PuiFeedbackComponent, PuiFeedbackPartDirective, PuiFeedbackTriggerDirective, PuiIconComponent],
-    template: `<router-outlet />
+    imports: [RouterOutlet, PuiGlobalDirtyGuardDirective, PuiFeedbackComponent, PuiFeedbackPartDirective, PuiFeedbackTriggerDirective, PuiIconComponent],
+    template: `<router-outlet puiGlobalDirtyGuard />
         <button type="button" class="sample-feedback" puiFeedbackTrigger aria-label="Feedback" title="Feedback">
             <pui-icon name="feedback" size="s" />
         </button>
@@ -69,8 +70,8 @@ bootstrapApplication(SampleRootComponent, {
             APP_ROUTES,
             withViewTransitions({
                 skipInitialTransition: true,
-                onViewTransitionCreated: ({ transition }) => {
-                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) transition.skipTransition();
+                onViewTransitionCreated: ({ transition, from, to }) => {
+                    if (from.firstChild?.routeConfig === to.firstChild?.routeConfig) transition.types?.add('selection');
                 },
             }),
         ),

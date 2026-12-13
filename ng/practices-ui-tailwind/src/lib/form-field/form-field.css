@@ -24,12 +24,12 @@
         @apply mb-0 contents;
     }
 
-    .pui-calendar-trigger {
+    .pui-form-field__control [data-form-field-icon-btn] {
         @apply grid place-items-center;
-        border-start-end-radius: var(--button-radius);
-        border-end-end-radius: var(--button-radius);
+        border-start-end-radius: var(--field-radius);
+        border-end-end-radius: var(--field-radius);
     }
-    .pui-calendar-trigger > .pui-icon {
+    .pui-form-field__control [data-form-field-icon-btn] > .pui-icon {
         @apply max-h-5 max-w-5;
     }
     .pui-form-field__control {

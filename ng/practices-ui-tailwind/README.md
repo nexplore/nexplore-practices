@@ -37,6 +37,25 @@ For example, `PuiNavListDirective` and `PuiNavGroupComponent` work inside a side
 </nav>
 ```
 
+## Adaptive layouts
+
+Set `--layout-alignment` on the theme root or a surrounding region. In a wide wizard, `center` (Classic and Nexplore) centers each step in an equal column. `stretch` (KTBE) moves the first and last steps closer to the edges and distributes the others evenly. The markers, labels and compact summary stay the same. Tabs, segmented controls and toggle groups size to their content independently of this setting.
+
+Use one panel for one task. `side="auto"` opens at the bottom below 37.5rem, at the logical end from 56.25rem, and in between uses the opening interaction: bottom for touch, end for a mouse or keyboard. The panel keeps its input mode until dismissed. Resizing changes placement without replacing the content. Snap points apply only at the bottom.
+
+```html
+<button (click)="editor.open.set(true)">Edit</button>
+<pui-sheet #editor side="auto" titleKey="Edit" [snapPoints]="['65%', '92%']">
+    <h2 slot="title">Edit</h2>
+    <app-editor />
+    <button slot="actions" type="button" (click)="editor.open.set(false)">Cancel</button>
+</pui-sheet>
+```
+
+Use `slot="title"` and `slot="actions"` on direct children to keep the title, close button and footer visible while the body scrolls. Footer buttons share the width on bottom sheets and align to the end in drawers. Override `--sheet-actions-align` and `--sheet-actions-gap` or project a custom action bar.
+
+For a command palette, bind `[side]="{ compact: 'bottom', touch: 'bottom', wide: 'top' }"`. For a fixed edge, use `side="start"`, `end`, `top` or `bottom`. Inject `PuiAdaptiveLayout` to reuse `choose()` in other components. Keep keyboard actions available in every layout, including on touch devices. Use `--sheet-drawer-width`, `--sheet-padding`, `--sheet-touch-target` and `slot="close-icon"` for presentation.
+
 ## Key Features
 
 - **Fully styled UI components** easily themable

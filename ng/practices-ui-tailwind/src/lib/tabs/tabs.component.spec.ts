@@ -33,6 +33,19 @@ class HostComponent {
 }
 
 describe('PuiTabsComponent', () => {
+    it('recovers from changed items and emits only when the selection changes', async () => {
+        const fixture = TestBed.createComponent(PuiTabsComponent);
+        const changes: string[] = [];
+        fixture.componentInstance.selectedItemId.subscribe((id) => changes.push(id));
+        fixture.componentRef.setInput('items', ITEMS);
+        await fixture.whenStable();
+        fixture.nativeElement.querySelector('[role="tab"]').click();
+        fixture.componentRef.setInput('items', ITEMS.slice(1));
+        await fixture.whenStable();
+        expect(changes).toEqual(['a', 'c']);
+        expect(fixture.nativeElement.querySelector('[tabindex="0"]').textContent.trim()).toBe('Settings');
+    });
+
     it('renders WAI-ARIA tablist roles, roving tabindex, and updates on click and bound selection', async () => {
         TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
         const fixture = TestBed.createComponent(HostComponent);

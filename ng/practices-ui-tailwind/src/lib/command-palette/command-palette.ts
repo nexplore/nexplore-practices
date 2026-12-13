@@ -60,7 +60,7 @@ let paletteId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiSheetComponent, FormField],
     host: { class: 'pui-command-palette' },
-    template: `<pui-sheet side="top" [(open)]="open" titleKey="Practices.Blocks_commands">
+    template: `<pui-sheet [side]="{ compact: 'bottom', touch: 'bottom', wide: 'top' }" [(open)]="open" titleKey="Practices.Blocks_commands">
         @if (path().length) {
             <button type="button" (click)="back()">{{ label('Practices.Blocks_back') }}</button>
         }

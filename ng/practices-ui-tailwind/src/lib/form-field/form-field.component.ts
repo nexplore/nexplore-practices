@@ -12,17 +12,17 @@ import { FormFieldIconConfig, FormFieldService } from './form-field.service';
 import { PuiLabelDirective } from './label.directive';
 import { toValidationMessages } from './validation-messages';
 
-const iconContainerDefaultClassName = 'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center';
+const iconContainerDefaultClassName = 'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center rounded-r-field';
 const iconDefaultClassName = 'size-5 mx-3';
 const iconFilledClassName = 'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
 const iconInvertedClassName = 'bg-control-button-inverted fill-secondary-foreground text-secondary-foreground';
 
 const overlayTextDefaultClassName =
-    'pr-control pl-6 h-control border w-full flex items-center pointer-events-none cursor-default absolute top-0';
+    'pr-control pl-4 h-control border rounded-field w-full flex items-center pointer-events-none cursor-default absolute top-0';
 const overlayTextInvalidClassName = 'border-destructive border-l-control-invalid';
 const overlayTextValidClassName = 'border-input';
 const overlayTextDisabledClassName = 'bg-muted';
-const overlayTextFocusClassName = 'border-2 rounded';
+const overlayTextFocusClassName = 'outline-1 outline-ring';
 const overlayTextEmptyUntouchedAndValidClassName = 'border-input/60';
 const overlayTextFilledClassName = 'border-l-control-invalid text-foreground';
 const overlayTextEmptyClassName = 'text-muted-foreground';
@@ -244,7 +244,7 @@ export class PuiFormFieldComponent {
                 : !value && !focus
                   ? overlayTextEmptyUntouchedAndValidClassName
                   : overlayTextValidClassName,
-            disabled ? overlayTextDisabledClassName : '',
+            disabled ? overlayTextDisabledClassName : 'bg-surface',
             focus ? overlayTextFocusClassName : '',
             value ? overlayTextFilledClassName : overlayTextEmptyClassName,
         ].join(' ');

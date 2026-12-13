@@ -4,23 +4,37 @@ import {
     Component,
     computed,
     ElementRef,
+    inject,
     input,
     model,
     signal,
     viewChild,
 } from '@angular/core';
 import { injectLabel } from '../labels/labels';
+import { PuiDialogViewportDirective } from './dialog-viewport.directive';
 import { PuiIconComponent } from '../icons/icon.component';
+import { PuiAdaptiveLayout, PuiAdaptivePattern } from '../adaptive-layout/adaptive-layout';
+
+export type PuiSheetSide = 'start' | 'end' | 'top' | 'bottom';
+export type PuiSheetPlacement = PuiSheetSide | 'auto' | PuiAdaptivePattern<PuiSheetSide>;
+const automatic: PuiAdaptivePattern<PuiSheetSide> = { compact: 'bottom', touch: 'bottom', wide: 'end' };
+
 @Component({
     selector: 'pui-sheet',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiIconComponent],
-    host: { class: 'pui-sheet', '[attr.data-side]': 'side()', '[attr.data-inline]': 'inline()' },
+    imports: [PuiIconComponent, PuiDialogViewportDirective],
+    host: {
+        class: 'pui-sheet',
+        '[attr.data-side]': 'resolvedSide()',
+        '[attr.data-inline]': 'inline()',
+        '[attr.data-interaction]': 'interaction()',
+    },
     template: ` <dialog
         #panel
+        [puiDialogViewport]="open() && !inline()"
         [attr.aria-label]="label(titleKey())"
         [attr.aria-modal]="inline() ? null : modal()"
-        [style.height.dvh]="dragHeight() ?? points()[index()] ?? null"
+        [style.height.dvh]="points().length ? (dragHeight() ?? points()[index()]) : null"
         [attr.data-dragging]="dragHeight() !== null || null"
         (cancel)="open.set(false)"
         (pointerdown)="start($event)"
@@ -41,23 +55,34 @@ import { PuiIconComponent } from '../icons/icon.component';
                     (pointerdown)="drag($event)"
                     (pointermove)="move($event)"
                     (lostpointercapture)="cancelDrag($event)"
+                    (pointercancel)="cancelDrag($event)"
                     (pointerup)="snap($event)"
                 ></button>
             }
-            <button type="button" [attr.aria-label]="label('Practices.Blocks_close')" (click)="open.set(false)">
-                <pui-icon name="close" />
+            <button type="button" class="pui-sheet-close" [attr.aria-label]="label('Practices.Blocks_close')" (click)="open.set(false)">
+                <ng-content select="[slot='close-icon']"><pui-icon name="close" /></ng-content>
             </button>
         }
-        <ng-content />
+        <div class="pui-sheet-title"><ng-content select="[slot='title']" /></div>
+        <div class="pui-sheet-content"><ng-content /></div>
+        <div class="pui-sheet-actions"><ng-content select="[slot='actions']" /></div>
     </dialog>`,
 })
 export class PuiSheetComponent {
+    private readonly _layout = inject(PuiAdaptiveLayout);
     readonly open = model(false);
+    readonly interaction = this._layout.interactionWhileOpen(this.open);
+    readonly side = input<PuiSheetPlacement>('start');
+    readonly resolvedSide = computed(() => {
+        const side = this.side();
+        if (typeof side === 'string' && side !== 'auto') return side;
+        return this._layout.choose(side === 'auto' ? automatic : side, this.interaction());
+    });
     readonly modal = input(true);
     readonly snapPoints = input<readonly `${number}%`[]>([]);
     readonly snapIndex = model(0);
     readonly points = computed(() =>
-        this.side() === 'bottom' && !this.inline()
+        this.resolvedSide() === 'bottom' && !this.inline()
             ? [
                   ...new Set(
                       this.snapPoints()
@@ -121,12 +146,18 @@ export class PuiSheetComponent {
         );
     }
     readonly inline = input(false);
-    readonly side = input<'start' | 'end' | 'top' | 'bottom'>('start');
     readonly titleKey = input('Practices.Blocks_menu');
     readonly label = injectLabel();
     private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
     private origin?: PointerEvent;
     constructor() {
+        afterRenderEffect(() => {
+            if (!this.open() || !this.points().length) {
+                this.gesture = undefined;
+                this.dragHeight.set(null);
+                this.origin = undefined;
+            }
+        });
         afterRenderEffect(() => {
             const panel = this.panel().nativeElement;
             const inline = this.inline();
@@ -157,7 +188,7 @@ export class PuiSheetComponent {
         const deltaY = event.clientY - start.clientY;
         if (
             (outside(start) && outside(event)) ||
-            ({ start: -deltaX, end: deltaX, top: -deltaY, bottom: deltaY }[this.side()] > 80 &&
+            ({ start: -deltaX, end: deltaX, top: -deltaY, bottom: deltaY }[this.resolvedSide()] > 80 &&
                 start.pointerType === 'touch' &&
                 start.target === panel)
         )

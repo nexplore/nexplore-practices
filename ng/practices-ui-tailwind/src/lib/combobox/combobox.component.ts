@@ -4,6 +4,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
+    TemplateRef,
     afterRenderEffect,
     booleanAttribute,
     computed,
@@ -20,7 +21,7 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
 import { Listbox, Option } from '@angular/aria/listbox';
-import { OverlayModule } from '@angular/cdk/overlay';
+import { CdkConnectedOverlay, OverlayModule } from '@angular/cdk/overlay';
 import type { FormValueControl } from '@angular/forms/signals';
 import { injectLabel } from '../labels/labels';
 import { PuiLabelPipe } from '../labels/label.pipe';
@@ -29,10 +30,9 @@ import { connectFormField, FormFieldService } from '../form-field/form-field.ser
 import { FORM_CONFIG } from '../form/form.config';
 import { PuiIconComponent } from '../icons/icon.component';
 import { SelectViewSource } from '../select/select-view-source';
-import { isDefinedAndNotEmptyArray } from '../util/utils';
 import { PuiComboboxOptionDirective } from './combobox-option.directive';
 
-const baseArrowIconClassName = 'transition-transform duration-300 ease-in-out flex flex-col justify-center scale-50';
+const baseArrowIconClassName = 'transition-transform duration-300 ease-in-out flex flex-col justify-center';
 const arrowDownIconClassName = `${baseArrowIconClassName} rotate-0`;
 const arrowUpIconClassName = `${baseArrowIconClassName} -rotate-180`;
 
@@ -113,6 +113,9 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
 
     /** Allows to select several items; the value is an array. */
     readonly multiple = input(false, { transform: booleanAttribute });
+    readonly chipTemplate = input<TemplateRef<{ $implicit: T; label: string }>>();
+    readonly removeIconTemplate = input<TemplateRef<{ $implicit: T }>>();
+    readonly groupTemplate = input<TemplateRef<{ $implicit: string }>>();
 
     /** Whether the user can type to search. Defaults to `true`, or to `searchable` of the view source. */
     readonly searchable = input<boolean | undefined, unknown>(undefined, {
@@ -158,6 +161,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
     protected readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
     protected readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
     private readonly _listbox = viewChild(Listbox);
+    private readonly _overlay = viewChild(CdkConnectedOverlay);
     private readonly _combobox = viewChild(Combobox);
 
     protected readonly baseId = `pui-combobox-${nextId++}`;
@@ -313,7 +317,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
         });
 
         effect(() => {
-            const clearable = this.clearable() && isDefinedAndNotEmptyArray(this.value());
+            const clearable = !this.multiple() && this.clearable() && this.selectedLabel().length > 0;
             untracked(() => this._formFieldService?.setClearable(clearable));
         });
 
@@ -323,6 +327,14 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
             if (this.disabled()) untracked(() => this.expanded.set(false));
         });
 
+        afterRenderEffect((onCleanup) => {
+            if (!this.expanded() || !this.multiple()) return;
+            const overlay = this._overlay();
+            if (!overlay || typeof ResizeObserver === 'undefined') return;
+            const observer = new ResizeObserver(() => overlay.overlayRef?.updatePosition());
+            observer.observe(this._elementRef.nativeElement);
+            onCleanup(() => observer.disconnect());
+        });
         afterRenderEffect(() => {
             if (this.expanded()) this._listbox()?.scrollActiveItemIntoView();
         });

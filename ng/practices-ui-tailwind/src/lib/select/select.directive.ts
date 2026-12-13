@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormFieldService, connectFormField } from '../form-field/form-field.service';
 import { PuiIconComponent } from '../icons/icon.component';
 
-const arrowIconClassName = 'flex flex-col justify-center scale-50 transition-transform duration-300 ease-in-out';
+const arrowIconClassName = 'flex flex-col justify-center transition-transform duration-300 ease-in-out';
 
 /**
  * A native `<select>` inside a `pui-form-field`, for single selection without search.

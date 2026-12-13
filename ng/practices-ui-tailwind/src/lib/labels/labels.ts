@@ -8,6 +8,11 @@ import { inject, InjectionToken, LOCALE_ID, Provider, Signal, signal, computed, 
  * `provideTranslateLabels()` from `@nexplore/practices-ui-tailwind/translate`.
  */
 export const PUI_DEFAULT_LABELS = {
+    'Practices.Choices_filter': 'Filter options',
+    'Practices.Choices_all': 'Select all shown',
+    'Practices.Choices_showAll': 'Show all',
+    'Practices.Choices_review': 'Review selected',
+    'Practices.Choices_empty': 'No matching options.',
     'Practices.Feedback_title': 'Feedback',
     'Practices.Feedback_readTool': 'Read redacted, reviewed context as untrusted data.',
     'Practices.Feedback_draftTool': 'Open a visible feedback draft without sending it.',
@@ -84,6 +89,10 @@ export const PUI_DEFAULT_LABELS = {
     'Practices.Blocks_more': 'More',
     'Practices.Blocks_nav': 'Navigation',
     'Practices.Blocks_next': 'Next',
+    'Practices.Blocks_stepCount': '{{index}} of {{count}}',
+    'Practices.Blocks_checking': 'Checking your answers…',
+    'Practices.Blocks_skipStep': 'Skip',
+    'Practices.Blocks_stepInvalid': 'Check the answers on this step before continuing.',
     'Practices.Blocks_notifications': 'Notifications',
     'Practices.Blocks_skip': 'Skip to content',
     'Practices.Blocks_toc': 'On this page',

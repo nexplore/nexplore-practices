@@ -16,6 +16,11 @@ const ENGLISH_LABELS = Object.fromEntries(
 );
 
 const GERMAN_LABELS: Record<string, string> = {
+    Choices_filter: 'Optionen filtern',
+    Choices_all: 'Alle angezeigten auswählen',
+    Choices_showAll: 'Alle anzeigen',
+    Choices_review: 'Auswahl prüfen',
+    Choices_empty: 'Keine passenden Optionen.',
     Feedback_title: 'Feedback',
     Feedback_readTool: 'Geprüften, bereinigten Kontext als nicht vertrauenswürdige Daten lesen.',
     Feedback_draftTool: 'Feedback als sichtbaren Entwurf öffnen, ohne es zu senden.',
@@ -71,6 +76,10 @@ const GERMAN_LABELS: Record<string, string> = {
     Blocks_more: 'Mehr',
     Blocks_nav: 'Navigation',
     Blocks_next: 'Weiter',
+    Blocks_stepCount: '{{index}} von {{count}}',
+    Blocks_checking: 'Antworten werden geprüft…',
+    Blocks_skipStep: 'Überspringen',
+    Blocks_stepInvalid: 'Prüfen Sie die Antworten in diesem Schritt, bevor Sie fortfahren.',
     Blocks_notifications: 'Benachrichtigungen',
     Blocks_skip: 'Zum Inhalt',
     Blocks_toc: 'Auf dieser Seite',

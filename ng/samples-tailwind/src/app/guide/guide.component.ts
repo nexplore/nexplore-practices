@@ -3,6 +3,8 @@ import { DOCUMENT } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
+    afterRenderEffect,
+    ElementRef,
     Component,
     computed,
     effect,
@@ -13,7 +15,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import {
     PUI_TABLE,
     PuiBreadcrumbComponent,
@@ -25,6 +27,7 @@ import {
     PuiContextMenuDirective,
     PuiFeedbackTriggerDirective,
     PuiIconComponent,
+    PuiSkipLinkComponent,
     PuiNotificationCenterComponent,
     PuiSheetComponent,
     PuiFormFieldComponent,
@@ -43,8 +46,9 @@ import {
     updateLayout,
 } from '@nexplore/practices-ui-tailwind';
 import { Appearance } from '../appearance';
-import { Feature, features } from './features';
+import { Feature, features, matchesFeature } from './features';
 import { GuideNavigationComponent } from './guide-navigation';
+import { Related } from './related';
 
 type Experience = 'touch' | 'desktop';
 
@@ -90,10 +94,13 @@ class GuideSession {
     imports: [
         PUI_TABLE,
         GuideNavigationComponent,
+        Related,
         PuiBreadcrumbComponent,
         PuiBreadcrumbItemComponent,
         FormField,
         RouterLink,
+        RouterOutlet,
+        PuiSkipLinkComponent,
         PuiCommandPaletteComponent,
         PuiFeedbackTriggerDirective,
         PuiIconComponent,
@@ -135,10 +142,15 @@ class GuideSession {
 export class GuideComponent {
     readonly angularVersion = VERSION.major;
     private readonly router = inject(Router);
+    readonly example = computed(() => {
+        const path = this.router.lastSuccessfulNavigation()?.finalUrl?.root.children.primary?.segments[0]?.path;
+        if (!path) return undefined;
+        return features.find((item) => item.route === `/${path}`) ?? { name: path, group: 'All', route: `/${path}`, demo: undefined, description: '' };
+    });
+    private readonly exampleTitle = viewChild<ElementRef<HTMLElement>>('exampleTitle');
     readonly appearance = inject(Appearance);
     private readonly root = inject(DOCUMENT).documentElement;
     private readonly view = inject(ChangeDetectorRef);
-    readonly transitions = new Map(features.map((item, index) => [item, `feature-${index}`]));
     private readonly toast = inject(PuiToastService);
     readonly mode = signal<Experience>(this.root.dataset.experience === 'desktop' ? 'desktop' : 'touch');
     readonly touch = computed(() => this.mode() === 'touch');
@@ -155,6 +167,8 @@ export class GuideComponent {
         All: 'collection',
         'Layout & typography': 'guide',
         'Form controls': 'edit',
+        'Form concepts': 'guide',
+        Actions: 'menu',
         Data: 'data',
         'Feedback & notifications': 'feedback',
         Navigation: 'navigation',
@@ -179,7 +193,7 @@ export class GuideComponent {
         const search = this.query().toLowerCase().trim();
         const source =
             group === 'Saved' ? this.saved() : features.filter((item) => group === 'All' || item.group === group);
-        return source.filter((item) => `${item.name} ${item.group} ${item.description}`.toLowerCase().includes(search));
+        return source.filter((item) => matchesFeature(item, search));
     });
     readonly rowId = (item: Feature) => item.name;
     readonly workspace = this.session.workspace;
@@ -208,6 +222,16 @@ export class GuideComponent {
     );
 
     constructor() {
+        afterRenderEffect(() => {
+            if (!this.example()) return;
+            const heading = this.exampleTitle()?.nativeElement;
+            heading?.focus({ preventScroll: true });
+            heading?.closest('.example')?.scrollTo(0, 0);
+            this.root.scrollTo(0, 0);
+        });
+        effect(() => {
+            if (this.example()) this.selected.set(null);
+        });
         effect(() => this.shell()?.core.activePane.set(this.pane()));
         effect(() => {
             this.root.dataset.experience = this.mode();
@@ -228,12 +252,20 @@ export class GuideComponent {
         }
     }
 
+    async showCollection(group: string) {
+        if (this.example() && !(await this.router.navigateByUrl('/'))) return;
+        this.group.set(group);
+        this.query.set('');
+        this.workspaceOpen.set(false);
+    }
+
+    async showWorkspace() {
+        if (this.example() && !(await this.router.navigateByUrl('/'))) return;
+        this.workspaceOpen.set(true);
+    }
+
     openFeature(item: Feature) {
-        if (item.route) {
-            void this.router.navigateByUrl(item.route);
-        } else {
-            this.inspect(item);
-        }
+        void this.router.navigateByUrl(item.route);
     }
 
     switchTo(mode: Experience) {
@@ -274,7 +306,8 @@ export class GuideComponent {
         this.selection.set([]);
     }
 
-    openDocument(item: Feature) {
+    async openDocument(item: Feature) {
+        if (this.example() && !(await this.router.navigateByUrl('/'))) return;
         const stack = tabStacks(this.workspace()).find((node) => node.tabs.some((tab) => tab.id === item.name));
         this.pane.set(stack?.id ?? 'reading');
         this.workspace.update((layout) =>

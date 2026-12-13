@@ -120,7 +120,7 @@ export class PuiShortcutDirective {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiSheetComponent],
     host: { class: 'pui-shortcut-help-dialog' },
-    template: `<pui-sheet [(open)]="open" side="end" titleKey="Practices.Blocks_help"
+    template: `<pui-sheet [(open)]="open" side="auto" titleKey="Practices.Blocks_help"
         ><h2>{{ label('Practices.Blocks_help') }}</h2>
         <dl>
             @for (entry of service.entries(); track entry) {

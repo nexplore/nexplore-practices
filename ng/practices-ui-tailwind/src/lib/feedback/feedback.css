@@ -11,9 +11,6 @@
     .pui-feedback-actions .pui-button:disabled {
         @apply bg-muted text-muted-foreground border-transparent shadow-none;
     }
-    .pui-feedback-body h2 {
-        @apply -mt-12 mb-4 me-12 text-xl font-medium min-h-10 flex items-center;
-    }
     .pui-feedback-body h3 {
         @apply text-base font-medium;
     }
@@ -68,7 +65,7 @@
         @apply whitespace-pre-wrap text-sm;
     }
     .pui-feedback-actions {
-        @apply grid gap-3 sticky bottom-0 bg-surface py-2;
+        @apply grid w-full gap-stack-gap;
     }
     .pui-feedback-context small {
         @apply text-muted-foreground max-h-24 overflow-auto;

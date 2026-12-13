@@ -10,8 +10,11 @@ import { injectLabel } from '../labels/labels';
     template: ` <button type="button" (click)="open.set(true)" [attr.aria-expanded]="open()">
             {{ label('Practices.Blocks_notifications') }} ({{ unread() }})
         </button>
-        <pui-sheet [(open)]="open" side="end" titleKey="Practices.Blocks_notifications"
-            ><button type="button" (click)="clear()">{{ label('Practices.Blocks_clear') }}</button>
+        <pui-sheet [(open)]="open" side="auto" titleKey="Practices.Blocks_notifications"
+            ><h2 slot="title" class="m-0">{{ label('Practices.Blocks_notifications') }}</h2>
+            @if (groups().length) {
+                <button slot="actions" type="button" (click)="clear()">{{ label('Practices.Blocks_clear') }}</button>
+            }
             @for (group of groups(); track group[0]) {
                 <h3>{{ label(group[0]) }}</h3>
                 @for (item of group[1]; track item.id) {

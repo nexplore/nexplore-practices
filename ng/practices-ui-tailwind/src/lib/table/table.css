@@ -2,12 +2,14 @@
 @layer components {
     .pui-table,
     .pui-grid-table {
-        @apply relative block;
+        @apply relative block min-w-0;
         font-size: var(--text-size-base);
     }
     .pui-table__scroll,
     .pui-grid-table__scroll {
         @apply overflow-auto rounded-surface-md bg-surface border border-border;
+        max-block-size: var(--table-max-height, min(60dvh, 36rem));
+        isolation: isolate;
         container-type: inline-size;
     }
     .pui-table[data-busy] .pui-table__body,
@@ -25,7 +27,8 @@
     .pui-table__caption {
         @apply text-foreground bg-surface px-cell-x py-4 caption-top text-left text-base font-semibold;
     }
-    .pui-table__head {
+    .pui-table__head,
+    .pui-grid-table__head:not(.pui-grid-table__head--hidden) {
         @apply z-sticky bg-surface sticky top-0;
     }
 
@@ -41,9 +44,6 @@
     .pui-grid-table__detail-row,
     .pui-grid-table__state-row {
         @apply col-span-full grid grid-cols-subgrid;
-    }
-    .pui-grid-table__head {
-        @apply z-sticky bg-surface sticky top-0;
     }
     .pui-grid-table__head--hidden {
         @apply sr-only;

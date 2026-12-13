@@ -22,14 +22,15 @@
         display: contents;
     }
     .pui-sheet > dialog {
-        @apply bg-surface text-foreground p-5;
+        @apply bg-surface text-foreground;
+        padding: var(--sheet-padding, 1.25rem);
         box-shadow: var(--elevation-overlay);
         position: fixed;
         inset: auto;
         margin: 0;
         overflow: auto;
         max-inline-size: 100%;
-        max-block-size: 100%;
+        max-block-size: var(--pui-visible-height, 100dvh);
     }
     .pui-sheet > dialog::backdrop {
         background: color-mix(in srgb, var(--primitive-neutral-950) 42%, transparent);
@@ -41,10 +42,58 @@
     .pui-sheet > dialog > .pui-snap + button {
         @apply sticky top-0 z-1 grid place-items-center size-12 rounded-full hover:bg-muted ms-auto -mt-12 -me-3;
     }
+    .pui-sheet-content {
+        display: contents;
+    }
+    .pui-sheet-title:empty,
+    .pui-sheet-actions:empty {
+        display: none;
+    }
+    .pui-sheet[data-inline='false'] > dialog[open]:has(> :is(.pui-sheet-actions, .pui-sheet-title):not(:empty)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        overflow: auto;
+    }
+    .pui-sheet > dialog > .pui-snap {
+        grid-area: 1 / 1 / 2 / -1;
+    }
+    .pui-sheet[data-inline='false'] > dialog[open]:has(> :is(.pui-sheet-actions, .pui-sheet-title):not(:empty)) > .pui-sheet-close {
+        grid-area: 2 / 2;
+        margin: 0;
+        padding: 0;
+        align-self: center;
+    }
+    .pui-sheet-title {
+        grid-area: 2 / 1;
+        align-self: center;
+        overflow-wrap: anywhere;
+    }
+    .pui-sheet[data-inline='false'] > dialog:has(> :is(.pui-sheet-actions, .pui-sheet-title):not(:empty)) > .pui-sheet-content {
+        display: block;
+        grid-area: 3 / 1 / 4 / -1;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: var(--sheet-body-inset, var(--space-stack-gap));
+        margin-inline: calc(-1 * var(--sheet-body-inset, var(--space-stack-gap)));
+    }
+    .pui-sheet-actions:not(:empty) {
+        grid-area: 4 / 1 / 5 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: var(--sheet-actions-align, flex-end);
+        gap: var(--sheet-actions-gap, var(--space-stack-gap));
+        padding-block-start: var(--space-stack-gap);
+        border-block-start: 1px solid var(--border);
+    }
+    .pui-sheet[data-side='bottom'] > dialog > .pui-sheet-actions > button {
+        flex: 1 1 auto;
+    }
     .pui-sheet:is([data-side='start'], [data-side='end']) > dialog {
-        inset-block: 0;
-        block-size: 100%;
-        inline-size: min(90%, var(--container-compact));
+        inset-block-start: var(--pui-visible-top, 0px);
+        block-size: var(--pui-visible-height, 100dvh);
+        inline-size: min(90%, var(--sheet-drawer-width, var(--container-compact)));
     }
     .pui-sheet[data-side='start'] > dialog {
         inset-inline-start: 0;
@@ -57,15 +106,23 @@
         inset-inline: 0;
     }
     .pui-sheet[data-side='top'] > dialog {
-        inset-block-start: 0;
+        inset-block-start: var(--pui-visible-top, 0px);
     }
     .pui-sheet[data-side='bottom'] > dialog {
         @apply rounded-t-surface-lg;
-        inset-block-end: 0;
-        padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
+        inset-block-end: calc(100% - var(--pui-visible-height, 100dvh) - var(--pui-visible-top, 0px));
+        padding-block-end: max(var(--sheet-padding, 1.25rem), env(safe-area-inset-bottom));
+    }
+    .pui-sheet[data-interaction='touch'][data-inline='false'] > dialog {
+        --size-touch-min: max(2.75rem, var(--sheet-touch-target, 3rem));
+    }
+    .pui-sheet[data-interaction='touch'][data-inline='false'] > dialog > button:not(.pui-snap):first-of-type {
+        min-block-size: var(--size-touch-min);
+        min-inline-size: var(--size-touch-min);
     }
     .pui-sheet[data-inline='true'] > dialog {
         position: static;
+        max-block-size: 100%;
         inline-size: auto;
         block-size: auto;
         padding: 0;

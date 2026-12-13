@@ -1,6 +1,7 @@
+@if (portal) {
 <pui-skip-link href="#nav">Direkt zur Navigation</pui-skip-link>
 <pui-skip-link href="#main">Direkt zum Inhalt</pui-skip-link>
-<pui-shell [stickyBreadcrumbs]="true" [autofocusContentOnRouterNavigation]="true">
+<pui-shell [hideBreadcrumbs]="true" [autofocusContentOnRouterNavigation]="true">
     <pui-header
         puiHeader
         [(openSideNav)]="openSideNav"
@@ -33,22 +34,19 @@
         <button id="nav" type="button" puiHeaderMainMenuItem [isSmall]="false" (click)="onClickMainMenu()">
             Components
         </button>
-        <a puiHeaderMainMenuItem [isIcon]="true" [isSmall]="false" [withAnimation]="false">
-            <pui-icon name="search" size="s" />
-        </a>
     </pui-header>
 
-    <main id="main" class="mt-4 min-w-0 focus:outline-hidden sm:mt-8" tabindex="-1">
-        <a routerLink="/" class="mb-4 inline-flex min-h-11 items-center gap-2">
+    <main id="main" class="flex min-w-0 flex-col items-start gap-stack-gap py-section-gap focus:outline-hidden" tabindex="-1">
+        <a routerLink="/" class="inline-flex min-h-11 items-center gap-stack-gap">
             <pui-icon name="arrow-left" /> Components
         </a>
-        <h1 class="sr-only">{{ title$ | async }}</h1>
-        <router-outlet puiGlobalDirtyGuard></router-outlet>
+        <h1 class="m-0">{{ title$ | async }}</h1>
+        <p>This example replaces the guide layout with a portal header, side menu and footer.</p>
+        <app-related route="/portal-shell" />
     </main>
     <pui-footer puiFooter>
-        <span puiFooterCopyright>© Nexplore</span>
-        <a puiFooterMenuItem routerLink="/form-elements">Form Elements</a>
-        <a puiFooterMenuItem routerLink="/expansion-panels">Expansion Panels</a>
+        <span puiFooterCopyright>Practices UI · Portal shell example</span>
+        <a puiFooterMenuItem routerLink="/">Back to component guide</a>
     </pui-footer>
 </pui-shell>
 
@@ -82,6 +80,10 @@
         <span puiFooterCopyright>© Nexplore</span>
     </pui-sidenav-footer>
 </ng-template>
+
+} @else {
+    <app-guide />
+}
 
 @if (!overrideStatusHub) {
     <pui-status-hub></pui-status-hub>

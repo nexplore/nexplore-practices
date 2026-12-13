@@ -65,6 +65,8 @@
     --radius-size-surface-lg: 1.5rem;
     --button-radius: 1rem;
     --field-radius: 0.875rem;
+    --choice-size: 1.375rem;
+    --choice-radius: 0.4375rem;
     --font-family-sans:
         'Buenos Aires', 'Avenir Next', Avenir, 'Century Gothic', system-ui, -apple-system, 'Segoe UI', Roboto,
         'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';

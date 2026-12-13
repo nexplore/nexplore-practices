@@ -151,7 +151,6 @@ export class PuiCalendarPickerInputDirective implements OnInit {
         this._formFieldService.setIcon({
             component: PuiIconComponent,
             inputs: { name: 'calendar', size: 'fit' },
-            className: 'pui-calendar-trigger',
             fill: true,
             clickable: !this._calendarPicker.disableCalendar(),
             invert: true,

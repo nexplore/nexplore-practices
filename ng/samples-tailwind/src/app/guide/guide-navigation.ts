@@ -8,7 +8,7 @@ import {
     PuiNavListDirective,
     PuiSheetComponent,
 } from '@nexplore/practices-ui-tailwind';
-import { Feature, features } from './features';
+import { Feature, features, matchesFeature } from './features';
 
 @Component({
     selector: 'app-guide-navigation',
@@ -35,17 +35,24 @@ import { Feature, features } from './features';
             <h2><button routerLink="/" (click)="open.set(false); home.emit()">Components</button></h2>
             <nav puiNavList aria-label="Feature navigation">
                 <input type="search" aria-label="Find a feature" placeholder="Find a feature" [formField]="search" />
-                <pui-nav-group [open]="true" [hidden]="!!term()">
-                    <span puiNavHeading>Collections</span>
+                @if (!term()) {
                     @for (section of sections; track section.name) {
-                        <pui-nav-group [open]="$first">
+                        <pui-nav-group>
                             <span puiNavHeading>{{ section.name }}</span>
                             <small puiNavHeading>{{ section.items.length }}</small>
-                            <ng-container *ngTemplateOutlet="rows; context: { $implicit: section.items }" />
+                            @for (family of section.families; track family.name) {
+                                @if (family.name) {
+                                    <pui-nav-group>
+                                        <span puiNavHeading>{{ family.name }}</span>
+                                        <ng-container *ngTemplateOutlet="rows; context: { $implicit: family.items }" />
+                                    </pui-nav-group>
+                                } @else {
+                                    <ng-container *ngTemplateOutlet="rows; context: { $implicit: family.items }" />
+                                }
+                            }
                         </pui-nav-group>
                     }
-                </pui-nav-group>
-                @if (term()) {
+                } @else {
                     @for (section of matches(); track section.name) {
                         <h3>{{ section.name }}</h3>
                         <ng-container *ngTemplateOutlet="rows; context: { $implicit: section.items }" />
@@ -56,8 +63,17 @@ import { Feature, features } from './features';
                 <ng-template #rows let-items>
                     @for (item of items; track item.name) {
                         <div puiNavRow>
-                            <button puiNavItem (click)="open.set(false); chosen.emit(item)">
-                                {{ item.name }}
+                            <button
+                                puiNavItem
+                                [attr.aria-label]="item.name"
+                                (click)="open.set(false); chosen.emit(item)"
+                            >
+                                <span
+                                    >{{ item.name }}
+                                    @if (item.parts?.length) {
+                                        <small class="block text-xs">{{ item.parts.join(' · ') }}</small>
+                                    }
+                                </span>
                             </button>
                             <button
                                 [attr.aria-label]="'Save ' + item.name"
@@ -123,15 +139,19 @@ export class GuideNavigationComponent {
     readonly query = signal('');
     readonly search = form(this.query);
     readonly term = computed(() => this.query().trim().toLowerCase());
-    readonly sections = Array.from(new Set(features.map((item) => item.group)), (name) => ({
-        name,
-        items: features.filter((item) => item.group === name),
-    }));
+    readonly sections = Array.from(new Set(features.map((item) => item.group)), (name) => {
+        const items = features.filter((item) => item.group === name);
+        const families = Array.from(new Set(items.map((item) => item.family)), (family) => ({
+            name: family,
+            items: items.filter((item) => item.family === family),
+        }));
+        return { name, items, families };
+    });
     readonly matches = computed(() =>
         this.sections
             .map(({ name, items }) => ({
                 name,
-                items: items.filter((item) => `${name} ${item.name}`.toLowerCase().includes(this.term())),
+                items: items.filter((item) => matchesFeature(item, this.term())),
             }))
             .filter((section) => section.items.length),
     );

@@ -1,7 +1,7 @@
 @if (!isReadonly()) {
     <label
         class="inline-flex align-middle antialiased"
-        [class.mr-9]="!inline()"
+        [class.min-h-touch-min]="!inline()"
         [class.cursor-default]="disabled()"
         [class.cursor-pointer]="!disabled()"
         [class.items-start]="alignLabelStart()"
@@ -9,7 +9,7 @@
         [for]="id"
     >
         <div
-            class="relative box-content inline-block h-7 w-7"
+            class="relative box-content inline-block size-choice"
             [class.-ml-control-inset]="!inline()"
             [class.p-control-inset]="!inline()"
             [style.height.px]="size() ?? null"
@@ -32,19 +32,19 @@
                 [attr.tabindex]="tabIndex() ?? null"
             />
             <div
-                class="absolute box-border inline-block h-7 w-7 rounded-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
+                class="absolute box-border inline-block size-choice rounded-choice peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
                 [style.height.px]="size() ?? null"
                 [style.width.px]="size() ?? null"
             >
                 <div
-                    class="absolute left-0 top-0 box-border h-full w-full rounded-sm border"
+                    class="absolute left-0 top-0 box-border h-full w-full rounded-choice border"
                     [class.border-destructive]="displayAsInvalid()"
                     [class.border-border-muted]="!displayAsInvalid()"
                     [class.bg-muted]="disabled()"
                     [class.opacity-50]="disabled()"
                 ></div>
                 @if (checked() || indeterminate()) {
-                    <div class="absolute inset-0 grid place-items-center rounded-sm bg-primary text-primary-foreground" [class.opacity-50]="disabled()">
+                    <div class="absolute inset-0 grid place-items-center rounded-choice bg-primary text-primary-foreground" [class.opacity-50]="disabled()">
                         <pui-icon class="size-4/5" [name]="checked() ? 'check' : 'minus'" />
                     </div>
                 }
