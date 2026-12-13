@@ -210,7 +210,7 @@ const examples: PuiMetaRoute[] = [
 ];
 
 export const APP_ROUTES: PuiMetaRoute[] = [
-    { path: 'examples', pathMatch: 'full', redirectTo: '/?view=examples' },
+    { path: 'examples', pathMatch: 'full', redirectTo: '/' },
     {path: '', pathMatch: 'full', title: 'Component guide', loadComponent: () => import('./guide/guide.component').then(module => module.GuideComponent)},
     {path: '', component: AppComponent, children: examples},
 ];

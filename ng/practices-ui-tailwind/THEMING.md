@@ -99,3 +99,6 @@ attribute selectors, raise the specificity and skip Tailwind, so consumer utilit
 2. Add the semantic (Layer 2) or component (Layer 3) variable to `:root` and `.dark, [data-theme='dark']` in `theme.css`; add it to `theme-ktbe.css` / `theme-nexplore.css` only where their value differs.
 3. Expose it in `@theme inline` (or `@utility` in `utilities.css` for z-index/duration utilities).
 4. Run `nx lint practices-ui-tailwind`, `nx test practices-ui-tailwind`, and `nx run practices-ui-tailwind:test-schematics` to verify tokens, CSS layers, and theme parity.
+## Shape and density
+
+Use `--field-radius` and `--field-edge-width` for inputs and selects, `--button-radius` for actions, and `--radius-size-surface-md` for cards. The KTBE theme pairs square fields and flat panels with pill buttons. Nexplore uses softer corners and elevated panels. Set `--font-family-sans` in the theme and load the font in the application. Touch and desktop adjust spacing and target sizes without replacing those shapes.

@@ -4,11 +4,11 @@
             [saved]="saved()"
             (home)="group.set('All'); query.set(''); workspaceOpen.set(false)"
             (bookmark)="toggle($event)"
-            (chosen)="openDocument($event)"
+            (chosen)="openFeature($event)"
         />
         <a class="brand" routerLink="/" (click)="group.set('All'); query.set(''); workspaceOpen.set(false)"
             ><pui-icon name="guide" /><span class="brand-name">Practices UI</span
-            ><span class="compact-title" role="heading" aria-level="1">Field guide</span></a
+            ><span class="compact-title" role="heading" aria-level="1">Components</span></a
         >
         <span class="layout-label">Demo layout</span>
         <div class="mode" role="group" aria-label="Demo layout">
@@ -51,23 +51,17 @@
     </div>
 </header>
 <main class="frame">
-    @if (!workspaceOpen()) {
-        <div class="catalog-bar">
-            <a routerLink="/" [attr.aria-current]="!examples() ? 'page' : null">Field guide</a>
-            <a routerLink="/" [queryParams]="{view: 'examples'}" [attr.aria-current]="examples() ? 'page' : null">Examples</a>
-            <small>Angular {{ angularVersion }} · Tailwind CSS 4</small>
-        </div>
-    }
     @if (touch() && !workspaceOpen()) {
         <section class="cover">
             <div>
-                <h1>@if (examples()) { Examples } @else { Field <em>guide</em> }</h1>
+                <h1>Component library</h1>
+                <p>Angular {{ angularVersion }} · Tailwind CSS 4</p>
             </div>
         </section>
     }
     <div class="body">
         <nav aria-label="Collections">
-            @for (category of groups(); track category) {
+            @for (category of groups; track category) {
                 <button
                     [attr.aria-pressed]="!workspaceOpen() && group() === category"
                     (click)="group.set(category); workspaceOpen.set(false); query.set('')"
@@ -95,7 +89,7 @@
             }
             <div class="tools">
                 @if (!touch() || workspaceOpen()) {
-                    <h1>{{ workspaceOpen() ? 'Workspace' : group() === 'All' ? (examples() ? 'Examples' : 'Feature index') : group() }}</h1>
+                    <h1>{{ workspaceOpen() ? 'Workspace' : group() === 'All' ? 'Component library' : group() }}</h1>
                     @if (!workspaceOpen()) {
                         <span role="status">
                             @if (selection().length) {
@@ -118,7 +112,7 @@
                 @if (!workspaceOpen()) {
                     <span class="filter pui-select-trigger">
                         <select aria-label="Collection" [formField]="collection">
-                            @for (category of groups(); track category) {
+                            @for (category of groups; track category) {
                                 <option [value]="category">{{ category === 'All' ? 'All groups' : category }}</option>
                             }
                         </select>
@@ -197,20 +191,22 @@
                                         <button class="primary" (click)="openDocument(item)">Open in workspace</button>
                                         <button (click)="swipe.side.set(null)">Cancel</button>
                                     } @else {
-                                        @if (examples() && item.route) {
+                                        @if (item.route) {
                                             <a class="feature" [routerLink]="item.route">
-                                                <span><strong>{{ item.name }}</strong><small>{{ item.description }}</small></span>
-                                                <pui-icon name="arrow-right" />
+                                                <strong>{{ item.name }}</strong>
+                                                <pui-icon name="chevron-right" />
+                                                <small>{{ item.description }}</small>
                                             </a>
+                                            <button class="details" [attr.aria-label]="'Details for ' + item.name" (click)="inspect(item)">
+                                                <pui-icon name="info" />
+                                            </button>
                                         } @else {
-                                        <button class="feature" (click)="inspect(item)">
-                                            <span
-                                                ><strong [style.view-transition-name]="transitions.get(item)">{{
-                                                    item.name
-                                                }}</strong
-                                                ><small>{{ item.description }}</small></span
-                                            >
-                                        </button>
+                                            <button class="feature" (click)="inspect(item)">
+                                                <span>
+                                                    <strong [style.view-transition-name]="transitions.get(item)">{{ item.name }}</strong>
+                                                    <small>{{ item.description }}</small>
+                                                </span>
+                                            </button>
                                         }
                                         <button
                                             class="save"
@@ -319,7 +315,7 @@
                         [resizable]="!stacked"
                     >
                         <ng-template puiCell let-item [puiCellOf]="visible()">
-                            @if (examples() && item.route) {
+                            @if (item.route) {
                                 <a class="feature" [routerLink]="item.route" [puiContextMenu]="menu" (click)="$event.stopPropagation()">{{ item.name }} <pui-icon name="arrow-right" /></a>
                             } @else {
                             <button

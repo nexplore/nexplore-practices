@@ -13,8 +13,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
     PUI_TABLE,
     PuiBreadcrumbComponent,
@@ -72,7 +71,6 @@ function initialWorkspace(): WorkspaceLayout {
 
 @Injectable({ providedIn: 'root' })
 class GuideSession {
-    examples = false;
     readonly compact = signal(true);
     readonly saved = signal<Feature[]>([]);
     readonly notes = signal<Record<string, string>>({});
@@ -136,9 +134,7 @@ class GuideSession {
 })
 export class GuideComponent {
     readonly angularVersion = VERSION.major;
-    private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
-    readonly examples = computed(() => this.params().get('view') === 'examples');
-    readonly catalog = computed(() => this.examples() ? features.filter(item => item.route) : features);
+    private readonly router = inject(Router);
     readonly appearance = inject(Appearance);
     private readonly root = inject(DOCUMENT).documentElement;
     private readonly view = inject(ChangeDetectorRef);
@@ -146,7 +142,7 @@ export class GuideComponent {
     private readonly toast = inject(PuiToastService);
     readonly mode = signal<Experience>(this.root.dataset.experience === 'desktop' ? 'desktop' : 'touch');
     readonly touch = computed(() => this.mode() === 'touch');
-    readonly summaries = signal(false);
+    readonly summaries = signal(true);
     private readonly session = inject(GuideSession);
     readonly compact = this.session.compact;
     readonly query = this.session.query;
@@ -154,9 +150,18 @@ export class GuideComponent {
     readonly search = form(this.query);
     readonly group = this.session.group;
     readonly collection = form(this.group);
-    readonly groups = computed(() => ['All', ...new Set(this.catalog().map((item) => item.group)), 'Saved']);
+    readonly groups = ['All', ...new Set(features.map((item) => item.group)), 'Saved'];
     readonly groupIcons: Record<string, string> = {
-        All: 'collection', Data: 'data', Desktop: 'workspace', Navigation: 'navigation', Mobile: 'mobile', Basics: 'file', Saved: 'bookmark',
+        All: 'collection',
+        'Layout & typography': 'guide',
+        'Form controls': 'edit',
+        Data: 'data',
+        'Feedback & notifications': 'feedback',
+        Navigation: 'navigation',
+        Desktop: 'workspace',
+        Mobile: 'mobile',
+        Other: 'file',
+        Saved: 'bookmark',
     };
     readonly saved = this.session.saved;
     readonly selected = signal<Feature | null>(null);
@@ -173,25 +178,24 @@ export class GuideComponent {
         const group = this.group();
         const search = this.query().toLowerCase().trim();
         const source =
-            group === 'Saved' ? this.saved().filter(item => !this.examples() || item.route) : this.catalog().filter((item) => group === 'All' || item.group === group);
+            group === 'Saved' ? this.saved() : features.filter((item) => group === 'All' || item.group === group);
         return source.filter((item) => `${item.name} ${item.group} ${item.description}`.toLowerCase().includes(search));
     });
     readonly rowId = (item: Feature) => item.name;
     readonly workspace = this.session.workspace;
     readonly resultCount = computed(() => {
         const count = this.visible().length;
-        const noun = this.examples() ? 'example' : 'feature';
-        return `${count} ${noun}${count === 1 ? '' : 's'}`;
+        return `${count} feature${count === 1 ? '' : 's'}`;
     });
     readonly byName = new Map(features.map((item) => [item.name, item]));
     readonly workspaceOpen = signal(false);
     private readonly shell = viewChild(PuiWorkspaceShellComponent);
     private readonly pane = signal('reading');
     readonly counts = computed(() => new Map(
-        this.groups().map((group) => [group, this.catalog().filter((item) => group === 'All' || (group === 'Saved' ? this.saved().includes(item) : item.group === group)).length]),
+        this.groups.map((group) => [group, features.filter((item) => group === 'All' || (group === 'Saved' ? this.saved().includes(item) : item.group === group)).length]),
     ));
     readonly sections = computed(() =>
-        this.groups()
+        this.groups
             .slice(1, -1)
             .map((group) => ({ group, items: this.visible().filter((item) => item.group === group) }))
             .filter((section) => section.items.length),
@@ -204,15 +208,6 @@ export class GuideComponent {
     );
 
     constructor() {
-        effect(() => {
-            const examples = this.examples();
-            if (examples === this.session.examples) return;
-            this.session.examples = examples;
-            this.group.set('All');
-            this.query.set('');
-            this.selection.set([]);
-            this.workspaceOpen.set(false);
-        });
         effect(() => this.shell()?.core.activePane.set(this.pane()));
         effect(() => {
             this.root.dataset.experience = this.mode();
@@ -228,8 +223,16 @@ export class GuideComponent {
                 id: feature.name,
                 label: feature.name,
                 group: feature.group,
-                run: () => this.inspect(feature),
+                run: () => this.openFeature(feature),
             });
+        }
+    }
+
+    openFeature(item: Feature) {
+        if (item.route) {
+            void this.router.navigateByUrl(item.route);
+        } else {
+            this.inspect(item);
         }
     }
 

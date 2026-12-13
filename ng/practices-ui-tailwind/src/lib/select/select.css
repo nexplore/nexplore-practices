@@ -5,7 +5,8 @@
         grid-template-columns: minmax(0, 1fr);
     }
     .pui-select-trigger > select {
-        @apply bg-surface text-foreground min-h-touch-min cursor-pointer rounded-button text-sm;
+        @apply bg-surface text-foreground min-h-touch-min cursor-pointer rounded-field text-sm;
+        border-bottom: var(--field-edge-width) solid var(--input);
         appearance: none;
         @apply ps-3.5 pe-10 inset-ring-1 inset-ring-border;
         text-overflow: ellipsis;
@@ -31,7 +32,8 @@
         appearance: base-select;
     }
     select.pui-select {
-        @apply bg-surface disabled:bg-muted h-control border-l-control-invalid pr-control text-foreground border-input flex w-full cursor-pointer items-center border border-solid pl-6;
+        @apply bg-surface disabled:bg-muted rounded-field h-control border-l-control-invalid pr-control text-foreground border-input flex w-full cursor-pointer items-center border border-solid pl-6;
+        border-bottom-width: max(1px, var(--field-edge-width));
     }
     select.pui-select[data-invalid='true'] {
         @apply border-destructive;

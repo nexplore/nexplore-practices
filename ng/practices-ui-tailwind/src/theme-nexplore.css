@@ -61,6 +61,10 @@
     --button-primary-foreground: var(--primary-foreground);
     --button-primary-border: var(--primary);
 
+    --radius-size-surface-md: 1.125rem;
+    --radius-size-surface-lg: 1.5rem;
+    --button-radius: 1rem;
+    --field-radius: 0.875rem;
     --font-family-sans:
         'Buenos Aires', 'Avenir Next', Avenir, 'Century Gothic', system-ui, -apple-system, 'Segoe UI', Roboto,
         'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
@@ -88,53 +92,43 @@
 /* derived: guide defines no dark UI */
 .dark,
 [data-theme='dark'] {
-    --primitive-neutral-200: #c7beff;
-    --primitive-neutral-300: #aca6e6;
-    --primitive-neutral-400: #817bc3;
-    --primitive-neutral-600: #514b97;
-    --primitive-neutral-700: #453e9a;
-    --primitive-neutral-800: #342e87;
-    --primitive-neutral-900: #171358;
-    --primitive-neutral-alpha-92: rgba(229, 224, 255, 0.92);
-    --primitive-secondary-50: #352052;
-    --primitive-destructive-500: #ff89a5;
+    --primitive-neutral-100: #eeedf6;
+    --primitive-neutral-200: #d5d4e3;
+    --primitive-neutral-300: #b9b8cb;
+    --primitive-neutral-400: #a09fb6;
+    --primitive-neutral-600: #56566e;
+    --primitive-neutral-700: #404055;
+    --primitive-neutral-800: #2c2c40;
+    --primitive-neutral-900: #202032;
+    --primitive-neutral-950: #13131f;
+    --primitive-brand-400: #ff9964;
+    --primitive-destructive-400: #ffadbf;
+    --primitive-destructive-500: #ffc1ce;
+    --primitive-success-400: #87edb0;
+    --primitive-neutral-alpha-92: rgba(238, 238, 238, 0.92);
+    --primitive-secondary-300: #bcb6ff;
+    --primitive-secondary-100: #393754;
 
-    --background: var(--primitive-neutral-900);
-    --foreground: var(--primitive-neutral-0);
-    --surface: var(--primitive-secondary-500);
+    --foreground: var(--primitive-neutral-100);
     --surface-foreground: var(--foreground);
-    --surface-subtle: var(--primitive-neutral-900);
     --surface-hover: var(--primitive-neutral-800);
-    --surface-inverse: var(--primitive-secondary-300);
-    --surface-inverse-foreground: var(--primitive-secondary-500);
-    --surface-inverse-hover: var(--primitive-secondary-200);
-    --surface-inverse-overlay: var(--primitive-neutral-alpha-92);
+    --surface-inverse: var(--primitive-neutral-100);
+    --surface-inverse-hover: var(--primitive-neutral-200);
     --primary: var(--primitive-secondary-300);
-    --primary-foreground: var(--primitive-secondary-500);
+    --primary-foreground: var(--primitive-neutral-950);
     --primary-hover: var(--primitive-neutral-200);
     --secondary: var(--surface-hover);
     --secondary-foreground: var(--foreground);
     --secondary-hover: var(--primitive-neutral-700);
-    --secondary-subtle: var(--primitive-secondary-50);
-    --secondary-tint: var(--secondary-subtle);
+    --secondary-subtle: var(--surface);
+    --secondary-tint: var(--surface-hover);
     --accent: var(--surface-hover);
-    --accent-foreground: var(--foreground);
-    --accent-strong: var(--secondary-hover);
-    --muted: var(--surface-subtle);
-    --muted-foreground: var(--primitive-secondary-300);
-    --muted-foreground-subtle: var(--primitive-neutral-200);
-    --muted-foreground-solid: var(--muted-foreground);
-    --destructive-foreground: var(--primitive-neutral-950);
-    --destructive-hover: var(--primitive-destructive-500);
-    --border: var(--primitive-neutral-600);
-    --border-subtle: var(--surface-hover);
-    --border-muted: var(--primitive-neutral-300);
-    --border-strong: var(--primitive-secondary-300);
-    --input: var(--foreground);
-    --input-placeholder: var(--muted-foreground);
-    --input-background: var(--surface-subtle);
-    --input-disabled: var(--surface-hover);
-    --ring: var(--primitive-brand-500);
+    --accent-strong: var(--primitive-secondary-100);
+    --muted-foreground-subtle: var(--primitive-neutral-400);
+    --muted-foreground-solid: var(--primitive-neutral-400);
+    --input: var(--primitive-neutral-400);
+    --input-placeholder: var(--primitive-neutral-400);
+    --ring: var(--primitive-brand-400);
     --button-primary: var(--primary);
     --button-primary-foreground: var(--primary-foreground);
     --button-primary-border: var(--primary);

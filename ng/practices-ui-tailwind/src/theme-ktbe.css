@@ -46,6 +46,10 @@
     --radius-size-surface-sm: 0;
     --radius-size-surface-md: 0;
     --radius-size-surface-lg: 0;
+    --font-family-sans: 'Roboto', Arial, sans-serif;
+    --elevation-control: none;
+    --elevation-panel: none;
+    --field-edge-width: 2px;
 
     --button-primary: var(--surface-inverse-overlay);
     --button-radius: calc(infinity * 1px);
@@ -57,30 +61,23 @@
 
 .dark,
 [data-theme='dark'] {
-    /* Restore dark values of tokens this theme overrides in :root */
-    --foreground: var(--primitive-neutral-100);
-    --secondary-hover: var(--primitive-neutral-600);
-    --secondary-tint: var(--primitive-neutral-800);
-    --button-primary: var(--primary);
+    --primitive-neutral-100: #f0eeec;
+    --primitive-neutral-200: #dedbd8;
+    --primitive-neutral-300: #bfbcb9;
+    --primitive-neutral-400: #a6a3a0;
+    --primitive-neutral-600: #62605f;
+    --primitive-neutral-700: #484747;
+    --primitive-neutral-800: #343333;
+    --primitive-neutral-900: #262525;
+    --primitive-neutral-950: #171616;
+    --primitive-brand-400: #ff8985;
+    --primitive-destructive-400: #ffa48c;
+    --primitive-destructive-500: #ffbaa8;
+    --primitive-success-400: #94ce78;
+    --primitive-neutral-alpha-92: rgba(238, 238, 238, 0.92);
 
-    --surface: var(--primitive-neutral-700);
-    --surface-subtle: var(--primitive-neutral-900);
-    --surface-hover: var(--primitive-neutral-800);
-    --primary-foreground: var(--primitive-neutral-0);
-    --secondary: var(--primitive-neutral-800);
-    --secondary-subtle: var(--primitive-neutral-900);
-    --accent: var(--primitive-neutral-900);
-    --accent-strong: var(--primitive-neutral-800);
-    --muted: var(--primitive-neutral-900);
-    --muted-foreground: var(--primitive-neutral-200);
-    --muted-foreground-subtle: var(--primitive-neutral-300);
-    --muted-foreground-solid: var(--primitive-neutral-300);
-    --destructive-foreground: var(--primitive-neutral-0);
-    --border: var(--primitive-neutral-800);
-    --border-subtle: var(--primitive-neutral-900);
-    --border-muted: var(--primitive-neutral-400);
-    --input: var(--primitive-neutral-300);
-    --input-placeholder: var(--primitive-neutral-300);
-    --input-background: var(--primitive-neutral-700);
-    --input-disabled: var(--primitive-neutral-900);
+    --foreground: var(--primitive-neutral-100);
+    --secondary-hover: var(--primitive-neutral-700);
+    --secondary-tint: var(--surface-hover);
+    --button-primary: var(--primary);
 }

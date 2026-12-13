@@ -39,8 +39,8 @@
     </pui-header>
 
     <main id="main" class="mt-4 min-w-0 focus:outline-hidden sm:mt-8" tabindex="-1">
-        <a routerLink="/" [queryParams]="{view: 'examples'}" class="mb-4 inline-flex min-h-11 items-center gap-2">
-            <pui-icon name="arrow-left" /> All examples
+        <a routerLink="/" class="mb-4 inline-flex min-h-11 items-center gap-2">
+            <pui-icon name="arrow-left" /> Components
         </a>
         <h1 class="sr-only">{{ title$ | async }}</h1>
         <router-outlet puiGlobalDirtyGuard></router-outlet>

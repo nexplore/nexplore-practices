@@ -1,7 +1,8 @@
 /* Input and textarea: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-input {
-        @apply bg-surface disabled:bg-muted scrollbar-thin rounded-button pr-control text-foreground placeholder:text-muted-foreground border-input w-full border border-solid pl-4;
+        @apply bg-surface disabled:bg-muted scrollbar-thin rounded-field pr-control text-foreground placeholder:text-muted-foreground border-input w-full border border-solid pl-4;
+        border-bottom-width: max(1px, var(--field-edge-width));
     }
     input.pui-input {
         @apply h-control;

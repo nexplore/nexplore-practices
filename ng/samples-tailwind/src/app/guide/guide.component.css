@@ -1,8 +1,6 @@
 @layer components {
     .cover h1 {
-        font:
-            normal clamp(2.5rem, 5cqi, 4.5rem)/1 Georgia,
-            serif;
+        font: 500 clamp(2.5rem, 5cqi, 4.5rem)/1 var(--font-family-sans);
         letter-spacing: -0.065em;
         margin: 0;
     }
@@ -11,15 +9,14 @@
         min-width: 0;
     }
     nav {
-        overflow: auto;
+        flex-wrap: wrap;
         padding: 0.5rem 0.2rem;
         gap: 0.25rem;
         margin-block: 1rem 0.5rem;
-        scrollbar-width: thin;
     }
     nav button {
         border-radius: 99px;
-        padding-inline: 1.25rem;
+        padding-inline: 0.85rem;
         color: var(--muted-foreground);
     }
     nav button[aria-pressed='true'],
@@ -37,7 +34,8 @@
         padding-block: 0.5rem 1.25rem;
     }
     .tools label {
-        border-radius: var(--button-radius);
+        border-radius: var(--field-radius);
+        border-bottom: var(--field-edge-width) solid var(--input);
         min-height: var(--size-touch-min);
         background: var(--surface);
         box-shadow: inset 0 0 0 1px var(--border);
@@ -230,6 +228,9 @@
         }
         nav button {
             border-radius: var(--button-radius);
+            white-space: normal;
+            text-align: start;
+            overflow-wrap: anywhere;
             padding-inline: 0.75rem;
             justify-content: flex-start;
             gap: 0.6rem;
@@ -260,7 +261,7 @@
             background: var(--surface);
             padding-inline: 0.65rem;
             border: 1px solid var(--border);
-            border-radius: var(--button-radius);
+            border-radius: var(--field-radius);
             flex: 1;
             max-width: 22rem;
             min-width: 9rem;
@@ -364,7 +365,7 @@
         .cover {
             min-height: 6rem;
             padding: 1rem;
-            border-radius: 1.125rem;
+            border-radius: var(--radius-size-surface-lg);
             background-size: auto 100%;
             background-position: right bottom;
         }

@@ -1,28 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" preserveAspectRatio="xMaxYMid slice" fill="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --sky: url(#dusk);
+        --sun: #ffcf78;
+        --clouds: #ffd3ac;
+        --ridge: #a76489;
+        --mountain: #654979;
+        --foothills: #433968;
+        --water: url(#lake);
+        --light: #ffc183;
+        --shore: #2c2957;
+        --trees: #1d1b40;
+        --forest: #100f29;
+        --birds: #2f2147;
+        --haze: 0;
+      }
+    }
+  </style>
   <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#493b87"/><stop offset=".36" stop-color="#e06b86"/><stop offset=".6" stop-color="#ffac64"/>
+    </linearGradient>
+    <linearGradient id="lake">
+      <stop stop-color="#433272"/><stop offset=".53" stop-color="#8b5893"/><stop offset=".68" stop-color="#f59075"/><stop offset="1" stop-color="#493a88"/>
+    </linearGradient>
     <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
     <linearGradient id="mist"><stop stop-color="#e6ede1"/><stop offset=".68" stop-color="#e6ede1" stop-opacity="0"/></linearGradient>
     <path id="fir" d="M0 0l-4 12 2-1-6 12 4-1-7 13 6-1-8 14h11v7h4v-7h11L5 34l6 1-7-13 4 1-6-12 2 1Z"/>
     <g id="wood"><use href="#fir"/><use href="#fir" transform="translate(12 -18) scale(1.3)"/><use href="#fir" x="25" y="-5"/><use href="#fir" transform="translate(38 10) scale(.7)"/><use href="#fir" x="45" y="-8"/></g>
   </defs>
-  <path fill="#e6ede1" d="M0 0h840v320H0z"/>
+  <path fill="var(--sky, #e6ede1)" d="M0 0h840v320H0z"/>
   <circle cx="561" cy="119" r="82" fill="#e28b58"/>
-  <path fill="#f7f4e4" d="M310 87h295l-76 4-71 1-92-1zm301-28h200l-80 3zm-84 71h267l-201 4z"/>
-  <path fill="#adbfab" d="M0 228 191 132l15 2 53-32 26 5 67-23 41 22 11-1 39 24 27-3 63 27 87-32 29-23 31 2 21-21 17 1 44-38 12 4 24-17 42 1v290H0Z"/>
-  <path fill="#7f9f91" d="m0 166 157-50 83 16 55-27 21 13 13-1 48 26 19-2 59 20 17-3 76 27 22-9 48-3 47-23 16 1 66-32 51 24 42-27v204H0Z"/>
-  <path fill="#547f75" d="M0 226 178 97l22 7 32-12 56 41 21 5 16 14 32 5 40 20 64 7 70 23 98-16 69-31 49-12 44-30 49-2v204H0Z"/>
-  <path fill="#bbd2bf" d="M0 220h840v100H0z"/>
-  <path stroke="#edf0d8" stroke-width="2" d="M376 232h206m18 0h54m-147 9h130m-90 6h134m-263 11h179m-70 9h139m-192 9h142m-60 6h35"/>
-  <path fill="#356457" d="M0 125q172 3 237 30t102 39l154 36H0zm840-42-30 14-65 44-62 30-58 31-97 18h312Z"/>
-  <g fill="#19493e"><path d="M0 198q94-30 161-9l154 39 89 14 67 15H0zm840-45-50 23-26 8-53 29-36 8-18 10-79 12h262Z"/>
+  <path fill="var(--clouds, #f7f4e4)" d="M310 87h295l-76 4-71 1-92-1zm301-28h200l-80 3zm-84 71h267l-201 4z"/>
+  <path fill="var(--ridge, #adbfab)" d="M0 228 191 132l15 2 53-32 26 5 67-23 41 22 11-1 39 24 27-3 63 27 87-32 29-23 31 2 21-21 17 1 44-38 12 4 24-17 42 1v290H0Z"/>
+  <path fill="var(--mountain, #7f9f91)" d="m0 166 157-50 83 16 55-27 21 13 13-1 48 26 19-2 59 20 17-3 76 27 22-9 48-3 47-23 16 1 66-32 51 24 42-27v204H0Z"/>
+  <path fill="var(--foothills, #547f75)" d="M0 226 178 97l22 7 32-12 56 41 21 5 16 14 32 5 40 20 64 7 70 23 98-16 69-31 49-12 44-30 49-2v204H0Z"/>
+  <path fill="var(--water, #bbd2bf)" d="M0 220h840v100H0z"/>
+  <path stroke="var(--light, #edf0d8)" stroke-width="2" d="M376 232h206m18 0h54m-147 9h130m-90 6h134m-263 11h179m-70 9h139m-192 9h142m-60 6h35"/>
+  <path fill="var(--shore, #356457)" d="M0 125q172 3 237 30t102 39l154 36H0zm840-42-30 14-65 44-62 30-58 31-97 18h312Z"/>
+  <g fill="var(--trees, #19493e)"><path d="M0 198q94-30 161-9l154 39 89 14 67 15H0zm840-45-50 23-26 8-53 29-36 8-18 10-79 12h262Z"/>
     <use href="#wood" transform="translate(670 212) scale(.38)"/><use href="#wood" transform="translate(691 190) scale(.68)"/><use href="#wood" transform="translate(718 178) scale(.86)"/><use href="#wood" transform="translate(758 147) scale(1.2)"/><use href="#wood" transform="translate(800 98) scale(1.8)"/>
     <use href="#wood" transform="translate(315 209) scale(.6)"/><use href="#wood" transform="translate(276 193) scale(.86)"/>
   </g>
-  <g fill="#0c382f"><path d="m0 229 154-27 155 55 94 14 125 49H0zm840-34-60 17-48 36-58 21-46 9-103 42h315Z"/>
+  <g fill="var(--forest, #0c382f)"><path d="m0 229 154-27 155 55 94 14 125 49H0zm840-34-60 17-48 36-58 21-46 9-103 42h315Z"/>
     <use href="#wood" transform="translate(637 254) scale(.72)"/><use href="#wood" transform="translate(677 212) scale(1.45)"/><use href="#wood" transform="translate(745 157) scale(2.1)"/><use href="#wood" transform="translate(807 65) scale(3)"/>
     <use href="#wood" transform="translate(135 154) scale(1.8)"/><use href="#wood" transform="translate(203 162) scale(1.7)"/><use href="#wood" transform="translate(273 202) scale(1.3)"/><use href="#wood" transform="translate(340 231) scale(.97)"/>
   </g>
-  <path stroke="#274f43" stroke-width="2" stroke-linecap="round" d="M399 54q9 0 14 6 3-7 14-9m-43 15q7 1 10 4 2-4 8-5m33-29q6 1 9 5 3-5 10-6"/>
-  <path fill="url(#mist)" d="M0 0h840v320H0z"/>
+  <path stroke="var(--birds, #274f43)" stroke-width="2" stroke-linecap="round" d="M399 54q9 0 14 6 3-7 14-9m-43 15q7 1 10 4 2-4 8-5m33-29q6 1 9 5 3-5 10-6"/>
+  <path fill="url(#mist)" opacity="var(--haze, 1)" d="M0 0h840v320H0z"/>
   <path filter="url(#grain)" opacity=".14" d="M0 0h840v320H0z"/>
 </svg>

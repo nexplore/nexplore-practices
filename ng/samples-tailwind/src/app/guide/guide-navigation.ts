@@ -32,13 +32,13 @@ import { Feature, features } from './features';
             <pui-icon name="menu" />
         </button>
         <pui-sheet side="start" titleKey="Browse collections" [(open)]="open">
-            <h2><button routerLink="/" (click)="open.set(false); home.emit()">Field guide</button></h2>
+            <h2><button routerLink="/" (click)="open.set(false); home.emit()">Components</button></h2>
             <nav puiNavList aria-label="Feature navigation">
                 <input type="search" aria-label="Find a feature" placeholder="Find a feature" [formField]="search" />
                 <pui-nav-group [open]="true" [hidden]="!!term()">
                     <span puiNavHeading>Collections</span>
                     @for (section of sections; track section.name) {
-                        <pui-nav-group [open]="section.name === 'Data'">
+                        <pui-nav-group [open]="$first">
                             <span puiNavHeading>{{ section.name }}</span>
                             <small puiNavHeading>{{ section.items.length }}</small>
                             <ng-container *ngTemplateOutlet="rows; context: { $implicit: section.items }" />
@@ -69,7 +69,6 @@ import { Feature, features } from './features';
                         </div>
                     }
                 </ng-template>
-                <a puiNavItem routerLink="/examples" (click)="open.set(false); home.emit()">All examples</a>
             </nav>
         </pui-sheet>
     `,

@@ -44,7 +44,7 @@
         .content:has(.dock) {
             display: grid;
             grid-template-rows: auto minmax(0, 1fr) auto;
-            block-size: max(22rem, 100dvh - 4.75rem - var(--size-touch-min));
+            block-size: max(22rem, 100dvh - 4.75rem);
         }
         .content:has(.dock) > footer {
             display: none;
@@ -96,7 +96,7 @@
         }
         .collection .feature {
             min-height: 3.25rem;
-            padding-block: 0.25rem;
+            padding: 0.25rem;
         }
         .collection .feature small {
             margin-top: 0;
@@ -127,7 +127,7 @@
             line-height: 3rem;
         }
         :host([data-mode='touch']) .tools .filter {
-            max-width: none;
+            max-width: min(42cqi, 13rem);
             grid-row: 1;
             grid-column: 2;
         }

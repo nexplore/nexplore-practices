@@ -13,8 +13,8 @@ function declarations(file: string, dark: boolean): Record<string, string> {
     return tokens;
 }
 
-function palette(dark: boolean) {
-    const tokens = { ...declarations('theme.css', dark), ...declarations('theme-nexplore.css', dark) };
+function palette(file: string, dark: boolean) {
+    const tokens = { ...declarations('theme.css', dark), ...declarations(file, dark) };
     function color(name: string, backdrop?: number[]): number[] {
         const value = tokens[name];
         const alias = /^var\(--([\w-]+)\)$/.exec(value);
@@ -67,8 +67,19 @@ const backgrounds: Record<string, string[]> = {
     'border-strong': ['surface'],
 };
 
-describe.each(['light', 'dark'])('Nexplore %s contrast', (mode) => {
-    const color = palette(mode === 'dark');
+describe.each([
+    ['theme-nexplore.css', 'light'],
+    ['theme-nexplore.css', 'dark'],
+    ['theme-ktbe.css', 'dark'],
+    ['theme.css', 'dark'],
+])('%s %s contrast', (file, mode) => {
+    const color = palette(file, mode === 'dark');
+    if (mode === 'dark') {
+        it('places cards above the page and lifts hovered cards', () => {
+            expect(luminance(color('surface'))).toBeGreaterThan(luminance(color('surface-subtle')));
+            expect(luminance(color('surface-hover'))).toBeGreaterThan(luminance(color('surface')));
+        });
+    }
     for (const [foreground, surfaces] of Object.entries(backgrounds)) {
         const minimum = ['ring', 'border-strong'].includes(foreground) ? 3 : 4.5;
         for (const background of surfaces) {
