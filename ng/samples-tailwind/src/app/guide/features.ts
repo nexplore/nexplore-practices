@@ -58,6 +58,7 @@ export const features = [
         ['Virtual list', 'Render the visible part of a long list.'],
     ]),
     ...section('Basics', [
+        ['Feedback', 'Pick an area, review context and share a report.', '/feedback'],
         ['Badge', 'Label a category, count or status.'],
         ['Card', 'Group related content and actions.'],
         ['Separator', 'Separate adjacent groups of content.'],

@@ -1,4 +1,5 @@
 import { registerLocaleData } from '@angular/common';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localeDECH from '@angular/common/locales/de-CH';
 import {
     ChangeDetectionStrategy,
@@ -12,7 +13,8 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet, withViewTransitions } from '@angular/router';
 import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
 import { providePractices } from '@nexplore/practices-ui';
-import { providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
+import { feedbackHttpInterceptor, providePracticesTailwind, PuiFeedbackComponent, PuiFeedbackController, PuiFeedbackPartDirective } from '@nexplore/practices-ui-tailwind';
+import { sampleFeedback } from './app/feedback';
 import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
 import { provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
@@ -32,10 +34,15 @@ try {
 @Component({
     selector: 'app-root',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterOutlet],
-    template: '<router-outlet />',
+    imports: [RouterOutlet,PuiFeedbackComponent,PuiFeedbackPartDirective],
+    template: `<router-outlet />
+        @defer (when feedback && feedback.phase() !== 'idle') {
+            <pui-feedback><ng-template puiFeedbackPart="trigger" /></pui-feedback>
+        }`,
 })
-class SampleRootComponent {}
+class SampleRootComponent {
+    readonly feedback = inject(PuiFeedbackController,{optional:true});
+}
 
 bootstrapApplication(SampleRootComponent, {
     providers: [
@@ -44,6 +51,8 @@ bootstrapApplication(SampleRootComponent, {
         { provide: LOCALE_ID, useValue: 'de-ch' },
         provideAppInitializer(() => inject(TranslateService).use('de-ch')),
         provideConsoleLogging(),
+        provideHttpClient(withInterceptors([feedbackHttpInterceptor])),
+        sampleFeedback,
         provideRouter(
             APP_ROUTES,
             withViewTransitions({

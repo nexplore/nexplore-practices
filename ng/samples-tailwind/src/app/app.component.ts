@@ -7,6 +7,7 @@ import { PuiGlobalDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard
 import { TitleService } from '@nexplore/practices-ui';
 import {
     PuiIconComponent,
+    PuiFeedbackTriggerDirective,
     PuiSkipLinkComponent,
     RouterUtilService,
 } from '@nexplore/practices-ui-tailwind';
@@ -36,6 +37,7 @@ import { translations } from './translations';
     selector: 'app-portal-examples',
     templateUrl: './app.component.html',
     imports: [
+        PuiFeedbackTriggerDirective,
         RouterLink,
         PuiShellComponent,
         PuiHeaderDirective,

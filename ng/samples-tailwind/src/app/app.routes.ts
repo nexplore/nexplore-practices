@@ -29,6 +29,7 @@ import { ToastsComponent } from './practices-ui-tailwind-samples/toasts/toasts.c
 import { TypographyComponent } from './practices-ui-tailwind-samples/typography/typography.component';
 
 const examples: PuiMetaRoute[] = [
+    {path:'feedback',title:'Feedback',loadComponent:()=>import('./feedback.component').then(module=>module.FeedbackExampleComponent)},
     {
         path: 'typography',
         title: 'Typography',
