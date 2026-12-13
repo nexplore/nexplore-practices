@@ -150,7 +150,7 @@ const meta: Meta<Args> = {
         },
         template: `
         <pui-story-field [config]="fieldConfig"><ng-template let-field>
-        <pui-form-field class="w-1/2 max-sm:w-full" [puiReadonly]="readonly" 
+        <pui-form-field class="w-1/2 max-sm:w-full" [puiReadonly]="readonly"
             ${
                 args.readonlyEmptyValuePlaceholder
                     ? `[readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder"`
@@ -158,11 +158,11 @@ const meta: Meta<Args> = {
             }
             >
             <label puiLabel>${args.label}</label>
-            <input puiInput type="${args.type ?? 'date'}" 
+            <input puiInput type="${args.type ?? 'date'}"
                    ${args.type === 'month' ? '[endOfMonth]="endOfMonth"' : ''}
-                   [disableCalendar]="${args.disableCalendar}" 
-                   [disableCalendarKeyboardActivation]="${args.disableCalendarKeyboardActivation}" 
-                   [calendarAllowedViewModes]="calendarAllowedViewModes"                   
+                   [disableCalendar]="${args.disableCalendar}"
+                   [disableCalendarKeyboardActivation]="${args.disableCalendarKeyboardActivation}"
+                   [calendarAllowedViewModes]="calendarAllowedViewModes"
                    [calendarViewMode]="calendarViewMode"
                    [calendarInitialDate]="${getDateString(args.calendarInitialDate)}"
                    [min]="min"
@@ -286,7 +286,7 @@ export const WithTwoWayBinding: Story = {
             <label puiLabel>With [(value)]</label>
             <input puiInput type="date" [(value)]="modelValue" />
         </pui-form-field>
-        
+
         <p>Initial: <code>{{initialValue ?? 'null'}}</code></p>
         <p>Current: <code>{{modelValue ?? 'null'}}</code></p>
         `,

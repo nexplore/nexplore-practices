@@ -205,7 +205,7 @@ const meta: Meta<Args> = {
             <button puiFlyoutFooterAction puiButton>Cancel</button>
         </pui-flyout>`
                 : `
-        <pui-modal 
+        <pui-modal
             [hideCloseButton]="${args.hideCloseButton}"
             [buttonsAlignment]="'${args.buttonsAlignment}'"
             [enableContentScroll]="${!!args.enableContentScroll}"

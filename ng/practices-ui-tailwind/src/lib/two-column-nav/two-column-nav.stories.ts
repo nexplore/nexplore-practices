@@ -28,7 +28,7 @@ const meta: Meta = {
         <div class="bg-white pb-80 mb-4">
             <h1 class="p-3 text-muted-foreground">Content</h1>
         </div>
-        
+
         <pui-two-column-nav [heading]="heading" [headingSelectors]="headingSelectors">
             <p above-nav *ngIf="aboveText">{{ aboveText }}</p>
             <p below-nav *ngIf="belowText">{{ belowText }}</p>

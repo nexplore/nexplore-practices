@@ -11,6 +11,6 @@ module.exports = {
     },
     testEnvironment: 'node',
     testPathIgnorePatterns: [],
-    testMatch: ['<rootDir>/schematics/**/*.spec.ts'],
+    testMatch: ['**/schematics/**/*.spec.ts'],
     moduleNameMapper: { '^ora$': '<rootDir>/jest-schematics.ora-stub.js' },
 };

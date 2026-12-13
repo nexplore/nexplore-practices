@@ -248,4 +248,3 @@ describe('MissingTranslationHandler', () => {
         expect(translate.instant('A.Sample_Foo')).toEqual(mockTranslation.Other.Sample_Foo);
     });
 });
-

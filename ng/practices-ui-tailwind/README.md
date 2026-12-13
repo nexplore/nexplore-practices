@@ -690,10 +690,10 @@ The Status Hub can be configured with various options:
 ```html
 <pui-status-hub
     [statusHubConfig]="{
-      maxVisibleEventCount: 3,            
-      messageEventTimeToLiveMs: 5000,     
-      busyAsSilentByDefault: false,       
-      disableLogErrorsToConsole: false    
+      maxVisibleEventCount: 3,
+      messageEventTimeToLiveMs: 5000,
+      busyAsSilentByDefault: false,
+      disableLogErrorsToConsole: false
     }"
     [alertThrottleTimeMs]="100"
     [spinnerThrottleTimeMs]="2000"

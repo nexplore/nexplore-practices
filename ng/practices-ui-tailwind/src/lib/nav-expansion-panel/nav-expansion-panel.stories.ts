@@ -23,9 +23,9 @@ const meta: Meta<Args> = {
         props: {
             ...args,
         },
-        template: `<pui-nav-expansion-panel 
-            class="relative w-1/3 left-1/3 " 
-            [heading]="heading" 
+        template: `<pui-nav-expansion-panel
+            class="relative w-1/3 left-1/3 "
+            [heading]="heading"
             [navigationHeadings]="navigationHeadings"></pui-nav-expansion-panel>`,
     }),
 };

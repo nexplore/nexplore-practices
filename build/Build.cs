@@ -170,9 +170,6 @@ partial class Build : NukeBuild
             {
                 var projectDirectory = NgDistributionDirectory / project;
                 var packagesFile = projectDirectory / "package.json";
-                if (!packagesFile.FileExists())
-                    continue;
-
                 packagesFile.ReplaceContent("0.0.0-VERSION", version);
 
                 var zipFile = npmDirectory / $"{project}.{version}.zip";

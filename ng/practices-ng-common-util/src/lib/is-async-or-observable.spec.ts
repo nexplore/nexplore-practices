@@ -27,4 +27,3 @@ describe('isAsyncOrObservable', () => {
         expect(isAsyncOrObservable(new Date())).toBe(false);
     });
 });
-

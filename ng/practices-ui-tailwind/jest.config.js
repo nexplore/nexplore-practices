@@ -11,7 +11,7 @@ module.exports = {
         ],
     },
     transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
-    testPathIgnorePatterns: ['<rootDir>/schematics'],
+    testPathIgnorePatterns: ['[/\\\\]practices-ui-tailwind[/\\\\]schematics[/\\\\]'],
     reporters: [
         'default',
         [

@@ -38,7 +38,7 @@ type Story = StoryObj<Args>;
 
 export const teaserDefaultCloseable: Story = {
     args: {
-        text: `<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
+        text: `<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>`,
         title: 'Teaser Title',
         teaserLink: '/',
@@ -54,7 +54,7 @@ export const teaserDefaultCloseableWithoutText: Story = {
 
 export const teaserDefaultCloseableWithSubtitle: Story = {
     args: {
-        text: `<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
+        text: `<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>`,
         title: 'Teaser Title',
         titleLevel: '2',

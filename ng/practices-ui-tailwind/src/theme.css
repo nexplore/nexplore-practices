@@ -67,6 +67,8 @@
     --surface: var(--primitive-neutral-0);
     --surface-foreground: var(--primitive-neutral-950);
     --surface-subtle: var(--primitive-neutral-50);
+    --card-background: var(--surface);
+    --card-hover: var(--surface-subtle);
     --surface-hover: var(--primitive-secondary-300);
     --surface-inverse: var(--primitive-neutral-800);
     --surface-inverse-foreground: var(--primitive-neutral-0);
@@ -423,6 +425,8 @@
     --surface: var(--primitive-neutral-900);
     --surface-foreground: var(--foreground);
     --surface-subtle: var(--background);
+    --card-background: var(--surface);
+    --card-hover: var(--surface-subtle);
     --surface-hover: var(--primitive-neutral-800);
     --surface-inverse: var(--primitive-neutral-100);
     --surface-inverse-foreground: var(--primitive-neutral-950);

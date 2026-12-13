@@ -4,7 +4,6 @@
    3. Import library utilities/base (tailwind.css) that reference tokens
    4. Register sources for class scanning
 */
-
 @import 'tailwindcss';
 @import '../../practices-ui-tailwind/src/theme.css';
 @import '../../practices-ui-tailwind/src/tailwind.css';
@@ -26,7 +25,6 @@
         --heading-gap: var(--space-stack-gap);
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
@@ -132,4 +130,3 @@
             url('assets/fonts/roboto-v20-latin-700.woff') format('woff');
     }
 }
-

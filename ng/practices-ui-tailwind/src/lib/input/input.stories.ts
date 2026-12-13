@@ -88,7 +88,7 @@ const meta: Meta<Args> = {
     ],
     render: (args) => {
         const input = `
-            <pui-form-field [hideOptional]="${args.labelHideOptional}" 
+            <pui-form-field [hideOptional]="${args.labelHideOptional}"
                 ${
                     args.readonlyEmptyValuePlaceholder
                         ? `[readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder"`
@@ -96,15 +96,15 @@ const meta: Meta<Args> = {
                 }
                 [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [puiReadonly]="readonly" class="w-1/2">
                 <label puiLabel [alwaysVisible]="${args.labelAlwaysVisible}">${args.label}</label>
-                <input puiInput type="${args.inputType}" 
+                <input puiInput type="${args.inputType}"
                     ${args.placeholder ? `[placeholder]="placeholder"` : ''}
-                    [formField]="field" 
+                    [formField]="field"
                     [valueFormatter]="valueFormatter" />
                 ${args.notice ? '<p puiNotice>{{notice}}</p>' : ''}
             </pui-form-field>`;
 
         const textarea = `
-            <pui-form-field [hideOptional]="${args.labelHideOptional}" 
+            <pui-form-field [hideOptional]="${args.labelHideOptional}"
                 ${
                     args.readonlyEmptyValuePlaceholder
                         ? `[readonlyEmptyValuePlaceholder]="readonlyEmptyValuePlaceholder"`

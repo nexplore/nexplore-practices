@@ -97,12 +97,12 @@ const meta: Meta<Args> = {
             value: args.selectedDate === 'none' ? null : args.selectedDate,
         },
         template: `
-        <pui-calendar 
-            [disabled]="${args.disabled}" 
+        <pui-calendar
+            [disabled]="${args.disabled}"
             viewMode="${args.viewMode ?? 'date'}"
             selectionMode="${args.selectionMode ?? 'date'}"
-            [allowedViewModes]="allowedViewModes" 
-            [(value)]="value" 
+            [allowedViewModes]="allowedViewModes"
+            [(value)]="value"
             [minDate]="min"
             [maxDate]="max"
             [hideWeekLabels]="${args.hideWeekLabels}" ></pui-calendar>`,
@@ -133,7 +133,7 @@ export const WithFormField: Story = {
         <pui-story-field [config]="{ value: null, required: true, disabled: ${args.disabled} }"><ng-template let-field>
         <pui-form-field class="w-96">
             <label puiLabel>Datepicker in form field (NOT SUPPORTED YET)</label>
-            <pui-calendar 
+            <pui-calendar
                 [minDate]="min"
                 [maxDate]="max"
                 [formField]="field" ></pui-calendar>

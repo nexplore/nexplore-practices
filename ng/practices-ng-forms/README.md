@@ -442,7 +442,7 @@ The library leverages [`@nexplore/practices-ng-signals`](../practices-ng-signals
 
 The secondary entry point `@nexplore/practices-ng-forms/signal-forms` provides the same fluent API on top of Angular's
 [Signal Forms](https://angular.dev/guide/forms/signals) (`@angular/forms/signals`, Angular 22). The primary entry point
-(Reactive Forms) is unchanged, so both can be used side by side and forms can be migrated one at a time.
+(Reactive Forms) is unchanged, so both can be used side by side.
 
 The signal form tree owns everything: value, validation (sync and async), disabled/readonly/hidden, touched/dirty, errors,
 pending and submission. The `formGroup` you get is a thin typed facade that reads this state through signals and writes to it;

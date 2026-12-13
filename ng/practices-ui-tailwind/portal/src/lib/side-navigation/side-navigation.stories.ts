@@ -114,7 +114,7 @@ export const UseRouterConfig: Story = {
             routes: APP_ROUTES,
         },
         template: `
-        <pui-side-navigation [useRouterConfig]="routes" [open]="true" [noOverlay]="true" [sidemenuFooterTemplate]="footerTemplateRef">  
+        <pui-side-navigation [useRouterConfig]="routes" [open]="true" [noOverlay]="true" [sidemenuFooterTemplate]="footerTemplateRef">
         <ng-template #footerTemplateRef>
             <pui-footer>
                 <span puiFooterCopyright>© 2025 - Nexplore</span>
@@ -141,7 +141,7 @@ export const StaticContent: Story = {
                         alt="Logo"
                         caption="Grosser Rat"
                     >
-                </pui-header-logo> 
+                </pui-header-logo>
                 <pui-side-navigation-item [active]="true" routerLink="/test">Grosser Rat des Kantons Bern - Startseite</pui-side-navigation-item>
                 <pui-side-navigation-item [canExpand]="true" [expanded]="openPane === 1" (click)="openPane = 1">Der Grosse Rat</pui-side-navigation-item>
                 <pui-side-navigation-item [canExpand]="true" [expanded]="openPane === 2" (click)="openPane = 2">Geschäfte</pui-side-navigation-item>
@@ -154,7 +154,7 @@ export const StaticContent: Story = {
                 <pui-side-navigation-item [canExpand]="true" >Sessionen</pui-side-navigation-item>
                 <pui-side-navigation-item [canExpand]="true">Wissen</pui-side-navigation-item>
 
-                            
+
                 <pui-footer>
                 <span puiFooterCopyright>© 2025 - Nexplore</span>
                 <a puiFooterMenuItem>Form Elements</a>
@@ -175,7 +175,7 @@ export const StaticContent: Story = {
                 <pui-side-navigation-item >Übersicht</pui-side-navigation-item>
                 <pui-side-navigation-item>Geschäftssuche</pui-side-navigation-item>
                 <pui-side-navigation-item [canExpand]="true">Nach Geschäftsarten</pui-side-navigation-item>
-            </pui-side-navigation-pane>        
+            </pui-side-navigation-pane>
 
         </pui-side-navigation>`,
     }),
