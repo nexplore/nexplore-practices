@@ -12,7 +12,11 @@
         @apply bg-background border-border;
     }
     .pui-card[data-variant='interactive'] {
-        @apply hover:bg-surface-subtle focus-within:outline-ring transition-colors focus-within:outline-2;
+        background: var(--card-background, var(--surface));
+        @apply focus-within:outline-ring transition-colors focus-within:outline-2;
+    }
+    .pui-card[data-variant='interactive']:hover {
+        background: var(--card-hover, var(--surface-subtle));
     }
     .pui-card-header {
         @apply grid grid-cols-1 items-start gap-1.5;

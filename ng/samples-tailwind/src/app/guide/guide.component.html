@@ -86,19 +86,26 @@
             </aside>
         } @else {
         <nav aria-label="Collections">
+            <pui-toolbar titleKey="Collections">
+                @for (category of groups; track category) {
+                    <pui-toolbar-action
+                        [label]="category === 'Saved' ? category + ' · ' + counts().get(category) : category"
+                        [checked]="example() ? example()?.group === category : !workspaceOpen() && group() === category"
+                        (triggered)="showCollection(category)"
+                    />
+                }
+            </pui-toolbar>
+            @if (mode() === 'desktop') {
             @for (category of groups; track category) {
                 <button
                     [attr.aria-pressed]="example() ? example()?.group === category : !workspaceOpen() && group() === category"
                     (click)="showCollection(category)"
                 >
-                    @if (!touch()) {
-                        <pui-icon [name]="groupIcons[category]" />
-                    }
+                    <pui-icon [name]="groupIcons[category]" />
                     {{ category }}
-                    @if (!touch() || category === 'Saved') {
-                        <span class="total">{{ counts().get(category) }}</span>
-                    }
+                    <span class="total">{{ counts().get(category) }}</span>
                 </button>
+            }
             }
         </nav>
         }
@@ -110,7 +117,17 @@
                         <pui-icon name="arrow-left" size="s" />
                         {{ mode() === 'workpanes' ? 'Workpanes' : workspaceOpen() ? 'Workspace' : query() ? 'Search results' : group() === 'All' ? 'Components' : group() }}
                     </a>
-                    <h1 #exampleTitle class="example-title outline-hidden" tabindex="-1">{{ current.name }}</h1>
+                    <div class="flex flex-wrap items-center gap-stack-gap">
+                        <h1 #exampleTitle class="example-title outline-hidden" tabindex="-1">{{ current.name }}</h1>
+                        @if (current.readiness; as readiness) {
+                            <pui-badge variant="outline" size="sm" [attr.data-readiness]="readiness">
+                                {{ readinessLabels[readiness] }}
+                            </pui-badge>
+                        }
+                    </div>
+                    @if (current.replacement && byName.get(current.replacement); as replacement) {
+                        <p>Use <a [routerLink]="replacement.route">{{ replacement.name }}</a> instead.</p>
+                    }
                     @if (current.demo && current.route !== '/choosing-a-control') { <p>{{ current.description }}</p> }
                 </div>
                 @if (current.route === '/command-palette') {
@@ -199,7 +216,7 @@
                         @if (byName.get(tab.id); as item) {
                             <article class="document">
                                 <div class="document-meta">
-                                    <small>{{ item.group }}</small>
+                                    <small>{{ item.group }}@if (item.readiness) { · {{ readinessLabels[item.readiness] }} }</small>
                                     @if (item.route) {
                                         <a [routerLink]="item.route">{{ item.route === '/portal-shell' ? 'Open portal layout' : 'Open example' }} <pui-icon name="arrow-right" size="xs" /></a>
                                     }
@@ -251,9 +268,14 @@
                                 </h2>
                             }
                             @for (item of section.items; track item.name) {
-                                <article>
+                                <article [attr.data-readiness]="item.readiness">
                                     <a class="feature" [routerLink]="item.route">
-                                        <strong>{{ item.name }}</strong>
+                                        <strong>
+                                            {{ item.name }}
+                                            @if (item.readiness && item.readiness !== 'experimental') {
+                                                <pui-badge variant="outline" size="sm">{{ readinessLabels[item.readiness] }}</pui-badge>
+                                            }
+                                        </strong>
                                         <small>{{ item.description }}</small>
                                     </a>
                                     <button

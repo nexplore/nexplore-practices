@@ -29,9 +29,25 @@
         margin: 0;
     }
     nav {
-        flex-wrap: wrap;
         padding: 0.5rem 0.2rem;
         gap: calc(var(--space-stack-gap) / 2);
+    }
+    nav pui-toolbar {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+    @container (width >= 64rem) {
+        :host([data-layout='desktop']) nav pui-toolbar {
+            display: none;
+        }
+    }
+    @container (width < 64rem) {
+        :host([data-layout='desktop']) nav > button {
+            display: none;
+        }
     }
     nav button {
         border-radius: var(--nav-item-radius);

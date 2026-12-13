@@ -1,9 +1,11 @@
-import { searchAliases } from './component-index';
+import { Readiness, readinessByFeature, readinessLabels, searchAliases } from './component-index';
 
 export interface Feature {
     name: string;
     group: string;
     description: string;
+    readiness?: Readiness;
+    replacement?: string;
     route: string;
     family?: string;
     parts?: readonly string[];
@@ -61,6 +63,8 @@ const parts: Record<string, readonly string[]> = {
 };
 
 export function matchesFeature(item: Feature, term: string): boolean {
+    const query = term.trim().toLowerCase();
+    if (Object.hasOwn(readinessLabels, query)) return item.readiness === query;
     return [
         item.name,
         item.family,
@@ -71,7 +75,7 @@ export function matchesFeature(item: Feature, term: string): boolean {
     ]
         .join(' ')
         .toLowerCase()
-        .includes(term.toLowerCase());
+        .includes(query);
 }
 
 function section<const Name extends string>(
@@ -84,6 +88,7 @@ function section<const Name extends string>(
         name,
         group,
         description,
+        ...readinessByFeature.get(name),
         family,
         parts: parts[name],
         route: route ?? '/' + name.toLowerCase().replaceAll(' ', '-'),

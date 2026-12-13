@@ -112,7 +112,6 @@ import { Feature, features, matchesFeature } from './features';
             color: var(--primary);
         }
         h2 {
-            margin-block: -2.75rem 1.5rem;
             font-size: 1.25rem;
             font-weight: 600;
             width: fit-content;

@@ -8,6 +8,17 @@ See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
 [Feedback](./src/lib/feedback/README.md) is opt-in. Compose the picker, review sheet and submission destinations or use the default flow.
 
+## Component readiness
+
+The [component inventory](../samples-tailwind/src/app/guide/component-index.ts) records readiness for each public component and directive. Rate the reliability of the supported behavior, not the number of features.
+
+- **Experimental** (default): the design, API or behavior may still change.
+- **Preview**: usable in applications, with feedback and edge cases still under review.
+- **Stable**: the API, interactions, accessibility, responsive layouts and themes have been reviewed. A close KTBE equivalent can retain its established behavior, as Step box does.
+- **Deprecated**: still available. Specify a `replacement` guide entry so the example can link to the recommended alternative.
+
+Search for a readiness name to filter the guide. The directory marks exceptions to the experimental default. Examples and workpanes show the rating. A group shows the strongest warning: deprecated, experimental, preview, then stable. Tutorials without a component have no rating.
+
 ## Overview
 
 This library provides a comprehensive set of Angular components, directives, and services. It uses Tailwind CSS for styling and Angular CDK for enhanced functionality.

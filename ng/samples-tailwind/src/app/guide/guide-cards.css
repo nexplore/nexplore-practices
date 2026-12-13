@@ -195,11 +195,17 @@
         display: grid;
         align-items: center;
         grid-template-columns: minmax(0, 1fr) auto;
-        background: var(--surface);
+        background: var(--card-background, var(--surface));
         padding: var(--space-stack-gap);
         scroll-margin-block-end: 6rem;
         border-radius: var(--radius-size-surface-md);
         box-shadow: var(--elevation-panel);
+    }
+    .collection[data-view='grid'] article:has(a.feature:hover) {
+        background: var(--card-hover, var(--surface-subtle));
+    }
+    .collection[data-view='grid'] a.feature:hover {
+        background: transparent;
     }
     .collection .feature {
         border-radius: var(--radius-size-surface-sm);

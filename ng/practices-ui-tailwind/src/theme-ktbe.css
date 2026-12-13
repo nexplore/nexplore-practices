@@ -98,6 +98,8 @@
     --foreground: var(--primitive-neutral-950);
     --secondary-hover: var(--primitive-neutral-alpha-50);
     --secondary-tint: var(--primitive-secondary-100);
+    --card-background: var(--primitive-secondary-200);
+    --card-hover: var(--primitive-secondary-300);
 
     --radius-size-surface-sm: 0;
     --choice-size: 1.75rem;
@@ -175,6 +177,8 @@
     --button-default-border: var(--foreground);
     --secondary-hover: var(--primitive-neutral-700);
     --secondary-tint: var(--surface-hover);
+    --card-background: var(--surface);
+    --card-hover: var(--surface-hover);
     --button-primary: var(--surface-inverse-overlay);
     --button-primary-foreground: var(--primitive-neutral-950);
     --button-primary-border: var(--button-primary);

@@ -1,7 +1,42 @@
 import { expect, test } from '@jest/globals';
+import { componentInventory, groupRating, readinessLabels } from './component-index';
 import { features, matchesFeature } from './features';
 import { guidance } from './guidance';
 import { sizes, counts, tasks, recommend } from './recommend';
+
+test('only reviewed components are stable and every part contributes to the guide rating', () => {
+    for (const item of features) {
+        const parts = componentInventory.filter((part) => part.name === item.name);
+        if (!parts.length) continue;
+        expect(item.readiness === 'stable').toBe(parts.every((part) => part.readiness === 'stable'));
+        if (item.readiness === 'deprecated') {
+            expect(item.replacement).not.toBe(item.name);
+            expect(features.find((target) => target.name === item.replacement)?.readiness).toMatch(/^(preview|stable)$/);
+        }
+    }
+    expect(features.find((item) => item.name === 'Step box')?.readiness).toBe('stable');
+    expect(features.find((item) => item.name === 'Bulk review')?.readiness).toBe('experimental');
+    expect(features.find((item) => item.name === 'Choosing a control')?.readiness).toBeUndefined();
+});
+
+test('group ratings retain the strongest warning regardless of order', () => {
+    const preview = groupRating({ readiness: 'stable' }, { readiness: 'preview' });
+    expect(preview.readiness).toBe('preview');
+    const experimental = groupRating({ readiness: 'experimental' }, preview);
+    expect(experimental.readiness).toBe('experimental');
+    const deprecated = { readiness: 'deprecated', replacement: 'Step box' } as const;
+    expect(groupRating(experimental, deprecated)).toEqual(deprecated);
+    expect(groupRating(deprecated, experimental)).toEqual(deprecated);
+});
+
+test('readiness searches include variants and exclude unrated guides', () => {
+    for (const readiness of Object.keys(readinessLabels)) {
+        expect(features.filter((item) => matchesFeature(item, readiness.toUpperCase()))).toEqual(
+            features.filter((item) => item.readiness === readiness),
+        );
+    }
+    expect(features.filter((item) => item.group === 'Form controls').every((item) => item.readiness)).toBe(true);
+});
 
 test('each guide has distinct, working alternatives', () => {
     const names = features.map((item) => item.name);

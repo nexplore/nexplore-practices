@@ -8,6 +8,17 @@ type PublicPart = Extract<
     `${string}Component` | `${string}Directive`
 >;
 
+export const readinessLabels = {
+    experimental: 'Experimental',
+    preview: 'Preview',
+    stable: 'Stable',
+    deprecated: 'Deprecated',
+} as const;
+export type Readiness = keyof typeof readinessLabels;
+type Rating =
+    | { readiness: Exclude<Readiness, 'deprecated'>; replacement?: never }
+    | { readiness: 'deprecated'; replacement: FeatureName };
+
 export const componentIndex = {
     PuiChangeItemComponent: 'Bulk review',
     PuiChangeSetComponent: 'Bulk review',
@@ -214,10 +225,41 @@ export const componentIndex = {
     PuiStatusHubComponent: 'Status hub',
 } satisfies Record<PublicPart, FeatureName>;
 
+const ratings: Partial<Record<PublicPart, Rating>> = {
+    PuiStepBoxComponent: { readiness: 'stable' },
+};
+
+export const componentInventory = (Object.keys(componentIndex) as PublicPart[]).map((key) => ({
+    key,
+    name: componentIndex[key],
+    ...(ratings[key] ?? { readiness: 'experimental' as const }),
+}));
+
+const priority: Record<Readiness, number> = { stable: 0, preview: 1, experimental: 2, deprecated: 3 };
+
+export function groupRating(current: Rating | undefined, next: Rating): Rating {
+    return current && priority[current.readiness] >= priority[next.readiness] ? current : next;
+}
+
+export const readinessByFeature = new Map<string, Rating>();
 export const searchAliases = new Map<string, string[]>();
-for (const [key, name] of Object.entries(componentIndex)) {
+for (const { key, name, ...rating } of componentInventory) {
+    readinessByFeature.set(name, groupRating(readinessByFeature.get(name), rating));
     const words = key.replace(/(Component|Directive)$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
     const aliases = searchAliases.get(name) ?? [];
     aliases.push(key, words, words.replaceAll(' ', '-'));
     searchAliases.set(name, aliases);
+}
+
+const variants = {
+    'Text area': 'Text input',
+    'Number input': 'Text input',
+    'Multiselect combobox': 'Combobox',
+    'Bulk selection': 'Inline selectable list',
+    'Adaptive sheet': 'Sheet',
+    'Snap points': 'Sheet',
+} satisfies Partial<Record<FeatureName, FeatureName>>;
+
+for (const [variant, feature] of Object.entries(variants)) {
+    readinessByFeature.set(variant, readinessByFeature.get(feature) ?? { readiness: 'experimental' });
 }

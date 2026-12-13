@@ -17,6 +17,7 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import {
+    PuiBadgeComponent,
     PuiBreadcrumbComponent,
     PuiBreadcrumbItemComponent,
     PuiCommandPaletteComponent,
@@ -42,6 +43,7 @@ import {
     updateLayout,
 } from '@nexplore/practices-ui-tailwind';
 import { Appearance } from '../appearance';
+import { readinessLabels } from './component-index';
 import { Feature, features, matchesFeature } from './features';
 import { GuideNavigationComponent } from './guide-navigation';
 import { Related } from './related';
@@ -78,6 +80,7 @@ class GuideSession {
         GuideNavigationComponent,
         ComparisonPreview,
         Related,
+        PuiBadgeComponent,
         PuiBreadcrumbComponent,
         PuiBreadcrumbItemComponent,
         FormField,
@@ -125,10 +128,11 @@ class GuideSession {
 export class GuideComponent {
     readonly angularVersion = VERSION.major;
     private readonly router = inject(Router);
-    readonly example = computed(() => {
+    readonly readinessLabels = readinessLabels;
+    readonly example = computed<Feature | undefined>(() => {
         const path = this.router.lastSuccessfulNavigation()?.finalUrl?.root.children.primary?.segments[0]?.path;
         if (!path) return undefined;
-        return features.find((item) => item.route === `/${path}`) ?? { name: path, group: 'All', route: `/${path}`, demo: undefined, description: '' };
+        return features.find((item) => item.route === `/${path}`) ?? { name: path, group: 'All', route: `/${path}`, description: '' };
     });
     private readonly exampleTitle = viewChild<ElementRef<HTMLElement>>('exampleTitle');
     readonly appearance = inject(Appearance);
