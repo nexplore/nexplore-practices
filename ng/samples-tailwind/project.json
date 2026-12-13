@@ -6,6 +6,29 @@
     "prefix": "app",
     "generators": {},
     "targets": {
+        "mcp-spike": {
+            "executor": "@angular/build:application",
+            "options": {
+                "index": "samples-tailwind/mcp/spike/index.html",
+                "tsConfig": "samples-tailwind/mcp/spike/tsconfig.json",
+                "styles": ["samples-tailwind/mcp/spike/view.css"],
+                "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false } },
+                "sourceMap": false,
+                "outputHashing": "all"
+            },
+            "configurations": {
+                "hosted": {
+                    "browser": "samples-tailwind/mcp/spike/hosted.ts",
+                    "baseHref": "http://localhost:3001/assets/",
+                    "outputPath": "dist/mcp-spike/hosted"
+                },
+                "single": {
+                    "browser": "samples-tailwind/mcp/spike/single.ts",
+                    "outputPath": "dist/mcp-spike/single"
+                }
+            },
+            "defaultConfiguration": "hosted"
+        },
         "build": {
             "executor": "@angular/build:application",
             "options": {
