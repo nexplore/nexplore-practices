@@ -6,7 +6,7 @@ import { PuiIconComponent } from '../../icons/icon.component';
  */
 @Component({
     selector: 'pui-table-loading',
-    template: `<pui-icon name="spinner" class="m-auto my-6 flex h-6 w-6 justify-stretch" />`,
+    template: `<pui-icon name="spinner" class="absolute inset-0 m-auto size-5" />`,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconComponent],
     host: {
