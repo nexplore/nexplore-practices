@@ -10,6 +10,7 @@ import {
     effect,
     inject,
     Injectable,
+    linkedSignal,
     VERSION,
     signal,
     viewChild,
@@ -194,9 +195,12 @@ export class GuideComponent {
     readonly activeDocuments = computed(() => new Set(this.stacks().map(stack => stack.active)));
     readonly tabCount = computed(() => this.stacks().reduce((count, stack) => count + stack.tabs.length, 0));
     readonly pane = signal<string | undefined>('reading');
-    readonly counts = computed(() => new Map(
-        this.groups.map((group) => [group, features.filter((item) => group === 'All' || (group === 'Saved' ? this.saved().includes(item) : item.group === group)).length]),
-    ));
+    readonly sidebar = computed(() => this.groups.map(category => ({
+        category,
+        items: category === 'Saved' ? this.saved() : features.filter(item => category === 'All' || item.group === category),
+    })));
+    readonly expanded = linkedSignal(() => this.example()?.group ?? this.group());
+    readonly counts = computed(() => new Map(this.sidebar().map(({ category, items }) => [category, items.length])));
     readonly sections = computed(() =>
         this.groups
             .slice(1, -1)
@@ -240,6 +244,7 @@ export class GuideComponent {
     async showCollection(group: string) {
         if (this.example() && !(await this.router.navigateByUrl('/'))) return;
         this.group.set(group);
+        this.expanded.set(group);
         this.query.set('');
         this.touchWorkspace.set(false);
     }

@@ -96,15 +96,33 @@
                 }
             </pui-toolbar>
             @if (mode() === 'desktop') {
-            @for (category of groups; track category) {
-                <button
-                    [attr.aria-pressed]="example() ? example()?.group === category : !workspaceOpen() && group() === category"
-                    (click)="showCollection(category)"
-                >
-                    <pui-icon [name]="groupIcons[category]" />
-                    {{ category }}
-                    <span class="total">{{ counts().get(category) }}</span>
-                </button>
+            @for (section of sidebar(); track section.category) {
+                @let category = section.category;
+                @let open = expanded() === category;
+                <div class="branch">
+                    <div class="branch-heading">
+                        <button [attr.aria-pressed]="!example() && !workspaceOpen() && group() === category" (click)="showCollection(category)">
+                            <pui-icon [name]="groupIcons[category]" />
+                            {{ category }}
+                            @if (category === 'All' || category === 'Saved') {
+                                <span class="total">{{ section.items.length }}</span>
+                            }
+                        </button>
+                        @if (category !== 'All' && section.items.length) {
+                            <button class="disclosure" [attr.aria-label]="category + ' pages'" [attr.aria-expanded]="open" (click)="expanded.set(open ? '' : category)">
+                                <pui-icon [name]="open ? 'chevron-down' : 'chevron-right'" />
+                            </button>
+                        }
+                    </div>
+                    @if (category !== 'All' && open) {
+                        @for (item of section.items; track item.route) {
+                            @if (item.family && item.family !== section.items[$index - 1]?.family) {
+                                <small>{{ item.family }}</small>
+                            }
+                            <a [routerLink]="item.route" [attr.aria-current]="example()?.route === item.route ? 'page' : null">{{ item.name }}</a>
+                        }
+                    }
+                </div>
             }
             }
         </nav>

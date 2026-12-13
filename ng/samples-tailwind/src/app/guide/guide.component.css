@@ -45,7 +45,7 @@
         }
     }
     @container (width < 64rem) {
-        :host([data-layout='desktop']) nav > button {
+        :host([data-layout='desktop']) nav > .branch {
             display: none;
         }
     }
@@ -54,8 +54,6 @@
         padding-inline: 0.85rem;
         color: var(--muted-foreground);
     }
-    nav button[aria-pressed='true'],
-    nav button[aria-pressed='true']:hover,
     .primary {
         background: var(--primary);
         color: var(--primary-foreground);
@@ -227,11 +225,48 @@
             margin-inline-start: auto;
             font-variant-numeric: tabular-nums;
         }
-        nav button[aria-pressed='true'] {
+        .branch-heading {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            border-radius: var(--nav-item-radius);
+        }
+        .branch-heading:has(.disclosure) > button:first-child {
+            padding-inline-end: 0;
+        }
+        .branch-heading .disclosure {
+            padding-inline: 0;
+            min-inline-size: var(--size-touch-min);
+            justify-content: center;
+            color: var(--muted-foreground);
+        }
+        .branch:has([aria-current]) .branch-heading button {
+            color: var(--primary);
+        }
+        .branch > a,
+        .branch > small {
+            display: flex;
+            justify-content: start;
+            padding-inline: calc(1.75rem + var(--space-stack-gap)) .5rem;
+            border-radius: var(--nav-item-radius);
+            font-weight: normal;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            color: var(--foreground);
+        }
+        .branch > small {
+            margin-block: var(--space-stack-gap) .25rem;
+            color: var(--muted-foreground);
+        }
+        .branch-heading:has([aria-pressed='true']),
+        .branch > a[aria-current='page'] {
             color: var(--primary);
             background: var(--nav-active-background);
             font-weight: var(--nav-active-weight);
             box-shadow: inset var(--nav-active-stripe) 0 var(--primary);
+        }
+        .branch-heading:has([aria-pressed='true']) button {
+            color: inherit;
+            font-weight: inherit;
         }
         .tools {
             padding-block: var(--space-card-padding);

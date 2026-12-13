@@ -22,8 +22,8 @@ import { lastPreview, webMcpEnabled } from './feedback';
         <details>
             <summary class="cursor-pointer">What can I include?</summary>
             <p>
-                Use Page details to select an element or drag a region. Add a screenshot if it helps explain the
-                problem.
+                Choose Pick an area, then select an element or drag a region. Review the local preview and check
+                Include screenshot to attach it. Page details controls which extra information is included.
             </p>
             <p puiFeedbackRedact>This line is excluded from screenshots and element descriptions.</p>
             <p>Cover private details before including a screenshot. Paste the image into the GitHub draft.</p>

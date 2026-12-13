@@ -130,7 +130,7 @@ import { ComparisonPreview } from './comparison-preview';
         }
         .sample {
             min-width: 0;
-            min-height: 9rem;
+            min-height: calc(var(--size-touch-min) + 3rem);
             --table-max-height: 13rem;
             display: grid;
             align-items: safe center;
@@ -139,11 +139,6 @@ import { ComparisonPreview } from './comparison-preview';
             background: var(--surface);
             border-radius: var(--field-radius);
             container-type: inline-size;
-        }
-        @media (min-width: 48rem) {
-            .sample {
-                min-height: 16rem;
-            }
         }
     `,
 })
