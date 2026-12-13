@@ -1,5 +1,6 @@
 import { PuiStatusHubComponent } from '@nexplore/practices-ui-tailwind/status';
 import { AsyncPipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, Injector, inject } from '@angular/core';
 import { NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { PuiGlobalDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard';
@@ -32,7 +33,7 @@ import { translations } from './translations';
 
 @Component({
     standalone: true,
-    selector: 'app-root',
+    selector: 'app-portal-examples',
     templateUrl: './app.component.html',
     imports: [
         RouterLink,
@@ -88,9 +89,7 @@ export class AppComponent {
         this._translateService.setDefaultLang(this.languageKeys.en).subscribe();
         this._translateService.setTranslation(this.languageKeys.en, translations);
 
-        this._titleService.title$.subscribe((t) => console.log('🎉Title Updated: ' + t));
-
-        router.events.subscribe((ev) => {
+        router.events.pipe(takeUntilDestroyed()).subscribe((ev) => {
             if (ev instanceof NavigationStart) {
                 // This method registers status for navigation events
                 registerStatusForNavigation(ev, injector);

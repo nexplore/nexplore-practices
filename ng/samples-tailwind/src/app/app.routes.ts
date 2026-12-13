@@ -9,12 +9,12 @@ import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { TitleService } from '@nexplore/practices-ui';
 import { timer } from 'rxjs';
+import { AppComponent } from './app.component';
 import { ButtonsComponent } from './practices-ui-tailwind-samples/buttons/buttons.component';
 import { CheckboxesComponent } from './practices-ui-tailwind-samples/checkboxes/checkboxes.component';
 import { ExpansionPanelsComponent } from './practices-ui-tailwind-samples/expansion-panels/expansion-panels.component';
 import { FormElementsComponent } from './practices-ui-tailwind-samples/form-elements/form-elements.component';
 import { FormWithHideInvalidComponent } from './practices-ui-tailwind-samples/form-with-hide-invalid/form-with-hide-invalid.component';
-import { HomeComponent } from './practices-ui-tailwind-samples/home/home.component';
 import { MiscComponent } from './practices-ui-tailwind-samples/misc/misc.component';
 import { AppPopupsComponent } from './practices-ui-tailwind-samples/popups/popups.component';
 import { RadioButtonsComponent } from './practices-ui-tailwind-samples/radio-buttons/radio-buttons.component';
@@ -28,14 +28,7 @@ import { TimelineExampleComponent } from './practices-ui-tailwind-samples/timeli
 import { ToastsComponent } from './practices-ui-tailwind-samples/toasts/toasts.component';
 import { TypographyComponent } from './practices-ui-tailwind-samples/typography/typography.component';
 
-export const APP_ROUTES: PuiMetaRoute[] = [
-    {
-        path: '',
-        title: 'Home',
-        component: HomeComponent,
-        pathMatch: 'full',
-        data: { breadcrumb: { showAsHomeIcon: true } },
-    },
+const examples: PuiMetaRoute[] = [
     {
         path: 'typography',
         title: 'Typography',
@@ -213,4 +206,10 @@ export const APP_ROUTES: PuiMetaRoute[] = [
             },
         ],
     },
+];
+
+export const APP_ROUTES: PuiMetaRoute[] = [
+    { path: 'examples', pathMatch: 'full', redirectTo: '/?view=examples' },
+    {path: '', pathMatch: 'full', title: 'Component guide', loadComponent: () => import('./guide/guide.component').then(module => module.GuideComponent)},
+    {path: '', component: AppComponent, children: examples},
 ];

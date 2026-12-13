@@ -1,4 +1,4 @@
-<form [formRoot]="filterForm" class="grid grid-cols-3 gap-4">
+<form [formRoot]="filterForm" class="grid grid-cols-1 gap-4 md:grid-cols-3">
     <pui-form-field [hideOptional]="true">
         <label puiLabel>Search</label>
         <input puiInput type="text" [formField]="filterForm.name" [placeholder]="'Search'" />

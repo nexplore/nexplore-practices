@@ -6,7 +6,8 @@
         [(openSideNav)]="openSideNav"
         logoLink="/"
         logoImage="/assets/logo.svg"
-        logoCaption="Practices Samples on two rows because it's a very long title"
+        logoAltTitle="Nexplore"
+        logoCaption="Component guide"
         [sidemenuFooterTemplate]="sideNavFooterTemplate"
     >
         <a puiHeaderServiceMenuItem>
@@ -46,12 +47,15 @@
         </button>
     </pui-header>
 
-    <main id="main" class="mt-10 focus:outline-hidden" tabindex="-1">
+    <main id="main" class="mt-4 min-w-0 focus:outline-hidden sm:mt-8" tabindex="-1">
+        <a routerLink="/" [queryParams]="{view: 'examples'}" class="mb-4 inline-flex min-h-11 items-center gap-2">
+            <pui-icon name="arrow-left" /> All examples
+        </a>
         <h1 class="sr-only">{{ title$ | async }}</h1>
         <router-outlet puiGlobalDirtyGuard></router-outlet>
     </main>
     <pui-footer puiFooter>
-        <span puiFooterCopyright>© 2025 - Nexplore</span>
+        <span puiFooterCopyright>© Nexplore</span>
         <a puiFooterMenuItem routerLink="/form-elements">Form Elements</a>
         <a puiFooterMenuItem routerLink="/expansion-panels">Expansion Panels</a>
     </pui-footer>
@@ -84,7 +88,7 @@
             </button>
         }
 
-        <span puiFooterCopyright>© 2025 - Nexplore</span>
+        <span puiFooterCopyright>© Nexplore</span>
     </pui-sidenav-footer>
 </ng-template>
 

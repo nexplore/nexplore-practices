@@ -6,7 +6,7 @@
 */
 
 @import 'tailwindcss';
-@import '../../practices-ui-tailwind/src/theme-nexplore.css';
+@import '../../practices-ui-tailwind/src/theme.css';
 @import '../../practices-ui-tailwind/src/tailwind.css';
 @import '../../practices-ui-tailwind/portal/src/portal.css';
 @import '@angular/cdk/overlay-prebuilt.css' layer(utilities);
@@ -16,6 +16,13 @@
 @source '../../practices-ui-tailwind/src/**/*.{html,ts,css}';
 @source '../../practices-ui-tailwind/portal/src/**/*.{html,ts,css}';
 @source '../../practices-ui-tailwind/status/src/**/*.{html,ts,css}';
+
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root) { animation: 180ms ease-in both guide-exit; }
+    ::view-transition-new(root) { animation: 260ms ease-out both guide-enter; }
+    @keyframes guide-exit { to { transform: translateX(-2rem) scale(0.985); opacity: 0; } }
+    @keyframes guide-enter { from { transform: translateX(3rem); opacity: 0; } }
+}
 
 /* v3 default border color compatibility (single block) */
 @layer base {

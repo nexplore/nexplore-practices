@@ -11,9 +11,9 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class TabsComponent {
     items: Array<PuiTabSelectionItem> = [
-        { label: 'Lorem Ipsum', id: '1' },
-        { label: 'Dolor sit amet', id: '2' },
-        { label: 'consectetur adipiscing elit', id: '3' },
+        { label: 'Overview', id: '1' },
+        { label: 'Details', id: '2' },
+        { label: 'Notes', id: '3' },
     ];
 
     selectedElement$ = new BehaviorSubject<PuiTabSelectionItem>(this.items[2]);

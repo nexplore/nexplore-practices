@@ -1,5 +1,5 @@
 <div class="container mx-auto">
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
         <button
             puiButton
             [clickCommand]="saveCommand"
@@ -20,14 +20,14 @@
         <button puiButton (click)="logFormFields()">Log all values</button>
     </div>
     <pui-inpage-search
-        class="max-w-3/4 mt-4 block"
+        class="w-full max-w-3xl mt-4 block"
         (valueChange)="search()"
         [loading]="searchPending$ | async"
         [label]="'Seite durchsuchen'"
     ></pui-inpage-search>
-    <button puiButton (click)="toggleReadonly()" class="my-2">Toggle ReadOnly</button>
+    <button puiButton (click)="toggleReadonly()" class="my-2">Toggle read-only</button>
     <form [formRoot]="mainForm" puiForm [enableDirtyFormNavigationGuard]="true" [puiReadonly]="readonly()">
-        <pui-checkbox-group legend="Checkboxes" [displayInline]="false" class="w-1/2">
+        <pui-checkbox-group legend="Checkboxes" [displayInline]="false" class="w-full max-w-xl">
             <pui-checkbox label="Checkbox 1" [formField]="mainForm.basic1"></pui-checkbox>
             <pui-checkbox label="Checkbox 2" [formField]="mainForm.basic2"></pui-checkbox>
             <pui-checkbox label="Checkbox 3" [formField]="mainForm.basic3"></pui-checkbox>
@@ -42,41 +42,41 @@
                 [formField]="mainForm.basic5"
             ></pui-checkbox>
         </div>
-        <pui-radio-button-group legend="Radio Buttons" [formField]="mainForm.radio" class="w-1/2">
+        <pui-radio-button-group legend="Radio Buttons" [formField]="mainForm.radio" class="w-full max-w-xl">
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
             <pui-radio-button value="2" label="Option 2"></pui-radio-button>
             <pui-radio-button value="3" label="Option 3"></pui-radio-button>
         </pui-radio-button-group>
-        <pui-form-field class="w-1/2">
-            <label puiLabel>Basic Text-Input</label>
-            <input puiInput type="text" placeholder="Basic Text-Input" [formField]="mainForm.basicText" />
+        <pui-form-field class="w-full max-w-xl">
+            <label puiLabel>Text input</label>
+            <input puiInput type="text" placeholder="Text input" [formField]="mainForm.basicText" />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
-            <label puiLabel>Basic Text-Input with notice</label>
-            <input puiInput type="text" placeholder="Basic Text-Input" [formField]="mainForm.basicTextWithNotice" />
-            <p puiNotice>Hinweis-Text zu diesem Input</p>
+        <pui-form-field class="w-full max-w-xl">
+            <label puiLabel>Text input with notice</label>
+            <input puiInput type="text" placeholder="Text input" [formField]="mainForm.basicTextWithNotice" />
+            <p puiNotice>This hint stays visible below the field.</p>
         </pui-form-field>
-        <pui-form-field class="w-1/4">
-            <label puiLabel>Basic Number-Input</label>
-            <input puiInput type="number" placeholder="Basic Number-Input" [formField]="mainForm.basicNumber" />
+        <pui-form-field class="w-full max-w-xs">
+            <label puiLabel>Number</label>
+            <input puiInput type="number" placeholder="Number" [formField]="mainForm.basicNumber" />
         </pui-form-field>
-        <pui-form-field class="w-1/4">
-            <label puiLabel>Basic Date-Input</label>
-            <input puiInput type="date" placeholder="Basic Date-Input" [formField]="mainForm.basicDate" />
+        <pui-form-field class="w-full max-w-xs">
+            <label puiLabel>Date</label>
+            <input puiInput type="date" placeholder="Date" [formField]="mainForm.basicDate" />
         </pui-form-field>
-        <pui-form-field class="w-1/4">
-            <label puiLabel>Birthdate-Input</label>
+        <pui-form-field class="w-full max-w-xs">
+            <label puiLabel>Date of birth</label>
             <input puiInput type="date" calendarViewMode="year" [formField]="mainForm.birthDate" />
         </pui-form-field>
-        <pui-form-field class="w-1/4">
-            <label puiLabel>Month-Input</label>
+        <pui-form-field class="w-full max-w-xs">
+            <label puiLabel>Month</label>
             <input puiInput type="month" [formField]="mainForm.monthDate" />
         </pui-form-field>
-        <pui-form-field class="w-1/4">
-            <label puiLabel>Year-Input</label>
+        <pui-form-field class="w-full max-w-xs">
+            <label puiLabel>Year</label>
             <input puiInput type="year" [formField]="mainForm.year" />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Basic Combobox</label>
             <pui-combobox
                 [items]="foods"
@@ -91,17 +91,17 @@
                 </ng-template>
             </pui-combobox>
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Required Combobox</label>
             <pui-combobox
                 [items]="foods"
                 bindLabel="name"
                 bindValue="id"
                 [formField]="mainForm.requiredCombobox"
-                placeholder="Required Combobox"
+                placeholder="Choose food"
             ></pui-combobox>
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Async Combobox</label>
             <pui-combobox
                 [puiSelectViewSource]="foodSource"
@@ -109,24 +109,24 @@
                 placeholder="Async Combobox"
             ></pui-combobox>
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Non Searchable Combobox</label>
             <pui-combobox
                 [puiSelectViewSource]="foodSource"
                 [formField]="mainForm.nonSearchableCombobox"
-                placeholder="Non Searchable Combobox"
+                placeholder="Choose food"
                 [searchable]="false"
             ></pui-combobox>
         </pui-form-field>
-        <pui-form-field class="w-1/2">
-            <label puiLabel>Required Text-Input</label>
-            <input puiInput type="text" placeholder="Required Text-Input" [formField]="mainForm.requiredText" />
+        <pui-form-field class="w-full max-w-xl">
+            <label puiLabel>Required text</label>
+            <input puiInput type="text" placeholder="Required text" [formField]="mainForm.requiredText" />
         </pui-form-field>
-        <pui-form-field class="w-1/4">
-            <label puiLabel>Required Number-Input</label>
-            <input puiInput type="number" placeholder="Required Number-Input" [formField]="mainForm.requiredNumber" />
+        <pui-form-field class="w-full max-w-xs">
+            <label puiLabel>Required number</label>
+            <input puiInput type="number" placeholder="Number" [formField]="mainForm.requiredNumber" />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel [alwaysVisible]="true">Input with always visible label</label>
             <input
                 puiInput
@@ -135,16 +135,16 @@
                 [formField]="mainForm.inputWithPlaceholder"
             />
         </pui-form-field>
-        <pui-form-field [hideOptional]="true" class="w-1/2">
+        <pui-form-field [hideOptional]="true" class="w-full max-w-xl">
             <label puiLabel>Input with hidden optional label</label>
             <input
                 puiInput
                 type="text"
-                placeholder="Optional, but you can't see that it is optional"
+                placeholder="Optional text"
                 [formField]="mainForm.inputWithHiddenOptionalLabel"
             />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Required input with initial value</label>
             <input
                 puiInput
@@ -153,35 +153,35 @@
                 [formField]="mainForm.requiredInputWithInitialValue"
             />
         </pui-form-field>
-        <pui-form-field class="w-1/4">
+        <pui-form-field class="w-full max-w-xs">
             <label puiLabel>Validator with parameter</label>
             <input
                 puiInput
                 type="number"
-                placeholder="Validator with parameter"
+                placeholder="Enter a value"
                 [formField]="mainForm.validatorWithParameter"
             />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Async Validator</label>
             <input puiInput type="text" placeholder="Async Validator" [formField]="mainForm.asyncValidator" />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Disabled</label>
             <input puiInput type="text" placeholder="Disabled" [formField]="mainForm.disabled" />
         </pui-form-field>
 
-        <pui-form-field class="w-1/2">
-            <label puiLabel>Basic Text-Input with custom id</label>
+        <pui-form-field class="w-full max-w-xl">
+            <label puiLabel>Text input with custom id</label>
             <input
                 puiInput
                 id="ownid"
                 type="text"
-                placeholder="Basic Text-Input with custom id"
+                placeholder="Text"
                 [formField]="mainForm.basicTextWithCustomId"
             />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>SV Nummer</label>
             <input
                 puiInput
@@ -191,17 +191,17 @@
                 [valueFormatter]="svNrFormatter"
             />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel [alwaysVisible]="true">Basic file input</label>
             <input puiInput type="file" [formField]="mainForm.file" />
         </pui-form-field>
-        <pui-form-field class="w-1/2">
+        <pui-form-field class="w-full max-w-xl">
             <label puiLabel>Required file input</label>
             <input puiInput type="file" [formField]="mainForm.requiredFile" />
         </pui-form-field>
     </form>
 
-    <pui-form-field class="w-1/2">
+    <pui-form-field class="w-full max-w-xl">
         <label puiLabel>Without a form ([(value)])</label>
         <pui-combobox [items]="foods" bindLabel="name" bindValue="id" [(value)]="favouriteFood"></pui-combobox>
     </pui-form-field>

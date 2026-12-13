@@ -1,10 +1,10 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { disabled, form, FormField, FormRoot, min, readonly, required, submit, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { command } from '@nexplore/practices-ng-commands';
 import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
-import { IQueryParamsWithFilter, TitleService } from '@nexplore/practices-ui';
+import { IQueryParamsWithFilter } from '@nexplore/practices-ui';
 import {
     PuiButtonDirective,
     PuiCheckboxComponent,
@@ -105,7 +105,7 @@ const initialModel: MainFormModel = {
     requiredInputWithInitialValue: 'Hello World',
     validatorWithParameter: null,
     asyncValidator: '',
-    disabled: 'Lol',
+    disabled: 'Not editable',
     basicTextWithCustomId: '',
     basic1: false,
     basic2: false,
@@ -146,8 +146,7 @@ const initialModel: MainFormModel = {
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FormElementsComponent implements OnInit {
-    private readonly _titleService = inject(TitleService);
+export class FormElementsComponent {
     private readonly _router = inject(Router);
 
     foods = items;
@@ -190,13 +189,6 @@ export class FormElementsComponent implements OnInit {
             return undefined;
         });
     });
-
-    ngOnInit() {
-        this._titleService.setBreadcrumbTitle('A very sleek breadcrumb title');
-        this._titleService.setTitle("LOL, I've overridden the page title with a ridiculously long one.", {
-            localize: false,
-        });
-    }
 
     search() {
         this.searchPendingSubject.next(true);

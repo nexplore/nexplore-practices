@@ -14,7 +14,11 @@
                 "polyfills": [],
                 "tsConfig": "samples-tailwind/tsconfig.app.json",
                 "assets": ["samples-tailwind/src/favicon.ico", "samples-tailwind/src/assets"],
-                "styles": ["samples-tailwind/src/styles.css"],
+                "styles": [
+                    "samples-tailwind/src/styles.css",
+                    { "input": "practices-ui-tailwind/src/theme-nexplore.css", "bundleName": "nexplore", "inject": false },
+                    { "input": "practices-ui-tailwind/src/theme-ktbe.css", "bundleName": "ktbe", "inject": false }
+                ],
                 "scripts": [],
                 "extractLicenses": false,
                 "sourceMap": true,

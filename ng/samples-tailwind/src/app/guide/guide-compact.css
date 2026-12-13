@@ -1,0 +1,200 @@
+@layer components {
+    @container (width < 27rem) {
+        .mast .brand { display: none; }
+    }
+    pui-grid-table[data-compact='true'] {
+        --space-cell-y: 0.25rem;
+        --spacing-cell-y: var(--space-cell-y);
+    }
+    :host([data-mode='desktop']) pui-grid-table[data-compact='true'] .feature {
+        min-height: 1.25rem;
+    }
+    @container (width < 48rem) {
+        :host([data-mode]) nav {
+            display: none;
+        }
+        :host([data-mode='desktop']) {
+            .tools {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 0.5rem;
+                padding-block: 0.875rem 0.5rem;
+            }
+            .tools .filter {
+                max-width: none;
+            }
+            .tools [role='status'] {
+                justify-self: end;
+            }
+            .finder {
+                flex: 1 1 11rem;
+                min-width: 0;
+            }
+        }
+        :host([data-mode='touch']) .cover,
+        :host([data-mode='touch']) .brand pui-icon,
+        :host([data-mode='touch']) .brand-name {
+            display: none;
+        }
+        :host([data-mode='touch']) .compact-title {
+            display: inline;
+            font-size: 1.3rem;
+            letter-spacing: -0.05em;
+        }
+        .content:has(.dock) {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            block-size: max(22rem, 100dvh - 4.75rem - var(--size-touch-min));
+        }
+        .content:has(.dock) > footer {
+            display: none;
+        }
+        .collection .compact-footer {
+            flex-wrap: wrap;
+            display: flex;
+            padding-bottom: 1rem;
+            margin: 0;
+        }
+        .collection {
+            overflow: auto;
+            align-content: start;
+            scrollbar-width: thin;
+            padding: 0.25rem 0 1rem;
+        }
+        .collection article {
+            min-height: 3.75rem;
+            scroll-margin-block-end: 0;
+        }
+        .collection[data-summaries='false'] article {
+            min-height: 3rem;
+            padding-block: 0;
+        }
+        .collection[data-summaries='false'] .feature {
+            min-height: 3rem;
+        }
+        .collection[data-summaries='false'] .feature small {
+            display: none;
+        }
+        .collection .feature strong {
+            overflow-wrap: anywhere;
+            font-size: 1rem;
+            font-weight: 550;
+        }
+        .collection h2 {
+            min-height: 3rem;
+            margin-block-end: 0;
+        }
+        .tools .summaries {
+            display: flex;
+            justify-self: end;
+            padding-inline: 0.25rem;
+            color: var(--primary);
+            font-size: 0.875rem;
+        }
+        :host:has(.dock) pui-toaster {
+            bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+        .collection .feature {
+            min-height: 3.25rem;
+            padding-block: 0.25rem;
+        }
+        .collection .feature small {
+            margin-top: 0;
+            color: var(--muted-foreground);
+        }
+        .collection .save {
+            border-radius: 50%;
+            width: 3rem;
+            min-height: 3rem;
+        }
+        :host([data-mode='touch']) .tools label {
+            flex: 1;
+            min-width: 0;
+        }
+        .tools .filter {
+            display: inline-grid;
+            font-weight: 550;
+            max-width: 46%;
+        }
+        :host([data-mode='touch']) .tools:has(input) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            row-gap: 0;
+            padding-block: 0.5rem 0;
+        }
+        .tools .count {
+            padding-inline-start: 0.25rem;
+            line-height: 3rem;
+        }
+        :host([data-mode='touch']) .tools .filter {
+            max-width: none;
+            grid-row: 1;
+            grid-column: 2;
+        }
+        :host([data-mode='touch']) .tools:has(input) .workspace {
+            display: none;
+        }
+        .dock {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            background: var(--surface);
+            box-shadow:
+                0 -1px var(--border),
+                0 -0.25rem 1rem color-mix(in srgb, var(--foreground) 4%, transparent);
+            padding: 0.375rem 0.25rem calc(0.375rem + env(safe-area-inset-bottom));
+            margin-inline: calc(-1 * var(--gutter));
+            z-index: 2;
+        }
+        .dock button {
+            position: relative;
+            flex-direction: column;
+            gap: 0.2rem;
+            font-size: clamp(0.75rem, 3.3cqi, 0.8125rem);
+            line-height: 1.25;
+            color: var(--muted-foreground);
+            min-height: 3.75rem;
+            padding: 0.25rem 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            justify-content: start;
+        }
+        .dock button:hover:not(:disabled) {
+            background: transparent;
+        }
+        .dock button:hover pui-icon {
+            background: var(--muted);
+        }
+        .dock button[aria-pressed='true'] {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .dock button[aria-pressed='true'] pui-icon {
+            background: var(--accent-strong);
+        }
+        .dock pui-icon {
+            width: 3.25rem;
+            height: 2rem;
+            padding: 0.3125rem 0.9375rem;
+            border-radius: 2rem;
+        }
+        .saved-count {
+            position: absolute;
+            top: 0.2rem;
+            inset-inline-start: calc(50% + 0.45rem);
+            display: grid;
+            place-items: center;
+            min-width: 1.125rem;
+            line-height: 1.125rem;
+            padding-inline: 0.2rem;
+            border-radius: 1rem;
+            font-size: 0.6875rem;
+            color: var(--primary-foreground);
+            background: var(--primary);
+            box-shadow: 0 0 0 2px var(--surface);
+        }
+        .collection .save pui-icon {
+            width: 1.3rem;
+            height: 1.3rem;
+        }
+    }
+}

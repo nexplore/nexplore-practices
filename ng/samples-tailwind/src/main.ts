@@ -1,8 +1,15 @@
 import { registerLocaleData } from '@angular/common';
 import localeDECH from '@angular/common/locales/de-CH';
-import { inject, LOCALE_ID, provideAppInitializer, provideZonelessChangeDetection } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    inject,
+    LOCALE_ID,
+    provideAppInitializer,
+    provideZonelessChangeDetection,
+} from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, RouterOutlet, withViewTransitions } from '@angular/router';
 import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
 import { providePractices } from '@nexplore/practices-ui';
 import { providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
@@ -10,18 +17,42 @@ import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide
 import { provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
-import { AppComponent } from './app/app.component';
 import { APP_ROUTES } from './app/app.routes';
+import { Appearance } from './app/appearance';
 
 registerLocaleData(localeDECH);
 
-bootstrapApplication(AppComponent, {
+try {
+    document.documentElement.dataset.experience =
+        localStorage.getItem('guide-experience') === 'desktop' ? 'desktop' : 'touch';
+} catch {
+    document.documentElement.dataset.experience = 'touch';
+}
+
+@Component({
+    selector: 'app-root',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RouterOutlet],
+    template: '<router-outlet />',
+})
+class SampleRootComponent {}
+
+bootstrapApplication(SampleRootComponent, {
     providers: [
         provideZonelessChangeDetection(),
+        provideAppInitializer(() => { inject(Appearance); }),
         { provide: LOCALE_ID, useValue: 'de-ch' },
         provideAppInitializer(() => inject(TranslateService).use('de-ch')),
         provideConsoleLogging(),
-        provideRouter(APP_ROUTES),
+        provideRouter(
+            APP_ROUTES,
+            withViewTransitions({
+                skipInitialTransition: true,
+                onViewTransitionCreated: ({ transition }) => {
+                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) transition.skipTransition();
+                },
+            }),
+        ),
         provideTranslateService(),
         provideTranslateLabels(),
         providePractices({

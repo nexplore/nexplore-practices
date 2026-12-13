@@ -27,10 +27,10 @@ import { SampleModel, tableSampleLoadFn } from '../tables/tables.component';
         PUI_TABLE,
     ],
     template: `
-        <pui-modal class="block h-[80vh] w-[900px] max-w-full" [enableContentScroll]="enableContentScroll()">
-            <pui-modal-title>Modal with scrollable table</pui-modal-title>
-            <pui-modal-subtitle class="flex gap-6">
-                <pui-checkbox [(checked)]="enableContentScroll" [inline]="true" label="enableContentScroll" />
+        <pui-modal class="h-[80dvh] w-[900px] max-w-full" [enableContentScroll]="enableContentScroll()">
+            <pui-modal-title>Choose an entry</pui-modal-title>
+            <pui-modal-subtitle class="flex flex-wrap gap-3">
+                <pui-checkbox [(checked)]="enableContentScroll" [inline]="true" label="Scroll table only" />
             </pui-modal-subtitle>
             <div puiModalContent>
                 <pui-grid-table
