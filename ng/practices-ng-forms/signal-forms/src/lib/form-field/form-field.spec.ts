@@ -11,7 +11,7 @@ import { PuiFormFieldControlDirective } from './form-field-control.directive';
 import { PuiFormFieldDirective } from './form-field.directive';
 import { PuiFormFieldService } from './form-field.service';
 import { providePuiFormFieldConfig } from './form-field.provider';
-import { PuiFormDirective } from './form.directive';
+import { getPuiFormDirectiveForFormGroup, PuiFormDirective } from './form.directive';
 import { removeValidatorsOnReadonlyFieldsBehavior } from './remove-validators-on-readonly-fields.behavior';
 import { firstValueFrom, take, toArray } from 'rxjs';
 
@@ -33,7 +33,10 @@ const createForm = () =>
     `,
 })
 class HostComponent {
-    readonly form = createForm();
+    readonly currentForm = signal(createForm());
+    get form() {
+        return this.currentForm();
+    }
     readonly guard = signal(false);
     readonly readonly = signal(false);
 }
@@ -138,6 +141,18 @@ describe('signal forms form field directives', () => {
         expect(directive.canDeactivate(null)).toBe(false);
         host.form.markAsPristine();
         expect(directive.canDeactivate(null)).toBe(true);
+    });
+
+    it('releases the previous form on rebind and the current form on destroy', async () => {
+        const previous = host.form;
+        const directive = getPuiFormDirectiveForFormGroup(previous);
+        expect(directive).toBeDefined();
+        host.currentForm.set(TestBed.runInInjectionContext(() => createForm()));
+        await settle();
+        expect(getPuiFormDirectiveForFormGroup(previous)).toBeUndefined();
+        expect(getPuiFormDirectiveForFormGroup(host.form)).toBe(directive);
+        fixture.destroy();
+        expect(getPuiFormDirectiveForFormGroup(host.form)).toBeUndefined();
     });
 
     it('activates the dirty guard only when enabled', async () => {

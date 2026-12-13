@@ -452,12 +452,13 @@ directive and all signal forms features can be used directly.
 ### Usage
 
 ```typescript
-import { formGroup, PuiValidators } from '@nexplore/practices-ng-forms/signal-forms';
+import { Component, signal } from '@angular/core';
+import { formGroup as signalForm, PuiFormDirective } from '@nexplore/practices-ng-forms/signal-forms';
 import { FormField } from '@angular/forms/signals';
 import { Validators } from '@angular/forms';
 
 @Component({
-    imports: [FormField],
+    imports: [FormField, PuiFormDirective],
     template: `
         <form [formGroup]="form" puiForm>
             <input [formField]="form.controls.email.field" />
@@ -468,7 +469,7 @@ import { Validators } from '@angular/forms';
 export class UserFormComponent {
     protected readonly isEmailRequired = signal(false);
 
-    protected readonly form = formGroup
+    protected readonly form = signalForm
         .withBuilder(({ control, group, array }) => ({
             email: control(''),
             password: control(''),
