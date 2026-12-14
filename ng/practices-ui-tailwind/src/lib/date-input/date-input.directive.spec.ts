@@ -167,6 +167,8 @@ describe('PuiCalendarComponent', () => {
         expect(calendar.id).toBeTruthy();
         expect(calendar.getAttribute('tabindex')).toBe('0');
         expect(calendar.getAttribute('aria-labelledby')).toBe(`${calendar.id}-timeperiod`);
+        const selectedDay = () => calendar.querySelector('[aria-pressed="true"]')?.textContent?.trim();
+        expect(selectedDay()).toBe('3');
 
         // The first "10" in the view of February 2024 (the view ends with March 10)
         const day = Array.from(calendar.querySelectorAll<HTMLElement>('pui-calendar-item')).find(
@@ -176,6 +178,7 @@ describe('PuiCalendarComponent', () => {
         await settle(fixture);
 
         expect(model().date).toEqual(new Date(2024, 1, 10));
+        expect(selectedDay()).toBe('10');
         expect(calendarForm.date().dirty()).toBe(true);
         expect(calendarForm.date().touched()).toBe(true);
     });

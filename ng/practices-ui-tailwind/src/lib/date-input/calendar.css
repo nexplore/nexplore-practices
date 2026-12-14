@@ -6,6 +6,12 @@
     .pui-calendar[aria-disabled='true'] {
         @apply pointer-events-none opacity-70;
     }
+    .pui-calendar-flyout > .pui-calendar {
+        @apply pui-popup-surface;
+        inline-size: min(20rem, 100dvw - 1rem);
+        max-block-size: calc(100dvh - 1rem);
+        overflow: auto;
+    }
     .pui-calendar-view {
         @apply flex flex-auto flex-col;
     }
@@ -18,10 +24,7 @@
         @apply flex min-w-0 items-center justify-between gap-1;
     }
     .pui-calendar-toolbar-item {
-        @apply text-base inline-flex items-center justify-center rounded-md p-1 transition duration-100 ease-in-out;
-    }
-    .pui-calendar-toolbar-item[data-rounded='full'] {
-        @apply rounded-full;
+        @apply text-base inline-flex items-center justify-center rounded-button p-1 transition-colors duration-fast;
     }
     .pui-calendar-toolbar-item[data-readonly='true'] {
         @apply cursor-default;
@@ -34,6 +37,24 @@
     }
     .pui-calendar-item {
         @apply flex min-h-7 min-w-8 flex-1 justify-stretch;
+    }
+    .pui-calendar-item > [role='button'] {
+        @apply max-sm:text-h6 flex flex-auto items-center justify-center rounded-field leading-loose cursor-pointer transition-colors duration-fast focus-visible:-outline-offset-2;
+    }
+    .pui-calendar-item > [data-other-period] {
+        @apply text-muted-foreground;
+    }
+    .pui-calendar-item > [aria-current='date'] {
+        @apply inset-ring-1 inset-ring-primary;
+    }
+    .pui-calendar-item > [aria-pressed='false']:not([aria-disabled='true']):hover {
+        @apply bg-surface-hover text-surface-foreground;
+    }
+    .pui-calendar-item > [aria-pressed='true'] {
+        @apply bg-button-primary text-button-primary-foreground font-medium;
+    }
+    .pui-calendar-item > [aria-disabled='true'] {
+        @apply cursor-not-allowed opacity-50;
     }
     .pui-calendar-item[data-circle='true'] {
         @apply max-h-8 max-sm:max-h-9;

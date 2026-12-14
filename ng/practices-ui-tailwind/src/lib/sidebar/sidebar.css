@@ -38,10 +38,10 @@
         @apply w-64 p-3 bg-surface;
     }
     .pui-sidebar[data-variant='floating'] aside {
-        @apply shadow-lg rounded-lg m-2;
+        @apply pui-popup-surface m-2;
     }
     .pui-sidebar[data-variant='inset'] aside {
-        @apply bg-muted rounded-lg m-2;
+        @apply bg-muted rounded-surface-md m-2;
     }
     .pui-sidebar[data-variant='rail'][data-collapsed='true'][data-overlay='false'] aside {
         @apply w-16 overflow-hidden;

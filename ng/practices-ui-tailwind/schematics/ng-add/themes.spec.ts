@@ -27,6 +27,15 @@ const ROOT = /^:root$/;
 const DARK = /\.dark/;
 
 describe('themes', () => {
+    it('only opts KTBE into button growth and respects reduced motion', () => {
+        expect(read('theme.css')).toContain('--button-hover-scale: none;');
+        expect(read('theme-ktbe.css')).toContain('--button-hover-scale: 1.05;');
+        expect(read('theme-nexplore.css')).not.toContain('--button-hover-scale:');
+        expect(read('lib/button/button.css')).toMatch(
+            /prefers-reduced-motion: no-preference\)\s*\{[^}]+scale: var\(--button-hover-scale\)/,
+        );
+    });
+
     it('ships more than one theme', () => {
         expect(themeFiles).toContain('theme.css');
         expect(variants.length).toBeGreaterThan(0);

@@ -114,6 +114,7 @@
     --checkbox-mark-inset: 28.5714%;
     --checkbox-icon-display: none;
     --radio-mark-inset: var(--checkbox-mark-inset);
+    --control-invalid-border-width: 6px;
     --field-filled-edge: var(--control-invalid-border-width);
     --field-padding-start: 1.5rem;
     --field-empty-padding: 1.875rem;
@@ -146,6 +147,10 @@
     --button-primary-border: var(--button-primary);
     --button-default-border: var(--foreground);
     --button-primary-image: none;
+    --button-primary-hover: var(--button-primary);
+    --button-hover-scale: 1.05;
+    --button-padding-x-lg: var(--button-padding-x);
+    --elevation-overlay: var(--elevation-sidepane);
     --button-radius: calc(infinity * 1px);
     --control-button-hover: var(--muted-foreground-subtle);
     --control-button-inverted: var(--muted-foreground);
