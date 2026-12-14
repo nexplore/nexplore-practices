@@ -523,6 +523,7 @@ You can provide a custom template for error messages using the `puibeIfErrorStat
 
 The Status Hub integrates seamlessly with commands, queries, and list view sources from the Practices libraries. You should not use the StatusHubService's register method directly - instead, use the higher-level abstractions:
 
+<!-- prettier-ignore -->
 ```typescript
 import { Component, inject, input } from '@angular/core';
 import { command } from '@nexplore/practices-ng-commands';
@@ -539,7 +540,11 @@ export class MyComponent {
     // Command patterns that work automatically with Status Hub:
 
     // 1. Action command - already configured with appropriate status defaults
-    protected readonly saveCommand = command.action(() => this._httpClient.post('/api/data', {/* your data */}));
+    protected readonly saveCommand = command.action(() =>
+        this._httpClient.post('/api/data', {
+            /* your data */
+        })
+    );
 
     // 2. Signal-triggered query - for data that depends on an input
     public readonly idSignal = input.required<string>({ alias: 'id' });
@@ -577,7 +582,10 @@ export class MyComponent {
 
     // You can customize status options when needed (but defaults are usually sufficient)
     protected readonly customizedCommand = command.action(
-        () => this._httpClient.post('/api/important-data', {/* data */}),
+        () =>
+            this._httpClient.post('/api/important-data', {
+                /* data */
+            }),
         {
             status: {
                 progressMessage: 'Processing critical data...',

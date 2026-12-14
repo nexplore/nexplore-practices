@@ -83,9 +83,7 @@ describe('PuibeSelectDirective', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(panelClasses(fixture.componentInstance)).toEqual(
-            expect.arrayContaining(['my-panel', 'puibe-invalid'])
-        );
+        expect(panelClasses(fixture.componentInstance)).toEqual(expect.arrayContaining(['my-panel', 'puibe-invalid']));
     });
 
     it('adds the loading state to the panel', async () => {
