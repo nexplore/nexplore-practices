@@ -119,11 +119,6 @@
     }
     .detail pui-form-field {
         width: 100%;
-        container-type: size;
-        min-height: 10rem;
-    }
-    .detail textarea {
-        height: calc(100cqh - 3.5rem);
     }
     .detail {
         align-content: start;
