@@ -43,7 +43,7 @@
         align-items: center;
         justify-content: center;
         font-size: var(--text-size-sm);
-        font-weight: 550;
+        font-weight: var(--button-weight);
         padding-inline: 0.85rem;
         border-radius: var(--button-radius);
         white-space: nowrap;

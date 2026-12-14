@@ -85,7 +85,7 @@ bootstrapApplication(SampleRootComponent, {
                 },
             },
             titleServiceConfig: {
-                titleTransformer: (title) => title + ' | Samples',
+                titleTransformer: (title) => `Early preview · ${title} | Practices UI`,
                 autoSetBreadcrumbTitle: true,
                 localize: true,
             },

@@ -46,7 +46,7 @@ const choices: FeatureName[] = ['Select', 'Radio button group', 'Combobox'];
                     <div *puiCell="let item of rows" class="text-sm"><span class="block text-muted-foreground">Avoid</span>{{ item.avoid }}</div>
                 </pui-column>
                 <pui-column name="example" label="Example">
-                    <app-controls-demo *puiCell="let item of rows" [preview]="item.route.slice(1)" class="rounded-lg bg-muted p-2" />
+                    <app-controls-demo *puiCell="let item of rows" [preview]="item.route.slice(1)" class="rounded-surface-md bg-muted p-2" />
                 </pui-column>
             </pui-grid-table>
         </div>

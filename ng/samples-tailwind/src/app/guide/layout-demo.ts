@@ -83,7 +83,7 @@ import {
                             </button>
                         }
                     </div>
-                    <div right-column class="grid h-full content-start gap-1 bg-muted rounded-lg p-2" aria-live="polite" aria-atomic="true">
+                    <div right-column class="grid h-full content-start gap-1 bg-muted rounded-surface-md p-2" aria-live="polite" aria-atomic="true">
                         <span class="text-muted-foreground">In {{ canton().name }}</span>
                         @for (city of canton().cities; track city) {
                             <span class="flex min-h-touch-min items-center">{{ city }}</span>

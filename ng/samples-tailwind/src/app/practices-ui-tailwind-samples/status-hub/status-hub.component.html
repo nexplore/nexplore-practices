@@ -60,7 +60,7 @@
     <ng-container *puiIfErrorStatus="let status">
         Etwas ist schief gelaufen!
         @if (status.error?.stack ?? status.error?.message) {
-            <pui-expansion-panel caption="Details" class="grow-0 text-black" [enableContentScroll]="true">
+            <pui-expansion-panel caption="Details" class="grow-0 text-surface-foreground" [enableContentScroll]="true">
                 @if (status.error.stack) {
                     <code class="whitespace-pre">{{ status?.error.stack ?? status.error?.message }}</code>
                 }

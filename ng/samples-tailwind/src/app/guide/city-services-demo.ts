@@ -71,7 +71,7 @@ const sections = [
                     @for (entry of current().entries; track entry[0]) {
                         <details class="group">
                             <summary class="flex cursor-pointer items-center gap-3 p-4 hover:bg-muted">
-                                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-primary">
+                                <span class="grid size-10 shrink-0 place-items-center rounded-surface-md bg-accent text-primary">
                                     <pui-icon [name]="current().icon" />
                                 </span>
                                 <span class="grid flex-1">

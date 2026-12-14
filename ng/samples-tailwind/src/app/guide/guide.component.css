@@ -401,12 +401,7 @@
             }
         }
         button {
-            transition:
-                background-color var(--motion-layout),
-                scale var(--motion-layout);
-        }
-        button:active:not(:disabled) {
-            scale: 0.97;
+            transition: background-color var(--duration-fast);
         }
     }
 }
