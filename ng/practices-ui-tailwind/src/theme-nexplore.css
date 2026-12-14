@@ -98,7 +98,10 @@
 
     --radius-size-surface-md: 1.125rem;
     --radius-size-surface-lg: 1.5rem;
-    --button-radius: 1rem;
+    --button-radius: 0.5rem;
+    --button-secondary: var(--primitive-secondary-100);
+    --button-secondary-border: transparent;
+    --button-secondary-foreground: var(--primary);
     --button-weight: 600;
     --button-primary-image: none;
     --elevation-control: none;
