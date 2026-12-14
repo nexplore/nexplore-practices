@@ -16,7 +16,7 @@
         @if (wide()) {
             <span #fallback class="pui-feedback-anchor" aria-hidden="true"></span>
             <ng-template
-                [cdkConnectedOverlay]="{ origin: flow.anchor ?? fallback, positions, usePopover: 'inline', viewportMargin: 12, push: true, flexibleDimensions: false, disableClose: true }"
+                [cdkConnectedOverlay]="{ origin: flow.anchor ?? fallback, positions, usePopover: 'inline', viewportMargin: 20, minHeight: 240, push: true, flexibleDimensions: true, growAfterOpen: true, disableClose: true }"
                 [cdkConnectedOverlayOpen]="true"
                 (overlayOutsideClick)="dismissEmpty()"
                 (overlayKeydown)="$event.key === 'Escape' && flow.close()"
