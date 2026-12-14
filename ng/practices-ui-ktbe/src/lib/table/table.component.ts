@@ -75,8 +75,11 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
 
     @Input()
     set tableViewSource(value: TableViewSource<any>) {
-        if (this._defaultTableColumnsSubject.value?.length) {
-            value.columns = this._defaultTableColumnsSubject.value;
+        // Inputs of `puibe-table-column` set before `tableViewSource` (e.g. static attributes, which Angular sets
+        // before property bindings) were patched into the default columns: they are merged into the columns of the
+        // view source, which keeps its other columns and values.
+        if (value) {
+            this._defaultTableColumnsSubject.value.forEach((column) => value.patchColumn(column, column));
         }
         this._tableViewSourceSubject.next(value);
     }
