@@ -1,7 +1,7 @@
 @if (controller; as flow) {
     @let context = { $implicit: flow };
-    <div [hidden]="flow.phase() !== 'idle'">
-        @if (notice()) { <p role="status" class="pui-feedback-notice">{{ notice() }}</p> }
+    <div [hidden]="flow.phase() === 'picking' || (!wide() && flow.phase() !== 'idle')">
+        @if (notice() && flow.phase() === 'idle') { <p role="status" class="pui-feedback-notice">{{ notice() }}</p> }
         <ng-container *ngTemplateOutlet="part('trigger') ?? trigger; context: context" />
         <ng-template #trigger>
             <button type="button" puiButton puiFeedbackTrigger class="pui-feedback-floating">
@@ -13,8 +13,32 @@
         <ng-container *ngTemplateOutlet="part('picker') ?? picker; context: context" />
         <ng-template #picker><pui-feedback-picker /></ng-template>
     } @else if (flow.phase() !== 'idle') {
-        <pui-sheet side="auto" titleKey="Practices.Feedback_title" [open]="true" (openChange)="flow.close()">
-            <h2 class="m-0 text-xl font-medium" slot="title">{{ label('Practices.Feedback_title') }}</h2>
+        @if (wide()) {
+            <span #fallback class="pui-feedback-anchor" aria-hidden="true"></span>
+            <ng-template
+                [cdkConnectedOverlay]="{ origin: flow.anchor ?? fallback, positions, usePopover: 'inline', viewportMargin: 12, push: true, flexibleDimensions: false, disableClose: true }"
+                [cdkConnectedOverlayOpen]="true"
+                (overlayOutsideClick)="dismissEmpty()"
+                (overlayKeydown)="$event.key === 'Escape' && flow.close()"
+            >
+                <section class="pui-feedback-popover" role="dialog" data-feedback-ui [attr.aria-label]="label('Practices.Feedback_title')">
+                    <header>
+                        <h2>{{ label('Practices.Feedback_title') }}</h2>
+                        <button type="button" [attr.aria-label]="label('Practices.Blocks_close')" (click)="flow.close()">
+                            <pui-icon name="close" size="xs" />
+                        </button>
+                    </header>
+                    <ng-container *ngTemplateOutlet="body" />
+                    <ng-container *ngTemplateOutlet="footer" />
+                </section>
+            </ng-template>
+        } @else {
+            <pui-sheet side="bottom" titleKey="Practices.Feedback_title" [open]="true" (openChange)="flow.close()">
+                <ng-container *ngTemplateOutlet="body" />
+                <ng-container slot="actions"><ng-container *ngTemplateOutlet="footer" /></ng-container>
+            </pui-sheet>
+        }
+        <ng-template #body>
             <div class="pui-feedback-body">
                 @if (flow.origin() === 'agent') { <strong>{{ label('Practices.Feedback_agent') }}</strong> }
                 @if (flow.editing() || flow.phase() === 'submitting') {
@@ -84,8 +108,10 @@
                     </ng-template>
                 }
             </div>
+        </ng-template>
+        <ng-template #footer>
             @if (flow.editing() || flow.phase() === 'submitting') {
-                <div slot="actions" class="pui-feedback-actions">
+                <div class="pui-feedback-actions">
                     <ng-container *ngTemplateOutlet="part('actions') ?? actions; context: context" />
                     <ng-template #actions>
                         @if (flow.sink(); as sink) {
@@ -97,8 +123,8 @@
                     </ng-template>
                 </div>
             } @else if (!part('result') && (flow.phase() === 'failed' || flow.result()?.messageKey === 'Practices.Feedback_manual')) {
-                <button slot="actions" puiButton type="button" (click)="flow.edit()">{{ label('Practices.Feedback_retry') }}</button>
+                <button puiButton type="button" (click)="flow.edit()">{{ label('Practices.Feedback_retry') }}</button>
             }
-        </pui-sheet>
+        </ng-template>
     }
 }

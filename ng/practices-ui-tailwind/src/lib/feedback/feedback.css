@@ -5,6 +5,26 @@
     .pui-feedback-floating {
         @apply fixed end-4 bottom-4 z-50;
     }
+    .pui-feedback-anchor {
+        @apply fixed end-4 bottom-4 pointer-events-none;
+    }
+    .pui-feedback-popover {
+        @apply pui-popup-surface grid w-sm max-h-[calc(100dvh-2rem)] gap-3 p-4;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    .pui-feedback-popover > header {
+        @apply flex items-center justify-between gap-2;
+    }
+    .pui-feedback-popover > header h2 {
+        @apply m-0 text-lg font-semibold;
+    }
+    .pui-feedback-popover > header button {
+        @apply grid size-8 place-items-center rounded-field cursor-pointer text-muted-foreground hover:bg-muted hover:text-foreground;
+    }
+    .pui-feedback-popover > .pui-feedback-body {
+        @apply overflow-auto overscroll-contain -m-1 p-1;
+    }
     .pui-feedback-notice {
         @apply fixed z-50 inset-x-4 bottom-24 mx-auto max-w-sm pui-popup-surface p-4;
     }
