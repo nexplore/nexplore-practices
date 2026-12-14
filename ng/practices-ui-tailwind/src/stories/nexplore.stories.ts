@@ -27,11 +27,11 @@ import { PuiInputDirective } from '../lib/input/input.directive';
             <ul class="m-0 grid list-none grid-cols-3 gap-2 p-0 text-sm sm:grid-cols-5">
                 @for (swatch of palette; track swatch.name) {
                     <li class="grid gap-2">
-                        <span class="h-12 rounded-md" [style.background-color]="swatch.color"></span>{{ swatch.name }}
+                        <span class="h-12 rounded-surface-sm" [style.background-color]="swatch.color"></span>{{ swatch.name }}
                     </li>
                 }
             </ul>
-            <section id="preview" class="bg-surface text-surface-foreground grid gap-4 rounded-xl p-4">
+            <section id="preview" class="bg-surface text-surface-foreground grid gap-4 rounded-surface-lg p-4">
                 <h2 class="text-h3 m-0 font-semibold">Release notes</h2>
                 <table class="w-full text-left text-sm">
                     <thead><tr><th scope="col">Document</th><th scope="col">Status</th></tr></thead>
@@ -44,7 +44,7 @@ import { PuiInputDirective } from '../lib/input/input.directive';
                     <label puiLabel>Document title</label>
                     <input puiInput [formField]="editor.title" />
                 </pui-form-field>
-                <div role="alert" class="bg-secondary-subtle rounded-lg p-3 text-sm">
+                <div role="alert" class="bg-secondary-subtle rounded-surface-md p-3 text-sm">
                     {{ saved() === draft().title ? 'Only editors can see this draft.' : 'You have unsaved changes.' }}
                 </div>
                 <div class="flex flex-wrap gap-3">

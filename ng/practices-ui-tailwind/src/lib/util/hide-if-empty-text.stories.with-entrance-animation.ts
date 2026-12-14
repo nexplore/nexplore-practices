@@ -9,7 +9,7 @@ import { delay } from 'rxjs';
     selector: 'component-with-entrace-animation',
     template: ` @if (showDelayed()) {
         <div
-            class="bg-secondary h3 flex min-h-52 min-w-52 items-center justify-center rounded-3xl shadow-inner"
+            class="bg-secondary h3 flex min-h-52 min-w-52 items-center justify-center rounded-surface-lg shadow-panel"
             animate.enter="pui-anim-pop-in"
             animate.leave="pui-anim-pop-out"
         >

@@ -233,6 +233,10 @@
        Layer 3: Component Tokens (reference Layer 2 semantic tokens only)
        ------------------------------------------------------------------------- */
     --button-primary: var(--primary);
+    --button-primary-hover: var(--primary-hover);
+    --button-hover-scale: none;
+    --button-weight: 500;
+    --button-padding-x-lg: calc(var(--button-padding-x) * 1.25);
     --button-primary-foreground: var(--primary-foreground);
     --button-primary-border: var(--primary);
     --button-primary-image: linear-gradient(to bottom, color-mix(in srgb, var(--button-primary-foreground) 8%, transparent), transparent);
@@ -284,7 +288,7 @@
     --control-button-inverted: var(--secondary);
     --control-button-inverted-color: var(--secondary-foreground);
     --control-button-inverted-hover: var(--secondary-hover);
-    --control-invalid-border-width: 6px;
+    --control-invalid-border-width: 2px;
     --control-icon-padding: 0.5rem;
     --control-inner-offset: 4px;
 
@@ -651,6 +655,9 @@
 
     /* Shadows */
     --shadow-sidepane: var(--elevation-sidepane);
+    --shadow-overlay: var(--elevation-overlay);
+    --shadow-panel: var(--elevation-panel);
+    --shadow-control: var(--elevation-control);
     --shadow-sticky-header: var(--elevation-sticky-header);
     --shadow-flyout: var(--elevation-flyout);
 

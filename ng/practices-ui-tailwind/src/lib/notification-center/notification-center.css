@@ -10,7 +10,7 @@
         @apply rounded-full bg-primary text-primary-foreground px-1.5 text-xs tabular-nums;
     }
     .pui-notification-center article {
-        @apply flex flex-wrap gap-2 justify-between rounded-lg p-3;
+        @apply flex flex-wrap gap-2 justify-between rounded-surface-md p-3;
     }
     .pui-notification-center article[data-read='false'] {
         @apply bg-muted;

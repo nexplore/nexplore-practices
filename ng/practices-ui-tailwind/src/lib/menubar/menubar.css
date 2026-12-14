@@ -20,7 +20,7 @@
         @apply justify-start;
     }
     .pui-menubar-popup {
-        @apply flex flex-col rounded-lg bg-surface p-2 shadow-lg;
+        @apply flex flex-col pui-popup-surface p-2;
     }
     .pui-menubar-popup button {
         @apply p-2 text-start;

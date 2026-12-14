@@ -12,7 +12,7 @@ import { IconSize } from './icon.interface';
 const GALLERY_TEMPLATE = `
     <div class="grid grid-cols-3 gap-4 sm:grid-cols-5 md:grid-cols-6">
         @for (name of iconNames; track name) {
-            <div class="border-border bg-surface flex flex-col items-center gap-2 rounded-md border p-3 text-center">
+            <div class="border-border bg-surface flex flex-col items-center gap-2 rounded-surface-sm border p-3 text-center">
                 <pui-icon [name]="name" size="s" class="text-foreground" />
                 <span class="text-muted-foreground text-xs font-mono">{{ name }}</span>
             </div>
@@ -59,7 +59,7 @@ const SAMPLE_ICONS: readonly PuiBuiltInIconName[] = [
 ];
 
 const SAMPLE_STRIP_TEMPLATE = `
-    <div class="border-border bg-surface flex flex-wrap items-center gap-4 rounded-md border p-4">
+    <div class="border-border bg-surface flex flex-wrap items-center gap-4 rounded-surface-sm border p-4">
         @for (name of sampleIcons; track name) {
             <div class="flex flex-col items-center gap-1">
                 <pui-icon [name]="name" size="s" class="text-foreground" />

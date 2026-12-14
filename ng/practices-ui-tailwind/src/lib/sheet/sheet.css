@@ -36,10 +36,10 @@
         background: var(--scrim);
     }
     .pui-sheet[data-inline='false'] > dialog > button:not(.pui-snap):first-of-type {
-        @apply grid place-items-center size-10 rounded-full bg-muted hover:bg-surface-hover ms-auto mb-2;
+        @apply grid place-items-center size-10 rounded-button bg-muted hover:bg-surface-hover ms-auto mb-2;
     }
     .pui-sheet > dialog > .pui-snap + button {
-        @apply sticky top-0 z-1 grid place-items-center size-12 rounded-full hover:bg-muted ms-auto -mt-12 -me-3;
+        @apply sticky top-0 z-1 grid place-items-center size-12 rounded-button hover:bg-muted ms-auto -mt-12 -me-3;
     }
     .pui-sheet-content {
         display: contents;

@@ -20,13 +20,13 @@
         @apply py-2;
     }
     .pui-combobox-panel {
-        @apply border-border-strong bg-surface max-h-80 overflow-y-auto border border-solid p-0;
+        @apply pui-popup-surface max-h-80 overflow-y-auto p-0;
     }
     .pui-combobox-panel {
         @apply w-full;
     }
     .pui-combobox-option {
-        @apply pl-control-padding-x border-l-control-invalid border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid py-4 pr-7;
+        @apply pl-control-padding-x border-l-(length:--field-filled-edge) border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid min-h-touch-min py-control-padding-y pr-control-padding-x;
     }
     .pui-combobox-option:hover,
     .pui-combobox-option[data-active='true'] {

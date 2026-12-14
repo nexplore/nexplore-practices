@@ -137,7 +137,7 @@ const meta: Meta<Args> = {
         <ng-container *puiIfErrorStatus="let status;">
             Etwas ist schief gelaufen!
             @if (status.error?.stack) {
-                <pui-expansion-panel caption="Details" class="text-black flex-grow-0" [enableContentScroll]="true">
+                <pui-expansion-panel caption="Details" class="text-surface-foreground flex-grow-0" [enableContentScroll]="true">
                     <code class="whitespace-pre">{{ status.error.stack }}</code>
                 </pui-expansion-panel>
             }

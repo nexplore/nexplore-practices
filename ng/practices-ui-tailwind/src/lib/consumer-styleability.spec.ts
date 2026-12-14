@@ -138,6 +138,31 @@ describe('consumer styleability via CSS layers', () => {
 
         const { layerOrder, rules } = collectLayerRules(postcss.parse(compiledCss));
 
+        for (const selector of [
+            '.pui-calendar-flyout > .pui-calendar',
+            '.pui-combobox-panel',
+            'select.pui-select::picker(select)',
+            '.pui-split-menu',
+            '.pui-toolbar-menu',
+            '.pui-column-visibility-menu__menu',
+            '.pui-menubar-popup',
+            '.pui-feedback-notice',
+        ]) {
+            const surface = rules.filter((rule) => rule.selector === selector);
+            for (const [property, value] of Object.entries({
+                'background-color': 'var(--surface)',
+                color: 'var(--surface-foreground)',
+                'border-radius': 'var(--radius-size-surface-md)',
+                'box-shadow': 'var(--elevation-overlay)',
+            })) {
+                expect(resolveCascadedProp(layerOrder, surface, property)).toMatchObject({
+                    selector,
+                    value,
+                    layer: 'components',
+                });
+            }
+        }
+
         // Cascade layer order puts components strictly before utilities
         const compIdx = layerOrder.indexOf('components');
         const utilIdx = layerOrder.indexOf('utilities');

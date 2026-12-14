@@ -1,5 +1,13 @@
 /* practices-ui-tailwind: Tailwind utilities on top of the design tokens, used by several components and by apps */
 
+@utility pui-popup-surface {
+    background-color: var(--surface);
+    color: var(--surface-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-size-surface-md);
+    box-shadow: var(--elevation-overlay);
+}
+
 @utility h1 {
     font-size: var(--text-size-h1);
     line-height: var(--line-height-h1);

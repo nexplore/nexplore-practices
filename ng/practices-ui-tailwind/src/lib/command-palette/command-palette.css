@@ -1,12 +1,12 @@
 @layer components {
     .pui-command-palette .pui-sheet[data-side='top'] > dialog {
-        @apply rounded-surface-lg mx-auto;
+        @apply pui-popup-surface mx-auto;
         inline-size: min(36rem, 94%);
         inset-block-start: 8dvh;
         max-block-size: 84dvh;
     }
     .pui-command-palette input {
-        @apply w-full border border-input rounded-button p-3 mb-2;
+        @apply w-full border border-input rounded-field p-3 mb-2;
     }
     .pui-command-palette [role='listbox'] {
         @apply max-h-80 overflow-auto;

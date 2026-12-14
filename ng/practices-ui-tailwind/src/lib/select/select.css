@@ -48,13 +48,13 @@
         @apply hidden;
     }
     select.pui-select::picker(select) {
-        @apply border-border-strong bg-surface max-h-80 overflow-y-auto border border-solid p-0;
+        @apply pui-popup-surface max-h-80 overflow-y-auto p-0;
     }
     select.pui-select::picker(select) {
         @apply -mt-px;
     }
     select.pui-select option {
-        @apply pl-control-padding-x border-l-control-invalid border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid py-4 pr-7;
+        @apply pl-control-padding-x border-l-(length:--field-filled-edge) border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid min-h-touch-min py-control-padding-y pr-control-padding-x;
     }
     select.pui-select option:hover,
     select.pui-select option:focus-visible {

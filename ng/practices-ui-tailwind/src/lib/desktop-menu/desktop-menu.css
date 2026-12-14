@@ -2,16 +2,18 @@
     .pui-split-button {
         @apply inline-flex w-fit max-w-full items-stretch rounded-button bg-button-primary text-button-primary-foreground;
         background-image: var(--button-primary-image);
+        font-weight: var(--button-weight);
+        box-shadow: var(--elevation-control);
     }
     .pui-split-button > button {
-        @apply inline-flex min-w-0 cursor-pointer items-center justify-center px-4 min-h-touch-min hover:bg-current/10 rounded-s-button;
+        @apply inline-flex min-w-0 cursor-pointer items-center justify-center px-button-padding-x min-h-touch-min h-button-size transition-colors enabled:hover:bg-(--button-primary-hover) rounded-s-button;
         overflow-wrap: anywhere;
     }
     .pui-split-button > button + button {
         @apply min-w-touch-min shrink-0 px-0 rounded-s-none rounded-e-button border-s border-current/30;
     }
     .pui-split-menu {
-        @apply flex flex-col bg-surface text-foreground rounded-surface-md shadow-lg p-1 border border-border overflow-auto;
+        @apply flex flex-col pui-popup-surface p-1 overflow-auto;
         min-inline-size: min(13rem, 90vw);
         max-block-size: 85dvh;
     }
