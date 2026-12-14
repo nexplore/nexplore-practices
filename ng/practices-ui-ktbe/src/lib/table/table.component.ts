@@ -187,19 +187,26 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
             return column ?? {};
         }
 
-        let existingColumn: TableColumnItem<any>;
-        if (this.tableViewSource) {
-            existingColumn = column.fieldName
-                ? this.tableViewSource?.columns[column.fieldName as string]
-                : this.tableViewSource.columnsArray.find((c) => c === column);
-        } else {
-            existingColumn =
-                this._defaultTableColumnsSubject.value.find((c) => c === column) ??
-                this._defaultTableColumnsSubject.value.find(
-                    (c) => column.fieldName && c.fieldName === column.fieldName
-                );
+        return this.findColumn(column) ?? column;
+    }
+
+    /**
+     * Returns the column of the table, which is the given column or has its `fieldName`, or `undefined`, if the table does not know it.
+     */
+    findColumn(column: TableColumnItem<any>): TableColumnItem<any> | undefined {
+        if (!column) {
+            return undefined;
         }
 
-        return existingColumn ?? column;
+        if (this.tableViewSource) {
+            return column.fieldName
+                ? this.tableViewSource.columns?.[column.fieldName as string]
+                : this.tableViewSource.columnsArray?.find((c) => c === column);
+        }
+
+        return (
+            this._defaultTableColumnsSubject.value.find((c) => c === column) ??
+            this._defaultTableColumnsSubject.value.find((c) => column.fieldName && c.fieldName === column.fieldName)
+        );
     }
 }

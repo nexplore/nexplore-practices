@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { OrderDirection } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 
@@ -14,21 +15,26 @@ interface Row {
     other: string;
 }
 
-function createViewSource(column: TableColumnItem<Row>) {
-    return new TableViewSource<Row>({ columns: [column] }, () => of({ data: [], total: 0 }));
+function createViewSource(columns: TableColumnItem<Row>[]) {
+    return new TableViewSource<Row>({ columns }, () => of({ data: [], total: 0 }));
 }
 
 function render(
     template: string,
-    { column = { fieldName: 'name' } as TableColumnItem<Row>, withViewSource = true } = {}
+    {
+        column = { fieldName: 'name' } as TableColumnItem<Row>,
+        columns = undefined as TableColumnItem<Row>[] | undefined,
+        withViewSource = true,
+    } = {}
 ) {
     @Component({
         imports: [PuibeTableComponent, PuibeTableColumnComponent, PuibeTableColumnTranslateDirective],
         template,
     })
     class HostComponent {
-        readonly column = signal<TableColumnItem<Row>>(column);
-        readonly viewSource = withViewSource ? createViewSource(column) : undefined;
+        readonly column = signal<TableColumnItem<Row> | null>(column);
+        readonly columnLabel = signal<string | undefined>(undefined);
+        readonly viewSource = withViewSource ? createViewSource(columns ?? [column]) : undefined;
     }
 
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
@@ -99,6 +105,95 @@ describe('PuibeTableColumnComponent', () => {
             { fieldName: 'name', columnLabel: 'Name' },
             { fieldName: 'other', columnLabel: 'Name' },
         ]);
+        expect(columnElement.textContent?.trim()).toBe('Name');
+    });
+
+    it('does not apply the sortDir input again to a column bound later, so the sort of the user is kept', () => {
+        const { fixture } = render(
+            `<puibe-table [tableViewSource]="viewSource">
+                <puibe-table-column [sortDir]="0" [sortable]="true" [field]="column()" />
+                <puibe-table-column [sortable]="true" field="title" />
+            </puibe-table>`
+        );
+        const viewSource = fixture.componentInstance.viewSource!;
+        expect(viewSource.columns.name.sortDir).toBe(OrderDirection.Asc);
+
+        const titleButton = fixture.nativeElement.querySelectorAll('puibe-table-column [role="button"]')[1];
+        titleButton.click();
+        fixture.detectChanges();
+        expect(viewSource.columns.title.sortDir).toBe(OrderDirection.Desc);
+        expect(viewSource.columns.name.sortDir).toBeNull();
+
+        fixture.componentInstance.column.set({ fieldName: 'name' });
+        fixture.detectChanges();
+
+        expect(viewSource.columns.title.sortDir).toBe(OrderDirection.Desc);
+        expect(viewSource.columns.name.sortDir).toBeNull();
+        expect(viewSource.columns.name.sortable).toBe(true);
+    });
+
+    it('does not add a column bound later to [field], which the table does not know, to the columns', () => {
+        const { fixture, columnElement } = render(
+            `<puibe-table [tableViewSource]="viewSource"><puibe-table-column columnLabel="Name" [field]="column()" /></puibe-table>`
+        );
+        const viewSource = fixture.componentInstance.viewSource!;
+        const unknownColumn: TableColumnItem<Row> = { fieldName: 'other' };
+
+        fixture.componentInstance.column.set(unknownColumn);
+        fixture.detectChanges();
+
+        expect(viewSource.columnsArray).toEqual([{ fieldName: 'name', columnLabel: 'Name' }]);
+        expect(unknownColumn).toEqual({ fieldName: 'other', columnLabel: 'Name' });
+        expect(columnElement.textContent?.trim()).toBe('Name');
+    });
+
+    it('does not apply inputs bound to undefined to a column bound later', () => {
+        const otherColumn: TableColumnItem<Row> = { fieldName: 'other', columnLabel: 'Configured' };
+        const { fixture, columnElement } = render(
+            `<puibe-table [tableViewSource]="viewSource">
+                <puibe-table-column [columnLabel]="columnLabel()" [field]="column()" />
+            </puibe-table>`,
+            { columns: [{ fieldName: 'name' }, otherColumn] }
+        );
+
+        fixture.componentInstance.column.set(otherColumn);
+        fixture.detectChanges();
+
+        expect(otherColumn.columnLabel).toBe('Configured');
+        expect(columnElement.textContent?.trim()).toBe('Configured');
+    });
+
+    it('unbinds the column when null is bound to [field]', () => {
+        const { fixture, columnElement } = render(
+            `<puibe-table [tableViewSource]="viewSource"><puibe-table-column [field]="column()" /></puibe-table>`,
+            { column: { fieldName: 'name', columnLabel: 'Name' } }
+        );
+        expect(columnElement.textContent?.trim()).toBe('Name');
+
+        fixture.componentInstance.column.set(null);
+        fixture.detectChanges();
+
+        expect(columnElement.textContent?.trim()).toBe('');
+    });
+
+    it('shows the label of the bound column before the one of another column of the view source with the same fieldName', () => {
+        const { columnElement } = render(
+            `<puibe-table [tableViewSource]="viewSource"><puibe-table-column [field]="column()" /></puibe-table>`,
+            {
+                column: { fieldName: 'name', columnLabel: 'Customer' },
+                columns: [{ fieldName: 'name', columnLabelKey: 'Labels.Name' }],
+            }
+        );
+
+        expect(columnElement.textContent?.trim()).toBe('Customer');
+    });
+
+    it('shows the label of an input, when the bound column is another object than the column of the view source', () => {
+        const { columnElement } = render(
+            `<puibe-table [tableViewSource]="viewSource"><puibe-table-column columnLabel="Name" [field]="column()" /></puibe-table>`,
+            { column: { fieldName: 'name' }, columns: [{ fieldName: 'name' }] }
+        );
+
         expect(columnElement.textContent?.trim()).toBe('Name');
     });
 

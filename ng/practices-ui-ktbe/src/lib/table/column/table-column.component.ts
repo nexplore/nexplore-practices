@@ -61,13 +61,13 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
     set field(value: TableColumnItem<any> | string | undefined) {
         if (typeof value === 'string') {
             this.fieldName = value;
-        } else if (typeof value === 'object' && value !== null) {
+        } else if (typeof value === 'object') {
+            // `null` unbinds the column: the getter of `field` then returns a new placeholder.
             this._column = value;
-            if (this._initialized) {
-                // Apply the values of the other inputs to the new column too, so they don't get lost.
-                this._patchColumn(this._inputValues);
+            if (this._initialized && value) {
+                this._applyInputValuesToBoundColumn(value);
             }
-            this._columnChangeSubject.next(value);
+            this._columnChangeSubject.next(value ?? undefined);
         }
     }
 
@@ -165,12 +165,12 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
         // template (static attributes are set before property bindings). Otherwise the values set before `[field]` would
         // be patched into a placeholder column, which would remain in the columns and be lost for the bound column.
         this._initialized = true;
-        this._patchColumn(this._inputValues);
+        this._patchColumn(this._definedInputValues());
     }
 
     /**
      * Patches the column with values of inputs, of `puibe-table-column` itself or of a directive on it.
-     * The values are kept and applied again when another column object is bound to `[field]`.
+     * The values are kept and applied again when another column object is bound to `[field]`, except `sortDir`.
      */
     patchColumnInputs(partialUpdate: Partial<TableColumnItem<any>>) {
         this._inputValues = { ...this._inputValues, ...partialUpdate };
@@ -203,10 +203,10 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
     }
 
     toggleDir() {
-        if (this._column.sortable) {
-            // Not via the `sortDir` input: a sort by the user is not an input value, which is applied to another bound column.
+        if (this.field.sortable) {
+            // Not via the `sortDir` input: a sort by the user is not an input value.
             this._patchColumn({
-                sortDir: this._column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc,
+                sortDir: this.field.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc,
             });
             this._table.triggerInteractionEvent({ type: 'sort' });
         }
@@ -218,11 +218,39 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
         }
     }
 
+    /**
+     * Applies the values of the inputs to a column object, which is bound to `[field]` after the initialization.
+     * - Without `sortDir`: it would bring back the sort of the input and reset the sort, which the user chose on another column.
+     * - Without inputs bound to `undefined`: they would remove the values of the bound column.
+     * - A column, which the table does not know, is not added to the columns of the table, but only gets the values.
+     */
+    private _applyInputValuesToBoundColumn(column: TableColumnItem<any>) {
+        const { sortDir: _sortDir, ...values } = this._definedInputValues();
+        if (Object.keys(values).length === 0) {
+            return;
+        }
+
+        if (this._table?.findColumn(column)) {
+            this._table.patchColumn(column, values);
+        } else {
+            Object.assign(column, values);
+        }
+    }
+
+    private _definedInputValues(): Partial<TableColumnItem<any>> {
+        return Object.fromEntries(Object.entries(this._inputValues).filter(([_, value]) => value !== undefined));
+    }
+
     private _translateTableColumnLabel(column: TableColumnItem<any>) {
-        if (column.columnLabel) {
-            return column.columnLabel;
-        } else if (column.columnLabelKey) {
-            return this._translate.instant(column.columnLabelKey, column.columnLabelKeyParams);
+        // The values of the bound column come first: the view source may have another column object with the same fieldName,
+        // which then has the values of the inputs.
+        const field = this.field;
+        const columnLabel = field.columnLabel || column.columnLabel;
+        const labelKeySource = field.columnLabelKey ? field : column;
+        if (columnLabel) {
+            return columnLabel;
+        } else if (labelKeySource.columnLabelKey) {
+            return this._translate.instant(labelKeySource.columnLabelKey, labelKeySource.columnLabelKeyParams);
         } else {
             const key = combineTranslationPrefixAndKey(
                 this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
@@ -232,7 +260,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
             if (key) {
                 return this._translate.instant(key);
             } else {
-                return column.fieldName;
+                return field.fieldName;
             }
         }
     }
