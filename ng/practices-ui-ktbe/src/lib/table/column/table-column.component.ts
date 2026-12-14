@@ -6,6 +6,7 @@ import {
     ElementRef,
     HostBinding,
     Input,
+    OnInit,
     Renderer2,
     ViewChild,
 } from '@angular/core';
@@ -37,10 +38,13 @@ import { computedPipe, subscriptionEffect } from '@nexplore/practices-ng-signals
     imports: [NgClass, AsyncPipe, TranslateModule, PuibeIconArrowComponent, PuibeIconSpinnerComponent, A11yModule],
     providers: [DestroyService],
 })
-export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterViewInit {
+export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, AfterViewInit {
     readonly IconSize = IconSize;
 
     private _column: TableColumnItem<any>;
+    /** The values set by inputs (e.g. `sortable` or `columnLabel`), which are applied to the column. */
+    private _inputValues: Partial<TableColumnItem<any>> = {};
+    private _initialized = false;
     private readonly _columnChangeSubject = new BehaviorSubject<TableColumnItem<any> | undefined>(undefined);
 
     @HostBinding('class')
@@ -57,8 +61,12 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     set field(value: TableColumnItem<any> | string | undefined) {
         if (typeof value === 'string') {
             this.fieldName = value;
-        } else if (typeof value === 'object') {
+        } else if (typeof value === 'object' && value !== null) {
             this._column = value;
+            if (this._initialized) {
+                // Apply the values of the other inputs to the new column too, so they don't get lost.
+                this._patchColumn(this._inputValues);
+            }
             this._columnChangeSubject.next(value);
         }
     }
@@ -76,27 +84,27 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
             val = (val as TableColumnItem<any>).fieldName;
         }
 
-        this._table?.patchColumn(this.field, { fieldName: val });
+        this.patchColumnInputs({ fieldName: val });
     }
 
     @Input()
     set sortable(val: boolean) {
-        this._table?.patchColumn(this.field, { sortable: val });
+        this.patchColumnInputs({ sortable: val });
     }
 
     @Input()
     set sortDir(val: OrderDirection) {
-        this._table?.patchColumn(this.field, { sortDir: val });
+        this.patchColumnInputs({ sortDir: val });
     }
 
     @Input()
     set columnLabel(val: string) {
-        this._table?.patchColumn(this.field, { columnLabel: val });
+        this.patchColumnInputs({ columnLabel: val });
     }
 
     @Input()
     set orderingFieldName(val: string) {
-        this._table?.patchColumn(this.field, { orderingFieldName: val });
+        this.patchColumnInputs({ orderingFieldName: val });
     }
 
     @Input()
@@ -152,6 +160,25 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         });
     }
 
+    ngOnInit(): void {
+        // The inputs are only applied once all of them are set, because Angular does not set them in the order of the
+        // template (static attributes are set before property bindings). Otherwise the values set before `[field]` would
+        // be patched into a placeholder column, which would remain in the columns and be lost for the bound column.
+        this._initialized = true;
+        this._patchColumn(this._inputValues);
+    }
+
+    /**
+     * Patches the column with values of inputs, of `puibe-table-column` itself or of a directive on it.
+     * The values are kept and applied again when another column object is bound to `[field]`.
+     */
+    patchColumnInputs(partialUpdate: Partial<TableColumnItem<any>>) {
+        this._inputValues = { ...this._inputValues, ...partialUpdate };
+        if (this._initialized) {
+            this._patchColumn(partialUpdate);
+        }
+    }
+
     ngAfterViewInit(): void {
         // TODO (Api smell): All inputs like align, noPadding, and sortable can technically be set dynamically, but this implementation in init handler does not support it. Refactor to signal based approach.
         setHostClassNames(
@@ -177,16 +204,25 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
 
     toggleDir() {
         if (this._column.sortable) {
-            this.sortDir = this._column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;
+            // Not via the `sortDir` input: a sort by the user is not an input value, which is applied to another bound column.
+            this._patchColumn({
+                sortDir: this._column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc,
+            });
             this._table.triggerInteractionEvent({ type: 'sort' });
         }
     }
 
+    private _patchColumn(partialUpdate: Partial<TableColumnItem<any>>) {
+        if (Object.keys(partialUpdate).length > 0) {
+            this._table?.patchColumn(this.field, partialUpdate);
+        }
+    }
+
     private _translateTableColumnLabel(column: TableColumnItem<any>) {
-        if (this._column.columnLabel) {
-            return this._column.columnLabel;
-        } else if (this._column.columnLabelKey) {
-            return this._translate.instant(this._column.columnLabelKey, this._column.columnLabelKeyParams);
+        if (column.columnLabel) {
+            return column.columnLabel;
+        } else if (column.columnLabelKey) {
+            return this._translate.instant(column.columnLabelKey, column.columnLabelKeyParams);
         } else {
             const key = combineTranslationPrefixAndKey(
                 this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
@@ -196,7 +232,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
             if (key) {
                 return this._translate.instant(key);
             } else {
-                return this._column.fieldName;
+                return column.fieldName;
             }
         }
     }

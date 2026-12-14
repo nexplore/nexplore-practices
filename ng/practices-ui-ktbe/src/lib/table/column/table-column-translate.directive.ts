@@ -2,7 +2,6 @@ import { AfterViewInit, Directive, Input, inject } from '@angular/core';
 import { DestroyService } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
 import { takeUntil } from 'rxjs';
-import { PuibeTableComponent } from '../table.component';
 import { PuibeTableColumnComponent } from './table-column.component';
 
 /**
@@ -20,7 +19,6 @@ import { PuibeTableColumnComponent } from './table-column.component';
     providers: [DestroyService],
 })
 export class PuibeTableColumnTranslateDirective implements AfterViewInit {
-    private _table = inject(PuibeTableComponent);
     private _columnComponent = inject(PuibeTableColumnComponent);
     private _translate = inject(TranslateService);
     private _destroy = inject(DestroyService);
@@ -29,7 +27,7 @@ export class PuibeTableColumnTranslateDirective implements AfterViewInit {
 
     @Input()
     set translateParams(value: any) {
-        this._table?.patchColumn(this._columnComponent.field, { columnLabelKeyParams: value });
+        this._columnComponent.patchColumnInputs({ columnLabelKeyParams: value });
     }
 
     ngAfterViewInit(): void {
@@ -47,7 +45,7 @@ export class PuibeTableColumnTranslateDirective implements AfterViewInit {
                     this._columnComponent.content.nativeElement.innerText = columnLabel;
                 });
 
-            this._table?.patchColumn(this._columnComponent.field, { columnLabelKey });
+            this._columnComponent.patchColumnInputs({ columnLabelKey });
         }
     }
 }
