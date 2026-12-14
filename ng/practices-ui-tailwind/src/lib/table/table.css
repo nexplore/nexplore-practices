@@ -242,8 +242,7 @@
         @apply inline-flex items-center gap-2;
     }
     .pui-column-visibility-menu__menu {
-        @apply bg-surface text-foreground flex min-w-48 flex-col p-1 border border-border rounded-surface-md;
-        box-shadow: var(--elevation-overlay);
+        @apply pui-popup-surface flex min-w-48 flex-col p-1;
     }
     .pui-column-visibility-menu__item {
         @apply hover:bg-muted focus-visible:bg-muted flex cursor-pointer items-center gap-3 px-3 py-1 min-h-touch-min text-sm text-left rounded-button;
@@ -279,7 +278,7 @@
     }
     .pui-table__busy,
     .pui-grid-table__busy {
-        @apply pointer-events-none absolute top-1/2 left-1/2 z-10 size-9 min-h-0 -translate-1/2 rounded-full bg-surface p-0 text-primary shadow-sm;
+        @apply pointer-events-none absolute top-1/2 left-1/2 z-10 size-9 min-h-0 -translate-1/2 rounded-full bg-surface p-0 text-primary shadow-control;
     }
     .pui-table-status {
         @apply sr-only;

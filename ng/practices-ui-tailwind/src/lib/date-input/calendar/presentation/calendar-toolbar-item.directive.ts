@@ -8,7 +8,6 @@ import { Directive, computed, input } from '@angular/core';
         '[attr.data-disabled]': "disabled() ? 'true' : null",
         '[attr.data-clickable]': "isClickableAndNotDisabled() ? 'true' : null",
         '[attr.data-readonly]': "readonly() ? 'true' : null",
-        '[attr.data-rounded]': "roundedFull() ? 'full' : 'md'",
     },
 })
 export class PuiCalendarToolbarItemDirective {
@@ -21,6 +20,4 @@ export class PuiCalendarToolbarItemDirective {
     readonly readonly = computed(() => !this.clickable());
 
     readonly slot = input<'left' | 'right' | 'left-before' | 'left-after'>('left');
-
-    readonly roundedFull = input(false);
 }

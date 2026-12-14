@@ -27,6 +27,7 @@ export class PuiCalendarFlyoutService {
         const pos = this._overlayService
             .position()
             .flexibleConnectedTo(anchorRef)
+            .withViewportMargin(8)
             .withPositions([
                 // Prefered position is underneath the input
                 {
@@ -44,7 +45,7 @@ export class PuiCalendarFlyoutService {
                     overlayX: side,
                     overlayY: 'bottom',
                     weight: 90,
-                    offsetY: 4,
+                    offsetY: -4,
                 },
             ]);
 

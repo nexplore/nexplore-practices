@@ -112,7 +112,6 @@
         [title]="'Practices.Labels_DatePicker_PrevMonth' | puiLabel"
         [attr.aria-label]="'Practices.Labels_DatePicker_PrevMonth' | puiLabel"
         [disabled]="disabledSignal() || !canMovePrevPeriodSignal()"
-        [roundedFull]="true"
     >
         <pui-icon name="chevron-left" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
     </button>
@@ -126,7 +125,6 @@
         [attr.aria-label]="'Practices.Labels_DatePicker_NextMonth' | puiLabel"
         (click)="moveNextPeriod()"
         [disabled]="disabledSignal() || !canMoveNextPeriodSignal()"
-        [roundedFull]="true"
     >
         <pui-icon name="chevron-right" class="inline-flex h-5 w-5 max-sm:h-7 max-sm:w-7" />
     </button>

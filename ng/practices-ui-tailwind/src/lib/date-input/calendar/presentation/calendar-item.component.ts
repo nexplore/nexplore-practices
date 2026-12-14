@@ -38,22 +38,6 @@ export class PuiCalendarItemComponent {
 
     readonly isOtherPeriodSignal = computed(() => this.periodItem()?.isOtherPeriod ?? this.isOtherPeriod());
 
-    protected readonly itemClassName = computed(() => {
-        const selected = this.selected();
-        const disabled = this.disabled();
-        return [
-            selected ? 'bg-primary hover:bg-primary-hover text-primary-foreground' : 'hover:bg-accent-strong',
-            this.isOtherPeriodSignal()
-                ? 'text-muted-foreground contrast-more:text-surface-inverse font-light hover:text-surface-foreground'
-                : '',
-            this.today() ? 'border-secondary border' : '',
-            disabled
-                ? 'text-muted-foreground-subtle hover:text-muted-foreground-subtle cursor-not-allowed font-light hover:bg-transparent'
-                : 'cursor-pointer',
-            selected && disabled ? 'bg-border' : '',
-        ].join(' ');
-    });
-
     isFocusable(): boolean {
         if (this.disabled()) {
             return false;

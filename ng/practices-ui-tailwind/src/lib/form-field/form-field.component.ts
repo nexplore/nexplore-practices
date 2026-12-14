@@ -24,7 +24,7 @@ const overlayTextValidClassName = 'border-input';
 const overlayTextDisabledClassName = 'bg-muted';
 const overlayTextFocusClassName = 'outline-1 outline-ring';
 const overlayTextEmptyUntouchedAndValidClassName = 'border-input/60';
-const overlayTextFilledClassName = 'border-l-control-invalid text-foreground';
+const overlayTextFilledClassName = 'border-l-(length:--field-filled-edge) text-foreground';
 const overlayTextEmptyClassName = 'text-muted-foreground';
 
 /**

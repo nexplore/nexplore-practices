@@ -114,6 +114,7 @@
     --checkbox-mark-inset: 28.5714%;
     --checkbox-icon-display: none;
     --radio-mark-inset: var(--checkbox-mark-inset);
+    --control-invalid-border-width: 6px;
     --field-filled-edge: var(--control-invalid-border-width);
     --field-padding-start: 1.5rem;
     --field-empty-padding: 1.875rem;

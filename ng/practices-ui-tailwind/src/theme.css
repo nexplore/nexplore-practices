@@ -288,7 +288,7 @@
     --control-button-inverted: var(--secondary);
     --control-button-inverted-color: var(--secondary-foreground);
     --control-button-inverted-hover: var(--secondary-hover);
-    --control-invalid-border-width: 6px;
+    --control-invalid-border-width: 2px;
     --control-icon-padding: 0.5rem;
     --control-inner-offset: 4px;
 
