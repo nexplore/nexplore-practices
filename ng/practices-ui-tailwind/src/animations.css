@@ -72,9 +72,6 @@
         :is(.pui-button, .pui-tabs__tab, .pui-row, .pui-card) {
             transition: none;
         }
-        .pui-button[data-scale-on-hover='true']:is(:hover, :focus) {
-            scale: none;
-        }
     }
     .pui-anim-fade-in-slow {
         animation: pui-fade-in var(--duration-slower);
