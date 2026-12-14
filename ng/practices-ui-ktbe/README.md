@@ -581,7 +581,10 @@ export class MyComponent {
 
     // You can customize status options when needed (but defaults are usually sufficient)
     protected readonly customizedCommand = command.action(
-        () => this._httpClient.post('/api/important-data', {/* data */}),
+        () =>
+            this._httpClient.post('/api/important-data', {
+                /* data */
+            }),
         {
             status: {
                 progressMessage: 'Processing critical data...',
