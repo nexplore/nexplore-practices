@@ -185,6 +185,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
     /**
      * Removes the placeholder of a `puibe-table-column` from the columns and patches its values into the column,
      * which was bound to `[field]` later. Like this, the values are applied as if they had been set after `[field]`.
+     * Values `undefined` or `null` are not patched: before, they did not change the bound column either.
      */
     replacePlaceholderColumn(placeholder: TableColumnItem<any>, column: TableColumnItem<any>) {
         if (this.tableViewSource?.columnsArray?.includes(placeholder)) {
@@ -196,7 +197,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
             );
         }
 
-        const values = { ...placeholder };
+        const values = Object.fromEntries(Object.entries(placeholder).filter(([_, value]) => value != null));
         if (Object.keys(values).length > 0) {
             this.patchColumn(column, values);
         }

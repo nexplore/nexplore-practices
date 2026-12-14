@@ -60,6 +60,12 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         if (typeof value === 'string') {
             this.fieldName = value;
         } else if (typeof value === 'object') {
+            if (!value && this._columnIsPlaceholder) {
+                // No column yet (e.g. `[field]="column$ | async"`): keep the placeholder for the first bound column.
+                this._columnChangeSubject.next(value);
+                return;
+            }
+
             const placeholder = this._columnIsPlaceholder ? this._column : undefined;
             this._column = value;
             this._columnIsPlaceholder = false;

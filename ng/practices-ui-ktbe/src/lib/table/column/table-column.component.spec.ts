@@ -22,7 +22,7 @@ function createViewSource(columns: TableColumnItem<Row>[]) {
 function render(
     template: string,
     {
-        column = { fieldName: 'name' } as TableColumnItem<Row>,
+        column = { fieldName: 'name' } as TableColumnItem<Row> | null,
         columns = undefined as TableColumnItem<Row>[] | undefined,
         withViewSource = true,
     } = {}
@@ -34,7 +34,9 @@ function render(
     class HostComponent {
         readonly column = signal<TableColumnItem<Row> | null>(column);
         readonly sortDir = OrderDirection.Asc;
-        readonly viewSource = withViewSource ? createViewSource(columns ?? [column]) : undefined;
+        readonly noValue = undefined;
+        readonly nullValue = null;
+        readonly viewSource = withViewSource ? createViewSource(columns ?? (column ? [column] : [])) : undefined;
     }
 
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
@@ -102,6 +104,38 @@ describe('PuibeTableColumnComponent', () => {
         fixture.detectChanges();
 
         expect(viewSource.columnsArray).toEqual([{ fieldName: 'name', columnLabel: 'Name' }, { fieldName: 'other' }]);
+    });
+
+    it('moves the inputs set before [field] to the first column, when [field] is null at first', () => {
+        const nameColumn: TableColumnItem<Row> = { fieldName: 'name' };
+        const { fixture, columnElement } = render(
+            `<puibe-table [tableViewSource]="viewSource"><puibe-table-column columnLabel="Name" [field]="column()" /></puibe-table>`,
+            { column: null, columns: [nameColumn] }
+        );
+        const viewSource = fixture.componentInstance.viewSource!;
+
+        fixture.componentInstance.column.set(nameColumn);
+        fixture.detectChanges();
+
+        expect(viewSource.columnsArray).toEqual([{ fieldName: 'name', columnLabel: 'Name' }]);
+        expect(columnElement.textContent?.trim()).toBe('Name');
+    });
+
+    it('does not apply inputs set before [field] to undefined or null to the bound column, as before', () => {
+        const { fixture, columnElement } = render(
+            `<puibe-table [tableViewSource]="viewSource">
+                <puibe-table-column [columnLabel]="noValue" [sortDir]="nullValue" [field]="column()" />
+            </puibe-table>`,
+            { column: { fieldName: 'name', columnLabel: 'Customer', sortable: true, sortDir: OrderDirection.Asc } }
+        );
+
+        expect(fixture.componentInstance.column()).toEqual({
+            fieldName: 'name',
+            columnLabel: 'Customer',
+            sortable: true,
+            sortDir: OrderDirection.Asc,
+        });
+        expect(columnElement.textContent?.trim()).toBe('Customer');
     });
 
     it('moves a sortDir set before [field] to the bound column and resets the other columns, like after [field]', () => {
