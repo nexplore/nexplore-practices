@@ -142,7 +142,10 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         private _destroy$: DestroyService,
         _renderer: Renderer2
     ) {
-        const sortableSignal = computedPipe(this._column$, map((column) => column?.sortable));
+        const sortableSignal = computedPipe(
+            this._column$,
+            map((column) => column?.sortable)
+        );
         subscriptionEffect(() => {
             const sortable = sortableSignal();
             // This is a workaround for accessibility reasons (if a element has a click handler, screen-reader emits "clickable", which we don't want, when its not sortable)
