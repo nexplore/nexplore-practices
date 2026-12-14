@@ -41,6 +41,8 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     readonly IconSize = IconSize;
 
     private _column: TableColumnItem<any>;
+    /** Whether `_column` was created by the getter of `field`, because no column object was bound (yet). */
+    private _columnIsPlaceholder = false;
     private readonly _columnChangeSubject = new BehaviorSubject<TableColumnItem<any> | undefined>(undefined);
 
     @HostBinding('class')
@@ -58,7 +60,20 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         if (typeof value === 'string') {
             this.fieldName = value;
         } else if (typeof value === 'object') {
+            if (!value && this._columnIsPlaceholder) {
+                // No column yet (e.g. `[field]="column$ | async"`): keep the placeholder for the first bound column.
+                this._columnChangeSubject.next(value);
+                return;
+            }
+
+            const placeholder = this._columnIsPlaceholder ? this._column : undefined;
             this._column = value;
+            this._columnIsPlaceholder = false;
+            if (placeholder && value && placeholder !== value) {
+                // Inputs set before `[field]` (e.g. static attributes, which Angular sets before property bindings)
+                // were patched into the placeholder: they are moved to the bound column.
+                this._table?.replacePlaceholderColumn(placeholder, value);
+            }
             this._columnChangeSubject.next(value);
         }
     }
@@ -66,6 +81,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     get field(): TableColumnItem<any> {
         if (!this._column) {
             this._column = {};
+            this._columnIsPlaceholder = true;
         }
         return this._column;
     }
