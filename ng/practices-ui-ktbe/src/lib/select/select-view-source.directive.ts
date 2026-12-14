@@ -148,8 +148,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
             // is not mapped to the new items and the readonly value stays empty. Only the first change is applied
             // synchronously in `ngOnChanges`, so in readonly mode every change is marked as first change.
             const isReadonly = this._readonlyDirective?.isReadonlySignal() === true;
-            this._ngSelectComponent.ngOnChanges({ items: { currentValue: data, firstChange: isReadonly } } as any);
-            this._changeDetectorRef.markForCheck();
+            this._applyItemsToNgSelect(data, isReadonly);
         });
 
         // The items may have been set before the field became readonly. Apply them again, so the readonly value is mapped.
@@ -162,8 +161,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
             .subscribe(() => {
                 const items = this._readComponentProp<unknown[] | null | undefined>('items');
                 if (items) {
-                    this._ngSelectComponent.ngOnChanges({ items: { currentValue: items, firstChange: true } } as any);
-                    this._changeDetectorRef.markForCheck();
+                    this._applyItemsToNgSelect(items, true);
                 }
             });
 
@@ -206,6 +204,12 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
     ngOnDestroy() {
         this._selectViewSourceSubject.complete();
         this._searchInputSubject.complete();
+    }
+
+    // Applies the items to the ng-select synchronously (relies on the internals of ng-select, see the subscription of `_data$`)
+    private _applyItemsToNgSelect(items: unknown, firstChange: boolean) {
+        this._ngSelectComponent.ngOnChanges({ items: { currentValue: items, firstChange } } as any);
+        this._changeDetectorRef.markForCheck();
     }
 
     // Helper to read a property from the ng-select component that may be a plain value or a signal/function

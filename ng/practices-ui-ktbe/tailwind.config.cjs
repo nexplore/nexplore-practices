@@ -85,11 +85,14 @@ const screens = {
     xl: '1480px',
 };
 
+const contentGlob = (glob) => path.join(__dirname, glob).replace(/\\/g, '/');
+
 module.exports = {
     // Sources of the library: the sources in this repository and the compiled bundles in the published package.
     // The paths are absolute, because Tailwind resolves relative paths of a preset against the configuration that uses it
     // (e.g. an application's tailwind.config.js loaded with `@config`), not against this file.
-    content: [path.join(__dirname, 'src/**/*.{html,ts}'), path.join(__dirname, 'fesm2022/**/*.mjs')],
+    // With forward slashes: Tailwind 4.1.0 – 4.3.0 does not find Windows paths with backslashes in monorepo layouts.
+    content: [contentGlob('src/**/*.{html,ts}'), contentGlob('fesm2022/**/*.mjs')],
     theme: {
         colors,
         // The values are defined as constants above and referenced directly: inside this preset (function-valued theme sections

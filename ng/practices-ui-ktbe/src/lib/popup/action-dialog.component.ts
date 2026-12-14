@@ -9,7 +9,6 @@ import {
     runInInjectionContext,
     ChangeDetectionStrategy,
 } from '@angular/core';
-import type { CommandOptions } from '@nexplore/practices-ng-commands';
 import { Command, command, isCommand } from '@nexplore/practices-ng-commands';
 import { CombinedCommandInput } from '@nexplore/practices-ui';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -135,7 +134,7 @@ export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any
                 if (!action.command) {
                     return action;
                 }
-                const commandOptions = (action as { commandOptions?: CommandOptions<any> }).commandOptions;
+                const commandOptions = action.commandOptions;
                 return {
                     ...action,
                     command: commandOptions
