@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { TextEncoder } from 'node:util';
+import { PuiAdaptiveLayout } from '../adaptive-layout/adaptive-layout';
 import {
     feedbackRedactors,
     PUI_FEEDBACK_SCREENSHOT,
@@ -58,6 +59,28 @@ function setup() {
     });
     return { controller: TestBed.inject(PuiFeedbackController), collect, submit };
 }
+it('anchors a non-modal popover and protects a draft from outside clicks', async () => {
+    const { controller } = setup();
+    jest.spyOn(TestBed.inject(PuiAdaptiveLayout), 'wide').mockReturnValue(true);
+    const fixture = TestBed.createComponent(PuiFeedbackComponent);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(controller.anchor).toBe(trigger);
+    const panel = document.querySelector('.pui-feedback-popover');
+    expect(panel?.getAttribute('role')).toBe('dialog');
+    expect(panel?.getAttribute('aria-modal')).toBeNull();
+    expect(panel?.querySelector('textarea')).toBeTruthy();
+    controller.draft.set({ message: 'Keep this', fields: {} });
+    document.body.click();
+    expect(controller.draft().message).toBe('Keep this');
+    controller.draft.set({ message: '', fields: {} });
+    document.body.click();
+    expect(controller.phase()).toBe('idle');
+});
+
 it('previews the picked area locally without granting consent and clears it on removal', async () => {
     const image = new Blob(['preview']);
     const capture = jest.fn<(target?: Element | DOMRect) => Promise<Blob>>().mockResolvedValue(image);

@@ -155,6 +155,7 @@ describe('consumer styleability via CSS layers', () => {
             '.pui-column-visibility-menu__menu',
             '.pui-menubar-popup',
             '.pui-feedback-notice',
+            '.pui-feedback-popover',
         ]) {
             const surface = rules.filter((rule) => rule.selector === selector);
             for (const [property, value] of Object.entries({

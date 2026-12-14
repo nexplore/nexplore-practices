@@ -1,3 +1,4 @@
+import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
     afterRenderEffect,
@@ -13,6 +14,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
+import { PuiAdaptiveLayout } from '../adaptive-layout/adaptive-layout';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
@@ -57,6 +59,7 @@ export class PuiFeedbackContextComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-feedback', 'data-feedback-ui': '' },
     imports: [
+        CdkConnectedOverlay,
         NgTemplateOutlet,
         FormField,
         PuiButtonDirective,
@@ -72,12 +75,25 @@ export class PuiFeedbackContextComponent {
     templateUrl: './flow.html',
 })
 export class PuiFeedbackComponent {
+    protected readonly wide = inject(PuiAdaptiveLayout).wide;
+    protected readonly positions: ConnectedPosition[] = [
+        { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -8 },
+        { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 8 },
+        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -8 },
+        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 8 },
+    ];
     readonly controller = inject(PuiFeedbackController, { optional: true });
     readonly label = injectLabel();
     readonly slots = contentChildren(PuiFeedbackPartDirective);
     private readonly image = viewChild(PuiFeedbackScreenshotComponent);
     private readonly note = viewChild<ElementRef<HTMLTextAreaElement>>('note');
     readonly notice = signal('');
+    protected dismissEmpty() {
+        const flow = this.controller;
+        if (!flow?.editing() || flow.origin() !== 'user' || flow.capturing() || flow.target() || flow.screenshot()) return;
+        const draft = flow.draft();
+        if (!draft.message && !Object.keys(draft.fields).length) flow.close(false);
+    }
     readonly selection = computed(() => {
         const target = this.controller?.target();
         if (!target) return '';

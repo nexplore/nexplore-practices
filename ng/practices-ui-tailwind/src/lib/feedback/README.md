@@ -1,5 +1,7 @@
 # Feedback
 
+On wide screens the composer opens beside the feedback button without blocking the page. Clicking elsewhere dismisses an empty composer, but keeps a message or screenshot open. Escape and Close discard the draft. Smaller screens use a bottom sheet.
+
 The main entry exports `provideFeedback`, `PuiFeedbackController`, the UI parts and the sink factories. The app decides when to enable feedback, which fields to add and where a report goes. No server or account is required.
 
 ```ts

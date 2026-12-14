@@ -66,6 +66,10 @@ export class PuiFeedbackController {
     ].filter((source, index, items) => !items.slice(index + 1).some((item) => item.id === source.id));
     readonly consent = signal<Record<string, boolean>>({});
     private trigger?: HTMLElement;
+    private returnFocus?: HTMLElement;
+    get anchor() {
+        return this.trigger?.isConnected ? this.trigger : undefined;
+    }
     private revision = 0;
     private abort = new AbortController();
     private prepared: unknown;
@@ -94,7 +98,8 @@ export class PuiFeedbackController {
     }
     open(trigger?: HTMLElement, draft?: PuiFeedbackDraft) {
         if (this.phase() !== 'idle') return;
-        this.trigger = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : undefined);
+        this.trigger = trigger;
+        this.returnFocus = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : undefined);
         this.abort = new AbortController();
         this.sinkId.set(this.sinks[0]?.id ?? '');
         this.origin.set(draft ? 'agent' : 'user');
@@ -102,7 +107,7 @@ export class PuiFeedbackController {
         this.consent.set(Object.fromEntries(this.sources.map((source) => [source.id, source.defaultConsent])));
         this.state.set('composing');
     }
-    close() {
+    close(restoreFocus = true) {
         this.revision++;
         this.abort.abort();
         this.finish('cancelled');
@@ -119,9 +124,10 @@ export class PuiFeedbackController {
         this.selected.set(null);
         this.target.set(undefined);
         this.resetImage();
-        const trigger = this.trigger;
+        const trigger = this.returnFocus;
+        this.returnFocus = undefined;
         this.trigger = undefined;
-        if (trigger) requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+        if (trigger && restoreFocus) requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
     }
     private resetImage() {
         this.screenshot.set(null);
