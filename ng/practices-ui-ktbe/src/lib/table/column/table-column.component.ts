@@ -6,7 +6,6 @@ import {
     ElementRef,
     HostBinding,
     Input,
-    OnInit,
     Renderer2,
     ViewChild,
 } from '@angular/core';
@@ -38,13 +37,12 @@ import { computedPipe, subscriptionEffect } from '@nexplore/practices-ng-signals
     imports: [NgClass, AsyncPipe, TranslateModule, PuibeIconArrowComponent, PuibeIconSpinnerComponent, A11yModule],
     providers: [DestroyService],
 })
-export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, AfterViewInit {
+export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterViewInit {
     readonly IconSize = IconSize;
 
     private _column: TableColumnItem<any>;
-    /** The values set by inputs (e.g. `sortable` or `columnLabel`), which are applied to the column. */
-    private _inputValues: Partial<TableColumnItem<any>> = {};
-    private _initialized = false;
+    /** Whether `_column` was created by the getter of `field`, because no column object was bound (yet). */
+    private _columnIsPlaceholder = false;
     private readonly _columnChangeSubject = new BehaviorSubject<TableColumnItem<any> | undefined>(undefined);
 
     @HostBinding('class')
@@ -62,18 +60,22 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
         if (typeof value === 'string') {
             this.fieldName = value;
         } else if (typeof value === 'object') {
-            // `null` unbinds the column: the getter of `field` then returns a new placeholder.
+            const placeholder = this._columnIsPlaceholder ? this._column : undefined;
             this._column = value;
-            if (this._initialized && value) {
-                this._applyInputValuesToBoundColumn(value);
+            this._columnIsPlaceholder = false;
+            if (placeholder && value && placeholder !== value) {
+                // Inputs set before `[field]` (e.g. static attributes, which Angular sets before property bindings)
+                // were patched into the placeholder: they are moved to the bound column.
+                this._table?.replacePlaceholderColumn(placeholder, value);
             }
-            this._columnChangeSubject.next(value ?? undefined);
+            this._columnChangeSubject.next(value);
         }
     }
 
     get field(): TableColumnItem<any> {
         if (!this._column) {
             this._column = {};
+            this._columnIsPlaceholder = true;
         }
         return this._column;
     }
@@ -84,27 +86,27 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
             val = (val as TableColumnItem<any>).fieldName;
         }
 
-        this.patchColumnInputs({ fieldName: val });
+        this._table?.patchColumn(this.field, { fieldName: val });
     }
 
     @Input()
     set sortable(val: boolean) {
-        this.patchColumnInputs({ sortable: val });
+        this._table?.patchColumn(this.field, { sortable: val });
     }
 
     @Input()
     set sortDir(val: OrderDirection) {
-        this.patchColumnInputs({ sortDir: val });
+        this._table?.patchColumn(this.field, { sortDir: val });
     }
 
     @Input()
     set columnLabel(val: string) {
-        this.patchColumnInputs({ columnLabel: val });
+        this._table?.patchColumn(this.field, { columnLabel: val });
     }
 
     @Input()
     set orderingFieldName(val: string) {
-        this.patchColumnInputs({ orderingFieldName: val });
+        this._table?.patchColumn(this.field, { orderingFieldName: val });
     }
 
     @Input()
@@ -160,25 +162,6 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
         });
     }
 
-    ngOnInit(): void {
-        // The inputs are only applied once all of them are set, because Angular does not set them in the order of the
-        // template (static attributes are set before property bindings). Otherwise the values set before `[field]` would
-        // be patched into a placeholder column, which would remain in the columns and be lost for the bound column.
-        this._initialized = true;
-        this._patchColumn(this._definedInputValues());
-    }
-
-    /**
-     * Patches the column with values of inputs, of `puibe-table-column` itself or of a directive on it.
-     * The values are kept and applied again when another column object is bound to `[field]`, except `sortDir`.
-     */
-    patchColumnInputs(partialUpdate: Partial<TableColumnItem<any>>) {
-        this._inputValues = { ...this._inputValues, ...partialUpdate };
-        if (this._initialized) {
-            this._patchColumn(partialUpdate);
-        }
-    }
-
     ngAfterViewInit(): void {
         // TODO (Api smell): All inputs like align, noPadding, and sortable can technically be set dynamically, but this implementation in init handler does not support it. Refactor to signal based approach.
         setHostClassNames(
@@ -203,54 +186,17 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
     }
 
     toggleDir() {
-        if (this.field.sortable) {
-            // Not via the `sortDir` input: a sort by the user is not an input value.
-            this._patchColumn({
-                sortDir: this.field.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc,
-            });
+        if (this._column.sortable) {
+            this.sortDir = this._column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;
             this._table.triggerInteractionEvent({ type: 'sort' });
         }
     }
 
-    private _patchColumn(partialUpdate: Partial<TableColumnItem<any>>) {
-        if (Object.keys(partialUpdate).length > 0) {
-            this._table?.patchColumn(this.field, partialUpdate);
-        }
-    }
-
-    /**
-     * Applies the values of the inputs to a column object, which is bound to `[field]` after the initialization.
-     * - Without `sortDir`: it would bring back the sort of the input and reset the sort, which the user chose on another column.
-     * - Without inputs bound to `undefined`: they would remove the values of the bound column.
-     * - A column, which the table does not know, is not added to the columns of the table, but only gets the values.
-     */
-    private _applyInputValuesToBoundColumn(column: TableColumnItem<any>) {
-        const { sortDir: _sortDir, ...values } = this._definedInputValues();
-        if (Object.keys(values).length === 0) {
-            return;
-        }
-
-        if (this._table?.findColumn(column)) {
-            this._table.patchColumn(column, values);
-        } else {
-            Object.assign(column, values);
-        }
-    }
-
-    private _definedInputValues(): Partial<TableColumnItem<any>> {
-        return Object.fromEntries(Object.entries(this._inputValues).filter(([_, value]) => value !== undefined));
-    }
-
     private _translateTableColumnLabel(column: TableColumnItem<any>) {
-        // The values of the bound column come first: the view source may have another column object with the same fieldName,
-        // which then has the values of the inputs.
-        const field = this.field;
-        const columnLabel = field.columnLabel || column.columnLabel;
-        const labelKeySource = field.columnLabelKey ? field : column;
-        if (columnLabel) {
-            return columnLabel;
-        } else if (labelKeySource.columnLabelKey) {
-            return this._translate.instant(labelKeySource.columnLabelKey, labelKeySource.columnLabelKeyParams);
+        if (this._column.columnLabel) {
+            return this._column.columnLabel;
+        } else if (this._column.columnLabelKey) {
+            return this._translate.instant(this._column.columnLabelKey, this._column.columnLabelKeyParams);
         } else {
             const key = combineTranslationPrefixAndKey(
                 this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
@@ -260,7 +206,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, OnInit, 
             if (key) {
                 return this._translate.instant(key);
             } else {
-                return field.fieldName;
+                return this._column.fieldName;
             }
         }
     }

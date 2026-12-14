@@ -182,31 +182,44 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
         );
     }
 
+    /**
+     * Removes the placeholder of a `puibe-table-column` from the columns and patches its values into the column,
+     * which was bound to `[field]` later. Like this, the values are applied as if they had been set after `[field]`.
+     */
+    replacePlaceholderColumn(placeholder: TableColumnItem<any>, column: TableColumnItem<any>) {
+        if (this.tableViewSource?.columnsArray?.includes(placeholder)) {
+            this.tableViewSource.columns = this.tableViewSource.columnsArray.filter((c) => c !== placeholder);
+        }
+        if (this._defaultTableColumnsSubject.value.includes(placeholder)) {
+            this._defaultTableColumnsSubject.next(
+                this._defaultTableColumnsSubject.value.filter((c) => c !== placeholder)
+            );
+        }
+
+        const values = { ...placeholder };
+        if (Object.keys(values).length > 0) {
+            this.patchColumn(column, values);
+        }
+    }
+
     getColumn(column: TableColumnItem<any>) {
         if (!column) {
             return column ?? {};
         }
 
-        return this.findColumn(column) ?? column;
-    }
-
-    /**
-     * Returns the column of the table, which is the given column or has its `fieldName`, or `undefined`, if the table does not know it.
-     */
-    findColumn(column: TableColumnItem<any>): TableColumnItem<any> | undefined {
-        if (!column) {
-            return undefined;
-        }
-
+        let existingColumn: TableColumnItem<any>;
         if (this.tableViewSource) {
-            return column.fieldName
-                ? this.tableViewSource.columns?.[column.fieldName as string]
-                : this.tableViewSource.columnsArray?.find((c) => c === column);
+            existingColumn = column.fieldName
+                ? this.tableViewSource?.columns[column.fieldName as string]
+                : this.tableViewSource.columnsArray.find((c) => c === column);
+        } else {
+            existingColumn =
+                this._defaultTableColumnsSubject.value.find((c) => c === column) ??
+                this._defaultTableColumnsSubject.value.find(
+                    (c) => column.fieldName && c.fieldName === column.fieldName
+                );
         }
 
-        return (
-            this._defaultTableColumnsSubject.value.find((c) => c === column) ??
-            this._defaultTableColumnsSubject.value.find((c) => column.fieldName && c.fieldName === column.fieldName)
-        );
+        return existingColumn ?? column;
     }
 }
