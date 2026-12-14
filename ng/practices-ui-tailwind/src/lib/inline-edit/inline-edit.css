@@ -3,7 +3,7 @@
         @apply rounded-button min-h-10 px-2 text-primary underline decoration-dotted underline-offset-4 hover:bg-muted;
     }
     .pui-inline-edit input {
-        @apply bg-surface border border-border rounded-md p-1;
+        @apply bg-surface border border-border rounded-field p-1;
     }
     .pui-inline-edit [role='alert'] {
         @apply text-destructive;

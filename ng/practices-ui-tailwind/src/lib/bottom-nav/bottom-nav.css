@@ -16,7 +16,7 @@
         inset-inline-start: calc(50% + 0.5rem);
     }
     .pui-bottom-nav > nav > :is(a, button) .pui-icon {
-        @apply w-12 h-7 py-1 rounded-full;
+        @apply w-12 h-7 py-1 rounded-button;
     }
     .pui-bottom-nav > nav > a[aria-current='page'] {
         @apply bg-transparent text-primary font-semibold shadow-none;

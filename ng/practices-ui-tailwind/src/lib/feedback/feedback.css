@@ -6,7 +6,7 @@
         @apply fixed end-4 bottom-4 z-50;
     }
     .pui-feedback-notice {
-        @apply fixed z-50 inset-x-4 bottom-24 mx-auto max-w-sm rounded-surface-md bg-surface p-4 text-foreground shadow-lg;
+        @apply fixed z-50 inset-x-4 bottom-24 mx-auto max-w-sm pui-popup-surface p-4;
     }
     .pui-feedback-actions .pui-button:disabled {
         @apply bg-muted text-muted-foreground border-transparent shadow-none;
@@ -87,7 +87,7 @@
         @apply absolute pointer-events-none ring-2 ring-primary bg-primary/10;
     }
     .pui-feedback-picker > p {
-        @apply absolute bottom-4 inset-x-4 mx-auto max-w-lg rounded-button bg-surface p-3 text-foreground shadow-lg;
+        @apply absolute bottom-4 inset-x-4 mx-auto max-w-lg pui-popup-surface p-3;
         overflow-wrap: anywhere;
     }
 }

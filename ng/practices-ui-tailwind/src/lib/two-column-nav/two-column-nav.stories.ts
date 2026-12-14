@@ -25,14 +25,14 @@ const meta: Meta = {
             ...args,
         },
         template: `
-        <div class="bg-white pb-80 mb-4">
+        <div class="bg-surface pb-80 mb-4">
             <h1 class="p-3 text-muted-foreground">Content</h1>
         </div>
 
         <pui-two-column-nav [heading]="heading" [headingSelectors]="headingSelectors">
             <p above-nav *ngIf="aboveText">{{ aboveText }}</p>
             <p below-nav *ngIf="belowText">{{ belowText }}</p>
-            <div class="bg-white text-black px-3 m-0">
+            <div class="bg-surface text-surface-foreground px-3 m-0">
                 <h1 id="heading-1" class="pt-3 pb-40">h1</h1>
                 <p  class="pb-40">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
                 <div class="h-px mx-5 block content-[''] bg-border"></div>
@@ -58,7 +58,7 @@ const meta: Meta = {
             </div>
         </pui-two-column-nav>
 
-        <div class="bg-white pb-10 mt-4">
+        <div class="bg-surface pb-10 mt-4">
             <h1 class="p-3 text-muted-foreground">Summary</h1>
         </div>`,
     }),

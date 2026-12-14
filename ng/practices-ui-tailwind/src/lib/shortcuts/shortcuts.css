@@ -3,6 +3,6 @@
         @apply grid grid-cols-2 gap-3 py-4;
     }
     .pui-shortcut-help-dialog kbd {
-        @apply rounded-md p-1 bg-muted;
+        @apply rounded-surface-sm p-1 bg-muted;
     }
 }
