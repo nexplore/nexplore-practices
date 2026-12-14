@@ -192,17 +192,27 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     }
 
     toggleDir() {
-        if (this._column.sortable) {
-            this.sortDir = this._column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;
+        const column = this._ownOrResolvedColumn(this._table.getColumn(this._column));
+        if (column.sortable) {
+            this.sortDir = column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;
             this._table.triggerInteractionEvent({ type: 'sort' });
         }
     }
 
+    /**
+     * A placeholder (column defined by `field="..."`) is merged into the column of the view source with the same
+     * field name: its values (e.g. `sortable`) are read from there. A bound column object is read as before.
+     */
+    private _ownOrResolvedColumn(resolvedColumn: TableColumnItem<any>): TableColumnItem<any> {
+        return this._columnIsPlaceholder && resolvedColumn ? resolvedColumn : this._column;
+    }
+
     private _translateTableColumnLabel(column: TableColumnItem<any>) {
-        if (this._column.columnLabel) {
-            return this._column.columnLabel;
-        } else if (this._column.columnLabelKey) {
-            return this._translate.instant(this._column.columnLabelKey, this._column.columnLabelKeyParams);
+        const ownColumn = this._ownOrResolvedColumn(column);
+        if (ownColumn.columnLabel) {
+            return ownColumn.columnLabel;
+        } else if (ownColumn.columnLabelKey) {
+            return this._translate.instant(ownColumn.columnLabelKey, ownColumn.columnLabelKeyParams);
         } else {
             const key = combineTranslationPrefixAndKey(
                 this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
@@ -212,7 +222,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
             if (key) {
                 return this._translate.instant(key);
             } else {
-                return this._column.fieldName;
+                return ownColumn.fieldName;
             }
         }
     }

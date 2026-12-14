@@ -1,8 +1,10 @@
+import { AsyncPipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { OrderDirection } from '@nexplore/practices-ui';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 
 import { PuibeTableColumnComponent } from './column/table-column.component';
 import { TableColumnItem, TableViewSource } from './table-view-source';
@@ -14,14 +16,25 @@ interface Row {
     hidden: string;
 }
 
-function render(template: string, columns: TableColumnItem<Row>[]) {
+function createViewSource(columns: TableColumnItem<Row>[] | null) {
+    const viewSource = new TableViewSource<Row>({ columns: columns ?? [] }, () => of({ data: [], total: 0 }));
+    if (columns === null) {
+        viewSource.columns = null!;
+    }
+    return viewSource;
+}
+
+function render(template: string, columns: TableColumnItem<Row>[] | null) {
     @Component({
-        imports: [PuibeTableComponent, PuibeTableColumnComponent],
+        imports: [AsyncPipe, PuibeTableComponent, PuibeTableColumnComponent],
         template,
     })
     class HostComponent {
         readonly columns = columns;
-        readonly viewSource = new TableViewSource<Row>({ columns }, () => of({ data: [], total: 0 }));
+        readonly viewSource = createViewSource(columns);
+        /** For a view source bound later: `[tableViewSource]="viewSource$ | async"`, then `viewSource$.next(viewSource)`. */
+        readonly viewSource$ = new BehaviorSubject<TableViewSource<Row> | null>(null);
+        readonly noValue = undefined;
     }
 
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
@@ -29,7 +42,12 @@ function render(template: string, columns: TableColumnItem<Row>[]) {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
 
-    return { fixture, viewSource: fixture.componentInstance.viewSource };
+    return { fixture, host: fixture.componentInstance, viewSource: fixture.componentInstance.viewSource };
+}
+
+function getColumnComponent(fixture: ComponentFixture<unknown>) {
+    return fixture.debugElement.query(By.directive(PuibeTableColumnComponent))
+        .componentInstance as PuibeTableColumnComponent;
 }
 
 function createColumns(): TableColumnItem<Row>[] {
@@ -87,6 +105,65 @@ describe('PuibeTableComponent', () => {
                 { fieldName: 'name', columnLabel: 'Name' },
                 { fieldName: 'title', columnLabel: 'Title' },
             ]);
+        });
+
+        it('sorts by a column defined by field name, which is sortable in the view source', () => {
+            const columns = createColumns();
+            const { fixture, viewSource } = render(
+                `<puibe-table [tableViewSource]="viewSource">
+                    <puibe-table-column field="title" columnLabel="Title" />
+                </puibe-table>`,
+                columns
+            );
+
+            getColumnComponent(fixture).toggleDir();
+
+            expect(viewSource.columns['title']?.sortDir).toBe(OrderDirection.Desc);
+            expect(viewSource.getQueryParams().orderings).toEqual([{ field: 'title', direction: OrderDirection.Desc }]);
+        });
+
+        it('shows the label of the view source for a column defined by field name', async () => {
+            const { fixture } = render(
+                `<puibe-table [tableViewSource]="viewSource">
+                    <puibe-table-column field="name" />
+                </puibe-table>`,
+                [{ fieldName: 'name', columnLabel: 'Name of the view source' }]
+            );
+
+            expect(await firstValueFrom(getColumnComponent(fixture).label$)).toBe('Name of the view source');
+        });
+
+        it('keeps the values of the view source bound later, when inputs are bound to undefined', () => {
+            const columns = createColumns();
+            const { fixture, host, viewSource } = render(
+                `<puibe-table [tableViewSource]="viewSource$ | async">
+                    <puibe-table-column field="hidden" [sortDir]="noValue" [columnLabel]="noValue" />
+                </puibe-table>`,
+                columns
+            );
+
+            host.viewSource$.next(viewSource);
+            fixture.detectChanges();
+
+            expect(viewSource.columns['hidden']).toEqual({
+                fieldName: 'hidden',
+                sortable: true,
+                sortDir: OrderDirection.Desc,
+            });
+            expect(viewSource.getQueryParams().orderings).toEqual([
+                { field: 'hidden', direction: OrderDirection.Desc },
+            ]);
+        });
+
+        it('uses the columns of the template for a view source with columns null, as before', () => {
+            const { viewSource } = render(
+                `<puibe-table [tableViewSource]="viewSource">
+                    <puibe-table-column field="name" columnLabel="Name" />
+                </puibe-table>`,
+                null
+            );
+
+            expect(viewSource.columnsArray).toEqual([{ fieldName: 'name', columnLabel: 'Name' }]);
         });
 
         it('does not fail when no view source is bound yet', () => {
