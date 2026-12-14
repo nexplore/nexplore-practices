@@ -243,6 +243,9 @@
     --button-default: var(--surface);
     --button-default-foreground: var(--foreground);
     --button-default-border: var(--input);
+    --button-secondary: var(--button-default);
+    --button-secondary-border: var(--button-default-border);
+    --button-secondary-foreground: var(--button-default-foreground);
     --button-size: var(--space-control);
     --button-size-lg: calc(var(--space-control) * 1.2);
     --button-size-sm: calc(var(--space-control) * 0.8);
