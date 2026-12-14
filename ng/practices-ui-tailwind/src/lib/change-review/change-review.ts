@@ -25,6 +25,7 @@ export class PuiChangeSetComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-change-item', '[attr.data-kind]': 'kind()' },
     template: `
+        @let operation = label(labels[kind()]);
         @if (included() !== undefined) {
             <label>
                 <input
@@ -32,15 +33,22 @@ export class PuiChangeSetComponent {
                     type="checkbox"
                     [checked]="included()"
                     (change)="included.set(check.checked)"
-                    [attr.aria-label]="label('Practices.Review_include', { name: name() })"
+                    [attr.aria-label]="label('Practices.Review_include', { name: name() }) + ' (' + operation + ')'"
                 />
             </label>
         }
         <details [open]="expanded()" (toggle)="expanded.set(panel.open)" #panel>
             <summary>
                 <pui-icon name="chevron-right" size="xs" />
-                <span>{{ name() }}</span>
-                <small>{{ label(labels[kind()]) }}</small>
+                <span class="operation" [title]="operation">
+                    <span aria-hidden="true">{{ symbols[kind()] }}</span>
+                    <span class="sr-only">{{ operation }}</span>
+                </span>
+                @if (kind() === 'remove') {
+                    <del>{{ name() }}</del>
+                } @else {
+                    <span>{{ name() }}</span>
+                }
             </summary>
             <div class="excerpt">
                 @for (change of changes(); track $index) {
@@ -67,6 +75,7 @@ export class PuiChangeItemComponent {
     readonly action = input<{ label: string; icon?: PuiIconName }>();
     readonly activate = output<void>();
     protected readonly label = injectLabel();
+    protected readonly symbols = { add: '+', update: '↻', remove: '−' };
     protected readonly labels = {
         add: 'Practices.Review_add',
         update: 'Practices.Review_update',
