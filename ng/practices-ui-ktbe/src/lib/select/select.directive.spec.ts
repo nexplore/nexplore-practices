@@ -76,7 +76,7 @@ describe('PuibeSelectDirective', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
-        expect(panelClasses(fixture.componentInstance)).not.toContain('puibe-display-invalid');
+        expect(panelClasses(fixture.componentInstance)).not.toContain('puibe-invalid');
 
         fixture.componentInstance.formGroup.controls.value.setValue(null);
         fixture.detectChanges();
@@ -84,7 +84,7 @@ describe('PuibeSelectDirective', () => {
         fixture.detectChanges();
 
         expect(panelClasses(fixture.componentInstance)).toEqual(
-            expect.arrayContaining(['my-panel', 'puibe-display-invalid'])
+            expect.arrayContaining(['my-panel', 'puibe-invalid'])
         );
     });
 
@@ -114,8 +114,8 @@ describe('PuibeSelectDirective', () => {
         it('marks the panel as invalid', () => {
             expect(selectorsOf('border-red')).toEqual(
                 expect.arrayContaining([
-                    '.ng-dropdown-panel.puibe-display-invalid',
-                    '.ng-select.puibe-display-invalid .ng-dropdown-panel',
+                    '.ng-dropdown-panel.puibe-invalid',
+                    '.ng-select.puibe-invalid .ng-dropdown-panel',
                 ])
             );
         });

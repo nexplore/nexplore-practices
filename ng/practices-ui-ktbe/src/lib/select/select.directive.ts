@@ -133,7 +133,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         });
         this._formFieldService.displayAsInvalid$.pipe(takeUntil(this._destroy$)).subscribe((displayAsInvalid) => {
             setHostClassNames(
-                { 'puibe-hide-invalid': !displayAsInvalid, 'puibe-display-invalid': displayAsInvalid },
+                { 'puibe-hide-invalid': !displayAsInvalid, 'puibe-invalid': displayAsInvalid },
                 this._elementRef
             );
             this._cdr.markForCheck();
