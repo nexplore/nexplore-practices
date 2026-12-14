@@ -44,7 +44,7 @@
         @apply ring-1 ring-primary;
     }
     .pui-feedback-note textarea {
-        @apply block w-full resize-none bg-transparent my-2 focus:outline-none focus:shadow-none;
+        @apply block w-full resize-none field-sizing-content min-h-[3lh] bg-transparent my-2 focus:outline-none focus:shadow-none;
     }
     .pui-feedback-body button:not(.pui-button) {
         @apply inline-flex gap-2 text-primary items-center min-h-10 cursor-pointer text-sm;

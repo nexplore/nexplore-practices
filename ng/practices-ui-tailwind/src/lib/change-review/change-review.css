@@ -66,7 +66,7 @@
     }
     .pui-change-item > details > summary {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto --spacing(4) minmax(0, 1fr);
         gap: 0 min(var(--space-stack-gap), 3cqi);
         list-style: none;
         overflow-wrap: anywhere;
@@ -77,14 +77,18 @@
     .pui-change-item > details[open] > summary > pui-icon {
         transform: rotate(90deg);
     }
-    .pui-change-item > details > summary > :is(small, pui-icon),
+    .pui-change-item > details > summary > .operation {
+        text-align: center;
+        font-weight: 600;
+    }
+    .pui-change-item > details > summary > :is(.operation, pui-icon),
     .pui-change-item > button {
         color: var(--muted-foreground);
     }
-    .pui-change-item[data-kind='remove'] > details > summary > small {
+    .pui-change-item[data-kind='remove'] > details > summary > .operation {
         color: var(--destructive);
     }
-    .pui-change-item[data-kind='add'] > details > summary > small {
+    .pui-change-item[data-kind='add'] > details > summary > .operation {
         color: var(--success);
     }
     .pui-change-item > label > input {

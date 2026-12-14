@@ -138,6 +138,14 @@ describe('consumer styleability via CSS layers', () => {
 
         const { layerOrder, rules } = collectLayerRules(postcss.parse(compiledCss));
 
+        for (const selector of ['textarea.pui-input', '.pui-feedback-note textarea']) {
+            const textarea = rules.filter((rule) => rule.selector === selector);
+            expect(resolveCascadedProp(layerOrder, textarea, 'field-sizing')).toMatchObject({
+                value: 'content',
+                layer: 'components',
+            });
+        }
+
         for (const selector of [
             '.pui-calendar-flyout > .pui-calendar',
             '.pui-combobox-panel',

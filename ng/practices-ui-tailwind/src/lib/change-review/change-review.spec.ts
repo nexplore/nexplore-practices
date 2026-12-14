@@ -41,6 +41,24 @@ test('selection, inspection and disclosure act independently', () => {
     expect(host.querySelector('[aria-label="Edit Grid"]')).toBeNull();
 });
 
+test.each([
+    ['add', 'Add', '+'],
+    ['update', 'Update', '↻'],
+    ['remove', 'Remove', '−'],
+])('keeps the %s operation accessible beside the title', (kind, label, symbol) => {
+    const fixture = TestBed.createComponent(PuiChangeItemComponent);
+    fixture.componentRef.setInput('name', 'Grid');
+    fixture.componentRef.setInput('kind', kind);
+    fixture.componentRef.setInput('included', false);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('summary [title]')?.getAttribute('title')).toBe(label);
+    expect(host.querySelector('summary [title] [aria-hidden]')?.textContent).toBe(symbol);
+    expect(host.querySelector('summary .sr-only')?.textContent).toBe(label);
+    expect(host.querySelector('input')?.getAttribute('aria-label')).toContain(label);
+    expect(host.querySelector('summary del')?.textContent).toBe(kind === 'remove' ? 'Grid' : undefined);
+});
+
 test('previews provider data without form metadata', () => {
     expect(reviewPreview(12)).toEqual([{ kind: 'count', count: 12 }]);
     expect(reviewPreview('Title changed')).toEqual([{ kind: 'note', text: 'Title changed' }]);
