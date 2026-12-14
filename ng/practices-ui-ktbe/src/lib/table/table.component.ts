@@ -28,10 +28,7 @@ export interface ColumnTemplate {
 }
 
 export type TableInteractionEvent =
-    | { type: 'sort' }
-    | { type: 'page'; number: number }
-    | { type: 'page-size'; number: number }
-    | { type: 'filter' };
+    { type: 'sort' } | { type: 'page'; number: number } | { type: 'page-size'; number: number } | { type: 'filter' };
 
 @Component({
     standalone: true,
