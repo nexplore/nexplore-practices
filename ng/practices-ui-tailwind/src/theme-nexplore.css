@@ -99,6 +99,9 @@
     --radius-size-surface-md: 1.125rem;
     --radius-size-surface-lg: 1.5rem;
     --button-radius: 1rem;
+    --button-weight: 600;
+    --button-primary-image: none;
+    --elevation-control: none;
     --field-radius: 0.875rem;
     --choice-size: 1.375rem;
     --choice-radius: 0.4375rem;
@@ -172,6 +175,7 @@
     --ring: var(--primitive-brand-400);
     --brand-mark: var(--primitive-brand-400);
     --button-primary: var(--primitive-brand-400);
+    --button-primary-hover: color-mix(in srgb, var(--button-primary) 85%, var(--foreground));
     --button-primary-foreground: var(--primary-foreground);
     --button-primary-border: var(--button-primary);
 }

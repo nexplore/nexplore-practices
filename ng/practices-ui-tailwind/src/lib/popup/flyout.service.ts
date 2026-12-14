@@ -38,7 +38,7 @@ export interface PuiFlyoutConfig extends DialogConfig {
 }
 
 const DEFAULT_CONFIG: PuiFlyoutConfig = {
-    panelClass: ['bg-surface', 'shadow-lg'],
+    panelClass: ['pui-popup-surface'],
     hasBackdrop: true,
     backdropClass: 'bg-transparent',
     disableClose: false,

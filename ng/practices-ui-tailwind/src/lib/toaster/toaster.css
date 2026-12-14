@@ -3,6 +3,6 @@
         @apply fixed bottom-4 end-4 z-toast flex flex-col gap-2;
     }
     .pui-toaster section {
-        @apply flex gap-4 items-center rounded-lg shadow-lg p-4 bg-surface text-foreground;
+        @apply flex gap-4 items-center pui-popup-surface p-4;
     }
 }
