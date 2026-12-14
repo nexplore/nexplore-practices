@@ -43,8 +43,9 @@ We therefore recommend to take screenshots of your application with [Playwright]
 
     for (const path of pages) {
         test(`page ${path}`, async ({ page }) => {
-            // Fixed time, so dates and calendars render the same in every run
-            await page.clock.setFixedTime(new Date('2025-03-14T10:00:00'));
+            // Fixed time with offset, so dates and calendars render the same in every run and on every machine
+            // (set `locale` and `timezoneId` of the browser in playwright.config.ts as well)
+            await page.clock.setFixedTime(new Date('2025-03-14T10:00:00+01:00'));
             await page.goto(path);
             await expect(page).toHaveScreenshot({ fullPage: true, animations: 'disabled' });
         });
@@ -177,6 +178,7 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
     -   `ul.list-none` and its `li` elements had no margin, even with a margin utility (e.g. `<ul class="list-none mt-4">`). These utilities are applied now, remove them if the margin is not wanted.
 -   **`hidden` no longer wins against every display utility:** Tailwind 4 sorts the display utilities alphabetically, so on the same element `hidden` loses against `inline`, `inline-*`, `list-item` and `table-*` (also with the same variant, e.g. `md:hidden md:table-cell`). In Tailwind 3 `hidden` came last. A variant still wins against a plain utility (`max-md:hidden` hides a `table-cell`). Check your own elements that combine such classes, or use `hidden!`.
     -   The library components no longer set their display with a host class: `puibe-table`, `puibe-table-row`, `puibe-table-column`, `puibe-table-cell`, `puibe-table-footer`, `puibe-checkbox-group` and `puibe-icon-enumeration` set it in their component styles (`@layer components`), so `hidden` or `[class.hidden]` on them work as before. `puibe-tooltip-button` no longer has the class `inline` (custom elements are inline anyway).
+    -   The attribute directives `puibeButton`, `puibeHeaderMainMenuItem`, `puibeHeaderServiceMenuItem`, `puibeHeaderLanguageMenuItem` and `puibeFooterMenuItem` no longer add `inline-flex` or `inline-block`: the KTBE preset sets their display as a base rule, so `hidden` and `hidden md:inline-flex` on them work as before. A display utility of your own on these elements now applies too (e.g. `<a puibeButton class="flex">`; before, `inline-flex` won).
     -   The `puibeTableCell` directive no longer adds `table-cell`. Use it on `<td>` elements, which are table cells anyway.
 -   **Buttons:** Tailwind 4 no longer sets `cursor: pointer` on buttons. The KTBE preset restores it for enabled buttons.
 -   **Placeholders:** Placeholder text uses the current text color at 50% opacity instead of a fixed gray.
@@ -184,7 +186,7 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
 -   **Default ring:** `ring` is 1px wide and uses `currentColor` (3px blue in Tailwind 3). The library does not use it.
 -   **Hover** styles only apply on devices that support hover.
 -   **Kept from Tailwind 3 by the KTBE preset**, so that applications look the same after the update:
-    -   `scale-*`, `scale-x-*` and `scale-y-*` scale with `transform` (Tailwind 4 uses the `scale` property, which renders the text of focused and hovered buttons bolder). Negative values (`-scale-*`) use the Tailwind 4 implementation; don't combine them with a positive scale utility on the same element.
+    -   `scale-*`, `scale-x-*` and `scale-y-*` scale with `transform` (Tailwind 4 uses the `scale` property, which renders the text of focused and hovered buttons bolder). Negative values (`-scale-*`) use the Tailwind 4 implementation; don't combine them with a positive scale utility on the same element. `scale-none` also resets this scale (e.g. `hover:scale-105 disabled:scale-none`). Tailwind 4 emits `skew-*` and `rotate-x-*`/`rotate-y-*`/`rotate-z-*` after the scale utilities, so without a variant on the same element (`skew-x-6 scale-105`) the scale is lost; `skew-x-6 hover:scale-105` works.
     -   The fallbacks of the `sans` font family after Roboto are the ones of Tailwind 3 (Tailwind 4.3 changed its default stack, so glyphs missing in Roboto, e.g. arrows, came from another font).
     -   `scrollbar-thin` shows the KTBE scrollbar in Chrome and Edge. Tailwind 4 has its own `scrollbar-thin` utility (`scrollbar-width: thin`), which disables the `::-webkit-scrollbar` styles; the preset resets it. The KTBE scrollbar styles and the arrows of the `arrowtip-*` utilities only apply to the plain class, not with a variant (e.g. `md:scrollbar-thin`): they are flat base rules, so that critical CSS inlining of production builds can read them.
     -   Only the breakpoints of the preset (`xs` to `xl`) exist. Tailwind 4 keeps the `2xl` breakpoint of its default theme, the shipped `tailwind.css` removes it, so `2xl:` classes still do nothing.

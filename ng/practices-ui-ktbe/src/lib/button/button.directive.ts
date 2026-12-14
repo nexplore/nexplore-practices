@@ -9,7 +9,7 @@ export type Variant = 'primary' | 'secondary' | 'danger' | 'danger-primary' | 'a
 export type Size = 'large' | 'large-round' | 'small';
 
 const className =
-    'group inline-flex items-center justify-center gap-1 overflow-hidden no-underline rounded-full border border-solid transition-all ease-linear duration-200 aria-disabled:cursor-default';
+    'group items-center justify-center gap-1 overflow-hidden no-underline rounded-full border border-solid transition-all ease-linear duration-200 aria-disabled:cursor-default';
 const primaryClassNames = `bg-anthrazit text-white border-anthrazit hover:text-white focus:text-white aria-disabled:bg-gray aria-disabled:border-gray disabled:bg-gray disabled:border-gray`;
 const secondaryClassNames = `bg-white text-black border-black hover:text-black focus:text-black aria-disabled:border-anthrazit aria-disabled:opacity-30 disabled:border-anthrazit disabled:opacity-30`;
 const dangerClassNames =

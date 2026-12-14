@@ -95,7 +95,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
     get className() {
         return `${className} ${
             !this.noOverlay ? 'fixed top-0 bottom-0 left-0 overflow-x-auto w-screen h-screen z-50' : 'h-full'
-        } ${this.open ? 'opacity-100' : '!w-0 opacity-0 hidden'}`;
+        } ${this.open ? 'opacity-100' : 'w-0! opacity-0 hidden'}`;
     }
 
     private _openSubject = new BehaviorSubject<boolean>(false);

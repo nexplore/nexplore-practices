@@ -240,6 +240,15 @@ module.exports = {
                 'td, th': {
                     padding: '1px',
                 },
+                // The display of the attribute directives is a base rule, not a host class, so that utilities like `hidden`
+                // on the element override it (Tailwind 4 sorts `hidden` before `inline-flex` and `inline-block`).
+                'button[puibeButton], a[puibeButton], [puibeCalendarToolbarItem]': {
+                    display: 'inline-flex',
+                },
+                '[puibeFooterMenuItem], button[puibeHeaderLanguageMenuItem], a[puibeHeaderMainMenuItem], button[puibeHeaderMainMenuItem], [puibeHeaderServiceMenuItem]':
+                    {
+                        display: 'inline-block',
+                    },
                 body: {
                     // Provide a global default fill value for svg based icons, using the inherited text `color`.
                     // Has to be globally so that it can still be overridden using the `fill` css property

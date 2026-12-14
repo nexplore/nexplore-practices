@@ -11,7 +11,18 @@ import {
 } from '@angular/core';
 import { DestroyService, OrderDirection } from '@nexplore/practices-ui';
 import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, combineLatest, map, shareReplay, Subscription, switchMap, takeUntil } from 'rxjs';
+import {
+    BehaviorSubject,
+    combineLatest,
+    distinctUntilChanged,
+    map,
+    Observable,
+    of,
+    shareReplay,
+    Subscription,
+    switchMap,
+    takeUntil,
+} from 'rxjs';
 
 import { A11yModule } from '@angular/cdk/a11y';
 import { PuibeIconArrowComponent } from '../../icons/icon-arrow.component';
@@ -129,7 +140,14 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         shareReplay({ refCount: true, bufferSize: 1 })
     );
 
-    readonly label$ = this._column$.pipe(map((column) => this._translateTableColumnLabel(column)));
+    // `stream`, so that the label follows asynchronously loaded translations and language changes.
+    readonly label$ = this._column$.pipe(
+        map((column) => this._getTableColumnLabelSource(column)),
+        distinctUntilChanged((a, b) => a.text === b.text && a.key === b.key && a.params === b.params),
+        switchMap(({ text, key, params }) =>
+            key ? (this._translate.stream(key, params) as Observable<string>) : of(text)
+        )
+    );
 
     readonly busy$ = this._table.tableViewSource$.pipe(switchMap((s) => s.busy$));
 
@@ -205,23 +223,22 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         }
     }
 
-    private _translateTableColumnLabel(column: TableColumnItem<any>) {
-        if (this._column.columnLabel) {
-            return this._column.columnLabel;
-        } else if (this._column.columnLabelKey) {
-            return this._translate.instant(this._column.columnLabelKey, this._column.columnLabelKeyParams);
-        } else {
-            const key = combineTranslationPrefixAndKey(
-                this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
-                column.fieldName as string
-            );
-
-            if (key) {
-                return this._translate.instant(key);
-            } else {
-                return this._column.fieldName;
-            }
+    private _getTableColumnLabelSource(column: TableColumnItem<any> | undefined): {
+        text?: string;
+        key?: string;
+        params?: Record<string, unknown>;
+    } {
+        if (column?.columnLabel) {
+            return { text: column.columnLabel };
+        } else if (column?.columnLabelKey) {
+            return { key: column.columnLabelKey, params: column.columnLabelKeyParams };
         }
+
+        const key = combineTranslationPrefixAndKey(
+            this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
+            column?.fieldName as string
+        );
+        return key ? { key } : { text: column?.fieldName as string };
     }
 
     private _translateSortDirLabel(column: TableColumnItem<any>): string | null {

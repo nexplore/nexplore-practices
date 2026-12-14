@@ -9,6 +9,12 @@
  * are the ones of Tailwind 3; other integers (e.g. `scale-120`) and arbitrary values (e.g. `scale-[1.2]`) are supported. Negative values (`-scale-*`),
  * `scale-z-*` and `scale-3d` keep the Tailwind 4 behaviour and must not be combined with these utilities on the same
  * element (like in Tailwind 3, which had neither of them).
+ *
+ * `scale-none` resets the scale variables, so that e.g. `hover:scale-105 disabled:scale-none` does not scale.
+ *
+ * Limitation: Tailwind 4 emits `skew-*` and `rotate-x/y/z-*` after these utilities and sets `transform` without the
+ * scale. Without a variant on the same element (e.g. `skew-x-6 scale-105`) the scale is lost; with a variant on the scale
+ * (e.g. `skew-x-6 hover:scale-105`) both apply.
  */
 const values = {
     0: '0',
@@ -30,11 +36,13 @@ const values = {
 const transform = {
     scale: 'none !important',
     transform:
-        'var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))',
+        'var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,) scaleX(var(--tw-scale-x, 1)) scaleY(var(--tw-scale-y, 1))',
 };
 
 module.exports = function () {
-    return function ({ matchUtilities }) {
+    return function ({ addUtilities, matchUtilities }) {
+        // Tailwind's own `scale-none` only sets `scale: none`, which does not reset the `transform` below.
+        addUtilities({ '.scale-none': { '--tw-scale-x': '1', '--tw-scale-y': '1' } });
         matchUtilities(
             {
                 scale: (value) => ({ '--tw-scale-x': value, '--tw-scale-y': value, ...transform }),

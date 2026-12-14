@@ -34,7 +34,8 @@ const clickButton = (name: string | RegExp) => async (page: Page) => {
             element
                 .getAnimations()
                 .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
-                .map((animation) => animation.finished)
+                // A cancelled transition rejects `finished` with an AbortError
+                .map((animation) => animation.finished.catch(() => undefined))
         )
     );
     await button.click();

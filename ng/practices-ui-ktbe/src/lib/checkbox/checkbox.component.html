@@ -34,7 +34,7 @@
                 ></div>
                 <div
                     class="check-target absolute top-2 left-2 box-border h-3 w-3 bg-black opacity-0 transition-all duration-150 ease-in-out"
-                    [ngClass]="{ '!opacity-50': (disabled$ | async) && (checked$ | async) }"
+                    [ngClass]="{ 'opacity-50!': (disabled$ | async) && (checked$ | async) }"
                 ></div>
             </div>
         </div>
