@@ -243,15 +243,20 @@ module.exports = {
                 'td, th': {
                     padding: '1px',
                 },
-                // The display of the attribute directives is a base rule, not a host class, so that utilities like `hidden`
-                // on the element override it (Tailwind 4 sorts `hidden` before `inline-flex` and `inline-block`).
-                'button[puibeButton], a[puibeButton], [puibeCalendarToolbarItem]': {
+                // The display of the attribute directives is a base rule on their marker class, not a display utility, so that
+                // utilities like `hidden` on the element override it (Tailwind 4 sorts `hidden` before `inline-flex`, `inline-block`
+                // and `table-cell`). A marker class and not the attribute, so that it also applies when a directive is used as a
+                // host directive (Angular does not add the attribute then).
+                '.puibe-button, .puibe-calendar-toolbar-item': {
                     display: 'inline-flex',
                 },
-                '[puibeFooterMenuItem], button[puibeHeaderLanguageMenuItem], a[puibeHeaderMainMenuItem], button[puibeHeaderMainMenuItem], [puibeHeaderServiceMenuItem]':
+                '.puibe-footer-menu-item, .puibe-header-language-menu-item, .puibe-header-main-menu-item, .puibe-header-service-menu-item':
                     {
                         display: 'inline-block',
                     },
+                '.puibe-table-cell': {
+                    display: 'table-cell',
+                },
                 body: {
                     // Provide a global default fill value for svg based icons, using the inherited text `color`.
                     // Has to be globally so that it can still be overridden using the `fill` css property

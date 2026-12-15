@@ -78,6 +78,8 @@ Tailwind 4 is no longer a PostCSS plugin itself, Angular loads it through `@tail
 npm install --save-dev tailwindcss@4 @tailwindcss/postcss
 ```
 
+If you want to use the official upgrade tool for your templates, run it before this step, see [Renamed and removed utilities](#renamed-and-removed-utilities).
+
 Create a `.postcssrc.json` next to your `angular.json` (or in the project root):
 
 ```json
@@ -132,7 +134,7 @@ module.exports = {
 };
 ```
 
-The plugin files of the library are CommonJS files with the `.cjs` extension now (`tailwind-tooltip-arrow.plugin.js` is renamed to `tailwind-tooltip-arrow.plugin.cjs`). The preset already loads them; if you load a plugin yourself, use `require('@nexplore/practices-ui-ktbe/tailwind-tooltip-arrow.plugin.cjs')`.
+The plugin files of the library are CommonJS files with the `.cjs` extension now (`tailwind-tooltip-arrow.plugin.js` is renamed to `tailwind-tooltip-arrow.plugin.cjs`). The preset already loads them; if you load a plugin yourself, use `require('@nexplore/practices-ui-ktbe/tailwind-tooltip-arrow.plugin.cjs')`. `tailwind.config.js` and `tailwind-tooltip-arrow.plugin.js` are still shipped for applications that load them by file path, but they are ES modules now: `require()` of these files needs Node 20.19 or later, `@config` and `import` work everywhere. With `require()`, use the package path (`@nexplore/practices-ui-ktbe/tailwind.config.js` resolves to the `.cjs` file) or the `.cjs` files.
 
 ### `@apply` and `theme()` in component styles need `@reference`
 
@@ -154,7 +156,11 @@ Tailwind 4 compiles every stylesheet on its own, including the inline `styles` a
 
 ### Renamed and removed utilities
 
-Tailwind 4 renamed some utilities and removed others. The library's templates were migrated, the following utilities have to be replaced in your application (the official upgrade tool `npx @tailwindcss/upgrade` does this for you in most projects):
+Tailwind 4 renamed some utilities and removed others. The library's templates were migrated, the following utilities have to be replaced in your application.
+
+The official upgrade tool `npx @tailwindcss/upgrade` replaces most of them, but only while Tailwind 3 is still installed: after `tailwindcss@4` is installed, it makes no changes. To use it, run it first on a clean branch, before [installing Tailwind 4](#install-tailwind-through-postcss). Keep its changes to your templates and discard its changes to the stylesheets and the `tailwind.config.js`: it imports `tailwindcss` with layered utilities, which this guide avoids (see [Behaviour changes](#behaviour-changes)). Then follow this guide. The tool does not replace the `*-opacity-*` utilities, replace them by hand.
+
+
 
 | Tailwind 3                                           | Tailwind 4                                                         |
 | ---------------------------------------------------- | ------------------------------------------------------------------ |
@@ -177,8 +183,8 @@ Tailwind 4 renamed some utilities and removed others. The library's templates we
     -   `ul.list-none` and its `li` elements had no margin, even with a margin utility (e.g. `<ul class="list-none mt-4">`). These utilities are applied now, remove them if the margin is not wanted.
 -   **`hidden` no longer wins against every display utility:** Tailwind 4 sorts the display utilities alphabetically, so on the same element `hidden` loses against `inline`, `inline-*`, `list-item` and `table-*` (also with the same variant, e.g. `md:hidden md:table-cell`). In Tailwind 3 `hidden` came last. A variant still wins against a plain utility (`max-md:hidden` hides a `table-cell`). Check your own elements that combine such classes, or use `hidden!`.
     -   The library components no longer set their display with a host class: `puibe-table`, `puibe-table-row`, `puibe-table-column`, `puibe-table-cell`, `puibe-table-footer`, `puibe-checkbox-group` and `puibe-icon-enumeration` set it in their component styles (`@layer components`), so `hidden` or `[class.hidden]` on them work as before. `puibe-tooltip-button` no longer has the class `inline` (custom elements are inline anyway).
-    -   The attribute directives `puibeButton`, `puibeHeaderMainMenuItem`, `puibeHeaderServiceMenuItem`, `puibeHeaderLanguageMenuItem` and `puibeFooterMenuItem` no longer add `inline-flex` or `inline-block`: the KTBE preset sets their display as a base rule, so `hidden` and `hidden md:inline-flex` on them work as before. A display utility of your own on these elements now applies too (e.g. `<a puibeButton class="flex">`; before, `inline-flex` won).
-    -   The `puibeTableCell` directive no longer adds `table-cell`. Use it on `<td>` elements, which are table cells anyway.
+    -   The attribute directives `puibeButton`, `puibeCalendarToolbarItem`, `puibeHeaderMainMenuItem`, `puibeHeaderServiceMenuItem`, `puibeHeaderLanguageMenuItem`, `puibeFooterMenuItem` and `puibeTableCell` no longer add `inline-flex`, `inline-block` or `table-cell`. They add a marker class instead (`puibe-button`, `puibe-calendar-toolbar-item`, `puibe-header-main-menu-item`, `puibe-header-service-menu-item`, `puibe-header-language-menu-item`, `puibe-footer-menu-item`, `puibe-table-cell`), and the KTBE preset sets the display of these classes as a base rule. So `hidden` and `hidden md:inline-flex` on them work as before, also when a directive is used as a host directive (`hostDirectives`). A display utility of your own on these elements now applies too (e.g. `<a puibeButton class="flex">`; before, `inline-flex` won).
+-   **`leading-*` wins against the line height of `text-*`:** A font size utility sets its line height only as a fallback, so `leading-*` on the same element always wins, also against a font size with a variant: `leading-tight max-sm:text-h6` keeps `leading-tight` below `sm`. In Tailwind 3 the later `text-*` set its own line height. Every font size of KTBE (`text-h1` to `text-h6`, `text-small`, ...) has its own line height; remove `leading-*` where the line height of the font size should apply, or set it with the same variant as the font size.
 -   **Buttons:** Tailwind 4 no longer sets `cursor: pointer` on buttons. The KTBE preset restores it for enabled buttons.
 -   **Placeholders:** Placeholder text uses the current text color at 50% opacity instead of a fixed gray.
 -   **Stacked variants** apply from left to right instead of right to left (e.g. `first:*:pt-0` becomes `*:first:pt-0`).

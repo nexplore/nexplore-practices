@@ -67,6 +67,14 @@ describe('resolveValueAccessorEntityDto', () => {
         ).toBe(fromSignal);
     });
 
+    it('uses the DTO of the signal again after the parent form wrote null (e.g. control.reset())', () => {
+        const fromSignal = dto('signal');
+        const instance = { getValueAccessorEntityDtoSignalToAutoResetForm: () => signal(fromSignal) };
+
+        expect(resolveValueAccessorEntityDto(instance, dto('written before the reset'))).not.toBe(fromSignal);
+        expect(resolveValueAccessorEntityDto(instance, null)).toBe(fromSignal);
+    });
+
     it('falls back to the last written value if it is a DTO', () => {
         const written = dto('written');
 

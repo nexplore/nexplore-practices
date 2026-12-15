@@ -34,7 +34,7 @@ Execute `npm run lint` before you issue a PR to ensure that the code fulfills ou
 - DO use Tailwind classes as the primary way to style your elements
 - DO use `@apply` when authoring components to improve readability and maintainability 
 - When styling the root of a component, use `:where(puibe-component-name)` in combination with `ViewEcapsulation.None`, so the internal styles can be easily be overridden from the outside.
-- DO set the `display` of a component root in the `components` layer, e.g. `styles: '@layer components { :host { display: table-cell; } }'`, not as a host class. Tailwind 4 sorts `hidden` before `inline-*`, `table-*` and `list-item`, so a host class like `table-cell` would win against `hidden` on the element. For attribute directives, set it as a base rule in the KTBE preset (`tailwind.config.cjs`, e.g. `button[puibeButton]`).
+- DO set the `display` of a component root in the `components` layer, e.g. `styles: '@layer components { :host { display: table-cell; } }'`, not as a host class. Tailwind 4 sorts `hidden` before `inline-*`, `table-*` and `list-item`, so a host class like `table-cell` would win against `hidden` on the element. For attribute directives, add a marker class to the host (e.g. `puibe-button`) and set the display of that class as a base rule in the KTBE preset (`tailwind.config.cjs`). Not an attribute selector: Angular does not add the attribute when the directive is used as a host directive.
 - AVOID using `@HostBinding("className")`
     - For static styles on the component root, use `@apply`
     - For dynamic styles on the component root, use `data-attributes`
