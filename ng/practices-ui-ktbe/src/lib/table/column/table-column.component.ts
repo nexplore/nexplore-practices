@@ -157,10 +157,8 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     );
 
     // `stream`, so that the label follows asynchronously loaded translations and language changes.
-    // The label comes from the bound column object (as in 13.x), not from another column of the view source with the
-    // same `fieldName`, which `getColumn` may return.
     readonly label$ = this._column$.pipe(
-        map((column) => this._getTableColumnLabelSource(this._column ?? column)),
+        map((column) => this._getTableColumnLabelSource(column)),
         distinctUntilChanged((a, b) => a.text === b.text && a.key === b.key && a.params === b.params),
         switchMap(({ text, key, params }) =>
             key ? (this._translate.stream(key, params) as Observable<string>) : of(text)
@@ -235,10 +233,19 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     }
 
     toggleDir() {
-        if (this._column.sortable) {
-            this.sortDir = this._column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;
+        const column = this._ownOrResolvedColumn(this._table.getColumn(this._column));
+        if (column.sortable) {
+            this.sortDir = column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;
             this._table.triggerInteractionEvent({ type: 'sort' });
         }
+    }
+
+    /**
+     * A placeholder (column defined by `field="..."`) is merged into the column of the view source with the same
+     * field name: its values (e.g. `sortable`) are read from there. A bound column object is read as before.
+     */
+    private _ownOrResolvedColumn(resolvedColumn: TableColumnItem<any>): TableColumnItem<any> {
+        return this._columnIsPlaceholder && resolvedColumn ? resolvedColumn : this._column;
     }
 
     private _getTableColumnLabelSource(column: TableColumnItem<any> | undefined): {
@@ -246,17 +253,18 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         key?: string;
         params?: Record<string, unknown>;
     } {
-        if (column?.columnLabel) {
-            return { text: column.columnLabel };
-        } else if (column?.columnLabelKey) {
-            return { key: column.columnLabelKey, params: column.columnLabelKeyParams };
+        const ownColumn = this._ownOrResolvedColumn(column) ?? column;
+        if (ownColumn?.columnLabel) {
+            return { text: ownColumn.columnLabel };
+        } else if (ownColumn?.columnLabelKey) {
+            return { key: ownColumn.columnLabelKey, params: ownColumn.columnLabelKeyParams };
         }
 
         const key = combineTranslationPrefixAndKey(
             this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
             column?.fieldName as string
         );
-        return key ? { key } : { text: column?.fieldName as string };
+        return key ? { key } : { text: ownColumn?.fieldName as string };
     }
 
     private _translateSortDirLabel(column: TableColumnItem<any>): string | null {
