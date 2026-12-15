@@ -159,7 +159,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
 
                 teardown.add(
                     _renderer.listen(this.button.nativeElement, 'keydown', (ev) => {
-                        if (ev.key === 'Enter' || ev.key === '') {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
                             ev.preventDefault();
                             this.toggleDir();
                         }
