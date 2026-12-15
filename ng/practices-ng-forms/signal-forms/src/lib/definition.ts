@@ -64,7 +64,10 @@ export class ControlDef<T> {
     readonly kind = 'control' as const;
     readonly options: NormalizedOptions;
 
-    constructor(readonly initialValue: T, options?: ControlOptions | NormalizedOptions) {
+    constructor(
+        readonly initialValue: T,
+        options?: ControlOptions | NormalizedOptions
+    ) {
         this.options = normalizeOptions(options as ControlOptions);
     }
 }
@@ -74,7 +77,10 @@ export class GroupDef<TControls extends Record<string, AnyDef>> {
     readonly kind = 'group' as const;
     readonly options: NormalizedOptions;
 
-    constructor(readonly controls: TControls, options?: ControlOptions) {
+    constructor(
+        readonly controls: TControls,
+        options?: ControlOptions
+    ) {
         this.options = normalizeOptions(options);
     }
 }
@@ -84,20 +90,24 @@ export class ArrayDef<TItem extends AnyDef> {
     readonly kind = 'array' as const;
     readonly options: NormalizedOptions;
 
-    constructor(readonly items: TItem[], options?: ControlOptions) {
+    constructor(
+        readonly items: TItem[],
+        options?: ControlOptions
+    ) {
         this.options = normalizeOptions(options);
     }
 }
 
 export type AnyDef = ControlDef<any> | GroupDef<any> | ArrayDef<any>;
 
-export type DefValue<TDef> = TDef extends ControlDef<infer V>
-    ? V
-    : TDef extends GroupDef<infer C>
-    ? { [K in keyof C]: DefValue<C[K]> }
-    : TDef extends ArrayDef<infer I>
-    ? DefValue<I>[]
-    : never;
+export type DefValue<TDef> =
+    TDef extends ControlDef<infer V>
+        ? V
+        : TDef extends GroupDef<infer C>
+          ? { [K in keyof C]: DefValue<C[K]> }
+          : TDef extends ArrayDef<infer I>
+            ? DefValue<I>[]
+            : never;
 
 export function isDef(value: unknown): value is AnyDef {
     return value instanceof ControlDef || value instanceof GroupDef || value instanceof ArrayDef;

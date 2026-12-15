@@ -18,7 +18,7 @@ export const FLYOUT_PROVIDERS = [PuibeFlyoutService, Dialog];
         `
             puibe-flyout > *:where([puibeFlyoutTitle]),
             puibe-flyout-title {
-                @apply text-h2 mx-6 mb-0 mt-6 font-light;
+                @apply mx-6 mb-0 mt-6 text-h2 font-light;
             }
 
             :where([puibeFlyoutContent]) {

@@ -28,10 +28,7 @@ export interface ColumnTemplate {
 }
 
 export type TableInteractionEvent =
-    | { type: 'sort' }
-    | { type: 'page'; number: number }
-    | { type: 'page-size'; number: number }
-    | { type: 'filter' };
+    { type: 'sort' } | { type: 'page'; number: number } | { type: 'page-size'; number: number } | { type: 'filter' };
 
 @Component({
     standalone: true,
@@ -75,8 +72,16 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
 
     @Input()
     set tableViewSource(value: TableViewSource<any>) {
-        if (this._defaultTableColumnsSubject.value?.length) {
-            value.columns = this._defaultTableColumnsSubject.value;
+        // Static attributes of puibe-table-column are set before tableViewSource: merge them, keep the other columns.
+        const defaults = this._defaultTableColumnsSubject.value;
+        if (value && !value.columnsArray) {
+            // No columns to keep (e.g. `columns = null`): use the default columns, as before.
+            if (defaults.length) {
+                value.columns = defaults;
+            }
+        } else if (value) {
+            // Values `undefined` or `null` do not override the values of the view source (e.g. its default sort).
+            defaults.forEach((column) => value.patchColumn(column, withoutNullValues(column)));
         }
         this._tableViewSourceSubject.next(value);
     }
@@ -182,6 +187,27 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
         );
     }
 
+    /**
+     * Removes the placeholder of a `puibe-table-column` from the columns and patches its values into the column,
+     * which was bound to `[field]` later. Like this, the values are applied as if they had been set after `[field]`.
+     * Values `undefined` or `null` are not patched: before, they did not change the bound column either.
+     */
+    replacePlaceholderColumn(placeholder: TableColumnItem<any>, column: TableColumnItem<any>) {
+        if (this.tableViewSource?.columnsArray?.includes(placeholder)) {
+            this.tableViewSource.columns = this.tableViewSource.columnsArray.filter((c) => c !== placeholder);
+        }
+        if (this._defaultTableColumnsSubject.value.includes(placeholder)) {
+            this._defaultTableColumnsSubject.next(
+                this._defaultTableColumnsSubject.value.filter((c) => c !== placeholder)
+            );
+        }
+
+        const values = withoutNullValues(placeholder);
+        if (Object.keys(values).length > 0) {
+            this.patchColumn(column, values);
+        }
+    }
+
     getColumn(column: TableColumnItem<any>) {
         if (!column) {
             return column ?? {};
@@ -202,4 +228,8 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
 
         return existingColumn ?? column;
     }
+}
+
+function withoutNullValues(column: TableColumnItem<any>): Partial<TableColumnItem<any>> {
+    return Object.fromEntries(Object.entries(column).filter(([_, value]) => value != null));
 }

@@ -31,12 +31,12 @@ export type DeepKeyOfFormGroup<T extends SignalFormGroup<any>> = (
     [T] extends [never]
         ? ''
         : T extends SignalFormGroup<infer TControls>
-        ? {
-              [K in Exclude<keyof TControls, symbol>]: `${K}${DotPrefix<
-                  TControls[K] extends SignalFormGroup<any> ? DeepKeyOfFormGroup<TControls[K]> : ''
-              >}`;
-          }[Exclude<keyof TControls, symbol>]
-        : ''
+          ? {
+                [K in Exclude<keyof TControls, symbol>]: `${K}${DotPrefix<
+                    TControls[K] extends SignalFormGroup<any> ? DeepKeyOfFormGroup<TControls[K]> : ''
+                >}`;
+            }[Exclude<keyof TControls, symbol>]
+          : ''
 ) extends infer D
     ? Extract<D, string>
     : never;
@@ -71,13 +71,11 @@ export type BuildFromGroupValueFn<TValue extends FormGroupValueBase> = (
 ) => FormGroupDefinitionRecord<TValue>;
 
 export type FormGroupDefinition<TValue extends FormGroupValueBase> =
-    | TValue
-    | BuildFromGroupValueFn<TValue>
-    | FormGroupDefinitionRecord<TValue>;
+    TValue | BuildFromGroupValueFn<TValue> | FormGroupDefinitionRecord<TValue>;
 
 export type ValueSatisfyingType<
     TSatisfiesType extends FormGroupValueBase,
-    TValue extends PartialNullable<TSatisfiesType>
+    TValue extends PartialNullable<TSatisfiesType>,
 > = {
     [KEY in keyof TValue]: TValue[KEY] extends null
         ? KEY extends string
@@ -91,35 +89,37 @@ export type ValueSatisfyingType<
 type AddNullableIfConfigured<TControlDef, TFallback = TControlDef> = TControlDef extends AnyDef
     ? DefValue<TControlDef>
     : TControlDef extends FormControlDefinition<infer TValue> & { nullable: true }
-    ? TValue | null
-    : TControlDef extends FormControlDefinition<infer TValue>
-    ? TValue
-    : TControlDef extends FormControlDefinitionValueOmitted & { nullable: true }
-    ? TFallback | null
-    : TControlDef extends FormControlDefinitionValueOmitted & { nullable: false }
-    ? TFallback
-    : Exclude<TControlDef, FormControlDefinitionValueOmitted>;
+      ? TValue | null
+      : TControlDef extends FormControlDefinition<infer TValue>
+        ? TValue
+        : TControlDef extends FormControlDefinitionValueOmitted & { nullable: true }
+          ? TFallback | null
+          : TControlDef extends FormControlDefinitionValueOmitted & { nullable: false }
+            ? TFallback
+            : Exclude<TControlDef, FormControlDefinitionValueOmitted>;
 
-type DefValue<TDef> = TDef extends ControlDef<infer V>
-    ? V
-    : TDef extends GroupDef<infer C>
-    ? { [K in keyof C]: DefValue<C[K]> }
-    : TDef extends ArrayDef<infer I>
-    ? DefValue<I>[]
-    : never;
+type DefValue<TDef> =
+    TDef extends ControlDef<infer V>
+        ? V
+        : TDef extends GroupDef<infer C>
+          ? { [K in keyof C]: DefValue<C[K]> }
+          : TDef extends ArrayDef<infer I>
+            ? DefValue<I>[]
+            : never;
 
 type MapNullable<TDefinition, THintType> = {
     [K in keyof TDefinition]: AddNullableIfConfigured<TDefinition[K], K extends keyof THintType ? THintType[K] : never>;
 };
 
 /** The facade node type that matches a definition entry. */
-type NodeOfEntry<TEntry, THint> = TEntry extends ControlDef<infer V>
-    ? SignalFormControl<V>
-    : TEntry extends GroupDef<infer C>
-    ? SignalFormGroup<{ [K in keyof C]-?: NodeOfEntry<C[K], never> }>
-    : TEntry extends ArrayDef<infer I>
-    ? SignalFormArray<NodeOfEntry<I, never>>
-    : SignalFormControl<AddNullableIfConfigured<TEntry, THint>>;
+type NodeOfEntry<TEntry, THint> =
+    TEntry extends ControlDef<infer V>
+        ? SignalFormControl<V>
+        : TEntry extends GroupDef<infer C>
+          ? SignalFormGroup<{ [K in keyof C]-?: NodeOfEntry<C[K], never> }>
+          : TEntry extends ArrayDef<infer I>
+            ? SignalFormArray<NodeOfEntry<I, never>>
+            : SignalFormControl<AddNullableIfConfigured<TEntry, THint>>;
 
 type NodesOfRecord<TRecord, THintType> = {
     [K in keyof TRecord]-?: NodeOfEntry<TRecord[K], K extends keyof THintType ? THintType[K] : never>;
@@ -128,23 +128,22 @@ type NodesOfRecord<TRecord, THintType> = {
 type RecordOfDefinition<TDefinition> = TDefinition extends (builder: SignalFormBuilder) => infer TRecord
     ? TRecord
     : TDefinition extends () => infer TRecord
-    ? TRecord
-    : TDefinition;
+      ? TRecord
+      : TDefinition;
 
 export type ExtractActualValueFromDefinition<
     TDefinitionInput extends FormGroupDefinition<FormGroupValueBase>,
-    THintType
+    THintType,
 > = MapNullable<RecordOfDefinition<TDefinitionInput>, THintType>;
 
 export type FormGroupDefinitionValue<
     TDefinition extends FormGroupDefinition<FormGroupValueBase>,
-    THintType
+    THintType,
 > = ExtractActualValueFromDefinition<TDefinition, THintType>;
 
 /** The controls of a form group whose value is `TValues`: one `SignalFormControl` per property. */
-export type FormControlsOfValues<TValues> = TValues extends Record<string, any>
-    ? { [K in keyof TValues]-?: SignalFormControl<TValues[K]> }
-    : never;
+export type FormControlsOfValues<TValues> =
+    TValues extends Record<string, any> ? { [K in keyof TValues]-?: SignalFormControl<TValues[K]> } : never;
 
 export type AllPropsAMustBeInB<A, B> = keyof A extends keyof B ? A : never;
 
@@ -153,12 +152,12 @@ export type FormGroupEnhancedWithSignals<TControls extends object = any> = Signa
 
 export type TypedExtendedFormGroup<
     TDefinition extends FormGroupDefinition<FormGroupValueBase> = FormGroupDefinition<FormGroupValueBase>,
-    THintType = never
+    THintType = never,
 > = SignalFormGroup<NodesOfRecord<RecordOfDefinition<TDefinition>, THintType>>;
 
 export type FormGroupSatisfyingTypeOfValue<
     TSatisfiesType extends FormGroupValueBase,
-    TValue extends PartialNullable<TSatisfiesType>
+    TValue extends PartialNullable<TSatisfiesType>,
 > = SignalFormGroup<FormControlsOfValues<ValueSatisfyingType<TSatisfiesType, TValue>>>;
 
 type PickRightNullability<TValue, TOriginal> = TValue extends null
@@ -166,38 +165,38 @@ type PickRightNullability<TValue, TOriginal> = TValue extends null
         ? TValue
         : TOriginal | null
     : TValue extends undefined
-    ? TValue extends TOriginal
+      ? TValue extends TOriginal
+          ? TValue
+          : TOriginal | undefined
+      : TValue extends TOriginal
         ? TValue
-        : TOriginal | undefined
-    : TValue extends TOriginal
-    ? TValue
-    : TOriginal extends TValue
-    ? TOriginal | null
-    : TOriginal;
+        : TOriginal extends TValue
+          ? TOriginal | null
+          : TOriginal;
 
 /**
  * Makes sure that if a value is defined with null, it gets the original type added to it:
  * `{ prop2: null }` with an original `prop2: string` has the type `string | null`.
  */
-export type DefinitionWithNullValuesInferredFromValue<TDefinition, TOriginal> = TDefinition extends FormGroupDefinition<
-    infer TValue
->
-    ? FormGroupDefinition<{
-          [K in keyof TValue]: TDefinition extends { [P in K]: any }
-              ? TOriginal extends { [P in K]?: any }
-                  ? TValue[K] extends FormControlDefinitionValueOmitted
-                      ? AddNullableIfConfigured<TDefinition[K], TOriginal[K]>
-                      : PickRightNullability<TValue[K], TOriginal[K]>
-                  : TValue[K]
-              : Exclude<TValue[K], FormControlDefinitionValueOmitted>;
-      }>
-    : never;
+export type DefinitionWithNullValuesInferredFromValue<TDefinition, TOriginal> =
+    TDefinition extends FormGroupDefinition<infer TValue>
+        ? FormGroupDefinition<{
+              [K in keyof TValue]: TDefinition extends { [P in K]: any }
+                  ? TOriginal extends { [P in K]?: any }
+                      ? TValue[K] extends FormControlDefinitionValueOmitted
+                          ? AddNullableIfConfigured<TDefinition[K], TOriginal[K]>
+                          : PickRightNullability<TValue[K], TOriginal[K]>
+                      : TValue[K]
+                  : Exclude<TValue[K], FormControlDefinitionValueOmitted>;
+          }>
+        : never;
 
 export type ValueSatisfying<
     TValueOrDef extends PartialNullable<TSatisfy> | FormGroupDefinitionRecord<PartialNullable<TSatisfy>>,
-    TSatisfy extends FormGroupValueBase
-> = TValueOrDef extends FormGroupDefinitionRecord<any>
-    ? ExtractActualValueFromDefinition<DefinitionWithNullValuesInferredFromValue<TValueOrDef, TSatisfy>, TSatisfy>
-    : TValueOrDef extends PartialNullable<TSatisfy>
-    ? ValueSatisfyingType<TSatisfy, TValueOrDef>
-    : never;
+    TSatisfy extends FormGroupValueBase,
+> =
+    TValueOrDef extends FormGroupDefinitionRecord<any>
+        ? ExtractActualValueFromDefinition<DefinitionWithNullValuesInferredFromValue<TValueOrDef, TSatisfy>, TSatisfy>
+        : TValueOrDef extends PartialNullable<TSatisfy>
+          ? ValueSatisfyingType<TSatisfy, TValueOrDef>
+          : never;
