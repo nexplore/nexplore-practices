@@ -175,4 +175,36 @@ describe('PuibeTableColumnComponent', () => {
 
         expect(await firstValueFrom(table.columns$)).toContainEqual({ fieldName: 'title', columnLabel: 'Title' });
     });
+
+    describe('keyboard', () => {
+        function renderSortable() {
+            const result = render(
+                `<puibe-table [tableViewSource]="viewSource"><puibe-table-column [field]="column()" /></puibe-table>`,
+                { column: { fieldName: 'name', sortable: true } }
+            );
+            const button = result.columnElement.querySelector('[role="button"]') as HTMLElement;
+            return { ...result, button };
+        }
+
+        it.each([
+            { name: 'Enter', key: 'Enter' },
+            { name: 'Space', key: ' ' },
+        ])('sorts with $name and prevents the default action', ({ key }) => {
+            const { fixture, button } = renderSortable();
+
+            const event = new KeyboardEvent('keydown', { key, cancelable: true });
+            button.dispatchEvent(event);
+
+            expect(fixture.componentInstance.viewSource!.columnsArray[0].sortDir).toBe(OrderDirection.Desc);
+            expect(event.defaultPrevented).toBe(true);
+        });
+
+        it('does not sort with other keys', () => {
+            const { fixture, button } = renderSortable();
+
+            button.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', cancelable: true }));
+
+            expect(fixture.componentInstance.viewSource!.columnsArray[0].sortDir).toBeUndefined();
+        });
+    });
 });
