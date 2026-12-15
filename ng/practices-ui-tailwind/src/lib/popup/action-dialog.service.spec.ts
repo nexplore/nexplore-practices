@@ -39,7 +39,7 @@ describe('PuiActionDialogService', () => {
                     { ...PUI_DIALOG_ACTIONS.OK, label: 'Okay' },
                     { ...PUI_DIALOG_ACTIONS.CANCEL, label: 'Nope' },
                 ],
-            }),
+            })
         );
         const el = render();
         expect(el.textContent).toContain('My title');
@@ -58,7 +58,7 @@ describe('PuiActionDialogService', () => {
     it('resolves with the result of an action command from an action map', async () => {
         const { service, injector, render } = setup();
         const result = runInInjectionContext(injector, () =>
-            service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => 'deleted', { title: 'Delete it?' })),
+            service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => 'deleted', { title: 'Delete it?' }))
         );
         const el = render();
         expect(el.textContent).toContain('Delete it?');

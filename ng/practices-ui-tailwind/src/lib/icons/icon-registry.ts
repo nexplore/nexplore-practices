@@ -29,10 +29,7 @@ export interface PuiComponentIconDefinition {
 
 /** Resolved representation of an icon rendered by `<pui-icon>`. */
 export type PuiIconDefinition =
-    | PuiSvgIconDefinition
-    | PuiSpriteIconDefinition
-    | PuiUrlIconDefinition
-    | PuiComponentIconDefinition;
+    PuiSvgIconDefinition | PuiSpriteIconDefinition | PuiUrlIconDefinition | PuiComponentIconDefinition;
 
 /** Shorthand accepted by `provideIcons()` and resolvers: a full definition or a raw `<svg>...</svg>` string. */
 export type PuiIconInput = PuiIconDefinition | string;
@@ -88,10 +85,7 @@ export class PuiIconRegistry {
  * Later resolvers take precedence over earlier ones and fall through when returning `null` or `undefined`.
  */
 export function provideIconResolver(resolver: PuiIconResolver): Provider[] {
-    return [
-        { provide: PUI_ICON_RESOLVERS, useValue: resolver, multi: true },
-        PuiIconRegistry,
-    ];
+    return [{ provide: PUI_ICON_RESOLVERS, useValue: resolver, multi: true }, PuiIconRegistry];
 }
 
 /**

@@ -33,12 +33,12 @@ describe('update-components without a selection', () => {
         let tree = await runner.runSchematic(
             'add-component',
             { names: 'button,badge', dest: 'src/app/ui', rewriteImports: false },
-            seedTree(),
+            seedTree()
         );
         for (const name of ['button', 'badge', 'unused']) {
             tree.overwrite(
                 `/schematics/add-component/files/src/lib/${name}/${name}.ts`,
-                `export const ${name.toUpperCase()} = 2;`,
+                `export const ${name.toUpperCase()} = 2;`
             );
         }
 
@@ -71,7 +71,7 @@ describe('add-component destination', () => {
         let tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            seedTree(),
+            seedTree()
         );
 
         tree = await runner.runSchematic('add-component', { names: 'badge', rewriteImports: false }, tree);

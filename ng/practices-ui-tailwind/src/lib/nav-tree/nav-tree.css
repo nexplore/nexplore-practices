@@ -1,6 +1,6 @@
 @layer components {
     .pui-nav-list :is([puiNavItem], details[puiNavGroup] > summary) {
-        @apply flex w-full min-w-0 items-center gap-2 rounded-button px-2 py-1 min-h-touch-min text-sm text-start cursor-pointer hover:bg-muted;
+        @apply rounded-button min-h-touch-min text-sm hover:bg-muted flex w-full min-w-0 cursor-pointer items-center gap-2 px-2 py-1 text-start;
         overflow-wrap: anywhere;
     }
     .pui-nav-group:not([hidden]) {
@@ -19,7 +19,7 @@
         @apply ms-5;
     }
     .pui-nav-list details[puiNavGroup][open]:not(:has(details[puiNavGroup][open])) > :not(summary) {
-        @apply ms-4 ps-1 border-s border-border;
+        @apply border-border ms-4 border-s ps-1;
     }
     .pui-nav-tree .pui-nav-link,
     .pui-nav-list [puiNavItem] {
@@ -42,13 +42,13 @@
         @apply flex-1;
     }
     .pui-nav-tree ul {
-        @apply m-0 grid gap-1 list-none;
+        @apply list-none m-0 grid gap-1;
     }
     .pui-nav-tree button {
-        @apply size-8 grid place-items-center rounded-button hover:bg-muted;
+        @apply rounded-button hover:bg-muted grid size-8 place-items-center;
     }
     .pui-nav-tree li {
-        @apply flex items-center gap-1 m-0;
+        @apply m-0 flex items-center gap-1;
     }
     .pui-nav-tree .pui-nav-link {
         flex: 1;

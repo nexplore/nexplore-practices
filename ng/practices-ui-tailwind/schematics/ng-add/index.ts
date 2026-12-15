@@ -71,18 +71,20 @@ export function ngAdd(options: NgAddOptions): Rule {
 
         const projectOption = app.name && app.sharedWorkspace ? ` --project ${app.name}` : '';
         context.logger.info(
-            `[ng-add] Done. Add components with: ng generate ${LIB_PKG_NAME}:add-component --names button${projectOption}`,
+            `[ng-add] Done. Add components with: ng generate ${LIB_PKG_NAME}:add-component --names button${projectOption}`
         );
 
-        const shell = options.shell && options.shell !== 'none'
-            ? schematic('add-shell', { project: options.project, shell: options.shell }) : noop();
+        const shell =
+            options.shell && options.shell !== 'none'
+                ? schematic('add-shell', { project: options.project, shell: options.shell })
+                : noop();
         if (options.skipProvider || !app.name) return shell;
         const appName = app.name;
         const rules: Rule[] = [];
         if (!callsAny(tree, app, [PROVIDER])) {
             rules.push(
                 addRootProvider(appName, ({ code, external }) => code`${external(PROVIDER, LIB_PKG_NAME)}()`),
-                () => context.logger.info(`[ng-add] Added ${PROVIDER}() to the root providers`),
+                () => context.logger.info(`[ng-add] Added ${PROVIDER}() to the root providers`)
             );
         }
         // providePractices() provides the TitleService (page titles, breadcrumbs)
@@ -90,9 +92,9 @@ export function ngAdd(options: NgAddOptions): Rule {
             rules.push(
                 addRootProvider(
                     appName,
-                    ({ code, external }) => code`${external('providePractices', PRACTICES_UI_PKG)}()`,
+                    ({ code, external }) => code`${external('providePractices', PRACTICES_UI_PKG)}()`
                 ),
-                () => context.logger.info('[ng-add] Added providePractices() to the root providers'),
+                () => context.logger.info('[ng-add] Added providePractices() to the root providers')
             );
         }
         // Register the selected icon pack unless the user opted out or already wired an icon provider
@@ -105,7 +107,7 @@ export function ngAdd(options: NgAddOptions): Rule {
             if (pack) {
                 rules.push(
                     addRootProvider(appName, ({ code, external }) => code`${external(pack.fn, pack.pkg)}()`),
-                    () => context.logger.info(`[ng-add] Added ${pack.fn}() from ${pack.pkg} to the root providers`),
+                    () => context.logger.info(`[ng-add] Added ${pack.fn}() from ${pack.pkg} to the root providers`)
                 );
             }
         }

@@ -37,7 +37,7 @@ describe('external dependencies of copied components', () => {
         const tree = await runner.runSchematic(
             'add-component',
             addOptions,
-            seed({ '@nexplore/practices-ui': '?', '@nexplore/practices-ng-forms': '?' }),
+            seed({ '@nexplore/practices-ui': '?', '@nexplore/practices-ng-forms': '?' })
         );
 
         const raw = tree.readContent('/package.json');
@@ -49,7 +49,7 @@ describe('external dependencies of copied components', () => {
         const tree = await runner.runSchematic(
             'add-component',
             addOptions,
-            seed({ '@nexplore/practices-ui': '^13.0.0', '@nexplore/practices-ng-forms': '^13.0.0' }),
+            seed({ '@nexplore/practices-ui': '^13.0.0', '@nexplore/practices-ng-forms': '^13.0.0' })
         );
 
         const pkg = JSON.parse(tree.readContent('/package.json'));
@@ -79,7 +79,7 @@ describe('resolveExternalDependencyVersion', () => {
 
     it('falls back to the peer dependencies of the library for "?"', () => {
         expect(resolveExternalDependencyVersion(manifest({ a: '?' }), 'a', { peerDependencies: { a: '99.0.1' } })).toBe(
-            '99.0.1',
+            '99.0.1'
         );
     });
 
@@ -90,7 +90,7 @@ describe('resolveExternalDependencyVersion', () => {
     it('does not return unresolved placeholders', () => {
         expect(resolveExternalDependencyVersion(manifest({ a: '?' }), 'a', {})).toBeUndefined();
         expect(
-            resolveExternalDependencyVersion(manifest({}), 'a', { peerDependencies: { a: '0.0.0-VERSION' } }),
+            resolveExternalDependencyVersion(manifest({}), 'a', { peerDependencies: { a: '0.0.0-VERSION' } })
         ).toBeUndefined();
     });
 });

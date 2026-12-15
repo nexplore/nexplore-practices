@@ -1,9 +1,9 @@
 @layer components {
     .pui-nav-link {
-        @apply flex items-center gap-2 rounded-button py-1 px-3 min-h-touch-min text-sm font-medium no-underline cursor-pointer;
+        @apply rounded-button min-h-touch-min text-sm flex cursor-pointer items-center gap-2 px-3 py-1 font-medium no-underline;
     }
     .pui-nav-caption {
-        @apply flex gap-2.5 items-center;
+        @apply flex items-center gap-2.5;
     }
     .pui-nav-link:hover {
         @apply bg-muted text-foreground;
@@ -13,6 +13,6 @@
         background: color-mix(in srgb, var(--primary) 10%, var(--surface));
     }
     .pui-nav-link[aria-disabled='true'] {
-        @apply opacity-50 cursor-default;
+        @apply cursor-default opacity-50;
     }
 }

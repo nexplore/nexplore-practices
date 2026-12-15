@@ -175,11 +175,9 @@ export class PuibeFormFieldComponent {
         )
     );
 
-    iconContainerClassName$ = combineLatest([
-        this.displayAsInvalid$,
-        this.customIconClickable$,
-        this.disabled$,
-    ]).pipe(map(([invalid, clickable, disabled]) => this._getIconContainerClassName(invalid, clickable, disabled)));
+    iconContainerClassName$ = combineLatest([this.displayAsInvalid$, this.customIconClickable$, this.disabled$]).pipe(
+        map(([invalid, clickable, disabled]) => this._getIconContainerClassName(invalid, clickable, disabled))
+    );
 
     errors$ = this._formFieldService.errors$.pipe(
         map((errors) => {

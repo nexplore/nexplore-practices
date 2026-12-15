@@ -9,9 +9,6 @@ import {
     PuiStickyDirective,
 } from '@nexplore/practices-ui-tailwind';
 
-
-
-
 export type AutofocusContentOnRouterNavigationConfig = {
     /**
      * If `true`, the first (initial) navigation event will be skipped.
@@ -87,7 +84,7 @@ export class PuiShellComponent {
             .pipe(
                 filter((ev) => ev instanceof NavigationEnd),
                 debounceTime(10),
-                takeUntilDestroyed(),
+                takeUntilDestroyed()
             )
             .subscribe(() => {
                 const config = this.autofocusContentOnRouterNavigationConfig();
@@ -103,7 +100,7 @@ export class PuiShellComponent {
                 const elementToFocus =
                     contentEl.querySelector<HTMLElement>('[autofocus], [cdkfocusinitial]') ??
                     contentEl.querySelector<HTMLElement>(
-                        'main[tabindex], [tabindex]:not([tabindex^="-"]), a, button, input, textarea, select',
+                        'main[tabindex], [tabindex]:not([tabindex^="-"]), a, button, input, textarea, select'
                     );
 
                 if (elementToFocus && config.focus) {

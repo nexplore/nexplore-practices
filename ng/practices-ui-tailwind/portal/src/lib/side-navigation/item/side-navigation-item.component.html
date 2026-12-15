@@ -11,7 +11,7 @@
         [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
         [ariaCurrent]="isActive() ? 'page' : undefined"
         [attr.aria-expanded]="expanded() ? 'true' : 'false'"
-        class="text-h6 group relative flex w-full items-center justify-between py-4 no-underline outline-hidden"
+        class="outline-hidden group relative flex w-full items-center justify-between py-4 text-h6 no-underline"
         data-nav-btn
     >
         <ng-container *ngTemplateOutlet="linkContent" />
@@ -30,7 +30,7 @@
             [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
             [ariaCurrent]="isActive() ? 'page' : undefined"
             [attr.aria-expanded]="expanded() ? 'true' : 'false'"
-            class="text-h6 group relative flex w-full items-center justify-between py-4 no-underline outline-hidden"
+            class="outline-hidden group relative flex w-full items-center justify-between py-4 text-h6 no-underline"
             data-nav-btn
         >
             <ng-container *ngTemplateOutlet="linkContent" />
@@ -44,7 +44,7 @@
             [attr.cdkFocusInitial]="autofocus() ? '' : undefined"
             [ariaCurrent]="isActive() ? 'page' : undefined"
             [attr.aria-expanded]="expanded() ? 'true' : 'false'"
-            class="text-h6 group relative flex w-full items-center justify-between py-4 text-left no-underline outline-hidden"
+            class="outline-hidden group relative flex w-full items-center justify-between py-4 text-left text-h6 no-underline"
             data-nav-btn
         >
             <ng-container *ngTemplateOutlet="linkContent" />

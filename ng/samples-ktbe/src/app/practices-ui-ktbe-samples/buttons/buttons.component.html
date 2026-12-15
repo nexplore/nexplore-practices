@@ -25,7 +25,7 @@
 <div class="mt-8 flex justify-around">
     <puibe-dropdown-button [options]="options1">Router Links</puibe-dropdown-button>
     <puibe-dropdown-button [options]="options1" (menuOpen)="menuOpenHandler()" (menuClose)="menuCloseHandler()"
-    >menuOpen/menuClose => Console output
+        >menuOpen/menuClose => Console output
     </puibe-dropdown-button>
     <puibe-dropdown-button [options]="options2">
         <puibe-icon-login class="inline-flex" size="s"></puibe-icon-login>
@@ -39,8 +39,8 @@
             {
                 iconTemplate: customDropdownOptionIcon,
                 onClickHandler: customDropdownOptionHandler,
-                labelContent: 'Login'
-            }
+                labelContent: 'Login',
+            },
         ]"
     >
         <puibe-icon-login class="inline-flex" size="s"></puibe-icon-login>
@@ -73,7 +73,7 @@
 </div>
 
 <h4 class="mt-8">Async commands</h4>
-<app-commands/>
+<app-commands />
 
 <h4 class="mt-8">Async commands (Legacy)</h4>
-<app-legacy-commands/>
+<app-legacy-commands />

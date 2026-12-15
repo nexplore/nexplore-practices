@@ -16,14 +16,12 @@ import { createExtendedFormGroup } from './extensions';
 import { extendWithResetFromSignal, ResetWithSignalConfig } from './with-reset-from-signal';
 
 /** Makes sure that all properties of the definition are present in the signal value. */
-type DefinitionSatisfyingSignalValue<
-    TSignalValue extends FormGroupValueBase,
-    TDefinition
-> = TDefinition extends FormGroupDefinition<infer TValue>
-    ? TDefinition extends FormGroupDefinition<AllPropsAMustBeInB<TValue, TSignalValue>>
-        ? TDefinition
-        : never
-    : never;
+type DefinitionSatisfyingSignalValue<TSignalValue extends FormGroupValueBase, TDefinition> =
+    TDefinition extends FormGroupDefinition<infer TValue>
+        ? TDefinition extends FormGroupDefinition<AllPropsAMustBeInB<TValue, TSignalValue>>
+            ? TDefinition
+            : never
+        : never;
 
 /**
  * Creates a form group that resets its value whenever the provided signal emits a new value.
@@ -39,7 +37,7 @@ type DefinitionSatisfyingSignalValue<
 export function createFormGroupWithResetFromSignal<
     TSignalValue extends FormGroupValueBase,
     TValue extends PartialNullable<TSignalValue>,
-    TDefinition extends FormGroupDefinition<TValue>
+    TDefinition extends FormGroupDefinition<TValue>,
 >(
     dtoSignal: Signal<TSignalValue | null | undefined>,
     definition: DefinitionSatisfyingSignalValue<NoInfer<TSignalValue>, TDefinition>,
@@ -52,8 +50,8 @@ export function createFormGroupWithResetFromSignal<
                   TSignalValue
               >
             : TDefinition extends PartialNullable<TSignalValue>
-            ? ValueSatisfyingType<TSignalValue, TDefinition>
-            : never
+              ? ValueSatisfyingType<TSignalValue, TDefinition>
+              : never
     >
 > {
     const formGroup: TypedExtendedFormGroup<TDefinition> = createExtendedFormGroup(

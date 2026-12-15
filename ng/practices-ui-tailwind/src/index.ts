@@ -33,7 +33,6 @@ export { PuiClickCommandDirective } from '@nexplore/practices-ng-commands';
 
 export * from './lib/selection';
 
-
 export * from './lib/form/form.config';
 export * from './lib/form/form.directive';
 
@@ -65,7 +64,6 @@ export * from './lib/popup/modal-title.directive';
 export * from './lib/popup/modal.component';
 export * from './lib/popup/modal.service';
 export { PUI_MODAL_CONFIG } from './lib/popup/types';
-
 
 export * from './lib/router-util.service';
 

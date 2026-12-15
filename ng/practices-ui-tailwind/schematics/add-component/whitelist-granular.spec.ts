@@ -54,7 +54,7 @@ describe('whitelist granular', () => {
 
     it('patterns include baseline', () => {
         expect(patterns.includes('lib/**') && patterns.includes('*.module.ts') && patterns.includes('styles.css')).toBe(
-            true,
+            true
         );
     });
 

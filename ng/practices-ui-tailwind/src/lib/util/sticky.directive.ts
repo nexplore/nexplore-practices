@@ -35,7 +35,7 @@ export class PuiStickyDirective {
             rect[this.puiStickyDir()] - parentRect[this.puiStickyDir()] <= this.puiStickyThresholdPx();
         setClassNames(
             { [this.puiStickyClass()]: isSticky, [this.puiStickyOffClass()]: !isSticky },
-            this.elementRef.nativeElement,
+            this.elementRef.nativeElement
         );
     };
 

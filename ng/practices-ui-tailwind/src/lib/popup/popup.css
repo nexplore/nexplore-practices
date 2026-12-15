@@ -8,7 +8,7 @@
     }
     .pui-modal > [part='title-bar'] > *:where([puiModalTitle]),
     pui-modal-title {
-        @apply text-h2 mx-6 mb-0 mt-6 font-light;
+        @apply mx-6 mb-0 mt-6 text-h2 font-light;
     }
     .pui-modal > *:where([puiModalSubtitle]),
     pui-modal-subtitle {
@@ -22,7 +22,7 @@
     }
     .pui-flyout > *:where([puiFlyoutTitle]),
     pui-flyout-title {
-        @apply text-h2 mx-6 mb-0 mt-6 font-light;
+        @apply mx-6 mb-0 mt-6 text-h2 font-light;
     }
     :where([puiFlyoutContent]) {
         @apply m-6;

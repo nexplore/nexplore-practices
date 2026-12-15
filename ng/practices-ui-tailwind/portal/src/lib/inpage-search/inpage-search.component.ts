@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, input, model, output } from '@angul
 import type { FormValueControl } from '@angular/forms/signals';
 import { PuiIconComponent, PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
 
-
-
 /**
  * A search field for the content of a page. Bind the search term with `[(value)]` or a Signal Forms `[formField]`.
  *

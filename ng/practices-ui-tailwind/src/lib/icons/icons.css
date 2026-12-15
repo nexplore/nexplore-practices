@@ -1,7 +1,7 @@
 /* Icons: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-icon {
-        @apply inline-flex shrink-0 items-center justify-center fill-current;
+        @apply fill-current inline-flex shrink-0 items-center justify-center;
     }
     .pui-icon:not([data-size]) {
         @apply h-4 w-4;

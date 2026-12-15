@@ -125,8 +125,8 @@
 
     /* Typography */
     --font-family-sans:
-        system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji';
+        system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji';
 
     --text-size-2xs: 0.75rem;
     --text-size-touch-input: 1rem;
@@ -239,7 +239,11 @@
     --button-padding-x-lg: calc(var(--button-padding-x) * 1.25);
     --button-primary-foreground: var(--primary-foreground);
     --button-primary-border: var(--primary);
-    --button-primary-image: linear-gradient(to bottom, color-mix(in srgb, var(--button-primary-foreground) 8%, transparent), transparent);
+    --button-primary-image: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--button-primary-foreground) 8%, transparent),
+        transparent
+    );
     --button-default: var(--surface);
     --button-default-foreground: var(--foreground);
     --button-default-border: var(--input);

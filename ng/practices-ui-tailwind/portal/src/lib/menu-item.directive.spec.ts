@@ -9,9 +9,13 @@ setupZonelessTestEnv();
 
 @Component({
     imports: [RouterLink, PuiHeaderMainMenuItemDirective],
-    template: `<ul><li>@if (visible()) {
-        <a puiHeaderMainMenuItem [routerLink]="destination()" [isActive]="override()">Details</a>
-    }</li></ul>`,
+    template: `<ul>
+        <li>
+            @if (visible()) {
+                <a puiHeaderMainMenuItem [routerLink]="destination()" [isActive]="override()">Details</a>
+            }
+        </li>
+    </ul>`,
 })
 class MenuHost {
     readonly visible = signal(true);

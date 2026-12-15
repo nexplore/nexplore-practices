@@ -3,7 +3,6 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, output, si
 import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 
-
 /**
  * Render a toast message with optional close button and actions.
  */

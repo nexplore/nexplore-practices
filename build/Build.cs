@@ -97,6 +97,11 @@ partial class Build : NukeBuild
                 .SetCommand("lint-all-errors")
                 .SetProcessLogger(LogHelpers.OverrideNpmLogger)
                 .SetProcessWorkingDirectory(NgDirectory));
+
+            NpmTasks.NpmRun(settings => settings
+                .SetCommand("format-check")
+                .SetProcessLogger(LogHelpers.OverrideNpmLogger)
+                .SetProcessWorkingDirectory(NgDirectory));
         });
 
     Target TestDotNet => _ => _

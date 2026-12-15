@@ -64,7 +64,7 @@ export function addComponent(options: AddComponentOptions): Rule {
             hashDb.dest = destRoot;
         } else if (destRoot && hashDb.dest !== destRoot) {
             context.logger.info(
-                `[add-component] Overriding previous destination ${hashDb.dest} with new dest ${destRoot}`,
+                `[add-component] Overriding previous destination ${hashDb.dest} with new dest ${destRoot}`
             );
             hashDb.dest = destRoot;
         }
@@ -110,7 +110,7 @@ export function addComponent(options: AddComponentOptions): Rule {
         context.logger.debug(
             `[add-component] Planned total files: ${planned.size} (components: ${selected.length}, external deps: ${
                 planned.size - selected.length
-            }), files: ${Array.from(planned).join(', ')}`,
+            }), files: ${Array.from(planned).join(', ')}`
         );
 
         // Phase 3: actually copy all planned files (components + discovered shared)
@@ -162,14 +162,14 @@ export function addComponent(options: AddComponentOptions): Rule {
 
         // Component styles are part of the Tailwind build of the app: the global stylesheet imports them
         const stylesheets = globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
-            mapOriginalToNew(rel, ctxResolve),
+            mapOriginalToNew(rel, ctxResolve)
         );
         const importedStyles = addStylesheetImports(tree, globalStylesAbs, stylesheets);
         if (importedStyles.length) {
             context.logger.info(`[add-component] Imported ${importedStyles.join(', ')} in ${globalStylesAbs}`);
         } else if (stylesheets.length && !globalStylesAbs?.endsWith('.css')) {
             context.logger.warn(
-                `[add-component] No CSS global stylesheet found; import these from it: ${stylesheets.join(', ')}`,
+                `[add-component] No CSS global stylesheet found; import these from it: ${stylesheets.join(', ')}`
             );
         }
 
@@ -205,7 +205,7 @@ export function addComponent(options: AddComponentOptions): Rule {
                         const version = resolveExternalDependencyVersion(manifest, dep);
                         if (!version) {
                             context.logger.warn(
-                                `[add-component] No version found for external dependency ${dep}; skipping automatic add.`,
+                                `[add-component] No version found for external dependency ${dep}; skipping automatic add.`
                             );
                             continue;
                         }
@@ -216,14 +216,14 @@ export function addComponent(options: AddComponentOptions): Rule {
                         toAddKeys.forEach((k) => (dependencies[k] = toAdd[k]));
                         tree.overwrite(pkgPath, JSON.stringify(pkg, null, 2));
                         context.logger.info(
-                            `[add-component] Added ${toAddKeys.length} external package(s) to dependencies: ${toAddKeys.join(', ')}`,
+                            `[add-component] Added ${toAddKeys.length} external package(s) to dependencies: ${toAddKeys.join(', ')}`
                         );
                     } else {
                         context.logger.info('[add-component] No new external dependency packages needed.');
                     }
                 } catch (e) {
                     context.logger.warn(
-                        '[add-component] Failed to parse or update package.json: ' + (e as Error).message,
+                        '[add-component] Failed to parse or update package.json: ' + (e as Error).message
                     );
                 }
             } else {
@@ -231,7 +231,7 @@ export function addComponent(options: AddComponentOptions): Rule {
             }
         }
         context.logger.info(
-            `[add-component] Completed in ${Date.now() - start}ms. Created=${summary.created}, Identical=${summary.skippedIdentical}, Conflicts=${summary.skippedConflict}`,
+            `[add-component] Completed in ${Date.now() - start}ms. Created=${summary.created}, Identical=${summary.skippedIdentical}, Conflicts=${summary.skippedConflict}`
         );
         return tree;
     };

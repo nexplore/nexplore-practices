@@ -28,7 +28,7 @@ export function normalizeUrlForComparision(str: string, baseUrl?: string, paramM
 export function normalizeUrlForComparision(
     str: string | null | undefined,
     baseUrl?: string,
-    paramMap?: Params,
+    paramMap?: Params
 ): string | null | undefined;
 export function normalizeUrlForComparision(str: string | null | undefined, baseUrl?: string, paramMap?: Params) {
     if (str === null || str === undefined) {
@@ -115,7 +115,7 @@ export function getUrlForRoutes(routes: (PuiMetaRoute | PuiMetaRouteMatch)[]): s
 export function getHrefRelativePath(href: string, options?: { includeQuery?: boolean }): string;
 export function getHrefRelativePath(
     href: string | null | undefined,
-    options?: { includeQuery?: boolean },
+    options?: { includeQuery?: boolean }
 ): string | null | undefined;
 export function getHrefRelativePath(href: string | null | undefined, options?: { includeQuery?: boolean }) {
     if (!href) {
@@ -155,7 +155,7 @@ export function applyParamsToUrl(url: string, params: Params | null | undefined)
 
     return Object.entries(params).reduce(
         (redirectTo, [key, val]) => redirectTo.replace(key.startsWith(':') ? key : `:${key}`, val),
-        url,
+        url
     );
 }
 
@@ -237,14 +237,22 @@ export function applyParameterizedUrlSegmentToPathTemplate({
 export function getRoutesForUrl(
     url: string,
     routeConfig: PuiMetaRoute[],
-    options?: { fullMatch?: boolean; baseUrl?: string; includeHomeSlashRoute?: boolean; activeRoot?: ActivatedRouteSnapshot },
+    options?: {
+        fullMatch?: boolean;
+        baseUrl?: string;
+        includeHomeSlashRoute?: boolean;
+        activeRoot?: ActivatedRouteSnapshot;
+    }
 ): PuiMetaRouteMatch[] {
     url = url.split('?')[0];
     const normalizedUrl = normalizeUrlForComparision(url, options?.baseUrl);
     const activeChildren = new Map<PuiMetaRoute, PuiMetaRoute[]>();
     function collectActiveChildren(snapshot: ActivatedRouteSnapshot) {
         if (snapshot.routeConfig?.loadChildren) {
-            activeChildren.set(snapshot.routeConfig, snapshot.children.flatMap(child => child.routeConfig ?? []));
+            activeChildren.set(
+                snapshot.routeConfig,
+                snapshot.children.flatMap((child) => child.routeConfig ?? [])
+            );
         }
         snapshot.children.forEach(collectActiveChildren);
     }
@@ -258,8 +266,8 @@ export function getRoutesForUrl(
             .find((linkAlias) =>
                 compareUrlWithWildcards(
                     normalizedUrl,
-                    linkAlias instanceof RegExp ? linkAlias : normalizeUrlForComparision(linkAlias, options?.baseUrl),
-                ),
+                    linkAlias instanceof RegExp ? linkAlias : normalizeUrlForComparision(linkAlias, options?.baseUrl)
+                )
             );
     }
 
@@ -278,12 +286,12 @@ export function getRoutesForUrl(
         if (route.data.link.href.startsWith('http')) {
             return compareUrlWithWildcards(
                 normalizeUrlForComparision(url, options?.baseUrl),
-                normalizeUrlForComparision(route.data?.link?.href, options?.baseUrl),
+                normalizeUrlForComparision(route.data?.link?.href, options?.baseUrl)
             );
         } else {
             return compareUrlWithWildcards(
                 normalizeUrlForComparision(getHrefRelativePath(url), options?.baseUrl),
-                normalizeUrlForComparision(getHrefRelativePath(route.data?.link?.href), options?.baseUrl),
+                normalizeUrlForComparision(getHrefRelativePath(route.data?.link?.href), options?.baseUrl)
             );
         }
     }
@@ -291,7 +299,7 @@ export function getRoutesForUrl(
     function isAppliedParamsConsecutiveDuplicate(
         appliedParams: { pathWithAppliedParams: string; appliedParams: Params | null },
         route: PuiMetaRoute<unknown>,
-        routePath: PuiMetaRouteMatch[] | undefined,
+        routePath: PuiMetaRouteMatch[] | undefined
     ): boolean {
         if (appliedParams.pathWithAppliedParams === route.path) {
             return false;
@@ -324,7 +332,7 @@ export function getRoutesForUrl(
         route: PuiMetaRoute<unknown>,
         url: string,
         currentSegment: string,
-        routePath?: PuiMetaRouteMatch[],
+        routePath?: PuiMetaRouteMatch[]
     ): PuiMetaRouteMatch {
         const aliasMatch = getAliasUrlMatch(route);
         const appliedParams = applyParameterizedUrlSegmentToPathTemplate({
@@ -349,7 +357,7 @@ export function getRoutesForUrl(
             compareUrlWithWildcards(currentSegment, normalizeUrlForComparision(route.path ?? '', '')) ||
             compareUrlWithWildcards(
                 currentSegment,
-                normalizeUrlForComparision(appliedParams.pathWithAppliedParams, ''),
+                normalizeUrlForComparision(appliedParams.pathWithAppliedParams, '')
             ) ||
             (isSubSegmentMatch(currentSegment, route.path ?? '') && !isRouteFullPathMatch) || // Is the route path included inside the current segment (and the route allows partial non 'full' matches)
             (isSubSegmentMatch(currentSegment, appliedParams.pathWithAppliedParams) && !isRouteFullPathMatch);
@@ -382,7 +390,7 @@ export function getRoutesForUrl(
 
     function findBestMatchingRoute(
         routes: PuiMetaRoute[],
-        params: { url: string; currentSegment?: string; exactMatch?: boolean; routePath?: PuiMetaRoute[] },
+        params: { url: string; currentSegment?: string; exactMatch?: boolean; routePath?: PuiMetaRoute[] }
     ) {
         const currentSegment = params.currentSegment ?? normalizeUrlForComparision(params.url, '');
 
@@ -412,13 +420,13 @@ export function getRoutesForUrl(
                     return previousMatch;
                 }
             },
-            { longestRoutePath: [], longestRouteScore: 0 },
+            { longestRoutePath: [], longestRouteScore: 0 }
         ).longestRoutePath;
     }
 
     function getAllMatchingRoutes(
         routes: PuiMetaRoute[],
-        params: { url: string; currentSegment?: string; exactMatch?: boolean; routePath?: PuiMetaRoute[] },
+        params: { url: string; currentSegment?: string; exactMatch?: boolean; routePath?: PuiMetaRoute[] }
     ) {
         const currentSegment = params.currentSegment ?? normalizeUrlForComparision(params.url, '');
 
@@ -431,17 +439,14 @@ export function getRoutesForUrl(
         url: string,
         parentRoute: PuiMetaRoute,
         routePath: PuiMetaRouteMatch[],
-        currentSegment?: string,
+        currentSegment?: string
     ): PuiMetaRouteMatch[][] => {
         currentSegment = normalizeUrlForComparision(currentSegment ?? url, '');
-        const routes: PuiMetaRouteMatch[] = getAllMatchingRoutes(
-            parentRoute.children ?? [],
-            {
-                url,
-                currentSegment,
-                routePath,
-            },
-        );
+        const routes: PuiMetaRouteMatch[] = getAllMatchingRoutes(parentRoute.children ?? [], {
+            url,
+            currentSegment,
+            routePath,
+        });
         if (!routes.length) {
             return [routePath];
         }
@@ -462,7 +467,7 @@ export function getRoutesForUrl(
                     newRoutes,
                     route.path
                         ? currentSegment.substring((route.pathWithAppliedParams || route.path).length + 1)
-                        : currentSegment,
+                        : currentSegment
                 );
             } else {
                 return recurse(url, route, newRoutes, currentSegment);
@@ -489,11 +494,11 @@ export function getRoutesForUrl(
     if (
         options?.fullMatch &&
         !normalizeUrlForComparision(url, '').endsWith(
-            normalizeUrlForComparision(lastSegment?.pathWithAppliedParams ?? lastSegment?.path ?? '', ''),
+            normalizeUrlForComparision(lastSegment?.pathWithAppliedParams ?? lastSegment?.path ?? '', '')
         ) &&
         !compareUrlWithWildcards(
             normalizedUrl,
-            normalizeUrlForComparision(lastSegment?.data?.link?.href, options?.baseUrl),
+            normalizeUrlForComparision(lastSegment?.data?.link?.href, options?.baseUrl)
         )
     ) {
         return [];
@@ -502,7 +507,7 @@ export function getRoutesForUrl(
     if (lastSegment) {
         const allAppliedParams = path.reduce<Params | null>(
             (p, r) => (r.appliedParams ? { ...p, ...r.appliedParams } : p),
-            null,
+            null
         );
 
         // Add metadata that allows a consument to apply the effective named route parameters

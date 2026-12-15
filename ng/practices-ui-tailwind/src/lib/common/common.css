@@ -4,7 +4,7 @@
         @apply max-w-container-max container mx-auto;
     }
     .pui-detail-page {
-        @apply flex min-w-0 flex-col gap-section-gap;
+        @apply gap-section-gap flex min-w-0 flex-col;
     }
     .pui-two-column {
         @apply block min-w-0;

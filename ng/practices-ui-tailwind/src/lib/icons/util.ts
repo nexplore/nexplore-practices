@@ -9,7 +9,7 @@ function circularAccess<T>(arr: Array<T>, i: number) {
 
 export function resolveIconRotation(
     dir: IconDirectionInput | null | undefined,
-    defaultDir: IconDirectionInput,
+    defaultDir: IconDirectionInput
 ): IconRotation | null {
     if (!defaultDir || !dir) {
         return null;

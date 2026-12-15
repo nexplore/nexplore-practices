@@ -2,8 +2,6 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { PuiIconComponent, PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
 
-
-
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-side-navigation-pane',

@@ -553,8 +553,12 @@ const containerLayouts = stylelint.createPlugin('pui/container-layout', (enabled
         const viewport = node.name === 'media' && /\b(?:width|height|orientation)\b/i.test(node.params);
         const responsiveUtility = node.name === 'apply' && /(?:^|\s)(?:max-)?(?:sm|md|lg|xl|2xl):/.test(node.params);
         if (viewport || responsiveUtility) {
-            stylelint.utils.report({ result, node, ruleName: 'pui/container-layout',
-                message: 'Use a container query for shell layout changes.' });
+            stylelint.utils.report({
+                result,
+                node,
+                ruleName: 'pui/container-layout',
+                message: 'Use a container query for shell layout changes.',
+            });
         }
     });
 });

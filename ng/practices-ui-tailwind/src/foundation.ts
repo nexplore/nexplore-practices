@@ -116,13 +116,15 @@ export const providePracticesTailwind = (config?: PracticesTailwindConfig): Prov
 };
 
 function isProviderArray(value: readonly unknown[]): value is Provider[] {
-    return (
-        value.length > 0 &&
-        value.some((item) => typeof item === 'object' && item !== null && 'provide' in item)
-    );
+    return value.length > 0 && value.some((item) => typeof item === 'object' && item !== null && 'provide' in item);
 }
 
-export { FORM_CONFIG, providePuiFormConfig, type FormConfig, type PuiFormFieldLabelPlacement } from './lib/form/form.config';
+export {
+    FORM_CONFIG,
+    providePuiFormConfig,
+    type FormConfig,
+    type PuiFormFieldLabelPlacement,
+} from './lib/form/form.config';
 export { PUI_ICON_NAMES, type PuiBuiltInIconName, type PuiIconName } from './lib/icons/icon-names';
 export {
     normalizeIconDefinition,
@@ -151,9 +153,9 @@ export * from './lib/nav-tree/nav-tree';
 export * from './lib/nav-tree/nav-list';
 export * from './lib/menubar/menubar';
 export * from './lib/toaster/toaster';
-export {PuiToastComponent} from './lib/toast/toast.component';
-export {PuiExpansionPanelComponent} from './lib/expansion-panel/expansion-panel.component';
-export {type IconDirection, type IconDirectionInput, IconSize, type IconSizeInput} from './lib/icons/icon.interface';
+export { PuiToastComponent } from './lib/toast/toast.component';
+export { PuiExpansionPanelComponent } from './lib/expansion-panel/expansion-panel.component';
+export { type IconDirection, type IconDirectionInput, IconSize, type IconSizeInput } from './lib/icons/icon.interface';
 export { PuiLabelPipe } from './lib/labels/label.pipe';
 export {
     createMapLabelResolver,

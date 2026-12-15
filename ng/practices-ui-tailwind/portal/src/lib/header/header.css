@@ -1,7 +1,7 @@
 /* Header menu items: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-header-language-menu-item {
-        @apply inline-block text-sm font-normal uppercase leading-tight no-underline outline-hidden;
+        @apply text-sm outline-hidden inline-block font-normal uppercase leading-tight no-underline;
     }
     .pui-header-language-menu-item[data-state='active'] {
         @apply border-primary border-b-2;
@@ -10,7 +10,7 @@
         @apply border-b-0 after:block after:scale-x-0 after:border-b-2 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;
     }
     .pui-header-main-menu-item {
-        @apply hover:text-surface-foreground inline-block cursor-pointer leading-normal no-underline outline-hidden after:block after:border-b-2;
+        @apply hover:text-surface-foreground outline-hidden inline-block cursor-pointer leading-normal no-underline after:block after:border-b-2;
     }
     .pui-header-main-menu-item:not([data-icon='true'])[data-size='small'] {
         @apply h-6 text-base font-normal;
@@ -25,7 +25,7 @@
         @apply after:border-primary after:scale-x-100;
     }
     .pui-header-main-menu-item[data-icon='true'] {
-        @apply hover:animate-pop focus:animate-pop h-8 w-8;
+        @apply h-8 w-8 hover:animate-pop focus:animate-pop;
     }
     .pui-header-main-menu-item[data-icon='true'][data-size='small'] {
         @apply h-6 w-6;
@@ -34,10 +34,10 @@
         @apply after:border-b-0;
     }
     .pui-header-mobile-menu-item {
-        @apply hover:animate-pop focus:animate-pop hover:text-surface-foreground h-8 w-8 cursor-pointer;
+        @apply hover:text-surface-foreground h-8 w-8 cursor-pointer hover:animate-pop focus:animate-pop;
     }
     .pui-header-service-menu-item {
-        @apply hover:text-surface-foreground inline-flex items-center gap-stack-gap font-sans text-sm font-normal leading-normal no-underline outline-hidden;
+        @apply hover:text-surface-foreground gap-stack-gap text-sm outline-hidden inline-flex items-center font-sans font-normal leading-normal no-underline;
     }
     .pui-header-service-menu-item[data-animated='false'] {
         @apply after:border-b-0;
