@@ -4,11 +4,11 @@
         [expanded]="isExpanded()"
         (expandedChange)="isExpanded.set($event)"
         class="block"
-        [class]="variant() === 'white' ? 'border-border border rounded-surface-md' : ''"
+        [class]="variant() === 'white' ? 'border-border rounded-surface-md border' : ''"
     >
         <div role="heading" [attr.aria-level]="headingLevel()" class="font-light">
             <button
-                class="group rounded-t-surface-md flex w-full content-center items-center justify-between text-left"
+                class="rounded-t-surface-md group flex w-full content-center items-center justify-between text-left"
                 type="button"
                 [attr.aria-expanded]="isExpanded()"
                 [attr.aria-controls]="'accordion-body-' + id()"
@@ -38,7 +38,7 @@
                         [class.w-4]="compact()"
                         [class.h-4]="!compact()"
                         [class.w-6]="!compact()"
-                        class="rotate-0 transition-all duration-normal ease-in-out group-hover:-rotate-90 group-aria-expanded:-rotate-180 group-aria-expanded:group-hover:-rotate-90"
+                        class="duration-normal rotate-0 transition-all ease-in-out group-hover:-rotate-90 group-aria-expanded:-rotate-180 group-aria-expanded:group-hover:-rotate-90"
                     />
                 </div>
             </button>

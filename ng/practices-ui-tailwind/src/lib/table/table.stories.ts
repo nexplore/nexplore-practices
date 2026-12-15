@@ -123,7 +123,7 @@ export const MinimalNativeTable: Story = story(
     <pui-column name="city" label="City" />
 </pui-table>`,
     { people: people(4) },
-    'Columns are `pui-column` elements; without `*puiCell` a cell shows `item[name]`.',
+    'Columns are `pui-column` elements; without `*puiCell` a cell shows `item[name]`.'
 );
 
 export const FullFeaturedNativeTable: Story = story(
@@ -185,7 +185,7 @@ export const FullFeaturedNativeTable: Story = story(
         average,
     },
     'Selection, single and multi sort (Shift+click), resizing (drag, arrow keys, double-click to fit), pinned columns, ' +
-        'column visibility, global and column filters, pagination, a footer and row actions. All state is bound two-way.',
+        'column visibility, global and column filters, pagination, a footer and row actions. All state is bound two-way.'
 );
 
 export const FullFeaturedGridTable: Story = story(
@@ -237,7 +237,7 @@ export const FullFeaturedGridTable: Story = story(
         average,
     },
     'The same columns, directives and state on a CSS grid: column sizes are grid tracks, resizing sets a track to pixels. ' +
-        'Click a row to open it (`(puiRowClick)`); Space selects it.',
+        'Click a row to open it (`(puiRowClick)`); Space selects it.'
 );
 
 export const GridMultiLineRowsWithAreas: Story = story(
@@ -259,7 +259,7 @@ export const GridMultiLineRowsWithAreas: Story = story(
     { people: people(5) },
     'A row template places each cell in a named area: every row spans two lines, e-mail spans two tracks, the actions ' +
         'span both lines. The header follows the same template. Cells keep the column order for screen readers ' +
-        '(`aria-colindex`); columns owning one track stay resizable.',
+        '(`aria-colindex`); columns owning one track stay resizable.'
 );
 
 export const GridGroupedHeadersAndDetailRows: Story = story(
@@ -291,7 +291,7 @@ export const GridGroupedHeadersAndDetailRows: Story = story(
 </pui-grid-table>`,
     { people: people(6) },
     '`pui-column-group` adds a header row whose cells span the tracks of their columns. `*puiRowDetail` renders a ' +
-        'full-width row (`grid-column: 1 / -1`) below the rows it applies to.',
+        'full-width row (`grid-column: 1 / -1`) below the rows it applies to.'
 );
 
 export const GridResponsiveTableToCards: Story = story(
@@ -311,7 +311,7 @@ export const GridResponsiveTableToCards: Story = story(
     { people: people(5) },
     'Resize the box: the row layout follows the width of the table (largest `minWidth` that fits). Wide it is a table, ' +
         'medium two lines per row, narrow stacked cards with labels and a visually hidden header. The column definitions ' +
-        'do not change; columns missing in a layout (age) are not shown in it.',
+        'do not change; columns missing in a layout (age) are not shown in it.'
 );
 
 export const CustomFeature: Story = story(
@@ -340,7 +340,7 @@ export const CustomFeature: Story = story(
 </pui-table>`,
     { people: people(5) },
     'The `EXPANSION` feature of this story (see its source) is written with `defineTableFeature` like the built-in ones: ' +
-        'a state slice, a derived check and commands. A small directive registers it on the table.',
+        'a state slice, a derived check and commands. A small directive registers it on the table.'
 );
 
 export const ServerDataWithViewSource: Story = story(
@@ -353,7 +353,7 @@ export const ServerDataWithViewSource: Story = story(
     <pui-table-pagination pageSize="5" showFirstAndLastPageButton />
 </pui-table>`,
     { source: createViewSource(42) },
-    'With `[puiTableViewSource]` the source loads the rows; sorting and paging are sent to it.',
+    'With `[puiTableViewSource]` the source loads the rows; sorting and paging are sent to it.'
 );
 
 export const InfiniteScroll: Story = story(
@@ -366,7 +366,7 @@ export const InfiniteScroll: Story = story(
     </pui-grid-table>
 </div>`,
     { source: createViewSource(80) },
-    '`puiInfiniteScroll` loads the next rows when the end of the table scrolls into view.',
+    '`puiInfiniteScroll` loads the next rows when the end of the table scrolls into view.'
 );
 
 export const EmptyAndLoading: Story = story(
@@ -376,5 +376,5 @@ export const EmptyAndLoading: Story = story(
     <pui-table-empty>Nobody here yet.</pui-table-empty>
 </pui-table>
 <button type="button" puiButton size="small" class="mt-2" (click)="busy.set(!busy())">Toggle loading</button>`,
-    { busy: signal(false) },
+    { busy: signal(false) }
 );

@@ -14,7 +14,7 @@ setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: t
     imports: [PuiChangeItemComponent, PuiChangeSetComponent],
     template: `
         <pui-change-set heading="Shortcuts">
-            <pui-change-item name="Grid" kind="update" [(included)]="included" [action]="{label: 'Edit Grid'}">
+            <pui-change-item name="Grid" kind="update" [(included)]="included" [action]="{ label: 'Edit Grid' }">
                 <span>Custom preview</span>
                 <button slot="action" (click)="inspected = true">Inspect</button>
             </pui-change-item>
@@ -116,8 +116,8 @@ test('only previews declared values present on both sides', () => {
                     kind: 'status',
                     format: (value) => (value ? 'Shown' : 'Hidden'),
                 },
-            },
-        ),
+            }
+        )
     ).toEqual([{ label: 'Company visibility', kind: 'status', from: 'Hidden', to: 'Shown' }]);
 });
 

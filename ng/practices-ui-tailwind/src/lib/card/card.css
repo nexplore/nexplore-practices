@@ -2,7 +2,7 @@
 @layer components {
     .pui-card {
         box-shadow: var(--elevation-panel);
-        @apply bg-surface text-surface-foreground border-border rounded-surface-md flex flex-col gap-4 border p-card-padding;
+        @apply bg-surface text-surface-foreground border-border rounded-surface-md p-card-padding flex flex-col gap-4 border;
     }
     .pui-card[data-variant='subtle'] {
         @apply bg-surface-subtle border-border-subtle;
@@ -25,10 +25,10 @@
         grid-template-columns: minmax(0, 1fr) auto;
     }
     .pui-card-title {
-        @apply m-0 text-lead font-medium leading-tight;
+        @apply text-lead m-0 font-medium leading-tight;
     }
     .pui-card-description {
-        @apply text-muted-foreground m-0 text-sm;
+        @apply text-muted-foreground text-sm m-0;
     }
     .pui-card-action {
         @apply col-start-2 row-span-2 row-start-1 self-start justify-self-end;
@@ -37,6 +37,6 @@
         @apply flex flex-col gap-2;
     }
     .pui-card-footer {
-        @apply border-border-subtle flex flex-wrap items-center gap-y-2 gap-x-action-gap border-t pt-4;
+        @apply border-border-subtle gap-x-action-gap flex flex-wrap items-center gap-y-2 border-t pt-4;
     }
 }

@@ -234,6 +234,6 @@ export class ControlsDemo {
             month: null,
             year: 2026,
             file: null,
-        }),
+        })
     );
 }

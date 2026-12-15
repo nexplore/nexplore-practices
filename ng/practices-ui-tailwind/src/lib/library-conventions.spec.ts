@@ -23,7 +23,7 @@ const relative = (file: string) => path.relative(__dirname, file).replace(/\\/g,
 describe('library conventions (stories excluded from root ESLint)', () => {
     it('uses no Tailwind CSS 3 opacity utilities in stories', () => {
         const offending = storyFiles().filter((file) =>
-            /\b(bg|text|border|divide|placeholder|ring)-opacity-\d+/.test(fs.readFileSync(file, 'utf8')),
+            /\b(bg|text|border|divide|placeholder|ring)-opacity-\d+/.test(fs.readFileSync(file, 'utf8'))
         );
         expect(offending.map(relative)).toEqual([]);
     });
@@ -38,7 +38,7 @@ describe('library conventions (stories excluded from root ESLint)', () => {
 
     it('uses host metadata instead of @HostBinding / @HostListener in stories', () => {
         const offending = storyFiles().filter((file) =>
-            /@Host(Binding|Listener)\(/.test(fs.readFileSync(file, 'utf8')),
+            /@Host(Binding|Listener)\(/.test(fs.readFileSync(file, 'utf8'))
         );
         expect(offending.map(relative)).toEqual([]);
     });

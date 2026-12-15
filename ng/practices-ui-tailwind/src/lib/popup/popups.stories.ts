@@ -85,7 +85,7 @@ class AppModalComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-launcher',
     template: `<div>
-        <p class="text-h4 mb-2">Click the buttons to see Modal & Flyout in action!</p>
+        <p class="mb-2 text-h4">Click the buttons to see Modal & Flyout in action!</p>
         <button puiButton (click)="openModal()" class="mr-6">open modal</button>
         <button puiButton #btn1 (click)="openFlyout(btn1, false)" class="mr-6">open flyout</button>
         <button puiButton #btn2 (click)="openFlyout(btn2, true)" class="mr-6">open flyout with arrow-tips</button>
@@ -116,7 +116,7 @@ class LaunchComponent {
                 preferredPosition: args?.flyoutPreferredPosition,
                 showArrowTips: showArrowTips,
             },
-            buttonRef,
+            buttonRef
         );
     }
 }
@@ -254,7 +254,7 @@ export const modalWithContentScroll: StoryObj<Args> = {
         text: Array.from(
             { length: 12 },
             () =>
-                'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+                'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
         ).join('\n\n'),
         hideCloseButton: false,
         enableContentScroll: true,

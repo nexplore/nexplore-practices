@@ -100,15 +100,19 @@ const RXJS_RESTRICTED_IMPORTS = [
 
 module.exports = [
     {
-        files: ['src/lib/{*-shell,shell-core,navigation-core,nav-*,sidebar,sheet,menubar,toc,toaster,bottom-nav,action-bar,gestures,virtual-list,pane*,shortcuts,command-palette,desktop-menu,toolbar,range-select,inline-edit,notification-center}/**/*.ts'],
-        ignores: ['**/*.stories.ts','**/*.spec.ts'],
-        plugins: {pui:puiPlugin},
-        rules: {'pui/container-layout':'error'},
+        files: [
+            'src/lib/{*-shell,shell-core,navigation-core,nav-*,sidebar,sheet,menubar,toc,toaster,bottom-nav,action-bar,gestures,virtual-list,pane*,shortcuts,command-palette,desktop-menu,toolbar,range-select,inline-edit,notification-center}/**/*.ts',
+        ],
+        ignores: ['**/*.stories.ts', '**/*.spec.ts'],
+        plugins: { pui: puiPlugin },
+        rules: { 'pui/container-layout': 'error' },
     },
     {
-        files: ['src/lib/{*-shell,shell-core,navigation-core,nav-*,sidebar,sheet,menubar,toc,toaster,bottom-nav,action-bar,gestures,virtual-list,pane*,shortcuts,command-palette,desktop-menu,toolbar,range-select,inline-edit,notification-center}/**/*.html'],
-        plugins: {pui:puiPlugin},
-        rules: {'pui/translated-controls':'error'},
+        files: [
+            'src/lib/{*-shell,shell-core,navigation-core,nav-*,sidebar,sheet,menubar,toc,toaster,bottom-nav,action-bar,gestures,virtual-list,pane*,shortcuts,command-palette,desktop-menu,toolbar,range-select,inline-edit,notification-center}/**/*.html',
+        ],
+        plugins: { pui: puiPlugin },
+        rules: { 'pui/translated-controls': 'error' },
     },
     ...nx.configs['flat/angular'],
     ...nx.configs['flat/angular-template'],
@@ -226,7 +230,7 @@ module.exports = [
     },
     // Allowlist for files with legitimate RxJS stream work (still blocks legacy forms/decorators/animations/@ngx-translate/core)
     {
-        files: [...RXJS_ALLOWLIST, 'src/**/*.spec.ts', 'portal/src/**/*.spec.ts','status/src/**/*.spec.ts'],
+        files: [...RXJS_ALLOWLIST, 'src/**/*.spec.ts', 'portal/src/**/*.spec.ts', 'status/src/**/*.spec.ts'],
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -264,7 +268,7 @@ module.exports = [
     },
     // Spec files: allow minimal test host components without OnPush or pui-* host class
     {
-        files: ['src/**/*.spec.ts', 'portal/src/**/*.spec.ts','status/src/**/*.spec.ts', 'translate/src/**/*.spec.ts'],
+        files: ['src/**/*.spec.ts', 'portal/src/**/*.spec.ts', 'status/src/**/*.spec.ts', 'translate/src/**/*.spec.ts'],
         rules: {
             '@angular-eslint/prefer-on-push-component-change-detection': 'off',
             '@angular-eslint/component-selector': 'off',

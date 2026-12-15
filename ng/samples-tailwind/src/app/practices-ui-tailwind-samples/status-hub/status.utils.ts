@@ -25,9 +25,9 @@ export function registerStatusForNavigation(ev: NavigationStart, injector: Injec
         first(
             (ev2) =>
                 (ev2 instanceof NavigationEnd || ev2 instanceof NavigationError || ev2 instanceof NavigationCancel) &&
-                ev2.id === ev.id,
+                ev2.id === ev.id
         ),
-        mergeMap((ev) => (ev instanceof NavigationError ? throwError(() => ev.error) : of(ev))),
+        mergeMap((ev) => (ev instanceof NavigationError ? throwError(() => ev.error) : of(ev)))
     );
 
     const guardsCheckStart = router.events.pipe(first((ev2) => ev2 instanceof GuardsCheckStart));
@@ -41,11 +41,11 @@ export function registerStatusForNavigation(ev: NavigationStart, injector: Injec
         mergeMap(() =>
             of(routerUtil.getRoutesForUrl(ev.url)).pipe(
                 mergeMap((routes) =>
-                    routes.length > 0 ? titleService.getLocalizedTitleForRoute$(routes.slice(-1)[0]!) : of(null),
+                    routes.length > 0 ? titleService.getLocalizedTitleForRoute$(routes.slice(-1)[0]!) : of(null)
                 ),
-                map((routeTitle) => (routeTitle ? `Seite "${routeTitle}" wird geladen...` : `Seite wird geladen...`)),
-            ),
-        ),
+                map((routeTitle) => (routeTitle ? `Seite "${routeTitle}" wird geladen...` : `Seite wird geladen...`))
+            )
+        )
     );
 
     resolveStart.subscribe((_) => {

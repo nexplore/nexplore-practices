@@ -184,15 +184,15 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
 
     private readonly _viewSourceData = toSignal(
         toObservable(this.viewSource).pipe(switchMap((source) => (source ? source.pageData$ : of(null)))),
-        { initialValue: null },
+        { initialValue: null }
     );
     private readonly _viewSourceBusy = toSignal(
         toObservable(this.viewSource).pipe(switchMap((source) => (source ? source.busy$ : of(false)))),
-        { initialValue: false },
+        { initialValue: false }
     );
 
     protected readonly labelKey = computed(
-        () => this.bindLabel() ?? (this.viewSource()?.label as string | undefined) ?? 'label',
+        () => this.bindLabel() ?? (this.viewSource()?.label as string | undefined) ?? 'label'
     );
     protected readonly valueKey = computed(() => this.bindValue() ?? (this.viewSource()?.value as string | undefined));
     protected readonly isSearchable = computed(() => this.searchable() ?? this.viewSource()?.searchable ?? true);
@@ -204,7 +204,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
     });
 
     private readonly _sourceItems = computed<readonly T[]>(() =>
-        this.viewSource() ? (this._viewSourceData() ?? []) : (this.items() ?? []),
+        this.viewSource() ? (this._viewSourceData() ?? []) : (this.items() ?? [])
     );
 
     private readonly _values = computed<unknown[]>(() => {
@@ -220,7 +220,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
         return this._values()
             .map(
                 (value) =>
-                    source.find((item) => this.keyOf(item) === value) ?? known.get(value) ?? this._fallbackItem(value),
+                    source.find((item) => this.keyOf(item) === value) ?? known.get(value) ?? this._fallbackItem(value)
             )
             .filter((item): item is T => item !== undefined);
     });
@@ -228,7 +228,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
     protected readonly selectedLabel = computed(() =>
         this.selectedItems()
             .map((item) => this.labelOf(item))
-            .join(', '),
+            .join(', ')
     );
 
     /** The keys of the selected items for the listbox (only the rendered ones, the listbox drops the others). */
@@ -262,11 +262,11 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
 
     /** The text in the input: the search text while searching, otherwise the selected item (single selection). */
     protected readonly inputText = computed(() =>
-        this.multiple() || this.expanded() || this.searchTerm() ? this.searchTerm() : this.selectedLabel(),
+        this.multiple() || this.expanded() || this.searchTerm() ? this.searchTerm() : this.selectedLabel()
     );
 
     protected readonly inputPlaceholder = computed(() =>
-        this.multiple() && this.selectedItems().length ? '' : (this.formFieldPlaceholder() ?? this.placeholder() ?? ''),
+        this.multiple() && this.selectedItems().length ? '' : (this.formFieldPlaceholder() ?? this.placeholder() ?? '')
     );
 
     private readonly _formField = connectFormField();
@@ -278,7 +278,7 @@ export class PuiComboboxComponent<T = any> implements FormValueControl<unknown>,
                 // switchMap instead of debounceTime: no pending search is flushed when the component is destroyed
                 switchMap((term) => timer(250).pipe(map(() => term))),
                 distinctUntilChanged(),
-                takeUntilDestroyed(),
+                takeUntilDestroyed()
             )
             .subscribe((term) => {
                 this.searchTextChange.emit(term);

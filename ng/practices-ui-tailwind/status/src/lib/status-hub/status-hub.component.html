@@ -3,13 +3,13 @@
         <div
             animate.enter="pui-anim-fade-in-slow"
             animate.leave="pui-anim-fade-out"
-            class="bg-scrim fixed left-0 top-0 z-toast flex h-screen w-screen items-center justify-center align-middle"
+            class="bg-scrim z-toast fixed left-0 top-0 flex h-screen w-screen items-center justify-center align-middle"
         ></div>
     }
 
     @if (progressMessage(); as message) {
         @if (busyAndBlocking()) {
-            <div class="fixed bottom-10 left-10 right-10 top-10 z-toast flex items-center justify-center align-middle">
+            <div class="z-toast fixed bottom-10 left-10 right-10 top-10 flex items-center justify-center align-middle">
                 <ng-container *ngTemplateOutlet="progressMessageTmpl; context: { $implicit: message }" />
             </div>
         }
@@ -29,7 +29,7 @@
     </div>
 }
 <div
-    class="fixed z-toast m-auto flex w-fit flex-col justify-start overflow-visible bg-none align-middle md:gap-2"
+    class="z-toast fixed m-auto flex w-fit flex-col justify-start overflow-visible bg-none align-middle md:gap-2"
     [class]="positionClasses()"
     aria-live="polite"
     role="status"
@@ -59,7 +59,7 @@
         animate.enter="pui-anim-pop-in"
         animate.leave="pui-anim-pop-out"
         [closeable]="false"
-        class="flex min-w-full max-w-full items-center justify-center overflow-hidden shadow-overlay max-sm:max-w-full sm:max-w-toast-max md:min-w-toast-min"
+        class="shadow-overlay sm:max-w-toast-max md:min-w-toast-min flex min-w-full max-w-full items-center justify-center overflow-hidden max-sm:max-w-full"
     >
         <div class="flex items-center justify-between gap-2">
             <span class="flex-auto whitespace-pre-wrap">{{ message }}</span>

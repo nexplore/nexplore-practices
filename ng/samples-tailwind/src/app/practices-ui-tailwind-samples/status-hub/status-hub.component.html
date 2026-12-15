@@ -1,5 +1,5 @@
 <h4>Using StatusService</h4>
-<div class="mb-8 flex flex-wrap gap-y-2 gap-x-action-gap">
+<div class="gap-x-action-gap mb-8 flex flex-wrap gap-y-2">
     <button puiButton (click)="genError()">create error</button>
     <button puiButton (click)="genSuccess()">create success</button>
     <button puiButton (click)="toggleBusy()">toggle busy</button>
@@ -7,7 +7,7 @@
     <button puiButton (click)="toggleBusyBlocking()">block ui</button>
 </div>
 
-<div class="flex flex-wrap items-center justify-stretch gap-y-4 gap-x-action-gap">
+<div class="gap-x-action-gap flex flex-wrap items-center justify-stretch gap-y-4">
     <button puiButton (click)="registerQuery()">register query or action</button>
     <pui-form-field class="max-w-80 flex-auto">
         <label puiLabel>Status Category</label>
@@ -25,7 +25,7 @@
 </div>
 
 <h4>Commands</h4>
-<div class="mb-4 flex flex-wrap gap-y-2 gap-x-action-gap">
+<div class="gap-x-action-gap mb-4 flex flex-wrap gap-y-2">
     <button type="button" puiButton [clickCommand]="simpleCommand">Simple Progress</button>
     <button type="button" puiButton [clickCommand]="successCommand">Success Message</button>
     <button type="button" puiButton [clickCommand]="blockingCommand">Block ui</button>
@@ -52,7 +52,7 @@
 </div>
 
 <h4>Navigation</h4>
-<div class="mb-12 flex flex-wrap gap-y-2 gap-x-action-gap">
+<div class="gap-x-action-gap mb-12 flex flex-wrap gap-y-2">
     <a [routerLink]="'long-loading-route'">Open a route that takes a while to load</a>
 </div>
 
@@ -60,7 +60,7 @@
     <ng-container *puiIfErrorStatus="let status">
         Etwas ist schief gelaufen!
         @if (status.error?.stack ?? status.error?.message) {
-            <pui-expansion-panel caption="Details" class="grow-0 text-surface-foreground" [enableContentScroll]="true">
+            <pui-expansion-panel caption="Details" class="text-surface-foreground grow-0" [enableContentScroll]="true">
                 @if (status.error.stack) {
                     <code class="whitespace-pre">{{ status?.error.stack ?? status.error?.message }}</code>
                 }

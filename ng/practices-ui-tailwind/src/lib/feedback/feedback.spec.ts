@@ -162,7 +162,7 @@ it('hands off synchronously without posting and rejects oversize email', async (
     expect(open).toHaveBeenCalledWith(expect.stringContaining('labels=feedback'), '_blank', 'noopener');
     expect((await pending).status).toBe('handoff');
     expect(
-        (await mailtoFeedback('test@example.org').submit({ ...report, message: 'a'.repeat(2001) }, { signal })).status,
+        (await mailtoFeedback('test@example.org').submit({ ...report, message: 'a'.repeat(2001) }, { signal })).status
     ).toBe('failed');
     const writeText = jest.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
@@ -230,7 +230,7 @@ it('registers abortable tools, drafts without submitting and waits for human con
             },
         },
         controller,
-        (key) => key,
+        (key) => key
     );
     expect(tools.size).toBe(3);
     await tools.get('feedback_draft')?.execute({ message: 'Test' });

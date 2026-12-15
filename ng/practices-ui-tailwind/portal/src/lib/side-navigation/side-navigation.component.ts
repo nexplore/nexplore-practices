@@ -36,9 +36,6 @@ import {
 } from '@nexplore/practices-ui-tailwind';
 import { PuiShellService, RequestOpenRouteInSideMenuConfig } from '../shell/shell.service';
 
-
-
-
 import { PuiSideNavigationItemComponent } from './item/side-navigation-item.component';
 import { PuiSideNavigationPaneComponent } from './pane/side-navigation-pane.component';
 import { PuiMetaRoute, PuiMetaRoutes } from './side-navigation.interface';
@@ -100,16 +97,16 @@ export class PuiSideNavigationComponent {
         () =>
             `flex justify-start bg-overlay ${
                 this.noOverlay() ? 'h-full' : 'fixed top-0 bottom-0 left-0 overflow-x-auto w-screen h-screen z-50'
-            } ${this.open() ? 'opacity-100' : '!w-0 opacity-0 hidden'}`,
+            } ${this.open() ? 'opacity-100' : '!w-0 opacity-0 hidden'}`
     );
 
     /** The current router url, updated after every navigation */
     private readonly _url = toSignal(
         this._router?.events.pipe(
             filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd),
-            map((ev) => ev.urlAfterRedirects),
+            map((ev) => ev.urlAfterRedirects)
         ) ?? of(null),
-        { initialValue: this._router?.url ?? null },
+        { initialValue: this._router?.url ?? null }
     );
 
     /** The routes populating the menu */
@@ -133,12 +130,12 @@ export class PuiSideNavigationComponent {
 
     /** The route of the pane that is scrolled into view (relevant on small screens), follows the current url */
     readonly currentlyVisiblePaneRoute = linkedSignal<PuiMetaRoute | null>(
-        () => this._currentRoutePath()?.slice(-1)[0] ?? null,
+        () => this._currentRoutePath()?.slice(-1)[0] ?? null
     );
 
     readonly isMobileBreakpoint = toSignal(
         this._breakpointObserver.observe(PUI_BREAKPOINT_MAX_W_LG).pipe(map((state) => state.matches)),
-        { initialValue: this._breakpointObserver.isMatched(PUI_BREAKPOINT_MAX_W_LG) },
+        { initialValue: this._breakpointObserver.isMatched(PUI_BREAKPOINT_MAX_W_LG) }
     );
 
     /** The currently opened nav panes */
@@ -153,7 +150,7 @@ export class PuiSideNavigationComponent {
         this._getActivePane(this.openedSidePanes(), {
             expandedPath: this.expandedPath(),
             currentlyVisiblePaneRoute: this.currentlyVisiblePaneRoute(),
-        }),
+        })
     );
 
     /** The localized titles of the routes in the opened panes, `switchMap` drops the title streams of previously opened panes */
@@ -170,18 +167,18 @@ export class PuiSideNavigationComponent {
                     routes.map((route): Observable<[PuiMetaRoute, unknown]> =>
                         titleService.getLocalizedTitleForRoute$(route).pipe(
                             startWith(route.title),
-                            map((title) => [route, title]),
-                        ),
-                    ),
+                            map((title) => [route, title])
+                        )
+                    )
                 ).pipe(
                     map(
                         (entries) =>
-                            new Map(entries.map(([route, title]) => [route, typeof title === 'string' ? title : ''])),
-                    ),
+                            new Map(entries.map(([route, title]) => [route, typeof title === 'string' ? title : '']))
+                    )
                 );
-            }),
+            })
         ),
-        { initialValue: new Map<PuiMetaRoute, string>() },
+        { initialValue: new Map<PuiMetaRoute, string>() }
     );
 
     constructor() {
@@ -224,7 +221,7 @@ export class PuiSideNavigationComponent {
 
         return pathToCheck.every(
             (r, i) =>
-                filteredExpandedPath[i]?.path === r?.path || this._routeHasMatchingChildRedirects(r, expandedPathLink),
+                filteredExpandedPath[i]?.path === r?.path || this._routeHasMatchingChildRedirects(r, expandedPathLink)
         );
     }
 
@@ -312,7 +309,7 @@ export class PuiSideNavigationComponent {
                     .slice(-1)[0]
                     ?.focusFirstItem(`[data-path="${pane.route.path}"]`);
             },
-            { injector: this._injector },
+            { injector: this._injector }
         );
     }
 
@@ -385,14 +382,14 @@ export class PuiSideNavigationComponent {
                 url,
                 linkAlias instanceof RegExp
                     ? linkAlias
-                    : this._routerUtilService.normalizeUrlForComparision(linkAlias, routeParams),
-            ),
+                    : this._routerUtilService.normalizeUrlForComparision(linkAlias, routeParams)
+            )
         );
     }
 
     private _getActivePane(
         navPanes: PuiSideNavigationPane[],
-        state: { expandedPath: PuiMetaRoute[] | null; currentlyVisiblePaneRoute: PuiMetaRoute | null },
+        state: { expandedPath: PuiMetaRoute[] | null; currentlyVisiblePaneRoute: PuiMetaRoute | null }
     ): PuiSideNavigationPane | undefined {
         const routes = navPanes.map((pane) => pane.route);
         return (
@@ -405,7 +402,7 @@ export class PuiSideNavigationComponent {
         navPanes: PuiSideNavigationPane[],
         route: PuiMetaRoute,
         parents: PuiMetaRoute[],
-        state: { expandedPath: PuiMetaRoute[] | null; currentlyVisiblePaneRoute: PuiMetaRoute | null },
+        state: { expandedPath: PuiMetaRoute[] | null; currentlyVisiblePaneRoute: PuiMetaRoute | null }
     ) {
         if (navPanes.length === 1) {
             return true;
@@ -434,7 +431,7 @@ export class PuiSideNavigationComponent {
         routes: PuiMetaRoutes | undefined,
         state: {
             expandedPath: PuiMetaRoute[] | null;
-        },
+        }
     ): PuiSideNavigationPane[] {
         /** Recursively filters the routes children to remove excluded items,
          * and computes the `pathFromRoot` property for the router link
@@ -460,9 +457,9 @@ export class PuiSideNavigationComponent {
                         child.children.some(
                             (subchild) =>
                                 !subchild.data?.sideNav?.excludeFromMenu &&
-                                (subchild.title || subchild.children?.length),
+                                (subchild.title || subchild.children?.length)
                         ) &&
-                        (parents.length === 0 || this.isExpanded(child, parents, state.expandedPath)),
+                        (parents.length === 0 || this.isExpanded(child, parents, state.expandedPath))
                 )
                 .flatMap((child) => {
                     const children = getNavPanesRec(child.children, [...parents, child]) ?? [];
@@ -574,7 +571,7 @@ export class PuiSideNavigationComponent {
                     return current;
                 }
             },
-            { config: this._router?.config ?? [], path: [] },
+            { config: this._router?.config ?? [], path: [] }
         ).path;
     }
 

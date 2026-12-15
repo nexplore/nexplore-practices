@@ -71,6 +71,6 @@ export class AppModalTableComponent {
         {
             columns: ['id', 'name', 'created'],
         },
-        (params) => tableSampleLoadFn(params, 100, undefined, 50),
+        (params) => tableSampleLoadFn(params, 100, undefined, 50)
     );
 }

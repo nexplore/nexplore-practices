@@ -12,7 +12,7 @@ export class PuiErrorStatusDirective {
     static ngTemplateContextGuard(
         _directive: PuiErrorStatusDirective,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        context: unknown,
+        context: unknown
     ): context is StatusTemplateContext<any> {
         return true;
     }

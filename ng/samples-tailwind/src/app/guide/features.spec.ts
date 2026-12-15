@@ -11,7 +11,9 @@ test('only reviewed components are stable and every part contributes to the guid
         expect(item.readiness === 'stable').toBe(parts.every((part) => part.readiness === 'stable'));
         if (item.readiness === 'deprecated') {
             expect(item.replacement).not.toBe(item.name);
-            expect(features.find((target) => target.name === item.replacement)?.readiness).toMatch(/^(preview|stable)$/);
+            expect(features.find((target) => target.name === item.replacement)?.readiness).toMatch(
+                /^(preview|stable)$/
+            );
         }
     }
     expect(features.find((item) => item.name === 'Step box')?.readiness).toBe('stable');
@@ -32,7 +34,7 @@ test('group ratings retain the strongest warning regardless of order', () => {
 test('readiness searches include variants and exclude unrated guides', () => {
     for (const readiness of Object.keys(readinessLabels)) {
         expect(features.filter((item) => matchesFeature(item, readiness.toUpperCase()))).toEqual(
-            features.filter((item) => item.readiness === readiness),
+            features.filter((item) => item.readiness === readiness)
         );
     }
     expect(features.filter((item) => item.group === 'Form controls').every((item) => item.readiness)).toBe(true);
@@ -112,7 +114,7 @@ test('form controls have their own examples separate from concepts', () => {
             '/text-input',
             '/checkbox-group',
             '/radio-button-group',
-        ]),
+        ])
     );
     for (const control of controls) {
         expect(control.family).toBeTruthy();

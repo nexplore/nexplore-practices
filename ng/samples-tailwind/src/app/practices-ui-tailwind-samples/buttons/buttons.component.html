@@ -1,10 +1,10 @@
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <button type="button" puiButton variant="primary">Primary</button>
     <button type="button" puiButton variant="secondary">Secondary</button>
     <button type="button" puiButton>Neutral</button>
     <button type="button" puiButton variant="danger">Danger</button>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
+<div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <a href="https://google.com" target="_blank" puiButton variant="primary">Primary link</a>
     <button type="button" puiButton variant="primary" disabled>Disabled primary</button>
     <button type="button" puiButton>
@@ -12,7 +12,7 @@
         With icon
     </button>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
+<div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <button type="button" puiButton variant="primary" [scaleOnHover]="false">
         <pui-button-arrows variant="left-arrow">Back</pui-button-arrows>
     </button>
@@ -21,19 +21,27 @@
     </button>
     <button type="button" puiButton variant="primary" [busy]="true">Busy without spinner</button>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4 justify-items-center items-center">
+<div class="mt-4 grid grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <button puiButton size="small">Small button</button>
     <button puiButton size="default">Default button</button>
     <button puiButton size="large">Large button</button>
-    <div class="flex flex-wrap gap-y-4 gap-x-action-gap items-center">
-        <button type="button" puiButton variant="accept-primary" size="large-round" aria-label="Accept"><pui-icon name="check" /></button>
-        <button type="button" puiButton variant="accept-primary" size="small-round" aria-label="Accept"><pui-icon name="check" /></button>
-        <button type="button" puiButton variant="danger" size="large-round" aria-label="Cancel"><pui-icon name="close" /></button>
-        <button type="button" puiButton variant="danger" size="small-round" aria-label="Cancel"><pui-icon name="close" /></button>
+    <div class="gap-x-action-gap flex flex-wrap items-center gap-y-4">
+        <button type="button" puiButton variant="accept-primary" size="large-round" aria-label="Accept">
+            <pui-icon name="check" />
+        </button>
+        <button type="button" puiButton variant="accept-primary" size="small-round" aria-label="Accept">
+            <pui-icon name="check" />
+        </button>
+        <button type="button" puiButton variant="danger" size="large-round" aria-label="Cancel">
+            <pui-icon name="close" />
+        </button>
+        <button type="button" puiButton variant="danger" size="small-round" aria-label="Cancel">
+            <pui-icon name="close" />
+        </button>
     </div>
 </div>
 
-<div class="mt-8 flex flex-wrap gap-y-3 gap-x-action-gap">
+<div class="gap-x-action-gap mt-8 flex flex-wrap gap-y-3">
     <pui-dropdown-button [options]="options1">Router Links</pui-dropdown-button>
     <pui-dropdown-button [options]="options1" (menuOpen)="menuOpenHandler()" (menuClose)="menuCloseHandler()"
         >Log menu events
@@ -65,7 +73,7 @@
     <pui-dropdown-button [options]="options3" menuAlignment="right"> Right aligned Menu</pui-dropdown-button>
 </div>
 
-<div class="mt-2 flex flex-wrap gap-y-2 gap-x-action-gap">
+<div class="gap-x-action-gap mt-2 flex flex-wrap gap-y-2">
     <button type="button" puiButton class="grow">
         <pui-button-arrows variant="left-arrow">Previous</pui-button-arrows>
     </button>
@@ -74,7 +82,7 @@
     </button>
 </div>
 
-<div class="mt-2 flex flex-wrap gap-y-2 gap-x-action-gap">
+<div class="gap-x-action-gap mt-2 flex flex-wrap gap-y-2">
     <button type="button" puiButton class="grow" disabled="true">
         <pui-button-arrows variant="left-arrow">Previous (disabled)</pui-button-arrows>
     </button>

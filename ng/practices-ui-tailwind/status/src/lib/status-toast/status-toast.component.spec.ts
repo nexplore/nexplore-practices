@@ -28,11 +28,7 @@ describe('PuiStatusToastComponent', () => {
 
         let dismissed = 0;
         fixture.componentInstance.dismissed.subscribe(() => dismissed++);
-        (
-            fixture.nativeElement.querySelector(
-                'button[aria-label="Close notification"]',
-            ) as HTMLButtonElement
-        ).click();
+        (fixture.nativeElement.querySelector('button[aria-label="Close notification"]') as HTMLButtonElement).click();
 
         expect(status.dismiss).toHaveBeenCalled();
         expect(dismissed).toBe(1);

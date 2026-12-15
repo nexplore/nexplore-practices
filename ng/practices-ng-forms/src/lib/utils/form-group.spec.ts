@@ -1,7 +1,6 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { describe, expect, it } from '@jest/globals';
 
-
 describe('FormGroup assumptions', () => {
     // Test some assumptions of how the form group behaves internally.
 

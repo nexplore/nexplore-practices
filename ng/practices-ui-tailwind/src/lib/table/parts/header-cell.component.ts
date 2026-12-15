@@ -32,9 +32,7 @@ import { PuiTableHost } from '../table-host';
             <ng-container [ngTemplateOutlet]="content" />
         }
         @if (resize?.active()) {
-            <pui-column-resize-handle
-                [label]="'Practices.Labels_Table_ResizeColumn' | puiLabel: { column: label() }"
-            />
+            <pui-column-resize-handle [label]="'Practices.Labels_Table_ResizeColumn' | puiLabel: { column: label() }" />
         }
         <ng-template #content>
             @if (template(); as template) {

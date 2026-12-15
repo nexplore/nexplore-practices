@@ -1,13 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { PuiLayoutMotionDirective } from '../../common/layout-motion.directive';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    contentChildren,
-    forwardRef,
-    inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChildren, forwardRef, inject } from '@angular/core';
 import { PuiObserveSizeDirective } from '../../util/observe-size.directive';
 import { PuiColumnResizeDirective } from '../behaviors/column-resize.directive';
 import { PuiSelectableRowDirective } from '../behaviors/selectable-row.directive';
@@ -231,5 +224,4 @@ export class PuiGridTableComponent<TData = any> extends PuiTableLayoutBase<TData
         const tracks = this.placement(column)?.tracks;
         return !tracks || tracks[1] - tracks[0] === 1 ? column.id : null;
     }
-
 }

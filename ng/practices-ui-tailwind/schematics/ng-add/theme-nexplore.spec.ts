@@ -24,7 +24,11 @@ function palette(file: string, dark: boolean) {
             const alpha = Number(mix[2]) / 100;
             return color(mix[1]).map((channel, index) => channel * alpha + backdrop[index] * (1 - alpha));
         }
-        if (/^#[\da-f]{6}$/i.test(value)) return value.slice(1).match(/../g)!.map((hex) => parseInt(hex, 16));
+        if (/^#[\da-f]{6}$/i.test(value))
+            return value
+                .slice(1)
+                .match(/../g)!
+                .map((hex) => parseInt(hex, 16));
         if (value?.startsWith('rgba(') && backdrop) {
             const channels = value.slice(5, -1).split(',').map(Number);
             const alpha = channels[3];

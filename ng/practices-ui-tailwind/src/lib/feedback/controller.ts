@@ -93,13 +93,14 @@ export class PuiFeedbackController {
                 if (typeof item === 'string') return this.redact(item);
                 if (typeof Node !== 'undefined' && item instanceof Node) return null;
                 return item;
-            }) ?? 'null',
+            }) ?? 'null'
         );
     }
     open(trigger?: HTMLElement, draft?: PuiFeedbackDraft) {
         if (this.phase() !== 'idle') return;
         this.trigger = trigger;
-        this.returnFocus = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : undefined);
+        this.returnFocus =
+            trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : undefined);
         this.abort = new AbortController();
         this.sinkId.set(this.sinks[0]?.id ?? '');
         this.origin.set(draft ? 'agent' : 'user');
@@ -144,7 +145,7 @@ export class PuiFeedbackController {
         if (target) {
             this.target.set(target);
             this.selected.set(
-                target instanceof Element ? describeFeedbackElement(target, point) : { rect: target.toJSON() },
+                target instanceof Element ? describeFeedbackElement(target, point) : { rect: target.toJSON() }
             );
             this.consent.update((items) => ({ ...items, element: false }));
             this.resetImage();

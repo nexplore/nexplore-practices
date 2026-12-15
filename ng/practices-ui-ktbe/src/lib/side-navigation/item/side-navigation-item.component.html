@@ -16,7 +16,7 @@
         [attr.cdkFocusInitial]="autofocus ? '' : undefined"
         [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
         [attr.aria-expanded]="expanded ? 'true' : 'false'"
-        class="text-h6 group relative flex w-full items-center justify-between py-4 no-underline outline-none"
+        class="group relative flex w-full items-center justify-between py-4 text-h6 no-underline outline-none"
         data-nav-btn
     >
         <ng-container *ngTemplateOutlet="linkContent"></ng-container>
@@ -39,7 +39,7 @@
         [attr.cdkFocusInitial]="autofocus ? '' : undefined"
         [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
         [attr.aria-expanded]="expanded ? 'true' : 'false'"
-        class="text-h6 group relative flex w-full items-center justify-between py-4 no-underline outline-none"
+        class="group relative flex w-full items-center justify-between py-4 text-h6 no-underline outline-none"
         data-nav-btn
     >
         <ng-container *ngTemplateOutlet="linkContent"></ng-container>
@@ -58,7 +58,7 @@
         [attr.cdkFocusInitial]="autofocus ? '' : undefined"
         [ariaCurrent]="active || isRouteActive ? 'page' : undefined"
         [attr.aria-expanded]="expanded ? 'true' : 'false'"
-        class="text-h6 group relative flex w-full items-center justify-between py-4 text-left no-underline outline-none"
+        class="group relative flex w-full items-center justify-between py-4 text-left text-h6 no-underline outline-none"
         data-nav-btn
     >
         <ng-container *ngTemplateOutlet="linkContent"></ng-container>
@@ -67,7 +67,7 @@
 
 <ng-template #linkContent>
     @if (active || isRouteActive) {
-        <div class="bg-red absolute bottom-0 top-0 w-[6px]"></div>
+        <div class="absolute bottom-0 top-0 w-[6px] bg-red"></div>
     }
     <span class="flex-grow basis-full overflow-hidden text-ellipsis px-10">
         <span

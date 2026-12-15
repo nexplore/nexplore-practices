@@ -36,7 +36,7 @@ bootstrapApplication(AppComponent, {
         provideZoneChangeDetection(),
         { provide: LOCALE_ID, useFactory: InitializeLanguage },
         provideAppInitializer(() => {
-            const initializerFn = (InitializeAppFactory)(inject(TranslateService));
+            const initializerFn = InitializeAppFactory(inject(TranslateService));
             return initializerFn();
         }),
         provideConsoleLogging(),

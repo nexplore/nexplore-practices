@@ -51,7 +51,7 @@ export function expandPlan(
     planned: Set<string>,
     ctx: ImportResolutionContext,
     readOriginal: (originalRel: string) => Buffer | null,
-    pkgName: string,
+    pkgName: string
 ): void {
     const scanned = new Set<string>();
     const queue = Array.from(planned);

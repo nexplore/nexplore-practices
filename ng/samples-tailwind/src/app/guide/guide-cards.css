@@ -137,10 +137,15 @@
             padding-inline: 0.375rem;
             gap: calc(var(--space-stack-gap) / 2);
         }
-        .theme-name { display: none; }
+        .theme-name {
+            display: none;
+        }
     }
     @container (width < 24rem) {
-        .mast .brand pui-icon, .theme-trigger pui-icon { display: none; }
+        .mast .brand pui-icon,
+        .theme-trigger pui-icon {
+            display: none;
+        }
     }
     .cover {
         display: flex;
@@ -157,7 +162,9 @@
     }
     :host-context([data-theme='dark']) .cover {
         background-image: linear-gradient(to right, var(--muted) 52%, transparent 76%), url('./hills.svg');
-        background-size: 100% 100%, 48% 100%;
+        background-size:
+            100% 100%,
+            48% 100%;
     }
     .collection {
         display: grid;

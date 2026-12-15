@@ -13,12 +13,7 @@ import { PuiCalendarToolbarItemDirective } from '../presentation/calendar-toolba
     templateUrl: './calendar-year-view.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-calendar-view' },
-    imports: [
-        PuiCalendarItemComponent,
-        PuiCalendarGridLayoutComponent,
-        PuiCalendarToolbarItemDirective,
-        A11yModule,
-    ],
+    imports: [PuiCalendarItemComponent, PuiCalendarGridLayoutComponent, PuiCalendarToolbarItemDirective, A11yModule],
 })
 export class PuiCalendarYearViewComponent {
     private _viewService = inject(PuiCalendarYearViewService);

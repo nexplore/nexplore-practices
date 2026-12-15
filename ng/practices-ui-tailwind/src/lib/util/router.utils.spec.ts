@@ -356,7 +356,7 @@ describe('getRoutesForUrl', () => {
         const res = getRoutesForUrl(
             '/current-mandate/ihp-service-consumption/ihp-clearing/month/11ab1d91-8fba-428e-b348-21e3ff6d3533',
             routes,
-            { baseUrl: './#/', includeHomeSlashRoute: true },
+            { baseUrl: './#/', includeHomeSlashRoute: true }
         );
 
         expect(res.map((x) => x.path)).toEqual([
@@ -377,7 +377,7 @@ describe('getRoutesForUrl', () => {
                 data: {
                     ...r.data,
                     subChildrenAliasUrls: r.data?.subChildrenAliasUrls?.map((url) =>
-                        (url as string).replace('./#', 'http://localhost:61630'),
+                        (url as string).replace('./#', 'http://localhost:61630')
                     ),
                 },
                 children: transformRoutesToAbsoluteUrls(r.children),
@@ -388,7 +388,7 @@ describe('getRoutesForUrl', () => {
         const res2 = getRoutesForUrl(
             '/current-mandate/ihp-service-consumption/ihp-clearing/month/11ab1d91-8fba-428e-b348-21e3ff6d3533',
             routes2 ?? [],
-            { baseUrl: 'http://localhost:8888', includeHomeSlashRoute: true },
+            { baseUrl: 'http://localhost:8888', includeHomeSlashRoute: true }
         );
 
         expect(res2.map((x) => x.path)).toEqual([
@@ -474,7 +474,7 @@ describe('getRoutesForUrl', () => {
         const res = getRoutesForUrl(
             '/current-mandate/ihp-service-consumption/ihp-service-provider/detail/789c8b48-d857-45a6-b7b3-fa9616f8adf5/history-data/a7436df6-39d6-4051-b70b-6197002d5d9f',
             routes,
-            { baseUrl: './#/', includeHomeSlashRoute: true },
+            { baseUrl: './#/', includeHomeSlashRoute: true }
         );
 
         expect(res.map((x) => x.path)).toEqual([
@@ -706,7 +706,7 @@ describe('getRoutesForUrl', () => {
             {
                 baseUrl: './#/',
                 includeHomeSlashRoute: true,
-            },
+            }
         );
 
         expect(res.map((x) => x.path)).toEqual([
@@ -749,7 +749,7 @@ describe('getRoutesForUrl', () => {
             ':id': '75f1c869-b7d5-4919-966f-4e4263dd8966',
         });
         expect(tail?.redirectTo).toEqual(
-            'http://localhost:61630/#/ihpAssessments/75f1c869-b7d5-4919-966f-4e4263dd8966/instrument/',
+            'http://localhost:61630/#/ihpAssessments/75f1c869-b7d5-4919-966f-4e4263dd8966/instrument/'
         );
     });
 

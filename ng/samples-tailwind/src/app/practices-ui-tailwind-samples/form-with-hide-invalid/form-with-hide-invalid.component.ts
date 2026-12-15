@@ -38,7 +38,7 @@ function defaultLoadFn(params: IQueryParamsWithFilter<IItem>) {
         (i) =>
             !params.filter.name ||
             i.name.includes(params.filter.name) ||
-            i.name.toLowerCase().includes(params.filter.name),
+            i.name.toLowerCase().includes(params.filter.name)
     );
     return timer(1000).pipe(map((_) => ({ data: filteredItems, total: filteredItems.length })));
 }
@@ -100,14 +100,14 @@ export class FormWithHideInvalidComponent {
             required(path.requiredFileInput);
             required(path.requiredCheckbox);
             required(path.requiredRadioButtonGroup);
-        },
+        }
     );
 
     readonly cbForm = form(
         signal({ checkbox1: false, checkbox2: false, checkbox3: false, requiredCheckbox4: false, checkbox5: false }),
         (path) => {
             required(path.requiredCheckbox4);
-        },
+        }
     );
 
     /** Shows the validation messages of all fields, like a submit would. */

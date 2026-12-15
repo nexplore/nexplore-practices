@@ -34,6 +34,6 @@ export class RadioButtonsComponent {
             required(path.requiredInputWithInitialValue);
             validateBob(path.asyncValidator);
             disabled(path.disabled);
-        },
+        }
     );
 }

@@ -329,9 +329,10 @@ describe('PuiDirtyGuardService initial navigation', () => {
                                         { provide: LAZY_OUTLET_GUARD_DISABLED, useValue: disableLazyOutletGuard },
                                         {
                                             provide: OUTLET_DIALOG_HANDLER,
-                                            useValue: (useCustomLazyOutletDialogHandler ?? useCustomOutletDialogHandler)
-                                                ? customOutletDialogHandler
-                                                : defaultDialogHandler,
+                                            useValue:
+                                                (useCustomLazyOutletDialogHandler ?? useCustomOutletDialogHandler)
+                                                    ? customOutletDialogHandler
+                                                    : defaultDialogHandler,
                                         },
                                     ],
                                     loadChildren: () =>
@@ -406,9 +407,9 @@ class TestLazyGuardShellComponent {
     imports: [RouterOutlet, PuiGlobalDirtyGuardDirective],
     template: `
         @if (showGuardedOutlet()) {
-        <router-outlet puiGlobalDirtyGuard [dirtyGuardHandler]="outletDialogHandler" />
+            <router-outlet puiGlobalDirtyGuard [dirtyGuardHandler]="outletDialogHandler" />
         } @else {
-        <router-outlet />
+            <router-outlet />
         }
     `,
 })

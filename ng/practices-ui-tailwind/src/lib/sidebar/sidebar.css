@@ -35,7 +35,7 @@
         }
     }
     .pui-sidebar aside {
-        @apply w-64 p-3 bg-surface;
+        @apply bg-surface w-64 p-3;
     }
     .pui-sidebar[data-variant='floating'] aside {
         @apply pui-popup-surface m-2;

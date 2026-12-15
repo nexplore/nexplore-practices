@@ -16,13 +16,13 @@ export interface PuiGithubIssueOptions {
 export function feedbackIssueUrl(report: PuiFeedbackReport, options: PuiGithubIssueOptions) {
     const budget = Math.min(options.maxUrlLength ?? 7000, 8191);
     const url = new URL(
-        `https://github.com/${encodeURIComponent(options.owner)}/${encodeURIComponent(options.repo)}/issues/new`,
+        `https://github.com/${encodeURIComponent(options.owner)}/${encodeURIComponent(options.repo)}/issues/new`
     );
     url.searchParams.set('title', Array.from(report.message.split('\n')[0]).slice(0, 72).join(''));
     if (options.labels?.length) url.searchParams.set('labels', options.labels.join(','));
     const context = { ...report.context };
     const order = [...new Set(['console', 'network', ...Object.keys(context)])].filter((key) =>
-        Object.prototype.hasOwnProperty.call(context, key),
+        Object.prototype.hasOwnProperty.call(context, key)
     );
     let truncated = false;
     for (;;) {
@@ -117,7 +117,7 @@ export function downloadFeedback(): PuiFeedbackSink {
             }
             const link = document.createElement('a');
             link.href = URL.createObjectURL(
-                new Blob([JSON.stringify({ ...report, attachments }, null, 2)], { type: 'application/json' }),
+                new Blob([JSON.stringify({ ...report, attachments }, null, 2)], { type: 'application/json' })
             );
             link.download = `feedback-${report.id}.json`;
             link.click();

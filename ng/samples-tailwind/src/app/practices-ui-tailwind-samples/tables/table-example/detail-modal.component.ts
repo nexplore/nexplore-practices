@@ -43,7 +43,7 @@ export class AppTableDetailModalComponent {
 
     // Native selects hold the value strings of their options
     readonly detailForm = form(
-        signal({ name: this.data.name, type: this.data.type as string, active: String(this.data.active) }),
+        signal({ name: this.data.name, type: this.data.type as string, active: String(this.data.active) })
     );
 
     readonly activeItems = [

@@ -44,7 +44,7 @@ import {
     template: `
         @switch (path) {
             @case ('badge') {
-                <div class="flex flex-wrap gap-stack-gap">
+                <div class="gap-stack-gap flex flex-wrap">
                     <pui-badge>New</pui-badge><pui-badge variant="success">Saved</pui-badge
                     ><pui-badge variant="outline">Draft</pui-badge>
                 </div>
@@ -56,12 +56,12 @@ import {
                 >
             }
             @case ('separator') {
-                <div class="grid gap-control-padding-x">Navigation<pui-separator />Form controls</div>
+                <div class="gap-control-padding-x grid">Navigation<pui-separator />Form controls</div>
             }
             @case ('icons') {
-                <div class="flex flex-wrap gap-control-padding-x">
+                <div class="gap-control-padding-x flex flex-wrap">
                     @for (name of icons; track name) {
-                        <span class="grid justify-items-center gap-stack-gap"
+                        <span class="gap-stack-gap grid justify-items-center"
                             ><pui-icon [name]="name" />{{ name }}</span
                         >
                     }
@@ -72,21 +72,34 @@ import {
                 <pui-panel heading="Saved examples">Bookmarks last for this visit.</pui-panel>
             }
             @case ('two-columns') {
-                <pui-two-column horizontalDistribution="50/50" mobileOrder="left first"
-                    class="max-w-md text-sm" style="--two-column-min: 6.25rem; --two-column-gap: var(--space-stack-gap)">
+                <pui-two-column
+                    horizontalDistribution="50/50"
+                    mobileOrder="left first"
+                    class="text-sm max-w-md"
+                    style="--two-column-min: 6.25rem; --two-column-gap: var(--space-stack-gap)"
+                >
                     <div left-column role="group" aria-label="Canton" class="grid gap-1 py-2">
-                        <span class="px-2 text-muted-foreground">Canton</span>
+                        <span class="text-muted-foreground px-2">Canton</span>
                         @for (item of cantons; track item.name) {
-                            <button type="button" [attr.aria-pressed]="canton() === item" (click)="canton.set(item)"
-                                class="min-h-touch-min rounded-button px-2 text-start hover:bg-muted aria-pressed:bg-accent aria-pressed:text-primary">
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="canton() === item"
+                                (click)="canton.set(item)"
+                                class="min-h-touch-min rounded-button hover:bg-muted aria-pressed:bg-accent aria-pressed:text-primary px-2 text-start"
+                            >
                                 {{ item.name }}
                             </button>
                         }
                     </div>
-                    <div right-column class="grid h-full content-start gap-1 bg-muted rounded-surface-md p-2" aria-live="polite" aria-atomic="true">
+                    <div
+                        right-column
+                        class="bg-muted rounded-surface-md grid h-full content-start gap-1 p-2"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >
                         <span class="text-muted-foreground">In {{ canton().name }}</span>
                         @for (city of canton().cities; track city) {
-                            <span class="flex min-h-touch-min items-center">{{ city }}</span>
+                            <span class="min-h-touch-min flex items-center">{{ city }}</span>
                         }
                     </div>
                 </pui-two-column>

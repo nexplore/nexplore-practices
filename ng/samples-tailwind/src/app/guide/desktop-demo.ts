@@ -53,13 +53,18 @@ import {
     template: `
         @switch (path) {
             @case ('workspace') {
-                <div class="flex flex-wrap items-center gap-y-2 gap-x-action-gap">
+                <div class="gap-x-action-gap flex flex-wrap items-center gap-y-2">
                     <strong class="me-auto">Workshop invitation</strong>
                     @for (title of closed(); track title) {
                         <button puiButton (click)="reopen(title)">Open {{ title }}</button>
                     }
                 </div>
-                <pui-workspace-shell class="h-[clamp(21rem,52dvh,36rem)]" [layout]="layout()" (layoutChange)="workspace.set($event)" [(activePane)]="pane">
+                <pui-workspace-shell
+                    class="h-[clamp(21rem,52dvh,36rem)]"
+                    [layout]="layout()"
+                    (layoutChange)="workspace.set($event)"
+                    [(activePane)]="pane"
+                >
                     <ng-template let-tab>
                         @if (tab.id === 'Preview') {
                             <article class="grid gap-4 [overflow-wrap:anywhere]">
@@ -73,14 +78,21 @@ import {
                             <div class="grid min-w-0 gap-3">
                                 <label class="grid gap-2 font-medium">
                                     {{ tab.title }} text
-                                    <textarea class="min-h-24 w-full min-w-0 resize-none rounded-field border border-input bg-surface p-2 font-normal [field-sizing:content]" [formField]="tab.id === 'Agenda' ? fields.Agenda : fields.Welcome"></textarea>
+                                    <textarea
+                                        class="rounded-field border-input bg-surface min-h-24 w-full min-w-0 resize-none border p-2 font-normal [field-sizing:content]"
+                                        [formField]="tab.id === 'Agenda' ? fields.Agenda : fields.Welcome"
+                                    ></textarea>
                                 </label>
                                 @if (tab.dirty) {
-                                    <div class="flex flex-wrap items-center gap-y-2 gap-x-action-gap">
-                                        <button puiButton variant="primary" (click)="apply(tab.id)">Keep changes</button>
+                                    <div class="gap-x-action-gap flex flex-wrap items-center gap-y-2">
+                                        <button puiButton variant="primary" (click)="apply(tab.id)">
+                                            Keep changes
+                                        </button>
                                         <button puiButton (click)="revert(tab.id)">Revert</button>
                                     </div>
-                                    <small role="status" class="text-muted-foreground">Keep or revert changes before closing.</small>
+                                    <small role="status" class="text-muted-foreground"
+                                        >Keep or revert changes before closing.</small
+                                    >
                                 }
                             </div>
                         }
@@ -90,7 +102,7 @@ import {
             @case ('pane-group') {
                 <pui-pane-group [collapsible]="true" class="h-72"
                     ><pui-pane titleKey="Documents">
-                        <div class="grid gap-stack-gap p-2">
+                        <div class="gap-stack-gap grid p-2">
                             @for (name of names; track name) {
                                 <button puiButton (click)="document.set(name)">{{ name }}</button>
                             }
@@ -106,10 +118,18 @@ import {
                 </button>
             }
             @case ('context-menu') {
-                <button class="flex w-full max-w-lg items-center gap-3 rounded-surface-md bg-muted p-control-padding-x text-start hover:bg-surface-hover"
-                    [puiContextMenu]="menu" #trigger="puiContextMenu" (click)="trigger.open()">
+                <button
+                    class="rounded-surface-md bg-muted p-control-padding-x hover:bg-surface-hover flex w-full max-w-lg items-center gap-3 text-start"
+                    [puiContextMenu]="menu"
+                    #trigger="puiContextMenu"
+                    (click)="trigger.open()"
+                >
                     <pui-icon name="file" class="text-primary" />
-                    <span class="flex-1">Component guide<span class="block text-sm text-muted-foreground">Document actions · Shift + F10</span></span>
+                    <span class="flex-1"
+                        >Component guide<span class="text-sm text-muted-foreground block"
+                            >Document actions · Shift + F10</span
+                        ></span
+                    >
                     <pui-icon name="more" />
                 </button>
                 <ng-template #menu
@@ -121,14 +141,22 @@ import {
                             <pui-icon name="file" size="s" />Duplicate
                         </button>
                         <div role="separator"></div>
-                        <button cdkMenuItem (cdkMenuItemTriggered)="pinned.set(false); copies.set(0)" [cdkMenuItemDisabled]="!pinned() && !copies()">
+                        <button
+                            cdkMenuItem
+                            (cdkMenuItemTriggered)="pinned.set(false); copies.set(0)"
+                            [cdkMenuItemDisabled]="!pinned() && !copies()"
+                        >
                             <pui-icon name="arrow-left" size="s" />Reset example
                         </button>
                     </div></ng-template
                 >
                 <div role="status" class="text-sm text-muted-foreground">
-                    @if (pinned()) { Pinned }
-                    @if (copies()) { Copies: {{ copies() }} }
+                    @if (pinned()) {
+                        Pinned
+                    }
+                    @if (copies()) {
+                        Copies: {{ copies() }}
+                    }
                 </div>
             }
             @case ('split-button') {
@@ -142,7 +170,7 @@ import {
                 </pui-split-button>
             }
             @case ('toolbar') {
-                <div class="min-w-0 w-full max-w-80 overflow-auto" [class.resize-x]="!preview()">
+                <div class="w-full min-w-0 max-w-80 overflow-auto" [class.resize-x]="!preview()">
                     <pui-toolbar>
                         <pui-toolbar-action label="New" (triggered)="result.set('New')" />
                         <pui-toolbar-group label="File">
@@ -163,7 +191,7 @@ import {
                 >
                     @for (name of names; track name) {
                         <div
-                            class="cursor-pointer rounded-field p-3 aria-selected:bg-accent"
+                            class="rounded-field aria-selected:bg-accent cursor-pointer p-3"
                             role="option"
                             [attr.aria-selected]="list.selectedItems().includes(name)"
                             [puiRangeItem]="name"
@@ -178,7 +206,7 @@ import {
                 <div puiEditableCell>Document title <pui-inline-edit value="Workspace guide" /></div>
             }
             @case ('notification-center') {
-                <div class="flex items-center gap-y-stack-gap gap-x-action-gap">
+                <div class="gap-y-stack-gap gap-x-action-gap flex items-center">
                     <button puiButton (click)="center.service.show('Guide saved', { group: 'Documents' })">
                         Save guide</button
                     ><pui-notification-center #center />
@@ -210,7 +238,8 @@ export class DesktopDemo {
     readonly names = Object.keys(this.documents);
     readonly pane = signal<string | undefined>('editor');
     readonly drafts = signal({
-        Welcome: 'Bring a phone and a screen you want to improve. We’ll test it together, then sketch a simpler version.',
+        Welcome:
+            'Bring a phone and a screen you want to improve. We’ll test it together, then sketch a simpler version.',
         Agenda: '14:00   Test the current design\n14:30   Sketch in pairs\n15:30   Share the results',
     });
     readonly kept = signal(this.drafts());
@@ -256,9 +285,13 @@ export class DesktopDemo {
     reopen(title: string) {
         const stacks = tabStacks(this.workspace());
         const target = stacks.find((stack) => stack.id === this.pane()) ?? stacks[0];
-        this.workspace.update((layout) => updateLayout(layout, target.id, () => ({
-            ...target, active: title, tabs: [...target.tabs, { id: title, title }],
-        })));
+        this.workspace.update((layout) =>
+            updateLayout(layout, target.id, () => ({
+                ...target,
+                active: title,
+                tabs: [...target.tabs, { id: title, title }],
+            }))
+        );
         this.pane.set(target.id);
     }
 }

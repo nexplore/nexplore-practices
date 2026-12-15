@@ -212,7 +212,8 @@ export const guidance: Guidance = {
     'Bulk review': {
         use: 'Check proposed edits, additions and removals together before committing them.',
         avoid: 'For a single change that can be reviewed directly in its form.',
-        caution: 'Only allow independent changes to be excluded. Keep removals explicit and separate editing a draft from applying it.',
+        caution:
+            'Only allow independent changes to be excluded. Keep removals explicit and separate editing a draft from applying it.',
         related: ['Bulk selection', 'Inline edit', 'Signal Forms'],
     },
     'Bulk selection': {
@@ -337,7 +338,8 @@ export const guidance: Guidance = {
     'Portal shell · Changes layout': {
         use: 'Give several services a shared header, language switcher and footer while each service has its own pages.',
         avoid: 'For a single workspace where people switch often between tools. A sidebar keeps those tools in view.',
-        caution: 'Keep the service menu consistent across pages. Put actions like “Save application” next to the form, not in the site header.',
+        caution:
+            'Keep the service menu consistent across pages. Put actions like “Save application” next to the form, not in the site header.',
         related: ['Sidebar shell', 'Top navigation', 'Mobile shell'],
     },
     Breadcrumbs: {
@@ -502,7 +504,8 @@ export const guidance: Guidance = {
     'Mobile shell': {
         use: 'When people often switch between sections like Inbox, Files and Calendar on a phone.',
         avoid: 'For a single task like checkout. Show the next step instead of a row of unrelated destinations.',
-        caution: 'Keep the same sections in the same order as people move between screens. Put actions like “Send” next to the message.',
+        caution:
+            'Keep the same sections in the same order as people move between screens. Put actions like “Send” next to the message.',
         related: ['Bottom navigation', 'Top navigation', 'Action bar'],
     },
     'Bottom navigation': {

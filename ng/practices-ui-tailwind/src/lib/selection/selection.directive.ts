@@ -93,7 +93,7 @@ export class PuiSelectionDirective<T = unknown> {
 
     private readonly _selectables = contentChildren<PuiSelectableDirective<T>>(
         forwardRef(() => PuiSelectableDirective),
-        { descendants: true },
+        { descendants: true }
     );
 
     /** Whether all selectable elements are selected. */
@@ -333,7 +333,7 @@ export class PuiSelectableDirective<T = unknown> {
     });
 
     readonly isSelected = computed(
-        () => !!this.currentSelectable() && this._selection.isItemSelected(this.selectableModel()),
+        () => !!this.currentSelectable() && this._selection.isItemSelected(this.selectableModel())
     );
 
     readonly selectionMode = this._selection.currentSelectionMode;

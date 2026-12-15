@@ -47,7 +47,7 @@ export class FormElementsComponent {
                     return undefined;
                 },
             },
-        },
+        }
     );
 
     reset() {

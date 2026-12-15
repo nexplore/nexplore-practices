@@ -1,6 +1,6 @@
 <p>Compare the same events with the timeline on either side.</p>
 
-<div class="grid grid-cols-1 gap-section-gap pt-section-gap lg:grid-cols-2">
+<div class="gap-section-gap pt-section-gap grid grid-cols-1 lg:grid-cols-2">
     @for (side of sides; track side) {
         <section class="flex min-w-0 flex-col gap-4">
             <h2>{{ side === 'left' ? 'Left' : 'Right' }} aligned timeline</h2>

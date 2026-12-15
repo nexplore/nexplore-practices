@@ -1,21 +1,21 @@
 @layer components {
     .pui-notification-center button {
-        @apply text-sm font-medium min-h-touch-min px-3 rounded-button text-primary hover:bg-muted;
+        @apply text-sm min-h-touch-min rounded-button text-primary hover:bg-muted px-3 font-medium;
     }
     .pui-notification-center > .pui-notification-trigger {
-        @apply inline-flex items-center justify-center gap-1.5 text-inherit font-normal;
+        @apply text-inherit inline-flex items-center justify-center gap-1.5 font-normal;
         font-size: inherit;
     }
     .pui-unread-count {
-        @apply rounded-full bg-primary text-primary-foreground px-1.5 text-xs tabular-nums;
+        @apply bg-primary text-primary-foreground text-xs rounded-full px-1.5 tabular-nums;
     }
     .pui-notification-center article {
-        @apply flex flex-wrap gap-2 justify-between rounded-surface-md p-3;
+        @apply rounded-surface-md flex flex-wrap justify-between gap-2 p-3;
     }
     .pui-notification-center article[data-read='false'] {
         @apply bg-muted;
     }
     .pui-notification-center h3 {
-        @apply py-2 text-sm;
+        @apply text-sm py-2;
     }
 }

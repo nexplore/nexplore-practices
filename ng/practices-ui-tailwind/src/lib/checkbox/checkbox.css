@@ -7,7 +7,7 @@
         @apply inline-block;
     }
     .pui-checkbox__mark {
-        @apply absolute grid place-items-center rounded-choice bg-choice-mark text-primary-foreground;
+        @apply rounded-choice bg-choice-mark text-primary-foreground absolute grid place-items-center;
         inset: var(--checkbox-mark-inset);
     }
     .pui-checkbox__mark[data-mixed='true'] {

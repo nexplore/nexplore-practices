@@ -92,8 +92,8 @@ export class PuiFeedbackPickerComponent {
                     Math.min(start.clientX, event.clientX),
                     Math.min(start.clientY, event.clientY),
                     Math.abs(event.clientX - start.clientX),
-                    Math.abs(event.clientY - start.clientY),
-                ),
+                    Math.abs(event.clientY - start.clientY)
+                )
             );
         } else this.focusBox(feedbackAtPoint(event.clientX, event.clientY));
     }

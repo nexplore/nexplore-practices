@@ -35,7 +35,7 @@ export class PuiRangeSelectDirective<Item> {
         if (index < 0) return;
         const next = Math.max(0, Math.min(rows.length - 1, index + offset));
         this.selectedItems.update((values) =>
-            this.core.select(this.items(), values, next, event.shiftKey, event.ctrlKey || event.metaKey),
+            this.core.select(this.items(), values, next, event.shiftKey, event.ctrlKey || event.metaKey)
         );
         rows[next].focus();
     }

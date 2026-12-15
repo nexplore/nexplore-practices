@@ -62,8 +62,8 @@ export class StatusHubComponent implements OnDestroy {
         timer(1000).pipe(
             map((_) => {
                 throw new Error('Here is your error!');
-            }),
-        ),
+            })
+        )
     );
 
     constructor() {
@@ -81,7 +81,7 @@ export class StatusHubComponent implements OnDestroy {
             .registerQuery(
                 new Observable((s) => {
                     setTimeout(() => s.error(new Error('Test error 1')), 100);
-                }),
+                })
             )
             .subscribe();
     }
@@ -92,7 +92,7 @@ export class StatusHubComponent implements OnDestroy {
                 new Observable((s) => {
                     setTimeout(() => s.complete(), 3000);
                 }),
-                'YES IT WORKED',
+                'YES IT WORKED'
             )
             .subscribe();
     }
@@ -130,7 +130,7 @@ export class StatusHubComponent implements OnDestroy {
                 progressMessage: merge(
                     timer(6000).pipe(map(() => 'Please wait...')),
                     timer(9000).pipe(map(() => 'Just a little bit...')),
-                    timer(12000).pipe(map(() => 'Really, we are almost almost properly there now! Probably...')),
+                    timer(12000).pipe(map(() => 'Really, we are almost almost properly there now! Probably...'))
                 ),
             })
             .subscribe();

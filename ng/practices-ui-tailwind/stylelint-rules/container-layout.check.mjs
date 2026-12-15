@@ -14,7 +14,11 @@ test('shell layouts use containers and allow motion preferences', async () => {
             @media (prefers-reduced-motion: reduce) { .pui-pane { transition: none } }
         }`,
     });
-    assert.deepEqual(results[0].warnings.map(item => [item.rule, item.line]), [
-        ['pui/container-layout', 2], ['pui/container-layout', 3]
-    ]);
+    assert.deepEqual(
+        results[0].warnings.map((item) => [item.rule, item.line]),
+        [
+            ['pui/container-layout', 2],
+            ['pui/container-layout', 3],
+        ]
+    );
 });

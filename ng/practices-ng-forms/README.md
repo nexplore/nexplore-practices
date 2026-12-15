@@ -8,18 +8,18 @@ Angular's Reactive Forms provide a powerful foundation for managing form state, 
 
 ## Features
 
--   **Two implementations** - Reactive Forms (this entry point) and Signal Forms (`@nexplore/practices-ng-forms/signal-forms`), same fluent API
+- **Two implementations** - Reactive Forms (this entry point) and Signal Forms (`@nexplore/practices-ng-forms/signal-forms`), same fluent API
 
--   **Fluent Form Builder API** - Create and configure forms with a chainable, TypeScript-friendly API
--   **Signal Integration** - Built-in integration with Angular Signals for reactive state management
--   **Dependent Validation** - Define validators that depend on other form fields' values
--   **Conditional Validation** - Apply validation rules conditionally based on external signals
--   **Multi-Field Validation** - Create validation rules that span multiple form controls
--   **Form Effects** - React to form changes with effect functions
--   **Form Reset from Signal** - Automatically reset forms when input signals change
--   **Form State Management** - Tools for tracking and managing form dirty states
--   **Control Wrapper** - A utility to make writing form control enabled components easier
--   **Form Field** - A collection of services and directives for implementing form logic when creating custom component libraries
+- **Fluent Form Builder API** - Create and configure forms with a chainable, TypeScript-friendly API
+- **Signal Integration** - Built-in integration with Angular Signals for reactive state management
+- **Dependent Validation** - Define validators that depend on other form fields' values
+- **Conditional Validation** - Apply validation rules conditionally based on external signals
+- **Multi-Field Validation** - Create validation rules that span multiple form controls
+- **Form Effects** - React to form changes with effect functions
+- **Form Reset from Signal** - Automatically reset forms when input signals change
+- **Form State Management** - Tools for tracking and managing form dirty states
+- **Control Wrapper** - A utility to make writing form control enabled components easier
+- **Form Field** - A collection of services and directives for implementing form logic when creating custom component libraries
 
 ## Installation
 
@@ -65,9 +65,9 @@ export class UserFormComponent {
 
 **Alternative API:** Direct factory functions are also available if you prefer not to use the fluent `formGroup.with*` syntax:
 
--   [`createFormGroup`](./src/lib/form-group-fluent-builder/create-form-group.ts)
--   [`createFormGroupWithType`](./src/lib/form-group-fluent-builder/create-form-group-with-type.ts)
--   [`createFormGroupWithResetFromSignal`](./src/lib/form-group-fluent-builder/create-form-group-with-reset-from-signal.ts)
+- [`createFormGroup`](./src/lib/form-group-fluent-builder/create-form-group.ts)
+- [`createFormGroupWithType`](./src/lib/form-group-fluent-builder/create-form-group-with-type.ts)
+- [`createFormGroupWithResetFromSignal`](./src/lib/form-group-fluent-builder/create-form-group-with-reset-from-signal.ts)
 
 ### Signal Integration
 
@@ -462,7 +462,9 @@ import { Validators } from '@angular/forms';
     template: `
         <form [formGroup]="form" puiForm>
             <input [formField]="form.controls.email.field" />
-            @if (form.controls.email.invalid) { ... }
+            @if (form.controls.email.invalid) {
+                ...
+            }
         </form>
     `,
 })
@@ -515,14 +517,14 @@ Validators are written as before: Angular `Validators.*`, `ValidatorFn`, `AsyncV
 `dependent` helpers. They are translated into signal forms rules (`validate`, `validateAsync`, `validateTree`, metadata) that read a reactive rule registry,
 so adding validators with `withValidation` or `addValidators` re-validates immediately and `conditional` / `dependent` need no effects.
 
--   A key of a `ValidationErrors` record becomes the `kind` of a signal forms error (`PuiValidationError`, payload = value of the record entry). `required` and `email` become the native errors.
--   `node.errors` converts back to a `ValidationErrors` record (`null` if none), including native errors: `required` -> `{ required: true }`,
-    `min`/`max` -> `{ min: { min, actual } }`, `minLength`/`maxLength` -> `{ minlength|maxlength: { requiredLength, actualLength } }`,
-    `pattern` -> `{ pattern: { requiredPattern, actualValue } }`. Existing error rendering (`Messages.Validation_Minlength`, ...) keeps working.
--   `node.errorList` / `errorSummary` expose the signal forms errors (with `message` and target `fieldTree`).
--   Errors of a multi-field validation are placed on every involved control (tree validation with targeted errors).
--   Validators receive the node as their control: `value`, `parent`, `root`, `get()`, `dirty`, `touched`, `disabled` work, so validators that look at siblings keep working.
-    They must not read the validity of the control they validate.
+- A key of a `ValidationErrors` record becomes the `kind` of a signal forms error (`PuiValidationError`, payload = value of the record entry). `required` and `email` become the native errors.
+- `node.errors` converts back to a `ValidationErrors` record (`null` if none), including native errors: `required` -> `{ required: true }`,
+  `min`/`max` -> `{ min: { min, actual } }`, `minLength`/`maxLength` -> `{ minlength|maxlength: { requiredLength, actualLength } }`,
+  `pattern` -> `{ pattern: { requiredPattern, actualValue } }`. Existing error rendering (`Messages.Validation_Minlength`, ...) keeps working.
+- `node.errorList` / `errorSummary` expose the signal forms errors (with `message` and target `fieldTree`).
+- Errors of a multi-field validation are placed on every involved control (tree validation with targeted errors).
+- Validators receive the node as their control: `value`, `parent`, `root`, `get()`, `dirty`, `touched`, `disabled` work, so validators that look at siblings keep working.
+  They must not read the validity of the control they validate.
 
 ### Migration notes
 
@@ -538,22 +540,22 @@ so adding validators with `withValidation` or `addValidators` re-validates immed
 
 These are covered by tests that assert both behaviours (see `signal-forms/parity`):
 
--   Validators registered with `withValidation` are effective immediately (not after an effect flush).
--   `valueChanges` / `statusChanges` are derived from signals: emissions are coalesced and delivered when effects flush; `statusChanges` only emits real changes.
--   Disabled fields do not contribute to touched/dirty and validity, and report `dirty`/`touched` as `false`.
--   New array items follow the array's schema (validators of the first item definition); `reset(value)` resizes an array.
--   `submit`, `submitting`, server errors and readonly are signal forms features without Reactive Forms counterpart.
--   `disabled: true` in a definition is honored on creation.
--   `updateOn: 'blur'` uses the signal forms blur debounce; `'submit'` behaves like `'change'`.
+- Validators registered with `withValidation` are effective immediately (not after an effect flush).
+- `valueChanges` / `statusChanges` are derived from signals: emissions are coalesced and delivered when effects flush; `statusChanges` only emits real changes.
+- Disabled fields do not contribute to touched/dirty and validity, and report `dirty`/`touched` as `false`.
+- New array items follow the array's schema (validators of the first item definition); `reset(value)` resizes an array.
+- `submit`, `submitting`, server errors and readonly are signal forms features without Reactive Forms counterpart.
+- `disabled: true` in a definition is honored on creation.
+- `updateOn: 'blur'` uses the signal forms blur debounce; `'submit'` behaves like `'change'`.
 
 ### Not carried over
 
--   The deprecated `formGroup.value.nameSignal` accessors (use `valueSignal.name`).
--   `WrapperFormControlAccessor` / control wrapper provider (ControlValueAccessor wrapper); use signal forms custom controls.
--   `valueChanges`-based helpers keep their names but read signals (`formGroupValueChangesSignal` has no debounce).
--   `withValueChangeEffect` with `debounceTime` depends on all values (not only the read ones).
--   Dynamic definition functions can add, update and retire controls; added controls are leaf controls (new nested groups/arrays are not supported).
--   `puiForm` reads validity/dirtiness from the form state instead of the rendered DOM.
+- The deprecated `formGroup.value.nameSignal` accessors (use `valueSignal.name`).
+- `WrapperFormControlAccessor` / control wrapper provider (ControlValueAccessor wrapper); use signal forms custom controls.
+- `valueChanges`-based helpers keep their names but read signals (`formGroupValueChangesSignal` has no debounce).
+- `withValueChangeEffect` with `debounceTime` depends on all values (not only the read ones).
+- Dynamic definition functions can add, update and retire controls; added controls are leaf controls (new nested groups/arrays are not supported).
+- `puiForm` reads validity/dirtiness from the form state instead of the rendered DOM.
 
 ## Running unit tests
 

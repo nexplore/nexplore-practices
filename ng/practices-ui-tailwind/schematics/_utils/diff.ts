@@ -73,7 +73,7 @@ export function unifiedDiff(oldName: string, newName: string, oldText: string, n
         const oldCount = hunk.filter((op) => op.kind !== '+').length;
         const newCount = hunk.filter((op) => op.kind !== '-').length;
         out.push(
-            `@@ -${oldCount ? oldLine : oldLine - 1},${oldCount} +${newCount ? newLine : newLine - 1},${newCount} @@`,
+            `@@ -${oldCount ? oldLine : oldLine - 1},${oldCount} +${newCount ? newLine : newLine - 1},${newCount} @@`
         );
         hunk.forEach((op) => out.push(op.kind + op.line));
         index = stop;

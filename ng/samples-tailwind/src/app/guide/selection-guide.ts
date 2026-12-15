@@ -26,7 +26,7 @@ import { sizes, counts, tasks, recommend, Size, Count, Task } from './recommend'
                 }
             </select>
         </label>
-        <div class="grid gap-stack-gap">
+        <div class="gap-stack-gap grid">
             <span>How many usually get selected?</span>
             <pui-segmented-control
                 label="Usual selection"
@@ -35,8 +35,8 @@ import { sizes, counts, tasks, recommend, Size, Count, Task } from './recommend'
                 (valueChange)="pick($event)"
             />
         </div>
-        <div aria-live="polite" class="grid gap-stack-gap rounded-surface-md bg-accent p-control-padding-x">
-            <a class="font-medium text-primary" [routerLink]="routes.get(result().name)">{{ result().name }} →</a>
+        <div aria-live="polite" class="gap-stack-gap rounded-surface-md bg-accent p-control-padding-x grid">
+            <a class="text-primary font-medium" [routerLink]="routes.get(result().name)">{{ result().name }} →</a>
             <p>{{ result().reason }}</p>
         </div>
         <p>

@@ -13,7 +13,7 @@ export function validateBob<TValue>(path: SchemaPath<TValue>, options: { allowEm
                 params,
                 loader: ({ params: { value } }) =>
                     new Promise<boolean>((resolve) =>
-                        setTimeout(() => resolve(value === 'bob' || (!!options.allowEmpty && !value)), 2000),
+                        setTimeout(() => resolve(value === 'bob' || (!!options.allowEmpty && !value)), 2000)
                     ),
             }),
         onSuccess: (valid) => (valid ? undefined : { kind: 'notBob' }),

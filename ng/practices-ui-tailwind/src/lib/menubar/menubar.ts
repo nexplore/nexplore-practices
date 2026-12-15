@@ -9,8 +9,7 @@ import { injectLabel } from '../labels/labels';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgTemplateOutlet, CdkMenuModule, PuiNavLinkDirective, PuiNavLabelComponent],
     host: { class: 'pui-menubar' },
-    template: `
-        @if (vertical()) {
+    template: ` @if (vertical()) {
             <div cdkMenu [attr.aria-label]="label('Practices.Blocks_nav')">
                 <ng-container *ngTemplateOutlet="items; injector: 'outlet'; context: { $implicit: core().nodes() }" />
             </div>

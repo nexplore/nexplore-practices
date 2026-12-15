@@ -60,7 +60,11 @@ let paletteId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiSheetComponent, FormField],
     host: { class: 'pui-command-palette' },
-    template: `<pui-sheet [side]="{ compact: 'bottom', touch: 'bottom', wide: 'top' }" [(open)]="open" titleKey="Practices.Blocks_commands">
+    template: `<pui-sheet
+        [side]="{ compact: 'bottom', touch: 'bottom', wide: 'top' }"
+        [(open)]="open"
+        titleKey="Practices.Blocks_commands"
+    >
         @if (path().length) {
             <button type="button" (click)="back()">{{ label('Practices.Blocks_back') }}</button>
         }
@@ -120,13 +124,13 @@ export class PuiCommandPaletteComponent {
         const path = this.path();
         const local = path[path.length - 1]?.children ?? this.registry.commands();
         const items = new Map(
-            local.filter((item) => fuzzyMatch(this.label(item.label), this.query())).map((item) => [item.id, item]),
+            local.filter((item) => fuzzyMatch(this.label(item.label), this.query())).map((item) => [item.id, item])
         );
         for (const item of this.remote()) if (!items.has(item.id)) items.set(item.id, item);
         const order = (item: PaletteCommand) =>
             this.group(item) === 'Practices.Blocks_recent' ? this.registry.recent().indexOf(item.id) : 10;
         return [...items.values()].sort(
-            (left, right) => order(left) - order(right) || this.group(left).localeCompare(this.group(right)),
+            (left, right) => order(left) - order(right) || this.group(left).localeCompare(this.group(right))
         );
     });
     constructor() {
@@ -136,7 +140,7 @@ export class PuiCommandPaletteComponent {
                 label: 'Practices.Blocks_commands',
                 allowInput: true,
                 run: () => this.open.update((value) => !value),
-            }),
+            })
         );
         effect((cleanup) => {
             this.active.set(0);

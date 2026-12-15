@@ -36,7 +36,7 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     params: IQueryParamsWithFilter<TFilter>,
     size: number,
     generateItemFn = generateItem<TItem>,
-    timeout = 1000,
+    timeout = 1000
 ) => {
     let data = generateSampleData(size, generateItemFn);
 
@@ -57,7 +57,7 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
     if (params.filter) {
         data = data.filter((d) => {
             return Object.entries(params.filter as object).every(([key, value]) =>
-                value === null ? true : d[key]?.toString()?.includes(value?.toString()),
+                value === null ? true : d[key]?.toString()?.includes(value?.toString())
             );
         });
     }
@@ -70,7 +70,7 @@ export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
         map(() => ({
             data,
             total: size,
-        })),
+        }))
     );
 };
 
@@ -101,27 +101,27 @@ export class TablesComponent {
     readonly localSizes = signal<Readonly<Record<string, number>>>({});
 
     tableSource1 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
-        tableSampleLoadFn(params, 5),
+        tableSampleLoadFn(params, 5)
     );
 
     tableSource2 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
-        tableSampleLoadFn(params, 5),
+        tableSampleLoadFn(params, 5)
     );
     readonly selected2 = signal<readonly SampleModel[]>([]);
 
     tableSource3 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
-        tableSampleLoadFn(params, 50, undefined, 50),
+        tableSampleLoadFn(params, 50, undefined, 50)
     );
     readonly selected3 = signal<readonly SampleModel[]>([]);
 
     tableSource4 = new TableViewSource<SampleModel>({ columns: ['id', 'name', 'created'] }, (params) =>
-        tableSampleLoadFn(params, 1000),
+        tableSampleLoadFn(params, 1000)
     );
 
     tableSource8 = new TableViewSource<SampleModel>(
         { columns: ['id', 'name', 'created'] },
         (params) => tableSampleLoadFn(params, 100),
-        { take: 30 },
+        { take: 30 }
     );
 
     readonly count = (rows: readonly TableRow<SampleModel>[]) => rows.length;

@@ -11,9 +11,7 @@ setupZonelessTestEnv();
 @Component({
     imports: [PuiBreadcrumbComponent, PuiBreadcrumbItemComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `
-        <pui-breadcrumb [items]="items" />
-    `,
+    template: ` <pui-breadcrumb [items]="items" /> `,
 })
 class DataDrivenHostComponent {
     readonly items: readonly PuiBreadcrumbItem[] = [

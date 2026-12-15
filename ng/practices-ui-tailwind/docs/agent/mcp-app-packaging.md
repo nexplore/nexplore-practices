@@ -2,10 +2,10 @@
 
 Use hosted chunks first for the local demo. Both modes rendered the tool result in the inner sandbox. Hosted keeps the lazy view separate and works with the normal application builder output. The single file is smaller for this probe but requires an extra bundling pass and eager imports.
 
-| Build | Gzip bytes | Call to visible result, two local runs | External assets |
-| --- | ---: | --- | ---: |
-| Hosted | 184,228 | 191 ms, 133 ms | 5 |
-| Single file | 163,391 | 175 ms, 144 ms | 0 |
+| Build       | Gzip bytes | Call to visible result, two local runs | External assets |
+| ----------- | ---------: | -------------------------------------- | --------------: |
+| Hosted      |    184,228 | 191 ms, 133 ms                         |               5 |
+| Single file |    163,391 | 175 ms, 144 ms                         |               0 |
 
 These are local Chromium observations, not a benchmark. Sizes sum the individually gzipped HTML, scripts and styles. Both views applied the 16 px output padding. Other hosts have not been checked.
 

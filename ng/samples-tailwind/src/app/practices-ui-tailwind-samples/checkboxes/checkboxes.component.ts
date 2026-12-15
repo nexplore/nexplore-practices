@@ -38,6 +38,6 @@ export class CheckboxesComponent {
             required(path.requiredInputWithInitialValue);
             validateBob(path.asyncValidator);
             disabled(path.disabled);
-        },
+        }
     );
 }

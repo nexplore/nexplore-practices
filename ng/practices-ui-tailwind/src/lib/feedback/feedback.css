@@ -3,13 +3,13 @@
         --container-compact: 30rem;
     }
     .pui-feedback-floating {
-        @apply fixed end-4 bottom-4 z-50;
+        @apply fixed bottom-4 end-4 z-50;
     }
     .pui-feedback-anchor {
-        @apply fixed end-4 bottom-4 pointer-events-none;
+        @apply pointer-events-none fixed bottom-4 end-4;
     }
     .pui-feedback-popover {
-        @apply pui-popup-surface grid w-sm max-h-[calc(100dvh-2rem)] gap-3 p-4;
+        @apply pui-popup-surface w-sm grid max-h-[calc(100dvh-2rem)] gap-3 p-4;
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr) auto;
     }
@@ -17,16 +17,16 @@
         @apply flex items-center justify-between gap-2;
     }
     .pui-feedback-popover > header h2 {
-        @apply m-0 text-lg font-semibold;
+        @apply text-lg font-semibold m-0;
     }
     .pui-feedback-popover > header button {
-        @apply grid size-8 place-items-center rounded-field cursor-pointer text-muted-foreground hover:bg-muted hover:text-foreground;
+        @apply rounded-field text-muted-foreground hover:bg-muted hover:text-foreground grid size-8 cursor-pointer place-items-center;
     }
     .pui-feedback-popover > .pui-feedback-body {
-        @apply overflow-auto overscroll-contain -m-1 p-1;
+        @apply -m-1 overflow-auto overscroll-contain p-1;
     }
     .pui-feedback-notice {
-        @apply fixed z-50 inset-x-4 bottom-24 mx-auto max-w-sm pui-popup-surface p-4;
+        @apply pui-popup-surface fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm p-4;
     }
     .pui-feedback-actions .pui-button:disabled {
         @apply bg-muted text-muted-foreground border-transparent shadow-none;
@@ -35,7 +35,7 @@
         @apply text-base font-medium;
     }
     .pui-feedback-body input[type='checkbox'] {
-        @apply size-5 align-middle me-1 accent-primary;
+        @apply accent-primary me-1 size-5 align-middle;
     }
     .pui-feedback-body label {
         @apply cursor-pointer;
@@ -61,16 +61,17 @@
         @apply bg-muted rounded-surface-md p-4;
     }
     .pui-feedback-note:focus-within {
-        @apply ring-1 ring-primary;
+        @apply ring-primary ring-1;
     }
     .pui-feedback-note textarea {
-        @apply block w-full resize-none field-sizing-content min-h-[3lh] bg-transparent my-2 focus:outline-none focus:shadow-none;
+        @apply field-sizing-content my-2 block min-h-[3lh] w-full resize-none bg-transparent focus:shadow-none focus:outline-none;
     }
     .pui-feedback-body button:not(.pui-button) {
-        @apply inline-flex gap-2 text-primary items-center min-h-10 cursor-pointer text-sm;
+        @apply text-primary text-sm inline-flex min-h-10 cursor-pointer items-center gap-2;
     }
-    .pui-feedback-body summary, .pui-feedback-destination {
-        @apply flex items-center justify-between gap-3 cursor-pointer text-sm min-h-10;
+    .pui-feedback-body summary,
+    .pui-feedback-destination {
+        @apply text-sm flex min-h-10 cursor-pointer items-center justify-between gap-3;
     }
     .pui-feedback-body summary::-webkit-details-marker {
         display: none;
@@ -79,35 +80,35 @@
         @apply rotate-180;
     }
     .pui-feedback-body small {
-        @apply block text-sm font-normal text-muted-foreground;
+        @apply text-sm text-muted-foreground block font-normal;
     }
     .pui-feedback-destination select {
-        @apply min-w-0 text-end cursor-pointer bg-surface text-foreground;
+        @apply bg-surface text-foreground min-w-0 cursor-pointer text-end;
     }
     .pui-feedback-context {
         @apply py-4;
     }
     .pui-feedback-body pre {
-        @apply whitespace-pre-wrap text-sm;
+        @apply text-sm whitespace-pre-wrap;
     }
     .pui-feedback-actions {
-        @apply grid w-full gap-stack-gap;
+        @apply gap-stack-gap grid w-full;
     }
     .pui-feedback-context small {
         @apply text-muted-foreground max-h-24 overflow-auto;
     }
     .pui-feedback-screenshot canvas {
-        @apply max-w-full max-h-48 w-auto h-auto justify-self-start touch-none cursor-crosshair rounded-surface-sm;
+        @apply rounded-surface-sm h-auto max-h-48 w-auto max-w-full cursor-crosshair touch-none justify-self-start;
     }
     .pui-feedback-picker {
-        @apply fixed inset-0 touch-none cursor-crosshair;
+        @apply fixed inset-0 cursor-crosshair touch-none;
         z-index: var(--z-overlay, 10000);
     }
     .pui-feedback-picker > div {
-        @apply absolute pointer-events-none ring-2 ring-primary bg-primary/10;
+        @apply ring-primary bg-primary/10 pointer-events-none absolute ring-2;
     }
     .pui-feedback-picker > p {
-        @apply absolute bottom-4 inset-x-4 mx-auto max-w-lg pui-popup-surface p-3;
+        @apply pui-popup-surface absolute inset-x-4 bottom-4 mx-auto max-w-lg p-3;
         overflow-wrap: anywhere;
     }
 }

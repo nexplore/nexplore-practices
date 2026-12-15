@@ -159,7 +159,7 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
     // (e.g. by the calendar picker, which configures the calendar in the flyout), see the `set...` methods below.
     readonly hideTodayButtonSignal = linkedSignal(() => this.hideTodayButton());
     readonly allowedViewModesSignal = linkedSignal<AllowedViewModesArray>(
-        () => this.allowedViewModes() || defaultViewModes,
+        () => this.allowedViewModes() || defaultViewModes
     );
     readonly hideWeekLabelsSignal = linkedSignal(() => this.hideWeekLabels());
     readonly disabledSignal = linkedSignal(() => this.disabled());
@@ -187,7 +187,7 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
             this.focusedDateSignal(),
             this.selectedDateSignal(),
             this._initialDateSignal(),
-            new Date(),
+            new Date()
         ) as Date | null | undefined;
         const fallbackDate = this._restrictDateToMinMax(candidate ?? new Date());
 
@@ -205,14 +205,14 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
         this._datePeriodService.movePrevPeriod(this.activeViewModeSignal(), {
             year: this._yearSignal(),
             month: this._monthSignal(),
-        }),
+        })
     );
 
     private readonly _nextPeriodSignal = computed(() =>
         this._datePeriodService.moveNextPeriod(this.activeViewModeSignal(), {
             year: this._yearSignal(),
             month: this._monthSignal(),
-        }),
+        })
     );
 
     private readonly _monthSignal = computed(() => this._periodSignal()?.month);
@@ -234,13 +234,13 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
         const vm = getSignalsFirstValue(
             (this._requestedViewModeSignal() ?? undefined) as CalendarViewMode | undefined,
             this._selectionModeSignal(),
-            this.allowedViewModesSignal()[0],
+            this.allowedViewModesSignal()[0]
         );
         return (vm ?? this.allowedViewModesSignal()[0]) as CalendarViewMode;
     });
 
     readonly ariaInitialDateLabelSignal = computed(() =>
-        this._datePeriodService.formatLong(this.activeViewModeSignal(), this._initialDateSignal()),
+        this._datePeriodService.formatLong(this.activeViewModeSignal(), this._initialDateSignal())
     );
 
     readonly dateForCurrentPeriodViewSignal = computed(() => new Date(this._yearSignal(), this._monthSignal(), 1));
@@ -314,13 +314,12 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
         () =>
             this._label('Practices.Labels_DatePicker_SelectedDate') +
             ': ' +
-            this._datePeriodService.formatLong(this.activeViewModeSignal(), this.focusedDateSignal()),
+            this._datePeriodService.formatLong(this.activeViewModeSignal(), this.focusedDateSignal())
     );
 
     readonly labeledByIdSignal = computed(() => this._getLabeledBy(this.idSignal()));
     readonly describedByIdSignal = computed(() => this._getDescribedBy(this.idSignal()));
     readonly valueLabelIdSignal = computed(() => this._getValueLabelBy(this.idSignal()));
-
 
     readonly ariaRole = input<'application' | 'dialog'>('application');
 
@@ -496,7 +495,7 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
             this._requestedViewModeSignal.set(nextView);
             const firstItemOfCurrentPeriod = this._datePeriodService.convertDateToFitPeriodType(
                 nextView,
-                new Date(this._yearSignal(), this._monthSignal()),
+                new Date(this._yearSignal(), this._monthSignal())
             );
             this.focusedDateSignal.set(firstItemOfCurrentPeriod);
             this._triggerFocusForCurrentDate();
@@ -599,7 +598,7 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
                 const isStartDateInsideCurrentPage = this._datePeriodService.dateMatchesPeriod(
                     this.activeViewModeSignal(),
                     startDate,
-                    this._periodSignal(),
+                    this._periodSignal()
                 );
 
                 newDate = isStartDateInsideCurrentPage ? startDate : this._getFirstDateOfCurrentPeriodPage();
@@ -610,7 +609,7 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
                 newDate = this._calendarKeyboardNavigation.navigateDateByKeyboard(
                     this.activeViewModeSignal(),
                     startDate,
-                    event,
+                    event
                 );
             }
 
@@ -637,14 +636,14 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
                     this.selectedDateSignal() ??
                     this._initialDateSignal() ??
                     this._getFirstDateOfCurrentPeriodPage() ??
-                    new Date(),
-            ),
+                    new Date()
+            )
         );
 
         const isStartDateInsideCurrentPage = this._datePeriodService.dateMatchesPeriod(
             this.activeViewModeSignal(),
             startDate,
-            this._periodSignal(),
+            this._periodSignal()
         );
 
         return isStartDateInsideCurrentPage ? startDate : this._getFirstDateOfCurrentPeriodPage();
@@ -660,12 +659,12 @@ export class PuiCalendarComponent implements FormValueControl<Date | null> {
         if (focused && newDate > focused) {
             this.ariaNotificationOutputSignal.set(
                 this._label('Practices.Labels_DatePicker_Max') +
-                    `: ${this._datePeriodService.format(this.activeViewModeSignal(), this._maxDateSignal())}`,
+                    `: ${this._datePeriodService.format(this.activeViewModeSignal(), this._maxDateSignal())}`
             );
         } else if (focused && newDate < focused) {
             this.ariaNotificationOutputSignal.set(
                 this._label('Practices.Labels_DatePicker_Min') +
-                    `: ${this._datePeriodService.format(this.activeViewModeSignal(), this._minDateSignal())}`,
+                    `: ${this._datePeriodService.format(this.activeViewModeSignal(), this._minDateSignal())}`
             );
         }
 

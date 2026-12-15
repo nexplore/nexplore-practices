@@ -1,6 +1,6 @@
 <pui-breadcrumb [useRouterConfig]="true" [alwaysShowHome]="true" />
 @if (canOpenSubRoute) {
-    <div class="grid gap-stack-gap pt-stack-gap">
+    <div class="gap-stack-gap pt-stack-gap grid">
         <p>
             <a [routerLink]="['sub1', 'sub2']">Open sub-route</a>
         </p>

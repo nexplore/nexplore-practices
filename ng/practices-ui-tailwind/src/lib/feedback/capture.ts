@@ -11,12 +11,12 @@ export function feedbackBounds(target?: Element | DOMRect) {
         left,
         top,
         Math.max(0, Math.min(innerWidth, rect.right) - left),
-        Math.max(0, Math.min(innerHeight, rect.bottom) - top),
+        Math.max(0, Math.min(innerHeight, rect.bottom) - top)
     );
 }
 export function feedbackWebp(canvas: HTMLCanvasElement) {
     return new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((blob) => resolve(blob?.type === 'image/webp' ? blob : null), 'image/webp', 0.92),
+        canvas.toBlob((blob) => resolve(blob?.type === 'image/webp' ? blob : null), 'image/webp', 0.92)
     );
 }
 type RegionTrack = MediaStreamTrack & { cropTo(target: unknown): Promise<void> };

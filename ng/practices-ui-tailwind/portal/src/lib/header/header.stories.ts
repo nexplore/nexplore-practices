@@ -4,9 +4,6 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 import { PuiContainerDirective, PuiIconComponent } from '@nexplore/practices-ui-tailwind';
 
-
-
-
 import { PuiShellComponent } from '../shell/shell.component';
 import { PuiHeaderLanguageMenuItemDirective } from './header-language-menu-item.directive';
 import { PuiHeaderLogoComponent } from './header-logo.component';
@@ -80,8 +77,6 @@ const meta: Meta<Args> = {
                 PuiHeaderMobileMenuItemDirective,
                 PuiHeaderServiceMenuItemDirective,
                 PuiIconComponent,
-
-
 
                 RouterTestingModule,
             ],

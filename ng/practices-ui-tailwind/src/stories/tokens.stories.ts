@@ -137,21 +137,21 @@ const RADIUS_TOKENS = [
         <div class="mb-4 flex gap-2">
             <button
                 type="button"
-                class="border-border bg-surface text-surface-foreground rounded-button border px-4 py-2 text-sm"
+                class="border-border bg-surface text-surface-foreground rounded-button text-sm border px-4 py-2"
                 (click)="mode.set('light')"
             >
                 Light
             </button>
             <button
                 type="button"
-                class="border-border bg-surface text-surface-foreground rounded-button border px-4 py-2 text-sm"
+                class="border-border bg-surface text-surface-foreground rounded-button text-sm border px-4 py-2"
                 (click)="mode.set('dark')"
             >
                 Dark
             </button>
             <button
                 type="button"
-                class="border-border bg-surface text-surface-foreground rounded-button border px-4 py-2 text-sm"
+                class="border-border bg-surface text-surface-foreground rounded-button text-sm border px-4 py-2"
                 (click)="mode.set('custom')"
             >
                 Custom CSS Vars
@@ -172,7 +172,7 @@ const RADIUS_TOKENS = [
             [style.--button-radius]="mode() === 'custom' ? '0.75rem' : null"
         >
             <section>
-                <h3 class="mb-3 text-lg font-medium">Semantic & Component Color Pairs</h3>
+                <h3 class="text-lg mb-3 font-medium">Semantic & Component Color Pairs</h3>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     @for (swatch of colorPairs; track swatch.name) {
                         <div
@@ -187,11 +187,11 @@ const RADIUS_TOKENS = [
             </section>
 
             <section>
-                <h3 class="mb-3 text-lg font-medium">Borders & Focus Ring</h3>
+                <h3 class="text-lg mb-3 font-medium">Borders & Focus Ring</h3>
                 <div class="grid grid-cols-3 gap-3 sm:grid-cols-6">
                     @for (b of borderTokens; track b.name) {
                         <div
-                            class="bg-surface text-surface-foreground rounded-surface-sm border-2 p-3 text-xs"
+                            class="bg-surface text-surface-foreground rounded-surface-sm text-xs border-2 p-3"
                             [class]="b.cls"
                         >
                             {{ b.name }}
@@ -201,7 +201,7 @@ const RADIUS_TOKENS = [
             </section>
 
             <section>
-                <h3 class="mb-3 text-lg font-medium">Typography Scale</h3>
+                <h3 class="text-lg mb-3 font-medium">Typography Scale</h3>
                 <div class="border-border bg-surface rounded-surface-sm space-y-1 border p-4">
                     <div class="text-h2">Heading H2 (text-h2)</div>
                     <div class="text-h4">Heading H4 (text-h4)</div>
@@ -215,11 +215,11 @@ const RADIUS_TOKENS = [
 
             <section class="grid gap-6 sm:grid-cols-2">
                 <div>
-                    <h3 class="mb-3 text-lg font-medium">Radius</h3>
+                    <h3 class="text-lg mb-3 font-medium">Radius</h3>
                     <div class="flex flex-wrap gap-3">
                         @for (r of radiusTokens; track r.name) {
                             <div
-                                class="border-border-strong bg-accent text-accent-foreground border px-4 py-3 text-xs"
+                                class="border-border-strong bg-accent text-accent-foreground text-xs border px-4 py-3"
                                 [class]="r.cls"
                             >
                                 {{ r.name }}
@@ -228,11 +228,11 @@ const RADIUS_TOKENS = [
                     </div>
                 </div>
                 <div>
-                    <h3 class="mb-3 text-lg font-medium">Shadows</h3>
+                    <h3 class="text-lg mb-3 font-medium">Shadows</h3>
                     <div class="flex flex-wrap gap-4">
                         @for (s of shadowTokens; track s.name) {
                             <div
-                                class="border-border bg-surface text-surface-foreground rounded-surface-sm border px-4 py-3 text-xs"
+                                class="border-border bg-surface text-surface-foreground rounded-surface-sm text-xs border px-4 py-3"
                                 [class]="s.cls"
                             >
                                 {{ s.name }}

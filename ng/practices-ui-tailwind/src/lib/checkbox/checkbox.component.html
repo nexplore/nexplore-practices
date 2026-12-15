@@ -9,7 +9,7 @@
         [for]="id"
     >
         <div
-            class="relative box-content inline-block size-choice"
+            class="size-choice relative box-content inline-block"
             [class.-ml-control-inset]="!inline()"
             [class.p-control-inset]="!inline()"
             [style.height.px]="size() ?? null"
@@ -32,12 +32,12 @@
                 [attr.tabindex]="tabIndex() ?? null"
             />
             <div
-                class="pointer-events-none absolute box-border inline-block size-choice rounded-choice peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
+                class="size-choice rounded-choice peer-focus-visible:outline-ring pointer-events-none absolute box-border inline-block peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
                 [style.height.px]="size() ?? null"
                 [style.width.px]="size() ?? null"
             >
                 <div
-                    class="absolute left-0 top-0 box-border h-full w-full rounded-choice border"
+                    class="rounded-choice absolute left-0 top-0 box-border h-full w-full border"
                     [class.border-destructive]="displayAsInvalid()"
                     [class.border-choice-border]="!displayAsInvalid()"
                     [class.bg-muted]="disabled()"

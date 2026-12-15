@@ -345,7 +345,7 @@ describe('custom feature contract', () => {
         const order = signal<string[]>(['city', 'age', 'name']);
         const REVERSE = defineTableFeature('reorder', ({ addColumnTransform }) => {
             addColumnTransform(COLUMN_STAGE.visibility - 50, (columns) =>
-                order().map((id) => columns.find((c) => c.id === id)!),
+                order().map((id) => columns.find((c) => c.id === id)!)
             );
             return { order };
         });

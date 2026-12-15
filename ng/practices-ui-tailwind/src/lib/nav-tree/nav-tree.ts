@@ -79,7 +79,7 @@ export class PuiNavTreeComponent {
             next = rows.findIndex((_, offset) =>
                 this.label(rows[(index + 1 + offset) % rows.length].node.label)
                     .toLowerCase()
-                    .startsWith(key.toLowerCase()),
+                    .startsWith(key.toLowerCase())
             );
             if (next >= 0) next = (index + 1 + next) % rows.length;
         } else return;

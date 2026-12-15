@@ -241,7 +241,7 @@
         .branch > small {
             display: flex;
             justify-content: start;
-            padding-inline: calc(1.75rem + var(--space-stack-gap)) .5rem;
+            padding-inline: calc(1.75rem + var(--space-stack-gap)) 0.5rem;
             border-radius: var(--nav-item-radius);
             font-weight: normal;
             white-space: normal;
@@ -249,7 +249,7 @@
             color: var(--foreground);
         }
         .branch > small {
-            margin-block: var(--space-stack-gap) .25rem;
+            margin-block: var(--space-stack-gap) 0.25rem;
             color: var(--muted-foreground);
         }
         .branch-heading:has([aria-pressed='true']),

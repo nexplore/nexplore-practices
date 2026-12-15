@@ -73,7 +73,7 @@ describe('PuiButtonDirective', () => {
         class HostComponent {
             resolve: () => void = () => void 0;
             readonly handler = jest.fn(
-                (_args: { value: number }) => new Promise<void>((resolve) => (this.resolve = resolve)),
+                (_args: { value: number }) => new Promise<void>((resolve) => (this.resolve = resolve))
             );
             readonly command = command.action((args: { value: number }) => this.handler(args));
             readonly args = signal({ value: 1 });

@@ -74,10 +74,10 @@ function excerpts(item: PuiDraft<Shortcut>): PuiDiff[] {
     host: { class: 'grid min-w-0 gap-stack-gap' },
     template: `
         @if (applied(); as links) {
-            <h2 class="m-0 text-lg" role="status">Shortcuts updated</h2>
+            <h2 class="text-lg m-0" role="status">Shortcuts updated</h2>
             @for (link of links; track link.route) {
                 <a
-                    class="flex min-h-touch-min items-center gap-stack-gap text-primary underline"
+                    class="min-h-touch-min gap-stack-gap text-primary flex items-center underline"
                     [routerLink]="link.route"
                 >
                     {{ link.label }}
@@ -88,11 +88,11 @@ function excerpts(item: PuiDraft<Shortcut>): PuiDiff[] {
             }
             <button puiButton class="justify-self-start" (click)="reset()">Reset example</button>
         } @else {
-            <p class="m-0 text-sm text-muted-foreground">
+            <p class="text-sm text-muted-foreground m-0">
                 Choose shortcuts for this local preview. Removals are off by default.
             </p>
             <pui-change-set heading="Guide shortcuts">
-                <span slot="summary" class="text-sm font-normal text-muted-foreground" role="status"
+                <span slot="summary" class="text-sm text-muted-foreground font-normal" role="status"
                     >{{ batch().selected().length }} of {{ rows().length }} selected</span
                 >
                 @for (row of rows(); track row.id) {
@@ -126,7 +126,7 @@ function excerpts(item: PuiDraft<Shortcut>): PuiDiff[] {
             [titleKey]="'Edit ' + (editor()?.id ?? 'shortcut')"
         >
             @if (editor(); as draft) {
-                <form class="grid gap-stack-gap" (submit)="$event.preventDefault(); update()">
+                <form class="gap-stack-gap grid" (submit)="$event.preventDefault(); update()">
                     <pui-form-field>
                         <label puiLabel>Shortcut title</label>
                         <input puiInput [formField]="draft.fields.label" />
@@ -154,12 +154,12 @@ export class BulkReviewDemo {
     readonly rows = computed(() =>
         this.batch()
             .items()
-            .map((item) => ({ ...item, changes: excerpts(item) })),
+            .map((item) => ({ ...item, changes: excerpts(item) }))
     );
     readonly removing = computed(() =>
         this.batch()
             .selected()
-            .some((item) => item.kind === 'remove'),
+            .some((item) => item.kind === 'remove')
     );
     readonly applied = signal<(Shortcut & { route: string })[] | null>(null);
     readonly editor = signal<ReturnType<BulkReviewDemo['openEditor']> | null>(null);
@@ -173,7 +173,7 @@ export class BulkReviewDemo {
                 pattern(path.label, /\S/, { message: 'Enter a shortcut title.' });
                 maxLength(path.label, 48, { message: 'Use at most 48 characters.' });
             },
-            { injector: this._injector },
+            { injector: this._injector }
         );
         return { id, session, fields: controls };
     }

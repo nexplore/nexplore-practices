@@ -1,10 +1,18 @@
-<div class="grid min-w-0 max-w-2xl gap-stack-gap pb-section-gap">
+<div class="gap-stack-gap pb-section-gap grid min-w-0 max-w-2xl">
     <pui-tabs routeParam="tab" [items]="items" [(selectedItemId)]="selected" ariaLabel="Example categories" />
     @for (item of items; track item.id) {
-        <section role="tabpanel" [id]="item.controls" [attr.aria-labelledby]="item.tabId" [hidden]="selected() !== item.id">
-            <div class="grid divide-border divide-y">
+        <section
+            role="tabpanel"
+            [id]="item.controls"
+            [attr.aria-labelledby]="item.tabId"
+            [hidden]="selected() !== item.id"
+        >
+            <div class="divide-border grid divide-y">
                 @for (link of item.links; track link.name) {
-                    <a [routerLink]="link.route" class="group flex min-h-touch-min items-center justify-between gap-stack-gap py-stack-gap no-underline">
+                    <a
+                        [routerLink]="link.route"
+                        class="min-h-touch-min gap-stack-gap py-stack-gap group flex items-center justify-between no-underline"
+                    >
                         <span class="grid gap-1">
                             <span class="font-semibold group-hover:underline">{{ link.name }}</span>
                             <span class="text-muted-foreground text-sm">{{ link.description }}</span>

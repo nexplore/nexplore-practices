@@ -116,7 +116,7 @@ import { CityServicesDemo } from './city-services-demo';
                 <app-wizard-demo [routeParam]="preview() ? undefined : 'step'" />
             }
             @case ('adaptive-sheet') {
-                <div class="grid max-w-xl gap-control-padding-x">
+                <div class="gap-control-padding-x grid max-w-xl">
                     <button puiButton class="justify-self-start" (click)="draft.set(note()); editor.open.set(true)">
                         Edit note
                     </button>
@@ -138,7 +138,7 @@ import { CityServicesDemo } from './city-services-demo';
                     class="[--sheet-drawer-width:28rem]"
                 >
                     <h2 slot="title" class="m-0">Edit note</h2>
-                    <div class="grid gap-control-padding-x">
+                    <div class="gap-control-padding-x grid">
                         <p class="text-sm text-muted-foreground">
                             {{ editor.resolvedSide() === 'bottom' ? 'Bottom sheet' : 'Side drawer' }} · Opened with
                             {{ editor.interaction() }}
@@ -152,11 +152,19 @@ import { CityServicesDemo } from './city-services-demo';
                         }
                     </div>
                     <button slot="actions" type="button" puiButton (click)="editor.open.set(false)">Cancel</button>
-                    <button slot="actions" type="button" puiButton variant="primary" (click)="note.set(draft()); editor.open.set(false)">Save note</button>
+                    <button
+                        slot="actions"
+                        type="button"
+                        puiButton
+                        variant="primary"
+                        (click)="note.set(draft()); editor.open.set(false)"
+                    >
+                        Save note
+                    </button>
                 </pui-sheet>
             }
             @case ('sheet') {
-                <div class="flex flex-wrap gap-y-stack-gap gap-x-action-gap">
+                <div class="gap-y-stack-gap gap-x-action-gap flex flex-wrap">
                     @for (edge of edges; track edge) {
                         <button puiButton (click)="sheet.open.set(true)">Open from {{ edge }}</button>
                         <pui-sheet #sheet [side]="edge" titleKey="Examples"
@@ -204,6 +212,6 @@ export class NavigationDemo {
             { id: 'tabs', label: 'Tabs', routerLink: '/tabs' },
             { id: 'timeline', label: 'Timeline', routerLink: '/timeline' },
         ],
-        { expanded: ['forms'] },
+        { expanded: ['forms'] }
     );
 }

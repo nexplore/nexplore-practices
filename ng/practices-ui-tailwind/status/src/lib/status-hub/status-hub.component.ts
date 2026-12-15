@@ -36,14 +36,7 @@ type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom'
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-status-hub',
     templateUrl: './status-hub.component.html',
-    imports: [
-        PuiStatusToastComponent,
-        PuiToastComponent,
-        PuiIconComponent,
-        NgTemplateOutlet,
-        PuiLabelPipe,
-        A11yModule,
-    ],
+    imports: [PuiStatusToastComponent, PuiToastComponent, PuiIconComponent, NgTemplateOutlet, PuiLabelPipe, A11yModule],
     host: { class: 'pui-status-hub' },
 })
 export class PuiStatusHubComponent {
@@ -89,7 +82,7 @@ export class PuiStatusHubComponent {
         computed(() => {
             const status = this._status();
             return status ? this._getProgressMessage(status) : null;
-        }),
+        })
     );
 
     /** `true` while busy without a progress message, delayed by `spinnerThrottleTimeMs` to prevent flickering of the spinner. */
@@ -107,9 +100,9 @@ export class PuiStatusHubComponent {
                 return this._statusHub
                     .getLatestStatusEventsWithConfig$(this._statusHub.config)
                     .pipe(debounceTime(this.alertThrottleTimeMs())); // Debounce to prevent extreme fast flickering
-            }),
+            })
         ),
-        { initialValue: [] as StatusEventExt[] },
+        { initialValue: [] as StatusEventExt[] }
     );
 
     constructor() {
@@ -129,15 +122,15 @@ export class PuiStatusHubComponent {
         return toSignal(
             toObservable(source).pipe(
                 switchMap((value, i) =>
-                    value && i > 0 ? of(value).pipe(delay(this.spinnerThrottleTimeMs())) : of(value),
-                ),
+                    value && i > 0 ? of(value).pipe(delay(this.spinnerThrottleTimeMs())) : of(value)
+                )
             ),
-            { initialValue: source() },
+            { initialValue: source() }
         );
     }
 
     private _getProgressMessage(
-        status: Pick<AggregatedStatusInfo, 'statusCategory'> & { progressMessage?: string | null },
+        status: Pick<AggregatedStatusInfo, 'statusCategory'> & { progressMessage?: string | null }
     ): string | null {
         if (status.progressMessage) {
             return status.progressMessage;

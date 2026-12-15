@@ -32,7 +32,9 @@ import { Feature, features, matchesFeature } from './features';
             <pui-icon name="menu" />
         </button>
         <pui-sheet side="start" titleKey="Browse collections" [(open)]="open">
-            <h2 slot="title" class="m-0"><button routerLink="/" (click)="open.set(false); home.emit()">Components</button></h2>
+            <h2 slot="title" class="m-0">
+                <button routerLink="/" (click)="open.set(false); home.emit()">Components</button>
+            </h2>
             <nav puiNavList aria-label="Feature navigation">
                 <input type="search" aria-label="Find a feature" placeholder="Find a feature" [formField]="search" />
                 @if (!term()) {
@@ -71,7 +73,7 @@ import { Feature, features, matchesFeature } from './features';
                                 <span
                                     >{{ item.name }}
                                     @if (item.parts?.length) {
-                                        <small class="block text-xs">{{ item.parts.join(' · ') }}</small>
+                                        <small class="text-xs block">{{ item.parts.join(' · ') }}</small>
                                     }
                                 </span>
                             </button>
@@ -152,6 +154,6 @@ export class GuideNavigationComponent {
                 name,
                 items: items.filter((item) => matchesFeature(item, this.term())),
             }))
-            .filter((section) => section.items.length),
+            .filter((section) => section.items.length)
     );
 }

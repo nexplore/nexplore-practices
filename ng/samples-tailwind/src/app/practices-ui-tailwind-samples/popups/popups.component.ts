@@ -40,17 +40,17 @@ export class AppPopupsComponent {
             timer(1000).pipe(
                 map(() => {
                     this._status.showSuccessMessage(
-                        `Additional message, passed in argument was ${args?.specialNumber}`,
+                        `Additional message, passed in argument was ${args?.specialNumber}`
                     );
                     return true;
-                }),
-            ),
-        ),
+                })
+            )
+        )
     );
 
     openConfirmDiscard = this._actionDialog.createShowCommand(
         PUI_DIALOG_PRESETS.confirmDiscardUnsavedChanges(true),
-        {},
+        {}
     );
 
     openModal(): void {
@@ -72,7 +72,7 @@ export class AppPopupsComponent {
                 data: { name: 'rubies' },
                 showArrowTips: true,
             },
-            this.flyoutButtonRef.nativeElement,
+            this.flyoutButtonRef.nativeElement
         );
     }
 
@@ -107,7 +107,7 @@ export class AppPopupsComponent {
 
         // Define a preset function (This is basically how the default `PUI_DIALOG_PRESETS` are defined)
         const customActionDialogPreset = <TResult>(
-            actions: PuiDialogActionMap<typeof customActionsTemplate, TResult>,
+            actions: PuiDialogActionMap<typeof customActionsTemplate, TResult>
         ): PuiActionDialogConfig<
             | typeof customActionsTemplate.THROW_ERROR
             | typeof customActionsTemplate.RETURN_SUCCESS
@@ -130,9 +130,9 @@ export class AppPopupsComponent {
                     timer(500).pipe(
                         map(() => {
                             throw new Error('Told you so, there you have your error!');
-                        }),
+                        })
                     ),
-            }),
+            })
         );
 
         if (result) {
@@ -145,7 +145,7 @@ export class AppPopupsComponent {
                 },
                 {
                     data: result,
-                },
+                }
             );
         }
     };

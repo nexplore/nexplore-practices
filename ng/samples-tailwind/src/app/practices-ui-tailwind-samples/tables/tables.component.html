@@ -1,9 +1,9 @@
 <pui-two-column-nav heading="On this page" [headingSelectors]="['h2[id]']">
-    <div class="flex min-w-0 flex-col gap-stack-gap">
+    <div class="gap-stack-gap flex min-w-0 flex-col">
         <h2 id="complete-example" class="m-0">Table with filters</h2>
         <pui-table-example></pui-table-example>
 
-        <h2 id="static-table" class="m-0 pt-section-gap">Static table</h2>
+        <h2 id="static-table" class="pt-section-gap m-0">Static table</h2>
 
         <pui-table [data]="staticRows" caption="Static table">
             <pui-column name="h1" label="H1" />
@@ -12,7 +12,7 @@
             <pui-column name="h4" label="H4" />
         </pui-table>
 
-        <h2 id="local-features" class="m-0 pt-section-gap">Local data: sorting, resizing, pinning, footer</h2>
+        <h2 id="local-features" class="pt-section-gap m-0">Local data: sorting, resizing, pinning, footer</h2>
 
         <pui-table
             [data]="localRows"
@@ -35,7 +35,7 @@
             <pui-table-pagination pageSize="5" />
         </pui-table>
 
-        <h2 id="table-with-viewsource" class="m-0 pt-section-gap">Table with ViewSource and row actions</h2>
+        <h2 id="table-with-viewsource" class="pt-section-gap m-0">Table with ViewSource and row actions</h2>
 
         <pui-table [puiTableViewSource]="tableSource1" [rowId]="rowId">
             <pui-column name="id" label="Id" />
@@ -43,7 +43,7 @@
             <pui-column name="created" label="Created" sortable>
                 <span *puiCell="let item of localRows">{{ item.created | date }}</span>
             </pui-column>
-            <span *puiRowActions="let item" class="flex gap-y-2 gap-x-action-gap">
+            <span *puiRowActions="let item" class="gap-x-action-gap flex gap-y-2">
                 <a puiButton size="small" href="https://be.ch" target="_blank">
                     <pui-icon name="chevron-right" class="mr-2 block h-3 w-3" />
                     be.ch
@@ -51,7 +51,7 @@
             </span>
         </pui-table>
 
-        <h2 id="table-selectable" class="m-0 pt-section-gap">Selectable table</h2>
+        <h2 id="table-selectable" class="pt-section-gap m-0">Selectable table</h2>
 
         <pui-table [puiTableViewSource]="tableSource2" [rowId]="rowId" puiSelection="single" [(selected)]="selected2">
             <pui-column name="id" label="Id" />
@@ -62,7 +62,7 @@
         </pui-table>
         <p class="text-muted-foreground text-sm">Selected: {{ selected2()[0]?.name ?? 'None' }}</p>
 
-        <h2 id="table-with-multiselect" class="m-0 pt-section-gap">Multi-select table (with paging)</h2>
+        <h2 id="table-with-multiselect" class="pt-section-gap m-0">Multi-select table (with paging)</h2>
 
         <pui-table
             [puiTableViewSource]="tableSource3"
@@ -81,7 +81,7 @@
         </pui-table>
         <p class="text-muted-foreground text-sm">{{ selected3().length }} items selected</p>
 
-        <h2 id="table-with-paging" class="m-0 pt-section-gap">Table with paging</h2>
+        <h2 id="table-with-paging" class="pt-section-gap m-0">Table with paging</h2>
 
         <pui-table [puiTableViewSource]="tableSource4" [rowId]="rowId">
             <pui-column name="id" label="Id" />
@@ -94,7 +94,7 @@
             </pui-table-pagination>
         </pui-table>
 
-        <h2 id="table-with-infinite-scroll" class="m-0 pt-section-gap">Table with infinite scroll</h2>
+        <h2 id="table-with-infinite-scroll" class="pt-section-gap m-0">Table with infinite scroll</h2>
 
         <pui-table [puiTableViewSource]="tableSource8" [rowId]="rowId" puiInfiniteScroll="10" puiRowHover>
             <pui-column name="id" label="Id" />

@@ -1,5 +1,5 @@
 @if (!isReadonly()) {
-    <div class="relative grid gap-stack-gap" [class.pt-3]="!hideGroupBorder()">
+    <div class="gap-stack-gap relative grid" [class.pt-3]="!hideGroupBorder()">
         <div
             [class.flex]="!hideGroupBorder()"
             [class.justify-between]="!hideGroupBorder()"
@@ -13,14 +13,14 @@
         >
             <fieldset class="min-w-0">
                 @if (!legendAsLabel()) {
-                    <legend class="block pb-stack-gap text-base font-medium">
+                    <legend class="pb-stack-gap block text-base font-medium">
                         <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
                         <span class="sr-only">{{ hint() }}</span>
                     </legend>
                 }
                 @if (legendAsLabel()) {
                     <legend
-                        class="text-xs absolute -top-5 left-6 translate-y-2 rounded-surface-sm bg-surface px-1 py-0.5"
+                        class="text-xs rounded-surface-sm bg-surface absolute -top-5 left-6 translate-y-2 px-1 py-0.5"
                         [class.text-destructive]="displayAsInvalid()"
                         [class.opacity-0]="hideGroupBorder()"
                     >
@@ -28,7 +28,7 @@
                     </legend>
                 }
                 <div
-                    class="flex flex-wrap gap-x-control-padding-x"
+                    class="gap-x-control-padding-x flex flex-wrap"
                     [class]="{
                         'flex-col': displayInline() === false,
                         'gap-y-stack-gap': displayInline() === false && gapVariant() === 'large',
@@ -46,7 +46,7 @@
             @if (!hideGroupBorder()) {
                 <div class="ml-2 flex" aria-hidden="true">
                     @if (displayAsInvalid()) {
-                        <pui-icon name="error" class="h-8 w-8 text-destructive" />
+                        <pui-icon name="error" class="text-destructive h-8 w-8" />
                     }
                     @if (isPending()) {
                         <pui-icon name="spinner" class="h-8 w-8" />
@@ -56,7 +56,7 @@
         </div>
         @if (!hideGroupBorder() && isOptional()) {
             <span
-                class="text-xs absolute top-3 right-control-padding-x -translate-y-1/2 rounded-field bg-surface px-1 py-0.5"
+                class="text-xs right-control-padding-x rounded-field bg-surface absolute top-3 -translate-y-1/2 px-1 py-0.5"
                 [class.text-destructive]="displayAsInvalid()"
                 aria-hidden="true"
             >

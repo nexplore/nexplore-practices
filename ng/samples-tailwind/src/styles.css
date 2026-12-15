@@ -26,17 +26,37 @@
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
 }
 :root:active-view-transition-type(selection)::view-transition-group(*),
 :root:active-view-transition-type(selection)::view-transition-old(*),
-:root:active-view-transition-type(selection)::view-transition-new(*) { animation: none; }
+:root:active-view-transition-type(selection)::view-transition-new(*) {
+    animation: none;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-    ::view-transition-old(root) { animation: 180ms ease-in both guide-exit; }
-    ::view-transition-new(root) { animation: 260ms ease-out both guide-enter; }
-    @keyframes guide-exit { to { transform: translateX(-2rem) scale(0.985); opacity: 0; } }
-    @keyframes guide-enter { from { transform: translateX(3rem); opacity: 0; } }
+    ::view-transition-old(root) {
+        animation: 180ms ease-in both guide-exit;
+    }
+    ::view-transition-new(root) {
+        animation: 260ms ease-out both guide-enter;
+    }
+    @keyframes guide-exit {
+        to {
+            transform: translateX(-2rem) scale(0.985);
+            opacity: 0;
+        }
+    }
+    @keyframes guide-enter {
+        from {
+            transform: translateX(3rem);
+            opacity: 0;
+        }
+    }
 }
 
 /* v3 default border color compatibility (single block) */

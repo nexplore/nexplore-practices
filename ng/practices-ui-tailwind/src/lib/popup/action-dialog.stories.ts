@@ -59,7 +59,7 @@ class LaunchComponent {
         signal<{ name: string; birthdate: Date | null }>({ name: '', birthdate: null }),
         (path) => {
             required(path.birthdate);
-        },
+        }
     );
 
     protected readonly formDialogCommand = this._actionDialog.createShowCommand<void>(() => ({
@@ -76,7 +76,7 @@ class LaunchComponent {
                 successMessage: (result) =>
                     result === true ? 'Successfully deleted the item!' : 'Nothing was deleted.',
             },
-        },
+        }
     );
 
     protected async confirmation() {

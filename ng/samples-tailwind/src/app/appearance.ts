@@ -21,14 +21,16 @@ export class Appearance {
         const system = window.matchMedia('(prefers-color-scheme: dark)');
         const dark = signal(system.matches);
         system.addEventListener('change', (event) => dark.set(event.matches));
-        const sheets = this.themes.filter((name) => name !== 'Classic').map((name) => {
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = `${name.toLowerCase()}.css`;
-            link.media = 'not all';
-            document.head.append(link);
-            return { name, link };
-        });
+        const sheets = this.themes
+            .filter((name) => name !== 'Classic')
+            .map((name) => {
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = `${name.toLowerCase()}.css`;
+                link.media = 'not all';
+                document.head.append(link);
+                return { name, link };
+            });
         effect(() => {
             const theme = this.theme();
             const mode = this.mode();

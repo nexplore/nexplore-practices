@@ -94,9 +94,7 @@ export class PuiTwoColumnNavComponent implements AfterViewInit {
 
     private loadHeadingElements() {
         this.headingElements = Array.from(
-            this.twoColumnLayout()
-                .leftColumnContent()
-                .nativeElement.querySelectorAll(this.headingSelectors().join(',')),
+            this.twoColumnLayout().leftColumnContent().nativeElement.querySelectorAll(this.headingSelectors().join(','))
         ) as HTMLHeadingElement[];
     }
 

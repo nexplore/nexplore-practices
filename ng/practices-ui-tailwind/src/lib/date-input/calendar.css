@@ -24,7 +24,7 @@
         @apply flex min-w-0 items-center justify-between gap-1;
     }
     .pui-calendar-toolbar-item {
-        @apply text-base inline-flex items-center justify-center rounded-button p-1 transition-colors duration-fast;
+        @apply rounded-button duration-fast inline-flex items-center justify-center p-1 text-base transition-colors;
     }
     .pui-calendar-toolbar-item[data-readonly='true'] {
         @apply cursor-default;
@@ -39,7 +39,7 @@
         @apply flex min-h-7 min-w-8 flex-1 justify-stretch;
     }
     .pui-calendar-item > [role='button'] {
-        @apply max-sm:text-h6 flex flex-auto items-center justify-center rounded-field leading-loose cursor-pointer transition-colors duration-fast focus-visible:-outline-offset-2;
+        @apply rounded-field duration-fast flex flex-auto cursor-pointer items-center justify-center leading-loose transition-colors focus-visible:-outline-offset-2 max-sm:text-h6;
     }
     .pui-calendar-item > [data-other-period] {
         @apply text-muted-foreground;

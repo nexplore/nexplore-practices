@@ -61,7 +61,9 @@ export class PuiTabsComponent {
             const items = this.items();
             const requested = this.route.value();
             if (requested !== undefined) {
-                const target = items.find((item) => item.id === requested && !item.disabled) ?? items.find((item) => !item.disabled);
+                const target =
+                    items.find((item) => item.id === requested && !item.disabled) ??
+                    items.find((item) => !item.disabled);
                 if (target) {
                     this.activate(target);
                     if (requested !== null && requested !== target.id) this.route.navigate(target.id, true);
@@ -118,9 +120,7 @@ export class PuiTabsComponent {
             return;
         }
 
-        const enabledIndices = items
-            .map((item, idx) => (item.disabled ? -1 : idx))
-            .filter((idx) => idx >= 0);
+        const enabledIndices = items.map((item, idx) => (item.disabled ? -1 : idx)).filter((idx) => idx >= 0);
 
         if (enabledIndices.length === 0) {
             return;

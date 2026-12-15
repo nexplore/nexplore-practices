@@ -1,4 +1,14 @@
-import { Directive, ElementRef, Renderer2, afterNextRender, computed, effect, inject, input, output } from '@angular/core';
+import {
+    Directive,
+    ElementRef,
+    Renderer2,
+    afterNextRender,
+    computed,
+    effect,
+    inject,
+    input,
+    output,
+} from '@angular/core';
 import { injectLabel } from '@nexplore/practices-ui-tailwind';
 
 import { applyLanguageAriaAttributes } from '../util/aria.utils';
@@ -26,9 +36,7 @@ export class PuiHeaderLanguageMenuItemDirective {
     private _renderer = inject(Renderer2);
     private readonly _label = injectLabel();
 
-    protected readonly ariaDescription = computed(() =>
-        this._label('Practices.Labels_Navigation_ChooseOtherLanguage'),
-    );
+    protected readonly ariaDescription = computed(() => this._label('Practices.Labels_Navigation_ChooseOtherLanguage'));
 
     /** The language code of this item, e.g. `de` */
     readonly language = input.required<string>();
@@ -60,7 +68,7 @@ export class PuiHeaderLanguageMenuItemDirective {
             this._renderer.insertBefore(
                 this._elementRef.nativeElement.parentElement,
                 span,
-                this._elementRef.nativeElement.nextElementSibling,
+                this._elementRef.nativeElement.nextElementSibling
             );
         }
     }

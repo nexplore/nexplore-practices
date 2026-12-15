@@ -1,9 +1,9 @@
-<p class="mb-section-gap max-w-prose text-muted-foreground">
+<p class="mb-section-gap text-muted-foreground max-w-prose">
     Design a conference badge. The preview follows the form as you type. Include a company to make its name required.
 </p>
-<div class="grid max-w-4xl grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] items-start gap-section-gap">
+<div class="gap-section-gap grid max-w-4xl grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] items-start">
     @if (!ready()) {
-        <form [formRoot]="fields" puiForm class="grid min-w-0 gap-stack-gap">
+        <form [formRoot]="fields" puiForm class="gap-stack-gap grid min-w-0">
             <pui-form-field>
                 <label puiLabel>Name on badge</label>
                 <input puiInput autocomplete="name" [formField]="fields.name" />
@@ -13,16 +13,16 @@
                 <label puiLabel>Company</label>
                 <input puiInput autocomplete="organization" [formField]="fields.company" />
             </pui-form-field>
-            <div class="flex flex-wrap gap-y-stack-gap gap-x-action-gap">
+            <div class="gap-y-stack-gap gap-x-action-gap flex flex-wrap">
                 <button puiButton type="submit" variant="primary">Create badge</button>
                 <button puiButton type="button" (click)="reset()">Reset</button>
             </div>
         </form>
     }
-    <section class="grid min-w-0 max-w-sm gap-stack-gap">
+    <section class="gap-stack-gap grid min-w-0 max-w-sm">
         <h2 class="text-sm text-muted-foreground" role="status">{{ ready() ? 'Badge ready' : 'Live preview' }}</h2>
-        <div class="overflow-hidden rounded-surface-md bg-surface text-center shadow-panel">
-            <div class="bg-accent p-3 font-medium text-accent-foreground">Design systems meetup</div>
+        <div class="rounded-surface-md bg-surface shadow-panel overflow-hidden text-center">
+            <div class="bg-accent text-accent-foreground p-3 font-medium">Design systems meetup</div>
             <div class="grid min-h-36 content-center gap-1 p-4 [overflow-wrap:anywhere]">
                 <strong class="text-2xl">{{ badge().name.trim() || 'Your name' }}</strong>
                 @if (badge().showCompany) {
@@ -31,7 +31,7 @@
             </div>
         </div>
         @if (ready()) {
-            <div class="flex flex-wrap gap-y-stack-gap gap-x-action-gap">
+            <div class="gap-y-stack-gap gap-x-action-gap flex flex-wrap">
                 <button puiButton (click)="ready.set(false)">Edit badge</button>
                 <button puiButton (click)="reset()">Start over</button>
             </div>

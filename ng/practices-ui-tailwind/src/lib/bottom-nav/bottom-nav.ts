@@ -17,11 +17,7 @@ import { PuiIconComponent } from '../icons/icon.component';
             <button type="button" (click)="more.open.set(true)" aria-haspopup="dialog">
                 <pui-icon name="more" />{{ label('Practices.Blocks_more') }}
             </button>
-            <pui-sheet
-                #more
-                side="bottom"
-                titleKey="Practices.Blocks_more"
-            >
+            <pui-sheet #more side="bottom" titleKey="Practices.Blocks_more">
                 @for (node of overflow(); track node.id) {
                     <a
                         [puiNavLink]="node"
@@ -40,7 +36,7 @@ export class PuiBottomNavComponent {
     readonly label = injectLabel();
     readonly core = input.required<NavigationCore>();
     readonly primary = computed(() =>
-        this.core().nodes().length > 5 ? this.core().nodes().slice(0, 4) : this.core().nodes(),
+        this.core().nodes().length > 5 ? this.core().nodes().slice(0, 4) : this.core().nodes()
     );
     readonly overflow = computed(() => this.core().nodes().slice(this.primary().length));
 }

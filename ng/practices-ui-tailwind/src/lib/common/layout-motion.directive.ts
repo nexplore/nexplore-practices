@@ -24,7 +24,7 @@ export class PuiLayoutMotionDirective {
                         if (!start || (start.left === left && start.top === top)) return;
                         const animation = child.animate(
                             [{ translate: `${start.left - left}px ${start.top - top}px` }, { translate: '0 0' }],
-                            { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                            { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
                         );
                         running.set(child, animation);
                         animation.onfinish = () => running.delete(child);

@@ -21,7 +21,7 @@ export class BreadcrumbComponent {
             setTimeout(() => {
                 // TODO: This setTimeout is required because `TitleService.updateTitle` would otherwise override the custom title
                 titleService.setTitle(
-                    `Overridden (with query param = ${router.routerState.snapshot.root.queryParams.someId})`,
+                    `Overridden (with query param = ${router.routerState.snapshot.root.queryParams.someId})`
                 );
             });
         }

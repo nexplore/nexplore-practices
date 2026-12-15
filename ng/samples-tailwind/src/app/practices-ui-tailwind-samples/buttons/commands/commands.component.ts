@@ -22,7 +22,7 @@ export class CommandsComponent {
             status: {
                 progressMessage: 'I have a custom message when saving...',
             },
-        },
+        }
     );
 
     deleteCommand = command.actionDelete(() => {
@@ -33,6 +33,6 @@ export class CommandsComponent {
         () => {
             return timer(4000);
         },
-        { status: { blocking: true } },
+        { status: { blocking: true } }
     );
 }

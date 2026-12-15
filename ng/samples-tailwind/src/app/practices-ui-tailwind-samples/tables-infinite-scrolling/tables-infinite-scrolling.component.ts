@@ -18,6 +18,6 @@ export class TablesInfiniteScrollingComponent {
             columns: ['id', 'name', 'created'],
         },
         (params) => tableSampleLoadFn(params, 300),
-        { take: 30 },
+        { take: 30 }
     );
 }

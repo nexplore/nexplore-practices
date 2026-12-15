@@ -99,7 +99,7 @@ export class PuiHideIfEmptyTextDirective {
             new CustomEvent(EMPTY_TEXT_EVENT, {
                 detail: { empty },
                 bubbles: true,
-            }),
+            })
         );
     }
 }

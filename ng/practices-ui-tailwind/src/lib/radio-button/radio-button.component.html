@@ -4,7 +4,7 @@
     [class.cursor-pointer]="!group.disabled()"
     [for]="inputId()"
 >
-    <div class="relative -ml-control-inset box-content inline-block size-choice p-control-inset">
+    <div class="-ml-control-inset size-choice p-control-inset relative box-content inline-block">
         <input
             class="peer absolute bottom-0 left-0 right-0 top-0 m-0 h-full w-full p-0 opacity-0"
             type="radio"
@@ -18,7 +18,7 @@
             [attr.aria-describedby]="group.groupName() + '-error'"
         />
         <div
-            class="pointer-events-none relative box-border inline-block size-choice rounded-full peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring peer-checked:[&_.check-target]:opacity-100"
+            class="size-choice peer-focus:outline-ring pointer-events-none relative box-border inline-block rounded-full peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-checked:[&_.check-target]:opacity-100"
         >
             <div
                 class="absolute left-0 top-0 box-border h-full w-full rounded-full border"
@@ -28,7 +28,7 @@
                 [class.opacity-50]="group.disabled()"
             ></div>
             <div
-                class="check-target absolute box-border rounded-full bg-choice-mark opacity-0 transition-all duration-150 ease-in-out"
+                class="check-target bg-choice-mark absolute box-border rounded-full opacity-0 transition-all duration-150 ease-in-out"
                 [class.!opacity-50]="group.disabled() && checked()"
             ></div>
         </div>
@@ -41,7 +41,7 @@
                     <p class="text-sm">{{ description() }}</p>
                 </pui-tooltip-button>
             } @else {
-                <span class="block text-xs">{{ description() }}</span>
+                <span class="text-xs block">{{ description() }}</span>
             }
         }
     </div>

@@ -36,12 +36,12 @@ describe('update-components schematic', () => {
         tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            tree,
+            tree
         );
         // Simulate packaged snapshot update (new content)
         tree.overwrite(
             '/schematics/add-component/files/src/lib/button/button.directive.ts',
-            'export const BTN = 2; // updated',
+            'export const BTN = 2; // updated'
         );
         // Run update-components selecting button
         tree = await runner.runSchematic('update-components', { names: 'button' }, tree);
@@ -59,7 +59,7 @@ describe('update-components schematic', () => {
         tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            tree,
+            tree
         );
         // Without modifying packaged snapshot run update
         tree = await runner.runSchematic('update-components', { names: 'button' }, tree);
@@ -77,19 +77,19 @@ describe('update-components schematic', () => {
         tree.create(stylesheet, "@import 'tailwindcss';");
         tree.create(
             '/angular.json',
-            JSON.stringify({ projects: { app: { targets: { build: { options: { styles: [stylesheet] } } } } } }),
+            JSON.stringify({ projects: { app: { targets: { build: { options: { styles: [stylesheet] } } } } } })
         );
         tree.overwrite(snapshot, 'export const css = "@reference \'../../styles.css\'; .button { color: red; }";');
         const installed = await runner.runSchematic('add-component', { names: 'button', dest: 'src/app/ui' }, tree);
         installed.overwrite(
             snapshot,
-            'export const css = "@reference \'../../styles.css\'; .button { color: blue; }";',
+            'export const css = "@reference \'../../styles.css\'; .button { color: blue; }";'
         );
 
         const updated = await runner.runSchematic('update-components', {}, installed);
 
         expect(updated.readContent('/src/app/ui/lib/button/button.directive.ts')).toContain(
-            "@reference '../../../../theme.css'; .button { color: blue; }",
+            "@reference '../../../../theme.css'; .button { color: blue; }"
         );
     });
 });

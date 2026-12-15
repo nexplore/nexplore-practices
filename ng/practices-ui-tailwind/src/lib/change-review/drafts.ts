@@ -44,7 +44,7 @@ export class PuiDraftBatch<T> {
                 if (closed || !this.items().includes(current)) throw new Error('Draft is no longer current');
                 const proposed = copy(model());
                 this._items.update((items) =>
-                    items.map((item) => (item === current ? { ...current, proposed } : item)),
+                    items.map((item) => (item === current ? { ...current, proposed } : item))
                 );
                 closed = true;
             },

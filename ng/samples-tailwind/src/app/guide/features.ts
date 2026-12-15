@@ -82,7 +82,7 @@ function section<const Name extends string>(
     group: string,
     rows: [Name, string, string?][],
     demo?: Feature['demo'],
-    family?: string,
+    family?: string
 ): (Feature & { name: Name })[] {
     return rows.map(([name, description, route]) => ({
         name,
@@ -112,7 +112,7 @@ export const catalog = [
             ['Step box', 'Label a step in a process.'],
             ['Teaser', 'Preview related content.'],
         ],
-        'layout',
+        'layout'
     ),
     ...section(
         'Actions',
@@ -123,7 +123,7 @@ export const catalog = [
             ['Arrow link', 'Link to another example.'],
             ['Tooltip', 'Reveal additional information.'],
         ],
-        'layout',
+        'layout'
     ),
     ...section(
         'Form controls',
@@ -134,7 +134,7 @@ export const catalog = [
             ['In-page search', 'Filter a list as you type.'],
         ],
         'controls',
-        'Text and numbers',
+        'Text and numbers'
     ),
     ...section(
         'Form controls',
@@ -145,7 +145,7 @@ export const catalog = [
             ['Select option', 'Show extra information in a combobox.'],
         ],
         'controls',
-        'Lists and search',
+        'Lists and search'
     ),
     ...section(
         'Form controls',
@@ -156,7 +156,7 @@ export const catalog = [
             ['Year input', 'Pick a year.'],
         ],
         'controls',
-        'Dates',
+        'Dates'
     ),
     ...section(
         'Form controls',
@@ -171,7 +171,7 @@ export const catalog = [
             ['Checkbox group', 'Group independent choices.'],
         ],
         'controls',
-        'Choices',
+        'Choices'
     ),
     ...section(
         'Form controls',
@@ -181,12 +181,12 @@ export const catalog = [
             ['Read-only label and value', 'Present a value without an editor.'],
         ],
         'controls',
-        'Files and field layout',
+        'Files and field layout'
     ),
     ...section(
         'Form concepts',
         [['Choosing a control', 'Compare selection patterns by list size, typical selection and task.']],
-        'controls',
+        'controls'
     ),
     ...section('Form concepts', [
         ['Signal Forms', 'Bind controls to fields in a signal model.', '/form-elements'],
@@ -226,7 +226,7 @@ export const catalog = [
             ['Two column navigation', 'Navigate between headings.'],
             ['Table of contents', 'Jump to a section of a document.'],
         ],
-        'navigation',
+        'navigation'
     ),
     ...section(
         'Desktop',
@@ -242,7 +242,7 @@ export const catalog = [
             ['Inline edit', 'Edit a value in place and cancel with Escape.'],
             ['Notification center', 'Review previous toasts and mark them as read.'],
         ],
-        'desktop',
+        'desktop'
     ),
     ...section(
         'Mobile',
@@ -256,7 +256,7 @@ export const catalog = [
             ['Swipe actions', 'Reveal actions without hiding keyboard access.'],
             ['Virtual list', 'Render the visible part of a long list.'],
         ],
-        'mobile',
+        'mobile'
     ),
     ...section('Other', [['Resource keys', 'See fallback text for missing translations.', '/misc']]),
 ];

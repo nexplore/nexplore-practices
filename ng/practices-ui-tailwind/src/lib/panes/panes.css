@@ -17,7 +17,7 @@
         min-block-size: 0;
     }
     .pui-pane-handle {
-        @apply flex items-center justify-center w-2 cursor-col-resize touch-none select-none bg-muted;
+        @apply bg-muted flex w-2 cursor-col-resize touch-none select-none items-center justify-center;
     }
     .pui-pane-handle[aria-orientation='horizontal'] {
         @apply h-2 w-full cursor-row-resize;

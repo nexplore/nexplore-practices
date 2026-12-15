@@ -28,7 +28,7 @@ export class PuiNavLinkDirective {
             ? null
             : node.routerLink && this.router
               ? this.router.serializeUrl(
-                    this.router.createUrlTree([node.routerLink], { queryParams: node.queryParams }),
+                    this.router.createUrlTree([node.routerLink], { queryParams: node.queryParams })
                 )
               : (node.href ?? node.routerLink ?? '#');
     }

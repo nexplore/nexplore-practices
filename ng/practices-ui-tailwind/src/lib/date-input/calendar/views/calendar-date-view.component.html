@@ -25,10 +25,7 @@
             [restrictSizeToCircle]="true"
         />
         @for (day of headers; track day) {
-            <div
-                class="flex min-w-8 flex-1 items-center justify-center"
-                [title]="day.long"
-            >
+            <div class="flex min-w-8 flex-1 items-center justify-center" [title]="day.long">
                 <span aria-hidden="true" class="text-center font-medium">{{ day.short }}</span>
                 <span class="sr-only">{{ day.long }}</span>
             </div>

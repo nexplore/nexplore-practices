@@ -12,39 +12,58 @@ import { PuiInputDirective } from '../lib/input/input.directive';
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     styleUrl: '../theme-nexplore.css',
-    imports: [PuiBadgeComponent, PuiButtonDirective, PuiFormFieldComponent, PuiLabelDirective, PuiInputDirective, FormField],
+    imports: [
+        PuiBadgeComponent,
+        PuiButtonDirective,
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiInputDirective,
+        FormField,
+    ],
     host: { class: 'pui-nexplore-story', '[attr.data-theme]': 'mode()' },
     template: `
         <main class="bg-background text-foreground mx-auto grid max-w-3xl gap-6 p-4 font-sans">
-            <nav class="flex flex-wrap gap-6 text-sm" aria-label="Theme sections">
+            <nav class="text-sm flex flex-wrap gap-6" aria-label="Theme sections">
                 <a href="#palette" class="border-ring border-b-4 pb-2">Palette</a>
                 <a href="#preview" class="text-link">Preview</a>
             </nav>
             <header id="palette" class="grid gap-2">
-                <h1 class="text-h2 m-0 font-semibold">Nexplore</h1>
+                <h1 class="font-semibold m-0 text-h2">Nexplore</h1>
                 <p class="text-lead m-0">Brand colours 2026</p>
             </header>
-            <ul class="m-0 grid list-none grid-cols-3 gap-2 p-0 text-sm sm:grid-cols-5">
+            <ul class="text-sm list-none m-0 grid grid-cols-3 gap-2 p-0 sm:grid-cols-5">
                 @for (swatch of palette; track swatch.name) {
                     <li class="grid gap-2">
-                        <span class="h-12 rounded-surface-sm" [style.background-color]="swatch.color"></span>{{ swatch.name }}
+                        <span class="rounded-surface-sm h-12" [style.background-color]="swatch.color"></span
+                        >{{ swatch.name }}
                     </li>
                 }
             </ul>
-            <section id="preview" class="bg-surface text-surface-foreground grid gap-4 rounded-surface-lg p-4">
-                <h2 class="text-h3 m-0 font-semibold">Release notes</h2>
-                <table class="w-full text-left text-sm">
-                    <thead><tr><th scope="col">Document</th><th scope="col">Status</th></tr></thead>
-                    <tbody><tr class="border-border border-y">
-                        <td class="py-3">{{ saved() }}</td>
-                        <td><pui-badge class="bg-(--primitive-secondary-400) text-(color:--primitive-neutral-0)">Draft</pui-badge></td>
-                    </tr></tbody>
+            <section id="preview" class="bg-surface text-surface-foreground rounded-surface-lg grid gap-4 p-4">
+                <h2 class="font-semibold m-0 text-h3">Release notes</h2>
+                <table class="text-sm w-full text-left">
+                    <thead>
+                        <tr>
+                            <th scope="col">Document</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-border border-y">
+                            <td class="py-3">{{ saved() }}</td>
+                            <td>
+                                <pui-badge class="bg-(--primitive-secondary-400) text-(color:--primitive-neutral-0)"
+                                    >Draft</pui-badge
+                                >
+                            </td>
+                        </tr>
+                    </tbody>
                 </table>
                 <pui-form-field [hideOptional]="true">
                     <label puiLabel>Document title</label>
                     <input puiInput [formField]="editor.title" />
                 </pui-form-field>
-                <div role="alert" class="bg-secondary-subtle rounded-surface-md p-3 text-sm">
+                <div role="alert" class="bg-secondary-subtle rounded-surface-md text-sm p-3">
                     {{ saved() === draft().title ? 'Only editors can see this draft.' : 'You have unsaved changes.' }}
                 </div>
                 <div class="flex flex-wrap gap-3">

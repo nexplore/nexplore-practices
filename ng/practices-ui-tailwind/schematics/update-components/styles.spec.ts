@@ -23,7 +23,7 @@ function seed(): UnitTestTree {
                     architect: { build: { options: { browser: 'src/main.ts', styles: ['src/styles.css'] } } },
                 },
             },
-        }),
+        })
     );
     host.create('/package.json', JSON.stringify({ dependencies: {}, devDependencies: {} }));
     host.create('/src/styles.css', '');
@@ -34,7 +34,7 @@ function seed(): UnitTestTree {
             version: 'v1',
             components: { button: { files: ['src/lib/button/button.ts'], deps: [] } },
             groups: {},
-        }),
+        })
     );
     host.create('/schematics/add-component/files/src/lib/button/button.ts', 'export const BTN = 1;');
     host.create(SNAPSHOT_THEME, '@theme {\n    --color-brand: red;\n}\n');

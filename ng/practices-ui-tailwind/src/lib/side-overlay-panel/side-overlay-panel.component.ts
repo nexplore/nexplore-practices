@@ -1,14 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkPortalOutlet, ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    ElementRef,
-    input,
-    output,
-    viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 

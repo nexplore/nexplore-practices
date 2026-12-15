@@ -56,9 +56,17 @@ type Experience = 'touch' | 'desktop' | 'top' | 'workpanes';
 function initialWorkspace(): WorkspaceLayout {
     const tab = (title: string) => ({ id: title, title });
     return {
-        kind: 'split', id: 'comparison', orientation: 'horizontal', ratio: 0.5,
+        kind: 'split',
+        id: 'comparison',
+        orientation: 'horizontal',
+        ratio: 0.5,
         first: { kind: 'tabs', id: 'reading', active: 'Select', tabs: [tab('Select'), tab('Radio buttons')] },
-        second: { kind: 'tabs', id: 'alternative', active: 'Combobox', tabs: [tab('Combobox'), tab('Multiselect combobox')] },
+        second: {
+            kind: 'tabs',
+            id: 'alternative',
+            active: 'Combobox',
+            tabs: [tab('Combobox'), tab('Multiselect combobox')],
+        },
     };
 }
 
@@ -108,12 +116,14 @@ class GuideSession {
         PuiCommandRegistry,
         PuiToastService,
         provideIcons({
-            keyboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg>',
+            keyboard:
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg>',
             bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7ZM10 20a2.5 2.5 0 0 0 4 0"/></svg>',
             guide: '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M0 100V45L31 7V65L38 58V25L61 0V54L68 47V22L100 0V63L65 100Z"/></svg>',
             data: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10v10"/></svg>',
             mobile: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
-            navigation: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"><path d="m3 10 18-7-7 18-3-8z"/></svg>',
+            navigation:
+                '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"><path d="m3 10 18-7-7 18-3-8z"/></svg>',
             bookmark:
                 '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5z"/></svg>',
             bookmarked:
@@ -133,7 +143,14 @@ export class GuideComponent {
     readonly example = computed<Feature | undefined>(() => {
         const path = this.router.lastSuccessfulNavigation()?.finalUrl?.root.children.primary?.segments[0]?.path;
         if (!path) return undefined;
-        return features.find((item) => item.route === `/${path}`) ?? { name: path, group: 'All', route: `/${path}`, description: '' };
+        return (
+            features.find((item) => item.route === `/${path}`) ?? {
+                name: path,
+                group: 'All',
+                route: `/${path}`,
+                description: '',
+            }
+        );
     });
     private readonly exampleTitle = viewChild<ElementRef<HTMLElement>>('exampleTitle');
     readonly appearance = inject(Appearance);
@@ -146,9 +163,11 @@ export class GuideComponent {
         { id: 'workpanes', name: 'Workpanes' },
         { id: 'touch', name: 'Touch' },
     ] as const;
-    readonly mode = signal<Experience>(this.layouts.find(layout => layout.id === this.root.dataset.layout)?.id ?? 'touch');
+    readonly mode = signal<Experience>(
+        this.layouts.find((layout) => layout.id === this.root.dataset.layout)?.id ?? 'touch'
+    );
     readonly touch = computed(() => this.mode() === 'touch');
-    readonly layoutName = computed(() => this.layouts.find(layout => layout.id === this.mode())?.name);
+    readonly layoutName = computed(() => this.layouts.find((layout) => layout.id === this.mode())?.name);
     readonly summaries = signal(true);
     private readonly session = inject(GuideSession);
     readonly cards = this.session.cards;
@@ -192,20 +211,25 @@ export class GuideComponent {
     readonly workspaceOpen = computed(() => this.workpanes() || (this.touch() && this.touchWorkspace()));
     readonly guide = new Map(Object.entries(guidance));
     readonly stacks = computed(() => tabStacks(this.workspace()));
-    readonly activeDocuments = computed(() => new Set(this.stacks().map(stack => stack.active)));
+    readonly activeDocuments = computed(() => new Set(this.stacks().map((stack) => stack.active)));
     readonly tabCount = computed(() => this.stacks().reduce((count, stack) => count + stack.tabs.length, 0));
     readonly pane = signal<string | undefined>('reading');
-    readonly sidebar = computed(() => this.groups.map(category => ({
-        category,
-        items: category === 'Saved' ? this.saved() : features.filter(item => category === 'All' || item.group === category),
-    })));
+    readonly sidebar = computed(() =>
+        this.groups.map((category) => ({
+            category,
+            items:
+                category === 'Saved'
+                    ? this.saved()
+                    : features.filter((item) => category === 'All' || item.group === category),
+        }))
+    );
     readonly expanded = linkedSignal(() => this.example()?.group ?? this.group());
     readonly counts = computed(() => new Map(this.sidebar().map(({ category, items }) => [category, items.length])));
     readonly sections = computed(() =>
         this.groups
             .slice(1, -1)
             .map((group) => ({ group, items: this.visible().filter((item) => item.group === group) }))
-            .filter((section) => section.items.length),
+            .filter((section) => section.items.length)
     );
     readonly notes = this.session.notes;
     readonly draft = signal('');
@@ -310,8 +334,8 @@ export class GuideComponent {
                           active: item.name,
                           tabs: stack ? node.tabs : [...node.tabs, { id: item.name, title: item.name }],
                       }
-                    : node,
-            ),
+                    : node
+            )
         );
     }
 }

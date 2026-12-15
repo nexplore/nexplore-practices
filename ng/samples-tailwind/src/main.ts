@@ -34,7 +34,8 @@ registerLocaleData(localeDECH);
 
 try {
     const layout = localStorage.getItem('guide-experience');
-    document.documentElement.dataset.layout = layout === 'desktop' || layout === 'top' || layout === 'workpanes' ? layout : 'touch';
+    document.documentElement.dataset.layout =
+        layout === 'desktop' || layout === 'top' || layout === 'workpanes' ? layout : 'touch';
 } catch {
     document.documentElement.dataset.layout = 'touch';
 }
@@ -55,7 +56,9 @@ class SampleRootComponent {
 bootstrapApplication(SampleRootComponent, {
     providers: [
         provideZonelessChangeDetection(),
-        provideAppInitializer(() => { inject(Appearance); }),
+        provideAppInitializer(() => {
+            inject(Appearance);
+        }),
         { provide: LOCALE_ID, useValue: 'de-ch' },
         provideAppInitializer(() => inject(TranslateService).use('de-ch')),
         provideConsoleLogging(),
@@ -68,12 +71,13 @@ bootstrapApplication(SampleRootComponent, {
                 onViewTransitionCreated: ({ transition, from, to }) => {
                     if (from.firstChild?.routeConfig === to.firstChild?.routeConfig) transition.types?.add('selection');
                 },
-            }),
+            })
         ),
         provideTranslateService(),
         provideTranslateLabels(),
         provideIcons({
-            feedback: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 3h10a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-1-3V7a4 4 0 0 1 4-4Z"/><path d="M8 9h8M8 13h5"/></svg>',
+            feedback:
+                '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 3h10a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-1-3V7a4 4 0 0 1 4-4Z"/><path d="M8 9h8M8 13h5"/></svg>',
         }),
         providePractices({
             rewriteResourceConfig: {

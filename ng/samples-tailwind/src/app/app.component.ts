@@ -72,7 +72,7 @@ export class AppComponent {
 
     currentLang$ = this._translateService.onLangChange.pipe(
         map((l) => l.lang),
-        startWith(this._translateService.currentLang),
+        startWith(this._translateService.currentLang)
     );
 
     // Without the debounce we will get a `ExpressionChangedAfterItHasBeenCheckedError`

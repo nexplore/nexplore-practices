@@ -26,12 +26,19 @@ const inline = read(single, 'index.html')
         return `<script type="module">${bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script>`;
     });
 writeFileSync(new URL('single.html', root), inline);
-const assets = new Map(readdirSync(hosted).filter(name => /\.(js|css)$/.test(name))
-    .map(name => [`/assets/${name}`, read(hosted, name)]));
+const assets = new Map(
+    readdirSync(hosted)
+        .filter((name) => /\.(js|css)$/.test(name))
+        .map((name) => [`/assets/${name}`, read(hosted, name)])
+);
 const views = { hosted: read(hosted, 'index.html'), single: inline };
 for (const [mode, html] of Object.entries(views)) {
     const files = mode === 'hosted' ? [html, ...assets.values()] : [html];
-    console.log(mode, files.reduce((sum, text) => sum + gzipSync(text).length, 0), 'bytes gzip');
+    console.log(
+        mode,
+        files.reduce((sum, text) => sum + gzipSync(text).length, 0),
+        'bytes gzip'
+    );
 }
 
 const handler = createMcpHandler(() => {
@@ -39,10 +46,17 @@ const handler = createMcpHandler(() => {
     for (const [mode, text] of Object.entries(views)) {
         const uri = `ui://packaging/${mode}.html`;
         const csp = mode === 'hosted' ? { resourceDomains: [origin], baseUriDomains: [origin] } : {};
-        registerAppTool(server, mode, {
-            description: `Open the ${mode} view`, inputSchema: z.object({}),
-            annotations: { readOnlyHint: true }, _meta: { ui: { resourceUri: uri } },
-        }, async () => ({ content: [{ type: 'text', text: `${mode} ready` }] }));
+        registerAppTool(
+            server,
+            mode,
+            {
+                description: `Open the ${mode} view`,
+                inputSchema: z.object({}),
+                annotations: { readOnlyHint: true },
+                _meta: { ui: { resourceUri: uri } },
+            },
+            async () => ({ content: [{ type: 'text', text: `${mode} ready` }] })
+        );
         registerAppResource(server, mode, uri, {}, async () => ({
             contents: [{ uri, text, mimeType: RESOURCE_MIME_TYPE, _meta: { ui: { csp } } }],
         }));
@@ -58,16 +72,25 @@ createServer(async (request, response) => {
         return response.writeHead(403).end();
     }
     response.setHeader('Access-Control-Allow-Origin', allowed);
-    if (asset) return response.writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/css' }).end(asset);
+    if (asset)
+        return response
+            .writeHead(200, { 'Content-Type': path.endsWith('.js') ? 'text/javascript' : 'text/css' })
+            .end(asset);
     if (path !== '/mcp') return response.writeHead(404).end();
-    if (request.method === 'OPTIONS') return response.writeHead(204, {
-        'Access-Control-Allow-Methods': 'POST',
-        'Access-Control-Allow-Headers': 'Content-Type, MCP-Protocol-Version, MCP-Session-Id, MCP-Method, MCP-Name',
-    }).end();
+    if (request.method === 'OPTIONS')
+        return response
+            .writeHead(204, {
+                'Access-Control-Allow-Methods': 'POST',
+                'Access-Control-Allow-Headers':
+                    'Content-Type, MCP-Protocol-Version, MCP-Session-Id, MCP-Method, MCP-Name',
+            })
+            .end();
     if (request.method !== 'POST') return response.writeHead(405).end();
     try {
         const body = await new Response(request).text();
-        const result = await handler.fetch(new Request(origin + path, { method: 'POST', headers: request.headers, body }));
+        const result = await handler.fetch(
+            new Request(origin + path, { method: 'POST', headers: request.headers, body })
+        );
         response.writeHead(result.status, Object.fromEntries(result.headers)).end(await result.text());
     } catch (error) {
         console.error(error);

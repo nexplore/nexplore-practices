@@ -25,7 +25,7 @@
                 [ngClass]="{
                     'border-red': (displayAsInvalid$ | async),
                     'border-dark-gray': !(displayAsInvalid$ | async),
-                    'bg-light-gray opacity-50': (disabled$ | async)
+                    'bg-light-gray opacity-50': (disabled$ | async),
                 }"
             ></div>
             <div
@@ -36,14 +36,14 @@
     </div>
     <div>
         {{ label }}
-        @if(description) {
-            @if(descriptionAsTooltip) {
+        @if (description) {
+            @if (descriptionAsTooltip) {
                 <puibe-tooltip-button class="ml-1">
                     <p class="text-small">{{ description }}</p>
                 </puibe-tooltip-button>
             } @else {
-                <span class="text-very-small block">{{ description }}</span>
-            } 
+                <span class="block text-very-small">{{ description }}</span>
+            }
         }
     </div>
 </label>

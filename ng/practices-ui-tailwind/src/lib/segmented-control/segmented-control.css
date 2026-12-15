@@ -1,6 +1,6 @@
 @layer components {
     .pui-segmented-control {
         inline-size: fit-content;
-        @apply inline-flex max-w-full flex-wrap gap-1 rounded-button bg-muted p-1;
+        @apply rounded-button bg-muted inline-flex max-w-full flex-wrap gap-1 p-1;
     }
 }

@@ -60,7 +60,7 @@ function seed(opts: SeedOptions = {}): UnitTestTree {
             version: '0.0.0',
             dependencies: {},
             devDependencies: opts.devDependencies ?? {},
-        }),
+        })
     );
     host.create('/src/main.ts', MAIN_TS);
     host.create('/src/app/app.config.ts', APP_CONFIG);
@@ -88,12 +88,12 @@ function seedSnapshot(host: HostTree) {
             },
             groups: {},
             externalDependencyVersions: {},
-        }),
+        })
     );
     host.create('/schematics/add-component/files/src/lib/shell/shell.ts', 'export const SHELL = 1;');
     host.create(
         '/schematics/add-component/files/src/lib/providers/practices-tailwind.providers.ts',
-        'export function providePracticesTailwind() { return []; }',
+        'export function providePracticesTailwind() { return []; }'
     );
     host.create('/schematics/add-component/files/src/theme.css', '@theme { --color-brand: red; }');
     host.create('/schematics/add-component/files/src/theme-nexplore.css', '@theme { --color-brand: blue; }');
@@ -115,11 +115,15 @@ describe('ng-add schematic', () => {
         const direct = await runner.runSchematic('add-shell', { shell }, seed());
         const viaSetup = await runner.runSchematic('ng-add', { shell, skipProvider: true }, seed());
         const file = '/src/app/app-shell.ts';
-        expect(direct.readText(file)).toContain(shell === 'sidebar' ? '<pui-sidebar-shell>' : '<pui-topnav-shell #shell>');
+        expect(direct.readText(file)).toContain(
+            shell === 'sidebar' ? '<pui-sidebar-shell>' : '<pui-topnav-shell #shell>'
+        );
         if (shell === 'topnav') expect(direct.readText(file)).toContain('[vertical]="shell.core.compact()"');
         expect(viaSetup.readText(file)).toEqual(direct.readText(file));
-        const rerun = await runner.runSchematic('add-shell', {shell}, viaSetup);
-        expect(rerun.readText('/src/styles.css').match(/@nexplore\/practices-ui-tailwind\/shells\.css/g)).toHaveLength(1);
+        const rerun = await runner.runSchematic('add-shell', { shell }, viaSetup);
+        expect(rerun.readText('/src/styles.css').match(/@nexplore\/practices-ui-tailwind\/shells\.css/g)).toHaveLength(
+            1
+        );
         direct.overwrite(file, 'custom shell');
         await expect(runner.runSchematic('add-shell', { shell }, direct)).rejects.toThrow(/app-shell/);
     });
@@ -163,7 +167,7 @@ describe('ng-add schematic', () => {
                 {},
                 seed({
                     devDependencies: { tailwindcss: '^4.2.0', '@tailwindcss/postcss': '^4.2.0', postcss: '^8.5.6' },
-                }),
+                })
             );
 
             expect(readJson(tree, '/package.json').devDependencies.tailwindcss).toBe('^4.2.0');
@@ -208,7 +212,7 @@ describe('ng-add schematic', () => {
                         '/src/styles.css':
                             '@import "tailwindcss";\n@import "./practices-ui-tailwind/theme.css";\n@source "./practices-ui-tailwind";\nbody { margin: 0; }\n',
                     },
-                }),
+                })
             );
 
             const styles = tree.readContent('/src/styles.css');
@@ -222,7 +226,7 @@ describe('ng-add schematic', () => {
             const tree = await runner.runSchematic('ng-add', { theme: 'theme-nexplore.css' }, seed());
 
             expect(tree.readContent('/src/styles.css')).toContain(
-                "@import './practices-ui-tailwind/theme-nexplore.css';",
+                "@import './practices-ui-tailwind/theme-nexplore.css';"
             );
             expect(tree.exists('/src/practices-ui-tailwind/theme-nexplore.css')).toBe(true);
             // A theme variant only overrides tokens; it imports the default theme
@@ -244,7 +248,7 @@ describe('ng-add schematic', () => {
             const tree = await runner.runSchematic(
                 'ng-add',
                 {},
-                seed({ postcss: { plugins: { '@tailwindcss/postcss': { optimize: false } } } }),
+                seed({ postcss: { plugins: { '@tailwindcss/postcss': { optimize: false } } } })
             );
 
             expect(readJson(tree, '/.postcssrc.json')).toEqual({
@@ -319,7 +323,7 @@ describe('ng-add schematic', () => {
             const tree = await runner.runSchematic('ng-add', {}, sassApp());
 
             expect(readJson(tree, '/.practices-ui/schematics.hashdb.json').globalStylesEntry).toBe(
-                '/src/practices-ui-tailwind/styles.css',
+                '/src/practices-ui-tailwind/styles.css'
             );
         });
 
@@ -328,7 +332,7 @@ describe('ng-add schematic', () => {
             const second = await runner.runSchematic('ng-add', {}, first);
 
             expect(second.readContent('/src/practices-ui-tailwind/styles.css')).toBe(
-                first.readContent('/src/practices-ui-tailwind/styles.css'),
+                first.readContent('/src/practices-ui-tailwind/styles.css')
             );
             expect(readJson(second, '/angular.json').projects.app.architect.build.options.styles).toEqual([
                 'src/practices-ui-tailwind/styles.css',
@@ -371,7 +375,7 @@ describe('ng-add schematic', () => {
             const original = app.readContent('/src/app/app.config.ts');
             app.overwrite(
                 '/src/app/app.config.ts',
-                original.replace('providers: [', 'providers: [providePractices({}), '),
+                original.replace('providers: [', 'providers: [providePractices({}), ')
             );
             const first = await runner.runSchematic('ng-add', {}, app);
             const second = await runner.runSchematic('ng-add', {}, first);
@@ -438,7 +442,7 @@ describe('ng-add schematic', () => {
                         shop: appProject('projects/shop', ['projects/shop/src/styles.scss']),
                         lib: { projectType: 'library', root: 'projects/lib', sourceRoot: 'projects/lib/src' },
                     },
-                }),
+                })
             );
             host.create('/package.json', JSON.stringify({ name: 'ws', dependencies: {}, devDependencies: {} }));
             for (const name of ['admin', 'shop']) {
@@ -460,7 +464,7 @@ describe('ng-add schematic', () => {
 
             expect(tree.exists('/projects/shop/src/practices-ui-tailwind/theme.css')).toBe(true);
             expect(tree.readContent('/projects/shop/src/practices-ui-tailwind/styles.css')).toContain(
-                "@import 'tailwindcss';",
+                "@import 'tailwindcss';"
             );
             expect(readJson(tree, '/angular.json').projects.shop.architect.build.options.styles).toEqual([
                 'projects/shop/src/practices-ui-tailwind/styles.css',
@@ -471,7 +475,7 @@ describe('ng-add schematic', () => {
             expect(tree.readContent('/projects/admin/src/styles.css')).toBe('');
             expect(tree.readContent('/projects/admin/src/app/app.config.ts')).toBe(APP_CONFIG);
             expect(readJson(tree, '/.practices-ui/shop.hashdb.json').dest).toBe(
-                'projects/shop/src/practices-ui-tailwind',
+                'projects/shop/src/practices-ui-tailwind'
             );
             expect(tree.exists('/.practices-ui/schematics.hashdb.json')).toBe(false);
         });
@@ -482,16 +486,16 @@ describe('ng-add schematic', () => {
 
             expect(both.readContent('/projects/admin/src/styles.css')).toContain("@source './practices-ui-tailwind';");
             expect(readJson(both, '/.practices-ui/admin.hashdb.json').dest).toBe(
-                'projects/admin/src/practices-ui-tailwind',
+                'projects/admin/src/practices-ui-tailwind'
             );
             expect(readJson(both, '/.practices-ui/shop.hashdb.json').dest).toBe(
-                'projects/shop/src/practices-ui-tailwind',
+                'projects/shop/src/practices-ui-tailwind'
             );
         });
 
         it('rejects a library project', async () => {
             await expect(runner.runSchematic('ng-add', { project: 'lib' }, multiAppWorkspace())).rejects.toThrow(
-                /Unknown application: lib/,
+                /Unknown application: lib/
             );
         });
     });

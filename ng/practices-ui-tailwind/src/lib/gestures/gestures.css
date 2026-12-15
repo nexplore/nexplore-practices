@@ -7,10 +7,10 @@
         touch-action: pan-x pan-up pinch-zoom;
     }
     .pui-refresh-indicator {
-        @apply sticky top-0 block text-center bg-surface;
+        @apply bg-surface sticky top-0 block text-center;
     }
     .pui-swipe-actions {
-        @apply relative isolate overflow-clip select-none;
+        @apply relative isolate select-none overflow-clip;
         touch-action: pan-y pinch-zoom;
     }
     .pui-swipe-actions[data-drag] > :not(.pui-swipe-action) {
@@ -23,10 +23,11 @@
         @apply inline-flex shrink-0;
     }
     .pui-swipe-action > [data-part='toggle'] {
-        @apply grid place-items-center rounded-button hover:bg-muted;
+        @apply rounded-button hover:bg-muted grid place-items-center;
     }
-    .pui-swipe-action > [data-part='hint'], .pui-swipe-action > [data-part='tray'] {
-        @apply absolute inset-y-0 start-0 flex items-center gap-2 bg-primary text-primary-foreground text-sm font-medium;
+    .pui-swipe-action > [data-part='hint'],
+    .pui-swipe-action > [data-part='tray'] {
+        @apply bg-primary text-primary-foreground text-sm absolute inset-y-0 start-0 flex items-center gap-2 font-medium;
     }
     .pui-swipe-action > [data-part='hint'] {
         @apply justify-center overflow-hidden whitespace-nowrap;
@@ -43,10 +44,10 @@
         padding-inline-end: calc(var(--size-touch-min) + 1rem);
     }
     .pui-swipe-action > [data-part='tray'] button {
-        @apply shrink-0 rounded-button px-4 bg-surface text-foreground hover:bg-muted;
+        @apply rounded-button bg-surface text-foreground hover:bg-muted shrink-0 px-4;
     }
     .pui-swipe-actions[data-reveal='all'] .pui-swipe-action > [aria-expanded='true'] {
-        @apply absolute end-2 top-1/2 -translate-y-1/2 z-1 bg-primary text-primary-foreground hover:bg-primary-hover;
+        @apply z-1 bg-primary text-primary-foreground hover:bg-primary-hover absolute end-2 top-1/2 -translate-y-1/2;
     }
     .pui-swipe-actions:is([data-reveal='leading'], [data-reveal='trailing']):has(.pui-swipe-action) {
         --tray-size: min(38%, 7rem);
@@ -59,14 +60,14 @@
         padding-inline-end: calc(var(--tray-size) + var(--space-stack-gap));
     }
     .pui-swipe-actions:not([data-reveal='all']) .pui-swipe-action > [data-part='tray'] {
-        @apply p-0 end-auto;
+        @apply end-auto p-0;
         inline-size: var(--tray-size);
     }
     .pui-swipe-actions[data-reveal='trailing'] .pui-swipe-action > [data-part='tray'] {
         inset-inline: auto 0;
     }
     .pui-swipe-actions:not([data-reveal='all']) .pui-swipe-action > [data-part='tray'] button {
-        @apply size-full rounded-none bg-primary text-primary-foreground px-1 hover:bg-primary-hover;
+        @apply bg-primary text-primary-foreground hover:bg-primary-hover size-full rounded-none px-1;
         overflow-wrap: anywhere;
     }
     .pui-swipe-action button,

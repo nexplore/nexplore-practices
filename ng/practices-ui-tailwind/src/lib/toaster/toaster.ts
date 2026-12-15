@@ -37,7 +37,7 @@ export class PuiToastService {
         if (duration > 0)
             this.timers.set(
                 toast.id,
-                setTimeout(() => this.dismiss(toast.id), duration),
+                setTimeout(() => this.dismiss(toast.id), duration)
             );
     }
     dismiss(id: number) {
@@ -66,7 +66,11 @@ export class PuiToastService {
             @if (item.action; as action) {
                 <button type="button" (click)="service.act(item)">{{ label(action.label) }}</button>
             }
-            <button type="button" [attr.aria-label]="label('Practices.Blocks_close')" (click)="service.dismiss(item.id)">
+            <button
+                type="button"
+                [attr.aria-label]="label('Practices.Blocks_close')"
+                (click)="service.dismiss(item.id)"
+            >
                 <pui-icon name="close" />
             </button>
         </section>

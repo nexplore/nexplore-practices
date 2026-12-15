@@ -25,7 +25,7 @@ it('filters nested destinations reactively and matches path segments', () => {
             { path: 'read', children: [{ path: 'more' }] },
             { path: 'alias', redirectTo: 'read' },
         ]),
-        { visible: (node) => node.id === '/read' || allowed, match: 'prefix' },
+        { visible: (node) => node.id === '/read' || allowed, match: 'prefix' }
     );
     expect(core.nodes()[0].children).toHaveLength(0);
     allowed.set(true);

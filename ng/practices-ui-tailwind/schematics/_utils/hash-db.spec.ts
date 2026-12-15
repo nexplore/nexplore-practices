@@ -13,8 +13,8 @@ describe('isSameContent', () => {
         expect(
             isSameContent(
                 '<div class="a b"><span>{{x}}</span></div>',
-                '<div class="a b">\n    <span>{{ x }}</span>\n</div>\n',
-            ),
+                '<div class="a b">\n    <span>{{ x }}</span>\n</div>\n'
+            )
         ).toBe(true);
     });
 
