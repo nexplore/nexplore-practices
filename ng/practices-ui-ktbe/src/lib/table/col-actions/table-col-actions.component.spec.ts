@@ -18,7 +18,7 @@ class HostComponent {
 describe('PuibeTableColActionsComponent', () => {
     // It used to inject DestroyService without providing it, so it failed with NG0201 outside of a component providing it
     // (e.g. puibe-table).
-    it('can be created outside of puibe-table and cleans up when destroyed', () => {
+    it('can be created and destroyed outside of puibe-table', () => {
         const fixture = TestBed.createComponent(HostComponent);
 
         expect(() => fixture.detectChanges()).not.toThrow();
