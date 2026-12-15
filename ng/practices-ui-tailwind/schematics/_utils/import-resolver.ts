@@ -20,7 +20,7 @@ export function parseSpecifier(
     spec: string,
     importerOriginalAbs: string,
     ctx: ImportResolutionContext,
-    pkgName: string,
+    pkgName: string
 ): ParsedImportSpecifier {
     if (spec.startsWith('.')) {
         const importerDir = path.posix.dirname(importerOriginalAbs);
@@ -39,7 +39,7 @@ export function parseSpecifier(
 
 export function classifyOriginal(
     originalAbs: string,
-    ctx: ImportResolutionContext,
+    ctx: ImportResolutionContext
 ): { kind: 'component' | 'shared'; componentName?: string } {
     // Component names are taken as immediate directory names under src/lib/<component>
     if (originalAbs.startsWith(ctx.libRoot + '/')) {
@@ -65,7 +65,7 @@ export function resolveAndRewriteImport(
     importerNewAbs: string,
     spec: string,
     ctx: ImportResolutionContext,
-    pkgName: string,
+    pkgName: string
 ): string | null {
     const parsed = parseSpecifier(spec, importerOriginalAbs, ctx, pkgName);
     if (parsed.type === 'external') return null;

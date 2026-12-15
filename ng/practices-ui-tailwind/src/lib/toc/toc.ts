@@ -36,7 +36,7 @@ export class PuiScrollSpyDirective {
                     const first = headings.find((item) => visible.has(item));
                     if (first) this.active.set(first.id);
                 },
-                { rootMargin: '0% 0% -40% 0%' },
+                { rootMargin: '0% 0% -40% 0%' }
             );
             headings.forEach((item) => observer.observe(item));
             cleanup(() => observer.disconnect());

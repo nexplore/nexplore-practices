@@ -68,7 +68,8 @@ describe('PUI_LABELS & provideLabels', () => {
         @Component({
             changeDetection: ChangeDetectionStrategy.OnPush,
             imports: [PuiLabelPipe, ChildComponent],
-            template: `<span id="root-save">{{ 'Practices.Labels_Save' | puiLabel }}</span><test-child />`,
+            template: `<span id="root-save">{{ 'Practices.Labels_Save' | puiLabel }}</span
+                ><test-child />`,
         })
         class RootComponent {}
 

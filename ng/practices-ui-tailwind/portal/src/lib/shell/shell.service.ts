@@ -50,7 +50,10 @@ export class PuiShellService {
         } else if (typeof options === 'object') {
             if ('routerLink' in options) {
                 const url = routerLinkToString(options.routerLink);
-                config = { ...options, routePath: this.routes.getRoutesForUrl(url, options.routerConfig ?? routerConfig) };
+                config = {
+                    ...options,
+                    routePath: this.routes.getRoutesForUrl(url, options.routerConfig ?? routerConfig),
+                };
             } else if ('routePath' in options) {
                 config = options as RequestOpenRouteInSideMenuConfig;
             }

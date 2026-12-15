@@ -2,14 +2,16 @@
     #panel
     cdkTrapFocus
     cdkTrapFocusAutoCapture="true"
-    class="relative flex h-full w-full flex-col bg-surface shadow-sidepane"
+    class="bg-surface relative flex h-full w-full flex-col shadow-sidepane"
     animate.enter="pui-side-overlay-panel-enter"
     role="dialog"
     aria-modal="true"
     aria-labelledby="panelTitle"
 >
-    <h2 id="panelTitle" class="m-0 p-6 pe-16 wrap-anywhere outline-hidden" tabindex="-1" cdkFocusInitial>{{ title() }}</h2>
-    <div class="scrollbar-gutter-stable flex-1 overflow-auto p-6">
+    <h2 id="panelTitle" class="wrap-anywhere outline-hidden m-0 p-6 pe-16" tabindex="-1" cdkFocusInitial>
+        {{ title() }}
+    </h2>
+    <div class="flex-1 overflow-auto p-6 scrollbar-gutter-stable">
         <ng-template [cdkPortalOutlet]="portal()" />
     </div>
     <button
@@ -18,6 +20,6 @@
         [attr.aria-label]="'Practices.Labels_Dialog_Close' | puiLabel"
         (click)="close()"
     >
-        <pui-icon name="close" class="h-4 w-4 text-surface-foreground" />
+        <pui-icon name="close" class="text-surface-foreground h-4 w-4" />
     </button>
 </div>

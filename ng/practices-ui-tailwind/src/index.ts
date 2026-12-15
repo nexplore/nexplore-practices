@@ -124,7 +124,6 @@ export * from './lib/popup/modal.service';
 export { PUI_MODAL_CONFIG } from './lib/popup/types';
 export * from './lib/side-overlay-panel/side-overlay-panel.service';
 
-
 export * from './lib/router-util.service';
 
 export * from './lib/providers/practices-tailwind.providers';

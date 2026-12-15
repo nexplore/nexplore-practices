@@ -73,7 +73,7 @@ export function readLibraryPackageJson(): LibraryPackageJson {
 export function resolveExternalDependencyVersion(
     manifest: ComponentManifest,
     dep: string,
-    libraryPackageJson: LibraryPackageJson = readLibraryPackageJson(),
+    libraryPackageJson: LibraryPackageJson = readLibraryPackageJson()
 ): string | undefined {
     const isUsable = (v: string | undefined): v is string => !!v && v !== '?' && !v.includes('VERSION');
     const fromManifest = manifest.externalDependencyVersions?.[dep];

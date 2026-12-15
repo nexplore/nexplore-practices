@@ -101,7 +101,7 @@ export class PuiIconComponent {
     protected readonly definition = computed(() => this._registry.resolve(this.name()));
 
     protected readonly rotation = computed(() =>
-        resolveIconRotation(this.direction(), this.baseDirection() ?? defaultDirectionForName(this.name())),
+        resolveIconRotation(this.direction(), this.baseDirection() ?? defaultDirectionForName(this.name()))
     );
 
     protected readonly svgHtml = computed<SafeHtml | null>(() => {

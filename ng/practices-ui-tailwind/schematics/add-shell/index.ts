@@ -6,7 +6,11 @@ export function addShell(options: { project?: string; shell: 'sidebar' | 'topnav
     return (tree) => {
         const app = resolveApplication(tree, options.project);
         const entry = readHashDb(tree, app).globalStylesEntry ?? findGlobalStylesEntry(app);
-        if (entry && tree.exists(entry) && !/@nexplore\/practices-ui-tailwind\/(?:styles|tailwind)\.css/.test(tree.readText(entry))) {
+        if (
+            entry &&
+            tree.exists(entry) &&
+            !/@nexplore\/practices-ui-tailwind\/(?:styles|tailwind)\.css/.test(tree.readText(entry))
+        ) {
             addStylesheetImports(tree, entry, ['@nexplore/practices-ui-tailwind/shells.css']);
         }
         const file = `${app.sourceRoot}/app/app-shell.ts`;

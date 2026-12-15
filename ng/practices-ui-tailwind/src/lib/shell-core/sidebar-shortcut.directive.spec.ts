@@ -19,7 +19,13 @@ it('only toggles the sidebar for unhandled shortcuts outside editors', async () 
     await fixture.whenStable();
     const shell = fixture.debugElement.injector.get(ShellCore);
     const shortcut = (selector: string, options: KeyboardEventInit = {}) => {
-        const event = new KeyboardEvent('keydown', { key: 'b', ctrlKey: true, bubbles: true, cancelable: true, ...options });
+        const event = new KeyboardEvent('keydown', {
+            key: 'b',
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+            ...options,
+        });
         fixture.nativeElement.querySelector(selector).dispatchEvent(event);
         return event.defaultPrevented;
     };

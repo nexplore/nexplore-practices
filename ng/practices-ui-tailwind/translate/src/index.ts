@@ -12,7 +12,7 @@ import { TranslateLoader, TranslateService, TranslationObject } from '@ngx-trans
 import { merge, Observable, of } from 'rxjs';
 
 const ENGLISH_LABELS = Object.fromEntries(
-    Object.entries(PUI_DEFAULT_LABELS).map(([fullKey, value]) => [fullKey.replace(/^Practices\./, ''), value]),
+    Object.entries(PUI_DEFAULT_LABELS).map(([fullKey, value]) => [fullKey.replace(/^Practices\./, ''), value])
 );
 
 const GERMAN_LABELS: Record<string, string> = {
@@ -42,11 +42,13 @@ const GERMAN_LABELS: Record<string, string> = {
     Feedback_retry: 'Zurück zur Nachricht',
     Feedback_agent: 'Von einem Agenten erstellt. Bitte vor dem Absenden prüfen.',
     Feedback_pick: 'Bereich auswählen',
-    Feedback_pickHint: 'Element wählen oder Bereich aufziehen. Pfeiltasten zum Navigieren, Eingabe zum Auswählen, Esc zum Abbrechen.',
+    Feedback_pickHint:
+        'Element wählen oder Bereich aufziehen. Pfeiltasten zum Navigieren, Eingabe zum Auswählen, Esc zum Abbrechen.',
     Feedback_capture: 'Bildschirmfoto hinzufügen',
     Feedback_unavailable: 'Kein Bildschirmfoto verfügbar.',
     Feedback_share: 'Stattdessen diesen Tab teilen',
-    Feedback_blackoutHint: 'Zum Schwärzen ziehen. Eingabe deckt die Auswahl ab. Pfeile verschieben, Umschalt + Pfeile ändern die Grösse.',
+    Feedback_blackoutHint:
+        'Zum Schwärzen ziehen. Eingabe deckt die Auswahl ab. Pfeile verschieben, Umschalt + Pfeile ändern die Grösse.',
     Feedback_snap: 'Auswahl abdecken',
     Feedback_undo: 'Rückgängig',
     Feedback_attach: 'Bildschirmfoto einschliessen',
@@ -199,8 +201,7 @@ const GERMAN_LABELS: Record<string, string> = {
     Labels_Delete: 'Löschen',
     Labels_DeletePrompt: 'Diese Aktion kann nicht rückgängig gemacht werden, wirklich löschen?',
     Labels_DiscardChanges: 'Änderungen verwerfen',
-    Labels_DiscardChangesPrompt:
-        'Alle ungespeicherten Änderungen gehen verloren, wenn die Seite verlassen wird.',
+    Labels_DiscardChangesPrompt: 'Alle ungespeicherten Änderungen gehen verloren, wenn die Seite verlassen wird.',
     Labels_Yes: 'Ja',
     Labels_No: 'Nein',
     Labels_No_File_Selected: 'Keine Datei ausgewählt',
@@ -255,7 +256,7 @@ export function provideTranslateLabels(): Provider[] {
                 const sub = merge(
                     translate.onLangChange,
                     translate.onTranslationChange,
-                    translate.onDefaultLangChange,
+                    translate.onDefaultLangChange
                 ).subscribe(() => version.update((n) => n + 1));
                 destroyRef.onDestroy(() => sub.unsubscribe());
 

@@ -5,17 +5,17 @@
         grid-template-columns: minmax(0, 1fr);
     }
     .pui-select-trigger > select {
-        @apply bg-surface text-foreground min-h-touch-min cursor-pointer rounded-field text-sm;
+        @apply bg-surface text-foreground min-h-touch-min rounded-field text-sm cursor-pointer;
         border-bottom: var(--field-edge-width) solid var(--input);
         appearance: none;
-        @apply ps-3.5 pe-10 inset-ring-1 inset-ring-border;
+        @apply inset-ring-1 inset-ring-border pe-10 ps-3.5;
         text-overflow: ellipsis;
     }
     .pui-select-trigger > select:disabled {
         @apply bg-muted cursor-default;
     }
     .pui-select-trigger > .pui-icon {
-        @apply absolute pointer-events-none size-4 text-muted-foreground;
+        @apply text-muted-foreground pointer-events-none absolute size-4;
         @apply end-3.5;
     }
     @media (forced-colors: active) {
@@ -32,7 +32,7 @@
         appearance: base-select;
     }
     select.pui-select {
-        @apply bg-surface disabled:bg-muted rounded-field h-control pr-control text-foreground border-input flex w-full cursor-pointer items-center border border-solid pl-field-start;
+        @apply bg-surface disabled:bg-muted rounded-field h-control pr-control text-foreground border-input pl-field-start flex w-full cursor-pointer items-center border border-solid;
         border-left-width: var(--field-filled-edge);
         border-bottom-width: max(1px, var(--field-edge-width));
     }
@@ -54,7 +54,7 @@
         @apply -mt-px;
     }
     select.pui-select option {
-        @apply pl-control-padding-x border-l-(length:--field-filled-edge) border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid min-h-touch-min py-control-padding-y pr-control-padding-x;
+        @apply pl-control-padding-x border-l-(length:--field-filled-edge) border-l-surface bg-surface text-surface-foreground min-h-touch-min py-control-padding-y pr-control-padding-x flex cursor-pointer items-center border-solid;
     }
     select.pui-select option:hover,
     select.pui-select option:focus-visible {

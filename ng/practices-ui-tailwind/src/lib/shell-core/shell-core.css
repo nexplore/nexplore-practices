@@ -1,6 +1,9 @@
 @layer components {
-    .pui-shell-toggle, .pui-shell-collapse, .pui-workspace-shell > button, .pui-menubar button {
-        @apply inline-flex items-center justify-center min-h-touch-min min-w-touch-min px-3 rounded-button font-medium text-sm hover:bg-muted;
+    .pui-shell-toggle,
+    .pui-shell-collapse,
+    .pui-workspace-shell > button,
+    .pui-menubar button {
+        @apply min-h-touch-min min-w-touch-min rounded-button text-sm hover:bg-muted inline-flex items-center justify-center px-3 font-medium;
     }
     .pui-shell-responsive {
         display: block;

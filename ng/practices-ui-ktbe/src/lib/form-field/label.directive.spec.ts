@@ -116,13 +116,17 @@ type FieldContent = 'file' | 'otherFile' | 'text';
     template: `
         <div>
             <label puibeLabel alwaysVisible="false">Dokument</label>
-            @switch (content()) { @case ('file') {
-            <input type="file" puibeInput [formControl]="control" />
-            } @case ('otherFile') {
-            <input type="file" puibeInput [formControl]="control" placeholder="Other" />
-            } @default {
-            <input type="text" [formControl]="control" />
-            } }
+            @switch (content()) {
+                @case ('file') {
+                    <input type="file" puibeInput [formControl]="control" />
+                }
+                @case ('otherFile') {
+                    <input type="file" puibeInput [formControl]="control" placeholder="Other" />
+                }
+                @default {
+                    <input type="text" [formControl]="control" />
+                }
+            }
         </div>
     `,
 })

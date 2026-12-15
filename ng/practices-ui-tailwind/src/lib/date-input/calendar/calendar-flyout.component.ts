@@ -9,13 +9,7 @@ import { PuiCalendarToolbarItemDirective } from './presentation/calendar-toolbar
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-calendar-flyout',
     templateUrl: './calendar-flyout.component.html',
-    imports: [
-        PuiCalendarComponent,
-        PuiCalendarToolbarItemDirective,
-        A11yModule,
-        PuiLabelPipe,
-        PuiIconComponent,
-    ],
+    imports: [PuiCalendarComponent, PuiCalendarToolbarItemDirective, A11yModule, PuiLabelPipe, PuiIconComponent],
     host: { class: 'pui-calendar-flyout' },
 })
 export class PuiCalendarFlyoutComponent {

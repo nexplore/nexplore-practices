@@ -1,10 +1,15 @@
 @if (multiple()) {
     @for (item of selectedItems(); track keyOf(item)) {
-        <span data-part="chip" class="bg-accent text-surface-foreground inline-flex max-w-full items-center rounded-surface-sm">
+        <span
+            data-part="chip"
+            class="bg-accent text-surface-foreground rounded-surface-sm inline-flex max-w-full items-center"
+        >
             <span class="truncate px-1">
                 @if (chipTemplate(); as custom) {
                     <ng-container *ngTemplateOutlet="custom; context: { $implicit: item, label: labelOf(item) }" />
-                } @else { {{ labelOf(item) }} }
+                } @else {
+                    {{ labelOf(item) }}
+                }
             </span>
             @if (clearable() && !disabled()) {
                 <button
@@ -16,7 +21,9 @@
                 >
                     @if (removeIconTemplate(); as custom) {
                         <ng-container *ngTemplateOutlet="custom; context: { $implicit: item }" />
-                    } @else { <pui-icon name="close" class="h-3 w-3" /> }
+                    } @else {
+                        <pui-icon name="close" class="h-3 w-3" />
+                    }
                 </button>
             }
         </span>
@@ -61,9 +68,7 @@
         [(expanded)]="expanded"
         (keydown)="onKeydown($event)"
     >
-        {{
-            multiple() ? (selectedItems().length ? '' : inputPlaceholder()) : selectedLabel() || inputPlaceholder()
-        }}
+        {{ multiple() ? (selectedItems().length ? '' : inputPlaceholder()) : selectedLabel() || inputPlaceholder() }}
     </div>
     <ng-container *ngTemplateOutlet="popup; context: { $implicit: combobox }" />
 }
@@ -83,9 +88,15 @@
         <ng-template ngComboboxPopup [combobox]="combobox">
             <div class="pui-combobox-panel" [attr.aria-busy]="isBusy()">
                 @if (isBusy()) {
-                    <div class="pui-combobox-message"><ng-content select="[slot='loading']">{{ 'Practices.Labels_Pending' | puiLabel }}</ng-content></div>
+                    <div class="pui-combobox-message">
+                        <ng-content select="[slot='loading']">{{ 'Practices.Labels_Pending' | puiLabel }}</ng-content>
+                    </div>
                 } @else if (!visibleItems().length) {
-                    <div class="pui-combobox-message"><ng-content select="[slot='empty']">{{ 'Practices.Labels_Select_NotFound' | puiLabel }}</ng-content></div>
+                    <div class="pui-combobox-message">
+                        <ng-content select="[slot='empty']">{{
+                            'Practices.Labels_Select_NotFound' | puiLabel
+                        }}</ng-content>
+                    </div>
                 }
                 <div
                     ngListbox
@@ -110,7 +121,9 @@
                                 <div class="pui-combobox-group-label" role="presentation" [id]="group.id">
                                     @if (groupTemplate(); as custom) {
                                         <ng-container *ngTemplateOutlet="custom; context: { $implicit: group.label }" />
-                                    } @else { {{ group.label }} }
+                                    } @else {
+                                        {{ group.label }}
+                                    }
                                 </div>
                             }
                             @for (item of group.items; track keyOf(item)) {

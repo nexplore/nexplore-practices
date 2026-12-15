@@ -108,8 +108,8 @@ async function main() {
             const mapped = componentNames
                 .map((n) =>
                     componentDirs.find(
-                        (d) => d.toLowerCase() === n.replace(/Component|Directive|Pipe|Module$/, '').toLowerCase(),
-                    ),
+                        (d) => d.toLowerCase() === n.replace(/Component|Directive|Pipe|Module$/, '').toLowerCase()
+                    )
                 )
                 .filter((v): v is string => !!v);
             if (mapped.length) groups[cls.getName() || mf] = Array.from(new Set(mapped)).sort();
@@ -132,7 +132,7 @@ async function main() {
             'components and',
             Object.keys(groups).length,
             'groups to',
-            outPath,
+            outPath
         );
         return;
     }

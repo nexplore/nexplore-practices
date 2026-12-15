@@ -30,27 +30,20 @@ it('places the combobox between its label and validation messages', async () => 
     const fixture = TestBed.createComponent(ComboboxFieldComponent);
     await settle(fixture);
     const host: HTMLElement = fixture.nativeElement;
-    expect(Array.from(host.querySelectorAll('label, pui-combobox, [id$="-error"]'), element => element.localName))
-        .toEqual(['label', 'pui-combobox', 'div']);
+    expect(
+        Array.from(host.querySelectorAll('label, pui-combobox, [id$="-error"]'), (element) => element.localName)
+    ).toEqual(['label', 'pui-combobox', 'div']);
 });
 
 @Component({
     imports: [PuiFormFieldComponent, PuiLabelDirective, PuiInputDirective, FormField, PuiReadonlyDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `<div [puiReadonly]="readonly()">
-        <pui-form-field
-            id="name"
-            [labelPlacement]="labelPlacement()"
-            [showOptionalBadge]="showOptionalBadge()"
-        >
+        <pui-form-field id="name" [labelPlacement]="labelPlacement()" [showOptionalBadge]="showOptionalBadge()">
             <label puiLabel>{{ label() }}</label>
             <input puiInput [formField]="personForm.name" />
         </pui-form-field>
-        <pui-form-field
-            id="nickname"
-            [labelPlacement]="labelPlacement()"
-            [showOptionalBadge]="showOptionalBadge()"
-        >
+        <pui-form-field id="nickname" [labelPlacement]="labelPlacement()" [showOptionalBadge]="showOptionalBadge()">
             <label puiLabel>Nickname</label>
             <input puiInput [formField]="personForm.nickname" />
         </pui-form-field>
@@ -68,7 +61,7 @@ class HostComponent {
         minLength(path.name, 3);
         disabled(path.name, () => this.locked());
         validate(path.nickname, ({ value }) =>
-            value() === 'bob' ? { kind: 'notBob', message: 'Bob is taken' } : undefined,
+            value() === 'bob' ? { kind: 'notBob', message: 'Bob is taken' } : undefined
         );
     });
 }

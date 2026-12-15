@@ -90,7 +90,7 @@ export class PuiDropdownButtonComponent {
         () =>
             this.menuPositions() ?? [
                 this.menuAlignment() === 'right' ? RIGHT_ALIGNED_MENU_POSITION : LEFT_ALIGNED_MENU_POSITION,
-            ],
+            ]
     );
 
     protected handleOpen(): void {

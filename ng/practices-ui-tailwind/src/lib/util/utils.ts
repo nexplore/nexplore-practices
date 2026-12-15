@@ -31,7 +31,7 @@ export function setClassNames(classNames: { [key: string]: boolean }, element: H
 
 export function setHostClassNames(
     classNames: { [key: string]: boolean },
-    elementRef: HTMLElement | ElementRef<HTMLElement>,
+    elementRef: HTMLElement | ElementRef<HTMLElement>
 ) {
     return setClassNames(classNames, (elementRef as ElementRef)?.nativeElement ?? elementRef);
 }
@@ -76,7 +76,7 @@ export function getScrollParent(node: Element) {
  */
 export function compareUrlWithWildcards(
     url: string | null | undefined,
-    wildcardText: string | RegExp | null | undefined,
+    wildcardText: string | RegExp | null | undefined
 ): boolean {
     if (!url) {
         return url === wildcardText;

@@ -1,7 +1,7 @@
 /* Input and textarea: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-input {
-        @apply bg-surface disabled:bg-muted scrollbar-thin rounded-field pr-control text-foreground placeholder:text-muted-foreground border-input w-full border border-solid pl-field-start;
+        @apply bg-surface disabled:bg-muted rounded-field pr-control text-foreground placeholder:text-muted-foreground border-input pl-field-start scrollbar-thin w-full border border-solid;
         --input-border: 1px;
         --input-edge: max(var(--input-border), var(--field-edge-width));
         border-bottom-width: var(--input-edge);
@@ -14,7 +14,8 @@
         @supports (min-height: calc(attr(rows type(<integer>), 2) * 1lh)) {
             min-height: max(
                 --spacing(20),
-                attr(rows type(<integer>), 2) * 1lh + 2 * var(--space-control-padding-y) + var(--input-border) + var(--input-edge)
+                attr(rows type(<integer>), 2) * 1lh + 2 * var(--space-control-padding-y) + var(--input-border) +
+                    var(--input-edge)
             );
         }
     }

@@ -38,7 +38,8 @@ export const PUI_DEFAULT_LABELS = {
     'Practices.Feedback_capture': 'Add screenshot',
     'Practices.Feedback_unavailable': 'No screenshot available.',
     'Practices.Feedback_share': 'Share this tab instead',
-    'Practices.Feedback_blackoutHint': 'Drag to black out details. Enter covers the selection. Arrows move it, Shift + arrows resize it.',
+    'Practices.Feedback_blackoutHint':
+        'Drag to black out details. Enter covers the selection. Arrows move it, Shift + arrows resize it.',
     'Practices.Feedback_snap': 'Cover selection',
     'Practices.Feedback_undo': 'Undo',
     'Practices.Feedback_attach': 'Include screenshot',
@@ -269,9 +270,7 @@ export const PUI_LOCALE = new InjectionToken<Signal<string>>('PUI_LOCALE', {
  * Accepts a static partial map, a reactive `Signal<PuiLabelsMap>`, or a reactive `Signal<PuiLabelResolver>`.
  * Unspecified keys automatically fall back to any parent `PUI_LABELS` provider and then `PUI_DEFAULT_LABELS`.
  */
-export function provideLabels(
-    labels: PuiLabelsMap | Signal<PuiLabelsMap> | Signal<PuiLabelResolver>,
-): Provider[] {
+export function provideLabels(labels: PuiLabelsMap | Signal<PuiLabelsMap> | Signal<PuiLabelResolver>): Provider[] {
     return [
         {
             provide: PUI_LABELS,

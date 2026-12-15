@@ -6,10 +6,10 @@
 
 Icon packs live in separate secondary entry points so unused packs (and unused individual icons) tree-shake out of your bundle completely:
 
-| Pack     | Entry point                                     | Provider               | Notes                                                          |
-| -------- | ----------------------------------------------- | ---------------------- | -------------------------------------------------------------- |
-| Lucide   | `@nexplore/practices-ui-tailwind/icons-lucide`  | `provideLucideIcons()` | Neutral default (24x24 `currentColor` stroke SVGs, ISC license) |
-| KTBE     | `@nexplore/practices-ui-tailwind/icons-ktbe`    | `provideKtbeIcons()`   | Optional KTBE icon set (moved out of library core)             |
+| Pack   | Entry point                                    | Provider               | Notes                                                           |
+| ------ | ---------------------------------------------- | ---------------------- | --------------------------------------------------------------- |
+| Lucide | `@nexplore/practices-ui-tailwind/icons-lucide` | `provideLucideIcons()` | Neutral default (24x24 `currentColor` stroke SVGs, ISC license) |
+| KTBE   | `@nexplore/practices-ui-tailwind/icons-ktbe`   | `provideKtbeIcons()`   | Optional KTBE icon set (moved out of library core)              |
 
 Wire a pack in your application config (or pass it via `providePracticesTailwind({ icons })`):
 
@@ -52,12 +52,12 @@ Resolvers compose hierarchically:
 
 ## Semantic Icon Names
 
-| Category               | Names                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Directional & nav      | `chevron-down`, `chevron-right`, `chevron-left`, `chevron-up`, `chevrons-left`, `chevrons-right`, `arrow-right`, `arrow-left`              |
-| Sorting                | `sort-asc`, `sort-desc`, `sort-none`                                                                                                       |
-| Actions & controls     | `close`, `check`, `minus`, `search`, `calendar`, `calendar-today`, `menu`, `more`, `home`, `upload`, `download`, `edit`, `file`, `login`, `logout`, `external-link`, `resize-handle` |
-| Status & feedback      | `spinner`, `info`, `warning`, `error`, `success`                                                                                           |
+| Category           | Names                                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Directional & nav  | `chevron-down`, `chevron-right`, `chevron-left`, `chevron-up`, `chevrons-left`, `chevrons-right`, `arrow-right`, `arrow-left`                                                        |
+| Sorting            | `sort-asc`, `sort-desc`, `sort-none`                                                                                                                                                 |
+| Actions & controls | `close`, `check`, `minus`, `search`, `calendar`, `calendar-today`, `menu`, `more`, `home`, `upload`, `download`, `edit`, `file`, `login`, `logout`, `external-link`, `resize-handle` |
+| Status & feedback  | `spinner`, `info`, `warning`, `error`, `success`                                                                                                                                     |
 
 ## Using `<pui-icon>`
 

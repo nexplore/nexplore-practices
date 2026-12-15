@@ -21,7 +21,7 @@ function seed(): UnitTestTree {
                     architect: { build: { options: { browser: 'src/main.ts', styles: ['src/styles.css'] } } },
                 },
             },
-        }),
+        })
     );
     host.create('/package.json', JSON.stringify({ dependencies: {}, devDependencies: {} }));
     host.create(STYLES, 'body { margin: 0; }\n');
@@ -38,16 +38,16 @@ function seed(): UnitTestTree {
                 },
             },
             groups: {},
-        }),
+        })
     );
     host.create(SNAPSHOT + 'src/lib/button/button.directive.ts', 'export const BTN = 1;');
     host.create(
         SNAPSHOT + 'src/lib/button/button.css',
-        '@layer components {\n    .pui-button {\n        display: flex;\n    }\n}\n',
+        '@layer components {\n    .pui-button {\n        display: flex;\n    }\n}\n'
     );
     host.create(
         SNAPSHOT + 'src/lib/badge/badge.component.ts',
-        "@Component({ selector: 'pui-badge', template: '', styleUrl: './badge.component.css' }) export class Badge {}",
+        "@Component({ selector: 'pui-badge', template: '', styleUrl: './badge.component.css' }) export class Badge {}"
     );
     host.create(SNAPSHOT + 'src/lib/badge/badge.component.css', ':host { display: block; }');
     host.create(SNAPSHOT + 'src/theme.css', ':root {\n    --primary: red;\n}\n');

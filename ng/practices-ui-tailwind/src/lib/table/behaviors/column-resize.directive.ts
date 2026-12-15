@@ -112,7 +112,7 @@ export class PuiColumnResizeDirective {
                     .filter((child) => !child.matches('pui-column-resize-handle'))
                     .reduce((max, child) => Math.max(max, (child as HTMLElement).scrollWidth), 0);
                 return Math.max(content + padding, cell.scrollWidth);
-            }),
+            })
         );
         if (widest > 0) this.setWidth(Math.ceil(widest));
     }

@@ -18,7 +18,7 @@ describe('unifiedDiff', () => {
                 '+    b = 2;',
                 '     c = 3;',
                 ' }',
-            ].join('\n'),
+            ].join('\n')
         );
     });
 
@@ -32,7 +32,7 @@ describe('unifiedDiff', () => {
 
     it('is empty when nothing but whitespace and line endings differ', () => {
         expect(unifiedDiff('yours', 'library', library.replace(/\n/g, '\r\n').replace(/^ {4}/gm, '\t'), library)).toBe(
-            '',
+            ''
         );
     });
 });

@@ -49,7 +49,7 @@ export class PuiFileInputDirective implements OnInit, FormValueControl<File | st
     readonly placeholder = input<string>();
 
     private readonly _placeholder = computed(
-        () => this.placeholder() || this._label('Practices.Labels_No_File_Selected'),
+        () => this.placeholder() || this._label('Practices.Labels_No_File_Selected')
     );
 
     /** The selected file (the value of the field). */

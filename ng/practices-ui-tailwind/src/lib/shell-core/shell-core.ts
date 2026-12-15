@@ -1,12 +1,4 @@
-import {
-    computed,
-    Directive,
-    ElementRef,
-    inject,
-    Injectable,
-    input,
-    signal,
-} from '@angular/core';
+import { computed, Directive, ElementRef, inject, Injectable, input, signal } from '@angular/core';
 import { PuiObserveSizeDirective } from '../util/observe-size.directive';
 export type ShellTier = 'compact' | 'medium' | 'expanded' | 'wide';
 export function shellTier(width: number, rem = 16): ShellTier {
@@ -78,7 +70,10 @@ export class PuiSidebarShortcutDirective {
     private readonly core = inject(ShellCore);
     shortcut(event: KeyboardEvent) {
         if (
-            !event.defaultPrevented && !event.repeat && !event.altKey && !event.shiftKey &&
+            !event.defaultPrevented &&
+            !event.repeat &&
+            !event.altKey &&
+            !event.shiftKey &&
             (event.ctrlKey || event.metaKey) &&
             event.key.toLowerCase() === 'b' &&
             event.target instanceof HTMLElement &&

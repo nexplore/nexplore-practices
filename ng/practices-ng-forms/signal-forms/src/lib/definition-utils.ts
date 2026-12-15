@@ -28,7 +28,7 @@ export function resetValueOfDef(
 ): any {
     switch (def.kind) {
         case 'control':
-            return patch !== undefined ? patch : def.options.nonNullable ? def.initialValue ?? null : null;
+            return patch !== undefined ? patch : def.options.nonNullable ? (def.initialValue ?? null) : null;
         case 'group': {
             const patchRecord = (patch ?? {}) as Record<string, unknown>;
             return Object.fromEntries(

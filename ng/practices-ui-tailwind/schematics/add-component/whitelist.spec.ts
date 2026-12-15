@@ -25,7 +25,7 @@ function baseTree(): UnitTestTree {
             "import '../../button.stories';",
             'export const BTN = 1;',
             '',
-        ].join('\n'),
+        ].join('\n')
     );
     // Whitelisted root files
     host.create('/schematics/add-component/files/src/form.module.ts', 'export const FORM = 1;');

@@ -1,7 +1,7 @@
 @layer components {
     .pui-toolbar {
         column-gap: var(--space-action-gap);
-        @apply relative flex items-center overflow-hidden rounded-surface-md bg-surface border border-border;
+        @apply rounded-surface-md bg-surface border-border relative flex items-center overflow-hidden border;
         box-shadow: var(--elevation-panel);
     }
     .pui-toolbar-probes {
@@ -10,7 +10,7 @@
     }
     .pui-toolbar button,
     .pui-toolbar-menu button {
-        @apply whitespace-nowrap px-cell-x py-1 min-h-touch-min min-w-touch-min shrink-0 hover:bg-muted focus-visible:-outline-offset-4 rounded-button font-medium;
+        @apply px-cell-x min-h-touch-min min-w-touch-min hover:bg-muted rounded-button shrink-0 whitespace-nowrap py-1 font-medium focus-visible:-outline-offset-4;
     }
     .pui-toolbar button:has(.pui-icon) {
         @apply inline-flex items-center justify-center px-0;
@@ -22,20 +22,20 @@
         background: var(--primary-hover);
     }
     .pui-toolbar-menu {
-        @apply flex flex-col rounded-surface-md bg-surface p-1 border border-border min-w-48;
+        @apply rounded-surface-md bg-surface border-border flex min-w-48 flex-col border p-1;
         box-shadow: var(--elevation-overlay);
     }
     .pui-toolbar-menu button {
-        @apply flex items-center justify-between gap-3 text-start text-sm;
+        @apply text-sm flex items-center justify-between gap-3 text-start;
     }
     .pui-toolbar-menu [role='group'] {
         @apply flex flex-col;
     }
     .pui-toolbar-menu [role='group'] + [role='group'] {
-        @apply mt-1 border-t border-border;
+        @apply border-border mt-1 border-t;
     }
     .pui-toolbar-menu [role='group'] > span {
-        @apply px-cell-x py-2 text-xs font-medium text-muted-foreground;
+        @apply px-cell-x text-xs text-muted-foreground py-2 font-medium;
     }
     .pui-toolbar-more {
         margin-inline-start: auto;

@@ -19,7 +19,7 @@ function seed(): UnitTestTree {
     host.create('/schematics/add-component/files/src/lib/util/util.ts', 'export const helper = () => 1;');
     host.create(
         '/schematics/add-component/files/src/lib/consumer/consumer.component.ts',
-        "import { helper } from '@nexplore/practices-ui-tailwind';\nexport const value = helper();",
+        "import { helper } from '@nexplore/practices-ui-tailwind';\nexport const value = helper();"
     );
     return new UnitTestTree(host);
 }
@@ -34,7 +34,7 @@ describe('add-component schematic (import rewrite)', () => {
         const tree = await runner.runSchematic(
             'add-component',
             { names: 'consumer,util', dest: 'src/app/ui', rewriteImports: true },
-            seed(),
+            seed()
         );
         const content = tree.readContent('/src/app/ui/lib/consumer/consumer.component.ts');
         expect(content).not.toContain('@nexplore/practices-ui-tailwind');

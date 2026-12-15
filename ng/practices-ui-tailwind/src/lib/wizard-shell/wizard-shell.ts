@@ -1,4 +1,15 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, effect, ElementRef, input, output, signal, untracked, viewChild } from '@angular/core';
+import {
+    afterRenderEffect,
+    ChangeDetectionStrategy,
+    Component,
+    effect,
+    ElementRef,
+    input,
+    output,
+    signal,
+    untracked,
+    viewChild,
+} from '@angular/core';
 import { injectRouteSelection } from '../util/route-selection';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
@@ -17,11 +28,12 @@ export class StepperCore {
     readonly index = this.current.asReadonly();
     constructor(
         readonly steps: readonly WizardStep[],
-        readonly linear = true,
+        readonly linear = true
     ) {
         if (!steps.length) throw new Error('Empty step list');
         const ids = steps.map((step, index) => step.id ?? String(index + 1));
-        if (ids.includes('') || new Set(ids).size !== ids.length) throw new Error('Wizard step ids must be unique and non-empty');
+        if (ids.includes('') || new Set(ids).size !== ids.length)
+            throw new Error('Wizard step ids must be unique and non-empty');
     }
     valid(index: number) {
         const step = this.steps[index];
@@ -64,12 +76,20 @@ export class StepperCore {
     imports: [PuiIconComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-wizard-shell', '[attr.data-embedded]': 'embedded() || null', '[attr.aria-busy]': 'busy()' },
-    template: `
-        @let current = core().steps[core().index()];
+    template: ` @let current = core().steps[core().index()];
         <header data-part="progress">
             <ng-content select="[puiTopBar]" />
-            <button #summary type="button" data-part="summary" [attr.aria-expanded]="expanded()" (keydown.escape)="collapse($event, summary)" (click)="expanded.set(!expanded())">
-                <span>{{ label('Practices.Blocks_stepCount', { index: core().index() + 1, count: core().steps.length }) }}</span>
+            <button
+                #summary
+                type="button"
+                data-part="summary"
+                [attr.aria-expanded]="expanded()"
+                (keydown.escape)="collapse($event, summary)"
+                (click)="expanded.set(!expanded())"
+            >
+                <span>{{
+                    label('Practices.Blocks_stepCount', { index: core().index() + 1, count: core().steps.length })
+                }}</span>
                 <strong>{{ label(current.label) }}</strong>
                 <pui-icon [name]="expanded() ? 'chevron-up' : 'chevron-down'" size="xs" />
             </button>
@@ -97,7 +117,9 @@ export class StepperCore {
                                     <pui-icon name="warning" size="xs" />
                                 } @else if (core().completed($index)) {
                                     <pui-icon name="check" size="xs" />
-                                } @else { {{ $index + 1 }} }
+                                } @else {
+                                    {{ $index + 1 }}
+                                }
                             </span>
                             <span>{{ label(step.label) }}</span>
                         </button>
@@ -123,16 +145,16 @@ export class StepperCore {
             <ng-content select="[puiWizardActions]" />
             @if (core().index() + 1 < core().steps.length) {
                 @if (current.skip) {
-                    <button type="button" data-part="skip" [disabled]="busy() || current.pending?.()" (click)="current.skip(); advance()">
+                    <button
+                        type="button"
+                        data-part="skip"
+                        [disabled]="busy() || current.pending?.()"
+                        (click)="current.skip(); advance()"
+                    >
                         {{ label('Practices.Blocks_skipStep') }}
                     </button>
                 }
-                <button
-                    type="button"
-                    [disabled]="busy() || current.pending?.()"
-                    data-part="next"
-                    (click)="advance()"
-                >
+                <button type="button" [disabled]="busy() || current.pending?.()" data-part="next" (click)="advance()">
                     {{ label('Practices.Blocks_next') }} <pui-icon name="arrow-right" size="xs" />
                 </button>
             } @else {
@@ -158,7 +180,8 @@ export class PuiWizardShellComponent {
             if (requested === undefined) return;
             const core = this.core();
             untracked(() => {
-                const target = requested === null ? 0 : core.steps.findIndex((_, index) => this.stepId(index) === requested);
+                const target =
+                    requested === null ? 0 : core.steps.findIndex((_, index) => this.stepId(index) === requested);
                 if (core.canVisit(target)) core.go(target);
                 else this.route.navigate(this.stepId(core.index()), true);
             });
@@ -190,7 +213,8 @@ export class PuiWizardShellComponent {
     go(index: number) {
         this.expanded.set(false);
         if (index === this.core().index()) return this.focusPanel();
-        if (!this.busy() && this.core().canVisit(index) && !this.route.navigate(this.stepId(index))) this.core().go(index);
+        if (!this.busy() && this.core().canVisit(index) && !this.route.navigate(this.stepId(index)))
+            this.core().go(index);
     }
     advance() {
         if (this.busy()) return;

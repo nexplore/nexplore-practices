@@ -6,11 +6,11 @@ The practices libraries are built with Angular 22, but their peer ranges also al
 
 `verify.sh` packs every library from `ng/dist` (except `practices-ui-tailwind`), copies this app to a temporary folder outside of the repository (so nothing is resolved from the Angular 22 packages in `ng/node_modules`), installs the packages and runs `ng build` and `ng test`. The app uses the lowest supported versions (Angular 21.2.0, CDK 21.2.0, ng-select 21.0.0, Clarity 18.4.0, ngx-translate 17.0.0, Tailwind CSS 3.2.4, TypeScript 5.9). The check fails if:
 
--   npm rejects a peer range (no `--legacy-peer-deps`)
--   the Angular 21 linker cannot process a partial declaration of the libraries
--   a library imports an API that does not exist in one of these versions
--   the bundled `.d.ts` files or a template do not type-check (`skipLibCheck: false`, `strictTemplates`)
--   `src/app/select.spec.ts` fails: it renders `practices-ui-ktbe` selects with a `SelectViewSource` (fixed items and remote search) on ng-select 21.0.0 and again on 21.8.2 (Vitest, jsdom), because the select directives rely on ng-select internals
+- npm rejects a peer range (no `--legacy-peer-deps`)
+- the Angular 21 linker cannot process a partial declaration of the libraries
+- a library imports an API that does not exist in one of these versions
+- the bundled `.d.ts` files or a template do not type-check (`skipLibCheck: false`, `strictTemplates`)
+- `src/app/select.spec.ts` fails: it renders `practices-ui-ktbe` selects with a `SelectViewSource` (fixed items and remote search) on ng-select 21.0.0 and again on 21.8.2 (Vitest, jsdom), because the select directives rely on ng-select internals
 
 Other runtime behaviour on Angular 21 is not covered, and the styles are not checked.
 

@@ -21,15 +21,22 @@
             }
             <ng-content select="[puiInput], pui-combobox" />
             <ng-content select="[puiNotice]" />
-            <div [class]="iconContainerClassName()" [attr.aria-hidden]="customIconClickable() || isClearable() ? 'false' : 'true'">
+            <div
+                [class]="iconContainerClassName()"
+                [attr.aria-hidden]="customIconClickable() || isClearable() ? 'false' : 'true'"
+            >
                 @if (displayAsInvalid()) {
                     <div [class]="iconClassName">
-                        <ng-content select="[slot='error-icon']"><pui-icon name="error" class="h-full w-full text-destructive" /></ng-content>
+                        <ng-content select="[slot='error-icon']"
+                            ><pui-icon name="error" class="text-destructive h-full w-full"
+                        /></ng-content>
                     </div>
                 }
                 @if (pending()) {
                     <div [class]="iconClassName">
-                        <ng-content select="[slot='pending-icon']"><pui-icon name="spinner" class="h-full w-full" /></ng-content>
+                        <ng-content select="[slot='pending-icon']"
+                            ><pui-icon name="spinner" class="h-full w-full"
+                        /></ng-content>
                     </div>
                 }
                 @if (isClearable()) {
@@ -37,7 +44,7 @@
                         type="button"
                         [attr.title]="'Practices.Labels_FormField_Clear_Title' | puiLabel"
                         [attr.aria-label]="'Practices.Labels_FormField_Clear_AriaLabel' | puiLabel"
-                        class="pointer-events-auto flex h-full w-control cursor-pointer items-center justify-center"
+                        class="w-control pointer-events-auto flex h-full cursor-pointer items-center justify-center"
                         (click)="onClear()"
                     >
                         <ng-content select="[slot='clear-icon']"><pui-icon name="close" size="xs" /></ng-content>
@@ -95,7 +102,9 @@
             {{ readonlyValue() }}
             <ng-content select="[slot='readonly-postfix']" />
         } @else {
-            <ng-content select="[slot='readonly-empty']">{{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | puiLabel) }}</ng-content>
+            <ng-content select="[slot='readonly-empty']">{{
+                readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | puiLabel)
+            }}</ng-content>
         }
     </pui-readonly-label-value>
 }

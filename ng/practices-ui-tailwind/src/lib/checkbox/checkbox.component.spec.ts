@@ -48,7 +48,7 @@ async function settle(fixture: ComponentFixture<unknown>) {
 
 function checkboxInputs(fixture: ComponentFixture<HostComponent>) {
     return Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
     );
 }
 

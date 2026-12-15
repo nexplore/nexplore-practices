@@ -230,18 +230,21 @@ export abstract class SignalFormNode<TValue = unknown> {
     /** Returns the descendant at the given path (`'address.street'`, `['items', 0, 'name']`). */
     get(path: ReadonlyArray<string | number> | string): AnyNode | null {
         const keys = Array.isArray(path) ? path.map(String) : String(path).split('.');
-        return keys.reduce<AnyNode | null>((node, key) => {
-            if (!node) {
+        return keys.reduce<AnyNode | null>(
+            (node, key) => {
+                if (!node) {
+                    return null;
+                }
+                if (node.kind === 'group') {
+                    return ((node as unknown as SignalFormGroup<any>).controls as Record<string, AnyNode>)[key] ?? null;
+                }
+                if (node.kind === 'array') {
+                    return ((node as unknown as SignalFormArray<any>).at(Number(key)) as AnyNode | undefined) ?? null;
+                }
                 return null;
-            }
-            if (node.kind === 'group') {
-                return ((node as unknown as SignalFormGroup<any>).controls as Record<string, AnyNode>)[key] ?? null;
-            }
-            if (node.kind === 'array') {
-                return ((node as unknown as SignalFormArray<any>).at(Number(key)) as AnyNode | undefined) ?? null;
-            }
-            return null;
-        }, this as unknown as AnyNode);
+            },
+            this as unknown as AnyNode
+        );
     }
 
     // ---- state changes

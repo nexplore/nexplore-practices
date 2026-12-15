@@ -21,13 +21,13 @@ describe('writeCommonJsMarker', () => {
                 'Object.defineProperty(exports, "__esModule", { value: true });',
                 'exports.value = 42;',
                 '',
-            ].join('\n'),
+            ].join('\n')
         );
         // `node -e` exposes a global `exports` and would hide the problem, so load through a script file.
         // process.stdout.write: console.log colors numbers when the environment forces colors (e.g. Nx runs)
         fs.writeFileSync(
             path.join(root, 'load.cjs'),
-            "process.stdout.write(String(require('./schematics/index.js').value));\n",
+            "process.stdout.write(String(require('./schematics/index.js').value));\n"
         );
         return { root, schematics };
     }

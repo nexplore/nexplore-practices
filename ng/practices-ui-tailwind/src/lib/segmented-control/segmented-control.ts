@@ -14,7 +14,7 @@ let nextGroup = 0;
         @for (option of options(); track option.id) {
             <label
                 data-part="option"
-                class="relative flex min-h-touch-min flex-1 cursor-pointer items-center justify-center rounded-button px-control-padding-x has-checked:bg-surface has-checked:text-primary has-focus-visible:outline has-focus-visible:outline-ring has-disabled:opacity-50"
+                class="min-h-touch-min rounded-button px-control-padding-x has-checked:bg-surface has-checked:text-primary has-focus-visible:outline has-focus-visible:outline-ring has-disabled:opacity-50 relative flex flex-1 cursor-pointer items-center justify-center"
             >
                 <input
                     class="sr-only"

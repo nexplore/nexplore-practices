@@ -74,7 +74,7 @@ export class PuiCalendarPickerAnchorDirective {
 
     /** The allowed view modes of the calendar: the bound `calendarAllowedViewModes`, or the default of the input type. */
     readonly effectiveCalendarAllowedViewModes = computed(
-        () => this.calendarAllowedViewModes() || this._defaultCalendarAllowedViewModes(),
+        () => this.calendarAllowedViewModes() || this._defaultCalendarAllowedViewModes()
     );
 
     readonly calendarHideWeekLabels = input<boolean | undefined>();
@@ -92,12 +92,12 @@ export class PuiCalendarPickerAnchorDirective {
 
     /** The parsed `min` date */
     readonly minDate = computed(() =>
-        this._calendarPeriodService.parse(this.type(), this.min() ?? null, { strict: true }),
+        this._calendarPeriodService.parse(this.type(), this.min() ?? null, { strict: true })
     );
 
     /** The parsed `max` date */
     readonly maxDate = computed(() =>
-        this._calendarPeriodService.parse(this.type(), this.max() ?? null, { strict: true }),
+        this._calendarPeriodService.parse(this.type(), this.max() ?? null, { strict: true })
     );
 
     /** Whether the calendar flyout is open. */
@@ -233,7 +233,7 @@ export class PuiCalendarPickerAnchorDirective {
 
     private _subscribeToCalendar(
         calendar: PuiCalendarComponent,
-        initiator: 'button' | 'keyboard',
+        initiator: 'button' | 'keyboard'
     ): OutputRefSubscription[] {
         return [
             calendar.value.subscribe((date) => date && this._setNewDate(date)),

@@ -1,5 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { PuiShellResponsiveDirective, ShellCore, PuiShellToggleDirective, PuiSidebarShortcutDirective } from '../shell-core/shell-core';
+import {
+    PuiShellResponsiveDirective,
+    ShellCore,
+    PuiShellToggleDirective,
+    PuiSidebarShortcutDirective,
+} from '../shell-core/shell-core';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
 
@@ -9,7 +14,9 @@ import { injectLabel } from '../labels/labels';
     hostDirectives: [PuiShellResponsiveDirective, PuiSidebarShortcutDirective],
     imports: [PuiShellToggleDirective, PuiIconComponent],
     host: { class: 'pui-sidebar-shell' },
-    template: ` <button type="button" class="pui-skip" (click)="main.focus()">{{ label('Practices.Blocks_skip') }}</button>
+    template: ` <button type="button" class="pui-skip" (click)="main.focus()">
+            {{ label('Practices.Blocks_skip') }}
+        </button>
         <header>
             @if (core.compact()) {
                 <button type="button" puiShellToggle="start" [attr.aria-label]="label('Practices.Blocks_menu')">

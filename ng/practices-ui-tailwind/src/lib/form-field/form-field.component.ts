@@ -12,7 +12,8 @@ import { FormFieldIconConfig, FormFieldService } from './form-field.service';
 import { PuiLabelDirective } from './label.directive';
 import { toValidationMessages } from './validation-messages';
 
-const iconContainerDefaultClassName = 'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center rounded-r-field';
+const iconContainerDefaultClassName =
+    'absolute right-0.5 top-0.5 z-10 flex h-control-inner items-center rounded-r-field';
 const iconDefaultClassName = 'size-5 mx-3';
 const iconFilledClassName = 'w-control h-control -mr-0.5 mt-0 border-t border-r border-b border-input';
 const iconInvertedClassName = 'bg-control-button-inverted fill-current text-control-button-inverted-foreground';
@@ -79,7 +80,7 @@ export class PuiFormFieldComponent {
 
     /** Resolved label placement after combining per-field input, global `FORM_CONFIG`, and default `'stacked'`. */
     readonly effectiveLabelPlacement = computed<PuiFormFieldLabelPlacement>(
-        () => this.labelPlacement() ?? this._formConfig?.labelPlacement ?? 'stacked',
+        () => this.labelPlacement() ?? this._formConfig?.labelPlacement ?? 'stacked'
     );
 
     /** Resolved optional-badge visibility after combining per-field input, global `FORM_CONFIG`, and placement default. */
@@ -87,7 +88,7 @@ export class PuiFormFieldComponent {
         () =>
             this.showOptionalBadge() ??
             this._formConfig?.showOptionalBadge ??
-            this.effectiveLabelPlacement() === 'floating',
+            this.effectiveLabelPlacement() === 'floating'
     );
 
     protected readonly isReadonly = computed(() => !!this._readonlyDirective?.isReadonlySignal());
@@ -120,8 +121,8 @@ export class PuiFormFieldComponent {
         this._formFieldService.element$.pipe(
             filter((element) => !!element),
             switchMap((element) => fromEvent<InputEvent>(element, 'input')),
-            map((event) => (event.target as HTMLInputElement | null)?.value),
-        ),
+            map((event) => (event.target as HTMLInputElement | null)?.value)
+        )
     );
 
     protected readonly displayAsInvalid = this._formFieldService.displayAsInvalidSignal;
@@ -133,7 +134,7 @@ export class PuiFormFieldComponent {
             !!this._formFieldService.stateSignal() &&
             !this._formFieldService.requiredSignal() &&
             this.effectiveShowOptionalBadge() &&
-            !this.hideOptional(),
+            !this.hideOptional()
     );
     private readonly _invalid = computed(() => this._status() === 'INVALID');
     protected readonly disabled = computed(() => this._status() === 'DISABLED');
@@ -149,7 +150,7 @@ export class PuiFormFieldComponent {
     });
 
     private readonly _iconClickable = computed(
-        () => this.showCustomIcon() && !this.disabled() && !!this._icon()?.clickable,
+        () => this.showCustomIcon() && !this.disabled() && !!this._icon()?.clickable
     );
 
     protected readonly isClearable = computed(() => this._clearable() && !this.disabled());
@@ -178,13 +179,13 @@ export class PuiFormFieldComponent {
                   this.displayAsInvalid(),
                   this.disabled(),
                   overlayText.isFocused,
-                  this._value(),
+                  this._value()
               )
             : '';
     });
 
     protected readonly iconContainerClassName = computed(() =>
-        this._getIconContainerClassName(this.displayAsInvalid(), this.customIconClickable(), this.disabled()),
+        this._getIconContainerClassName(this.displayAsInvalid(), this.customIconClickable(), this.disabled())
     );
 
     protected readonly errorMessages = computed(() => {
@@ -239,7 +240,7 @@ export class PuiFormFieldComponent {
         invalid: boolean,
         disabled: boolean,
         focus: boolean | undefined,
-        value: unknown,
+        value: unknown
     ): string {
         return [
             overlayTextDefaultClassName,

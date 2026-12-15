@@ -55,7 +55,10 @@ export class SignalFormRuntime implements FormRuntime {
     readonly rootNode: SignalFormGroup<any>;
     private readonly itemDefs = new Map<string, AnyDef>();
 
-    constructor(readonly injector: Injector, private readonly rootDef: GroupDef<any>) {
+    constructor(
+        readonly injector: Injector,
+        private readonly rootDef: GroupDef<any>
+    ) {
         this.registerDefinition(rootDef, '');
         this.model = signal(this.initialModel(rootDef));
         this.root = form(this.model, (path: any) => this.buildSchema(path, rootDef), { injector });
@@ -98,7 +101,7 @@ export class SignalFormRuntime implements FormRuntime {
     }
 
     nodeAt(keys: readonly string[]): AnyNode | undefined {
-        return keys.length ? this.rootNode.get(keys) ?? undefined : this.rootNode;
+        return keys.length ? (this.rootNode.get(keys) ?? undefined) : this.rootNode;
     }
 
     // ---- registration of the validators given by the definition

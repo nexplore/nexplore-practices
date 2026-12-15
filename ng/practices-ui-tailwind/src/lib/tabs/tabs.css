@@ -1,7 +1,7 @@
 /* Tabs: WAI-ARIA tablist and tab trigger styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-tabs {
-        @apply block min-w-0 w-full;
+        @apply block w-full min-w-0;
     }
 
     .pui-tabs__list {
@@ -25,7 +25,7 @@
     }
 
     .pui-tabs__tab {
-        @apply text-muted-foreground hover:text-foreground hover:bg-surface-subtle relative inline-flex min-h-touch-min shrink-0 cursor-pointer items-center justify-center px-cell-x py-1 text-sm font-medium whitespace-nowrap transition-colors duration-fast ease-out;
+        @apply text-muted-foreground hover:text-foreground hover:bg-surface-subtle min-h-touch-min px-cell-x text-sm duration-fast relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap py-1 font-medium transition-colors ease-out;
         @apply focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2;
         @apply disabled:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
         min-height: var(--tab-size);

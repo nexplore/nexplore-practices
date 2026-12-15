@@ -90,7 +90,7 @@ export class PuiCalendarPeriodService {
     parse(
         type: CalendarPeriodType,
         inputText: DateInput,
-        options: { strict?: boolean; referenceDate?: Date },
+        options: { strict?: boolean; referenceDate?: Date }
     ): Date | null {
         if (!inputText) {
             return null;

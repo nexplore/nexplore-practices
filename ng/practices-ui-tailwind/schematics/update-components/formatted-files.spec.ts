@@ -62,7 +62,7 @@ describe('files that were formatted by the Angular CLI after the schematic ran',
         tree.overwrite(target, FORMATTED_V1);
         tree.overwrite(
             '/schematics/add-component/files/src/lib/counter/counter.ts',
-            PACKAGED_V1.replace('signal(1)', 'signal(2)'),
+            PACKAGED_V1.replace('signal(1)', 'signal(2)')
         );
 
         tree = await runner.runSchematic('update-components', { names: 'counter' }, tree);
@@ -77,7 +77,7 @@ describe('files that were formatted by the Angular CLI after the schematic ran',
         tree.overwrite(target, FORMATTED_V1.replace('signal(1)', 'signal(100)'));
         tree.overwrite(
             '/schematics/add-component/files/src/lib/counter/counter.ts',
-            PACKAGED_V1.replace('signal(1)', 'signal(2)'),
+            PACKAGED_V1.replace('signal(1)', 'signal(2)')
         );
 
         tree = await runner.runSchematic('update-components', { names: 'counter' }, tree);
@@ -92,7 +92,7 @@ describe('files that were formatted by the Angular CLI after the schematic ran',
         tree.overwrite(target, PACKAGED_V1.replace('signal(1)', 'signal(100)'));
         tree.overwrite(
             '/schematics/add-component/files/src/lib/counter/counter.ts',
-            PACKAGED_V1.replace('signal(1)', 'signal(2)'),
+            PACKAGED_V1.replace('signal(1)', 'signal(2)')
         );
         const logs: string[] = [];
         runner.logger.subscribe((entry) => logs.push(entry.message));
@@ -110,7 +110,7 @@ describe('files that were formatted by the Angular CLI after the schematic ran',
         tree.overwrite(target, PACKAGED_V1.replace('signal(1)', 'signal(100)'));
         tree.overwrite(
             '/schematics/add-component/files/src/lib/counter/counter.ts',
-            PACKAGED_V1.replace('signal(1)', 'signal(2)'),
+            PACKAGED_V1.replace('signal(1)', 'signal(2)')
         );
         const logs: string[] = [];
         runner.logger.subscribe((entry) => logs.push(entry.message));
@@ -119,7 +119,7 @@ describe('files that were formatted by the Angular CLI after the schematic ran',
 
         expect(tree.readContent(target)).toContain('signal(2)');
         expect(logs.find((message) => message.includes('Overwrote ' + target))).toContain(
-            '-export const COUNT = signal(100);',
+            '-export const COUNT = signal(100);'
         );
     });
 
@@ -131,7 +131,7 @@ describe('files that were formatted by the Angular CLI after the schematic ran',
 
         tree.overwrite(
             '/schematics/add-component/files/src/lib/counter/counter.ts',
-            PACKAGED_V1.replace('signal(1)', 'signal(2)'),
+            PACKAGED_V1.replace('signal(1)', 'signal(2)')
         );
         tree = await runner.runSchematic('update-components', { names: 'counter' }, tree);
 

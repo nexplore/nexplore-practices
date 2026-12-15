@@ -20,7 +20,7 @@ export class RouterUtilService {
     getRoutesForUrl(
         url: string,
         routeConfig?: Routes,
-        options?: { fullMatch?: boolean; includeHomeSlashRoute?: boolean },
+        options?: { fullMatch?: boolean; includeHomeSlashRoute?: boolean }
     ) {
         return getRoutesForUrl(url, routeConfig ?? this.router.config, {
             ...options,
@@ -42,11 +42,11 @@ export class RouterUtilService {
      */
     getSegmentsForActivatedRouteSnapshot(
         root: ActivatedRouteSnapshot,
-        fallbackRouterConfig?: Routes,
+        fallbackRouterConfig?: Routes
     ): (PuiMetaRoute & { pathFromRoot?: string })[] {
         const getRoutesRec = (
             root: ActivatedRouteSnapshot,
-            depth: number,
+            depth: number
         ): (PuiMetaRoute & { pathFromRoot: string })[] => {
             const current = {
                 ...root.routeConfig,
@@ -58,7 +58,7 @@ export class RouterUtilService {
             return [
                 current,
                 ...childPath.filter(
-                    (p) => trimChars(p.pathFromRoot, '/') !== trimChars(current.pathFromRoot, '/') && !!p.title,
+                    (p) => trimChars(p.pathFromRoot, '/') !== trimChars(current.pathFromRoot, '/') && !!p.title
                 ),
             ];
         };

@@ -39,7 +39,7 @@ export function parseGridAreas(value: string): PuiParsedAreas {
             bounds.rowEnd = Math.max(bounds.rowEnd, row + 2);
             bounds.colStart = Math.min(bounds.colStart, col + 1);
             bounds.colEnd = Math.max(bounds.colEnd, col + 2);
-        }),
+        })
     );
     return { trackCount: Math.max(0, ...lines.map((cells) => cells.length)), lineCount: lines.length, areas };
 }

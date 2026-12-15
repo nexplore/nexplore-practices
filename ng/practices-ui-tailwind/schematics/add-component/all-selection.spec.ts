@@ -31,7 +31,7 @@ describe('add-component schematic (all selection)', () => {
         const tree = await runner.runSchematic(
             'add-component',
             { all: true, dest: 'src/app/ui', rewriteImports: false },
-            seed(),
+            seed()
         );
         expect(tree.exists('/src/app/ui/lib/button/button.directive.ts')).toBe(true);
         expect(tree.exists('/src/app/ui/lib/card/card.component.ts')).toBe(true);

@@ -17,7 +17,7 @@ import { PUIBE_MODAL_CONFIG, PuibeModalConfig } from './types';
         `
             puibe-modal > [part='title-bar'] > *:where([puibeModalTitle]),
             puibe-modal-title {
-                @apply text-h2 mx-6 mb-0 mt-6 font-light;
+                @apply mx-6 mb-0 mt-6 text-h2 font-light;
             }
 
             puibe-modal > *:where([puibeModalSubtitle]),

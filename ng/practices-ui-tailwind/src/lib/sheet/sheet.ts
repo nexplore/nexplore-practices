@@ -59,14 +59,19 @@ const automatic: PuiAdaptivePattern<PuiSheetSide> = { compact: 'bottom', touch: 
                     (pointerup)="snap($event)"
                 ></button>
             }
-            <button type="button" class="pui-sheet-close" [attr.aria-label]="label('Practices.Blocks_close')" (click)="open.set(false)">
+            <button
+                type="button"
+                class="pui-sheet-close"
+                [attr.aria-label]="label('Practices.Blocks_close')"
+                (click)="open.set(false)"
+            >
                 <ng-content select="[slot='close-icon']"><pui-icon name="close" /></ng-content>
             </button>
         }
         <div class="pui-sheet-title">
             <ng-content select="[slot='title']">
                 @if (!inline()) {
-                    <h2 class="m-0 text-lg font-semibold">{{ label(titleKey()) }}</h2>
+                    <h2 class="text-lg font-semibold m-0">{{ label(titleKey()) }}</h2>
                 }
             </ng-content>
         </div>
@@ -93,10 +98,10 @@ export class PuiSheetComponent {
                   ...new Set(
                       this.snapPoints()
                           .map((value) => parseFloat(value))
-                          .filter((value) => value > 0 && value <= 100),
+                          .filter((value) => value > 0 && value <= 100)
                   ),
               ].sort((left, right) => left - right)
-            : [],
+            : []
     );
     readonly index = computed(() => Math.max(0, Math.min(this.snapIndex(), this.points().length - 1)));
     protected readonly dragHeight = signal<number | null>(null);
@@ -147,8 +152,8 @@ export class PuiSheetComponent {
         this.snapIndex.set(
             points.reduce(
                 (best, value, index) => (Math.abs(value - target) < Math.abs(points[best] - target) ? index : best),
-                0,
-            ),
+                0
+            )
         );
     }
     readonly inline = input(false);

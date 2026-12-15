@@ -19,7 +19,7 @@
                 {{ screenReaderHint() ?? ('Practices.Labels_Hint' | puiLabel) }}
             </span>
         }
-        <div class="max-w-11/12 relative order-1 flex min-w-0 basis-full justify-stretch sm:max-w-none sm:pr-6">
+        <div class="relative order-1 flex min-w-0 max-w-11/12 basis-full justify-stretch sm:max-w-none sm:pr-6">
             <div class="flex min-w-0 flex-auto justify-stretch">
                 @if (showAlertIcon()) {
                     <div>
@@ -45,7 +45,7 @@
         @if (closeable()) {
             <button
                 type="button"
-                class="hover:animate-pop order-1 mt-1 cursor-pointer self-start sm:order-3 sm:ml-4"
+                class="order-1 mt-1 cursor-pointer self-start hover:animate-pop sm:order-3 sm:ml-4"
                 [attr.aria-label]="'Practices.Labels_Toast_Close' | puiLabel"
                 (click)="close()"
             >

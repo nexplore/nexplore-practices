@@ -24,13 +24,13 @@ function isLabelParams(value: unknown): value is PuiLabelParams {
  */
 export function toValidationMessages(
     errors: readonly ValidationError[] | null | undefined,
-    value?: unknown,
+    value?: unknown
 ): PuiValidationMessage[] {
     if (!errors?.length) {
         return [];
     }
     const messages = new Map(
-        errors.filter((error) => !!error.message).map((error) => [error.kind.toLowerCase(), error.message]),
+        errors.filter((error) => !!error.message).map((error) => [error.kind.toLowerCase(), error.message])
     );
     return Object.entries(toValidationErrors(errors, value) ?? {}).map(([key, param]) => ({
         key: `Messages.Validation_${key.charAt(0).toUpperCase()}${key.slice(1)}`,
