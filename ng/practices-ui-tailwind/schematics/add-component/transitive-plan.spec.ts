@@ -74,7 +74,7 @@ describe('add-component planning', () => {
         const tree = await runner.runSchematic(
             'add-component',
             { names: 'card', dest: 'src/app/ui', rewriteImports: true },
-            seed(),
+            seed()
         );
 
         expect(tree.exists('/src/app/ui/lib/badge/badge.component.ts')).toBe(true);
@@ -97,7 +97,7 @@ describe('add-component planning', () => {
         const tree = await runner.runSchematic(
             'add-component',
             { names: 'card', dest: 'src/app/ui', rewriteImports: true },
-            seed(),
+            seed()
         );
 
         const copied = tree.files.filter((f) => f.startsWith('/src/app/ui/'));
@@ -114,13 +114,13 @@ describe('findResourceReferences', () => {
             styleUrls: ['./b.css', "../c.css"],
         })`;
         expect(findResourceReferences(source).sort()).toEqual(
-            ['./a.component.html', './a.component.css', './b.css', '../c.css'].sort(),
+            ['./a.component.html', './a.component.css', './b.css', '../c.css'].sort()
         );
     });
 
     it('ignores inline templates and absolute urls', () => {
         expect(findResourceReferences("@Component({ template: '<p>x</p>', templateUrl: 'https://x/y.html' })")).toEqual(
-            [],
+            []
         );
     });
 });

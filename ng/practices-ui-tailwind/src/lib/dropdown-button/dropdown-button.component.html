@@ -15,17 +15,17 @@
     @if (!hideArrows()) {
         <pui-icon
             name="chevron-down"
-            class="ml-1 h-3 w-4 rotate-0 transition-all duration-normal ease-in-out group-hover:-rotate-90 group-aria-expanded:-rotate-180 group-aria-expanded:group-hover:-rotate-90"
+            class="duration-normal ml-1 h-3 w-4 rotate-0 transition-all ease-in-out group-hover:-rotate-90 group-aria-expanded:-rotate-180 group-aria-expanded:group-hover:-rotate-90"
         />
     }
 </button>
 
 <ng-template #dropdownMenu>
-    <div [style.min-width]="menuStyles().minWidth" class="inline-flex flex-col pui-popup-surface p-1" cdkMenu>
+    <div [style.min-width]="menuStyles().minWidth" class="pui-popup-surface inline-flex flex-col p-1" cdkMenu>
         @for (option of options(); track option) {
             <button
                 cdkMenuItem
-                class="rounded-surface-sm hover:bg-surface-hover active:bg-muted flex min-h-touch-min min-w-16 flex-1 select-none items-center border-none py-3"
+                class="rounded-surface-sm hover:bg-surface-hover active:bg-muted min-h-touch-min flex min-w-16 flex-1 select-none items-center border-none py-3"
                 [style.padding-left.px]="menuStyles().paddingLeftPx"
                 [style.padding-right.px]="menuStyles().paddingRightPx"
                 (cdkMenuItemTriggered)="handleMenuItemTriggered(option)"

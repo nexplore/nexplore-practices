@@ -1,6 +1,6 @@
 @layer components {
     .pui-workspace-shell {
-        @apply bg-surface rounded-surface-md border border-border overflow-clip;
+        @apply bg-surface rounded-surface-md border-border overflow-clip border;
         display: block;
         block-size: 100%;
         min-inline-size: 0;
@@ -12,19 +12,19 @@
         min-inline-size: 0;
     }
     .pui-doc-empty {
-        @apply grid place-items-center text-muted-foreground p-5;
+        @apply text-muted-foreground grid place-items-center p-5;
     }
     .pui-doc-bar {
-        @apply flex items-center bg-surface-subtle border-b border-border min-w-0 text-muted-foreground;
+        @apply bg-surface-subtle border-border text-muted-foreground flex min-w-0 items-center border-b;
         font-size: min(var(--text-size-base), var(--text-size-sm));
         --doc-icon: color-mix(in srgb, var(--muted-foreground) 78%, var(--surface-subtle));
     }
     .pui-doc-tabs {
-        @apply flex flex-1 min-w-0 overflow-x-auto;
+        @apply flex min-w-0 flex-1 overflow-x-auto;
         scrollbar-width: thin;
     }
     .pui-doc-tab {
-        @apply flex items-center whitespace-nowrap border-r border-border shrink-0;
+        @apply border-border flex shrink-0 items-center whitespace-nowrap border-r;
         max-inline-size: 100%;
         padding-inline-end: var(--space-control-inset);
     }
@@ -33,10 +33,10 @@
         box-shadow: var(--elevation-panel);
     }
     .pui-doc-tab button {
-        @apply inline-flex items-center justify-center hover:bg-muted;
+        @apply hover:bg-muted inline-flex items-center justify-center;
     }
     .pui-doc-tab :is(.pui-doc-pin, .pui-doc-close) {
-        @apply shrink-0 rounded-field;
+        @apply rounded-field shrink-0;
         inline-size: var(--workspace-action-size);
         block-size: var(--workspace-action-size);
     }
@@ -68,7 +68,7 @@
         }
     }
     .pui-doc-tab [role='tab'] {
-        @apply gap-1 cursor-grab;
+        @apply cursor-grab gap-1;
         min-block-size: var(--workspace-tab-size);
         padding-inline: var(--workspace-tab-padding);
         min-inline-size: min(5ch, 100%);
@@ -89,13 +89,14 @@
         @apply min-h-touch-min min-w-touch-min rounded-button hover:bg-muted;
     }
     .pui-doc-bar > button {
-        @apply flex items-center justify-center px-2 text-sm text-muted-foreground;
+        @apply text-sm text-muted-foreground flex items-center justify-center px-2;
     }
     .pui-doc-bar > .pui-doc-switch {
-        @apply min-w-0 flex-1 justify-start gap-2 text-foreground font-medium;
+        @apply text-foreground min-w-0 flex-1 justify-start gap-2 font-medium;
     }
     @media (pointer: coarse) {
-        .pui-doc-bar > button, .pui-doc-option {
+        .pui-doc-bar > button,
+        .pui-doc-option {
             @apply min-h-11 min-w-11;
         }
     }
@@ -103,7 +104,7 @@
         @apply truncate;
     }
     .pui-doc-option {
-        @apply block text-start w-full min-h-touch-min px-3 rounded-button hover:bg-muted;
+        @apply min-h-touch-min rounded-button hover:bg-muted block w-full px-3 text-start;
     }
     .pui-doc-option[aria-current] {
         @apply bg-accent text-accent-foreground font-medium;
@@ -115,22 +116,32 @@
         box-shadow: inset 0 var(--selection-width) var(--primary);
     }
     .pui-doc-content {
-        @apply overflow-auto min-w-0;
+        @apply min-w-0 overflow-auto;
         padding: var(--workspace-padding);
         grid-area: 2 / 1;
     }
     .pui-doc-targets {
-        @apply relative pointer-events-none;
+        @apply pointer-events-none relative;
         grid-area: 2 / 1;
     }
     .pui-doc-targets > div {
         @apply absolute inset-0;
     }
-    .pui-doc-targets > [data-zone='left'] { right: 75%; }
-    .pui-doc-targets > [data-zone='right'] { left: 75%; }
-    .pui-doc-targets > [data-zone='up'] { inset: 0 25% 75%; }
-    .pui-doc-targets > [data-zone='down'] { inset: 75% 25% 0; }
-    .pui-doc-targets > [data-zone='center'] { inset: 25%; }
+    .pui-doc-targets > [data-zone='left'] {
+        right: 75%;
+    }
+    .pui-doc-targets > [data-zone='right'] {
+        left: 75%;
+    }
+    .pui-doc-targets > [data-zone='up'] {
+        inset: 0 25% 75%;
+    }
+    .pui-doc-targets > [data-zone='down'] {
+        inset: 75% 25% 0;
+    }
+    .pui-doc-targets > [data-zone='center'] {
+        inset: 25%;
+    }
     .pui-workspace-shell[data-dragging] .pui-doc-targets > [data-enabled='true'] {
         pointer-events: auto;
     }
@@ -138,13 +149,21 @@
         display: none;
     }
     .pui-doc-targets:has(.cdk-drop-list-dragging)::after {
-        @apply absolute inset-0 bg-primary/20 ring-inset ring-2 ring-primary;
+        @apply bg-primary/20 ring-primary absolute inset-0 ring-2 ring-inset;
         content: '';
     }
-    .pui-doc-targets:has([data-zone='left'].cdk-drop-list-dragging)::after { right: 50%; }
-    .pui-doc-targets:has([data-zone='right'].cdk-drop-list-dragging)::after { left: 50%; }
-    .pui-doc-targets:has([data-zone='up'].cdk-drop-list-dragging)::after { bottom: 50%; }
-    .pui-doc-targets:has([data-zone='down'].cdk-drop-list-dragging)::after { top: 50%; }
+    .pui-doc-targets:has([data-zone='left'].cdk-drop-list-dragging)::after {
+        right: 50%;
+    }
+    .pui-doc-targets:has([data-zone='right'].cdk-drop-list-dragging)::after {
+        left: 50%;
+    }
+    .pui-doc-targets:has([data-zone='up'].cdk-drop-list-dragging)::after {
+        bottom: 50%;
+    }
+    .pui-doc-targets:has([data-zone='down'].cdk-drop-list-dragging)::after {
+        top: 50%;
+    }
     .pui-workspace-shell .pui-pane {
         overflow: clip;
     }
@@ -152,7 +171,7 @@
         background: transparent;
     }
     .pui-workspace-shell .pui-pane-handle:not(:hover, :focus-visible) > span {
-        @apply w-px h-full;
+        @apply h-full w-px;
         background: var(--workspace-divider);
     }
     .pui-workspace-shell .pui-pane-handle[aria-orientation='horizontal'] > span {

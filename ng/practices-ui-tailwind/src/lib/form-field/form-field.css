@@ -57,7 +57,7 @@
     }
 
     .pui-form-field[data-label-placement='floating'] .pui-form-field__optional {
-        @apply bg-surface z-dropdown absolute -top-5 right-3 translate-y-2 rounded-surface-sm px-1 py-0.5 text-xs;
+        @apply bg-surface z-dropdown rounded-surface-sm text-xs absolute -top-5 right-3 translate-y-2 px-1 py-0.5;
     }
 
     .pui-form-field[data-label-placement='floating'] .pui-form-field__optional[data-filled-icon='true'] {
@@ -65,11 +65,11 @@
     }
 
     .pui-label {
-        @apply text-foreground block text-sm font-medium;
+        @apply text-foreground text-sm block font-medium;
     }
 
     .pui-label[data-placement='floating'] {
-        @apply bg-surface z-dropdown absolute -top-5 left-6 rounded-surface-sm px-1 py-0.5 text-xs font-normal transition-all duration-200 ease-out;
+        @apply bg-surface z-dropdown rounded-surface-sm text-xs absolute -top-5 left-6 px-1 py-0.5 font-normal transition-all duration-200 ease-out;
     }
 
     .pui-label[data-placement='floating'][data-state='visible'] {

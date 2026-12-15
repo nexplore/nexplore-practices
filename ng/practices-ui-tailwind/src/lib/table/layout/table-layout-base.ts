@@ -52,14 +52,14 @@ export abstract class PuiTableLayoutBase<TData = any> extends PuiTableHost<TData
     protected readonly detail = contentChild(PuiRowDetailDirective, { descendants: true });
 
     private readonly _definitionsById = computed(
-        () => new Map(this.definitions().map((definition) => [definition.def().id, definition])),
+        () => new Map(this.definitions().map((definition) => [definition.def().id, definition]))
     );
 
     readonly selectable = computed(() => this.core.has(SELECTION));
     readonly multiselectable = computed(() => this.selectable() && this.core.use(SELECTION).mode() === 'multi');
     readonly interactive = computed(() => this.selectable() || !!this._rowClick);
     readonly hasFooter = computed(() =>
-        this.core.columns().some((column) => !!this.columnDefinition(column.id)?.footerTemplate()),
+        this.core.columns().some((column) => !!this.columnDefinition(column.id)?.footerTemplate())
     );
 
     /** Header rows before the data rows (for `aria-rowindex`) */
@@ -177,7 +177,7 @@ export abstract class PuiTableLayoutBase<TData = any> extends PuiTableHost<TData
                 const columnId = this._observed.get(entry.target);
                 if (!columnId) continue;
                 const width = Math.round(
-                    entry.borderBoxSize?.[0]?.inlineSize ?? entry.target.getBoundingClientRect().width,
+                    entry.borderBoxSize?.[0]?.inlineSize ?? entry.target.getBoundingClientRect().width
                 );
                 if (next[columnId] !== width) {
                     next[columnId] = width;

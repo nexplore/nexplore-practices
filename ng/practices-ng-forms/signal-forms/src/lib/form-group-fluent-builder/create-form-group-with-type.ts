@@ -15,14 +15,12 @@ import { createTypedFormGroupWithResetFromSignalFactory } from './create-form-gr
 import { createExtendedFormGroup } from './extensions';
 
 /** Makes sure that the definition is compatible with the provided type. */
-type DefinitionSatisfyingType<
-    TFormGroupValue extends FormGroupValueBase,
-    TDefinition
-> = TDefinition extends FormGroupDefinition<infer TValue>
-    ? TDefinition extends FormGroupDefinition<AllPropsAMustBeInB<TValue, TFormGroupValue>>
-        ? TDefinition
-        : never
-    : never;
+type DefinitionSatisfyingType<TFormGroupValue extends FormGroupValueBase, TDefinition> =
+    TDefinition extends FormGroupDefinition<infer TValue>
+        ? TDefinition extends FormGroupDefinition<AllPropsAMustBeInB<TValue, TFormGroupValue>>
+            ? TDefinition
+            : never
+        : never;
 
 type TypedFormGroupFactoryFluentApi<T extends FormGroupValueBase> = {
     withConfig: ReturnType<typeof createTypedFactory<T>>;
@@ -46,7 +44,7 @@ export function createFormGroupWithType<T extends FormGroupValueBase>(): TypedFo
  */
 export function createFormGroupWithType<
     TSatisfy extends FormGroupValueBase,
-    TValueOrDef extends PartialNullable<TSatisfy> | FormGroupDefinitionRecord<PartialNullable<TSatisfy>>
+    TValueOrDef extends PartialNullable<TSatisfy> | FormGroupDefinitionRecord<PartialNullable<TSatisfy>>,
 >(
     typeToSatisfy: Type<TSatisfy>,
     initialValueOrDefinition: DefinitionSatisfyingType<NoInfer<TSatisfy>, TValueOrDef>,
@@ -55,7 +53,7 @@ export function createFormGroupWithType<
 
 export function createFormGroupWithType<
     TSatisfy extends FormGroupValueBase,
-    TValueOrDef extends PartialNullable<TSatisfy> | FormGroupDefinitionRecord<PartialNullable<TSatisfy>>
+    TValueOrDef extends PartialNullable<TSatisfy> | FormGroupDefinitionRecord<PartialNullable<TSatisfy>>,
 >(
     typeToSatisfy?: Type<TSatisfy>,
     initialValueOrDefinition?: DefinitionSatisfyingType<NoInfer<TSatisfy>, TValueOrDef>,

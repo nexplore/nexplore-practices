@@ -121,7 +121,11 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
 
     @Output() currentPageChange = new EventEmitter<number>(false);
 
-    constructor(private _table: PuibeTableComponent, private _destroy$: DestroyService, public page: PageService) {}
+    constructor(
+        private _table: PuibeTableComponent,
+        private _destroy$: DestroyService,
+        public page: PageService
+    ) {}
 
     /*
      * Subscription to the Page service for page changes.

@@ -24,16 +24,14 @@ export class PuiPaneGroupComponent {
     readonly collapsible = input(false);
     readonly vertical = computed(() => this.orientation() === 'vertical');
     readonly current = computed(() =>
-        this.collapsible() && this.ratio() === 0 ? 0 : constrainRatio(this.ratio(), this.minimum(), this.maximum()),
+        this.collapsible() && this.ratio() === 0 ? 0 : constrainRatio(this.ratio(), this.minimum(), this.maximum())
     );
     readonly first = computed(() => `${this.current()}fr`);
     readonly last = computed(() => `${1 - this.current()}fr`);
     readonly host: HTMLElement = inject(ElementRef).nativeElement;
     resize(value: number) {
         this.ratio.set(
-            this.collapsible() && value < this.minimum() / 2
-                ? 0
-                : constrainRatio(value, this.minimum(), this.maximum()),
+            this.collapsible() && value < this.minimum() / 2 ? 0 : constrainRatio(value, this.minimum(), this.maximum())
         );
     }
 }

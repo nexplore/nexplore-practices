@@ -42,7 +42,7 @@ function story(template: string): StoryObj {
                     id: label,
                     label,
                     action: () => status.set(label),
-                })),
+                }))
             );
             nav.url.set(status());
             return {
@@ -60,7 +60,7 @@ function story(template: string): StoryObj {
 }
 const inbox = `<article class="story-page"><h2>Component guide</h2>@for(item of ['Navigation and shells','Mobile layouts','Desktop workspace','Data tables'];track item){<div class="story-row">{{item}}<small>Guide</small></div>}</article>`;
 export const MobileShell = story(
-    `<pui-mobile-shell><span puiTopBar>{{status()}}</span>${inbox}<pui-bottom-nav [core]="nav"/></pui-mobile-shell>`,
+    `<pui-mobile-shell><span puiTopBar>{{status()}}</span>${inbox}<pui-bottom-nav [core]="nav"/></pui-mobile-shell>`
 );
 export const BottomNavigation = story('<h2>{{status()}}</h2><pui-bottom-nav [core]="nav"/>');
 export const AdaptiveSheet = story(
@@ -69,23 +69,23 @@ export const AdaptiveSheet = story(
          <h2 slot="title">Component guide</h2>
          <p>{{sheet.resolvedSide()}} · {{sheet.interaction()}}</p>
          <button slot="actions" (click)="sheet.open.set(false)">Done</button>
-     </pui-sheet>`,
+     </pui-sheet>`
 );
 export const SnapPoints = story(
-    `<button (click)="sheet.open.set(true)">Open guide</button><pui-sheet #sheet side="bottom" [snapPoints]="['40%','90%']">${inbox}</pui-sheet>`,
+    `<button (click)="sheet.open.set(true)">Open guide</button><pui-sheet #sheet side="bottom" [snapPoints]="['40%','90%']">${inbox}</pui-sheet>`
 );
 export const MasterDetail = story(
-    `<pui-split-shell #split><div puiSplitMaster>@for(folder of ['Inbox','Archive','Drafts'];track folder){<button class="story-row w-full" (click)="status.set(folder); split.detail.set(true)">{{folder}}</button>}</div><h2>{{status()}}</h2>@if(status()==='Inbox'){${inbox}}@else{No guides in this folder.}</pui-split-shell>`,
+    `<pui-split-shell #split><div puiSplitMaster>@for(folder of ['Inbox','Archive','Drafts'];track folder){<button class="story-row w-full" (click)="status.set(folder); split.detail.set(true)">{{folder}}</button>}</div><h2>{{status()}}</h2>@if(status()==='Inbox'){${inbox}}@else{No guides in this folder.}</pui-split-shell>`
 );
 export const ActionBar = story(
-    `<h2>Component guide</h2><p>Save the current guide to your inbox.</p><pui-action-bar>{{status()}}<button class="bg-primary text-primary-foreground rounded-button px-4 py-2" (click)="status.set('Saved')">Save</button></pui-action-bar>`,
+    `<h2>Component guide</h2><p>Save the current guide to your inbox.</p><pui-action-bar>{{status()}}<button class="bg-primary text-primary-foreground rounded-button px-4 py-2" (click)="status.set('Saved')">Save</button></pui-action-bar>`
 );
 export const Refresh = story(
-    `<div (puiPullToRefresh)="status.set('Refreshed')"><pui-refresh-indicator/>{{status()}}${inbox}</div>`,
+    `<div (puiPullToRefresh)="status.set('Refreshed')"><pui-refresh-indicator/>{{status()}}${inbox}</div>`
 );
 export const SwipeActions = story(
-    '<div class="story-row" puiSwipeActions [leading]="actions" [fullSwipe]="true"><div>Component guide<small>{{status()}}</small></div><pui-swipe-action/></div>',
+    '<div class="story-row" puiSwipeActions [leading]="actions" [fullSwipe]="true"><div>Component guide<small>{{status()}}</small></div><pui-swipe-action/></div>'
 );
 export const VirtualList = story(
-    '<pui-virtual-list [items]="rows" [group]="section"><ng-template let-row>Row {{row}}</ng-template></pui-virtual-list>',
+    '<pui-virtual-list [items]="rows" [group]="section"><ng-template let-row>Row {{row}}</ng-template></pui-virtual-list>'
 );

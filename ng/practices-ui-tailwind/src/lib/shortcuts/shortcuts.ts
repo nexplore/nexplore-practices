@@ -51,7 +51,7 @@ export class PuiShortcutService {
             untracked(this.entries).some(
                 (item) =>
                     item.scope === binding.scope &&
-                    (item.keys === keys || item.keys.startsWith(keys + ' ') || keys.startsWith(item.keys + ' ')),
+                    (item.keys === keys || item.keys.startsWith(keys + ' ') || keys.startsWith(item.keys + ' '))
             )
         )
             throw new Error(`Shortcut conflict: ${keys}`);
@@ -71,7 +71,7 @@ export class PuiShortcutService {
         const items = this.entries().filter(
             (entry) =>
                 (!entry.scope || entry.scope.contains(target)) &&
-                (entry.allowInput || !target?.closest('input,textarea,select,[contenteditable=true],[role=textbox]')),
+                (entry.allowInput || !target?.closest('input,textarea,select,[contenteditable=true],[role=textbox]'))
         );
         const key = shortcutKey(event);
         const now = Date.now();
@@ -86,7 +86,7 @@ export class PuiShortcutService {
         const exact = found
             .filter((item) => item.keys === sequence)
             .sort((left, right) =>
-                !left.scope ? 1 : !right.scope ? -1 : left.scope.contains(right.scope) ? 1 : -1,
+                !left.scope ? 1 : !right.scope ? -1 : left.scope.contains(right.scope) ? 1 : -1
             )[0];
         if (exact) exact.run();
         else {
@@ -110,8 +110,8 @@ export class PuiShortcutDirective {
                     label: this.shortcutLabel(),
                     scope: this.scope(),
                     run: () => this.host.click(),
-                }),
-            ),
+                })
+            )
         );
     }
 }
@@ -142,7 +142,7 @@ export class PuiShortcutHelpDialogComponent {
                 keys: '?',
                 label: 'Practices.Blocks_help',
                 run: () => this.open.update((value) => !value),
-            }),
+            })
         );
     }
 }

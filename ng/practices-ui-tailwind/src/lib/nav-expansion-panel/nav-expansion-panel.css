@@ -4,7 +4,7 @@
         @apply block;
     }
     .pui-nav-expansion-panel__link {
-        @apply text-h5 hover:text-surface-foreground block cursor-pointer p-4 pl-6 font-light no-underline transition-colors duration-150 ease-in-out;
+        @apply hover:text-surface-foreground block cursor-pointer p-4 pl-6 text-h5 font-light no-underline transition-colors duration-150 ease-in-out;
     }
     .pui-nav-expansion-panel__link[data-active='true'] {
         @apply text-primary bg-secondary-subtle hover:text-primary;

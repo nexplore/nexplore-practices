@@ -26,9 +26,5 @@
     "lib": {
         "entryFile": "src/foundation.ts"
     },
-    "allowedNonPeerDependencies": [
-        "minimatch",
-        "ts-morph",
-        "fast-glob"
-    ]
+    "allowedNonPeerDependencies": ["minimatch", "ts-morph", "fast-glob"]
 }

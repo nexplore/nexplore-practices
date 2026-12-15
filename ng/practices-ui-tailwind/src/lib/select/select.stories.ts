@@ -53,7 +53,7 @@ function defaultLoadFn(params: IQueryParamsWithFilter<Item>) {
         (i) =>
             !params.filter.name ||
             i.name.includes(params.filter.name) ||
-            i.name.toLowerCase().includes(params.filter.name),
+            i.name.toLowerCase().includes(params.filter.name)
     );
     return timer(1000).pipe(map((_) => ({ data: filteredItems, total: filteredItems.length })));
 }
@@ -296,10 +296,10 @@ export const AsyncWithoutViewSource: Story = {
                     switchMap((term) =>
                         defaultLoadFn({ filter: { name: term } } as any).pipe(
                             tap(() => busySubject.next(false)),
-                            map((res) => res.data),
-                        ),
-                    ),
-                ),
+                            map((res) => res.data)
+                        )
+                    )
+                )
             ),
         },
         template: `

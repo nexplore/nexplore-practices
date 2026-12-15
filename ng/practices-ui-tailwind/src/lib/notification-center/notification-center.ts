@@ -7,10 +7,17 @@ import { injectLabel } from '../labels/labels';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiSheetComponent],
     host: { class: 'pui-notification-center' },
-    template: ` <button type="button" class="pui-notification-trigger" aria-haspopup="dialog"
-            (click)="open.set(true)" [attr.aria-expanded]="open()">
+    template: ` <button
+            type="button"
+            class="pui-notification-trigger"
+            aria-haspopup="dialog"
+            (click)="open.set(true)"
+            [attr.aria-expanded]="open()"
+        >
             <ng-content>{{ label('Practices.Blocks_notifications') }}</ng-content>
-            @if (unread()) { <span class="pui-unread-count">{{ unread() }}</span> }
+            @if (unread()) {
+                <span class="pui-unread-count">{{ unread() }}</span>
+            }
         </button>
         <pui-sheet [(open)]="open" side="auto" titleKey="Practices.Blocks_notifications"
             ><h2 slot="title" class="m-0">{{ label('Practices.Blocks_notifications') }}</h2>

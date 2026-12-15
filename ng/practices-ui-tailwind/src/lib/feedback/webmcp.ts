@@ -21,7 +21,7 @@ export function feedbackModelContext(): FeedbackModelContext | undefined {
 export function registerFeedbackTools(
     context: FeedbackModelContext,
     controller: PuiFeedbackController,
-    label: (key: string) => string,
+    label: (key: string) => string
 ) {
     const abort = new AbortController();
     const empty = { type: 'object', properties: {}, additionalProperties: false };
@@ -34,7 +34,7 @@ export function registerFeedbackTools(
             annotations: { readOnlyHint: true, untrustedContentHint: true },
             async execute() {
                 return controller.redact(
-                    JSON.stringify(controller.phase() === 'reviewing' ? controller.report()?.context : {}),
+                    JSON.stringify(controller.phase() === 'reviewing' ? controller.report()?.context : {})
                 );
             },
         },

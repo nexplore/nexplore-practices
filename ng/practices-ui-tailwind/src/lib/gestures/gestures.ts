@@ -130,7 +130,9 @@ export class PuiSwipeActionsDirective {
             this.dragged = true;
         }
         const available = delta > 0 ? this.leading() : this.trailing();
-        this.drag.set(available.length && !this.side() ? Math.sign(delta) * Math.min(Math.abs(delta), host.clientWidth) : 0);
+        this.drag.set(
+            available.length && !this.side() ? Math.sign(delta) * Math.min(Math.abs(delta), host.clientWidth) : 0
+        );
         this.armed.set(this.fullSwipe() && this.width() > host.clientWidth * 0.75);
     }
     suppressClick(event: MouseEvent) {
@@ -187,13 +189,21 @@ export class PuiSwipeActionsDirective {
         </button>
         @if (swipe.drag()) {
             <span data-part="hint" aria-hidden="true" [class.armed]="swipe.armed()">
-                @if (swipe.armed()) { <pui-icon name="check" size="s" /> }
+                @if (swipe.armed()) {
+                    <pui-icon name="check" size="s" />
+                }
                 {{ label((swipe.drag() > 0 ? swipe.leading() : swipe.trailing())[0].label) }}
             </span>
         } @else if (swipe.side()) {
             <div data-part="tray">
                 @for (action of actions(); track action) {
-                    <button type="button" (keydown.escape)="toggle.focus()" (click)="toggle.focus(); swipe.invoke(action)">{{ label(action.label) }}</button>
+                    <button
+                        type="button"
+                        (keydown.escape)="toggle.focus()"
+                        (click)="toggle.focus(); swipe.invoke(action)"
+                    >
+                        {{ label(action.label) }}
+                    </button>
                 }
             </div>
         }`,

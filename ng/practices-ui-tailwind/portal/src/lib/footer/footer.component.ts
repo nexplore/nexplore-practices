@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PuiContainerDirective, PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
 
-
-
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'pui-footer',

@@ -41,7 +41,7 @@ export class PuiButtonDirective {
 
     /** `true` while the `busy` input is set or the bound click command is running. */
     readonly isBusy = computed(
-        () => this.busy() || (this._clickCommandDirective.commandSignal()?.busySignal() ?? false),
+        () => this.busy() || (this._clickCommandDirective.commandSignal()?.busySignal() ?? false)
     );
 
     protected readonly hostType = computed(() => this.type() ?? (this._isButtonElement ? 'button' : null));

@@ -36,7 +36,7 @@ describe('add-component schematic', () => {
         const tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            seed,
+            seed
         );
         // Expect at least one known file path based on manifest shape (no namespace folder now)
         const createdFiles = tree.files.filter((f) => f.startsWith('/src/app/ui/lib/button/'));
@@ -53,13 +53,13 @@ describe('add-component schematic', () => {
         let tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            seed,
+            seed
         );
         const initialFiles = tree.files;
         tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            tree,
+            tree
         );
         const afterFiles = tree.files;
         expect(afterFiles.length).toEqual(initialFiles.length); // nothing new added
@@ -73,7 +73,7 @@ describe('add-component schematic', () => {
         let tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            seed,
+            seed
         );
         // Pick an existing file and modify it
         const targetFile =
@@ -85,7 +85,7 @@ describe('add-component schematic', () => {
         tree = await runner.runSchematic(
             'add-component',
             { names: 'button', dest: 'src/app/ui', rewriteImports: false },
-            tree,
+            tree
         );
         const after = tree.readContent(targetFile);
         expect(after).toContain('// user change'); // ensure not overwritten

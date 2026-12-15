@@ -1,8 +1,6 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { PuiIconComponent } from '../icons/icon.component';
 
-
-
 import { PuiButtonArrowsComponent } from '@nexplore/practices-ui-tailwind/portal';
 import { PuiButtonSpinnerComponent } from './button-spinner.component';
 import { PUI_TABLE } from '../table';
@@ -21,8 +19,6 @@ const meta: Meta<Args> = {
                 PuiButtonArrowsComponent,
                 PuiButtonSpinnerComponent,
                 PuiIconComponent,
-
-
 
                 PUI_TABLE,
             ],

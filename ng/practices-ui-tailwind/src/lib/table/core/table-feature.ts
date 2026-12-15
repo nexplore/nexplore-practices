@@ -59,7 +59,7 @@ export type TableRowTransform<TData> = (rows: readonly TableRow<TData>[]) => rea
 
 /** Transforms the visible columns, e.g. hide or reorder them. Runs inside a `computed`. */
 export type TableColumnTransform<TData> = (
-    columns: readonly TableColumnModel<TData>[],
+    columns: readonly TableColumnModel<TData>[]
 ) => readonly TableColumnModel<TData>[];
 
 /**
@@ -100,7 +100,7 @@ export interface TableFeature<TApi> {
 
 export function defineTableFeature<TApi>(
     name: string,
-    setup: <TData>(context: TableFeatureContext<TData>) => TApi,
+    setup: <TData>(context: TableFeatureContext<TData>) => TApi
 ): TableFeature<TApi> {
     return { name, setup };
 }

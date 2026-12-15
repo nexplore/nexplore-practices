@@ -48,7 +48,7 @@ export class PuiCellComponent<TData = any> {
     protected readonly hideLabel = computed(() => this._definition()?.hideHeaderLabel());
     protected readonly align = computed(() => this._definition()?.align() ?? 'start');
     protected readonly role = computed(() =>
-        this._host.interactive() ? 'gridcell' : this._host.layout === 'grid' ? 'cell' : null,
+        this._host.interactive() ? 'gridcell' : this._host.layout === 'grid' ? 'cell' : null
     );
 }
 
@@ -82,6 +82,6 @@ export class PuiFooterCellComponent<TData = any> {
     }));
     protected readonly align = computed(() => this._definition()?.align() ?? 'start');
     protected readonly role = computed(() =>
-        this._host.interactive() ? 'gridcell' : this._host.layout === 'grid' ? 'cell' : null,
+        this._host.interactive() ? 'gridcell' : this._host.layout === 'grid' ? 'cell' : null
     );
 }

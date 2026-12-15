@@ -5,7 +5,10 @@ module.exports = [
     {
         files: ['**/*.json'],
         rules: {
-            '@nx/dependency-checks': ['error', { ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs}', '{projectRoot}/.postcssrc.json'] }],
+            '@nx/dependency-checks': [
+                'error',
+                { ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs}', '{projectRoot}/.postcssrc.json'] },
+            ],
         },
         languageOptions: { parser: require('jsonc-eslint-parser') },
     },

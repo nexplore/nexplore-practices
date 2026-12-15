@@ -24,7 +24,8 @@ export function reviewPreview(preview: readonly PuiFieldChange[] | number | stri
 export function reviewFields<T extends object>(original: T, proposed: T, fields: PuiReviewFields<T>): PuiDiff[] {
     const changes: PuiDiff[] = [];
     for (const key in fields) {
-        if (![fields, original, proposed].every((record) => Object.prototype.hasOwnProperty.call(record, key))) continue;
+        if (![fields, original, proposed].every((record) => Object.prototype.hasOwnProperty.call(record, key)))
+            continue;
         const field = fields[key];
         if (!field || Object.is(original[key], proposed[key])) continue;
         const format = field.format ?? String;

@@ -27,7 +27,7 @@ describe('PuiSideOverlayPanelService', () => {
         appRef.tick();
 
         const panel = document.querySelector('pui-side-overlay-panel') as HTMLElement;
-        expect(panel.querySelector('h2')?.textContent).toBe('Panel title');
+        expect(panel.querySelector('h2')?.textContent?.trim()).toBe('Panel title');
         expect(panel.querySelector('.panel-content')?.textContent).toBe('Panel content');
         expect(service.isOpen()).toBe(true);
 

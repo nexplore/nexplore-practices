@@ -80,7 +80,7 @@ export class PuiExpansionPanelComponent {
     readonly enableContentScroll = input(false);
 
     protected readonly headerClass = computed(
-        () => `${this.compact() ? 'p-3' : 'p-6'} ${headerVariantClassNames[this.variant()] ?? ''}`,
+        () => `${this.compact() ? 'p-3' : 'p-6'} ${headerVariantClassNames[this.variant()] ?? ''}`
     );
 
     protected readonly bodyClass = computed(() => bodyVariantClassNames[this.variant()] ?? '');

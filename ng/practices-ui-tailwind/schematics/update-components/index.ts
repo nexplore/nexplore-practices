@@ -143,7 +143,7 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
                 `${destPath} (yours)`,
                 `${destPath} (library ${hashDb.libVersion ?? ''})`,
                 currentContent,
-                await formatLikeApp(packagedContent, destPath),
+                await formatLikeApp(packagedContent, destPath)
             );
             const reason = dbEntry ? 'has local changes' : 'was not added by add-component';
             if (applyMode === 'auto') {
@@ -186,12 +186,12 @@ ${diff}`);
             tree,
             hashDb.globalStylesEntry,
             globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
-                mapOriginalToNew(rel, ctxResolve),
-            ),
+                mapOriginalToNew(rel, ctxResolve)
+            )
         );
         if (importedStyles.length) {
             context.logger.info(
-                `[update-components] Imported ${importedStyles.join(', ')} in ${hashDb.globalStylesEntry}`,
+                `[update-components] Imported ${importedStyles.join(', ')} in ${hashDb.globalStylesEntry}`
             );
         }
 
@@ -223,12 +223,12 @@ ${diff}`);
             writeHashDb(tree, hashDb, app);
         }
         context.logger.info(
-            `[update-components] Completed in ${Date.now() - start}ms. Added=${summary.added} Updated=${summary.updated} Unchanged=${summary.unchanged} Conflicts=${summary.conflicts.length} Overwritten=${summary.overwritten.length}`,
+            `[update-components] Completed in ${Date.now() - start}ms. Added=${summary.added} Updated=${summary.updated} Unchanged=${summary.unchanged} Conflicts=${summary.conflicts.length} Overwritten=${summary.overwritten.length}`
         );
         if (summary.conflicts.length) {
             context.logger.warn(
                 `[update-components] ${summary.conflicts.length} file(s) with local changes were kept (diffs above): ${summary.conflicts.join(', ')}. ` +
-                    'Merge the changes by hand, or rerun with --apply all to replace them with the library version.',
+                    'Merge the changes by hand, or rerun with --apply all to replace them with the library version.'
             );
         }
         return tree;

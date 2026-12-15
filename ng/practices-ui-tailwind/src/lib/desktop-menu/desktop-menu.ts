@@ -1,5 +1,14 @@
 import { CdkContextMenuTrigger, CdkMenuModule } from '@angular/cdk/menu';
-import { ChangeDetectionStrategy, Component, contentChild, DestroyRef, Directive, ElementRef, inject, TemplateRef } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    contentChild,
+    DestroyRef,
+    Directive,
+    ElementRef,
+    inject,
+    TemplateRef,
+} from '@angular/core';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
 @Directive({
@@ -11,7 +20,13 @@ import { injectLabel } from '../labels/labels';
         },
     ],
     exportAs: 'puiContextMenu',
-    host: { class: 'pui-context-menu', tabindex: '0', 'aria-haspopup': 'menu', '(keydown)': 'key($event)', '(contextmenu)': 'anchor($event)' },
+    host: {
+        class: 'pui-context-menu',
+        tabindex: '0',
+        'aria-haspopup': 'menu',
+        '(keydown)': 'key($event)',
+        '(contextmenu)': 'anchor($event)',
+    },
 })
 export class PuiContextMenuDirective {
     private readonly trigger = inject(CdkContextMenuTrigger);
@@ -20,7 +35,8 @@ export class PuiContextMenuDirective {
     constructor() {
         const subscription = this.trigger.closed.subscribe(() => {
             this.release?.();
-            if (this.host.ownerDocument.activeElement?.closest('[role="menu"]')) this.host.focus({ preventScroll: true });
+            if (this.host.ownerDocument.activeElement?.closest('[role="menu"]'))
+                this.host.focus({ preventScroll: true });
         });
         inject(DestroyRef).onDestroy(() => {
             subscription.unsubscribe();
@@ -37,9 +53,12 @@ export class PuiContextMenuDirective {
             const rect = host.getBoundingClientRect();
             this.trigger.open({ x: event.clientX + rect.x - origin.x, y: event.clientY + rect.y - origin.y });
         };
-        const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) this.trigger.close();
-        });
+        const observer =
+            typeof IntersectionObserver === 'undefined'
+                ? null
+                : new IntersectionObserver(([entry]) => {
+                      if (!entry.isIntersecting) this.trigger.close();
+                  });
         observer?.observe(host);
         host.ownerDocument.addEventListener('scroll', reposition, true);
         this.release = () => {
@@ -50,7 +69,9 @@ export class PuiContextMenuDirective {
     }
     open() {
         const rect = this.host.getBoundingClientRect();
-        this.host.dispatchEvent(new MouseEvent('contextmenu', { clientX: rect.left, clientY: rect.bottom, cancelable: true }));
+        this.host.dispatchEvent(
+            new MouseEvent('contextmenu', { clientX: rect.left, clientY: rect.bottom, cancelable: true })
+        );
     }
     key(event: KeyboardEvent) {
         if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
@@ -65,11 +86,7 @@ export class PuiContextMenuDirective {
     imports: [CdkMenuModule, PuiIconComponent],
     host: { class: 'pui-split-button' },
     template: `<ng-content select="button" />
-        <button
-            type="button"
-            [attr.aria-label]="label('Practices.Blocks_more')"
-            [cdkMenuTriggerFor]="menu()"
-        >
+        <button type="button" [attr.aria-label]="label('Practices.Blocks_more')" [cdkMenuTriggerFor]="menu()">
             <pui-icon name="chevron-down" />
         </button>`,
 })

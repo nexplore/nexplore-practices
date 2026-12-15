@@ -1,7 +1,7 @@
 <button
     cdkOverlayOrigin
     type="button"
-    class="inline-flex h-5 w-5 items-center justify-center rounded-button border border-button-default-border bg-button-default text-sm font-bold leading-none text-button-default-foreground transition-colors hover:bg-surface-hover focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+    class="rounded-button border-button-default-border bg-button-default text-sm text-button-default-foreground hover:bg-surface-hover focus:outline-ring inline-flex h-5 w-5 items-center justify-center border font-bold leading-none transition-colors focus:outline focus:outline-2 focus:outline-offset-2"
     (click)="toggle()"
     [attr.aria-describedby]="tooltipId"
     [attr.aria-label]="ariaLabel()"
@@ -14,7 +14,7 @@
     <div
         role="tooltip"
         [id]="tooltipId"
-        class="z-50 pui-popup-surface p-3 text-sm font-normal"
+        class="pui-popup-surface text-sm z-50 p-3 font-normal"
         [class]="overlayMaxWidthClass() + ' ' + arrowClass()"
         aria-live="polite"
     >

@@ -16,7 +16,7 @@ import { injectLabel } from '../labels/labels';
                 data-part="filter"
                 #search
                 type="search"
-                class="min-h-touch-min w-full rounded-field border border-input bg-surface px-control-padding-x"
+                class="min-h-touch-min rounded-field border-input bg-surface px-control-padding-x w-full border"
                 [attr.aria-label]="text('Practices.Choices_filter') + ': ' + label()"
                 [placeholder]="text('Practices.Choices_filter')"
                 [value]="query()"
@@ -24,9 +24,9 @@ import { injectLabel } from '../labels/labels';
                 (input)="query.set(search.value)"
             />
         }
-        <div data-part="actions" class="flex flex-wrap items-center justify-between gap-stack-gap">
+        <div data-part="actions" class="gap-stack-gap flex flex-wrap items-center justify-between">
             @if (bulk() && !review()) {
-                <label class="flex min-h-touch-min items-center gap-stack-gap">
+                <label class="min-h-touch-min gap-stack-gap flex items-center">
                     <input
                         #all
                         type="checkbox"
@@ -45,7 +45,7 @@ import { injectLabel } from '../labels/labels';
             <button
                 data-part="review"
                 type="button"
-                class="min-h-touch-min rounded-button px-2 text-primary underline aria-pressed:bg-accent"
+                class="min-h-touch-min rounded-button text-primary aria-pressed:bg-accent px-2 underline"
                 [disabled]="disabled()"
                 [attr.aria-pressed]="review()"
                 (click)="review.set(!review())"
@@ -62,14 +62,14 @@ import { injectLabel } from '../labels/labels';
             @for (option of visible(); track option.id) {
                 <label
                     data-part="option"
-                    class="flex min-h-touch-min items-center gap-control-inset rounded-field px-control-inset py-2 hover:bg-surface-hover has-checked:bg-accent has-disabled:opacity-60"
+                    class="min-h-touch-min gap-control-inset rounded-field px-control-inset hover:bg-surface-hover has-checked:bg-accent has-disabled:opacity-60 flex items-center py-2"
                 >
                     <input
                         #item
                         data-part="indicator"
                         [attr.aria-label]="optionTemplate() ? option.label : null"
                         type="checkbox"
-                        class="size-choice shrink-0 accent-primary"
+                        class="size-choice accent-primary shrink-0"
                         [disabled]="locked() || option.disabled"
                         [checked]="selected().has(option.id)"
                         (change)="update([option.id], item.checked)"
@@ -86,7 +86,7 @@ import { injectLabel } from '../labels/labels';
                         <span data-part="label"
                             >{{ option.label }}
                             @if (option.description) {
-                                <small data-part="description" class="block text-muted-foreground">{{
+                                <small data-part="description" class="text-muted-foreground block">{{
                                     option.description
                                 }}</small>
                             }
@@ -118,19 +118,19 @@ export class PuiSelectableListComponent implements FormValueControl<string[]> {
     protected readonly locked = computed(() => this.disabled() || this.readonly());
     protected readonly selected = computed(() => new Set(this.value()));
     protected readonly selectedOptions = computed(() =>
-        this.options().filter((option) => this.selected().has(option.id)),
+        this.options().filter((option) => this.selected().has(option.id))
     );
     protected readonly visible = computed(() => {
         if (this.review()) return this.selectedOptions();
         const term = this.filterable() ? this.query().trim().toLocaleLowerCase() : '';
         return this.options().filter((option) =>
-            `${option.label} ${option.description ?? ''}`.toLocaleLowerCase().includes(term),
+            `${option.label} ${option.description ?? ''}`.toLocaleLowerCase().includes(term)
         );
     });
     protected readonly available = computed(() =>
         this.visible()
             .filter((option) => !option.disabled)
-            .map((option) => option.id),
+            .map((option) => option.id)
     );
     protected readonly count = computed(() => this.available().filter((id) => this.selected().has(id)).length);
 

@@ -47,7 +47,7 @@ export interface TableFeatureContext<TData> {
     addRowTransform(stage: number, transform: (rows: readonly TableRow<TData>[]) => readonly TableRow<TData>[]): void;
     addColumnTransform(
         stage: number,
-        transform: (columns: readonly TableColumnModel<TData>[]) => readonly TableColumnModel<TData>[],
+        transform: (columns: readonly TableColumnModel<TData>[]) => readonly TableColumnModel<TData>[]
     ): void;
 }
 

@@ -172,7 +172,7 @@ describe('PuiCalendarComponent', () => {
 
         // The first "10" in the view of February 2024 (the view ends with March 10)
         const day = Array.from(calendar.querySelectorAll<HTMLElement>('pui-calendar-item')).find(
-            (item) => item.querySelector('span[aria-hidden="true"]')?.textContent?.trim() === '10',
+            (item) => item.querySelector('span[aria-hidden="true"]')?.textContent?.trim() === '10'
         ) as HTMLElement;
         day.click();
         await settle(fixture);

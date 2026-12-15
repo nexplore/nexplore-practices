@@ -161,7 +161,10 @@ export class PuibeHeaderComponent implements OnInit {
         })
     );
 
-    constructor(private breakpointObserver: BreakpointObserver, private shellService: PuibeShellService) {}
+    constructor(
+        private breakpointObserver: BreakpointObserver,
+        private shellService: PuibeShellService
+    ) {}
 
     ngOnInit() {
         this.headerLogoWrapperPortal = new DomPortal(this.headerLogoWrapper);

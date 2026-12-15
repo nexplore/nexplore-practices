@@ -5,15 +5,15 @@
         margin-inline: auto;
     }
     .pui-sheet > dialog > .pui-snap {
-        @apply sticky top-0 z-1 grid place-items-center touch-none cursor-grab active:cursor-grabbing bg-surface w-full h-12;
+        @apply z-1 bg-surface sticky top-0 grid h-12 w-full cursor-grab touch-none place-items-center active:cursor-grabbing;
         outline: none;
     }
     .pui-sheet > dialog > .pui-snap::before {
-        @apply rounded-full bg-muted-foreground w-10 h-1.5;
+        @apply bg-muted-foreground h-1.5 w-10 rounded-full;
         content: '';
     }
     .pui-sheet > dialog > .pui-snap:focus-visible::before {
-        @apply outline-2 outline-ring outline-offset-4;
+        @apply outline-ring outline-2 outline-offset-4;
     }
     .pui-sheet > dialog[data-dragging] {
         user-select: none;
@@ -36,10 +36,10 @@
         background: var(--scrim);
     }
     .pui-sheet[data-inline='false'] > dialog > button:not(.pui-snap):first-of-type {
-        @apply grid place-items-center size-10 rounded-button bg-muted hover:bg-surface-hover ms-auto mb-2;
+        @apply rounded-button bg-muted hover:bg-surface-hover mb-2 ms-auto grid size-10 place-items-center;
     }
     .pui-sheet > dialog > .pui-snap + button {
-        @apply sticky top-0 z-1 grid place-items-center size-12 rounded-button hover:bg-muted ms-auto -mt-12 -me-3;
+        @apply z-1 rounded-button hover:bg-muted sticky top-0 -me-3 -mt-12 ms-auto grid size-12 place-items-center;
     }
     .pui-sheet-content {
         display: contents;
@@ -57,7 +57,9 @@
     .pui-sheet > dialog > .pui-snap {
         grid-area: 1 / 1 / 2 / -1;
     }
-    .pui-sheet[data-inline='false'] > dialog[open]:has(> :is(.pui-sheet-actions, .pui-sheet-title):not(:empty)) > .pui-sheet-close {
+    .pui-sheet[data-inline='false']
+        > dialog[open]:has(> :is(.pui-sheet-actions, .pui-sheet-title):not(:empty))
+        > .pui-sheet-close {
         grid-area: 2 / 2;
         margin: 0;
         padding: 0;
@@ -68,7 +70,9 @@
         align-self: center;
         overflow-wrap: anywhere;
     }
-    .pui-sheet[data-inline='false'] > dialog:has(> :is(.pui-sheet-actions, .pui-sheet-title):not(:empty)) > .pui-sheet-content {
+    .pui-sheet[data-inline='false']
+        > dialog:has(> :is(.pui-sheet-actions, .pui-sheet-title):not(:empty))
+        > .pui-sheet-content {
         display: block;
         grid-area: 3 / 1 / 4 / -1;
         overflow: auto;
@@ -131,17 +135,31 @@
         background: inherit;
     }
     @media (prefers-reduced-motion: no-preference) {
-        .pui-sheet[data-side='start'] { --sheet-origin: -100% 0; }
-        .pui-sheet[data-side='end'] { --sheet-origin: 100% 0; }
-        .pui-sheet[data-side='bottom'] { --sheet-origin: 0 100%; }
-        .pui-sheet[data-side='top'] { --sheet-origin: 0 -100%; }
+        .pui-sheet[data-side='start'] {
+            --sheet-origin: -100% 0;
+        }
+        .pui-sheet[data-side='end'] {
+            --sheet-origin: 100% 0;
+        }
+        .pui-sheet[data-side='bottom'] {
+            --sheet-origin: 0 100%;
+        }
+        .pui-sheet[data-side='top'] {
+            --sheet-origin: 0 -100%;
+        }
         .pui-sheet[data-inline='false'] > dialog:not([data-dragging]) {
-            transition: translate var(--motion-layout), height var(--motion-layout), display var(--duration-normal) allow-discrete, overlay var(--duration-normal) allow-discrete;
+            transition:
+                translate var(--motion-layout),
+                height var(--motion-layout),
+                display var(--duration-normal) allow-discrete,
+                overlay var(--duration-normal) allow-discrete;
             translate: var(--sheet-origin);
         }
         .pui-sheet[data-inline='false'] > dialog[open] {
             translate: 0 0;
-            @starting-style { translate: var(--sheet-origin); }
+            @starting-style {
+                translate: var(--sheet-origin);
+            }
         }
     }
 }

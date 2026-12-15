@@ -3,7 +3,6 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { Size } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
 
-
 import { DropdownMenuOption, PuiDropdownButtonComponent } from './dropdown-button.component';
 
 type Args = {
@@ -73,12 +72,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [
-                PuiIconComponent,
-
-
-                PuiDropdownButtonComponent,
-            ],
+            imports: [PuiIconComponent, PuiDropdownButtonComponent],
         }),
     ],
     render: (args) => {
@@ -90,7 +84,7 @@ const meta: Meta<Args> = {
                 <pui-icon name="${iconName}" class="inline-flex mr-2" size="s" />
             </ng-template>
         `,
-                  '',
+                  ''
               )
             : '';
 

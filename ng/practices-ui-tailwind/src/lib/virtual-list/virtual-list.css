@@ -3,7 +3,7 @@
         display: block;
     }
     .pui-virtual-list > header {
-        @apply sticky top-0 bg-surface p-2;
+        @apply bg-surface sticky top-0 p-2;
     }
     .pui-virtual-list cdk-virtual-scroll-viewport {
         @apply block h-80;

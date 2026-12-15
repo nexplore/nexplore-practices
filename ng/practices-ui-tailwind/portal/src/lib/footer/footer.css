@@ -1,7 +1,7 @@
 /* Footer: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-footer__inner {
-        @apply flex flex-col gap-stack-gap py-stack-gap;
+        @apply gap-stack-gap py-stack-gap flex flex-col;
     }
     .pui-footer__inner[data-breakpoint='lg'] {
         @apply lg:flex lg:flex-initial lg:flex-row-reverse lg:items-center lg:justify-between;
@@ -10,7 +10,7 @@
         @apply md:flex md:flex-initial md:flex-row-reverse md:items-center md:justify-between;
     }
     .pui-footer__menu {
-        @apply flex flex-wrap items-center gap-x-section-gap gap-y-stack-gap;
+        @apply gap-x-section-gap gap-y-stack-gap flex flex-wrap items-center;
     }
     .pui-footer__inner[data-breakpoint='lg'] .pui-footer__menu {
         @apply lg:flex-row lg:pb-0;
@@ -31,7 +31,7 @@
         @apply text-xs font-light leading-normal;
     }
     .pui-footer-menu-item {
-        @apply inline-flex min-h-11 flex-col justify-center font-sans text-sm font-normal leading-normal no-underline outline-hidden;
+        @apply text-sm outline-hidden inline-flex min-h-11 flex-col justify-center font-sans font-normal leading-normal no-underline;
     }
     .pui-footer-menu-item:is(a, button, [role='link']) {
         @apply hover:text-surface-foreground w-fit after:block after:scale-x-0 after:border-b-2 after:transition-transform after:duration-100 after:ease-in-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100;

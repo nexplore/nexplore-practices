@@ -21,7 +21,7 @@ function createSource(requests: IQueryParams[]) {
         const ordering = params.orderings?.[0];
         const sorted = ordering
             ? [...PEOPLE].sort(
-                  (a, b) => a.name.localeCompare(b.name) * (ordering.direction === OrderDirection.Desc ? -1 : 1),
+                  (a, b) => a.name.localeCompare(b.name) * (ordering.direction === OrderDirection.Desc ? -1 : 1)
               )
             : PEOPLE;
         const skip = params.skip ?? 0;

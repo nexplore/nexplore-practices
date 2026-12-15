@@ -211,9 +211,7 @@ export class PuiCalendarPickerInputDirective implements OnInit {
 
         const description = descriptions
             .filter((key): key is string => !!key)
-            .map((key) =>
-                this._label(key, { format: this._calendarPeriodService.getFormatPlaceholder(this.type()) }),
-            )
+            .map((key) => this._label(key, { format: this._calendarPeriodService.getFormatPlaceholder(this.type()) }))
             .join('\n');
 
         this._formFieldService.setAriaDescription(description);

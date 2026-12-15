@@ -44,7 +44,7 @@ export const PAGINATION = defineTableFeature('pagination', ({ table, addRowTrans
                 ? -1
                 : pageSize()
                   ? Math.min((pageIndex() + 1) * pageSize(), rowCount()) - 1
-                  : rowCount() - 1,
+                  : rowCount() - 1
         ),
         canPrevious: computed(() => pageIndex() > 0),
         canNext: computed(() => pageIndex() < pageCount() - 1),

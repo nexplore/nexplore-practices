@@ -1,6 +1,6 @@
 @layer components {
     .pui-range-item {
-        @apply px-4 py-cell-y min-h-touch-min border-b border-border-subtle cursor-pointer hover:bg-surface-subtle;
+        @apply py-cell-y min-h-touch-min border-border-subtle hover:bg-surface-subtle cursor-pointer border-b px-4;
         user-select: none;
     }
     .pui-range-item[aria-selected='true'] {

@@ -34,8 +34,8 @@ export const FILTERING = defineTableFeature('filtering', ({ table, addRowTransfo
                 : defs.some((def) =>
                       containsText(
                           def.filterValue ? def.filterValue(item as never) : defaultColumnValue(item, def.id),
-                          global,
-                      ),
+                          global
+                      )
                   );
         const columnMatchers = active.map(([id, value]) => {
             const def = table.columnDef(id);
@@ -46,7 +46,7 @@ export const FILTERING = defineTableFeature('filtering', ({ table, addRowTransfo
         });
 
         return rows.filter(
-            (row) => (!global || matchesGlobal(row.item)) && columnMatchers.every((matches) => matches(row.item)),
+            (row) => (!global || matchesGlobal(row.item)) && columnMatchers.every((matches) => matches(row.item))
         );
     });
 

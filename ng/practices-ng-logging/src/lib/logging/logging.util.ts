@@ -1,16 +1,28 @@
 const logTopicConfig = new Map<string, boolean>();
-type LogListener = (entry: { level: 'log' | 'trace'; topic: string; context?: string; messages: readonly unknown[] }) => void;
+type LogListener = (entry: {
+    level: 'log' | 'trace';
+    topic: string;
+    context?: string;
+    messages: readonly unknown[];
+}) => void;
 const listeners = new Set<LogListener>();
 
 export function addLogListener(listener: LogListener): () => void {
     listeners.add(listener);
-    return () => { listeners.delete(listener); };
+    return () => {
+        listeners.delete(listener);
+    };
 }
 
 function notify(level: 'log' | 'trace', topic: string, context: unknown, messages: unknown[]): void {
     for (const listener of listeners) {
         try {
-            listener({ level, topic, context: typeof context === 'string' ? context : undefined, messages: [...messages] });
+            listener({
+                level,
+                topic,
+                context: typeof context === 'string' ? context : undefined,
+                messages: [...messages],
+            });
         } catch {
             continue;
         }

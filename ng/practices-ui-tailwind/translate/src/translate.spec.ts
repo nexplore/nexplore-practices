@@ -3,21 +3,17 @@ import { describe, expect, it } from '@jest/globals';
 import { PUI_DEFAULT_LABELS, PUI_LABELS, PUI_LOCALE } from '@nexplore/practices-ui-tailwind';
 import { provideTranslateLoader, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
-import {
-    PRACTICES_TAILWIND_TRANSLATIONS,
-    PracticesTailwindTranslateLoader,
-    provideTranslateLabels,
-} from './index';
+import { PRACTICES_TAILWIND_TRANSLATIONS, PracticesTailwindTranslateLoader, provideTranslateLabels } from './index';
 
 setupZonelessTestEnv();
 
 describe('@nexplore/practices-ui-tailwind/translate', () => {
     it('serves English and German translation tables with identical keys', () => {
         expect(Object.keys(PRACTICES_TAILWIND_TRANSLATIONS.en.Practices).sort()).toEqual(
-            Object.keys(PRACTICES_TAILWIND_TRANSLATIONS.de.Practices).sort(),
+            Object.keys(PRACTICES_TAILWIND_TRANSLATIONS.de.Practices).sort()
         );
         expect(Object.keys(PRACTICES_TAILWIND_TRANSLATIONS.en.Practices).length).toBe(
-            Object.keys(PUI_DEFAULT_LABELS).length,
+            Object.keys(PUI_DEFAULT_LABELS).length
         );
     });
 

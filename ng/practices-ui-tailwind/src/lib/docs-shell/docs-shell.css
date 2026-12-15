@@ -1,6 +1,6 @@
 @layer components {
     .pui-docs-shell > header {
-        @apply sticky top-0 z-10 flex items-center gap-3 bg-surface;
+        @apply bg-surface sticky top-0 z-10 flex items-center gap-3;
     }
     .pui-docs-layout {
         display: flex;

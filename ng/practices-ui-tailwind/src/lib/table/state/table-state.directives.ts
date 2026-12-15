@@ -164,7 +164,7 @@ export class PuiFilterDirective {
                 this._filterState.update((state) => ({
                     global: global ?? state.global,
                     columns: columns ?? state.columns,
-                })),
+                }))
             );
         });
         let first = true;

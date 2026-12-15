@@ -55,12 +55,17 @@ Use `pui-diff` anywhere, or project previews into `pui-change-item` inside a `pu
 ```html
 <pui-change-set heading="Guide shortcuts">
     @for (item of batch.items(); track item.id) {
-        <pui-change-item [name]="item.id" [kind]="item.kind" [changes]="preview(item)"
-            [included]="batch.includes(item.id)" (includedChange)="batch.include(item.id, !!$event)">
-            @if (item.kind !== 'remove') {
-                <button type="button" slot="action" (click)="edit(item.id)">Edit</button>
-            }
-        </pui-change-item>
+    <pui-change-item
+        [name]="item.id"
+        [kind]="item.kind"
+        [changes]="preview(item)"
+        [included]="batch.includes(item.id)"
+        (includedChange)="batch.include(item.id, !!$event)"
+    >
+        @if (item.kind !== 'remove') {
+        <button type="button" slot="action" (click)="edit(item.id)">Edit</button>
+        }
+    </pui-change-item>
     }
     <button slot="actions" type="button" (click)="apply(batch.selected())">Apply selected</button>
 </pui-change-set>
@@ -449,7 +454,7 @@ export class ExampleFormComponent {
         submit(this.exampleForm, async () => {
             await firstValueFrom(this._httpClient.post('/api/submit-data', this.exampleForm().value()));
             return undefined;
-        }),
+        })
     );
 }
 ```
@@ -565,7 +570,7 @@ export class PeopleComponent {
     private readonly _api = inject(PeopleApi);
     readonly selected = signal<readonly Person[]>([]);
     readonly people = new TableViewSource<Person>({ columns: ['name', 'city', 'created'] }, (params) =>
-        this._api.load(params),
+        this._api.load(params)
     );
 }
 ```
@@ -751,12 +756,12 @@ export class MyComponent {
     // 2. Signal-triggered query - for data that depends on an input
     public readonly idSignal = input.required<string>({ alias: 'id' });
     protected readonly itemQuery = command.query.withSignalTrigger(this.idSignal, (id) =>
-        this._httpClient.get(`/api/items/${id}`),
+        this._httpClient.get(`/api/items/${id}`)
     );
 
     // 3. Delete command - automatically uses action-delete status category
     protected readonly deleteCommand = command.actionDelete((id: string) =>
-        this._httpClient.delete(`/api/items/${id}`),
+        this._httpClient.delete(`/api/items/${id}`)
     );
 
     // 4. Form submission - submit() of Signal Forms marks all fields as touched and only runs while the form is valid
@@ -765,7 +770,7 @@ export class MyComponent {
         submit(this.userForm, async () => {
             await firstValueFrom(this._httpClient.post('/api/users', this.userForm().value()));
             return undefined;
-        }),
+        })
     );
 
     // 5. Data tables - status handling already configured
@@ -789,7 +794,7 @@ export class MyComponent {
                 progressMessage: 'Processing critical data...',
                 blocking: true, // Show a blocking overlay during execution
             },
-        },
+        }
     );
 
     // Usage in templates:
@@ -856,7 +861,7 @@ export class ExampleComponent {
 
     // Using createShowCommand for template binding
     protected readonly deleteCommand = this._actionDialog.createShowCommand(
-        PUIBE_DIALOG_PRESETS.confirmDelete((item) => this.deleteItem(item.id)),
+        PUIBE_DIALOG_PRESETS.confirmDelete((item) => this.deleteItem(item.id))
     );
 
     private deleteItem(id?: string) {

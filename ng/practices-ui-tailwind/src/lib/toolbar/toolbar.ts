@@ -49,8 +49,8 @@ export class PuiToolbarOverflowDirective {
                             this.host.clientWidth,
                             trigger.getBoundingClientRect().width,
                             this.reserveMore(),
-                            Number.parseFloat(getComputedStyle(this.host).columnGap) || 0,
-                        ),
+                            Number.parseFloat(getComputedStyle(this.host).columnGap) || 0
+                        )
                     );
             };
             const observer = new ResizeObserver(measure);
@@ -74,7 +74,7 @@ export class PuiToolbarOverflowDirective {
                         ?.focus({ preventScroll: true });
                 }
             },
-            { injector: this.injector },
+            { injector: this.injector }
         );
     }
     private buttons() {

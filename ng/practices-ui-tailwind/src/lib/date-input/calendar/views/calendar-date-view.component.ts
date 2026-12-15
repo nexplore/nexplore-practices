@@ -59,7 +59,7 @@ export class PuiCalendarDateViewComponent {
     readonly todayItemSignal = computed(() => this._findItemByDate(new Date()));
 
     readonly periodLabelSignal = computed(() =>
-        this._dateService.format(this.viewDateSignal(), DateFormat.MONTH_LONG_AND_YEAR),
+        this._dateService.format(this.viewDateSignal(), DateFormat.MONTH_LONG_AND_YEAR)
     );
 
     readonly disabled = input(false);
@@ -150,8 +150,7 @@ export class PuiCalendarDateViewComponent {
             const calendarWeek = getWeek(weekdays[0].date)?.toString();
             return {
                 rowLabel: calendarWeek,
-                rowLabelLong:
-                    this._label('Practices.Labels_DatePicker_Calendarweek') + ` ${calendarWeek}`,
+                rowLabelLong: this._label('Practices.Labels_DatePicker_Calendarweek') + ` ${calendarWeek}`,
                 items: weekdays,
             };
         });

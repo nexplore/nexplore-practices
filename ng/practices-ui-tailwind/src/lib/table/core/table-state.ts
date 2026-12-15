@@ -50,7 +50,7 @@ export const COLUMN_SIZING_STATE = defineStateKey<Readonly<Record<string, number
 /** Visibility by column id; a column without entry is visible */
 export const COLUMN_VISIBILITY_STATE = defineStateKey<Readonly<Record<string, boolean>>>(
     'columnVisibility',
-    () => ({}),
+    () => ({})
 );
 export const COLUMN_PINNING_STATE = defineStateKey<TableColumnPinningState>('columnPinning', () => ({}));
 /** Column ids in display order; empty keeps the order of the definitions. Columns missing here follow in order. */

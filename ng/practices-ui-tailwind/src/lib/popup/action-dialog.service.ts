@@ -46,7 +46,7 @@ export class PuiActionDialogService {
     createShowCommand<TArgs = void>(
         actionConfig: ValueOrGetter<PuiActionDialogConfigUntyped, TArgs>,
         commandConfig?: CommandOptions<TArgs>,
-        dialogConfig?: ValueOrGetter<DialogConfig<TArgs, PUI_DEFAULT_DIALOG_ACTION>, TArgs>,
+        dialogConfig?: ValueOrGetter<DialogConfig<TArgs, PUI_DEFAULT_DIALOG_ACTION>, TArgs>
     ): Command<TArgs, PUI_DEFAULT_DIALOG_ACTION>;
     createShowCommand<
         TArgs,
@@ -56,7 +56,7 @@ export class PuiActionDialogService {
     >(
         actionConfig: ValueOrGetter<PuiActionDialogConfig<TAction, TResult, TActionTemplates, TArgs>, TArgs>,
         commandConfig?: CommandOptions<TArgs>,
-        dialogConfig?: ValueOrGetter<DialogConfig<TArgs, TResult>, TArgs>,
+        dialogConfig?: ValueOrGetter<DialogConfig<TArgs, TResult>, TArgs>
     ): Command<TArgs, TResult>;
     createShowCommand<
         TArgs,
@@ -66,7 +66,7 @@ export class PuiActionDialogService {
     >(
         actionConfig: ValueOrGetter<PuiActionDialogConfig<TAction, TResult, TActionTemplates, TArgs>, TArgs>,
         commandConfig?: CommandOptions<TArgs>,
-        dialogConfig?: ValueOrGetter<DialogConfig<TArgs, TResult>, TArgs>,
+        dialogConfig?: ValueOrGetter<DialogConfig<TArgs, TResult>, TArgs>
     ): Command<TArgs, TResult> {
         const getActionConfig = typeof actionConfig === 'function' ? actionConfig : () => actionConfig;
         const getDialogConfig = typeof dialogConfig === 'function' ? dialogConfig : () => dialogConfig;
@@ -77,9 +77,9 @@ export class PuiActionDialogService {
                     this.showAsync<TResult, TActionTemplates, TAction, TArgs>(getActionConfig(args), {
                         data: args,
                         ...getDialogConfig(args),
-                    }),
+                    })
                 ),
-            { status: { silent: true }, ...commandConfig },
+            { status: { silent: true }, ...commandConfig }
         );
     }
 
@@ -112,7 +112,7 @@ export class PuiActionDialogService {
             TDialogData,
             PUI_DEFAULT_DIALOG_ACTION[]
         >,
-        dialogConfig?: DialogConfig<TDialogData, PUI_DEFAULT_DIALOG_ACTION>,
+        dialogConfig?: DialogConfig<TDialogData, PUI_DEFAULT_DIALOG_ACTION>
     ): Promise<PUI_DEFAULT_DIALOG_ACTION>;
     showAsync<
         TResult,
@@ -121,7 +121,7 @@ export class PuiActionDialogService {
         TDialogData = unknown,
     >(
         actionConfig: PuiActionDialogConfig<TAction, TResult, TActionTemplates, TDialogData>,
-        dialogConfig?: DialogConfig<TDialogData, TResult>,
+        dialogConfig?: DialogConfig<TDialogData, TResult>
     ): Promise<TResult>;
 
     async showAsync<
@@ -131,11 +131,11 @@ export class PuiActionDialogService {
         TDialogData = unknown,
     >(
         actionConfig: PuiActionDialogConfig<TAction, TResult, TActionTemplates, TDialogData>,
-        dialogConfig?: DialogConfig<TDialogData, TResult>,
+        dialogConfig?: DialogConfig<TDialogData, TResult>
     ): Promise<TResult> {
         const dialogRef = this._modalService.open<TResult, ActionDialogComponent<TAction, TDialogData>, TDialogData>(
             ActionDialogComponent,
-            dialogConfig,
+            dialogConfig
         );
         const componentRef = dialogRef.componentRef;
         const component = dialogRef.componentInstance;
@@ -216,13 +216,13 @@ export class PuiActionDialogService {
                   cmd.error$.pipe(
                       map((err: unknown) => {
                           throw err;
-                      }),
-                  ),
+                      })
+                  )
               )
             : [];
 
         const result = await firstValueFrom(
-            merge(...allCommands.map((cmd) => cmd.result$ as Observable<TResult>), ...errors$),
+            merge(...allCommands.map((cmd) => cmd.result$ as Observable<TResult>), ...errors$)
         );
 
         dialogRef.close(result);

@@ -90,7 +90,8 @@ export class PuiFeedbackComponent {
     readonly notice = signal('');
     protected dismissEmpty() {
         const flow = this.controller;
-        if (!flow?.editing() || flow.origin() !== 'user' || flow.capturing() || flow.target() || flow.screenshot()) return;
+        if (!flow?.editing() || flow.origin() !== 'user' || flow.capturing() || flow.target() || flow.screenshot())
+            return;
         const draft = flow.draft();
         if (!draft.message && !Object.keys(draft.fields).length) flow.close(false);
     }
@@ -108,7 +109,7 @@ export class PuiFeedbackComponent {
         this.controller?.sources
             .filter((source) => this.controller?.consent()[source.id])
             .map((source) => this.label(source.labelKey))
-            .join(', '),
+            .join(', ')
     );
     constructor() {
         effect(() => {

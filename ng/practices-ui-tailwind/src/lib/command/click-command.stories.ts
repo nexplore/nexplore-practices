@@ -96,8 +96,8 @@ function createStatusActions() {
             timer(1000).pipe(
                 map((_) => {
                     throw new Error('Here is your error!');
-                }),
-            ),
+                })
+            )
         ),
         withParam: command.action((params: { text: string }) => timer(1000).pipe(map((_) => params.text)), {
             status: { successMessage: (text) => `The result is "${String(text)}"` },

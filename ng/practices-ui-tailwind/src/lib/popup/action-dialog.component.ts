@@ -64,7 +64,7 @@ export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, 
 
     /** The dialog command and all action commands. */
     readonly allCommands = computed(() =>
-        [this.command(), ...this.actions().map((a) => a.command)].filter((c): c is Command<any, any> => isCommand(c)),
+        [this.command(), ...this.actions().map((a) => a.command)].filter((c): c is Command<any, any> => isCommand(c))
     );
 
     /** `true` while a non-blocking command is running (blocking commands show the status hub overlay instead). */

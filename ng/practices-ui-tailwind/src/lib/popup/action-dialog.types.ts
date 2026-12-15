@@ -112,7 +112,7 @@ export interface PuiActionDialogConfig<
 export const PUI_DIALOG_PRESETS = {
     confirmDelete: <TResult, TArgs = void>(
         deleteAction: CommandInput<TArgs, TResult>,
-        overrideConfig?: Partial<PuiActionDialogConfigBasics>,
+        overrideConfig?: Partial<PuiActionDialogConfigBasics>
     ): NoInfer<
         PuiActionDialogConfig<
             typeof PUI_DIALOG_ACTIONS.DELETE | typeof PUI_DIALOG_ACTIONS.CANCEL,
@@ -132,7 +132,7 @@ export const PUI_DIALOG_PRESETS = {
 
     confirmDiscardUnsavedChanges: <TResult, TArgs = void>(
         discardAction: CommandInput<TArgs, TResult> | TResult,
-        overrideConfig?: Partial<PuiActionDialogConfigBasics>,
+        overrideConfig?: Partial<PuiActionDialogConfigBasics>
     ): NoInfer<
         PuiActionDialogConfig<
             typeof PUI_DIALOG_ACTIONS.DISCARD_CHANGES | typeof PUI_DIALOG_ACTIONS.CANCEL,

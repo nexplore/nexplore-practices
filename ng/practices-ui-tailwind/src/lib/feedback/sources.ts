@@ -50,7 +50,7 @@ function safeText(element: Element | null): string {
     while (walker.nextNode() && text.length < 80) {
         if (
             !walker.currentNode.parentElement?.closest(
-                `${PUI_FEEDBACK_PRIVATE},script,style,[hidden],[aria-hidden="true"]`,
+                `${PUI_FEEDBACK_PRIVATE},script,style,[hidden],[aria-hidden="true"]`
             )
         ) {
             text += walker.currentNode.textContent ?? '';
@@ -63,7 +63,7 @@ export function describeFeedbackElement(element: Element, point?: { clientX: num
     const path: string[] = [];
     for (let node: Element | null = element; node; node = node.parentElement) {
         const siblings = Array.from(node.parentElement?.children ?? []).filter(
-            (child) => child.localName === node?.localName,
+            (child) => child.localName === node?.localName
         );
         path.unshift(`${node.localName}[${siblings.indexOf(node) + 1 || 1}]`);
     }

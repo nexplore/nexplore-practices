@@ -48,26 +48,26 @@ export class PuiTableViewSourceDirective<TData = any> {
         source$
             .pipe(
                 switchMap((source) => (source ? source.pageData$ : EMPTY)),
-                takeUntilDestroyed(),
+                takeUntilDestroyed()
             )
             .subscribe((data) => core.data.set(data ?? []));
         source$
             .pipe(
                 switchMap((source) => (source ? source.busy$ : EMPTY)),
-                takeUntilDestroyed(),
+                takeUntilDestroyed()
             )
             .subscribe((busy) => this._sourceBusy.set(busy));
         source$
             .pipe(
                 switchMap((source) => (source ? source.page$ : EMPTY)),
-                takeUntilDestroyed(),
+                takeUntilDestroyed()
             )
             .subscribe((page) => core.state(ROW_COUNT_STATE).set(page?.total ?? undefined));
         // Sort indicated by the source (e.g. default ordering) shown in the headers
         source$
             .pipe(
                 switchMap((source) => (source ? source.columnsArray$ : EMPTY)),
-                takeUntilDestroyed(),
+                takeUntilDestroyed()
             )
             .subscribe((columns) => {
                 const sorted = columns.find((column) => column.sortDir != null);

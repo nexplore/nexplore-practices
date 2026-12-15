@@ -119,8 +119,8 @@ it('excludes hidden destinations before overflow', () => {
     fixture.componentRef.setInput(
         'core',
         new NavigationCore(
-            Array.from({ length: 7 }, (_, index) => ({ id: String(index), hidden: index === 0, label: 'item' })),
-        ),
+            Array.from({ length: 7 }, (_, index) => ({ id: String(index), hidden: index === 0, label: 'item' }))
+        )
     );
     expect(fixture.componentInstance.primary()).toHaveLength(4);
     expect(fixture.componentInstance.overflow().map((item) => item.id)).toEqual(['5', '6']);

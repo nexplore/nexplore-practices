@@ -76,7 +76,7 @@ const meta: Meta<Args> = {
     args: Object.fromEntries(
         Object.entries(argTypes)
             .map(([key, t]) => [key, t.defaultValue])
-            .filter(([_, v]) => v !== undefined),
+            .filter(([_, v]) => v !== undefined)
     ),
     decorators: [
         moduleMetadata({

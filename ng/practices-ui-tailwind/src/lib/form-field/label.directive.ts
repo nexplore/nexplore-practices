@@ -44,12 +44,10 @@ export class PuiLabelDirective {
 
     protected readonly id = toSignal(this._formFieldService.id$, { requireSync: true });
     protected readonly _displayAsInvalid = toSignal(this._formFieldService.displayAsInvalid$, { initialValue: false });
-    protected readonly isFloating = computed(
-        () => this._formFieldComponent.effectiveLabelPlacement() === 'floating',
-    );
+    protected readonly isFloating = computed(() => this._formFieldComponent.effectiveLabelPlacement() === 'floating');
 
     protected readonly isHidden = computed(
-        () => this.isFloating() && !this._formFieldComponent.shouldShowLabelAboveField() && !this.alwaysVisible(),
+        () => this.isFloating() && !this._formFieldComponent.shouldShowLabelAboveField() && !this.alwaysVisible()
     );
 
     constructor() {
@@ -65,7 +63,7 @@ export class PuiLabelDirective {
         effect(() => {
             // Only floating labels act as control placeholder while empty
             this._formFieldService.setLabelAsPlaceholder(
-                this.isFloating() && !this.alwaysVisible() ? this._text() : '',
+                this.isFloating() && !this.alwaysVisible() ? this._text() : ''
             );
         });
     }

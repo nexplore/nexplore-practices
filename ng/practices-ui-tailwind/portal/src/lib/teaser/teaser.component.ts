@@ -63,7 +63,7 @@ export class PuiTeaserComponent {
             this._router
                 .navigate(
                     Array.isArray(teaserLink) ? teaserLink : [teaserLink],
-                    (this.navigationExtras() as NavigationExtras) ?? { relativeTo: this._activatedRoute ?? undefined },
+                    (this.navigationExtras() as NavigationExtras) ?? { relativeTo: this._activatedRoute ?? undefined }
                 )
                 .catch(() => void 0);
         }

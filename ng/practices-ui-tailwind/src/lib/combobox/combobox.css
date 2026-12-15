@@ -1,7 +1,7 @@
 /* Combobox and its panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-combobox {
-        @apply bg-surface min-h-control pr-control border-input flex w-full flex-wrap items-center gap-1 rounded-field border border-solid pl-field-start focus-within:outline-1;
+        @apply bg-surface min-h-control pr-control border-input rounded-field pl-field-start flex w-full flex-wrap items-center gap-1 border border-solid focus-within:outline-1;
         border-bottom-width: max(1px, var(--field-edge-width));
     }
     .pui-form-field__control[data-filled='false'] > .pui-combobox:not([data-invalid]) {
@@ -26,7 +26,7 @@
         @apply w-full;
     }
     .pui-combobox-option {
-        @apply pl-control-padding-x border-l-(length:--field-filled-edge) border-l-surface bg-surface text-surface-foreground flex cursor-pointer items-center border-solid min-h-touch-min py-control-padding-y pr-control-padding-x;
+        @apply pl-control-padding-x border-l-(length:--field-filled-edge) border-l-surface bg-surface text-surface-foreground min-h-touch-min py-control-padding-y pr-control-padding-x flex cursor-pointer items-center border-solid;
     }
     .pui-combobox-option:hover,
     .pui-combobox-option[data-active='true'] {

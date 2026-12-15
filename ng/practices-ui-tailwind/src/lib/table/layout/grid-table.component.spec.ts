@@ -46,7 +46,7 @@ class FakeResizeObserver {
                         borderBoxSize: [{ inlineSize: width }],
                     } as unknown as ResizeObserverEntry,
                 ],
-                observer as unknown as ResizeObserver,
+                observer as unknown as ResizeObserver
             );
         }
     }
@@ -98,7 +98,7 @@ describe('pui-grid-table', () => {
         const rows = all(root, '.pui-grid-table__body [role="row"]');
         expect(rows).toHaveLength(2);
         expect(
-            all(rows[0], '[role="cell"]').map((c) => [c.textContent?.trim(), c.getAttribute('aria-colindex')]),
+            all(rows[0], '[role="cell"]').map((c) => [c.textContent?.trim(), c.getAttribute('aria-colindex')])
         ).toEqual([
             ['Mara', '1'],
             ['34', '2'],
@@ -175,7 +175,7 @@ describe('pui-grid-table', () => {
                 c.style.gridColumn,
                 c.style.gridRow,
                 c.getAttribute('aria-colindex'),
-            ]),
+            ])
         ).toEqual([
             ['name', '1 / 2', '1 / 2', '1'],
             ['age', '2 / 3', '1 / 2', '2'],

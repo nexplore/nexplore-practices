@@ -32,7 +32,7 @@ describe('themes', () => {
         expect(read('theme-ktbe.css')).toContain('--button-hover-scale: 1.05;');
         expect(read('theme-nexplore.css')).not.toContain('--button-hover-scale:');
         expect(read('lib/button/button.css')).toMatch(
-            /prefers-reduced-motion: no-preference\)\s*\{[^}]+scale: var\(--button-hover-scale\)/,
+            /prefers-reduced-motion: no-preference\)\s*\{[^}]+scale: var\(--button-hover-scale\)/
         );
     });
 

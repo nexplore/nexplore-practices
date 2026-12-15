@@ -52,7 +52,7 @@ class StatusHubStoryComponent {
         return this.statusService.registerAction(
             new Observable((s) => {
                 setTimeout(() => s.error(new Error('Test error 2')), 100);
-            }),
+            })
         );
     });
 
@@ -61,7 +61,7 @@ class StatusHubStoryComponent {
             .registerQuery(
                 new Observable((s) => {
                     setTimeout(() => s.error(new Error('Test error 1')), 100);
-                }),
+                })
             )
             .subscribe();
     }
@@ -72,7 +72,7 @@ class StatusHubStoryComponent {
                 new Observable((s) => {
                     setTimeout(() => s.complete(), 3000);
                 }),
-                'YES IT WORKED',
+                'YES IT WORKED'
             )
             .subscribe();
     }
@@ -103,7 +103,7 @@ class StatusHubStoryComponent {
                 progressMessage: merge(
                     timer(6000).pipe(map(() => 'Please wait...')),
                     timer(9000).pipe(map(() => 'Just a little bit...')),
-                    timer(12000).pipe(map(() => 'Really, we are almost almost properly there now! Probably...')),
+                    timer(12000).pipe(map(() => 'Really, we are almost almost properly there now! Probably...'))
                 ),
             })
             .subscribe();

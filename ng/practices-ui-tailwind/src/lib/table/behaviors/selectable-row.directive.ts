@@ -28,7 +28,7 @@ export class PuiSelectableRowDirective {
     readonly puiSelectableRow = input<TableRow<unknown> | null | undefined>(undefined);
 
     private readonly _selection = computed(() =>
-        this._host.core.has(SELECTION) ? this._host.core.use(SELECTION) : null,
+        this._host.core.has(SELECTION) ? this._host.core.use(SELECTION) : null
     );
     readonly active = computed(() => !!this.puiSelectableRow() && !!this._selection());
     readonly selected = computed(() => {

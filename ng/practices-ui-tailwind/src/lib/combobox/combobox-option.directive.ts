@@ -24,7 +24,7 @@ export class PuiComboboxOptionDirective<T = unknown> {
 
     static ngTemplateContextGuard<T>(
         _directive: PuiComboboxOptionDirective<T>,
-        _context: unknown,
+        _context: unknown
     ): _context is PuiComboboxOptionContext<T> {
         return true;
     }

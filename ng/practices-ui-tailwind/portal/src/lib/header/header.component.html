@@ -1,5 +1,5 @@
-<div class="border-border border-b bg-surface px-5 py-stack-gap md:px-7 lg:px-11">
-    <div puiContainer class="flex items-center justify-between gap-stack-gap">
+<div class="border-border bg-surface py-stack-gap border-b px-5 md:px-7 lg:px-11">
+    <div puiContainer class="gap-stack-gap flex items-center justify-between">
         <div class="flex min-w-0 flex-col" #headerLogoWrapper>
             <ng-content select="pui-header-logo">
                 <pui-header-logo
@@ -11,20 +11,20 @@
                 />
             </ng-content>
         </div>
-        <div class="ms-auto flex flex-col justify-center gap-stack-gap">
-            <div class="hidden lg:flex lg:items-center lg:justify-end lg:gap-section-gap">
+        <div class="gap-stack-gap ms-auto flex flex-col justify-center">
+            <div class="lg:gap-section-gap hidden lg:flex lg:items-center lg:justify-end">
                 <nav
-                    class="flex gap-section-gap"
+                    class="gap-section-gap flex"
                     [attr.aria-label]="'Practices.Labels_Navigation_ServiceNavigation' | puiLabel"
                 >
                     <ng-content select="[puiHeaderServiceMenuItem]" />
                 </nav>
-                <div class="flex items-center gap-stack-gap">
+                <div class="gap-stack-gap flex items-center">
                     <ng-content select="[puiHeaderLanguageMenuItem]" />
                 </div>
             </div>
             <nav
-                class="flex items-center gap-section-gap lg:hidden"
+                class="gap-section-gap flex items-center lg:hidden"
                 [attr.aria-label]="'Practices.Labels_Navigation_MainNavigation' | puiLabel"
             >
                 <ng-content select="[puiHeaderMobileMenuItem]" />

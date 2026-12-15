@@ -29,8 +29,12 @@
             "@nexplore/practices-ui-ktbe": ["./practices-ui-ktbe/src/index.ts"],
             "@nexplore/practices-ui-tailwind/status": ["./practices-ui-tailwind/status/src/index.ts"],
             "@nexplore/practices-ui-tailwind": ["./practices-ui-tailwind/src/index.ts"],
-            "@nexplore/practices-ui-tailwind/feedback-logging": ["./practices-ui-tailwind/feedback-logging/src/index.ts"],
-            "@nexplore/practices-ui-tailwind/feedback-screenshot": ["./practices-ui-tailwind/feedback-screenshot/src/index.ts"],
+            "@nexplore/practices-ui-tailwind/feedback-logging": [
+                "./practices-ui-tailwind/feedback-logging/src/index.ts"
+            ],
+            "@nexplore/practices-ui-tailwind/feedback-screenshot": [
+                "./practices-ui-tailwind/feedback-screenshot/src/index.ts"
+            ],
             "@nexplore/practices-ui-tailwind/icons-ktbe": ["./practices-ui-tailwind/icons-ktbe/src/index.ts"],
             "@nexplore/practices-ui-tailwind/icons-lucide": ["./practices-ui-tailwind/icons-lucide/src/index.ts"],
             "@nexplore/practices-ui-tailwind/portal": ["./practices-ui-tailwind/portal/src/index.ts"],

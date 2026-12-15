@@ -5,18 +5,20 @@
         gap: var(--timeline-gap, calc(var(--spacing) * 4));
     }
     .pui-timeline-marker {
-        width: var(--timeline-marker-size, .75rem);
+        width: var(--timeline-marker-size, 0.75rem);
         aspect-ratio: 1;
         background: var(--timeline-marker-color, var(--primary));
         border-radius: var(--timeline-marker-radius, 50%);
     }
     .pui-timeline-rail {
         @apply grid justify-items-center;
-        grid-template-rows: max(0px, calc(var(--timeline-marker-center, .75rem) - var(--timeline-marker-size, .75rem) / 2)) auto 1fr;
+        grid-template-rows:
+            max(0px, calc(var(--timeline-marker-center, 0.75rem) - var(--timeline-marker-size, 0.75rem) / 2))
+            auto 1fr;
     }
     .pui-timeline-rail::before,
     .pui-timeline-rail::after {
-        width: var(--timeline-line-width, .125rem);
+        width: var(--timeline-line-width, 0.125rem);
         background: var(--timeline-line-color, var(--accent-strong));
         content: '';
     }

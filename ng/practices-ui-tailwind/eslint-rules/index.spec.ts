@@ -9,7 +9,12 @@ const puiPlugin = require('./index.cjs');
 describe('standalone blocks', () => {
     it('uses container metrics and excludes coupled dependencies', () => {
         const rules = { 'pui/container-layout': 'error' } as const;
-        expect(lintScript("import layout from '@angular/cdk/layout'; window.innerWidth; globalThis.matchMedia('screen');", rules)).toHaveLength(3);
+        expect(
+            lintScript(
+                "import layout from '@angular/cdk/layout'; window.innerWidth; globalThis.matchMedia('screen');",
+                rules
+            )
+        ).toHaveLength(3);
         expect(lintScript('new ResizeObserver(update);', rules)).toHaveLength(0);
     });
     it('requires translated text and accessible labels', () => {
@@ -33,7 +38,7 @@ function lintTemplate(code: string, rules: Linter.RulesRecord) {
                 rules,
             },
         ],
-        'test.component.html',
+        'test.component.html'
     );
 }
 
@@ -52,7 +57,7 @@ function lintScript(code: string, rules: Linter.RulesRecord) {
                 rules,
             },
         ],
-        'test.component.js',
+        'test.component.js'
     );
 }
 
@@ -87,7 +92,7 @@ describe('pui/no-host-class-binding-override (angular-eslint 22 template parser)
         const messages = lintTemplate(
             `<pui-card class="px-6" [class.opacity-50]="muted()">Hello</pui-card>
              <div [class]="plainClass()">Plain</div>`,
-            rules,
+            rules
         );
         expect(messages).toHaveLength(0);
     });
@@ -119,7 +124,7 @@ describe('pui/no-legacy-prefix', () => {
     it('allows generic PUI_ / pui- / PUI/ identifiers and strings', () => {
         const scriptMessages = lintScript(
             `export const PUI_MODAL_CONFIG = { title: 'PUI/card', cls: 'pui-card' };`,
-            rules,
+            rules
         );
         expect(scriptMessages).toHaveLength(0);
 

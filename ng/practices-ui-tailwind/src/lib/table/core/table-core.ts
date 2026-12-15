@@ -97,8 +97,8 @@ export class TableCore<TData = unknown> {
     readonly columns = computed(() =>
         sortStaged(this._columnTransforms()).reduce(
             (columns, { transform }) => transform(columns),
-            this.orderedColumns(),
-        ),
+            this.orderedColumns()
+        )
     );
 
     constructor(options: TableCoreOptions<TData> = {}) {

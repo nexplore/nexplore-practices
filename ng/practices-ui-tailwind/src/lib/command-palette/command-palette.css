@@ -6,18 +6,18 @@
         max-block-size: 84dvh;
     }
     .pui-command-palette input {
-        @apply w-full border border-input rounded-field p-3 mb-2;
+        @apply border-input rounded-field mb-2 w-full border p-3;
     }
     .pui-command-palette [role='listbox'] {
         @apply max-h-80 overflow-auto;
     }
     .pui-command-palette [role='option'] {
-        @apply flex items-center justify-between w-full px-3 min-h-touch-min rounded-button hover:bg-muted;
+        @apply min-h-touch-min rounded-button hover:bg-muted flex w-full items-center justify-between px-3;
     }
     .pui-command-palette [aria-selected='true'] {
         @apply bg-primary text-primary-foreground hover:bg-primary;
     }
     .pui-command-palette h3 {
-        @apply text-sm p-2 m-0 text-muted-foreground;
+        @apply text-sm text-muted-foreground m-0 p-2;
     }
 }

@@ -56,7 +56,7 @@ export class PuiFlyoutService {
     open<R = unknown>(
         componentOrTemplateRef: ComponentType<unknown> | TemplateRef<unknown>,
         config?: PuiFlyoutConfig,
-        buttonRef?: HTMLElement,
+        buttonRef?: HTMLElement
     ): DialogRef<R> {
         let positionStrategy: PositionStrategy;
 
@@ -107,7 +107,7 @@ export class PuiFlyoutService {
                                       overlayY: 'bottom',
                                       offsetY: -offset,
                                   },
-                              ],
+                              ]
                     );
         } else {
             positionStrategy =
@@ -155,12 +155,12 @@ export class PuiFlyoutService {
                             'arrowtip-right': !!flyoutConfig?.showArrowTips && horizontalDirection === 'start-end',
                             'arrowtip-left': !!flyoutConfig?.showArrowTips && horizontalDirection === 'end-start',
                         },
-                        dialogContainer,
+                        dialogContainer
                     );
 
                     const isVertical = verticalDirection === 'top-bottom' || verticalDirection === 'bottom-top';
                     const arrowTipPositionExpr = this._getArrowTipPosition(
-                        isVertical ? position.connectionPair.overlayX : position.connectionPair.overlayY,
+                        isVertical ? position.connectionPair.overlayX : position.connectionPair.overlayY
                     );
 
                     // The css variable --tw-arrowtip-offset is used by the tailwindcss plugin to position the arrowtip

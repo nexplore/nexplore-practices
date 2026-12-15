@@ -77,7 +77,10 @@ export class PuiRadioButtonGroupComponent implements FormValueControl<unknown> {
     /** Emits when the user selected a radio button, which marks the field as touched. */
     readonly touch = output<void>();
 
-    private readonly _radioButtons = contentChildren<PuiRadioButtonComponent>(forwardRef(() => PuiRadioButtonComponent), { descendants: true });
+    private readonly _radioButtons = contentChildren<PuiRadioButtonComponent>(
+        forwardRef(() => PuiRadioButtonComponent),
+        { descendants: true }
+    );
 
     private readonly _generatedName = `pui-radio-button-group-${nextUniqueId++}`;
     private readonly _status = this._formFieldService.statusSignal;
@@ -100,7 +103,7 @@ export class PuiRadioButtonGroupComponent implements FormValueControl<unknown> {
     });
 
     protected readonly isOptional = computed(
-        () => !!this._formFieldService.stateSignal() && !this.isRequired() && !this.hideOptional(),
+        () => !!this._formFieldService.stateSignal() && !this.isRequired() && !this.hideOptional()
     );
 
     protected readonly isReadonly = computed(() => !!this._readonlyDirective?.isReadonlySignal());
@@ -110,7 +113,7 @@ export class PuiRadioButtonGroupComponent implements FormValueControl<unknown> {
         () =>
             this._radioButtons()
                 .find((radioButton) => this.isSelected(radioButton.value()))
-                ?.label() ?? '',
+                ?.label() ?? ''
     );
 
     constructor() {

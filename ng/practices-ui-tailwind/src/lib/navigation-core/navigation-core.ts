@@ -55,7 +55,7 @@ export class NavigationCore {
     readonly nodes = computed(() => this.filter(isSignal(this.source) ? this.source() : this.source));
     constructor(
         private readonly source: readonly NavNode[] | Signal<readonly NavNode[]>,
-        private readonly options: NavigationOptions = {},
+        private readonly options: NavigationOptions = {}
     ) {
         this.expanded.set(options.expanded ?? []);
     }

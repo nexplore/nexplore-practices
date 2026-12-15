@@ -70,7 +70,7 @@ function collectLayerRules(root: Root): { layerOrder: string[]; rules: MatchedRu
 function resolveCascadedProp(
     layerOrder: string[],
     matched: MatchedRule[],
-    prop: string,
+    prop: string
 ): { layer: string | null; selector: string; value: string } | null {
     let winner: { layer: string | null; rank: number; selector: string; value: string } | null = null;
     for (const rule of matched) {
@@ -90,11 +90,11 @@ describe('consumer styleability via CSS layers', () => {
         @Component({
             imports: [PuiButtonDirective, PuiComboboxComponent, PuiTableComponent, PuiColumnComponent],
             template: `
-                <button puiButton variant="primary" class="px-6 bg-accent">Save</button>
-                <pui-table class="px-6 bg-accent" [data]="rows()">
+                <button puiButton variant="primary" class="bg-accent px-6">Save</button>
+                <pui-table class="bg-accent px-6" [data]="rows()">
                     <pui-column name="name" label="Name" />
                 </pui-table>
-                <pui-combobox class="px-6 bg-accent" [items]="items()" />
+                <pui-combobox class="bg-accent px-6" [items]="items()" />
             `,
         })
         class HostComponent {
@@ -205,7 +205,7 @@ describe('consumer styleability via CSS layers', () => {
         const buttonMatched = [
             ...rules.filter(
                 (r) =>
-                    r.selector.trim() === '.pui-button' || r.selector.trim() === ".pui-button[data-variant='primary']",
+                    r.selector.trim() === '.pui-button' || r.selector.trim() === ".pui-button[data-variant='primary']"
             ),
             ...px6Rules,
             ...bgAccentRules,

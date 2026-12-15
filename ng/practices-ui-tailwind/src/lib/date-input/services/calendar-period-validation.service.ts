@@ -28,7 +28,7 @@ export class PuiCalendarPeriodValidationService {
 
     validateMinMax(
         value: Date | null | undefined,
-        config: { periodType: CalendarPeriodType; min?: Date | null; max?: Date | null },
+        config: { periodType: CalendarPeriodType; min?: Date | null; max?: Date | null }
     ): PuiCalendarPeriodValidationError | null {
         if (value) {
             if (config.min && value < config.min) {

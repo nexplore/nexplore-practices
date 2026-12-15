@@ -53,17 +53,23 @@ function story(template: string): StoryObj {
             template,
             props: {
                 done: false,
-                nav: new NavigationCore([
-                    { id: 'home', icon: 'home', label: 'Overview' },
-                    {
-                        id: 'docs',
-                        label: 'Guide',
-                        icon: 'file',
-                        children: [{ id: 'read', label: 'Navigation' }, { id: 'forms', label: 'Signal Forms' }],
-                    },
-                    { id: 'tables', icon: 'resize-handle', label: 'Data tables' },
-                    { id: 'help', icon: 'info', label: 'Help' },
-                ], { expanded: ['docs'] }),
+                nav: new NavigationCore(
+                    [
+                        { id: 'home', icon: 'home', label: 'Overview' },
+                        {
+                            id: 'docs',
+                            label: 'Guide',
+                            icon: 'file',
+                            children: [
+                                { id: 'read', label: 'Navigation' },
+                                { id: 'forms', label: 'Signal Forms' },
+                            ],
+                        },
+                        { id: 'tables', icon: 'resize-handle', label: 'Data tables' },
+                        { id: 'help', icon: 'info', label: 'Help' },
+                    ],
+                    { expanded: ['docs'] }
+                ),
                 steps: new StepperCore([{ label: 'Details' }, { label: 'Review' }]),
             },
         }),
@@ -100,7 +106,7 @@ const overview = `<article class="story-page"><h2>{{nav.url() || 'Overview'}}</h
     <div class="story-row"><div>Desktop<small>Workspaces and commands</small></div>10 stories</div></article>`;
 const sidebar = (variant: string) =>
     story(
-        `<pui-sidebar-shell><strong puiTopBar>Component guide</strong>${variant === 'fixed' ? '' : '<button puiTopBar puiShellToggle="start" [puiShellBreakpoint]="[\'medium\',\'expanded\',\'wide\']">Navigation</button>'}<pui-sidebar variant="${variant}"><pui-nav-tree [core]="nav"/></pui-sidebar>${overview}</pui-sidebar-shell>`,
+        `<pui-sidebar-shell><strong puiTopBar>Component guide</strong>${variant === 'fixed' ? '' : "<button puiTopBar puiShellToggle=\"start\" [puiShellBreakpoint]=\"['medium','expanded','wide']\">Navigation</button>"}<pui-sidebar variant="${variant}"><pui-nav-tree [core]="nav"/></pui-sidebar>${overview}</pui-sidebar-shell>`
     );
 export const Fixed = sidebar('fixed');
 export const Collapsible = sidebar('collapsible');
@@ -108,11 +114,13 @@ export const Rail = sidebar('rail');
 export const Floating = sidebar('floating');
 export const Inset = sidebar('inset');
 export const Dual = story(
-    `<pui-sidebar-shell><strong puiTopBar>Component guide</strong><button puiTopBar puiShellToggle="end">Inspector</button><pui-sidebar><pui-nav-tree [core]="nav"/></pui-sidebar>${overview}<pui-sidebar side="end"><h3>Layout</h3><p>Two sidebars with independent drawers on small screens.</p></pui-sidebar></pui-sidebar-shell>`,
+    `<pui-sidebar-shell><strong puiTopBar>Component guide</strong><button puiTopBar puiShellToggle="end">Inspector</button><pui-sidebar><pui-nav-tree [core]="nav"/></pui-sidebar>${overview}<pui-sidebar side="end"><h3>Layout</h3><p>Two sidebars with independent drawers on small screens.</p></pui-sidebar></pui-sidebar-shell>`
 );
-export const Topnav = story(`<pui-topnav-shell #shell><pui-menubar [core]="nav" [vertical]="shell.core.compact()"/>${overview}</pui-topnav-shell>`);
+export const Topnav = story(
+    `<pui-topnav-shell #shell><pui-menubar [core]="nav" [vertical]="shell.core.compact()"/>${overview}</pui-topnav-shell>`
+);
 export const DocsAndScrollSpy = story(
-    '<pui-docs-shell><pui-sidebar><pui-nav-tree [core]="nav"/></pui-sidebar><article class="story-page" puiScrollSpy #spy="puiScrollSpy"><h2 id="home">Navigation</h2><p>One navigation tree can power a sidebar, a menu bar and bottom navigation.</p><h3 id="read">Compact layouts</h3><p>The sidebar opens in a sheet when the shell is narrower than 37.5rem.</p></article><pui-toc [spy]="spy"/></pui-docs-shell>',
+    '<pui-docs-shell><pui-sidebar><pui-nav-tree [core]="nav"/></pui-sidebar><article class="story-page" puiScrollSpy #spy="puiScrollSpy"><h2 id="home">Navigation</h2><p>One navigation tree can power a sidebar, a menu bar and bottom navigation.</p><h3 id="read">Compact layouts</h3><p>The sidebar opens in a sheet when the shell is narrower than 37.5rem.</p></article><pui-toc [spy]="spy"/></pui-docs-shell>'
 );
 export const Wizard = story(`<pui-wizard-shell [core]="steps" (finished)="done=true">
     <h2>{{done ? 'Ready' : steps.steps[steps.index()].label}}</h2>
@@ -123,9 +131,9 @@ export const Wizard = story(`<pui-wizard-shell [core]="steps" (finished)="done=t
     </span></label>
 </pui-wizard-shell>`);
 export const Sheets = story(
-    `@for(side of ['start','end','top','bottom'];track side){<button (click)="sheet.open.set(true)">{{side}}</button><pui-sheet #sheet [side]="side">${overview}</pui-sheet>}`,
+    `@for(side of ['start','end','top','bottom'];track side){<button (click)="sheet.open.set(true)">{{side}}</button><pui-sheet #sheet [side]="side">${overview}</pui-sheet>}`
 );
 export const Toasts = story(`<button (click)="stack.service.show('Saved')">Save</button><pui-toaster #stack/>`);
 export const Regions = story(
-    `<div puiShellResponsive><div class="story-row"><button puiShellToggle="start">Toggle navigation</button><span [puiShellBreakpoint]="['compact']">Compact</span></div><aside puiShellRegion="start"><pui-nav-tree [core]="nav"/><button puiShellCollapse="start">Close navigation</button></aside>${overview}</div>`,
+    `<div puiShellResponsive><div class="story-row"><button puiShellToggle="start">Toggle navigation</button><span [puiShellBreakpoint]="['compact']">Compact</span></div><aside puiShellRegion="start"><pui-nav-tree [core]="nav"/><button puiShellCollapse="start">Close navigation</button></aside>${overview}</div>`
 );

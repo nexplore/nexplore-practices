@@ -8,7 +8,9 @@ describe('manifest component dependencies', () => {
     const directories = ['form', 'form-field', 'select', 'selection'];
 
     it('matches the complete directory even when a shorter name comes first', () => {
-        expect(componentDirectory(root, path.join(root, 'form-field/form-field.service'), directories)).toBe('form-field');
+        expect(componentDirectory(root, path.join(root, 'form-field/form-field.service'), directories)).toBe(
+            'form-field'
+        );
         expect(componentDirectory(root, path.join(root, 'selection'), directories)).toBe('selection');
     });
 

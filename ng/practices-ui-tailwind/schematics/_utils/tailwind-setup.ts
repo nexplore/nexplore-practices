@@ -49,7 +49,7 @@ export function copyLibraryStyle(
     tree: Tree,
     context: SchematicContext,
     fileName: string,
-    destRoot: string,
+    destRoot: string
 ): { destPath: string; content: string } | undefined {
     const buf = readPackagedFile(tree, 'src/' + fileName);
     if (!buf) {
@@ -71,11 +71,11 @@ export function ensurePostcssConfig(tree: Tree, context: SchematicContext) {
     const existing = candidates.find((c) => tree.exists(c));
     if (!existing) {
         const jsConfig = ['/postcss.config.js', '/postcss.config.mjs', '/postcss.config.cjs', '/.postcssrc.js'].find(
-            (c) => tree.exists(c),
+            (c) => tree.exists(c)
         );
         if (jsConfig) {
             context.logger.warn(
-                `[ng-add] Found ${jsConfig}. Add the "${POSTCSS_PLUGIN}" plugin to it, Tailwind CSS is not processed otherwise.`,
+                `[ng-add] Found ${jsConfig}. Add the "${POSTCSS_PLUGIN}" plugin to it, Tailwind CSS is not processed otherwise.`
             );
             return;
         }
@@ -145,7 +145,7 @@ function registerGlobalStyle(tree: Tree, app: Application, stylePath: string, pr
 export function buildTailwindStyleLines(
     entryPath: string,
     destRoot: string,
-    theme: string,
+    theme: string
 ): { imports: string[]; sources: string[] } {
     const fromDir = path.posix.dirname(entryPath);
     const relativeTo = (target: string) => {
@@ -200,7 +200,7 @@ export function setupGlobalStyles(
     context: SchematicContext,
     theme: string,
     destRoot: string,
-    app: Application,
+    app: Application
 ): string | undefined {
     let entry = findGlobalStylesEntry(app);
     const normalizedDest = toPosix(destRoot).replace(/^\/|\/$/g, '');
@@ -211,7 +211,7 @@ export function setupGlobalStyles(
         context.logger.info(`[ng-add] Created missing stylesheet ${entry}`);
     } else if (entry && !STYLE_PREEXISTING_EXTENSIONS.test(entry)) {
         context.logger.warn(
-            `[ng-add] ${entry} is not a CSS file. Tailwind CSS 4 does not process Sass/Less, a separate CSS entry is used.`,
+            `[ng-add] ${entry} is not a CSS file. Tailwind CSS 4 does not process Sass/Less, a separate CSS entry is used.`
         );
         entry = undefined;
         const dedicated = `/${normalizedDest}/styles.css`;

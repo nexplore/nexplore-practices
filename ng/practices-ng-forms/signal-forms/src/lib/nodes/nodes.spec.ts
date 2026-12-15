@@ -271,8 +271,8 @@ describe('signal form nodes', () => {
                                 mode() === 'literal'
                                     ? { custom: true }
                                     : mode() === 'array'
-                                    ? [Validators.required, () => ({ other: 1 })]
-                                    : null
+                                      ? [Validators.required, () => ({ other: 1 })]
+                                      : null
                             ),
                         ],
                     }));

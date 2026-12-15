@@ -8,7 +8,7 @@
         display: none;
     }
     .pui-wizard-steps {
-        @apply flex list-none m-0 overflow-x-auto px-0 py-1;
+        @apply list-none m-0 flex overflow-x-auto px-0 py-1;
     }
     .pui-wizard-steps > li {
         @apply relative flex-1;
@@ -28,11 +28,11 @@
         background: var(--primary);
     }
     .pui-wizard-steps button {
-        @apply grid w-full justify-items-center gap-2 px-1 text-sm text-muted-foreground rounded-button;
+        @apply text-sm text-muted-foreground rounded-button grid w-full justify-items-center gap-2 px-1;
         overflow-wrap: anywhere;
     }
     .pui-wizard-steps [data-part='marker'] {
-        @apply grid place-items-center size-8 rounded-full bg-surface border border-border font-medium;
+        @apply bg-surface border-border grid size-8 place-items-center rounded-full border font-medium;
     }
     .pui-wizard-steps button:enabled:hover [data-part='marker'],
     .pui-wizard-steps .complete [data-part='marker'] {
@@ -42,29 +42,29 @@
         @apply text-foreground font-semibold;
     }
     .pui-wizard-steps button[aria-current] [data-part='marker'] {
-        @apply bg-primary border-primary text-primary-foreground ring-4 ring-primary/15;
+        @apply bg-primary border-primary text-primary-foreground ring-primary/15 ring-4;
     }
     .pui-wizard-shell > [data-part='panel'] {
-        @apply py-6 min-w-0;
+        @apply min-w-0 py-6;
         outline-offset: -2px;
     }
     .pui-wizard-shell > footer {
-        @apply flex items-center flex-wrap gap-y-2 gap-x-action-gap pt-4 border-t border-border;
+        @apply gap-x-action-gap border-border flex flex-wrap items-center gap-y-2 border-t pt-4;
     }
     .pui-wizard-shell > footer > button[data-part] {
-        @apply inline-flex items-center justify-center gap-2 rounded-button px-control-padding-x min-h-touch-min font-medium hover:bg-muted disabled:opacity-60;
+        @apply rounded-button px-control-padding-x min-h-touch-min hover:bg-muted inline-flex items-center justify-center gap-2 font-medium disabled:opacity-60;
     }
     .pui-wizard-shell > footer > button:is([data-part='next'], [data-part='finish']) {
-        @apply ms-auto bg-primary text-primary-foreground enabled:hover:bg-primary-hover;
+        @apply bg-primary text-primary-foreground enabled:hover:bg-primary-hover ms-auto;
     }
     .pui-wizard-steps .invalid button [data-part='marker'] {
         @apply bg-destructive text-destructive-foreground border-destructive ring-destructive/15;
     }
     .pui-wizard-shell > [data-part='panel'] > [data-part='error'] {
-        @apply flex items-center gap-2 text-sm text-destructive mb-3;
+        @apply text-sm text-destructive mb-3 flex items-center gap-2;
     }
     .pui-wizard-shell[data-embedded] {
-        @apply grid grid-cols-1 min-h-0 h-full;
+        @apply grid h-full min-h-0 grid-cols-1;
         overflow: auto;
         grid-template-rows: auto minmax(calc(2 * var(--size-touch-min)), 1fr) auto;
     }
@@ -89,16 +89,16 @@
     }
     @container (width < 32rem) {
         .pui-wizard-shell > header > [data-part='summary'] {
-            @apply flex items-center gap-3 w-full min-h-touch-min text-sm text-muted-foreground;
+            @apply min-h-touch-min text-sm text-muted-foreground flex w-full items-center gap-3;
         }
         .pui-wizard-shell > header > [data-part='summary'] strong {
-            @apply flex-1 min-w-0 truncate text-start font-medium text-foreground;
+            @apply text-foreground min-w-0 flex-1 truncate text-start font-medium;
         }
         .pui-wizard-shell > header > [data-part='meter'] {
             @apply flex gap-1;
         }
         .pui-wizard-shell [data-part='meter'] span {
-            @apply flex-1 h-1 bg-border rounded-full;
+            @apply bg-border h-1 flex-1 rounded-full;
         }
         .pui-wizard-shell [data-part='meter'] .filled {
             @apply bg-primary;
@@ -117,13 +117,13 @@
             display: none;
         }
         .pui-wizard-steps button {
-            @apply flex items-center text-start gap-3 min-h-touch-min;
+            @apply min-h-touch-min flex items-center gap-3 text-start;
         }
         .pui-wizard-steps [data-part='marker'] {
-            @apply size-6 text-xs shrink-0;
+            @apply text-xs size-6 shrink-0;
         }
         .pui-wizard-shell > footer > button[data-part] {
-            @apply px-2 gap-1 text-sm;
+            @apply text-sm gap-1 px-2;
         }
     }
 }

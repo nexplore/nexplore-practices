@@ -11,16 +11,11 @@ import {
     output,
     viewChild,
 } from '@angular/core';
-import {
-    PuiContainerDirective,
-    PuiIconComponent,
-    PuiLabelPipe,
-} from '@nexplore/practices-ui-tailwind';
+import { PuiContainerDirective, PuiIconComponent, PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
 import { PuiSideNavigationComponent } from '../side-navigation/side-navigation.component';
 import { PuiHeaderLogoComponent } from './header-logo.component';
 
 import { Routes } from '@angular/router';
-
 
 import { PuiShellService } from '../shell/shell.service';
 import { PuiMetaRoute } from '../side-navigation/side-navigation.interface';

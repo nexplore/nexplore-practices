@@ -59,7 +59,7 @@ export class PuiBreadcrumbComponent {
     });
 
     private readonly _navigationEnd = toSignal(
-        this._router?.events.pipe(filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd)) ?? of(null),
+        this._router?.events.pipe(filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd)) ?? of(null)
     );
 
     /** The route path for the current url */
@@ -81,20 +81,20 @@ export class PuiBreadcrumbComponent {
                     routes.map((route) =>
                         this.getLocalizedTitle$(route).pipe(
                             startWith(null),
-                            map((title): PuiBreadcrumb => ({ route, title: title ?? null })),
-                        ),
-                    ),
-                ),
-            ),
+                            map((title): PuiBreadcrumb => ({ route, title: title ?? null }))
+                        )
+                    )
+                )
+            )
         ),
-        { initialValue: [] },
+        { initialValue: [] }
     );
 
     private getRoutePath(routerConfig: PuiMetaRoutes | null) {
         const rootSnapshot = this._activatedRoute?.snapshot.root as ActivatedRouteSnapshot;
         const routesForCurrentUrl = this._routerUtilService.getSegmentsForActivatedRouteSnapshot(
             rootSnapshot,
-            routerConfig ?? undefined,
+            routerConfig ?? undefined
         );
 
         // Filter out excluded routes and duplicates
@@ -107,12 +107,12 @@ export class PuiBreadcrumbComponent {
                         (r2) =>
                             this.getRouteTitleKey(r2) === this.getRouteTitleKey(r) &&
                             (r2.pathFromRoot === r.pathFromRoot ||
-                                (!!r?.data?.link?.href && r2.data?.link?.href === r.data?.link?.href)),
+                                (!!r?.data?.link?.href && r2.data?.link?.href === r.data?.link?.href))
                     )
                         ? [r]
                         : []),
                 ],
-                [] as PuiMetaRouteMatch[],
+                [] as PuiMetaRouteMatch[]
             )
             .map((r) => ({
                 ...r,
