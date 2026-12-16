@@ -45,11 +45,8 @@ namespace Nexplore.Practices.Tests.Unit.Core.Security.Cryptography
 
             var encryptedData = service.EncryptDataAes(inputData, encryptPassword, out byte[] iv);
 
-            // Act
-            Action act = () => service.DecryptDataAes(encryptedData, decryptPassword, iv);
-
-            // Assert
-            Assert.Throws<CryptographicException>(act);
+            // Act & Assert
+            AssertCannotDecrypt(() => service.DecryptDataAes(encryptedData, decryptPassword, iv), inputData);
         }
 
         [Test]
@@ -70,11 +67,8 @@ namespace Nexplore.Practices.Tests.Unit.Core.Security.Cryptography
 
             var encryptedData = service1.EncryptDataAes(inputData, password, out byte[] iv);
 
-            // Act
-            Action act = () => service2.DecryptDataAes(encryptedData, password, iv);
-
-            // Assert
-            Assert.Throws<CryptographicException>(act);
+            // Act & Assert
+            AssertCannotDecrypt(() => service2.DecryptDataAes(encryptedData, password, iv), inputData);
         }
 
         [Test]
@@ -111,6 +105,24 @@ namespace Nexplore.Practices.Tests.Unit.Core.Security.Cryptography
             // Assert
             Assert.That(iv1, Is.Not.EqualTo(iv2));
             Assert.That(encryptedData1, Is.Not.EqualTo(encryptedData2));
+        }
+
+        // With a wrong key, CBC with PKCS7 padding usually fails with a CryptographicException (invalid padding). Since the IV is
+        // random, in about 1 of 256 runs the decrypted padding is valid by chance and unreadable data is returned instead.
+        // Both mean that the data cannot be decrypted.
+        private static void AssertCannotDecrypt(Func<string> decrypt, string inputData)
+        {
+            string decryptedData;
+            try
+            {
+                decryptedData = decrypt();
+            }
+            catch (CryptographicException)
+            {
+                return;
+            }
+
+            Assert.That(decryptedData, Is.Not.EqualTo(inputData));
         }
     }
 }
