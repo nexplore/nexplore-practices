@@ -85,6 +85,7 @@ export const PUI_DEFAULT_LABELS = {
     'Practices.Blocks_help': 'Keyboard shortcuts',
     'Practices.Blocks_modified': 'Modified',
     'Practices.Blocks_pin': 'Pin',
+    'Practices.Blocks_pinned': 'Pinned',
     'Practices.Blocks_read': 'Mark as read',
     'Practices.Blocks_recent': 'Recent',
     'Practices.Blocks_save': 'Save',

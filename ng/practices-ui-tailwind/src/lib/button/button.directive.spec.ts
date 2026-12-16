@@ -96,6 +96,8 @@ describe('PuiButtonDirective', () => {
 
             expect(fixture.componentInstance.handler).toHaveBeenCalledWith({ value: 42 });
             expect(button.getAttribute('aria-disabled')).toBe('true');
+            expect(button.getAttribute('aria-busy')).toBe('true');
+            expect(button.textContent?.trim()).toBe('Command');
             expect(button.querySelector('pui-icon[data-icon="spinner"]')).not.toBeNull();
 
             fixture.componentInstance.resolve();
@@ -103,6 +105,7 @@ describe('PuiButtonDirective', () => {
             await fixture.whenStable();
 
             expect(button.hasAttribute('aria-disabled')).toBe(false);
+            expect(button.hasAttribute('aria-busy')).toBe(false);
             expect(button.querySelector('pui-icon[data-icon="spinner"]')).toBeNull();
         });
 
