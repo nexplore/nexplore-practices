@@ -63,7 +63,7 @@
     --primitive-neutral-300: #b6b6b6;
     --primitive-neutral-400: #8a8a8a;
     --primitive-neutral-500: #707070;
-    --primitive-neutral-600: #707070;
+    --primitive-neutral-600: #646464;
     --primitive-neutral-700: #565656;
     --primitive-neutral-800: #565656;
     --primitive-neutral-900: #404040;
@@ -75,8 +75,8 @@
     --primitive-dark-alpha-84: rgba(18, 18, 18, 0.84);
 
     --primitive-brand-400: #f24a52;
-    --primitive-brand-500: #ea161f;
-    --primitive-brand-600: #d01018;
+    --primitive-brand-500: #d01018;
+    --primitive-brand-600: #b00d14;
 
     --primitive-secondary-50: #fcf8f3;
     --primitive-secondary-100: #faf1e3;
@@ -91,7 +91,7 @@
 
     --primitive-success-100: #dcf7d2;
     --primitive-success-400: #6cb838;
-    --primitive-success-600: #3d8608;
+    --primitive-success-600: #327307;
     --primitive-success-900: #1b3d04;
 
     /* Semantic & component overrides */

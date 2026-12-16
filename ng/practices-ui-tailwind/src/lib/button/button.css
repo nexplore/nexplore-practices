@@ -1,5 +1,14 @@
 /* Button and button arrows: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
+    .pui-button-spinner {
+        @apply inline-grid place-items-center;
+    }
+    .pui-button-spinner > * {
+        grid-area: 1 / 1;
+    }
+    .pui-button[aria-busy='true'] .pui-button-spinner > span {
+        @apply pointer-events-none opacity-0;
+    }
     .pui-button {
         box-shadow: var(--elevation-control);
         font-weight: var(--button-weight);
