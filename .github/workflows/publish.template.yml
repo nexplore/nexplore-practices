@@ -24,18 +24,11 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      # Prepare .NET (SDK from global.json + runtimes for the net8.0/net9.0 targets)
+      # Prepare .NET (SDK from global.json, needed by the Nuke build)
       - name: Setup .NET from global.json
         uses: actions/setup-dotnet@v5.4.0
         with:
           global-json-file: global.json
-
-      - name: Setup .NET 8.x/9.x runtimes
-        uses: actions/setup-dotnet@v5.4.0
-        with:
-          dotnet-version: |
-            8.x
-            9.x
 
       # Prepare Node.js
       - name: Setup Node (version from ng/.nvmrc)
