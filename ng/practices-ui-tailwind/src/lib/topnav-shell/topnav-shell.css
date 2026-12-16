@@ -1,0 +1,12 @@
+@layer components {
+    .pui-topnav-shell > header {
+        @apply bg-surface sticky top-0 z-10 flex items-center gap-3;
+    }
+    .pui-topnav-layout {
+        display: flex;
+        align-items: start;
+    }
+    .pui-topnav-layout > main {
+        flex: 1;
+    }
+}

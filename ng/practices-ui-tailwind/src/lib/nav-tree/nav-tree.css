@@ -1,0 +1,56 @@
+@layer components {
+    .pui-nav-list :is([puiNavItem], details[puiNavGroup] > summary) {
+        @apply rounded-button min-h-touch-min text-sm hover:bg-muted flex w-full min-w-0 cursor-pointer items-center gap-2 px-2 py-1 text-start;
+        overflow-wrap: anywhere;
+    }
+    .pui-nav-group:not([hidden]) {
+        @apply block;
+    }
+    .pui-nav-list details[puiNavGroup] > summary {
+        @apply font-semibold list-none gap-1;
+    }
+    .pui-nav-list summary::-webkit-details-marker {
+        display: none;
+    }
+    .pui-nav-list summary > .pui-icon {
+        @apply text-muted-foreground;
+    }
+    .pui-nav-list details[puiNavGroup] > :not(summary) {
+        @apply ms-5;
+    }
+    .pui-nav-list details[puiNavGroup][open]:not(:has(details[puiNavGroup][open])) > :not(summary) {
+        @apply border-border ms-4 border-s ps-1;
+    }
+    .pui-nav-tree .pui-nav-link,
+    .pui-nav-list [puiNavItem] {
+        border-radius: var(--nav-item-radius);
+        font-size: var(--nav-item-size);
+        font-weight: var(--nav-item-weight);
+        padding-block: var(--nav-item-inset);
+    }
+    .pui-nav-tree .pui-nav-link[aria-current='page'],
+    .pui-nav-list [puiNavItem][aria-current='page'] {
+        color: var(--primary);
+        background: var(--nav-active-background);
+        font-weight: var(--nav-active-weight);
+        box-shadow: inset var(--nav-active-stripe) 0 var(--primary);
+    }
+    .pui-nav-list [puiNavRow] {
+        @apply flex items-center gap-1;
+    }
+    .pui-nav-list [puiNavRow] > [puiNavItem] {
+        @apply flex-1;
+    }
+    .pui-nav-tree ul {
+        @apply list-none m-0 grid gap-1;
+    }
+    .pui-nav-tree button {
+        @apply rounded-button hover:bg-muted grid size-8 place-items-center;
+    }
+    .pui-nav-tree li {
+        @apply m-0 flex items-center gap-1;
+    }
+    .pui-nav-tree .pui-nav-link {
+        flex: 1;
+    }
+}

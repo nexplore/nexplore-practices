@@ -1,0 +1,184 @@
+@import './theme.css';
+
+:root:where(:not([data-experience='touch'])) {
+    --text-size-xs: 0.8125rem;
+    --text-size-sm: 0.875rem;
+    --text-size-caption: 0.875rem;
+    --text-size-lead: 1.125rem;
+    --text-size-h6: 1rem;
+    --text-size-h5: 1.125rem;
+    --text-size-h4: 1.25rem;
+    --text-size-h3: 1.5rem;
+    --text-size-h2: 1.777rem;
+    --text-size-h1: 2.369rem;
+    --space-section-gap: 1.5rem;
+    --space-stack-gap: 0.5rem;
+    --space-action-gap: 1rem;
+    --field-padding-start: 1rem;
+    --size-touch-min: 2rem;
+    --text-size-base: 0.875rem;
+    --space-control: 2.125rem;
+    --space-cell-y: 0.25rem;
+    --space-card-padding: 1rem;
+    --workspace-action-size: 1.5rem;
+    --workspace-tab-padding: 0.625rem;
+    --workspace-padding: 1rem;
+}
+
+@media (pointer: coarse) {
+    :root:where(:not([data-experience='touch'])) {
+        --size-touch-min: 3rem;
+        --space-control: 3rem;
+        --workspace-action-size: var(--size-touch-min);
+        --space-cell-y: 0.75rem;
+        --text-size-base: 1rem;
+    }
+}
+
+/* Nexplore brand colours 2026 */
+:root {
+    --primitive-brand-400: #ff9964; /* derived */
+    --primitive-brand-500: #f05a0a;
+    --primitive-brand-600: #bc4100; /* derived */
+    --primitive-secondary-50: rgba(247, 203, 237, 0.5);
+    --primitive-secondary-100: rgba(229, 224, 255, 0.65);
+    --primitive-secondary-200: #f7cbed;
+    --primitive-secondary-300: #e5e0ff;
+    --primitive-secondary-400: #4c3cf6;
+    --primitive-secondary-500: #1c1772;
+
+    /* derived */
+    --primitive-neutral-50: #fafafa;
+    --primitive-neutral-100: #f4f4f4;
+    --primitive-neutral-200: #dedede;
+    --primitive-neutral-300: #bfbfbf;
+    --primitive-neutral-400: #909090;
+    --primitive-neutral-600: #505050;
+    --primitive-neutral-700: #383838;
+    --primitive-neutral-800: #252525;
+    --primitive-neutral-900: #141414;
+    --primitive-neutral-950: #000000;
+    --primitive-neutral-alpha-50: rgba(0, 0, 0, 0.5);
+    --primitive-neutral-alpha-68: rgba(0, 0, 0, 0.68);
+    --primitive-neutral-alpha-92: rgba(28, 23, 114, 0.92);
+    --primitive-dark-alpha-84: rgba(10, 8, 48, 0.84);
+
+    /* derived */
+    --primitive-destructive-400: #ffadbf;
+    --primitive-destructive-500: #b01043;
+    --primitive-destructive-600: #880b34;
+    --primitive-success-100: #e1f7e9;
+    --primitive-success-400: #87edb0;
+    --primitive-success-600: #096038;
+    --primitive-success-900: #103629;
+
+    --foreground: var(--primitive-neutral-950);
+    --surface-foreground: var(--foreground);
+    --surface-hover: var(--primitive-secondary-100);
+    --surface-inverse: var(--primitive-secondary-500);
+    --surface-inverse-hover: var(--primitive-secondary-400);
+    --primary: var(--primitive-secondary-400);
+    --primary-foreground: var(--primitive-neutral-0);
+    --primary-hover: var(--primitive-secondary-500); /* derived */
+    --secondary: var(--primitive-secondary-100);
+    --secondary-foreground: var(--foreground);
+    --secondary-hover: color-mix(in srgb, var(--primitive-secondary-400) 18%, transparent); /* derived */
+    --secondary-subtle: var(--primitive-secondary-50);
+    --secondary-tint: var(--primitive-secondary-50);
+    --accent: var(--primitive-secondary-100);
+    --accent-strong: var(--secondary-hover);
+    --muted-foreground-subtle: var(--primitive-neutral-600);
+    --muted-foreground-solid: var(--primitive-neutral-600);
+    --input: var(--foreground);
+    --input-placeholder: var(--muted-foreground);
+    --ring: var(--primitive-brand-500); /* derived */
+    --button-primary: var(--primary);
+    --button-primary-foreground: var(--primary-foreground);
+    --button-primary-border: var(--primary);
+
+    --radius-size-surface-md: 1.125rem;
+    --radius-size-surface-lg: 1.5rem;
+    --button-radius: 0.5rem;
+    --button-secondary: var(--primitive-secondary-100);
+    --button-secondary-border: transparent;
+    --button-secondary-foreground: var(--primary);
+    --button-weight: 600;
+    --button-primary-image: none;
+    --elevation-control: none;
+    --field-radius: 0.875rem;
+    --choice-size: 1.375rem;
+    --choice-radius: 0.4375rem;
+    --font-family-sans:
+        'Buenos Aires', 'Avenir Next', Avenir, 'Century Gothic', system-ui, -apple-system, 'Segoe UI', Roboto,
+        'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --text-size-display: 4.209rem;
+    --line-height-base: 1.3;
+    --line-height-lead: 1.2;
+    --line-height-h6: 1.2;
+    --line-height-h5: 1.2;
+    --line-height-h4: 1.2;
+    --line-height-h3: 1.2;
+    --line-height-h2: 1.2;
+    --line-height-h1: 1.2;
+    --line-height-display-sm: 1.1;
+    --line-height-display: 1.1;
+}
+
+:root:where([data-experience='touch']) {
+    --text-size-lead: 1.333rem;
+    --text-size-h5: 1.333rem;
+    --text-size-h3: 1.777rem;
+    --text-size-h2: 2.369rem;
+    --text-size-h1: 3.157rem;
+}
+
+/* derived: guide defines no dark UI */
+.dark,
+[data-theme='dark'] {
+    --primitive-neutral-100: #f6f5f1;
+    --primitive-neutral-200: #e1e2e0;
+    --primitive-neutral-300: #c1c6ca;
+    --primitive-neutral-400: #a2aab1;
+    --primitive-neutral-600: #69737c;
+    --primitive-neutral-700: #42494f;
+    --primitive-neutral-800: #2b3035;
+    --primitive-neutral-900: #1d2125;
+    --primitive-neutral-950: #101315;
+    --primitive-dark-alpha-84: rgba(7, 10, 12, 0.84);
+    --primitive-brand-400: #ff9964;
+    --primitive-destructive-400: #ffadbf;
+    --primitive-destructive-500: #ffc1ce;
+    --primitive-success-400: #87edb0;
+    --primitive-neutral-alpha-92: rgba(238, 238, 238, 0.92);
+    --primitive-secondary-300: #bcb6ff;
+    --primitive-secondary-100: #36334e;
+
+    --foreground: var(--primitive-neutral-100);
+    --surface-foreground: var(--foreground);
+    --surface-hover: var(--primitive-neutral-800);
+    --surface-inverse: var(--primitive-neutral-100);
+    --surface-inverse-hover: var(--primitive-neutral-200);
+    --primary: var(--primitive-secondary-300);
+    --primary-foreground: var(--primitive-neutral-950);
+    --primary-hover: var(--primitive-secondary-200);
+    --link: var(--primitive-sky-300);
+    --link-hover: var(--primitive-sky-200);
+    --secondary: var(--surface-hover);
+    --secondary-foreground: var(--foreground);
+    --secondary-hover: var(--primitive-neutral-700);
+    --secondary-subtle: var(--surface);
+    --secondary-tint: var(--surface-hover);
+    --accent: var(--surface-hover);
+    --accent-strong: var(--primitive-secondary-100);
+    --muted-foreground-subtle: var(--primitive-neutral-400);
+    --muted-foreground-solid: var(--primitive-neutral-400);
+    --input: var(--primitive-neutral-400);
+    --input-placeholder: var(--primitive-neutral-400);
+    --ring: var(--primitive-brand-400);
+    --brand-mark: var(--primitive-brand-400);
+    --button-primary: var(--primitive-brand-400);
+    --button-primary-hover: color-mix(in srgb, var(--button-primary) 85%, var(--foreground));
+    --button-primary-foreground: var(--primary-foreground);
+    --button-primary-border: var(--button-primary);
+}

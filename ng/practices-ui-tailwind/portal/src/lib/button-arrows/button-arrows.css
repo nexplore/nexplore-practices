@@ -1,0 +1,17 @@
+@layer components {
+    .pui-button-arrows {
+        @apply inline-flex items-center gap-2 align-middle;
+    }
+    .pui-button-arrows[data-variant='right-arrow'] {
+        @apply flex-row-reverse;
+    }
+    .pui-button-arrows > .pui-button-arrows__icon {
+        @apply size-5 motion-safe:transition-transform;
+    }
+    .pui-button:enabled:hover .pui-button-arrows[data-variant='left-arrow'] > .pui-button-arrows__icon {
+        @apply motion-safe:-translate-x-1;
+    }
+    .pui-button:enabled:hover .pui-button-arrows[data-variant='right-arrow'] > .pui-button-arrows__icon {
+        @apply motion-safe:translate-x-1;
+    }
+}

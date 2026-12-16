@@ -1,0 +1,17 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Practices UI
+
+Standalone Angular components for Tailwind CSS 4. Start with `ng add @nexplore/practices-ui-tailwind`, then copy the components your app needs. For example:
+
+```sh
+ng g @nexplore/practices-ui-tailwind:add-component --names change-review
+```
+
+[Bulk review](?path=/story/pui-bulk-review--guide) shows a list of proposed edits. Use `pui-diff` for a single change or `pui-change-set` to group changes. The application decides what to save.
+
+[Workspace](?path=/story/pui-desktop--workspace) keeps several documents open. Bind `[(layout)]` to a tree of tab groups and splits, then supply a template for each document.
+
+Use the toolbar to compare light and dark mode or try larger touch targets. The component guide also lets you switch between Classic, Nexplore and KTBE without changing layout.

@@ -1,0 +1,18 @@
+@layer components {
+    .pui-nav-link {
+        @apply rounded-button min-h-touch-min text-sm flex cursor-pointer items-center gap-2 px-3 py-1 font-medium no-underline;
+    }
+    .pui-nav-caption {
+        @apply flex items-center gap-2.5;
+    }
+    .pui-nav-link:hover {
+        @apply bg-muted text-foreground;
+    }
+    .pui-nav-link[aria-current='page'] {
+        @apply text-primary font-semibold;
+        background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+    }
+    .pui-nav-link[aria-disabled='true'] {
+        @apply cursor-default opacity-50;
+    }
+}

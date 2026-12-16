@@ -1,0 +1,94 @@
+@layer components {
+    body.sb-show-main:has(pui-storybook-wrapper[data-section]) {
+        background: linear-gradient(150deg, var(--muted), var(--surface-subtle) 55%);
+        min-block-size: 100dvh;
+    }
+    #storybook-root,
+    storybook-root,
+    pui-storybook-wrapper,
+    .story-stage {
+        display: block;
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+    pui-storybook-wrapper[data-section] {
+        max-inline-size: 78rem;
+        margin: auto;
+        padding: clamp(var(--space-stack-gap), 2vw, var(--space-card-padding)) 0;
+    }
+    .story-title {
+        margin-block-end: 1.25rem;
+    }
+    .story-title span {
+        color: var(--primary);
+        font-weight: 500;
+        font-size: var(--text-size-sm);
+    }
+    .story-title h1 {
+        margin: var(--space-stack-gap) 0 0;
+        font-size: clamp(var(--text-size-h4), 3vw, var(--text-size-h2));
+        line-height: 1.25;
+    }
+    pui-storybook-wrapper[data-section] > .story-stage:not(:has(> .pui-workspace-shell, .pui-table, .pui-grid-table)) {
+        background: var(--surface);
+        box-shadow: var(--elevation-panel);
+        border-radius: var(--radius-size-surface-lg);
+        padding: var(--space-card-padding);
+    }
+    pui-storybook-wrapper[data-section] > .story-stage:has(> .pui-shell-responsive):not(:has(.pui-workspace-shell)) {
+        padding: 0;
+        overflow: clip;
+    }
+    .story-stage > .pui-pane-group {
+        block-size: 22rem;
+    }
+    .story-stage .pui-mobile-frame {
+        block-size: max(24rem, calc(100dvh - 12rem));
+    }
+    .story-stage > .pui-workspace-shell {
+        block-size: 32rem;
+    }
+    .story-stage > .pui-nav-tree {
+        max-inline-size: 20rem;
+    }
+    .story-stage .story-page {
+        padding: var(--space-card-padding);
+    }
+    .story-stage .story-page h2 {
+        margin: 0 0 var(--heading-gap);
+        font-size: var(--text-size-h5);
+    }
+    .story-stage .story-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-cell-x);
+        padding: var(--space-cell-y) var(--space-cell-x);
+        border-block-end: 1px solid var(--border);
+        background: var(--surface);
+    }
+    .story-stage .story-row small {
+        display: block;
+        color: var(--muted-foreground);
+    }
+    .story-stage .story-row:first-of-type {
+        border-radius: var(--radius-size-surface-md) var(--radius-size-surface-md) 0 0;
+    }
+    .story-stage .story-row:last-of-type {
+        border-radius: 0 0 var(--radius-size-surface-md) var(--radius-size-surface-md);
+    }
+    pui-storybook-wrapper[data-section] .story-stage > button {
+        margin: var(--space-stack-gap);
+        padding: var(--space-control-inset) var(--space-control-padding-x);
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-radius: var(--button-radius);
+        box-shadow: var(--elevation-panel);
+    }
+    pui-storybook-wrapper[data-section] .story-stage > button:hover {
+        background: var(--primary-hover);
+    }
+    .story-stage .pui-pane > .story-page {
+        padding: var(--space-cell-x);
+    }
+}

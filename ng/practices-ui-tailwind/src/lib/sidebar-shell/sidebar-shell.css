@@ -1,0 +1,13 @@
+@layer components {
+    .pui-sidebar-shell > header {
+        @apply bg-surface border-border sticky top-0 z-10 flex items-center gap-3 border-b px-4 py-3;
+        box-shadow: var(--elevation-sticky-header);
+    }
+    .pui-sidebar-layout {
+        display: flex;
+        background: var(--surface-subtle);
+    }
+    .pui-sidebar-layout > main {
+        flex: 1;
+    }
+}

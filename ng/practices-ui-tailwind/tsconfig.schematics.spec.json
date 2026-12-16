@@ -1,0 +1,6 @@
+{
+    "extends": "../tsconfig.spec.json",
+    "compilerOptions": {
+        "types": ["jest", "node"]
+    }
+}

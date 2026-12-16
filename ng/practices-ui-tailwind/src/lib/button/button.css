@@ -1,0 +1,72 @@
+/* Button and button arrows: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-button-spinner {
+        @apply inline-grid place-items-center;
+    }
+    .pui-button-spinner > * {
+        grid-area: 1 / 1;
+    }
+    .pui-button[aria-busy='true'] .pui-button-spinner > span {
+        @apply pointer-events-none opacity-0;
+    }
+    .pui-button {
+        box-shadow: var(--elevation-control);
+        font-weight: var(--button-weight);
+        @apply rounded-button border-button-default-border bg-button-default text-button-default-foreground h-button-size px-button-padding-x py-button-padding-y duration-fast inline-flex items-center justify-center gap-1 overflow-hidden border border-solid text-base no-underline transition aria-disabled:cursor-default;
+    }
+    .pui-button[data-variant='primary'] {
+        background-image: var(--button-primary-image);
+        @apply bg-button-primary text-button-primary-foreground border-button-primary-border hover:text-button-primary-foreground focus:text-button-primary-foreground aria-disabled:bg-border aria-disabled:border-border disabled:bg-border disabled:border-border;
+    }
+    .pui-button[data-variant='secondary'] {
+        --button-fill: var(--button-secondary);
+        background-color: var(--button-fill);
+        border-color: var(--button-secondary-border);
+        color: var(--button-secondary-foreground);
+        @apply disabled:opacity-30 aria-disabled:opacity-30;
+    }
+    .pui-button[data-variant='neutral'] {
+        @apply bg-background text-foreground border-button-default-border hover:text-foreground focus:text-foreground disabled:opacity-30 aria-disabled:opacity-30;
+    }
+    .pui-button[data-variant='danger'] {
+        @apply bg-surface text-destructive border-destructive hover:text-destructive focus:text-destructive disabled:opacity-30 aria-disabled:opacity-30;
+    }
+    .pui-button[data-variant='danger-primary'] {
+        --button-fill: var(--destructive);
+        @apply bg-destructive text-destructive-foreground border-destructive hover:text-destructive-foreground focus:text-destructive-foreground disabled:opacity-30 aria-disabled:opacity-30;
+    }
+    .pui-button[data-variant='accept'] {
+        @apply bg-surface text-success border-success hover:text-success focus:text-success disabled:opacity-30 aria-disabled:opacity-30;
+    }
+    .pui-button[data-variant='accept-primary'] {
+        --button-fill: var(--success);
+        @apply bg-success text-success-foreground border-success hover:text-success-foreground focus:text-success-foreground disabled:opacity-30 aria-disabled:opacity-30;
+    }
+    .pui-button[data-size='large'] {
+        padding-inline: var(--button-padding-x-lg);
+        @apply h-button-size-lg py-button-padding-y text-base;
+    }
+    .pui-button[data-size='large-round'] {
+        @apply h-button-size-lg w-button-size-lg rounded-full p-1 text-base;
+    }
+    .pui-button[data-size='small'] {
+        @apply h-button-size-sm text-sm p-1;
+    }
+    .pui-button[data-size='small-round'] {
+        @apply h-button-size-sm w-button-size-sm text-sm rounded-full p-1;
+    }
+    @media (hover: hover) {
+        .pui-button:where(:not(:disabled, [aria-disabled='true'])):hover {
+            background-color: color-mix(in srgb, currentColor 8%, var(--button-fill, var(--button-default)));
+        }
+        .pui-button[data-variant='primary']:where(:not(:disabled, [aria-disabled='true'])):hover {
+            background-color: var(--button-primary-hover);
+            border-color: var(--button-primary-hover);
+        }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .pui-button[data-scale-on-hover='true']:not(:disabled, [aria-disabled='true']):hover {
+            scale: var(--button-hover-scale);
+        }
+    }
+}

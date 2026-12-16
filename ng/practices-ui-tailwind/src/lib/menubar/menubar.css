@@ -1,0 +1,28 @@
+@layer components {
+    .pui-menubar > [role='menubar'] {
+        @apply flex flex-wrap gap-3;
+    }
+    .pui-menubar > [role='menubar'] > .pui-nav-link[aria-current='page'] {
+        @apply bg-transparent;
+    }
+    .pui-menubar > [role='menubar'] > .pui-nav-link[aria-current='page'] .pui-nav-caption {
+        position: relative;
+    }
+    .pui-menubar > [role='menubar'] > .pui-nav-link[aria-current='page'] .pui-nav-caption::after {
+        @apply bg-primary absolute inset-x-0 top-full rounded-full;
+        content: '';
+        block-size: var(--selection-width);
+    }
+    .pui-menubar > [role='menu'] {
+        @apply flex flex-col gap-1;
+    }
+    .pui-menubar > [role='menu'] > button {
+        @apply justify-start;
+    }
+    .pui-menubar-popup {
+        @apply pui-popup-surface flex flex-col p-2;
+    }
+    .pui-menubar-popup button {
+        @apply p-2 text-start;
+    }
+}
