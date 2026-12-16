@@ -1,0 +1,6 @@
+/* Tooltip: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-tooltip-button {
+        @apply inline-flex align-middle;
+    }
+}

@@ -1,0 +1,90 @@
+/* Form field, label and notice: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-form-field {
+        @apply block;
+    }
+
+    .pui-form-field__wrapper {
+        @apply relative;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__wrapper {
+        @apply mt-5;
+    }
+
+    .pui-form-field__label-row {
+        @apply mb-1.5 flex items-baseline justify-between gap-2;
+    }
+
+    .pui-form-field__label-row:empty {
+        @apply hidden;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__label-row {
+        @apply mb-0 contents;
+    }
+
+    .pui-form-field__control [data-form-field-icon-btn] {
+        @apply grid place-items-center;
+        border-start-end-radius: var(--field-radius);
+        border-end-end-radius: var(--field-radius);
+    }
+    .pui-form-field__control [data-form-field-icon-btn] > .pui-icon {
+        @apply max-h-5 max-w-5;
+    }
+    .pui-form-field__control {
+        @apply relative;
+    }
+    .pui-form-field__control[data-filled='true'] > :is(.pui-input, .pui-combobox):not([data-invalid]) {
+        border-left-width: var(--field-filled-edge);
+    }
+    :is(.pui-input, .pui-select):focus-visible,
+    .pui-combobox:focus-within {
+        outline-offset: var(--field-focus-offset);
+        outline-color: var(--field-focus-color);
+        box-shadow: var(--field-focus-shadow);
+    }
+    :is(.pui-input, .pui-select, .pui-combobox)[data-invalid='true']:focus-within {
+        outline-color: var(--destructive);
+    }
+
+    .pui-form-field__optional {
+        @apply text-muted-foreground text-xs font-normal;
+    }
+
+    .pui-form-field__optional[data-invalid='true'] {
+        @apply text-destructive;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__optional {
+        @apply bg-surface z-dropdown rounded-surface-sm text-xs absolute -top-5 right-3 translate-y-2 px-1 py-0.5;
+    }
+
+    .pui-form-field[data-label-placement='floating'] .pui-form-field__optional[data-filled-icon='true'] {
+        @apply right-19;
+    }
+
+    .pui-label {
+        @apply text-foreground text-sm block font-medium;
+    }
+
+    .pui-label[data-placement='floating'] {
+        @apply bg-surface z-dropdown rounded-surface-sm text-xs absolute -top-5 left-6 px-1 py-0.5 font-normal transition-all duration-200 ease-out;
+    }
+
+    .pui-label[data-placement='floating'][data-state='visible'] {
+        @apply translate-y-2 opacity-100;
+    }
+
+    .pui-label[data-placement='floating'][data-state='hidden'] {
+        @apply translate-y-7 opacity-0;
+    }
+
+    .pui-label[data-invalid='true'] {
+        @apply text-destructive;
+    }
+
+    .pui-notice {
+        @apply mt-2 text-base font-light leading-tight;
+    }
+}

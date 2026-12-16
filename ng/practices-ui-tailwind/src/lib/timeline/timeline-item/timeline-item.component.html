@@ -1,0 +1,8 @@
+<div class="flex gap-3" [class.flex-row-reverse]="effectiveAlignment() === 'right'">
+    <div class="pui-timeline-rail" aria-hidden="true">
+        <ng-content select="[slot='marker']"><span class="pui-timeline-marker"></span></ng-content>
+    </div>
+    <div class="min-w-0 flex-1">
+        <ng-content />
+    </div>
+</div>

@@ -1,0 +1,92 @@
+@if (!isReadonly()) {
+    <div class="gap-stack-gap relative grid" [class.pt-3]="!hideGroupBorder()">
+        <div
+            [class.flex]="!hideGroupBorder()"
+            [class.justify-between]="!hideGroupBorder()"
+            [class.border]="!hideGroupBorder()"
+            [class.rounded-field]="!hideGroupBorder()"
+            [class.bg-surface]="!hideGroupBorder()"
+            [class.p-control-padding-x]="!hideGroupBorder()"
+            class="relative"
+            [class.border-destructive]="!hideGroupBorder() && displayAsInvalid()"
+            [class.border-border-muted]="!hideGroupBorder() && !displayAsInvalid()"
+        >
+            <fieldset class="min-w-0">
+                @if (!legendAsLabel()) {
+                    <legend class="pb-stack-gap block text-base font-medium">
+                        <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
+                        <span class="sr-only">{{ hint() }}</span>
+                    </legend>
+                }
+                @if (legendAsLabel()) {
+                    <legend
+                        class="text-xs rounded-surface-sm bg-surface absolute -top-5 left-6 translate-y-2 px-1 py-0.5"
+                        [class.text-destructive]="displayAsInvalid()"
+                        [class.opacity-0]="hideGroupBorder()"
+                    >
+                        <span [class.sr-only]="isLegendSrOnly()">{{ legend() }}</span>
+                    </legend>
+                }
+                <div
+                    class="gap-x-control-padding-x flex flex-wrap"
+                    [class]="{
+                        'flex-col': displayInline() === false,
+                        'gap-y-stack-gap': displayInline() === false && gapVariant() === 'large',
+                    }"
+                >
+                    <ng-content select="pui-radio-button" />
+                    <ng-content />
+                </div>
+                @if (hint()) {
+                    <div class="mb-2 mt-4 text-base font-light leading-tight" aria-hidden="true">
+                        {{ hint() }}
+                    </div>
+                }
+            </fieldset>
+            @if (!hideGroupBorder()) {
+                <div class="ml-2 flex" aria-hidden="true">
+                    @if (displayAsInvalid()) {
+                        <pui-icon name="error" class="text-destructive h-8 w-8" />
+                    }
+                    @if (isPending()) {
+                        <pui-icon name="spinner" class="h-8 w-8" />
+                    }
+                </div>
+            }
+        </div>
+        @if (!hideGroupBorder() && isOptional()) {
+            <span
+                class="text-xs right-control-padding-x rounded-field bg-surface absolute top-3 -translate-y-1/2 px-1 py-0.5"
+                [class.text-destructive]="displayAsInvalid()"
+                aria-hidden="true"
+            >
+                {{ 'Practices.Labels_Optional' | puiLabel }}
+            </span>
+        }
+        <div
+            [attr.id]="groupName() + '-error'"
+            class="text-destructive text-xs font-medium empty:absolute"
+            [attr.aria-live]="isDirty() ? 'assertive' : 'off'"
+            aria-atomic="true"
+        >
+            @for (error of validationMessages(); track error.key) {
+                <div>
+                    {{ error.message ?? (error.key | puiLabel: error.param) }}
+                </div>
+            }
+        </div>
+        <span class="sr-only" aria-live="polite" aria-atomic="true">
+            @if (isPending()) {
+                <span>{{ 'Practices.Labels_Pending' | puiLabel }}</span>
+            }
+        </span>
+    </div>
+} @else {
+    <pui-readonly-label-value [label]="legend()" [useSmallLabel]="useSmallTextForReadonlyLabel()">
+        @if (selectedLabel(); as label) {
+            <span>{{ label }}</span>
+        } @else {
+            {{ readonlyEmptyValuePlaceholder() ?? ('Practices.Labels_Input_NoInputValue' | puiLabel) }}
+        }
+    </pui-readonly-label-value>
+}

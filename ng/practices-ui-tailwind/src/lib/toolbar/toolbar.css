@@ -1,0 +1,52 @@
+@layer components {
+    .pui-toolbar {
+        column-gap: var(--space-action-gap);
+        @apply rounded-surface-md bg-surface border-border relative flex items-center overflow-hidden border;
+        box-shadow: var(--elevation-panel);
+    }
+    .pui-toolbar-probes {
+        column-gap: inherit;
+        @apply invisible absolute flex w-max;
+    }
+    .pui-toolbar button,
+    .pui-toolbar-menu button {
+        @apply px-cell-x min-h-touch-min min-w-touch-min hover:bg-muted rounded-button shrink-0 whitespace-nowrap py-1 font-medium focus-visible:-outline-offset-4;
+    }
+    .pui-toolbar button:has(.pui-icon) {
+        @apply inline-flex items-center justify-center px-0;
+    }
+    .pui-toolbar button[data-primary] {
+        @apply bg-primary text-primary-foreground;
+    }
+    .pui-toolbar button[data-primary]:hover {
+        background: var(--primary-hover);
+    }
+    .pui-toolbar-menu {
+        @apply rounded-surface-md bg-surface border-border flex min-w-48 flex-col border p-1;
+        box-shadow: var(--elevation-overlay);
+    }
+    .pui-toolbar-menu button {
+        @apply text-sm flex items-center justify-between gap-3 text-start;
+    }
+    .pui-toolbar-menu [role='group'] {
+        @apply flex flex-col;
+    }
+    .pui-toolbar-menu [role='group'] + [role='group'] {
+        @apply border-border mt-1 border-t;
+    }
+    .pui-toolbar-menu [role='group'] > span {
+        @apply px-cell-x text-xs text-muted-foreground py-2 font-medium;
+    }
+    .pui-toolbar-more {
+        margin-inline-start: auto;
+    }
+    .pui-toolbar-more[aria-expanded='true'] {
+        @apply bg-muted;
+    }
+    .pui-toolbar button[aria-pressed='true'] {
+        @apply text-primary;
+    }
+    .pui-toolbar-menu button[aria-disabled='true'] {
+        @apply opacity-50;
+    }
+}

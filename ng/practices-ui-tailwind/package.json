@@ -11,6 +11,7 @@
     "peerDependencies": {
         "@angular-devkit/core": ">=22.0.0 <23.0.0",
         "@angular-devkit/schematics": ">=22.0.0 <23.0.0",
+        "@angular/aria": ">=22.3.0 <23.0.0",
         "@angular/cdk": ">=22.3.0 <23.0.0",
         "@angular/common": ">=22.0.0 <23.0.0",
         "@angular/core": ">=22.0.0 <23.0.0",
@@ -22,6 +23,7 @@
         "@nexplore/practices-ng-commands": "0.0.0-VERSION",
         "@nexplore/practices-ng-dirty-guard": "0.0.0-VERSION",
         "@nexplore/practices-ng-forms": "0.0.0-VERSION",
+        "@nexplore/practices-ng-list-view-source": "0.0.0-VERSION",
         "@nexplore/practices-ng-status": "0.0.0-VERSION",
         "@nexplore/practices-ui": "0.0.0-VERSION",
         "@ngx-translate/core": ">=17.0.0 <18.0.0",
