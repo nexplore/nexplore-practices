@@ -19,6 +19,7 @@ export type Size = 'large' | 'large-round' | 'small' | 'small-round' | 'default'
         '[attr.data-scale-on-hover]': "scaleOnHover() ? 'true' : 'false'",
         '[attr.type]': 'hostType()',
         '[attr.disabled]': 'disabled() ? "" : null',
+        '[attr.aria-busy]': 'isBusy() ? "true" : null',
         '[attr.aria-disabled]': 'isBusy() ? "true" : null',
     },
 })

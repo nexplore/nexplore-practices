@@ -27,7 +27,7 @@ export class PuiYearInputDirective implements FormValueControl<number | null> {
 
         picker.configure({
             type: 'year',
-            helpDescriptionKey: 'Labels_DatePicker_HelpDescription_Year',
+            helpDescriptionKey: 'Practices.Labels_DatePicker_HelpDescription_Year',
             getModelValueHandler: (date: Date | null) => (date ? date.getFullYear() : null),
             calendarAllowedViewModes: ['year'],
             value: this.value,

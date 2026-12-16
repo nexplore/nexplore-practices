@@ -111,6 +111,7 @@ const GERMAN_LABELS: Record<string, string> = {
     Blocks_help: 'Tastenkürzel',
     Blocks_modified: 'Geändert',
     Blocks_pin: 'Anheften',
+    Blocks_pinned: 'Angeheftet',
     Blocks_read: 'Als gelesen markieren',
     Blocks_recent: 'Zuletzt verwendet',
     Blocks_save: 'Speichern',

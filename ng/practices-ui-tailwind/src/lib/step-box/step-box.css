@@ -3,4 +3,13 @@
     .pui-step-box {
         @apply max-w-step-box-max;
     }
+    .pui-step-box > div > :first-child {
+        @apply bg-secondary text-secondary-foreground;
+    }
+    .pui-step-box > div > :last-child {
+        @apply bg-accent text-accent-foreground;
+    }
+    .pui-step-box[data-inactive] > div > div {
+        @apply bg-muted text-foreground;
+    }
 }

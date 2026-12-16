@@ -54,7 +54,7 @@ export class PuiScrollSpyDirective {
                 <a
                     [style.padding-inline-start.em]="+item.tagName.slice(1) - 2"
                     [attr.aria-current]="spy().active() === item.id ? 'location' : null"
-                    [href]="'#' + item.id"
+                    [href]="sectionHref(item)"
                     >{{ item.textContent }}</a
                 >
             }
@@ -64,4 +64,9 @@ export class PuiScrollSpyDirective {
 export class PuiTocComponent {
     readonly spy = input.required<PuiScrollSpyDirective>();
     readonly label = injectLabel();
+
+    protected sectionHref(item: HTMLElement): string {
+        const page = item.ownerDocument.URL.split('#')[0];
+        return `${page}#${encodeURIComponent(item.id)}`;
+    }
 }

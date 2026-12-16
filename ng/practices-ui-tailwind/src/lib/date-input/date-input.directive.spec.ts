@@ -8,6 +8,7 @@ import { PuiLabelDirective } from '../form-field/label.directive';
 import { PuiInputDirective } from '../input/input.directive';
 import { PuiCalendarComponent } from './calendar/calendar.component';
 import { PuiDateInputDirective } from './date-input.directive';
+import { PuiMonthInputDirective } from './month-input.directive';
 import { PuiYearInputDirective } from './year-input.directive';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
@@ -18,12 +19,17 @@ setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: t
         PuiLabelDirective,
         PuiInputDirective,
         PuiDateInputDirective,
+        PuiMonthInputDirective,
         PuiYearInputDirective,
         FormField,
     ],
     template: `<pui-form-field id="date">
             <label puiLabel>Date</label>
             <input puiInput type="date" [min]="min" [formField]="dateForm.date" />
+        </pui-form-field>
+        <pui-form-field id="month">
+            <label puiLabel>Month</label>
+            <input puiInput type="month" [formField]="dateForm.month" />
         </pui-form-field>
         <pui-form-field id="year">
             <label puiLabel>Year</label>
@@ -33,7 +39,11 @@ setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: t
 class DateInputHostComponent {
     readonly min = new Date(2020, 0, 1);
     readonly locked = signal(false);
-    readonly model = signal<{ date: Date | null; year: number | null }>({ date: new Date(2024, 1, 3), year: 2001 });
+    readonly model = signal<{ date: Date | null; month: Date | null; year: number | null }>({
+        date: new Date(2024, 1, 3),
+        month: null,
+        year: 2001,
+    });
     readonly dateForm = form(this.model, (path) => {
         required(path.date);
         disabled(path.date, () => this.locked());
@@ -143,6 +153,21 @@ describe('PuiDateInputDirective', () => {
 
         expect(input().disabled).toBe(true);
         expect(input('year').disabled).toBe(false);
+    });
+
+    it.each([
+        ['date', 'DD.MM.YYYY', 'days'],
+        ['month', 'MM.YYYY', 'months'],
+        ['year', 'YYYY', 'years'],
+    ])('describes the %s format before opening and the correct keys while open', async (id, format, units) => {
+        const { fixture, input } = await renderDateInput();
+        const field = input(id);
+        const description = () => document.getElementById(`${field.id}-description`)?.textContent;
+        expect(description()).toContain(`Input format: ${format}.`);
+        field.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' }));
+        await settle(fixture);
+        expect(description()).toContain(`Use the arrow keys to move between ${units}.`);
+        expect(description()).not.toContain('Labels_DatePicker');
     });
 
     it('writes the year as number', async () => {

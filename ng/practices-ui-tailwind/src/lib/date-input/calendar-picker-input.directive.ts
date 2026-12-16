@@ -87,8 +87,6 @@ export class PuiCalendarPickerInputDirective implements OnInit {
         // binding), since the value can be written before the first change detection.
         this._inputElement.removeAttribute('type');
 
-        this.updateAriaDescription();
-
         // Writes the date the user picked in the calendar into the field
         this._calendarPicker.calendarDateChange.subscribe((date) => {
             this._value()?.set(this.getModelValueHandler()(date && isValid(date) ? date : null));
@@ -144,6 +142,7 @@ export class PuiCalendarPickerInputDirective implements OnInit {
     }
 
     ngOnInit(): void {
+        this.updateAriaDescription();
         this._formFieldService.setFocusedPlaceholder(this._calendarPeriodService.getFormatPlaceholder(this.type()));
 
         this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
@@ -202,7 +201,6 @@ export class PuiCalendarPickerInputDirective implements OnInit {
             !this._calendarPicker.disableCalendar() && !this._calendarPicker.disableCalendarKeyboardActivation();
         const isOpen = this._calendarPicker.isOpen();
         const descriptions = [
-            this._inputElement.value,
             'Practices.Labels_DatePicker_Input_Format',
             calendarAvailable && !isOpen && 'Practices.Labels_DatePicker_Input_Keyboard',
             calendarAvailable && isOpen && 'Practices.Labels_DatePicker_KeyboardSubmit',
