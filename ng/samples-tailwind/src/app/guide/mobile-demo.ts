@@ -89,7 +89,7 @@ import { CityServicesDemo } from './city-services-demo';
                 </pui-sheet>
             }
             @case ('mobile-shell') {
-                <app-city-services-demo layout="mobile" />
+                <app-city-services-demo [routeParam]="preview() ? undefined : 'service'" layout="mobile" />
             }
             @case ('bottom-navigation') {
                 <p role="status">{{ current() }}</p>

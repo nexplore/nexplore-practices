@@ -72,10 +72,10 @@ import { CityServicesDemo } from './city-services-demo';
                 </nav>
             }
             @case ('sidebar-shell') {
-                <app-city-services-demo layout="sidebar" />
+                <app-city-services-demo [routeParam]="preview() ? undefined : 'service'" layout="sidebar" />
             }
             @case ('top-navigation') {
-                <app-city-services-demo layout="top" />
+                <app-city-services-demo [routeParam]="preview() ? undefined : 'service'" layout="top" />
             }
             @case ('documentation-shell')
             @case ('table-of-contents') {

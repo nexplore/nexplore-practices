@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { disabled, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { PuiCheckboxComponent, PuiCheckboxGroupComponent } from '@nexplore/practices-ui-tailwind';
-import { validateBob } from '../validators';
+import { validateChoice } from '../validators';
 
 @Component({
     selector: 'app-checkboxes',
@@ -33,10 +33,10 @@ export class CheckboxesComponent {
         }),
         (path) => {
             required(path.basicWithoutGroupRequired);
-            validateBob(path.basicWithoutGroupAsyncValidator);
+            validateChoice(path.basicWithoutGroupAsyncValidator, true, 'confirmation');
             required(path.required);
             required(path.requiredInputWithInitialValue);
-            validateBob(path.asyncValidator);
+            validateChoice(path.asyncValidator, true, 'confirmation');
             disabled(path.disabled);
         }
     );

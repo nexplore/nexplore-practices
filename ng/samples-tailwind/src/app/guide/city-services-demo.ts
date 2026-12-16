@@ -1,5 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
     NavigationCore,
     PuiBadgeComponent,
@@ -86,7 +88,12 @@ const sections = [
                 </div>
                 <div class="divide-border rounded-surface-md bg-surface divide-y">
                     @for (entry of current().entries; track entry[0]) {
-                        <details class="group">
+                        <details
+                            class="group"
+                            #detail
+                            [open]="expanded.has(entry)"
+                            (toggle)="detail.open ? expanded.add(entry) : expanded.delete(entry)"
+                        >
                             <summary class="hover:bg-muted flex cursor-pointer items-center gap-3 p-4">
                                 <span
                                     class="rounded-surface-md bg-accent text-primary grid size-10 shrink-0 place-items-center"
@@ -140,10 +147,33 @@ const sections = [
 })
 export class CityServicesDemo {
     readonly layout = input.required<'sidebar' | 'top' | 'mobile'>();
-    readonly nav = new NavigationCore(sections.map(({ label, icon }) => ({ id: label, label, icon })));
+    readonly routeParam = input<string>();
+    private readonly router = inject(Router);
+    private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
+    protected readonly expanded = new Set<string[]>();
+    readonly nav = new NavigationCore(
+        sections.map(({ label, icon }) => ({
+            id: label,
+            label,
+            icon,
+            action: () => {
+                const key = this.routeParam();
+                if (key) {
+                    void this.router.navigate([], {
+                        queryParams: { [key]: label === sections[0].label ? null : label.toLowerCase() },
+                        queryParamsHandling: 'merge',
+                    });
+                }
+            },
+        }))
+    );
     readonly current = computed(() => sections.find((section) => section.label === this.nav.url()) ?? sections[0]);
 
     constructor() {
-        this.nav.select(this.nav.nodes()[0]);
+        effect(() => {
+            const key = this.routeParam();
+            const service = key && this.params()?.get(key);
+            this.nav.url.set(sections.find(({ label }) => label.toLowerCase() === service)?.label ?? sections[0].label);
+        });
     }
 }

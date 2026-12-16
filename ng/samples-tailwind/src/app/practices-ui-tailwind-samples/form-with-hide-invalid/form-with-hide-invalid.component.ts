@@ -18,7 +18,7 @@ import {
     SelectViewSource,
 } from '@nexplore/practices-ui-tailwind';
 import { map, timer } from 'rxjs';
-import { validateBob } from '../validators';
+import { validateChoice } from '../validators';
 
 interface IItem {
     id: number;
@@ -96,7 +96,7 @@ export class FormWithHideInvalidComponent {
             required(path.requiredCombobox);
             required(path.requiredAsyncCombobox);
             required(path.requiredInputWithInitialValue);
-            validateBob(path.asyncValidator);
+            validateChoice(path.asyncValidator, 'bob', 'notBob');
             required(path.requiredFileInput);
             required(path.requiredCheckbox);
             required(path.requiredRadioButtonGroup);

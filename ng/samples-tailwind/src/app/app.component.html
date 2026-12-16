@@ -1,6 +1,6 @@
 @if (portal) {
-    <pui-skip-link href="#nav">Direkt zur Navigation</pui-skip-link>
-    <pui-skip-link href="#main">Direkt zum Inhalt</pui-skip-link>
+    <pui-skip-link href="#nav">Skip to navigation</pui-skip-link>
+    <pui-skip-link href="#main">Skip to content</pui-skip-link>
     <pui-shell [hideBreadcrumbs]="true" [autofocusContentOnRouterNavigation]="true">
         <pui-header
             puiHeader
@@ -12,11 +12,13 @@
             [sidemenuFooterTemplate]="sideNavFooterTemplate"
         >
             <div puiHeaderServiceMenuItem [withAnimation]="false">
-                <span>Mandat:</span>
-                <select class="cursor-pointer bg-transparent font-bold">
-                    <option>Mandat 1</option>
-                    <option>Mandat 2</option>
-                </select>
+                <label
+                    >Account:
+                    <select class="cursor-pointer bg-transparent font-bold">
+                        <option>Personal</option>
+                        <option>Business</option>
+                    </select>
+                </label>
             </div>
 
             @for (language of availableLanguages; track language) {
@@ -71,11 +73,13 @@
             </a>
 
             <div puiFooterMenuItem>
-                <span>Mandat:</span>
-                <select class="cursor-pointer font-bold">
-                    <option>Mandat 1</option>
-                    <option>Mandat 2</option>
-                </select>
+                <label
+                    >Account:
+                    <select class="cursor-pointer font-bold">
+                        <option>Personal</option>
+                        <option>Business</option>
+                    </select>
+                </label>
             </div>
 
             @for (language of availableLanguages; track language) {

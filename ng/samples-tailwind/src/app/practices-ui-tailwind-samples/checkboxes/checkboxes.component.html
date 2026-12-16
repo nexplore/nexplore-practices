@@ -1,14 +1,18 @@
 <div class="container mx-auto">
     <form [formRoot]="mainForm">
-        <pui-checkbox class="w-full max-w-xl" label="Checkbox" [formField]="mainForm.basicWithoutGroup"></pui-checkbox>
         <pui-checkbox
             class="w-full max-w-xl"
-            label="Checkbox"
+            label="Email me updates"
+            [formField]="mainForm.basicWithoutGroup"
+        ></pui-checkbox>
+        <pui-checkbox
+            class="w-full max-w-xl"
+            label="Accept the terms"
             [formField]="mainForm.basicWithoutGroupRequired"
         ></pui-checkbox>
         <pui-checkbox
             class="w-full max-w-xl"
-            label="Checkbox"
+            label="Confirm my choice"
             [formField]="mainForm.basicWithoutGroupAsyncValidator"
         ></pui-checkbox>
     </form>
@@ -16,24 +20,24 @@
 
 <div class="container mx-auto">
     <form [formRoot]="mainForm">
-        <pui-checkbox-group legend="Checkboxes" [displayInline]="false" class="w-full max-w-xl">
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basic1"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basic2"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basic3"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basic4"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basic5"></pui-checkbox>
+        <pui-checkbox-group legend="Services" [displayInline]="false" class="w-full max-w-xl">
+            <pui-checkbox label="Permits" [formField]="mainForm.basic1"></pui-checkbox>
+            <pui-checkbox label="Licences" [formField]="mainForm.basic2"></pui-checkbox>
+            <pui-checkbox label="Taxes" [formField]="mainForm.basic3"></pui-checkbox>
+            <pui-checkbox label="Parking" [formField]="mainForm.basic4"></pui-checkbox>
+            <pui-checkbox label="Appointments" [formField]="mainForm.basic5"></pui-checkbox>
         </pui-checkbox-group>
     </form>
 </div>
 
 <div class="container mx-auto">
     <form [formRoot]="mainForm">
-        <pui-checkbox-group legend="Checkboxes" [displayInline]="true" class="w-full max-w-xl">
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basicInline1"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basicInline2"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basicInline3"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basicInline4"></pui-checkbox>
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basicInline5"></pui-checkbox>
+        <pui-checkbox-group legend="Delivery days" [displayInline]="true" class="w-full max-w-xl">
+            <pui-checkbox label="Monday" [formField]="mainForm.basicInline1"></pui-checkbox>
+            <pui-checkbox label="Tuesday" [formField]="mainForm.basicInline2"></pui-checkbox>
+            <pui-checkbox label="Wednesday" [formField]="mainForm.basicInline3"></pui-checkbox>
+            <pui-checkbox label="Thursday" [formField]="mainForm.basicInline4"></pui-checkbox>
+            <pui-checkbox label="Friday" [formField]="mainForm.basicInline5"></pui-checkbox>
         </pui-checkbox-group>
     </form>
 </div>
@@ -41,12 +45,20 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-checkbox-group
-            legend="Checkboxes"
-            hint="Das ist hier ein weiterer optionaler Hinweistext!"
+            legend="Reminders"
+            hint="We will send a reminder the day before."
             [displayInline]="false"
             class="w-full max-w-xl"
         >
-            <pui-checkbox label="Checkbox" [formField]="mainForm.basicWithHint"></pui-checkbox>
+            <pui-checkbox label="Send appointment reminders" [formField]="mainForm.basicWithHint"></pui-checkbox>
+        </pui-checkbox-group>
+    </form>
+</div>
+
+<div class="container mx-auto mt-5">
+    <form [formRoot]="mainForm">
+        <pui-checkbox-group legend="Terms" hint="Required to continue." [displayInline]="false" class="w-full max-w-xl">
+            <pui-checkbox label="I agree to the terms" [formField]="mainForm.required"></pui-checkbox>
         </pui-checkbox-group>
     </form>
 </div>
@@ -54,12 +66,15 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-checkbox-group
-            legend="Checkboxes"
-            hint="Das ist hier ein weiterer optionaler Hinweistext!"
+            legend="Address"
+            hint="Clear the selection to see the required message."
             [displayInline]="false"
             class="w-full max-w-xl"
         >
-            <pui-checkbox label="Checkbox" [formField]="mainForm.required"></pui-checkbox>
+            <pui-checkbox
+                label="I confirm my address"
+                [formField]="mainForm.requiredInputWithInitialValue"
+            ></pui-checkbox>
         </pui-checkbox-group>
     </form>
 </div>
@@ -67,12 +82,12 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-checkbox-group
-            legend="Checkboxes"
-            hint="Das ist hier ein weiterer optionaler Hinweistext!"
+            legend="Availability check"
+            hint="Confirmation takes two seconds."
             [displayInline]="false"
             class="w-full max-w-xl"
         >
-            <pui-checkbox label="Checkbox" [formField]="mainForm.requiredInputWithInitialValue"></pui-checkbox>
+            <pui-checkbox label="Confirm my choice" [formField]="mainForm.asyncValidator"></pui-checkbox>
         </pui-checkbox-group>
     </form>
 </div>
@@ -80,25 +95,12 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-checkbox-group
-            legend="Checkboxes"
-            hint="Das ist hier ein weiterer optionaler Hinweistext!"
+            legend="Account notifications"
+            hint="Security alerts are always enabled."
             [displayInline]="false"
             class="w-full max-w-xl"
         >
-            <pui-checkbox label="Checkbox" [formField]="mainForm.asyncValidator"></pui-checkbox>
-        </pui-checkbox-group>
-    </form>
-</div>
-
-<div class="container mx-auto mt-5">
-    <form [formRoot]="mainForm">
-        <pui-checkbox-group
-            legend="Checkboxes"
-            hint="Das ist hier ein weiterer optionaler Hinweistext!"
-            [displayInline]="false"
-            class="w-full max-w-xl"
-        >
-            <pui-checkbox label="Checkbox" [formField]="mainForm.disabled"></pui-checkbox>
+            <pui-checkbox label="Security alerts" [formField]="mainForm.disabled"></pui-checkbox>
         </pui-checkbox-group>
     </form>
 </div>

@@ -1,6 +1,6 @@
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import localeDECH from '@angular/common/locales/de-CH';
+import localeEnCH from '@angular/common/locales/en-CH';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -30,7 +30,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { APP_ROUTES } from './app/app.routes';
 import { Appearance } from './app/appearance';
 
-registerLocaleData(localeDECH);
+registerLocaleData(localeEnCH);
 
 try {
     const layout = localStorage.getItem('guide-experience');
@@ -59,8 +59,8 @@ bootstrapApplication(SampleRootComponent, {
         provideAppInitializer(() => {
             inject(Appearance);
         }),
-        { provide: LOCALE_ID, useValue: 'de-ch' },
-        provideAppInitializer(() => inject(TranslateService).use('de-ch')),
+        { provide: LOCALE_ID, useValue: 'en-CH' },
+        provideAppInitializer(() => inject(TranslateService).use('en-us')),
         provideConsoleLogging(),
         provideHttpClient(withInterceptors([feedbackHttpInterceptor])),
         sampleFeedback,

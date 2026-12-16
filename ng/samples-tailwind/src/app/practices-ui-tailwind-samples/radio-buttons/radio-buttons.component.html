@@ -1,6 +1,6 @@
 <div class="container mx-auto">
     <form [formRoot]="mainForm">
-        <pui-radio-button-group legend="Radio Buttons" [formField]="mainForm.basic" class="w-full max-w-xl">
+        <pui-radio-button-group legend="Choose an option" [formField]="mainForm.basic" class="w-full max-w-xl">
             <pui-radio-button value="1" label="Option 1"></pui-radio-button>
             <pui-radio-button value="2" label="Option 2"></pui-radio-button>
             <pui-radio-button value="3" label="Option 3"></pui-radio-button>
@@ -14,8 +14,8 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-radio-button-group
-            legend="Radio Buttons"
-            hint="Optionaler Hinweistext!"
+            legend="Inline options"
+            hint="Choose one option."
             [displayInline]="true"
             [formField]="mainForm.basicWithHint"
             class="w-full max-w-xl"
@@ -33,8 +33,8 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-radio-button-group
-            legend="Radio Buttons"
-            hint="Optionaler Hinweistext!"
+            legend="Required choice"
+            hint="Select an option to continue."
             [displayInline]="false"
             [formField]="mainForm.required"
             class="w-full max-w-xl"
@@ -52,8 +52,8 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-radio-button-group
-            legend="Radio Buttons"
-            hint="Optionaler Hinweistext!"
+            legend="Default choice"
+            hint="Option 2 is preselected."
             [displayInline]="false"
             [formField]="mainForm.requiredInputWithInitialValue"
             class="w-full max-w-xl"
@@ -71,8 +71,8 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-radio-button-group
-            legend="Radio Buttons"
-            hint="Optionaler Hinweistext!"
+            legend="Availability check"
+            hint="Only option 2 is available. Checking takes two seconds."
             [displayInline]="false"
             [formField]="mainForm.asyncValidator"
             class="w-full max-w-xl"
@@ -90,8 +90,8 @@
 <div class="container mx-auto mt-5">
     <form [formRoot]="mainForm">
         <pui-radio-button-group
-            legend="Radio Buttons"
-            hint="Optionaler Hinweistext!"
+            legend="Assigned option"
+            hint="Your assigned option cannot be changed."
             [displayInline]="false"
             [formField]="mainForm.disabled"
             class="w-full max-w-xl"

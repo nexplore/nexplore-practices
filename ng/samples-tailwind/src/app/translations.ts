@@ -1,3 +1,5 @@
+import { PRACTICES_TAILWIND_TRANSLATIONS } from '@nexplore/practices-ui-tailwind/translate';
+
 const testTranslations = {
     Base: {
         Sample_Title: 'Sample Title',
@@ -13,7 +15,7 @@ const testTranslations = {
     },
 };
 
-export const translations = {
+export const germanTranslations = {
     ...testTranslations,
     Practices: {
         Labels_Optional: 'optional',
@@ -145,5 +147,23 @@ export const translations = {
         Buttons: 'Buttons',
         Misc: 'Misc',
         StatusHub: 'StatusHub',
+    },
+};
+
+export const translations = {
+    ...testTranslations,
+    ...PRACTICES_TAILWIND_TRANSLATIONS.en,
+    PageTitles: germanTranslations.PageTitles,
+    Messages: {
+        Validation_Required: 'This field is required.',
+        Validation_Min: 'Enter a value of at least {{min}}.',
+        Validation_InvalidDatePattern: 'Use the date format {{format}}.',
+        Validation_MinDate: 'Enter a date on or after {{min}}.',
+        Validation_MaxDate: 'Enter a date on or before {{max}}.',
+        Validation_NotBob: 'Enter “bob”.',
+        Validation_Confirmation: 'Confirm your choice to continue.',
+        Validation_AvailableOption: 'Only option 2 is available.',
+        Validation_SvNumberMustHave13Digits: 'Enter a 13-digit social security number.',
+        Validation_SvNumberIsNotValid: 'Enter a valid social security number.',
     },
 };

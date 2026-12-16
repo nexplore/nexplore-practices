@@ -32,35 +32,6 @@ import { Feature } from './features';
     selector: 'app-comparison-preview',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'block min-w-0', '[attr.data-preview]': 'path()' },
-    styles: `
-        :host([data-preview='mobile-shell']) {
-            inline-size: min(100%, 24rem);
-            margin-inline: auto;
-            zoom: 0.38;
-        }
-        @supports (zoom: calc(100cqi / 1rem)) {
-            :host([data-preview='sidebar-shell']),
-            :host([data-preview='top-navigation']),
-            :host([data-preview='two-column-navigation']),
-            :host([data-preview='workspace']),
-            :host([data-preview='master-and-detail']),
-            :host([data-preview='pane-group']),
-            :host([data-preview='documentation-shell']),
-            :host([data-preview='table-of-contents']) {
-                zoom: min(1, calc(100cqi / var(--preview-width, 52rem)));
-            }
-            :host([data-preview='workspace']),
-            :host([data-preview='master-and-detail']),
-            :host([data-preview='pane-group']),
-            :host([data-preview='two-column-navigation']) {
-                --preview-width: 60rem;
-            }
-            :host([data-preview='documentation-shell']),
-            :host([data-preview='table-of-contents']) {
-                --preview-width: 76rem;
-            }
-        }
-    `,
     imports: [
         ControlsDemo,
         DesktopDemo,

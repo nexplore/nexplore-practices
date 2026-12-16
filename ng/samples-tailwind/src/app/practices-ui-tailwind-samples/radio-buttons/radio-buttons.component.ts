@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { disabled, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { PuiRadioButtonComponent, PuiRadioButtonGroupComponent } from '@nexplore/practices-ui-tailwind';
-import { validateBob } from '../validators';
+import { validateChoice } from '../validators';
 
 @Component({
     selector: 'app-radio-buttons',
@@ -32,7 +32,7 @@ export class RadioButtonsComponent {
         (path) => {
             required(path.required);
             required(path.requiredInputWithInitialValue);
-            validateBob(path.asyncValidator);
+            validateChoice(path.asyncValidator, '2', 'availableOption');
             disabled(path.disabled);
         }
     );

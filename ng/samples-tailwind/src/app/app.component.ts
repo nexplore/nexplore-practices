@@ -30,7 +30,7 @@ import {
 import { TranslateService } from '@ngx-translate/core';
 import { debounceTime, map, startWith } from 'rxjs';
 import { registerStatusForNavigation } from './practices-ui-tailwind-samples/status-hub/status.utils';
-import { translations } from './translations';
+import { germanTranslations, translations } from './translations';
 
 @Component({
     standalone: true,
@@ -88,6 +88,7 @@ export class AppComponent {
         this._translateService.use(this.languageKeys.en).subscribe();
         this._translateService.setDefaultLang(this.languageKeys.en).subscribe();
         this._translateService.setTranslation(this.languageKeys.en, translations);
+        this._translateService.setTranslation(this.languageKeys.de, germanTranslations);
 
         router.events.pipe(takeUntilDestroyed()).subscribe((ev) => {
             if (ev instanceof NavigationStart) {
