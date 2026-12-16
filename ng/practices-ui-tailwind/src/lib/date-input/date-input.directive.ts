@@ -28,7 +28,7 @@ export class PuiDateInputDirective implements FormValueControl<Date | null> {
 
         picker.configure({
             type: 'date',
-            helpDescriptionKey: 'Labels_DatePicker_HelpDescription',
+            helpDescriptionKey: 'Practices.Labels_DatePicker_HelpDescription',
             calendarAllowedViewModes: ['date', 'month', 'year'],
             value: this.value,
             touch: () => this.touch.emit(),
