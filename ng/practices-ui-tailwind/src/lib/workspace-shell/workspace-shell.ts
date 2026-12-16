@@ -1,4 +1,5 @@
 import {
+    afterNextRender,
     afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
@@ -7,6 +8,7 @@ import {
     Directive,
     ElementRef,
     inject,
+    Injector,
     input,
     model,
     signal,
@@ -138,7 +140,7 @@ class RevealTabDirective {
             @if (compactStack(); as stack) {
                 <ng-container *ngTemplateOutlet="branch; context: { $implicit: stack }" />
             } @else {
-                <p class="pui-doc-empty">{{ label('Practices.Blocks_noDocuments') }}</p>
+                <p class="pui-doc-empty" tabindex="-1">{{ label('Practices.Blocks_noDocuments') }}</p>
             }
         } @else {
             <ng-container *ngTemplateOutlet="branch; context: { $implicit: layout() }" />
@@ -190,6 +192,13 @@ class RevealTabDirective {
                                             (click)="activate(stack, tab.id); switcher.open.set(false)"
                                         >
                                             {{ label(tab.title) }}
+                                            @if (tab.pinned) {
+                                                <pui-icon
+                                                    name="pin"
+                                                    size="xs"
+                                                    [label]="label('Practices.Blocks_pinned')"
+                                                />
+                                            }
                                             @if (tab.dirty) {
                                                 · {{ label('Practices.Blocks_modified') }}
                                             }
@@ -237,35 +246,27 @@ class RevealTabDirective {
                                             (click)="activate(node, tab.id)"
                                         >
                                             <span>{{ label(tab.title) }}</span>
+                                            @if (tab.pinned) {
+                                                <pui-icon
+                                                    name="pin"
+                                                    size="xs"
+                                                    [label]="label('Practices.Blocks_pinned')"
+                                                />
+                                            }
                                             @if (tab.dirty) {
                                                 <span [attr.title]="label('Practices.Blocks_modified')">•</span>
                                             }
                                         </button>
-                                        <ng-container *ngTemplateOutlet="controls; context: { tab, index }" />
                                     </div>
                                 }
                             </div>
                         }
-                        @for (tab of node.tabs; track tab.id; let index = $index) {
-                            @if (tab.id === node.active) {
-                                @if (compact()) {
-                                    <ng-container *ngTemplateOutlet="controls; context: { tab, index }" />
-                                }
-                                <button
-                                    type="button"
-                                    [cdkMenuTriggerFor]="actions"
-                                    [cdkMenuTriggerData]="{ tab, index }"
-                                    [attr.aria-label]="label('Practices.Blocks_more') + ' ' + label(tab.title)"
-                                >
-                                    <pui-icon name="more" size="s" />
-                                </button>
-                            }
-                        }
-                        <ng-template #controls let-tab="tab" let-index="index">
+                        @let activeIndex = activeTabIndex(node);
+                        @if (node.tabs[activeIndex]; as tab) {
                             <button
                                 type="button"
                                 class="pui-doc-pin"
-                                (click)="pin(node, index)"
+                                (click)="pin(node, activeIndex)"
                                 [attr.aria-pressed]="!!tab.pinned"
                                 [attr.aria-label]="
                                     label(tab.pinned ? 'Practices.Blocks_unpin' : 'Practices.Blocks_pin') +
@@ -283,12 +284,20 @@ class RevealTabDirective {
                                     [disabled]="tab.dirty"
                                     [attr.aria-label]="label('Practices.Blocks_close') + ' ' + label(tab.title)"
                                     [title]="label(tab.dirty ? 'Practices.Blocks_modified' : 'Practices.Blocks_close')"
-                                    (click)="close(node, index)"
+                                    (click)="close(node, activeIndex)"
                                 >
                                     <pui-icon name="close" size="xs" />
                                 </button>
                             }
-                        </ng-template>
+                            <button
+                                type="button"
+                                [cdkMenuTriggerFor]="actions"
+                                [cdkMenuTriggerData]="{ tab, index: activeIndex }"
+                                [attr.aria-label]="label('Practices.Blocks_more') + ' ' + label(tab.title)"
+                            >
+                                <pui-icon name="more" size="s" />
+                            </button>
+                        }
                         <ng-template #actions let-tab="tab" let-index="index">
                             <div cdkMenu class="pui-split-menu">
                                 <button cdkMenuItem (cdkMenuItemTriggered)="pin(node, index)">
@@ -338,6 +347,7 @@ class RevealTabDirective {
                         @if (tab.id === node.active) {
                             <section
                                 class="pui-doc-content"
+                                tabindex="0"
                                 [attr.role]="compact() ? 'region' : 'tabpanel'"
                                 [attr.aria-label]="label(tab.title)"
                             >
@@ -347,7 +357,7 @@ class RevealTabDirective {
                             </section>
                         }
                     } @empty {
-                        <p class="pui-doc-empty">{{ label('Practices.Blocks_noDocuments') }}</p>
+                        <p class="pui-doc-empty" tabindex="-1">{{ label('Practices.Blocks_noDocuments') }}</p>
                     }
                     @if (!compact()) {
                         <div class="pui-doc-targets" aria-hidden="true">
@@ -385,7 +395,9 @@ export class PuiWorkspaceShellComponent {
         down: 'Practices.Blocks_splitDown',
     } as const;
     private readonly size = inject(PuiObserveSizeDirective).size;
-    private readonly root = inject(ElementRef<HTMLElement>).nativeElement.ownerDocument.documentElement;
+    private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+    private readonly injector = inject(Injector);
+    private readonly root = this.host.ownerDocument.documentElement;
     private readonly capacity = computed(() => {
         const size = this.size();
         if (!size) return { horizontal: Infinity, vertical: Infinity };
@@ -426,6 +438,9 @@ export class PuiWorkspaceShellComponent {
             updateLayout(tree, id, (node) => (node.kind === 'split' ? { ...node, ratio } : node))
         );
     }
+    protected activeTabIndex(stack: TabStack) {
+        return stack.tabs.findIndex((tab) => tab.id === stack.active);
+    }
     activate(stack: TabStack, id: string) {
         this.set({ ...stack, active: id });
         this.activePane.set(stack.id);
@@ -436,8 +451,21 @@ export class PuiWorkspaceShellComponent {
     close(stack: TabStack, index: number) {
         const next = closeTab(stack, index);
         if (next === stack) return;
+        const focused = this.host.ownerDocument.activeElement;
+        const restoreFocus = stack.tabs[index].id === stack.active && this.host.contains(focused);
         this.layout.update((tree) => replaceStack(tree, next));
         if (!next.tabs.length) this.activePane.set(this.stacks()[0]?.id);
+        if (restoreFocus) {
+            afterNextRender(
+                () => {
+                    const target = this.host.querySelector<HTMLElement>(
+                        '.pui-doc-group[data-active="true"] > .pui-doc-bar :is([role="tab"][aria-selected="true"], .pui-doc-switch)'
+                    );
+                    (target ?? this.host.querySelector<HTMLElement>('.pui-doc-empty'))?.focus();
+                },
+                { injector: this.injector }
+            );
+        }
     }
     transfer(source: TabStack, index: number, destination: TabStack, position: number) {
         if (source.id === destination.id) return this.move(source, index, position);

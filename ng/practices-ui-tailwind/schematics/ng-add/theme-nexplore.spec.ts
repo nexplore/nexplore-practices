@@ -2,6 +2,15 @@ import { describe, expect, it } from '@jest/globals';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
+it('keeps links and change summaries readable on tinted KTBE surfaces', () => {
+    const color = palette('theme-ktbe.css', false);
+    for (const role of ['link', 'primary', 'muted-foreground', 'success']) {
+        const background = luminance(color('muted'));
+        const text = luminance(color(role));
+        expect((background + 0.05) / (text + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+});
+
 function declarations(file: string, dark: boolean): Record<string, string> {
     const css = readFileSync(resolve(__dirname, '../../src', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const tokens: Record<string, string> = {};

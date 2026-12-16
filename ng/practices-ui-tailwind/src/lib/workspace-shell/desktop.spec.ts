@@ -66,7 +66,57 @@ const stack: TabStack = {
         { id: 'c', title: 'C' },
     ],
 };
+@Component({
+    selector: 'pui-workspace-fixture',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiWorkspaceShellComponent],
+    template: `<pui-workspace-shell [layout]="layout">
+        <ng-template let-tab>{{ tab.title }}</ng-template>
+    </pui-workspace-shell>`,
+})
+class WorkspaceFixture {
+    readonly layout = stack;
+}
+
 describe('workspace', () => {
+    it('keeps actions outside the tab list and follows the active document', () => {
+        const fixture = TestBed.createComponent(WorkspaceFixture);
+        fixture.detectChanges();
+        const host: HTMLElement = fixture.nativeElement;
+        const tabs = host.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+        expect(tabs).toHaveLength(3);
+        expect(host.querySelector('[role="tablist"] button:not([role="tab"])')).toBeNull();
+        expect(host.querySelector('[aria-pressed]')?.getAttribute('aria-pressed')).toBe('false');
+        tabs[0].click();
+        fixture.detectChanges();
+        const panel = host.querySelector<HTMLElement>('[role="tabpanel"]');
+        expect(panel?.textContent?.trim()).toBe('A');
+        expect(panel?.tabIndex).toBe(0);
+        expect(host.querySelector('[aria-pressed]')?.getAttribute('aria-pressed')).toBe('true');
+    });
+    it('preserves pin state on inactive tabs and keyboard focus across pin and close', () => {
+        const fixture = TestBed.createComponent(WorkspaceFixture);
+        fixture.detectChanges();
+        const host: HTMLElement = fixture.nativeElement;
+        const tabs = host.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+        expect(tabs[0].querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Pinned');
+        const pin = host.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+        pin.focus();
+        pin.click();
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(pin);
+        expect(pin.getAttribute('aria-pressed')).toBe('true');
+        tabs[2].click();
+        fixture.detectChanges();
+        expect(tabs[1].querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Pinned');
+
+        const close = host.querySelector<HTMLButtonElement>('[aria-label="Close C"]')!;
+        close.focus();
+        close.click();
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(tabs[0]);
+        expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    });
     it('moves a modified document without allowing accidental close and collapses empty groups', () => {
         const fixture = TestBed.createComponent(PuiWorkspaceShellComponent);
         const source = { ...stack, tabs: stack.tabs.map((tab) => ({ ...tab, dirty: tab.id === 'b' })) };

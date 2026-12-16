@@ -12,7 +12,6 @@
                 fragment: 'ignored',
                 matrixParams: 'ignored',
             }"
-            [attr.aria-label]="isHome() ? ('Practices.Labels_Navigation_Home' | puiLabel) : null"
             tabindex="0"
         >
             <ng-container *ngTemplateOutlet="homeIcon" />
@@ -27,7 +26,6 @@
             [attr.href]="href()"
             [attr.target]="target()"
             [attr.rel]="rel()"
-            [attr.aria-label]="isHome() ? ('Practices.Labels_Navigation_Home' | puiLabel) : null"
             tabindex="0"
         >
             <ng-container *ngTemplateOutlet="homeIcon" />

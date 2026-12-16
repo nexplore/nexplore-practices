@@ -34,7 +34,7 @@ export class PuiMonthInputDirective implements FormValueControl<Date | null> {
         picker.configure({
             type: 'month',
             calendarAllowedViewModes: ['month', 'year'],
-            helpDescriptionKey: 'Labels_DatePicker_HelpDescription_Month',
+            helpDescriptionKey: 'Practices.Labels_DatePicker_HelpDescription_Month',
             getModelValueHandler: (date) => (this.endOfMonth() && date ? endOfDay(lastDayOfMonth(date)) : date),
             value: this.value,
             touch: () => this.touch.emit(),
