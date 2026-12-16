@@ -16,7 +16,8 @@
         "format": "nx format",
         "format-check": "nx format:check --all",
         "storybook-ktbe": "nx run practices-ui-ktbe:storybook",
-        "build-storybook-ktbe": "nx run practices-ui-ktbe:build-storybook"
+        "build-storybook-ktbe": "nx run practices-ui-ktbe:build-storybook",
+        "start-tw": "nx serve samples-tailwind"
     },
     "private": true,
     "engines": {

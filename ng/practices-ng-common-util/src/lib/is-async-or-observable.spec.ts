@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
-import { isAsyncOrObservable } from './is-async-or-observable';
 import { of } from 'rxjs';
+import { isAsyncOrObservable } from './is-async-or-observable';
 
 describe('isAsyncOrObservable', () => {
     it('should return true for Promises', () => {

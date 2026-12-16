@@ -1,0 +1,24 @@
+<p>Compare the same events with the timeline on either side.</p>
+
+<div class="gap-section-gap pt-section-gap grid grid-cols-1 lg:grid-cols-2">
+    @for (side of sides; track side) {
+        <section class="flex min-w-0 flex-col gap-4">
+            <h2>{{ side === 'left' ? 'Left' : 'Right' }} aligned timeline</h2>
+            <pui-timeline [alignment]="side" class="[--timeline-marker-center:1.5rem]">
+                @for (event of events; track event.title) {
+                    <pui-timeline-item>
+                        <pui-expansion-panel
+                            [heading]="event.title"
+                            headingLevel="3"
+                            [compact]="true"
+                            [isExpanded]="$first"
+                            [addItemPadding]="false"
+                        >
+                            <p class="px-3 pb-3">{{ event.detail }}</p>
+                        </pui-expansion-panel>
+                    </pui-timeline-item>
+                }
+            </pui-timeline>
+        </section>
+    }
+</div>

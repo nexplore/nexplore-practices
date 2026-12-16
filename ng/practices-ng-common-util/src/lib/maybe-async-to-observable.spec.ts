@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
-import { maybeAsyncToObservable } from './maybe-async-to-observable';
 import { firstValueFrom, of } from 'rxjs';
+import { maybeAsyncToObservable } from './maybe-async-to-observable';
 
 describe('maybeAsyncToObservable', () => {
     it('should return the same observable when input is an observable', async () => {
@@ -35,7 +35,7 @@ describe('maybeAsyncToObservable', () => {
 
         try {
             await firstValueFrom(result$);
-            fail('Should have thrown an error');
+            throw new Error('Should have thrown an error');
         } catch (e) {
             expect(e).toBe(error);
         }

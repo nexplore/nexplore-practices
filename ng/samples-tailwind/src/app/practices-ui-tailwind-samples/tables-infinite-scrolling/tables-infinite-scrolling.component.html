@@ -1,0 +1,11 @@
+<div class="gap-stack-gap grid min-w-0">
+    <p>Scroll through the rows to load more. Select a column heading to sort.</p>
+
+    <pui-table [puiTableViewSource]="tableSource" [rowId]="rowId" puiInfiniteScroll="10" puiRowHover>
+        <pui-column name="id" label="Id" />
+        <pui-column name="name" label="Name" sortable />
+        <pui-column name="created" label="Created" sortable>
+            <span *puiCell="let item">{{ item.created | date }}</span>
+        </pui-column>
+    </pui-table>
+</div>
