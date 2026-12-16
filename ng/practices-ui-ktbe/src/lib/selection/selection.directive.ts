@@ -232,7 +232,7 @@ export class PuibeSelectionDirective implements OnDestroy {
             return this.selectionComparisionKey(item);
         }
 
-        return item != null && typeof item === 'object' ? (item as any)[this.selectionComparisionKey] ?? item : item;
+        return item != null && typeof item === 'object' ? ((item as any)[this.selectionComparisionKey] ?? item) : item;
     }
 
     findItemIndex(item: unknown) {

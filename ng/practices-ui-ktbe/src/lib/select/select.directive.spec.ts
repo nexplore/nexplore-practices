@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DecimalPipe } from '@angular/common';
@@ -74,5 +76,55 @@ describe('PuibeSelectDirective', () => {
         const panel = await openPanel();
 
         expect(panel.classList).toContain('puibe-loading');
+    });
+
+    // ng-select 21 (still allowed as peer dependency) renders the panel inside the ng-select and copies no host classes
+    // to it, unless `appendTo` is set. The styles are not applied in Jest, so the rules are checked in the stylesheet.
+    describe('styles for a panel inside the ng-select (ng-select 21)', () => {
+        const css = readFileSync(join(__dirname, 'select.directive.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '');
+        const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selectors, body]) => ({
+            selectors: selectors.split(',').map((s) => s.trim()),
+            body,
+        }));
+        const selectorsOf = (declaration: string) =>
+            rules.filter((rule) => rule.body.includes(declaration)).flatMap((rule) => rule.selectors);
+
+        it('marks the panel as invalid', () => {
+            expect(selectorsOf('border-red')).toEqual(
+                expect.arrayContaining([
+                    '.ng-dropdown-panel.puibe-invalid',
+                    '.ng-select.puibe-invalid .ng-dropdown-panel',
+                ])
+            );
+        });
+
+        it('marks the panel as loading', () => {
+            expect(selectorsOf('animate-pulse')).toEqual(
+                expect.arrayContaining([
+                    '.ng-dropdown-panel.puibe-loading .ng-dropdown-panel-items',
+                    '.ng-select.puibe-loading .ng-dropdown-panel .ng-dropdown-panel-items',
+                ])
+            );
+        });
+
+        it.each(['top', 'right', 'bottom', 'left'])(
+            'keeps the white border towards the select at the %s of an invalid select',
+            (position) => {
+                const invalidPanel = rules.findIndex((rule) =>
+                    rule.selectors.includes('.ng-select.puibe-invalid .ng-dropdown-panel')
+                );
+                const positionedPanel = rules.findIndex((rule) =>
+                    rule.selectors.includes(`.ng-dropdown-panel.ng-select-${position}`)
+                );
+
+                expect(invalidPanel).toBeGreaterThanOrEqual(0);
+                expect(positionedPanel).toBeGreaterThanOrEqual(0);
+                expect(rules[positionedPanel].selectors).toContain(
+                    `.ng-select.puibe-invalid .ng-dropdown-panel.ng-select-${position}`
+                );
+                // After the invalid border, so it wins with the same specificity.
+                expect(positionedPanel).toBeGreaterThan(invalidPanel);
+            }
+        );
     });
 });

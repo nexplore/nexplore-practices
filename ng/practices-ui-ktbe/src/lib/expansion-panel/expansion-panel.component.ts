@@ -155,7 +155,10 @@ export class PuibeExpansionPanelComponent implements OnInit, AfterViewInit, OnCh
 
     private resizeObserver?: ResizeObserver;
 
-    constructor(private elRef: ElementRef<HTMLElement>, private cdr: ChangeDetectorRef) {}
+    constructor(
+        private elRef: ElementRef<HTMLElement>,
+        private cdr: ChangeDetectorRef
+    ) {}
 
     ngOnInit(): void {
         this.isInitiallyCollapsed = !this.isExpanded;

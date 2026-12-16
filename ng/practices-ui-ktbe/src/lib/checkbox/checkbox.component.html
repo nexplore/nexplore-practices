@@ -24,6 +24,7 @@
                 [disabled]="disabled$ | async"
                 [checked]="checked$ | async"
                 (change)="onChange()"
+                (blur)="onBlur()"
                 [attr.aria-describedby]="!isInGroup && !inline ? id + '-error' : isInGroup ? groupId + '-error' : null"
                 [attr.aria-label]="title || null"
                 [attr.tabindex]="tabIndex"
@@ -61,7 +62,7 @@
     @if (!isInGroup && !inline) {
         <div
             [attr.id]="id + '-error'"
-            class="text-red text-very-small min-h-5 font-medium"
+            class="min-h-5 text-very-small font-medium text-red"
             [attr.aria-live]="(dirty$ | async) ? 'assertive' : 'off'"
             aria-atomic="true"
         >
