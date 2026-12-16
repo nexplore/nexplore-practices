@@ -11,10 +11,10 @@
     }
 </div>
 <ng-content select="[puibeModalSubtitle], puibe-modal-subtitle"></ng-content>
-<hr class="my-6 text-gray" />
+<hr class="mt-6 text-gray" [class.mb-6]="!enableContentScroll" />
 <ng-content select="[puibeModalContent]"></ng-content>
 @if (!hideDoubleDividerLine) {
-    <hr class="mt-6 text-gray" />
+    <hr class="text-gray" [class.mt-6]="!enableContentScroll" />
 }
 
 <div
