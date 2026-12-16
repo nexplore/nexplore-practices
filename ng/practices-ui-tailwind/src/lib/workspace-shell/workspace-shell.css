@@ -35,19 +35,15 @@
     .pui-doc-tab button {
         @apply hover:bg-muted inline-flex items-center justify-center;
     }
-    .pui-doc-tab :is(.pui-doc-pin, .pui-doc-close) {
-        @apply rounded-field shrink-0;
-        inline-size: var(--workspace-action-size);
-        block-size: var(--workspace-action-size);
-    }
-    .pui-doc-bar :is(.pui-doc-pin, .pui-doc-close, [aria-haspopup='menu']) {
+
+    .pui-doc-bar :is(.pui-doc-pin, .pui-doc-close, button[aria-haspopup='menu']:not([role='tab'])) {
         color: var(--doc-icon);
     }
     .pui-doc-bar :is(.pui-doc-pin, .pui-doc-close) > .pui-icon {
         inline-size: min(var(--text-size-base), var(--text-size-caption));
         block-size: min(var(--text-size-base), var(--text-size-caption));
     }
-    .pui-doc-bar > [aria-haspopup='menu'] > .pui-icon {
+    .pui-doc-bar > button[aria-haspopup='menu']:not([role='tab']) > .pui-icon {
         @apply size-4;
     }
     .pui-doc-bar .pui-doc-pin[aria-pressed='true'] {
@@ -60,15 +56,9 @@
     .pui-doc-bar button:is(:hover, :focus-visible):not(:disabled) {
         color: var(--foreground);
     }
-    @media (hover: hover) and (pointer: fine) {
-        .pui-doc-tab:not(:hover, :focus-within) .pui-doc-pin[aria-pressed='false'],
-        .pui-doc-tab:not(:hover, :focus-within):has([aria-selected='false']) .pui-doc-close {
-            opacity: 0;
-            pointer-events: none;
-        }
-    }
+
     .pui-doc-tab [role='tab'] {
-        @apply cursor-grab gap-1;
+        @apply text-foreground cursor-grab gap-1;
         min-block-size: var(--workspace-tab-size);
         padding-inline: var(--workspace-tab-padding);
         min-inline-size: min(5ch, 100%);
