@@ -159,6 +159,11 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         }
     }
 
+    /** Marks the control as touched when the checkbox loses the focus, like the value accessors of Angular do for an input. */
+    onBlur() {
+        this._onTouched();
+    }
+
     markAsTouched() {
         const ngControl = this._ngControlSubject.getValue();
 
