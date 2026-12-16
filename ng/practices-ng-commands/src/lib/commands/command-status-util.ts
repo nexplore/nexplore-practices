@@ -43,6 +43,7 @@ export function enhanceCommandWithStatus<TArgs, TResult>(
     });
 
     command.addOnBeforeExecuteHandler(() => {
+        commandWithStatus._currentlyActiveStatusSubscription?.unsubscribe();
         commandWithStatus._currentlyActiveStatusSubscription = registerCommandOneTime(
             commandWithStatus,
             statusOptions,
@@ -51,8 +52,9 @@ export function enhanceCommandWithStatus<TArgs, TResult>(
     });
 
     command.addOnAfterExecuteHandler(() => {
-        if (commandWithStatus._currentlyActiveStatusSubscription) {
-            commandWithStatus._currentlyActiveStatusSubscription.unsubscribe();
+        // A run that ends after a newer run started (e.g. `cancelRunning`) leaves the status of the newer run.
+        if (!command.busy) {
+            commandWithStatus._currentlyActiveStatusSubscription?.unsubscribe();
         }
     });
 

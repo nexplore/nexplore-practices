@@ -82,7 +82,10 @@ export class PuibeBreadcrumbItemComponent {
         return 'default';
     }
 
-    constructor(@Optional() private router: Router, @Optional() readonly shellService: PuibeShellService) {}
+    constructor(
+        @Optional() private router: Router,
+        @Optional() readonly shellService: PuibeShellService
+    ) {}
 
     get isHome() {
         if (this.hasHomeIcon !== undefined) {

@@ -28,7 +28,7 @@ export class PuibeTableCellDirective implements OnInit, AfterViewInit {
     // Keep the native colspan attribute in sync on table cells, e.g. when bound with `[colspan]`
     @HostBinding('attr.colspan')
     protected get colspanAttr() {
-        return this._elementRef.nativeElement.tagName === 'TD' ? this.colspan ?? null : null;
+        return this._elementRef.nativeElement.tagName === 'TD' ? (this.colspan ?? null) : null;
     }
 
     constructor(

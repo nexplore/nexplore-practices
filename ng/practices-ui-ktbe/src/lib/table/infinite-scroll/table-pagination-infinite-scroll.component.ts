@@ -50,7 +50,10 @@ export class PuibeTablePaginationInfiniteScrollComponent implements OnInit, Afte
 
     readonly tableNoItems$ = this._table.noItems$;
 
-    constructor(private _table: PuibeTableComponent, private _destroy$: DestroyService) {}
+    constructor(
+        private _table: PuibeTableComponent,
+        private _destroy$: DestroyService
+    ) {}
 
     ngOnInit() {
         // Hook up with view source -> to reset prefetched in case the params get updated.

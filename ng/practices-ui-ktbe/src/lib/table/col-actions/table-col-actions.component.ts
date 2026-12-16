@@ -4,14 +4,16 @@ import {
     AfterViewInit,
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
     HostBinding,
     Input,
     TemplateRef,
     ViewChild,
     ViewContainerRef,
+    inject,
 } from '@angular/core';
-import { DestroyService } from '@nexplore/practices-ui';
-import { startWith, takeUntil } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { startWith } from 'rxjs';
 import { PuibeIconOptionsComponent } from '../../icons/icon-options.component';
 
 @Component({
@@ -32,12 +34,12 @@ export class PuibeTableColActionsComponent implements AfterViewInit {
     @ViewChild('contentTemplate') contentTemplate: TemplateRef<unknown>;
     @ViewChild('menuItemsSlot', { read: ViewContainerRef }) menuItemsSlot: ViewContainerRef;
 
-    constructor(private readonly _destroyService: DestroyService) {}
+    private readonly _destroyRef = inject(DestroyRef);
 
     ngAfterViewInit(): void {
         if (this.showOptionsMenu) {
             /* if the menu is closed the template ref has to be inserted in a hidden field for the rowAction to work properly */
-            this.cdkMenuTriggerFor.closed.pipe(startWith(true), takeUntil(this._destroyService)).subscribe(() => {
+            this.cdkMenuTriggerFor.closed.pipe(startWith(true), takeUntilDestroyed(this._destroyRef)).subscribe(() => {
                 this.menuItemsSlot.insert(this.contentTemplate.createEmbeddedView({}));
             });
         }
