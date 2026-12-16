@@ -225,7 +225,7 @@ For scenarios where you prefer infinite scrolling instead of paginated navigatio
 
 ### .NET Backend Integration
 
-When using with a .NET backend that implements the `Nexplore.Practices.Core` library:
+When using with a .NET backend that implements the [`Nexplore.Practices.Core`](https://github.com/nexplore/nexplore-practices-dotnet) library:
 
 ```csharp
 using Nexplore.Practices.Core;

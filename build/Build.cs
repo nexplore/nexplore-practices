@@ -2,9 +2,7 @@ using System;
 using Nexplore.Practices.Build.Helpers;
 using Nuke.Common;
 using Nuke.Common.IO;
-using Nuke.Common.ProjectModel;
 using Nuke.Common.Tooling;
-using Nuke.Common.Tools.DotNet;
 using Nuke.Common.Tools.GitVersion;
 using Nuke.Common.Tools.Npm;
 
@@ -15,9 +13,6 @@ partial class Build : NukeBuild
     public static int Main() => Execute<Build>(x => x.BuildPackAll);
 
     [GitVersion(UpdateBuildNumber = false)] readonly GitVersion GitVersion;
-
-    private readonly Solution DotNetSolution =
-        (RootDirectory / "dotnet/Nexplore.Practices.sln").ReadSolution();
 
     private AbsolutePath OutputDirectory => TemporaryDirectory / "output";
     private AbsolutePath TestResultDirectory => TemporaryDirectory / "test-results";
@@ -45,27 +40,8 @@ partial class Build : NukeBuild
             TestResultDirectory.DeleteDirectory();
         });
 
-    Target BuildDotNet => _ => _
-        .DependsOn(Clean)
-        .Executes(() =>
-        {
-            var assemblyVersion = GitVersion.PracticesAssemblyVersion();
-            var assemblyFileVersion = GitVersion.PracticesAssemblyFileVersion();
-
-            DotNetTasks.DotNetBuild(settings => settings
-                .SetProjectFile(DotNetSolution)
-                .SetConfiguration(Configuration.Release)
-                .SetNoRestore(false)
-                .SetWarningsAsErrors()
-                .SetVerbosity(DotNetVerbosity.minimal)
-                .SetVersion(assemblyVersion)
-                .SetFileVersion(assemblyFileVersion)
-            );
-        });
-
     Target BuildNg => _ => _
         .DependsOn(Clean)
-        .After(BuildDotNet)
         .Executes(() =>
         {
             NpmTasks.NpmCi(settings => settings
@@ -77,19 +53,8 @@ partial class Build : NukeBuild
                    .SetProcessWorkingDirectory(NgDirectory));
         });
 
-    Target AnalyzeDotNet => _ => _
-        .DependsOn(BuildDotNet)
-        .After(BuildNg)
-        .Executes(() =>
-        {
-            DotNetTasks.DotNetFormat(s => s
-                .EnableVerifyNoChanges()
-                .SetProcessWorkingDirectory(DotNetSolution.Directory));
-        });
-
     Target AnalyzeNg => _ => _
         .DependsOn(BuildNg)
-        .After(AnalyzeDotNet)
         .Executes(() =>
         {
             NpmTasks.NpmRun(settings => settings
@@ -103,23 +68,8 @@ partial class Build : NukeBuild
                 .SetProcessWorkingDirectory(NgDirectory));
         });
 
-    Target TestDotNet => _ => _
-        .DependsOn(AnalyzeDotNet)
-        .After(AnalyzeNg)
-        .Executes(() =>
-        {
-            DotNetTasks.DotNetTest(settings => settings
-                .SetProjectFile(DotNetSolution)
-                .SetNoRestore(true)
-                .SetNoBuild(true)
-                .SetConfiguration(Configuration.Release)
-                .SetResultsDirectory(TestResultDirectory)
-                .SetLoggers("trx"));
-        });
-
     Target TestNg => _ => _
         .DependsOn(AnalyzeNg)
-        .After(TestDotNet)
         .Executes(() =>
         {
             Environment.SetEnvironmentVariable("JEST_JUNIT_OUTPUT_DIR", TestResultDirectory);
@@ -141,28 +91,8 @@ partial class Build : NukeBuild
                 .SetProcessWorkingDirectory(NgDirectory));
         });
 
-    Target PackDotNet => _ => _
-        .DependsOn(TestDotNet)
-        .After(BuildKtBeStorybook)
-        .Executes(() =>
-        {
-            var version = GitVersion.PracticesPackageVersion();
-            var nugetDirectory = OutputDirectory / "nuget";
-
-            DotNetTasks.DotNetPack(settings => settings
-                .SetProject(DotNetSolution)
-                .SetNoRestore(true)
-                .SetNoBuild(true)
-                .SetVerbosity(DotNetVerbosity.minimal)
-                .SetConfiguration(Configuration.Release)
-                .SetVersion(version)
-                .SetOutputDirectory(nugetDirectory)
-            );
-        });
-
     Target PackNg => _ => _
         .DependsOn(TestNg)
-        .After(PackDotNet)
         .Executes(() =>
         {
             var npmDirectory = OutputDirectory / "npm";
@@ -195,5 +125,5 @@ partial class Build : NukeBuild
         });
 
     Target BuildPackAll => _ => _
-        .DependsOn(PackDotNet, PackNg, PackKtBeStorybook);
+        .DependsOn(PackNg, PackKtBeStorybook);
 }

@@ -1,26 +1,10 @@
 # Nexplore Practices
 
-A collection of .NET and Angular utilities.
+A collection of Angular utilities.
 
 ## Documentation
 
 The documentation for Practices can be found [here](./docs/Documentation.md).
-
-## Backend Projects
-
-The following backend packages are available:
-
-- [Nexplore.Practices.CommandLine](./dotnet/src/Nexplore.Practices.CommandLine/) - System.CommandLine DI enabling extension
-- [Nexplore.Practices.CommandLine.Code](./dotnet/src/Nexplore.Practices.CommandLine.Code/) - Practices.CommandLine extensions for code generation/manupulation extensions to
-- [Nexplore.Practices.CommandLine.Database](./dotnet/src/Nexplore.Practices.CommandLine.Database/) - Practices.CommandLine extensions for database management
-- [Nexplore.Practices.Configuration](./dotnet/src/Nexplore.Practices.Configuration/) - Configuration utilities
-- [Nexplore.Practices.Core](./dotnet/src/Nexplore.Practices.Core/) - Core utilities and base functionality
-- [Nexplore.Practices.EntityFramework](./dotnet/src/Nexplore.Practices.EntityFramework/) - Entity Framework extensions and utilities
-- [Nexplore.Practices.File](./dotnet/src/Nexplore.Practices.File/) - File handling utilities
-- [Nexplore.Practices.Mail](./dotnet/src/Nexplore.Practices.Mail/) - Email sending functionality
-- [Nexplore.Practices.Serilog](./dotnet/src/Nexplore.Practices.Serilog/) - Logging with Serilog
-- [Nexplore.Practices.Syncfusion.Excel](./dotnet/src/Nexplore.Practices.Syncfusion.Excel/) - Excel document manipulation
-- [Nexplore.Practices.Web](./dotnet/src/Nexplore.Practices.Web/) - Web application utilities
 
 ## Frontend Projects
 
@@ -37,6 +21,8 @@ The following frontend packages are available:
 - [practices-ui](./ng/practices-ui/README.md) - Base UI components
 - [practices-ui-clarity](./ng/practices-ui-clarity/README.md) - Additional components and utilities for the [Clarity Design library](https://clarity.design/)
 - [practices-ui-ktbe](./ng/practices-ui-ktbe/README.md) - UI component library implementing the [Kanton Bern Styleguide](https://kantonbern.snowflake.ch/styleguides/1/Kanton-Bern/)
+
+The .NET packages are available at [nexplore-practices-dotnet](https://github.com/nexplore/nexplore-practices-dotnet).
 
 ## Contribution
 
