@@ -1,4 +1,33 @@
 const logTopicConfig = new Map<string, boolean>();
+type LogListener = (entry: {
+    level: 'log' | 'trace';
+    topic: string;
+    context?: string;
+    messages: readonly unknown[];
+}) => void;
+const listeners = new Set<LogListener>();
+
+export function addLogListener(listener: LogListener): () => void {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+}
+
+function notify(level: 'log' | 'trace', topic: string, context: unknown, messages: unknown[]): void {
+    for (const listener of listeners) {
+        try {
+            listener({
+                level,
+                topic,
+                context: typeof context === 'string' ? context : undefined,
+                messages: [...messages],
+            });
+        } catch {
+            continue;
+        }
+    }
+}
 
 /**
  * Outputs a log message to the console, IF logging for the specified topic is enabled OR logging for ALL topics is enabled.
@@ -11,6 +40,7 @@ export function log(topic: string, context?: string | unknown, ...messages: any[
         messages.unshift(context);
         context = undefined;
     }
+    if (listeners.size) notify('log', topic, context, messages);
     const topicEnabled = logTopicConfig.get(topic);
     const topicExlicitlyDisabled = topicEnabled === false;
     if (topicEnabled || (logTopicConfig.get('*') && !topicExlicitlyDisabled)) {
@@ -37,6 +67,7 @@ export function trace(topic: string, context?: string | unknown, ...messages: an
         context = undefined;
     }
 
+    if (listeners.size) notify('trace', topic, context, messages);
     const topicEnabled = logTopicConfig.get(topic) || logTopicConfig.get('trace');
     if (topicEnabled) {
         console.log(

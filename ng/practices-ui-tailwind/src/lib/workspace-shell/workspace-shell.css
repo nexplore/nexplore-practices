@@ -1,0 +1,170 @@
+@layer components {
+    .pui-workspace-shell {
+        @apply bg-surface rounded-surface-md border-border overflow-clip border;
+        display: block;
+        block-size: 100%;
+        min-inline-size: 0;
+    }
+    .pui-doc-group {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+        block-size: 100%;
+        min-inline-size: 0;
+    }
+    .pui-doc-empty {
+        @apply text-muted-foreground grid place-items-center p-5;
+    }
+    .pui-doc-bar {
+        @apply bg-surface-subtle border-border text-muted-foreground flex min-w-0 items-center border-b;
+        font-size: min(var(--text-size-base), var(--text-size-sm));
+        --doc-icon: color-mix(in srgb, var(--muted-foreground) 78%, var(--surface-subtle));
+    }
+    .pui-doc-tabs {
+        @apply flex min-w-0 flex-1 overflow-x-auto;
+        scrollbar-width: thin;
+    }
+    .pui-doc-tab {
+        @apply border-border flex shrink-0 items-center whitespace-nowrap border-r;
+        max-inline-size: 100%;
+        padding-inline-end: var(--space-control-inset);
+    }
+    .pui-doc-tab.cdk-drag-preview {
+        @apply bg-surface text-foreground;
+        box-shadow: var(--elevation-panel);
+    }
+    .pui-doc-tab button {
+        @apply hover:bg-muted inline-flex items-center justify-center;
+    }
+
+    .pui-doc-bar :is(.pui-doc-pin, .pui-doc-close, button[aria-haspopup='menu']:not([role='tab'])) {
+        color: var(--doc-icon);
+    }
+    .pui-doc-bar :is(.pui-doc-pin, .pui-doc-close) > .pui-icon {
+        inline-size: min(var(--text-size-base), var(--text-size-caption));
+        block-size: min(var(--text-size-base), var(--text-size-caption));
+    }
+    .pui-doc-bar > button[aria-haspopup='menu']:not([role='tab']) > .pui-icon {
+        @apply size-4;
+    }
+    .pui-doc-bar .pui-doc-pin[aria-pressed='true'] {
+        color: var(--muted-foreground);
+        background-color: var(--muted);
+    }
+    .pui-doc-bar .pui-doc-pin[aria-pressed='true'] > .pui-icon {
+        transform: rotate(-45deg);
+    }
+    .pui-doc-bar button:is(:hover, :focus-visible):not(:disabled) {
+        color: var(--foreground);
+    }
+
+    .pui-doc-tab [role='tab'] {
+        @apply text-foreground cursor-grab gap-1;
+        min-block-size: var(--workspace-tab-size);
+        padding-inline: var(--workspace-tab-padding);
+        min-inline-size: min(5ch, 100%);
+    }
+    .pui-doc-tab [role='tab'] span:first-child {
+        @apply truncate;
+    }
+    .pui-doc-tabs > .pui-doc-tab:only-child {
+        min-inline-size: 0;
+    }
+    .pui-doc-tabs > .pui-doc-tab:only-child [role='tab'] {
+        min-inline-size: 0;
+    }
+    .pui-doc-bar button:disabled {
+        @apply opacity-40;
+    }
+    .pui-doc-bar > button {
+        @apply min-h-touch-min min-w-touch-min rounded-button hover:bg-muted;
+    }
+    .pui-doc-bar > button {
+        @apply text-sm text-muted-foreground flex items-center justify-center px-2;
+    }
+    .pui-doc-bar > .pui-doc-switch {
+        @apply text-foreground min-w-0 flex-1 justify-start gap-2 font-medium;
+    }
+    @media (pointer: coarse) {
+        .pui-doc-bar > button,
+        .pui-doc-option {
+            @apply min-h-11 min-w-11;
+        }
+    }
+    .pui-doc-switch span {
+        @apply truncate;
+    }
+    .pui-doc-option {
+        @apply min-h-touch-min rounded-button hover:bg-muted block w-full px-3 text-start;
+    }
+    .pui-doc-option[aria-current] {
+        @apply bg-accent text-accent-foreground font-medium;
+    }
+    .pui-doc-tabs > div:has([aria-selected='true']) {
+        @apply bg-surface text-foreground font-medium;
+    }
+    .pui-doc-group[data-active='true'] .pui-doc-tabs > div:has([aria-selected='true']) {
+        box-shadow: inset 0 var(--selection-width) var(--primary);
+    }
+    .pui-doc-content {
+        @apply min-w-0 overflow-auto;
+        padding: var(--workspace-padding);
+        grid-area: 2 / 1;
+    }
+    .pui-doc-targets {
+        @apply pointer-events-none relative;
+        grid-area: 2 / 1;
+    }
+    .pui-doc-targets > div {
+        @apply absolute inset-0;
+    }
+    .pui-doc-targets > [data-zone='left'] {
+        right: 75%;
+    }
+    .pui-doc-targets > [data-zone='right'] {
+        left: 75%;
+    }
+    .pui-doc-targets > [data-zone='up'] {
+        inset: 0 25% 75%;
+    }
+    .pui-doc-targets > [data-zone='down'] {
+        inset: 75% 25% 0;
+    }
+    .pui-doc-targets > [data-zone='center'] {
+        inset: 25%;
+    }
+    .pui-workspace-shell[data-dragging] .pui-doc-targets > [data-enabled='true'] {
+        pointer-events: auto;
+    }
+    .pui-doc-targets .cdk-drag-placeholder {
+        display: none;
+    }
+    .pui-doc-targets:has(.cdk-drop-list-dragging)::after {
+        @apply bg-primary/20 ring-primary absolute inset-0 ring-2 ring-inset;
+        content: '';
+    }
+    .pui-doc-targets:has([data-zone='left'].cdk-drop-list-dragging)::after {
+        right: 50%;
+    }
+    .pui-doc-targets:has([data-zone='right'].cdk-drop-list-dragging)::after {
+        left: 50%;
+    }
+    .pui-doc-targets:has([data-zone='up'].cdk-drop-list-dragging)::after {
+        bottom: 50%;
+    }
+    .pui-doc-targets:has([data-zone='down'].cdk-drop-list-dragging)::after {
+        top: 50%;
+    }
+    .pui-workspace-shell .pui-pane {
+        overflow: clip;
+    }
+    .pui-workspace-shell .pui-pane-handle:not(:hover, :focus-visible) {
+        background: transparent;
+    }
+    .pui-workspace-shell .pui-pane-handle:not(:hover, :focus-visible) > span {
+        @apply h-full w-px;
+        background: var(--workspace-divider);
+    }
+    .pui-workspace-shell .pui-pane-handle[aria-orientation='horizontal'] > span {
+        @apply h-px w-full;
+    }
+}

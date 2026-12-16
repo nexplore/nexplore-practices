@@ -1,0 +1,28 @@
+@layer components {
+    .pui-pane-group {
+        display: grid;
+        min-inline-size: 0;
+        min-block-size: 0;
+        block-size: 100%;
+        grid-template-columns: minmax(0, var(--pui-first)) auto minmax(0, var(--pui-last));
+        grid-template-rows: minmax(0, 1fr);
+    }
+    .pui-pane-group[data-orientation='vertical'] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, var(--pui-first)) auto minmax(0, var(--pui-last));
+    }
+    .pui-pane {
+        overflow: auto;
+        min-inline-size: 0;
+        min-block-size: 0;
+    }
+    .pui-pane-handle {
+        @apply bg-muted flex w-2 cursor-col-resize touch-none select-none items-center justify-center;
+    }
+    .pui-pane-handle[aria-orientation='horizontal'] {
+        @apply h-2 w-full cursor-row-resize;
+    }
+    .pui-pane-handle:is(:focus-visible, :hover) {
+        @apply bg-primary;
+    }
+}

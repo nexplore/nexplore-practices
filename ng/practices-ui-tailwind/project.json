@@ -23,6 +23,50 @@
                 }
             }
         },
+        "storybook": {
+            "executor": "@storybook/angular:start-storybook",
+            "continuous": true,
+            "options": {
+                "configDir": "practices-ui-tailwind/.storybook",
+                "browserTarget": "practices-ui-tailwind:build-storybook",
+                "styles": ["samples-tailwind/src/styles.css"],
+                "compodoc": true,
+                "compodocArgs": ["-e", "json", "-d", "practices-ui-tailwind"],
+                "port": 6006,
+                "experimentalZoneless": true
+            },
+            "readyWhen": {
+                "port": "{env.SBCONFIG_PORT ?? options.port ?? 9009}",
+                "host": "{env.SBCONFIG_HOSTNAME ?? options.host ?? localhost}"
+            }
+        },
+        "build-storybook": {
+            "executor": "@storybook/angular:build-storybook",
+            "outputs": ["{options.outputDir}"],
+            "options": {
+                "configDir": "practices-ui-tailwind/.storybook",
+                "browserTarget": "practices-ui-tailwind:build-storybook",
+                "styles": ["samples-tailwind/src/styles.css"],
+                "compodoc": true,
+                "compodocArgs": ["-e", "json", "-d", "practices-ui-tailwind"],
+                "outputDir": "dist/storybook/practices-ui-tailwind",
+                "experimentalZoneless": true
+            }
+        },
+        "static-storybook": {
+            "executor": "@nx/web:file-server",
+            "dependsOn": ["build-storybook"],
+            "options": {
+                "buildTarget": "practices-ui-tailwind:build-storybook",
+                "staticFilePath": "dist/storybook/practices-ui-tailwind",
+                "spa": true
+            },
+            "configurations": {
+                "ci": {
+                    "buildTarget": "practices-ui-tailwind:build-storybook:ci"
+                }
+            }
+        },
         "build-schematics": {
             "executor": "nx:run-commands",
             "options": {

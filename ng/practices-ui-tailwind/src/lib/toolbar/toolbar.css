@@ -22,8 +22,7 @@
         background: var(--primary-hover);
     }
     .pui-toolbar-menu {
-        @apply rounded-surface-md bg-surface border-border flex min-w-48 flex-col border p-1;
-        box-shadow: var(--elevation-overlay);
+        @apply pui-popup-surface flex min-w-48 flex-col p-1;
     }
     .pui-toolbar-menu button {
         @apply text-sm flex items-center justify-between gap-3 text-start;

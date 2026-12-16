@@ -1,0 +1,34 @@
+@layer components {
+    .pui-split-button {
+        @apply rounded-button bg-button-primary text-button-primary-foreground inline-flex w-fit max-w-full items-stretch;
+        background-image: var(--button-primary-image);
+        font-weight: var(--button-weight);
+        box-shadow: var(--elevation-control);
+    }
+    .pui-split-button > button {
+        @apply px-button-padding-x min-h-touch-min h-button-size enabled:hover:bg-(--button-primary-hover) rounded-s-button inline-flex min-w-0 cursor-pointer items-center justify-center transition-colors;
+        overflow-wrap: anywhere;
+    }
+    .pui-split-button > button + button {
+        @apply min-w-touch-min rounded-e-button border-current/30 shrink-0 rounded-s-none border-s px-0;
+    }
+    .pui-split-menu {
+        @apply pui-popup-surface flex flex-col overflow-auto p-1;
+        min-inline-size: min(13rem, 90vw);
+        max-block-size: 85dvh;
+    }
+    .pui-split-menu button {
+        @apply min-h-touch-min text-sm rounded-surface-sm hover:bg-muted flex items-center gap-3 px-3 text-start;
+    }
+    .pui-split-menu button:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+        box-shadow: none;
+    }
+    .pui-split-menu button[aria-disabled='true'] {
+        @apply text-muted-foreground cursor-not-allowed;
+    }
+    .pui-split-menu [role='separator'] {
+        @apply border-border my-1 border-t;
+    }
+}

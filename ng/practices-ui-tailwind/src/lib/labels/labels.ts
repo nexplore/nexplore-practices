@@ -34,6 +34,8 @@ export const PUI_DEFAULT_LABELS = {
     'Practices.Feedback_retry': 'Back to your note',
     'Practices.Feedback_agent': 'Drafted by an agent. Check everything before confirming.',
     'Practices.Feedback_pick': 'Pick an area',
+    'Practices.Feedback_repick': 'Change area',
+    'Practices.Feedback_remove': 'Remove',
     'Practices.Feedback_pickHint': 'Choose an element or drag an area. Arrows navigate, Enter selects, Escape cancels.',
     'Practices.Feedback_capture': 'Add screenshot',
     'Practices.Feedback_unavailable': 'No screenshot available.',
