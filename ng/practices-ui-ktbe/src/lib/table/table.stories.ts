@@ -1,4 +1,5 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { map, timer } from 'rxjs';
 import { PuibeTableComponent } from './table.component';
 import { TableViewSource } from './table-view-source';
@@ -21,7 +22,7 @@ import { PuibeTableRowComponent } from './row/table-row.component';
 import { PuibeButtonDirective } from '../button/button.directive';
 import { PuibeTablePaginationInfiniteScrollComponent } from './infinite-scroll/table-pagination-infinite-scroll.component';
 import { PuibeTableCellDirective } from './cell/table-cell.directive';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from '@ngx-translate/core';
 import { PuibeTableColumnTranslateDirective } from './column/table-column-translate.directive';
 import { PuibeIconSearchComponent } from '../icons/icon-search.component';
 
@@ -72,7 +73,7 @@ const meta: Meta<Args> = {
                 PuibeTableColActionsComponent,
                 PuibeButtonDirective,
                 PuibeTableCellDirective,
-                TranslateModule,
+                TranslateDirective,
                 PuibeIconSearchComponent,
                 PuibeTableColumnTranslateDirective,
             ],
@@ -119,6 +120,43 @@ export const StaticTable: Story = {
                 <puibe-table-cell>B4</puibe-table-cell>
             </puibe-table-row>
             
+        </puibe-table>`,
+    }),
+};
+
+/**
+ * Columns, cells and rows can be hidden with `hidden` (also responsive, e.g. `max-md:hidden`):
+ * H2 is always hidden, H3 below the `md` breakpoint and the row C is hidden.
+ */
+export const StaticTableWithHiddenColumns: Story = {
+    render: (_args) => ({
+        template: `
+        <puibe-table>
+            <puibe-table-column>H1</puibe-table-column>
+            <puibe-table-column class="hidden">H2</puibe-table-column>
+            <puibe-table-column class="max-md:hidden">H3</puibe-table-column>
+            <puibe-table-column>H4</puibe-table-column>
+
+            <puibe-table-row>
+                <puibe-table-cell>A1</puibe-table-cell>
+                <puibe-table-cell class="hidden">A2</puibe-table-cell>
+                <puibe-table-cell class="max-md:hidden">A3</puibe-table-cell>
+                <puibe-table-cell>A4</puibe-table-cell>
+            </puibe-table-row>
+
+            <puibe-table-row>
+                <puibe-table-cell>B1</puibe-table-cell>
+                <puibe-table-cell [class.hidden]="true">B2</puibe-table-cell>
+                <puibe-table-cell class="max-md:hidden">B3</puibe-table-cell>
+                <puibe-table-cell>B4</puibe-table-cell>
+            </puibe-table-row>
+
+            <puibe-table-row class="hidden">
+                <puibe-table-cell>C1</puibe-table-cell>
+                <puibe-table-cell>C2</puibe-table-cell>
+                <puibe-table-cell>C3</puibe-table-cell>
+                <puibe-table-cell>C4</puibe-table-cell>
+            </puibe-table-row>
         </puibe-table>`,
     }),
 };
@@ -186,8 +224,8 @@ export const StaticTableWithTranslatedColumns: Story = {
         template: `
         <puibe-table>    
             <puibe-table-column translate>Practices.Labels_ByContent</puibe-table-column>
-            <puibe-table-column translate="Practices.Labels_ByAttr"/>
-            <puibe-table-column translate="Practices.Labels_WithParams" [translateParams]="{wusa: 1}"></puibe-table-column>
+            <puibe-table-column columnLabelKey="Practices.Labels_ByAttr"/>
+            <puibe-table-column columnLabelKey="Practices.Labels_WithParams" [columnLabelKeyParams]="{wusa: 1}" align="right"></puibe-table-column>
             <puibe-table-row>
                 <puibe-table-cell>A1</puibe-table-cell>
                 <puibe-table-cell>A2</puibe-table-cell>

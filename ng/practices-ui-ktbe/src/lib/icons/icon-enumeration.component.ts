@@ -20,13 +20,14 @@ import { IconSize } from './icon.interface';
             </text>
         </g>
     </svg>`,
+    // In the `components` layer, so that utilities like `hidden` on the host override it (Tailwind 4 sorts `hidden` before `inline-flex`).
+    styles: '@layer components { :host { display: inline-flex; } }',
 })
 export class PuibeIconEnumerationComponent extends PuibeIconDirectiveBase {
     @Input()
     color: 'sand' | 'anthrazit' | 'red' | 'green';
 
-    // TODO: Should default for all be inline-flex?
-    className = 'overflow-hidden text-ellipsis whitespace-nowrap inline-flex ';
+    className = 'overflow-hidden text-ellipsis whitespace-nowrap';
 
     @HostBinding('class')
     get computedClass() {

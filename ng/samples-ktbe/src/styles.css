@@ -1,3 +1,7 @@
+/* Tailwind CSS 4 (theme, preflight, utilities and the KTBE preset). In your application use `@import '@nexplore/practices-ui-ktbe/tailwind.css';` */
+@import '../../practices-ui-ktbe/tailwind.css';
+@import '@angular/cdk/overlay-prebuilt.css';
+
 @font-face {
     font-family: 'Roboto';
     font-style: normal;
@@ -58,9 +62,3 @@
         url('assets/fonts/roboto-v20-latin-700.woff2') format('woff2'),
         url('assets/fonts/roboto-v20-latin-700.woff') format('woff');
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@import '@angular/cdk/overlay-prebuilt.css';

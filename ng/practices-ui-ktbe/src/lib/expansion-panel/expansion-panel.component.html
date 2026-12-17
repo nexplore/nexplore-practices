@@ -27,7 +27,7 @@
                         <ng-content select="[slot='heading-before']"></ng-content>
                     </div>
                     <div class="flex min-w-0 flex-1 flex-col items-start">
-                        <div class="flex min-w-0 max-w-full items-center gap-4">
+                        <div class="flex max-w-full min-w-0 items-center gap-4">
                             @if (heading) {
                                 <p
                                     #headingText
@@ -60,10 +60,7 @@
                     ></puibe-icon-arrow>
                 </div>
 
-                <span
-                    #headingAfterWrapper
-                    class="text-current [&_*]:text-current inline-flex shrink-0 items-center whitespace-nowrap"
-                >
+                <span #headingAfterWrapper class="inline-flex shrink-0 items-center whitespace-nowrap">
                     <ng-content select="[slot='heading-after']"></ng-content>
                 </span>
             </button>

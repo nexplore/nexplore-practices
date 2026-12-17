@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Params, Router } from '@angular/router';
 import { DestroyService, TitleService } from '@nexplore/practices-ui';
-import { TranslateModule } from '@ngx-translate/core';
+
 import {
     BehaviorSubject,
     Observable,
@@ -85,7 +85,6 @@ type NavPane = { route: PuibeMetaRouteExt; parents: PuibeMetaRoute[]; comparable
         NgClass,
         NgTemplateOutlet,
         AsyncPipe,
-        TranslateModule,
         PuibeSideNavigationPaneComponent,
         PuibeSideNavigationItemComponent,
         A11yModule,
@@ -96,7 +95,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
     get className() {
         return `${className} ${
             !this.noOverlay ? 'fixed top-0 bottom-0 left-0 overflow-x-auto w-screen h-screen z-50' : 'h-full'
-        } ${this.open ? 'opacity-100' : '!w-0 opacity-0 hidden'}`;
+        } ${this.open ? 'opacity-100' : 'w-0! opacity-0 hidden'}`;
     }
 
     private _openSubject = new BehaviorSubject<boolean>(false);

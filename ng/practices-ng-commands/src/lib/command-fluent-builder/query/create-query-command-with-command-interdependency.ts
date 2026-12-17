@@ -4,7 +4,7 @@ import { trace } from '@nexplore/practices-ng-logging';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { resultOrThrowIfCancelled } from '../../commands/command-impl';
-import { Command, CommandAsyncHandlerArg, QueryCommand, QueryOptions } from '../../commands/command.types';
+import type { Command, CommandAsyncHandlerArg, QueryCommand, QueryOptions } from '../../commands/command.types';
 import { createQueryCommand } from './command-query-util';
 
 /**

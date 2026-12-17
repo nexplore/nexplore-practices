@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { OrderDirection } from '@nexplore/practices-ui';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 
 import { PuibeTableColumnComponent } from './column/table-column.component';
@@ -37,7 +37,7 @@ function render(template: string, columns: TableColumnItem<Row>[] | null) {
         readonly noValue = undefined;
     }
 
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
 
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();

@@ -10,8 +10,19 @@ import {
     ViewChild,
 } from '@angular/core';
 import { DestroyService, OrderDirection } from '@nexplore/practices-ui';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, combineLatest, map, shareReplay, Subscription, switchMap, takeUntil } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import {
+    BehaviorSubject,
+    combineLatest,
+    distinctUntilChanged,
+    map,
+    Observable,
+    of,
+    shareReplay,
+    Subscription,
+    switchMap,
+    takeUntil,
+} from 'rxjs';
 
 import { A11yModule } from '@angular/cdk/a11y';
 import { PuibeIconArrowComponent } from '../../icons/icon-arrow.component';
@@ -20,6 +31,7 @@ import { PuibeIconSpinnerComponent } from '../../icons/icon-spinner.component';
 import { setHostAttr, setHostClassNames } from '../../util/utils';
 import { ClassNames } from '../constants';
 import { TableColumnItem } from '../table-view-source';
+// eslint-disable-next-line import-x/no-cycle -- Angular parent/child pattern: the table components inject their parents and query their children at runtime (forwardRef).
 import { PuibeTableComponent } from '../table.component';
 import {
     combineTranslationPrefixAndKey,
@@ -33,8 +45,10 @@ import { computedPipe, subscriptionEffect } from '@nexplore/practices-ng-signals
     standalone: true,
     selector: 'puibe-table-column',
     templateUrl: './table-column.component.html',
+    // In the `components` layer, so that utilities like `hidden` on the host override it (Tailwind 4 sorts `hidden` before `table-cell`).
+    styles: '@layer components { :host { display: table-cell; } }',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgClass, AsyncPipe, TranslateModule, PuibeIconArrowComponent, PuibeIconSpinnerComponent, A11yModule],
+    imports: [NgClass, AsyncPipe, PuibeIconArrowComponent, PuibeIconSpinnerComponent, A11yModule],
     providers: [DestroyService],
 })
 export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterViewInit {
@@ -110,6 +124,23 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         this._table?.patchColumn(this.field, { columnLabel: val });
     }
 
+    /**
+     * Translation key of the column label, e.g. `<puibe-table-column columnLabelKey="Labels.Name" />`.
+     * Use it instead of `translate`, which collides with the `translate` directive of ngx-translate.
+     */
+    @Input()
+    set columnLabelKey(val: string) {
+        this._table?.patchColumn(this.field, { columnLabelKey: val });
+    }
+
+    /**
+     * Interpolation parameters of the `columnLabelKey` translation.
+     */
+    @Input()
+    set columnLabelKeyParams(val: Record<string, unknown>) {
+        this._table?.patchColumn(this.field, { columnLabelKeyParams: val });
+    }
+
     @Input()
     set orderingFieldName(val: string) {
         this._table?.patchColumn(this.field, { orderingFieldName: val });
@@ -125,7 +156,14 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         shareReplay({ refCount: true, bufferSize: 1 })
     );
 
-    readonly label$ = this._column$.pipe(map((column) => this._translateTableColumnLabel(column)));
+    // `stream`, so that the label follows asynchronously loaded translations and language changes.
+    readonly label$ = this._column$.pipe(
+        map((column) => this._getTableColumnLabelSource(column)),
+        distinctUntilChanged((a, b) => a.text === b.text && a.key === b.key && a.params === b.params),
+        switchMap(({ text, key, params }) =>
+            key ? (this._translate.stream(key, params) as Observable<string>) : of(text)
+        )
+    );
 
     readonly busy$ = this._table.tableViewSource$.pipe(switchMap((s) => s.busy$));
 
@@ -210,24 +248,23 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         return this._columnIsPlaceholder && resolvedColumn ? resolvedColumn : this._column;
     }
 
-    private _translateTableColumnLabel(column: TableColumnItem<any>) {
-        const ownColumn = this._ownOrResolvedColumn(column);
-        if (ownColumn.columnLabel) {
-            return ownColumn.columnLabel;
-        } else if (ownColumn.columnLabelKey) {
-            return this._translate.instant(ownColumn.columnLabelKey, ownColumn.columnLabelKeyParams);
-        } else {
-            const key = combineTranslationPrefixAndKey(
-                this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
-                column.fieldName as string
-            );
-
-            if (key) {
-                return this._translate.instant(key);
-            } else {
-                return ownColumn.fieldName;
-            }
+    private _getTableColumnLabelSource(column: TableColumnItem<any> | undefined): {
+        text?: string;
+        key?: string;
+        params?: Record<string, unknown>;
+    } {
+        const ownColumn = this._ownOrResolvedColumn(column) ?? column;
+        if (ownColumn?.columnLabel) {
+            return { text: ownColumn.columnLabel };
+        } else if (ownColumn?.columnLabelKey) {
+            return { key: ownColumn.columnLabelKey, params: ownColumn.columnLabelKeyParams };
         }
+
+        const key = combineTranslationPrefixAndKey(
+            this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
+            column?.fieldName as string
+        );
+        return key ? { key } : { text: ownColumn?.fieldName as string };
     }
 
     private _translateSortDirLabel(column: TableColumnItem<any>): string | null {
