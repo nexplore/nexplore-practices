@@ -1,5 +1,7 @@
-import { Observable, map, merge, of, shareReplay, switchMap, timer } from 'rxjs';
-import { isLocalizedMessage, StatusEventExt, StatusHubConfig } from './model';
+import type { Observable } from 'rxjs';
+import { map, merge, of, shareReplay, switchMap, timer } from 'rxjs';
+import { isLocalizedMessage } from './model';
+import type { StatusEventExt, StatusHubConfig } from './model';
 import { compareObjShallow } from '../util/util';
 
 export interface StatusMap {

@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FORM_CONFIG, FormConfig } from '../form/form.config';
 import { PuibeCheckboxComponent } from './checkbox.component';
 
@@ -29,8 +29,7 @@ describe('PuibeCheckboxComponent', () => {
 
     function setup(config?: Partial<FormConfig>) {
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
-            providers: config ? [{ provide: FORM_CONFIG, useValue: config }] : [],
+            providers: [provideTranslateService(), ...(config ? [{ provide: FORM_CONFIG, useValue: config }] : [])],
         });
         fixture = TestBed.createComponent(TestHostComponent);
         render();
@@ -143,6 +142,18 @@ describe('PuibeCheckboxComponent', () => {
             swapForm(createForm(false, true));
 
             expect(errorTexts()).toEqual([]);
+        }));
+
+        it('should show the errors when the checkbox loses the focus without a change', fakeAsync(() => {
+            setup({ hideInvalidIfUntouched: true });
+            swapForm(createForm(false, true));
+            expect(errorTexts()).toEqual([]);
+
+            input().dispatchEvent(new FocusEvent('blur'));
+            render();
+
+            expect(fixture.componentInstance.form().controls.accepted.touched).toBe(true);
+            expect(errorTexts()).toEqual(['Messages.Validation_Required']);
         }));
     });
 });

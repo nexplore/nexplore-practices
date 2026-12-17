@@ -1,5 +1,5 @@
-import { Observable } from 'rxjs';
-import { LocalizedMessage } from './localized-message';
+import type { Observable } from 'rxjs';
+import type { LocalizedMessage } from './localized-message';
 
 export type SuccessMessage = LocalizedMessage | (<T>(result: T) => LocalizedMessage);
 

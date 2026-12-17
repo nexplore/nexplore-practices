@@ -1,5 +1,5 @@
 import type { LocalizedMessage } from '@nexplore/practices-ng-status';
-import { Observable, Subscription } from 'rxjs';
+import type { Observable, Subscription } from 'rxjs';
 
 export type { LocalizedMessage, TranslatableMessage } from '@nexplore/practices-ng-status';
 export { isLocalizedMessage, isTranslatableMessage } from '@nexplore/practices-ng-status';

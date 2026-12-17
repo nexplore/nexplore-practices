@@ -1,6 +1,6 @@
-import { Subscription } from 'rxjs';
-import { LocalizedMessage } from './localized-message';
-import { ProgressMessage, StatusCategory } from './types';
+import type { Subscription } from 'rxjs';
+import type { LocalizedMessage } from './localized-message';
+import type { ProgressMessage, StatusCategory } from './types';
 
 export type StatusError = true | string | { [key: string]: any } | undefined | Error;
 

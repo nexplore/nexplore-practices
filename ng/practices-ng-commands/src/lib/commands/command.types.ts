@@ -1,12 +1,22 @@
-import { WritableSignal } from '@angular/core';
-import { Observable } from 'rxjs';
-import { AbstractCommand } from './abstract-command';
-import { CommandWithLifecycleOptions, CommandWithSignalsAndStatus, ILegacyCommand } from './command-internal.types';
+import type { WritableSignal } from '@angular/core';
+import type { Observable } from 'rxjs';
+import type { AbstractCommand } from './abstract-command';
+import type {
+    CommandWithLifecycleOptions,
+    CommandWithSignalsAndStatus,
+    ILegacyCommand,
+} from './command-internal.types';
 
 export interface CommandAfterExecuteResult<TArgs = void | never | undefined> {
     args: TArgs;
     result?: unknown;
     error?: unknown;
+    /**
+     * `true` when the run was cancelled, or a later run replaced it (a command that is not cancellable).
+     * `result` is then the result it delivered before, if any, and is not the result of the command.
+     * Cleanups (e.g. of a status) still have to run.
+     */
+    cancelled?: boolean;
 }
 
 export type ConcurrentTriggerBehaviorType = 'waitForRunning' | 'cancelRunning' | 'ignore';
@@ -44,9 +54,7 @@ export type CommandAsyncHandlerArg<TArgs, TResult> = CommandAsyncHandlerFn<TArgs
 export type Command<TArgs = void, TResult = void> = CommandWithSignalsAndStatus<TArgs, TResult>;
 
 export type CommandInput<TArgs = any, TResult = unknown> =
-    | AbstractCommand<TArgs, TResult>
-    | CommandAsyncHandlerFn<TArgs, TResult>
-    | ILegacyCommand<TArgs, TResult>;
+    AbstractCommand<TArgs, TResult> | CommandAsyncHandlerFn<TArgs, TResult> | ILegacyCommand<TArgs, TResult>;
 
 export type CommandOptions<TArgs> = CommandWithLifecycleOptions<TArgs>;
 export type ActionCommand<TArgs, TResult> = CommandWithSignalsAndStatus<TArgs, TResult>;
