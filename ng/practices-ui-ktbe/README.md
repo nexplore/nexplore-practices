@@ -1,6 +1,6 @@
 # Practices.Ui.KtBe
 
-Component library following the [Kanton Bern style guide](https://kantonbern.snowflake.ch/styleguides/1/Kanton-Bern/), built with Angular and Tailwind CSS (v3).
+Component library following the [Kanton Bern style guide](https://kantonbern.snowflake.ch/styleguides/1/Kanton-Bern/), built with Angular and Tailwind CSS (v4).
 
 The library's Storybook is deployed to the following locations:
 
@@ -17,7 +17,7 @@ This library provides a comprehensive set of Angular components, directives, and
 - **Standalone components** for easy integration with Angular applications
 - **Responsive design** supporting various screen sizes
 - **Accessibility support** for inclusive user experiences
-- **Tailwind CSS integration** for consistent styling (Based on version 3, note that version 4 is not yet supported)
+- **Tailwind CSS 4 integration** for consistent styling (see the [installation guide](../../docs/Practices.Ui/Installation.md#practices-ui-ktbe))
 - **Type-safe interfaces** for improved developer experience
 
 ## Core Components
@@ -104,7 +104,7 @@ import { importProvidersFrom } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { providePractices } from '@nexplore/practices-ui';
 import { PracticesKtbeShellModule, providePracticesKtbe } from '@nexplore/practices-ui-ktbe';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { AppComponent } from './app/app.component';
 import { APP_ROUTES } from './app/app.routes';
@@ -112,7 +112,8 @@ import { APP_ROUTES } from './app/app.routes';
 bootstrapApplication(AppComponent, {
     providers: [
         provideRouter(APP_ROUTES),
-        importProvidersFrom(TranslateModule.forRoot(), BrowserAnimationsModule, PracticesKtbeShellModule),
+        provideTranslateService(),
+        importProvidersFrom(BrowserAnimationsModule, PracticesKtbeShellModule),
         // Configure the core Practices services
         providePractices({
             titleServiceConfig: {
@@ -510,7 +511,7 @@ You can provide a custom template for error messages using the `puibeIfErrorStat
     <ng-container *puibeIfErrorStatus="let status">
         <p>Something went wrong!</p>
         @if (status.error?.stack ?? status.error?.message) {
-        <puibe-expansion-panel caption="Details" class="flex-grow-0 text-black" [enableContentScroll]="true">
+        <puibe-expansion-panel caption="Details" class="grow-0 text-black" [enableContentScroll]="true">
             <code class="whitespace-pre"> {{ status.error?.stack ?? status.error?.message }} </code>
         </puibe-expansion-panel>
         }

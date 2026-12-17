@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
-import { IsActiveMatchOptions, provideRouter, RouterModule, withHashLocation } from '@angular/router';
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import type { IsActiveMatchOptions } from '@angular/router';
+import { provideRouter, RouterModule, withHashLocation } from '@angular/router';
+import type { Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, moduleMetadata } from '@storybook/angular';
 
 import { PuibeFooterCopyrightDirective } from './footer-copyright.directive';
 import { PuibeFooterMenuItemDirective } from './footer-menu-item.directive';

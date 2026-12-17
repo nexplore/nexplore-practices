@@ -1,7 +1,7 @@
 <div class="flex justify-between" part="title-bar">
     <ng-content select="[puibeModalTitle], puibe-modal-title"></ng-content>
     @if (!hideCloseButton) {
-        <button class="mr-6 mt-6 w-4 hover:animate-pop focus:animate-pop">
+        <button class="mt-6 mr-6 w-4 hover:animate-pop focus:animate-pop">
             <puibe-icon-close
                 [colorClass]="'fill-black'"
                 (click)="closeModal()"

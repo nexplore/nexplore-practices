@@ -7,7 +7,7 @@ import { Directive, HostBinding, Input } from '@angular/core';
 export class PuibeCalendarToolbarItemDirective {
     @HostBinding('class')
     readonly className =
-        'max-sm:text-h5 inline-flex p-1 transition duration-100 ease-in-out justify-center items-center';
+        'puibe-calendar-toolbar-item max-sm:text-h5 p-1 transition duration-100 ease-in-out justify-center items-center';
 
     @HostBinding('class.cursor-not-allowed')
     @HostBinding('class.opacity-25')

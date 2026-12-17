@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FORM_CONFIG, FormConfig } from '../form/form.config';
 import { PuibeCheckboxComponent } from './checkbox.component';
 
@@ -29,8 +29,7 @@ describe('PuibeCheckboxComponent', () => {
 
     function setup(config?: Partial<FormConfig>) {
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
-            providers: config ? [{ provide: FORM_CONFIG, useValue: config }] : [],
+            providers: [provideTranslateService(), ...(config ? [{ provide: FORM_CONFIG, useValue: config }] : [])],
         });
         fixture = TestBed.createComponent(TestHostComponent);
         render();

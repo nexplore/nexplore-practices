@@ -5,5 +5,5 @@
     "endOfLine": "auto",
     "trailingComma": "es5",
     "plugins": ["prettier-plugin-tailwindcss"],
-    "tailwindConfig": "./samples-ktbe/tailwind.config.js"
+    "tailwindStylesheet": "./samples-ktbe/src/styles.css"
 }

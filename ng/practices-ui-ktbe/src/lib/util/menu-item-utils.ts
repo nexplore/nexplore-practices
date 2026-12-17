@@ -1,5 +1,5 @@
-import { ElementRef, Renderer2 } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import type { ElementRef, Renderer2 } from '@angular/core';
+import type { TranslateService } from '@ngx-translate/core';
 
 /** Wraps the host in an `li` asynchronously. Resolves with the `li`, or `null` if the host has no parent. */
 export function wrapHostWithListItemElement(
