@@ -1,6 +1,12 @@
 import type { CommandAfterExecuteResult, CommandAsyncHandlerResult } from '@nexplore/practices-ng-commands';
 import type { Observable } from 'rxjs';
-import type { ErrorMessage, StatusCategory, StatusProgressOptions, SuccessMessage } from '../status/model';
+import type {
+    ErrorMessage,
+    ProgressMessage,
+    StatusCategory,
+    StatusProgressOptions,
+    SuccessMessage,
+} from '../status/model';
 
 /**
  * @deprecated import `CommandOptions` from `@nexplore/practices-ng-commands` instead
@@ -33,7 +39,7 @@ export type LegacyCommandOptionsWithDeprecations<TArgs> = LegacyCommandOptions<T
     blocking?: boolean;
 
     /** @deprecated Set via `status` */
-    progressMessage?: string | Observable<string>;
+    progressMessage?: ProgressMessage | Observable<ProgressMessage>;
 
     /** @deprecated Set via `status` */
     successMessage?: SuccessMessage;

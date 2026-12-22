@@ -1,5 +1,6 @@
 import type { Observable } from 'rxjs';
 import { map, merge, of, shareReplay, switchMap, timer } from 'rxjs';
+import { isLocalizedMessage } from './model';
 import type { StatusEventExt, StatusHubConfig } from './model';
 import { compareObjShallow } from '../util/util';
 
@@ -8,7 +9,7 @@ export interface StatusMap {
 }
 
 function isStatusSuccessAndContainsMessageOrGenericCategory(s: StatusEventExt): boolean {
-    return !!s.success && !!(typeof s.success === 'string' || s.statusCategory?.startsWith('action-'));
+    return !!s.success && !!(isLocalizedMessage(s.success) || s.statusCategory?.startsWith('action-'));
 }
 
 export function getLatestStatusEventsList$(aggregatedStatusMap$: Observable<StatusMap>, config: StatusHubConfig) {
