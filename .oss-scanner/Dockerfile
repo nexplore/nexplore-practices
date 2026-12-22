@@ -1,6 +1,7 @@
 # Build environment for the Anthropic OSS scanner (https://github.com/anthropics/oss-scanner).
 # The scanner builds this image with the repository root as build context. Network access is only available
 # during this build, so every dependency needed to build and test is restored here.
+# The Node version must match ng/.nvmrc.
 FROM node:26.13.0-bookworm-slim
 
 ENV NX_DAEMON=false \

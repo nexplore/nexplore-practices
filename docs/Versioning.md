@@ -5,6 +5,8 @@ The versioning of Nexplore.Practices is not bound to specific release policies o
 All packages from this repository are released in sync, even if certain packages have not changed.
 You can track changes of specific packages in the [Changelog](../CHANGELOG.md).
 This simplifies the reasoning regarding compatibility between the different packages.
+The .NET packages (`Nexplore.Practices.*`) are versioned and released independently in the
+[nexplore-practices-dotnet](https://github.com/nexplore/nexplore-practices-dotnet) repository.
 
 ## Version Format
 

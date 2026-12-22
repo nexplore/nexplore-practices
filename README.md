@@ -2,6 +2,8 @@
 
 A collection of Angular utilities.
 
+The .NET packages (`Nexplore.Practices.*`) live in [nexplore-practices-dotnet](https://github.com/nexplore/nexplore-practices-dotnet).
+
 ## Documentation
 
 The documentation for Practices can be found [here](./docs/Documentation.md).
@@ -21,8 +23,6 @@ The following frontend packages are available:
 - [practices-ui](./ng/practices-ui/README.md) - Base UI components
 - [practices-ui-clarity](./ng/practices-ui-clarity/README.md) - Additional components and utilities for the [Clarity Design library](https://clarity.design/)
 - [practices-ui-ktbe](./ng/practices-ui-ktbe/README.md) - UI component library implementing the [Kanton Bern Styleguide](https://kantonbern.snowflake.ch/styleguides/1/Kanton-Bern/)
-
-The .NET packages are available at [nexplore-practices-dotnet](https://github.com/nexplore/nexplore-practices-dotnet).
 
 ## Contribution
 

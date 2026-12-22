@@ -29,7 +29,6 @@ docker build -f .oss-scanner/Dockerfile -t practices-oss-scan .
 docker run --rm --network none practices-oss-scan practices-test-ng
 ```
 
-The root `.dockerignore` keeps local `node_modules`, `dist` and Nx caches out of the build context.
-The image build fails if the baseline unit tests fail. On Windows, build from a clone made with
-`git clone --config core.autocrlf=false ...`: with CRLF checkouts, tests that compare against stored text fail on
-Linux.
+The root `.dockerignore` keeps local `node_modules`, `bin` and `obj` folders, the `dist`, coverage, Nx and Angular cache
+folders in `ng/` and `.nuke/temp` out of the build context.
+The image build fails if the baseline unit tests fail.
