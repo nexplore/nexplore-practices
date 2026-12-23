@@ -65,10 +65,10 @@ module.exports = [
             '@typescript-eslint/no-unnecessary-type-assertion': 'error',
             '@angular-eslint/template/no-negated-async': 'off',
             '@angular-eslint/no-input-rename': 'off',
-            // Rules introduced by newer lint presets; kept as warnings until the code base is modernized
-            '@angular-eslint/prefer-inject': 'warn',
-            '@angular-eslint/prefer-on-push-component-change-detection': 'warn',
-            'no-useless-assignment': 'warn',
+            '@angular-eslint/prefer-inject': 'error',
+            // Switching the components to OnPush changes when they render; tracked in #92.
+            '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+            'no-useless-assignment': 'error',
             '@angular-eslint/template/label-has-associated-control': 'off',
             '@nx/enforce-module-boundaries': [
                 'error',
@@ -140,6 +140,22 @@ module.exports = [
         },
         languageOptions: {
             parser: require('jsonc-eslint-parser'),
+        },
+    },
+    {
+        files: ['**/src/lib/**/*.ts'],
+        ignores: ['**/*.spec.ts'],
+        rules: {
+            // The constructor parameters of the library classes are public API (subclasses call super(...), tests and
+            // applications call new ...). Moving them to inject() is a breaking change, planned for 15.0.0.
+            '@angular-eslint/prefer-inject': 'off',
+        },
+    },
+    {
+        files: ['**/*.spec.ts'],
+        rules: {
+            // A test subscribes for its own duration; TestBed tears the fixtures down afterwards.
+            'rxjs/no-ignored-subscription': 'off',
         },
     },
     {
