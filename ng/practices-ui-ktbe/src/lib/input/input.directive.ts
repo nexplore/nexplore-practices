@@ -1,4 +1,16 @@
-import { Directive, ElementRef, HostBinding, HostListener, Input, OnInit, Self } from '@angular/core';
+import {
+    afterRenderEffect,
+    booleanAttribute,
+    Directive,
+    ElementRef,
+    HostBinding,
+    HostListener,
+    input,
+    Input,
+    numberAttribute,
+    OnInit,
+    Self,
+} from '@angular/core';
 import { NgControl } from '@angular/forms';
 import { DestroyService } from '@nexplore/practices-ui';
 import { takeUntil } from 'rxjs';
@@ -13,6 +25,27 @@ const textAreaClassNames = 'py-ktbe-4.5 min-h-20';
 const validClassNames =
     'border-black placeholder-shown:border-dark-gray placeholder-shown:border-l placeholder-shown:pl-ktbe-7.5';
 const invalidClassNames = 'border-red placeholder-shown:border-l-ktbe-6 placeholder-shown:pl-6';
+const autosizeClassNames = 'field-sizing-content resize-none';
+
+function toOptionalRows(value: unknown): number | undefined {
+    const rows = numberAttribute(value, NaN);
+    return Number.isFinite(rows) && rows > 0 ? rows : undefined;
+}
+
+/** The height of `rows` lines of text, including the vertical padding and border of a border-box element. */
+function heightForRows(element: HTMLElement, rows: number): string {
+    const computed = getComputedStyle(element);
+    const lineHeight = parseFloat(computed.lineHeight) || (parseFloat(computed.fontSize) || 16) * 1.2;
+    let height = rows * lineHeight;
+    if (computed.boxSizing !== 'content-box') {
+        height +=
+            (parseFloat(computed.paddingTop) || 0) +
+            (parseFloat(computed.paddingBottom) || 0) +
+            (parseFloat(computed.borderTopWidth) || 0) +
+            (parseFloat(computed.borderBottomWidth) || 0);
+    }
+    return `${height}px`;
+}
 
 @Directive({
     standalone: true,
@@ -47,15 +80,44 @@ export class PuibeInputDirective implements OnInit {
         return this._formFieldService.getElementPlaceholder();
     }
 
+    /**
+     * Textareas only: grows and shrinks the textarea with its content, using CSS `field-sizing: content`.
+     * Browsers without `field-sizing` support show a textarea with a fixed height and a scrollbar.
+     */
+    public readonly autosize = input(false, { transform: booleanAttribute });
+
+    /** With `autosize`: minimum height in rows. Without it the textarea keeps its default minimum height. */
+    public readonly minRows = input<number | undefined, unknown>(undefined, { transform: toOptionalRows });
+
+    /** With `autosize`: maximum height in rows. Above it the textarea scrolls. */
+    public readonly maxRows = input<number | undefined, unknown>(undefined, { transform: toOptionalRows });
+
     @HostBinding('class')
     className = className;
+
+    private _autosizeApplied = false;
 
     constructor(
         private _elementRef: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
         @Self() private _ngControl: NgControl,
         private _formFieldService: FormFieldService,
         private _destroy$: DestroyService
-    ) {}
+    ) {
+        // After rendering, because the row heights need the computed line height, padding and border.
+        afterRenderEffect(() => this._applyAutosize(this.autosize(), this.minRows(), this.maxRows()));
+    }
+
+    private _applyAutosize(autosize: boolean, minRows: number | undefined, maxRows: number | undefined) {
+        const element = this._elementRef.nativeElement;
+        if (!(element instanceof HTMLTextAreaElement) || (!autosize && !this._autosizeApplied)) {
+            return;
+        }
+
+        this._autosizeApplied = autosize;
+        setHostClassNames({ [autosizeClassNames]: autosize }, this._elementRef);
+        element.style.minHeight = autosize && minRows ? heightForRows(element, minRows) : '';
+        element.style.maxHeight = autosize && maxRows ? heightForRows(element, maxRows) : '';
+    }
 
     ngOnInit() {
         this._formFieldService.registerNgControl(this._ngControl, this._elementRef.nativeElement);

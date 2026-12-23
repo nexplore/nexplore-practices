@@ -293,6 +293,7 @@ The form components include:
     - Number inputs: `<input puibeInput type="number">`
     - Date inputs: `<input puibeInput type="date">`
     - File inputs: `<input puibeInput type="file">`
+    - Text areas: `<textarea puibeInput>`, with `autosize` to grow with the content (see [Autosizing Text Areas](#autosizing-text-areas))
     - Select/dropdown: `<ng-select puibeInput>` (requires [@ng-select/ng-select](https://github.com/ng-select/ng-select))
 
 4. **Checkboxes and Radio Buttons**
@@ -306,6 +307,32 @@ The form components include:
     - Button sizes: Standard and `large-round` for round icon buttons
 
 All form components work with both template-driven and reactive forms approaches.
+
+#### Autosizing Text Areas
+
+With `autosize`, a `<textarea puibeInput>` grows and shrinks with its content ([Storybook](./src/lib/input/input.stories.ts)). It works in a `puibe-form-field`, including the readonly mode.
+
+```html
+<puibe-form-field>
+    <label puibeLabel>Remark</label>
+    <textarea puibeInput autosize [minRows]="2" [maxRows]="8" formControlName="remark"></textarea>
+</puibe-form-field>
+```
+
+| Input      | Description                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| `autosize` | Grows and shrinks the textarea with its content. Textareas only, ignored on other elements.        |
+| `minRows`  | With `autosize`: minimum height in rows. Without it the textarea keeps its default minimum height. |
+| `maxRows`  | With `autosize`: maximum height in rows. Above it the textarea shows a scrollbar.                  |
+
+The browser does the sizing with the CSS property [`field-sizing: content`](https://developer.mozilla.org/docs/Web/CSS/field-sizing), without any JavaScript. All major browsers support it (Chromium 123, Safari 26, Firefox 152 and later). Older browsers show the textarea with a fixed height and a scrollbar. `autosize` also turns off the manual resize handle (`resize: none`).
+
+**Migrating from the npm package [`autosize`](https://www.npmjs.com/package/autosize):**
+
+1. Remove the `autosize()` / `autosize.update()` / `autosize.destroy()` calls and any wrapper directive around them. Nothing needs to be updated or cleaned up any more.
+2. Add `autosize` to the `<textarea puibeInput>`.
+3. Replace a `rows` attribute that served as the minimum height with `minRows`, and a CSS `max-height` with `maxRows`. With `field-sizing: content` the browser ignores `rows`.
+4. Remove the package: `npm uninstall autosize @types/autosize`.
 
 ### Data Display Components
 
