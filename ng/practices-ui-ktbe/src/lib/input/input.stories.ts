@@ -25,6 +25,9 @@ type Args = {
     readonly?: boolean;
     useSmallTextForReadonlyLabel?: boolean;
     readonlyEmptyValuePlaceholder?: string;
+    autosize?: boolean;
+    minRows?: number;
+    maxRows?: number;
 };
 
 const SVNrFormatter = (input: string): string => {
@@ -70,6 +73,9 @@ const meta: Meta<Args> = {
         readonly: { type: 'boolean', defaultValue: false },
         useSmallTextForReadonlyLabel: { type: 'boolean', defaultValue: false },
         readonlyEmptyValuePlaceholder: { type: 'string' },
+        autosize: { type: 'boolean', defaultValue: false },
+        minRows: { type: 'number' },
+        maxRows: { type: 'number' },
     },
     decorators: [
         moduleMetadata({
@@ -112,6 +118,7 @@ const meta: Meta<Args> = {
                 [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [puibeReadonly]="readonly" class="w-1/2" [formGroup]="formGroup">
                 <label puibeLabel [alwaysVisible]="${args.labelAlwaysVisible}">${args.labelText}</label>
                 <textarea puibeInput
+                    ${args.autosize ? 'puibeAutosize [minRows]="minRows" [maxRows]="maxRows"' : ''}
                     ${args.placeholder ? `[placeholder]="placeholder"` : ''}
                     formControlName="value">
                 </textarea>
@@ -337,6 +344,55 @@ export const ReadonlyTextareaWithCustomEmptyPlaceholder: Story = {
         inputType: 'textarea',
         readonly: true,
         readonlyEmptyValuePlaceholder: 'Custom Value',
+    },
+};
+
+const MULTILINE_VALUE =
+    'Erste Zeile\nZweite Zeile\nDritte Zeile, die etwas länger ist, damit sie bei schmalen Feldern umbricht und die Höhe mitwächst.';
+
+export const AutosizeTextarea: Story = {
+    name: 'Textarea - autosize',
+    args: {
+        labelText: 'Text-Area mit Autosize',
+        value: MULTILINE_VALUE,
+        inputType: 'textarea',
+        autosize: true,
+    },
+};
+
+export const AutosizeTextareaWithMinAndMaxRows: Story = {
+    name: 'Textarea - autosize with minRows / maxRows',
+    args: {
+        labelText: 'Text-Area mit Autosize (minRows 3, maxRows 6)',
+        value: 'Kurzer Text',
+        inputType: 'textarea',
+        autosize: true,
+        minRows: 3,
+        maxRows: 6,
+    },
+};
+
+// More lines than maxRows: the textarea stops at three rows plus padding and scrolls. As in any scrolling textarea, the
+// next line shows in the bottom padding.
+export const AutosizeTextareaAboveMaxRows: Story = {
+    name: 'Textarea - autosize above maxRows',
+    args: {
+        labelText: 'Text-Area mit Autosize (maxRows 3)',
+        value: 'Zeile 1\nZeile 2\nZeile 3\nZeile 4\nZeile 5\nZeile 6',
+        inputType: 'textarea',
+        autosize: true,
+        maxRows: 3,
+    },
+};
+
+export const ReadonlyAutosizeTextarea: Story = {
+    name: 'Textarea - autosize readonly',
+    args: {
+        labelText: 'Text-Area mit Autosize',
+        value: MULTILINE_VALUE,
+        inputType: 'textarea',
+        autosize: true,
+        readonly: true,
     },
 };
 
