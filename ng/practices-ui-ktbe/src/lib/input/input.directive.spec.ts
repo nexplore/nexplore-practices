@@ -6,7 +6,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { FormFieldService } from '../form-field/form-field.service';
 import { PuibeInputDirective } from './input.directive';
 
-// line-height 20px, padding-top/bottom 10px, border-top/bottom 1px: one row adds 20px to 22px of padding and border.
+// padding-top/bottom 10px and border-top/bottom 1px: a row limit is calc(<rows>lh + 22px).
 const TEXTAREA_STYLE = 'box-sizing: border-box; line-height: 20px; padding: 10px; border: 1px solid';
 
 @Component({
@@ -166,8 +166,8 @@ describe('PuibeInputDirective autosize', () => {
     it('should limit the height to minRows and maxRows, including padding and border', async () => {
         const { textarea } = await setup({ autosize: true, minRows: 2, maxRows: 4 });
 
-        expect(textarea.style.minHeight).toBe('62px');
-        expect(textarea.style.maxHeight).toBe('102px');
+        expect(textarea.style.minHeight).toBe('calc(2lh + 22px)');
+        expect(textarea.style.maxHeight).toBe('calc(4lh + 22px)');
     });
 
     it('should follow changes of the inputs', async () => {
@@ -176,7 +176,7 @@ describe('PuibeInputDirective autosize', () => {
         host.maxRows.set(5);
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(textarea.style.maxHeight).toBe('122px');
+        expect(textarea.style.maxHeight).toBe('calc(5lh + 22px)');
 
         host.autosize.set(false);
         fixture.detectChanges();
@@ -193,7 +193,7 @@ describe('PuibeInputDirective autosize', () => {
         const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
 
         expect(textarea.classList).toContain('field-sizing-content');
-        expect(textarea.style.maxHeight).toBe('82px');
+        expect(textarea.style.maxHeight).toBe('calc(3lh + 22px)');
     });
 
     it('should compute the row limits once a textarea that was not in the DOM is inserted', async () => {
@@ -213,8 +213,8 @@ describe('PuibeInputDirective autosize', () => {
         await fixture.whenStable();
 
         expect(textarea.isConnected).toBe(true);
-        expect(textarea.style.minHeight).toBe('62px');
-        expect(textarea.style.maxHeight).toBe('102px');
+        expect(textarea.style.minHeight).toBe('calc(2lh + 22px)');
+        expect(textarea.style.maxHeight).toBe('calc(4lh + 22px)');
     });
 
     it('should keep a min-height and max-height set by the consumer', async () => {
@@ -241,18 +241,43 @@ describe('PuibeInputDirective autosize', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
-        expect(textarea.style.maxHeight).toBe('82px');
+        expect(textarea.style.maxHeight).toBe('calc(3lh + 22px)');
 
         host.maxRows.set(4);
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(textarea.style.maxHeight).toBe('102px');
+        expect(textarea.style.maxHeight).toBe('calc(4lh + 22px)');
 
         host.maxRows.set(undefined);
         fixture.detectChanges();
         await fixture.whenStable();
         expect(textarea.style.maxHeight).toBe('300px');
         expect(textarea.style.minHeight).toBe('50px');
+    });
+
+    it('should lower a larger default min-height to maxRows and restore it afterwards', async () => {
+        const fixture = TestBed.createComponent(TestTextareaOwnLimitsHostComponent);
+        const host = fixture.componentInstance;
+        // One row is 20px + 22px = 42px, below the min-height of 50px.
+        host.maxRows.set(1);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+        expect(textarea.style.minHeight).toBe('min(50px, calc(1lh + 22px))');
+        expect(textarea.style.maxHeight).toBe('calc(1lh + 22px)');
+
+        // Three rows are 82px: the min-height of 50px does not get in the way.
+        host.maxRows.set(3);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(textarea.style.minHeight).toBe('50px');
+    });
+
+    it('should not let minRows exceed maxRows', async () => {
+        const { textarea } = await setup({ autosize: true, minRows: 5, maxRows: 3 });
+
+        expect(textarea.style.minHeight).toBe('calc(3lh + 22px)');
+        expect(textarea.style.maxHeight).toBe('calc(3lh + 22px)');
     });
 
     it('should leave a max-height alone that someone else changed in the meantime', async () => {

@@ -39,19 +39,39 @@ function toOptionalRows(value: unknown): number | undefined {
     return Number.isFinite(rows) && rows > 0 ? rows : undefined;
 }
 
-/** The height of `rows` lines of text, including the vertical padding and border of a border-box element. */
+/**
+ * The height of `rows` lines of text, including the vertical padding and border of a border-box element.
+ * The rows use the `lh` unit, so the browser follows later changes of the font size or line height.
+ */
 function heightForRows(element: HTMLElement, rows: number): string {
+    const paddingAndBorder = verticalPaddingAndBorder(element);
+    return paddingAndBorder === undefined ? `${rows}lh` : `calc(${rows}lh + ${paddingAndBorder}px)`;
+}
+
+/** The current height of `rows` lines of text in pixels, as heightForRows computes it. */
+function heightForRowsInPixels(element: HTMLElement, rows: number): number {
     const computed = getComputedStyle(element);
     const lineHeight = parseFloat(computed.lineHeight) || (parseFloat(computed.fontSize) || 16) * 1.2;
-    let height = rows * lineHeight;
-    if (computed.boxSizing !== 'content-box') {
-        height +=
-            (parseFloat(computed.paddingTop) || 0) +
-            (parseFloat(computed.paddingBottom) || 0) +
-            (parseFloat(computed.borderTopWidth) || 0) +
-            (parseFloat(computed.borderBottomWidth) || 0);
+    return rows * lineHeight + (verticalPaddingAndBorder(element) ?? 0);
+}
+
+/** The vertical padding and border in pixels, or undefined for a content-box element, whose height excludes them. */
+function verticalPaddingAndBorder(element: HTMLElement): number | undefined {
+    const computed = getComputedStyle(element);
+    if (computed.boxSizing === 'content-box') {
+        return undefined;
     }
-    return `${height}px`;
+    return (
+        (parseFloat(computed.paddingTop) || 0) +
+        (parseFloat(computed.paddingBottom) || 0) +
+        (parseFloat(computed.borderTopWidth) || 0) +
+        (parseFloat(computed.borderBottomWidth) || 0)
+    );
+}
+
+/** Whether a computed min-height limits the height at all. */
+function isMinHeightLimit(value: string): boolean {
+    return !!value && value !== 'auto' && parseFloat(value) !== 0;
 }
 
 @Directive({
@@ -145,8 +165,38 @@ export class PuibeInputDirective implements OnInit {
             return;
         }
 
-        this._setHeightLimit('minHeight', autosize && minRows ? heightForRows(element, minRows) : '');
-        this._setHeightLimit('maxHeight', autosize && maxRows ? heightForRows(element, maxRows) : '');
+        const maxHeight = autosize && maxRows ? heightForRows(element, maxRows) : '';
+        let minHeight = autosize && minRows ? heightForRows(element, minRows) : '';
+        // min-height wins over max-height: neither a larger minRows nor a default min-height (e.g. min-h-20) may keep
+        // the textarea taller than maxRows.
+        if (maxHeight && minHeight && minRows && maxRows && minRows > maxRows) {
+            minHeight = maxHeight;
+        } else if (maxHeight && maxRows && !minHeight) {
+            const defaultMinHeight = this._minHeightWithoutOwnLimit();
+            if (
+                isMinHeightLimit(defaultMinHeight) &&
+                parseFloat(defaultMinHeight) > heightForRowsInPixels(element, maxRows)
+            ) {
+                minHeight = `min(${defaultMinHeight}, ${maxHeight})`;
+            }
+        }
+
+        this._setHeightLimit('minHeight', minHeight);
+        this._setHeightLimit('maxHeight', maxHeight);
+    }
+
+    /** The computed min-height from the CSS classes and the consumer, without the one set by the directive. */
+    private _minHeightWithoutOwnLimit(): string {
+        const element = this._elementRef.nativeElement;
+        const limit = this._heightLimits.minHeight;
+        if (!limit.applied || element.style.minHeight !== limit.applied) {
+            return getComputedStyle(element).minHeight;
+        }
+
+        element.style.minHeight = limit.previous;
+        const minHeight = getComputedStyle(element).minHeight;
+        element.style.minHeight = limit.applied;
+        return minHeight;
     }
 
     /**
