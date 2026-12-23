@@ -118,7 +118,7 @@ const meta: Meta<Args> = {
                 [useSmallTextForReadonlyLabel]="useSmallTextForReadonlyLabel" [puibeReadonly]="readonly" class="w-1/2" [formGroup]="formGroup">
                 <label puibeLabel [alwaysVisible]="${args.labelAlwaysVisible}">${args.labelText}</label>
                 <textarea puibeInput
-                    ${args.autosize ? 'autosize [minRows]="minRows" [maxRows]="maxRows"' : ''}
+                    ${args.autosize ? 'puibeAutosize [minRows]="minRows" [maxRows]="maxRows"' : ''}
                     ${args.placeholder ? `[placeholder]="placeholder"` : ''}
                     formControlName="value">
                 </textarea>

@@ -16,7 +16,7 @@ const TEXTAREA_STYLE = 'box-sizing: border-box; line-height: 20px; padding: 10px
     template: `
         <textarea
             puibeInput
-            [autosize]="autosize()"
+            [puibeAutosize]="autosize()"
             [minRows]="minRows()"
             [maxRows]="maxRows()"
             [formControl]="control"
@@ -35,7 +35,13 @@ class TestTextareaHostComponent {
     standalone: true,
     imports: [PuibeInputDirective, ReactiveFormsModule],
     providers: [FormFieldService, DecimalPipe],
-    template: `<textarea puibeInput autosize maxRows="3" [formControl]="control" style="${TEXTAREA_STYLE}"></textarea>`,
+    template: `<textarea
+        puibeInput
+        puibeAutosize
+        maxRows="3"
+        [formControl]="control"
+        style="${TEXTAREA_STYLE}"
+    ></textarea>`,
 })
 class TestTextareaAttributeHostComponent {
     control = new FormControl('');
@@ -48,7 +54,7 @@ class TestTextareaAttributeHostComponent {
     template: `
         <textarea
             puibeInput
-            [autosize]="autosize()"
+            [puibeAutosize]="autosize()"
             [maxRows]="maxRows()"
             [formControl]="control"
             style="${TEXTAREA_STYLE}; min-height: 50px; max-height: 300px"
@@ -84,7 +90,7 @@ class TestToggleComponent {
             <textarea
                 #textarea
                 puibeInput
-                autosize
+                puibeAutosize
                 minRows="2"
                 maxRows="4"
                 [formControl]="control"
@@ -103,9 +109,20 @@ class TestProjectedTextareaHostComponent {
     standalone: true,
     imports: [PuibeInputDirective, ReactiveFormsModule],
     providers: [FormFieldService, DecimalPipe],
-    template: `<input puibeInput type="text" autosize maxRows="3" [formControl]="control" />`,
+    template: `<input puibeInput type="text" puibeAutosize maxRows="3" [formControl]="control" />`,
 })
 class TestInputHostComponent {
+    control = new FormControl('');
+}
+
+/** A textarea with the attributes of another autosize directive, e.g. ngx-autosize. */
+@Component({
+    standalone: true,
+    imports: [PuibeInputDirective, ReactiveFormsModule],
+    providers: [FormFieldService, DecimalPipe],
+    template: `<textarea puibeInput autosize maxRows="3" [formControl]="control" style="${TEXTAREA_STYLE}"></textarea>`,
+})
+class TestForeignAutosizeHostComponent {
     control = new FormControl('');
 }
 
@@ -137,11 +154,11 @@ describe('PuibeInputDirective autosize', () => {
         expect(textarea.style.maxHeight).toBe('');
     });
 
-    it('should size the textarea to its content with autosize', async () => {
+    it('should size the textarea to its content with puibeAutosize', async () => {
         const { textarea } = await setup({ autosize: true });
 
         expect(textarea.classList).toContain('field-sizing-content');
-        expect(textarea.classList).toContain('resize-none');
+        expect(textarea.classList).toContain('supports-[field-sizing:content]:resize-none');
         expect(textarea.style.minHeight).toBe('');
         expect(textarea.style.maxHeight).toBe('');
     });
@@ -165,11 +182,11 @@ describe('PuibeInputDirective autosize', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         expect(textarea.classList).not.toContain('field-sizing-content');
-        expect(textarea.classList).not.toContain('resize-none');
+        expect(textarea.classList).not.toContain('supports-[field-sizing:content]:resize-none');
         expect(textarea.style.maxHeight).toBe('');
     });
 
-    it('should accept autosize and the row limits as plain attributes', async () => {
+    it('should accept puibeAutosize and the row limits as plain attributes', async () => {
         const fixture = TestBed.createComponent(TestTextareaAttributeHostComponent);
         fixture.detectChanges();
         await fixture.whenStable();
@@ -217,7 +234,7 @@ describe('PuibeInputDirective autosize', () => {
         expect(textarea.style.maxHeight).toBe('300px');
     });
 
-    it('should remove only the max-height it set itself', async () => {
+    it('should restore the max-height of the consumer when maxRows is removed', async () => {
         const fixture = TestBed.createComponent(TestTextareaOwnLimitsHostComponent);
         const host = fixture.componentInstance;
         host.maxRows.set(3);
@@ -226,14 +243,45 @@ describe('PuibeInputDirective autosize', () => {
         const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
         expect(textarea.style.maxHeight).toBe('82px');
 
+        host.maxRows.set(4);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(textarea.style.maxHeight).toBe('102px');
+
         host.maxRows.set(undefined);
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(textarea.style.maxHeight).toBe('');
+        expect(textarea.style.maxHeight).toBe('300px');
         expect(textarea.style.minHeight).toBe('50px');
     });
 
-    it('should ignore autosize on an input element', async () => {
+    it('should leave a max-height alone that someone else changed in the meantime', async () => {
+        const fixture = TestBed.createComponent(TestTextareaOwnLimitsHostComponent);
+        const host = fixture.componentInstance;
+        host.maxRows.set(3);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+
+        textarea.style.maxHeight = '200px';
+        host.autosize.set(false);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(textarea.style.maxHeight).toBe('200px');
+    });
+
+    it('should not react to a plain autosize attribute, e.g. of another autosize directive', async () => {
+        const fixture = TestBed.createComponent(TestForeignAutosizeHostComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+
+        expect(textarea.classList).not.toContain('field-sizing-content');
+        expect(textarea.style.maxHeight).toBe('');
+    });
+
+    it('should ignore puibeAutosize on an input element', async () => {
         const fixture = TestBed.createComponent(TestInputHostComponent);
         fixture.detectChanges();
         await fixture.whenStable();

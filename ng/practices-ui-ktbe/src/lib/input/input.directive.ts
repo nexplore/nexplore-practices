@@ -26,7 +26,13 @@ const textAreaClassNames = 'py-ktbe-4.5 min-h-20';
 const validClassNames =
     'border-black placeholder-shown:border-dark-gray placeholder-shown:border-l placeholder-shown:pl-ktbe-7.5';
 const invalidClassNames = 'border-red placeholder-shown:border-l-ktbe-6 placeholder-shown:pl-6';
-const autosizeClassNames = 'field-sizing-content resize-none';
+// Only where field-sizing works: without it the textarea keeps a fixed height and needs its resize handle.
+// h-0 while the placeholder is shown: an empty textarea gets its min-height, the (label as) placeholder text does not
+// size it, so it keeps its height when puibe-form-field swaps the placeholder on focus.
+const autosizeClassNames =
+    'field-sizing-content supports-[field-sizing:content]:resize-none supports-[field-sizing:content]:placeholder-shown:h-0';
+
+type HeightLimitProperty = 'minHeight' | 'maxHeight';
 
 function toOptionalRows(value: unknown): number | undefined {
     const rows = numberAttribute(value, NaN);
@@ -85,12 +91,12 @@ export class PuibeInputDirective implements OnInit {
      * Textareas only: grows and shrinks the textarea with its content, using CSS `field-sizing: content`.
      * Browsers without `field-sizing` support show a textarea with a fixed height and a scrollbar.
      */
-    public readonly autosize = input(false, { transform: booleanAttribute });
+    public readonly puibeAutosize = input(false, { transform: booleanAttribute });
 
-    /** With `autosize`: minimum height in rows. Without it the textarea keeps its default minimum height. */
+    /** With `puibeAutosize`: minimum height in rows. Without it the textarea keeps its default minimum height. */
     public readonly minRows = input<number | undefined, unknown>(undefined, { transform: toOptionalRows });
 
-    /** With `autosize`: maximum height in rows. Above it the textarea scrolls. */
+    /** With `puibeAutosize`: maximum height in rows. Above it the textarea scrolls. */
     public readonly maxRows = input<number | undefined, unknown>(undefined, { transform: toOptionalRows });
 
     @HostBinding('class')
@@ -98,8 +104,11 @@ export class PuibeInputDirective implements OnInit {
 
     private _autosizeApplied = false;
     private _rowLimitsPending = false;
-    private _appliedMinHeight = '';
-    private _appliedMaxHeight = '';
+    /** The height limits set by the directive, and the inline values they replaced. */
+    private readonly _heightLimits: Record<HeightLimitProperty, { applied: string; previous: string }> = {
+        minHeight: { applied: '', previous: '' },
+        maxHeight: { applied: '', previous: '' },
+    };
 
     constructor(
         private _elementRef: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
@@ -109,13 +118,13 @@ export class PuibeInputDirective implements OnInit {
     ) {
         if (_elementRef.nativeElement instanceof HTMLTextAreaElement) {
             // After rendering, because the row heights need the computed line height, padding and border.
-            afterRenderEffect(() => this._applyAutosize(this.autosize(), this.minRows(), this.maxRows()));
+            afterRenderEffect(() => this._applyAutosize(this.puibeAutosize(), this.minRows(), this.maxRows()));
 
             // A textarea that is not in the DOM yet (e.g. in a readonly puibe-form-field) has no computed style:
             // compute the row heights at the first render after it was inserted.
             afterEveryRender(() => {
                 if (this._rowLimitsPending) {
-                    this._applyAutosize(this.autosize(), this.minRows(), this.maxRows());
+                    this._applyAutosize(this.puibeAutosize(), this.minRows(), this.maxRows());
                 }
             });
         }
@@ -136,27 +145,31 @@ export class PuibeInputDirective implements OnInit {
             return;
         }
 
-        this._appliedMinHeight = this._setOwnHeightLimit(
-            'minHeight',
-            autosize && minRows ? heightForRows(element, minRows) : '',
-            this._appliedMinHeight
-        );
-        this._appliedMaxHeight = this._setOwnHeightLimit(
-            'maxHeight',
-            autosize && maxRows ? heightForRows(element, maxRows) : '',
-            this._appliedMaxHeight
-        );
+        this._setHeightLimit('minHeight', autosize && minRows ? heightForRows(element, minRows) : '');
+        this._setHeightLimit('maxHeight', autosize && maxRows ? heightForRows(element, maxRows) : '');
     }
 
-    /** Sets a height limit, or removes the one set before. Leaves a limit set by someone else alone. */
-    private _setOwnHeightLimit(property: 'minHeight' | 'maxHeight', value: string, applied: string): string {
+    /**
+     * Sets a height limit, or removes the one set before and restores the inline value it replaced.
+     * Leaves a limit alone that someone else changed in the meantime.
+     */
+    private _setHeightLimit(property: HeightLimitProperty, value: string) {
         const style = this._elementRef.nativeElement.style;
+        const limit = this._heightLimits[property];
         if (value) {
+            if (!limit.applied || style[property] !== limit.applied) {
+                limit.previous = style[property];
+            }
             style[property] = value;
-        } else if (applied && style[property] === applied) {
-            style[property] = '';
+            // Compare later with the value as the browser serializes it (e.g. rounded), not with the string set here.
+            limit.applied = style[property];
+        } else if (limit.applied) {
+            if (style[property] === limit.applied) {
+                style[property] = limit.previous;
+            }
+            limit.applied = '';
+            limit.previous = '';
         }
-        return value;
     }
 
     ngOnInit() {
