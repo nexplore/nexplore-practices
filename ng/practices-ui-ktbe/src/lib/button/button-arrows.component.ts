@@ -40,6 +40,7 @@ export class PuibeButtonArrowsComponent implements OnInit, OnDestroy {
     ) {}
 
     public ngOnInit() {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the subject is completed in ngOnDestroy
         this._variantSubject.subscribe((variant) =>
             setHostClassNames(
                 {

@@ -19,7 +19,7 @@ interface Row {
 function createViewSource(columns: TableColumnItem<Row>[] | null) {
     const viewSource = new TableViewSource<Row>({ columns: columns ?? [] }, () => of({ data: [], total: 0 }));
     if (columns === null) {
-        viewSource.columns = null!;
+        viewSource.columns = null;
     }
     return viewSource;
 }

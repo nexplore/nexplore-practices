@@ -177,7 +177,7 @@ export class PuibeActionDialogService {
         if (actionConfig.command) {
             dialogRef.componentInstance.command = actionConfig.command;
         } else {
-            dialogRef.componentInstance.command = ((action: TAction) => action) as any;
+            dialogRef.componentInstance.command = (action: TAction) => action;
         }
 
         if (actionConfig.hideCloseButton !== undefined) {
@@ -231,10 +231,11 @@ export class PuibeActionDialogService {
 
         const closeAction = dialogRef.componentInstance.actions?.find((a) => a?.representsDialogClose);
         if (closeAction) {
+            // eslint-disable-next-line rxjs/no-ignored-subscription -- DialogRef.closed completes when the dialog is closed
             dialogRef.closed.subscribe(() => {
                 // Cancel all running commands
                 allCommands.forEach((cmd) => {
-                    if (cmd !== (closeAction.command as any) && cmd.busy) {
+                    if (cmd !== (closeAction.command as unknown) && cmd.busy) {
                         cmd.cancel();
                     }
                 });

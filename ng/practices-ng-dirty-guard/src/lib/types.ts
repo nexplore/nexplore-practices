@@ -2,6 +2,7 @@ import type { ActivatedRouteSnapshot, MaybeAsync, RouterStateSnapshot } from '@a
 import type { Observable } from 'rxjs';
 import type { DirtyGuardSupportedComponent } from './services/types-internal';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of a type parameter, see #161
 export interface PuiDirtyGuardEvent<TService = any> {
     type:
         | 'enabled'

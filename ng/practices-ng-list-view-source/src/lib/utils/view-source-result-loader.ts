@@ -12,6 +12,7 @@ type QueryResult<TData> = TData[] | null | undefined;
  * Lets the other list view sources of the same command recognize its result, so they don't trigger each other endlessly.
  */
 const listViewSourceRuns = new WeakMap<
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- keys are commands of every type, AbstractCommand is invariant in its type parameters
     AbstractCommand<any, any>,
     { owner: object; filter: unknown; running: boolean }
 >();
@@ -207,6 +208,7 @@ function triggerAndWatch<TArgs, TResult>(
  * Reloads the list view source when the command produces a result,
  * unless the result belongs to another list view source of the command that loaded it for another filter.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- must accept commands of every type, AbstractCommand is invariant in its type parameters
 export function reloadOnNewResults<TCommand extends AbstractCommand<any, any>>(
     currentCommand: () => TCommand | undefined,
     reload: () => void,

@@ -9,8 +9,10 @@ import {
     OnInit,
     Optional,
     Self,
+    SimpleChange,
+    SimpleChanges,
 } from '@angular/core';
-import { SIGNAL, signalSetFn } from '@angular/core/primitives/signals';
+import { SIGNAL, SignalNode, signalSetFn } from '@angular/core/primitives/signals';
 import { DestroyService, StatusProgressOptions, StatusService } from '@nexplore/practices-ui';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { outputToObservable } from '@angular/core/rxjs-interop';
@@ -30,13 +32,16 @@ import { FormFieldService } from '../form-field/form-field.service';
 import { SelectViewSource } from './select-view-source';
 import { PuibeSelectDirective } from './select.directive';
 
+/** A property of the ng-select component: a plain value, a signal or a writable (model/input) signal. */
+type NgSelectComponentProp = { set?: unknown; [SIGNAL]?: SignalNode<unknown> } | null | undefined;
+
 @Directive({
     standalone: true,
     selector: 'ng-select[puibeSelectViewSource]',
     providers: [DestroyService],
 })
 export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterViewInit {
-    private _selectViewSourceSubject = new BehaviorSubject<SelectViewSource<any>>(null);
+    private _selectViewSourceSubject = new BehaviorSubject<SelectViewSource<Record<string, unknown>>>(null);
     private _selectViewSource$ = this._selectViewSourceSubject.pipe(filter((s) => s != null));
     private _busy$ = this._selectViewSource$.pipe(switchMap((viewSource) => viewSource.busy$));
     private _data$ = this._selectViewSource$.pipe(switchMap((viewSource) => viewSource.pageData$));
@@ -49,10 +54,12 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
     @Input('puibeSelectViewSource')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public set selectViewSource(value: SelectViewSource<any>) {
         this._selectViewSourceSubject.next(this._statusService.registerListViewSource(value, this.statusOptions));
     }
-    public get selectViewSource() {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
+    public get selectViewSource(): SelectViewSource<any> {
         return this._selectViewSourceSubject.value;
     }
 
@@ -95,7 +102,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
         private _statusService: StatusService
     ) {
         // This is a dangerous hack because it relies on the internals of ng-select. Prevents ng-select from trying to override items from ng-options
-        (this._ngSelectComponent as any)['_itemsAreUsed'] = true;
+        (this._ngSelectComponent as unknown as Record<string, unknown>)['_itemsAreUsed'] = true;
 
         this._writeComponentProp('items', []);
     }
@@ -208,23 +215,26 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
 
     // Applies the items to the ng-select synchronously (relies on the internals of ng-select, see the subscription of `_data$`)
     private _applyItemsToNgSelect(items: unknown, firstChange: boolean) {
-        this._ngSelectComponent.ngOnChanges({ items: { currentValue: items, firstChange } } as any);
+        // Only the values ng-select reads, not a full SimpleChange
+        const changes: Record<string, Partial<SimpleChange>> = { items: { currentValue: items, firstChange } };
+        this._ngSelectComponent.ngOnChanges(changes as SimpleChanges);
         this._changeDetectorRef.markForCheck();
     }
 
     // Helper to read a property from the ng-select component that may be a plain value or a signal/function
-    private _readComponentProp<T = any>(prop: string): T {
-        const p = (this._ngSelectComponent as any)[prop];
+    private _readComponentProp<T = unknown>(prop: string): T {
+        const p = (this._ngSelectComponent as unknown as Record<string, unknown>)[prop];
         if (typeof p === 'function') {
             return p();
         }
 
-        return p;
+        return p as T;
     }
 
     // Helper to write a property to the ng-select component that may accept direct assignment or a signal `.set()` method
-    private _writeComponentProp(prop: string, value: any): void {
-        const p = (this._ngSelectComponent as any)[prop];
+    private _writeComponentProp(prop: string, value: unknown): void {
+        const component = this._ngSelectComponent as unknown as Record<string, unknown>;
+        const p = component[prop] as NgSelectComponentProp;
         if (p != null && typeof p.set === 'function') {
             p.set(value);
             return;
@@ -236,7 +246,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
             return;
         }
 
-        (this._ngSelectComponent as any)[prop] = value;
+        component[prop] = value;
     }
 
     /** Filters with an empty term again, when ng-select dropped the term the view source is filtered with. */
@@ -248,7 +258,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
     }
 
     private setSearchMode(searchable: boolean, localSearch: boolean) {
-        const currentTypeahead = this._readComponentProp<any>('typeahead');
+        const currentTypeahead = this._readComponentProp<unknown>('typeahead');
         if (searchable && !localSearch && !currentTypeahead) {
             this._writeComponentProp('typeahead', this._searchInputSubject);
         } else if (currentTypeahead === this._searchInputSubject) {

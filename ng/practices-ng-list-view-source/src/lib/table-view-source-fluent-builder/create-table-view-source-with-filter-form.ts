@@ -83,11 +83,15 @@ export function createTableViewSourceWithFilterForm<
         getDefaultQueryParams(config as HasTypedQueryParams<TFilter, TOrdering>)
     );
 
-    extendWithFilterForm.call(tableViewSource, config as any);
+    (extendWithFilterForm<typeof tableViewSource, TForm>).call(
+        tableViewSource,
+        config as AdditionalConfig<TypedFormGroupOrUntyped<typeof tableViewSource> | TForm>
+    );
 
     return tableViewSource;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of the partial config, `Record<string, unknown>` would reject interfaces, see #161
 export function createTypedWithFilterFormFactory<TData, TPartialConfig extends Record<string, any> = {}>(
     partialConfig?: TPartialConfig
 ) {
@@ -99,26 +103,33 @@ export function createTypedWithFilterFormFactory<TData, TPartialConfig extends R
     >(
         config: AdditionalConfig<TForm> &
             TypedTableViewSourceConfigPartial<TData, TResult, TFilter, TOrdering, TPartialConfig>
-    ): TableViewSourceWithSignals<TData, TFilter> & Extensions =>
-        createTableViewSourceWithFilterForm({
-            ...partialConfig,
-            ...config,
-        } as any);
+    ): TableViewSourceWithSignals<TData, TFilter> & Extensions => {
+        const fullConfig = { ...partialConfig, ...config };
+        return createTableViewSourceWithFilterForm(
+            fullConfig as unknown as AdditionalConfig<TForm> &
+                TypedTableViewSourceConfig<TData, TResult, TFilter, TOrdering>
+        );
+    };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: part of the withFilterForm extension signature, matches table view sources of every type, see #161
 type TypedFormGroupOrUntyped<TTableViewSource extends TableViewSource<any, any>> =
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: part of the withFilterForm extension signature, matches table view sources of every type, see #161
     TTableViewSource extends TableViewSource<any, infer TFilter>
-        ? TFilter extends Record<string, any>
+        ? // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: part of the withFilterForm extension signature, `Record<string, unknown>` would reject interfaces, see #161
+          TFilter extends Record<string, any>
             ? TypedFormGroup<TFilter>
             : UntypedFormGroup
         : UntypedFormGroup;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: part of the withFilterForm extension signature, matches table view sources of every type, see #161
 type ExtendWithFilterFormConfig<TTableViewSource extends TableViewSource<any, any>, TForm extends FormGroup> =
     | AdditionalConfig<TypedFormGroupOrUntyped<TTableViewSource> | TForm>
     | ValueOrSignal<TypedFormGroupOrUntyped<TTableViewSource> | TForm>;
 
 /* @internal */
 export function extendWithFilterForm<
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of the withFilterForm extension, matches table view sources of every type, see #161
     TTableViewSource extends TableViewSource<any, FormGroupValues<TForm> | any>,
     TForm extends FormGroup,
 >(this: TTableViewSource, config: ExtendWithFilterFormConfig<TTableViewSource, TForm>): TTableViewSource {
@@ -168,6 +179,7 @@ export function extendWithFilterForm<
                             hasChanged,
                             currentQueryParams,
                         });
+                        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- take is set by the default query params; an explicit undefined is passed on unchanged as before
                         this.page(0, currentQueryParams.take!); // Reset page when filtering, TODO: Should this be done in implementation class?
                     }
                 });

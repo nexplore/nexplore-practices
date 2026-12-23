@@ -11,6 +11,7 @@ import { PuibeLegacyClickCommandDirective } from './legacy-click-command.directi
 
 type StatusProgressOptionsKeys = Array<keyof StatusProgressOptions>;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: emitted with the option input types of the exported directive, see #161
 type ExtractArgs<TCommandInput> = TCommandInput extends CombinedCommandInput<infer TArgs, any> ? TArgs : never;
 
 type CombinedCommandOptions<TCommandInput> =

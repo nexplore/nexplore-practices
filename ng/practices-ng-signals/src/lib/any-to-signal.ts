@@ -18,6 +18,6 @@ export function anyToSignal<T, TDefault = undefined>(
     return isSignal(source)
         ? source
         : isObservable(source)
-          ? toSignal(source, { initialValue: options?.defaultValue as any })
+          ? toSignal<T | TDefault, TDefault>(source, { initialValue: options?.defaultValue as TDefault })
           : computed(() => source);
 }

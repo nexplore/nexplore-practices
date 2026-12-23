@@ -1,6 +1,8 @@
 import { computed, effect, isSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { AsyncValidatorFn, ValidationErrors } from '@angular/forms';
 import { Validators } from '@angular/forms';
+import type { Observable } from 'rxjs';
 import { firstValueFrom, of } from 'rxjs';
 import { createExtendedFormGroup } from './extensions';
 
@@ -96,7 +98,9 @@ describe('formGroup', () => {
             formGroup.reset();
             expect(control.value).toEqual('');
             expect(control.asyncValidator).toBeDefined();
-            const asyncResult = await firstValueFrom((control.asyncValidator as any)(control));
+            const asyncResult = await firstValueFrom(
+                (control.asyncValidator as AsyncValidatorFn)(control) as Observable<ValidationErrors | null>
+            );
             expect(asyncResult).toEqual(null);
         });
     });

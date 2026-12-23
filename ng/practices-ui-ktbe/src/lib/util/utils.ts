@@ -145,6 +145,7 @@ export function splitArrayChunks<T>(array: T[], n: number): T[][] {
     return result;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported function, see #161
 export function isDefinedAndNotEmptyArray(value: any): boolean {
     if (
         value === undefined ||

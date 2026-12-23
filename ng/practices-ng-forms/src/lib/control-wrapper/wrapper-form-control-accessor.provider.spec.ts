@@ -1,6 +1,8 @@
+import type { Signal } from '@angular/core';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import type { INswagGeneratedType } from '../utils/form.types';
 import type { WrapperFormControlAccessor } from './wrapper-form-control-accessor.provider';
 import { provideWrappedFormControlAccessors } from './wrapper-form-control-accessor.provider';
 
@@ -20,7 +22,7 @@ class WrapperComponent implements WrapperFormControlAccessor {
     }
 
     public getValueAccessorEntityDtoSignalToAutoResetForm() {
-        return this.dto as any;
+        return this.dto as unknown as Signal<INswagGeneratedType | null>;
     }
 
     public writeValue(value: { name: string } | null) {

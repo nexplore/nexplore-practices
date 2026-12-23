@@ -43,6 +43,7 @@ export class PuibeBreadcrumbComponent implements OnInit {
     public hideCurrentlyActiveItem?: boolean;
 
     /* @internal For debugging and diagnostics only */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: diagnostics data of an exported component, see #161
     public data?: any;
 
     public get routerConfig() {

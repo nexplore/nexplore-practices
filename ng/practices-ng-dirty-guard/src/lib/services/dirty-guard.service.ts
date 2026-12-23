@@ -1,6 +1,13 @@
 import { Injectable, Injector, OnDestroy, Optional, runInInjectionContext, SkipSelf } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRouteSnapshot, GuardsCheckStart, NavigationEnd, Route, Router } from '@angular/router';
+import {
+    ActivatedRouteSnapshot,
+    GuardsCheckStart,
+    NavigationEnd,
+    Route,
+    Router,
+    RouterStateSnapshot,
+} from '@angular/router';
 import { firstValueFromMaybeAsync } from '@nexplore/practices-ng-common-util';
 import { trace } from '@nexplore/practices-ng-logging';
 import { filter, map, merge, Observable, startWith, take } from 'rxjs';
@@ -202,7 +209,7 @@ export class PuiDirtyGuardService implements OnDestroy {
         this._removeGuardsHandler = () => {};
     }
 
-    private _registerGuard(canDeactivateGuards: any[]) {
+    private _registerGuard(canDeactivateGuards: NonNullable<Route['canDeactivate']>) {
         PuiDirtyGuardService._registeredDirtyGuards.add(this.dirtyGuardHandler);
         canDeactivateGuards.push(this.dirtyGuardHandler);
 
@@ -233,9 +240,9 @@ export class PuiDirtyGuardService implements OnDestroy {
                         const result = await firstValueFromMaybeAsync(
                             this.dirtyGuardHandler(
                                 state.component,
-                                null as any, // Our dirty guard handler does not use these params
-                                null as any,
-                                null as any
+                                null as unknown as ActivatedRouteSnapshot, // Our dirty guard handler does not use these params
+                                null as unknown as RouterStateSnapshot,
+                                null as unknown as RouterStateSnapshot
                             )
                         );
 

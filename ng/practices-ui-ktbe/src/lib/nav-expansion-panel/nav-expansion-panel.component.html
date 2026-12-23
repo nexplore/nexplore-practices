@@ -17,6 +17,7 @@
         <ul class="m-0 list-none">
             @for (navHeading of navigationHeadings; track navHeading; let i = $index) {
                 <li [attr.aria-selected]="activeIndex === i">
+                    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- not focusable without href, so keyboard users cannot use these links; making them focusable would add a focus ring (accessibility gap, see #162) -->
                     <a
                         #navHeading
                         class="block p-4 pl-6 text-h5 font-light no-underline transition-colors duration-150 ease-in-out hover:text-black"

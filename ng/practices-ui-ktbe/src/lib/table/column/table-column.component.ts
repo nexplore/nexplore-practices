@@ -51,13 +51,14 @@ import { computedPipe, subscriptionEffect } from '@nexplore/practices-ng-signals
     imports: [NgClass, AsyncPipe, PuibeIconArrowComponent, PuibeIconSpinnerComponent, A11yModule],
     providers: [DestroyService],
 })
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: implemented interface of an exported component, see #161
 export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterViewInit {
     public readonly IconSize = IconSize;
 
-    private _column: TableColumnItem<any>;
+    private _column: TableColumnItem<unknown>;
     /** Whether `_column` was created by the getter of `field`, because no column object was bound (yet). */
     private _columnIsPlaceholder = false;
-    private readonly _columnChangeSubject = new BehaviorSubject<TableColumnItem<any> | undefined>(undefined);
+    private readonly _columnChangeSubject = new BehaviorSubject<TableColumnItem<unknown> | undefined>(undefined);
 
     @HostBinding('class')
     public className = ClassNames.TABLE_COLUMN;
@@ -70,6 +71,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     @ViewChild('contentWrapper', { static: false }) public content: ElementRef<HTMLElement>;
 
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public set field(value: TableColumnItem<any> | string | undefined) {
         if (typeof value === 'string') {
             this.fieldName = value;
@@ -92,6 +94,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public get field(): TableColumnItem<any> {
         if (!this._column) {
             this._column = {};
@@ -103,7 +106,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     @Input()
     public set fieldName(val: string | number | symbol) {
         if (typeof val === 'object') {
-            val = (val as TableColumnItem<any>).fieldName;
+            val = (val as TableColumnItem<unknown>).fieldName;
         }
 
         this._table?.patchColumn(this.field, { fieldName: val });
@@ -244,11 +247,11 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
      * A placeholder (column defined by `field="..."`) is merged into the column of the view source with the same
      * field name: its values (e.g. `sortable`) are read from there. A bound column object is read as before.
      */
-    private _ownOrResolvedColumn(resolvedColumn: TableColumnItem<any>): TableColumnItem<any> {
+    private _ownOrResolvedColumn(resolvedColumn: TableColumnItem<unknown>): TableColumnItem<unknown> {
         return this._columnIsPlaceholder && resolvedColumn ? resolvedColumn : this._column;
     }
 
-    private _getTableColumnLabelSource(column: TableColumnItem<any> | undefined): {
+    private _getTableColumnLabelSource(column: TableColumnItem<unknown> | undefined): {
         text?: string;
         key?: string;
         params?: Record<string, unknown>;
@@ -262,12 +265,12 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
 
         const key = combineTranslationPrefixAndKey(
             this._table.columnTranslationPrefix ?? this._table.tableViewSource?.columnTranslationPrefix,
-            column?.fieldName as string
+            column?.fieldName
         );
-        return key ? { key } : { text: ownColumn?.fieldName as string };
+        return key ? { key } : { text: ownColumn?.fieldName };
     }
 
-    private _translateSortDirLabel(column: TableColumnItem<any>): string | null {
+    private _translateSortDirLabel(column: TableColumnItem<unknown>): string | null {
         if (column?.sortDir === undefined || column?.sortDir === null) {
             return null;
         }
@@ -275,6 +278,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         return this._translate.instant(sortDirToLabelKey(column.sortDir));
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred type of the public clickToSortLabel$, see #161
     private _translateClickToSortLabel(column: TableColumnItem<any>): any {
         return column?.sortable
             ? this._translate.instant('Practices.Labels_Table_ClickToSort', {

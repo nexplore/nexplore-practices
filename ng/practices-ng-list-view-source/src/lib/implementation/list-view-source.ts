@@ -22,10 +22,13 @@ import type {
 } from '../types';
 
 export class ListViewSource<TData> implements IListViewSource<TData> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected member of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected nonPartialDefaults: IQueryParams | IQueryParamsWithFilter<any>;
 
     protected busySubject = new BehaviorSubject<boolean>(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected member of an exported class, errors are untyped, see #161
     protected errorSubject = new BehaviorSubject<any>(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected member of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected queryParamsSubject = new BehaviorSubject<IQueryParams | IQueryParamsWithFilter<any>>({});
 
     protected pageDataSubject = new BehaviorSubject<TData[]>([]);
@@ -87,7 +90,7 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
         );
     }
 
-    private prefetchData(params: Partial<IQueryParams | IQueryParamsWithFilter<any>>) {
+    private prefetchData(params: Partial<IQueryParams | IQueryParamsWithFilter<unknown>>) {
         const newParams = { ...this.nonPartialDefaults, ...this.getQueryParams(), ...params };
         return this.fetchData(newParams).pipe(
             take(1),
@@ -116,15 +119,18 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
         return queryParams$;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected method of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected updatePage(params: Partial<IQueryParams | IQueryParamsWithFilter<any>>) {
         const newParams = { ...this.nonPartialDefaults, ...this.getQueryParams(), ...params };
         this.queryParamsSubject.next(newParams);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected method of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected changePage(params: IQueryParams | IQueryParamsWithFilter<any>) {
         return this.fetchData(params);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected method of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected fetchData(params: IQueryParams | IQueryParamsWithFilter<any>) {
         this.busySubject.next(true);
         this.errorSubject.next(null);
@@ -162,12 +168,15 @@ export class FilterableListViewSource<TData, TFilter>
         loadFn: (params: IQueryParamsWithFilter<TFilter>) => Observable<IListResult<TData>>,
         defaults: Partial<IQueryParamsWithFilter<TFilter>> = {}
     ) {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot type the empty default filter as the type parameter TFilter
-        super(loadFn as any, { filter: {} as TFilter, ...defaults });
+        super(loadFn as (params: IQueryParams) => Observable<IListResult<TData>>, {
+            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot type the empty default filter as the type parameter TFilter
+            filter: {} as TFilter,
+            ...defaults,
+        });
     }
 
     public filter(filter: TFilter) {
-        return this.updatePage({ filter: filter as any, skip: 0 });
+        return this.updatePage({ filter, skip: 0 });
     }
 
     public override update(params: Partial<IQueryParamsWithFilter<TFilter>>): void {

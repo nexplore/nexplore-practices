@@ -18,6 +18,7 @@ export class DialogService {
         private appRef: ApplicationRef,
         private injector: Injector,
         private translateService: TranslateService,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constructor parameter, see #161
         @Inject(DOCUMENT) document: any
     ) {
         this.document = document as Document;

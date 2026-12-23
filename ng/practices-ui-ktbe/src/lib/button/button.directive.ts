@@ -156,6 +156,7 @@ export class PuibeButtonDirective implements OnInit, OnDestroy {
     }
 
     public ngOnInit() {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the subjects are completed in ngOnDestroy
         combineLatest([this._variantSubject, this._sizeSubject, this._scaleOnHoverSubject]).subscribe(
             ([variant, size, scaleOnHover]) =>
                 setHostClassNames(
@@ -170,6 +171,7 @@ export class PuibeButtonDirective implements OnInit, OnDestroy {
                 )
         );
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the subject is completed in ngOnDestroy
         this._busySubject.subscribe(() => this._updateDisabledAttribute());
 
         if (this._elementRef.nativeElement.tagName === 'BUTTON' && !this.type) {

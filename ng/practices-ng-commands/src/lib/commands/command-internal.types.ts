@@ -99,6 +99,7 @@ export interface ILegacyCommand<TArgs, TResult> {
     /** Observable of the current and future canExecute state that was provided  */
     readonly canExecute$: Observable<boolean>;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ILegacyCommand is part of CommandInput, see #161
     trigger: (args?: TArgs, overrideOptions?: any) => boolean;
 
     cancel: () => void;
@@ -107,5 +108,6 @@ export interface ILegacyCommand<TArgs, TResult> {
 
     readonly canExecute: boolean;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ILegacyCommand is part of CommandInput, see #161
     readonly options?: any;
 }

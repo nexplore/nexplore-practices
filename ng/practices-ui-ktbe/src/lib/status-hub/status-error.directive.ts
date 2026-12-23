@@ -6,6 +6,7 @@ import { StatusTemplateContext } from '../status-toast/status-toast.component';
     standalone: true,
 })
 export class PuibeErrorStatusDirective {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property type, see #161
     public readonly templateRef = inject<TemplateRef<StatusTemplateContext<any>>>(TemplateRef);
 
     // Make sure the template checker knows the type of the context with which the
@@ -13,6 +14,7 @@ export class PuibeErrorStatusDirective {
     public static ngTemplateContextGuard(
         _directive: PuibeErrorStatusDirective,
         _context: unknown
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: template context guard of an exported directive, see #161
     ): _context is StatusTemplateContext<any> {
         return true;
     }

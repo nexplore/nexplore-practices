@@ -43,7 +43,7 @@ export const REWRITE_RESOURCE_CONFIG = new InjectionToken<RewriteResourceConfig>
 
 @Injectable()
 export class RewriteMissingTranslationHandler extends MissingTranslationHandler {
-    public constructor(@Inject(REWRITE_RESOURCE_CONFIG) private readonly _rewriteConfigs?: RewriteResourceConfig) {
+    constructor(@Inject(REWRITE_RESOURCE_CONFIG) private readonly _rewriteConfigs?: RewriteResourceConfig) {
         super();
     }
 

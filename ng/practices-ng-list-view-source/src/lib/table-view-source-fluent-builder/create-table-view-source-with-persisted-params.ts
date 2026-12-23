@@ -99,17 +99,20 @@ export function createTableViewSourceWithPersistedParams<
     return tableViewSource;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of the partial config, `Record<string, unknown>` would reject interfaces, see #161
 export function createdTypedWithPersistedParamsFactory<TData, TPartialConfig extends Record<string, any> = {}>(
     partialConfig?: TPartialConfig
 ) {
     return <TFilter, TResult extends Partial<IListResult<TData>>, TOrdering = TData>(
         config: PersistParamsConfig<TFilter, TData> &
             TypedTableViewSourceConfigPartial<TData, TResult, TFilter, TOrdering, TPartialConfig>
-    ): TableViewSourceWithSignals<TData, TFilter> & Extensions =>
-        createTableViewSourceWithPersistedParams({
-            ...partialConfig,
-            ...config,
-        } as any);
+    ): TableViewSourceWithSignals<TData, TFilter> & Extensions => {
+        const fullConfig = { ...partialConfig, ...config };
+        return createTableViewSourceWithPersistedParams(
+            fullConfig as unknown as PersistParamsConfig<TFilter, TData> &
+                TypedTableViewSourceConfig<TData, TResult, TFilter, TOrdering>
+        );
+    };
 }
 
 /**
@@ -141,6 +144,7 @@ export function createdTypedWithPersistedParamsFactory<TData, TPartialConfig ext
  *
  * @param config A object containing the persistParams object with the save and load functions.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of the withPersistedParams extension, matches table view sources of every type, see #161
 export function extendWithPersistedParams<TTableViewSource extends TableViewSource<any, any>>(
     this: TTableViewSource,
     config: PersistParamsConfig<ExtractFilterTypeFrom<TTableViewSource>, ExtractDataTypeFrom<TTableViewSource>>
@@ -185,7 +189,14 @@ export function extendWithPersistedParams<TTableViewSource extends TableViewSour
                                     queryParams,
                                     latestPersistedParams,
                                 });
-                                return firstValueFromMaybeAsync(config.persistParams.save(queryParams as any));
+                                return firstValueFromMaybeAsync(
+                                    config.persistParams.save(
+                                        queryParams as TypedQueryParamsWithFilter<
+                                            ExtractFilterTypeFrom<TTableViewSource>,
+                                            ExtractDataTypeFrom<TTableViewSource>
+                                        >
+                                    )
+                                );
                             } else {
                                 return Promise.resolve();
                             }

@@ -162,7 +162,9 @@ export class PuibeCalendarPickerAnchorDirective implements OnInit {
                     } else {
                         return EMPTY;
                     }
-                })
+                }),
+                // Also ends the subscriptions to the calendar of an overlay that is still open when the directive is destroyed
+                takeUntil(this._destroy$)
             )
             .subscribe();
     }

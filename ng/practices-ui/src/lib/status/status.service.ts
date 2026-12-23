@@ -5,7 +5,7 @@ import { LegacyCommand } from '../command/command';
 import { LegacyCommandBase } from '../command/command-base';
 
 import { IFilterableListViewSource, IListViewSource } from '../list';
-import { ErrorMessage, StatusEvent, StatusProgressOptions, SuccessMessage } from './model';
+import { ErrorMessage, StatusError, StatusEvent, StatusProgressOptions, SuccessMessage } from './model';
 import { StatusHubService } from './status-hub.service';
 
 type CommandWithStatusSubscription<TArgs, TResult> = LegacyCommandBase<TArgs, TResult> & {
@@ -84,7 +84,10 @@ export class StatusService {
         listViewSource: TSource,
         progressOptions?: StatusProgressOptions
     ) => {
-        return this._registerListViewSourceInternal(listViewSource as any, progressOptions) as TSource;
+        return this._registerListViewSourceInternal(
+            listViewSource as unknown as IListViewSource<{}>,
+            progressOptions
+        ) as TSource;
     };
 
     public registerFilterableListViewSource = <
@@ -95,7 +98,10 @@ export class StatusService {
         listViewSource: TSource,
         progressOptions?: StatusProgressOptions
     ) => {
-        return this._registerListViewSourceInternal(listViewSource as any, progressOptions) as TSource;
+        return this._registerListViewSourceInternal(
+            listViewSource as unknown as IFilterableListViewSource<{}, {}>,
+            progressOptions
+        ) as TSource;
     };
 
     public subscribeToListViewSource = <TSource extends IListViewSource<TData>, TData>(
@@ -226,7 +232,7 @@ export class StatusService {
                     (err: unknown) => {
                         statusSubscriber.next({
                             busy: false,
-                            error: err as any,
+                            error: err as StatusError,
                             success: undefined,
                         });
                         statusSubscriber.complete();

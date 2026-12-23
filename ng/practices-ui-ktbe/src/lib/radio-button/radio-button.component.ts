@@ -17,6 +17,7 @@ let nextUniqueId = 0;
 })
 export class PuibeRadioButtonComponent {
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public value: any;
 
     @Input()

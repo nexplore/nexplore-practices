@@ -40,6 +40,7 @@
         <div class="min-w-60 py-4" #contentRef role="list">
             <ng-content></ng-content>
         </div>
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- only reacts to clicks on the links and buttons of the footer, which keyboard users activate with Enter/Space (the click bubbles up) -->
         <div class="mt-auto px-10 pb-10" (click)="onClickFooter($event)">
             <ng-content select="puibe-footer, [puibeFooter]"></ng-content>
         </div>

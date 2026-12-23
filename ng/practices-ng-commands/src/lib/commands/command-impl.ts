@@ -169,7 +169,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 } else if (this._runningRun?.promise && this._runningRun.args === args) {
                     // The running run has the same arguments: its result is the result of this trigger.
                     const joined = this._runningRun;
-                    const outcome = await settledUnlessAborted(joined.promise!, abortSignal);
+                    const outcome = await settledUnlessAborted(this._runningRun.promise, abortSignal);
                     if (!('value' in outcome)) {
                         run.cancelled = true;
                         return ABORTED;
@@ -239,7 +239,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
 
         // `cancel()` stops the handler, so a stopped run would never settle by itself.
         const stopped = new Promise<TResult | typeof ABORTED>((resolve) => {
-            run.settle = resolve;
+            run.settle = resolve as (value: unknown) => void;
         });
         run.args = args;
         run.number = ++this._startedRuns;
@@ -356,7 +356,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                     }
                 });
 
-                return (await Promise.race([completed, stopped]))!;
+                return await Promise.race([completed, stopped]);
             } else {
                 // If the result was not an observable, directly complete with result.
                 // A handler that cancelled its own run (e.g. via a `busy$` subscriber) already ended it.
@@ -578,7 +578,7 @@ type CommandRun = {
     /** The latest result an observable handler delivered. */
     emitted?: { value: unknown };
     /** Settles the promise of `triggerAsync` of a stopped run. */
-    settle?: (value: any) => void;
+    settle?: (value: unknown) => void;
 };
 
 const runsByTrigger = new WeakMap<Promise<unknown>, CommandRun>();

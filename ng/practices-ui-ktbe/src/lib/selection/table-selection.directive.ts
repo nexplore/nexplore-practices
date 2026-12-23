@@ -36,6 +36,7 @@ export class PuibeTableSelectionCheckboxComponent {
 })
 export class PuibeTableSelectionDirective {
     constructor(table: PuibeTableComponent, selection: PuibeSelectionDirective) {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- completes when the selection directive on the same element is destroyed
         selection.selectionMode$.subscribe((selectionMode) => {
             if (selectionMode === 'multi') {
                 table.beforeColumnTemplate = { componentType: PuibeTableSelectionCheckboxComponent };
@@ -62,6 +63,7 @@ export class PuibeTableSelectableDirective {
         private _host: PuibeSelectableDirective,
         private _elementRef: ElementRef
     ) {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- all sources end with takeUntil when the selectable directive on the same element is destroyed
         combineLatest([this._host.selected$, this._host.selectable$, this._host.selectionMode$]).subscribe(
             ([isSelected, isSelectable, selectionMode]) => {
                 const isSingleSelect = selectionMode === 'single';

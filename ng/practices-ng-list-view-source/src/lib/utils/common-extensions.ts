@@ -8,18 +8,20 @@ import { filter, map } from 'rxjs/operators';
 import type { EnhancedListViewSource, IListResult, IListViewSource, WithMutableDataOptions } from '../types';
 import { sortArrayByQueryParamsInMemory } from './list-result-util';
 
-export function enhanceWithMutableData<TViewSource extends IListViewSource<any>>(
+type ExtractData<TViewSource> = TViewSource extends IListViewSource<infer TData> ? TData : never;
+
+export function enhanceWithMutableData<TViewSource extends IListViewSource<unknown>>(
     listViewSource: EnhancedListViewSource<TViewSource>,
     options?: WithMutableDataOptions
 ) {
     const source = listViewSource as EnhancedListViewSource<TViewSource> & {
-        pageDataSubject: BehaviorSubject<any[]>; // Make protected member public
+        pageDataSubject: BehaviorSubject<ExtractData<TViewSource>[]>; // Make protected member public
     };
 
     const originalTotalCountSignal = source.totalCountSignal;
-    const originalPage$: Observable<IListResult<any>> = source.page$;
+    const originalPage$: Observable<IListResult<ExtractData<TViewSource>>> = source.page$;
     let hasReadPageData = false;
-    const pageDataSignal = withEffects(signal<any[]>([]), (signal) => {
+    const pageDataSignal = withEffects(signal<ExtractData<TViewSource>[]>([]), (signal) => {
         // Write
         effect(() => {
             const value = signal();

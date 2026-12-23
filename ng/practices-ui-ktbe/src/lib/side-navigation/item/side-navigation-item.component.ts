@@ -21,6 +21,7 @@ export class PuibeSideNavigationItemComponent {
     @HostBinding('attr.role')
     public readonly role = 'listitem';
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: routerLink input type (like Angular's RouterLink commands), see #161
     @Input() public routerLink: string | any[];
 
     @Input() public href: string;
@@ -41,6 +42,7 @@ export class PuibeSideNavigationItemComponent {
 
     /** @internal For debugging and diagnostics only (Angular Dev tools)  */
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: route data of an exported component, see #161
     public data: any;
 
     public isRouteActive: boolean;

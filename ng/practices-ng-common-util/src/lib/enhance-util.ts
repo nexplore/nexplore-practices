@@ -4,6 +4,7 @@ import type { Observable } from 'rxjs';
 import { isObservable } from 'rxjs';
 
 type Enhancements = Record<string, unknown | PropertyDescriptor>;
+/* eslint-disable @typescript-eslint/no-explicit-any -- public API: part of the return type of enhance(); (...args: any[]) must match every function, see #161 */
 type EnhancedObject<T, TE> = T & {
     [TKey in keyof TE]: TE[TKey] extends Signal<any>
         ? TE[TKey]
@@ -15,6 +16,7 @@ type EnhancedObject<T, TE> = T & {
               ? TValue
               : TE[TKey];
 };
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * Enhances the specified object with additional members
@@ -55,11 +57,11 @@ export function enhance<T, TEnhancement extends Enhancements>(
                   : value && typeof value === 'object' && ('get' in value || 'value' in value)
                     ? (value as PropertyDescriptor)
                     : {
-                          get: () => value as any,
+                          get: () => value,
                           configurable: true,
                       }
         );
     });
 
-    return obj as any;
+    return obj as EnhancedObject<T, TEnhancement>;
 }

@@ -68,6 +68,7 @@ export class PuibeCalendarFlyoutService {
             overlayRef.dispose();
         };
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- completes when the overlay is disposed
         overlayRef.backdropClick().subscribe(() => {
             closeHandler();
         });

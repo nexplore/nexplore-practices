@@ -43,6 +43,7 @@ export function createFormValueSignalsProxyWithAutoTrackingDependencies<
         /**
          * Handler that is called whenever a new dependency is tracked
          */
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: signal of any control value, see #161
         onTrackDependencyHandler?: (key: string, control: AbstractControl, signal: Signal<any>) => void;
     },
     $$state?: {
@@ -93,7 +94,7 @@ export function createFormValueSignalsProxyWithAutoTrackingDependencies<
                 // Check if we already have a cached signal for the control
                 if (!dependencyTracker.hasSignal(prop)) {
                     // Use the dependency tracker to create a signal for the control
-                    dependencyTracker.getOrCreateSignalForControl(prop as any);
+                    dependencyTracker.getOrCreateSignalForControl(prop);
                 }
 
                 if (asksForSignalReference) {

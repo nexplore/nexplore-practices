@@ -1,6 +1,7 @@
 import type { Subscription } from 'rxjs';
 import type { StatusCategory } from './types';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, see #161
 export type StatusError = true | string | { [key: string]: any } | undefined | Error;
 
 export type StatusSuccess = boolean | string | undefined;
@@ -48,6 +49,7 @@ export interface StatusHubConfig {
      * @param propertyKey The property key to compare.
      * @returns True if the events are considered equal, false otherwise.
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, see #161
     eventPropertyComparator?: (a: any, b: any, propertyKey: string) => boolean | undefined;
 
     /**

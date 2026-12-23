@@ -44,6 +44,7 @@ export interface FormFieldIconConfig {
     /**
      * The type of the component to be instantiated
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: accepts every component class, see #161
     component: Type<any>;
 
     /**
@@ -290,7 +291,9 @@ export class PuiFormFieldService implements OnDestroy {
         combineLatestWith(this.loading$),
         map(([status, loading]) => status === 'PENDING' || loading === true)
     );
-    public readonly errorsTranslationKeys$ = this.errors$.pipe(map(this.config.mapErrorsToTranslationParamsFn));
+    public readonly errorsTranslationKeys$ = this.errors$.pipe(
+        map((errors) => this.config.mapErrorsToTranslationParamsFn(errors))
+    );
 
     public readonly element$ = this._elementSubject.asObservable();
 

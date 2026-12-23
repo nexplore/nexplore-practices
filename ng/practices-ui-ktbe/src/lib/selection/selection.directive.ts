@@ -8,10 +8,12 @@ import { PuibeSelectionMode } from './types';
     standalone: true,
 })
 export class PuibeSelectionDirective implements OnDestroy {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred type of the public selectedItem(s) getters and observables, see #161
     private _selectionSubject = new BehaviorSubject<any[]>([]);
     private _selectionModeSubject = new BehaviorSubject<PuibeSelectionMode>('single');
 
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public set selectedItem(val: any) {
         this._selectionSubject.next(val instanceof Array ? val : [val]);
     }
@@ -21,6 +23,7 @@ export class PuibeSelectionDirective implements OnDestroy {
     }
 
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public set selectedItems(val: any[]) {
         this._selectionSubject.next(val instanceof Array ? val : val == null ? [] : [val]);
     }
@@ -56,6 +59,7 @@ export class PuibeSelectionDirective implements OnDestroy {
     public readonly selectionMode$ = this._selectionModeSubject.asObservable();
 
     @Output()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: output type, see #161
     public selectionChange = new EventEmitter<any>();
 
     @Output()
@@ -68,6 +72,7 @@ export class PuibeSelectionDirective implements OnDestroy {
         this.selectAll.emit(selected);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method signature, see #161
     public toggle(item: any, requestSelect?: boolean) {
         switch (this.selectionMode) {
             case 'single': {
@@ -110,13 +115,16 @@ export class PuibeSelectionDirective implements OnDestroy {
     providers: [DestroyService],
 })
 export class PuibeSelectableDirective {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred type of the public selectable getter and observables, see #161
     private _selectableSubject = new BehaviorSubject<boolean | any>(false);
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public set puibeSelectable(val: boolean | any) {
         this._selectableSubject.next(val);
     }
 
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public set selectable(val: boolean | any) {
         this._selectableSubject.next(val);
     }

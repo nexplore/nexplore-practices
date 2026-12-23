@@ -22,7 +22,7 @@ export class DialogTemplateContentComponent {
     public content: DialogContent;
 
     @Input()
-    public contentInputs: any;
+    public contentInputs: unknown;
 
     public get isContentTemplate() {
         return this.content instanceof TemplateRef;

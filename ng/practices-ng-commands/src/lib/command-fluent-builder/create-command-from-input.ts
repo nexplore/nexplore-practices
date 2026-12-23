@@ -30,20 +30,21 @@ export function createCommandFromInput<TInnerArgs, TResult, TArgs = TInnerArgs>(
 
     trace('Command', 'Creating command from input', { commandInput, options, mergedOptions });
 
-    if (options?.mapArguments) {
+    // The casts to Command<TArgs, TResult> below: a cancelled run resolves to undefined (or null for a legacy command), and
+    // without mapArguments, TArgs is TInnerArgs. The type of the returned command does not model either.
+    const mapArguments = options?.mapArguments;
+    if (mapArguments) {
         return createCommandWithSignalsAndStatus((args: TArgs, abort: AbortSignal) => {
             if (commandInput instanceof AbstractCommand) {
-                return resultOrThrowIfCancelled(
-                    commandInput.triggerAsync(options.mapArguments!(args), { abortSignal: abort })
-                );
+                return resultOrThrowIfCancelled(commandInput.triggerAsync(mapArguments(args), { abortSignal: abort }));
             } else if (typeof commandInput === 'function') {
-                return commandInput(options.mapArguments!(args), abort);
+                return commandInput(mapArguments(args), abort);
             } else if (isLegacyCommandLike(commandInput)) {
-                return triggerLegacyCommandAsync(commandInput, options.mapArguments!(args), abort);
+                return triggerLegacyCommandAsync(commandInput, mapArguments(args), abort);
             } else {
                 throw new Error('Cannot map arguments for the provided input');
             }
-        }, mergedOptions) as any;
+        }, mergedOptions) as unknown as Command<TArgs, TResult>;
     } else if (commandInput instanceof CommandImpl && !options) {
         return commandInput;
     } else if (commandInput instanceof AbstractCommand) {
@@ -53,14 +54,14 @@ export function createCommandFromInput<TInnerArgs, TResult, TArgs = TInnerArgs>(
             return createCommandWithSignalsAndStatus(
                 (args: TArgs, abort: AbortSignal) =>
                     runWithoutStatus(
-                        () => resultOrThrowIfCancelled(commandInput.triggerAsync(args as any, { abortSignal: abort })),
+                        () =>
+                            resultOrThrowIfCancelled(
+                                commandInput.triggerAsync(args as unknown as TInnerArgs, { abortSignal: abort })
+                            ),
                         statusHub
                     ),
-                deepMerge(
-                    { status: (commandInput.options as unknown as CommandOptions<TArgs>)?.status },
-                    mergedOptions
-                ) as any
-            ) as any;
+                deepMerge({ status: (commandInput.options as unknown as CommandOptions<TArgs>)?.status }, mergedOptions)
+            ) as unknown as Command<TArgs, TResult>;
         });
     } else if (isLegacyCommandLike(commandInput)) {
         // Check if the command is a legacy command (TODO: This is temporary, until all commands are migrated)
@@ -73,12 +74,12 @@ export function createCommandFromInput<TInnerArgs, TResult, TArgs = TInnerArgs>(
         return createCommandWithSignalsAndStatus(
             (args: TArgs, abort: AbortSignal) =>
                 runWithoutStatus(() => {
-                    return triggerLegacyCommandAsync(legacyCommand, args as any, abort);
+                    return triggerLegacyCommandAsync(legacyCommand, args, abort);
                 }, statusHub),
-            deepMerge({ status: legacyCommand.options }, mergedOptions) as any
-        ) as any;
+            deepMerge({ status: legacyCommand.options }, mergedOptions)
+        ) as unknown as Command<TArgs, TResult>;
     } else {
-        return createCommandWithSignalsAndStatus(commandInput, mergedOptions as any) as any;
+        return createCommandWithSignalsAndStatus(commandInput, mergedOptions) as unknown as Command<TArgs, TResult>;
     }
 }
 

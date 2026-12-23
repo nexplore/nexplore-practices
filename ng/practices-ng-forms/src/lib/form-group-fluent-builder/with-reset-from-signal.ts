@@ -36,9 +36,10 @@ export function extendWithResetFromSignal<
             // Only the DTO signal triggers a reset. Signals read by mapValue, validators or value change
             // subscribers must not become dependencies, or a change of them would discard the user's edits.
             untracked(() => {
-                let dto: any = value;
+                let dto: unknown = value;
                 if (config?.mapValue) {
-                    dto = config.mapValue(dto);
+                    // mapValue is also called with null and undefined, as before
+                    dto = config.mapValue(value as TSignalValue);
                 }
 
                 this.reset(dto);

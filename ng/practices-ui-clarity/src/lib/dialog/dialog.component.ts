@@ -80,6 +80,7 @@ export class DialogComponent {
                             this.currentlyRunningAction = null;
                         })
                     )
+                    // eslint-disable-next-line rxjs/no-ignored-subscription -- the action is the caller's operation (e.g. a save request): it completes by itself and must not be cancelled when the dialog closes
                     .subscribe((result) => {
                         this.completed.next(result);
                     });

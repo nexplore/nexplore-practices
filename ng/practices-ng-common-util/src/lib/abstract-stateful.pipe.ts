@@ -9,6 +9,7 @@ import { from, Observable, Subscription } from 'rxjs';
     name: 'puiAbstractStateFulPipe',
     pure: false,
 })
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: defaults of the type parameters, see #161
 export abstract class AbstractStatefulPipe<TResult, TInput = any, TArgs extends Array<unknown> = any[]>
     implements OnDestroy, PipeTransform
 {
@@ -34,7 +35,7 @@ export abstract class AbstractStatefulPipe<TResult, TInput = any, TArgs extends 
             try {
                 this._previousInput = value;
                 this._previousArgs = args;
-                const awaitable = this.transformAsync(value, ...(args as any));
+                const awaitable = this.transformAsync(value, ...(args as TArgs));
                 // Only call `markForCheck` if the value is updated asynchronously.
                 // Synchronous updates _during_ subscription should not wastefully mark for check -
                 // this value is already going to be returned from the transform function.

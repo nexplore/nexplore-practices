@@ -15,6 +15,7 @@ import type { ElementsOfArray } from './types-internal';
  *
  * Note: If you want the signal to always hold the current value of the form group, use `formGroupCurrentValueSignal` instead.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of the form value type, see #161
 export function formGroupValueChangesSignal<TValue = any>(
     formGroup: TypedFormGroup<TValue> | UntypedFormGroup | Signal<TypedFormGroup<TValue>> | Signal<UntypedFormGroup>,
     options: { initialValue: TValue | null | {} } = { initialValue: {} }
@@ -23,14 +24,14 @@ export function formGroupValueChangesSignal<TValue = any>(
     return toSignal(
         formGroup$.pipe(
             switchMap((formGroup) =>
-                (formGroup.valueChanges as Observable<any>).pipe(
+                (formGroup.valueChanges as Observable<unknown>).pipe(
                     filter((_) => formGroup.dirty),
                     distinctUntilChanged(),
                     debounceTime(1)
                 )
             )
         ),
-        { initialValue: options.initialValue as any }
+        { initialValue: options.initialValue }
     ) as Signal<Partial<TValue>>;
 }
 
@@ -79,16 +80,17 @@ export function formGroupCurrentValueMappedSignal<
     return toSignal(
         formGroup$.pipe(
             switchMap((formGroup) =>
-                (formGroup.valueChanges as Observable<any>).pipe(
+                (formGroup.valueChanges as Observable<unknown>).pipe(
                     startWith(formGroup.value),
-                    map((value) => {
+                    map((value): TInput => {
                         if (options?.controlNames && value) {
-                            return options.controlNames.reduce((acc, key) => {
-                                acc[key] = value[key];
+                            const formValue = value as Partial<TValue>;
+                            return options.controlNames.reduce<Partial<TValue>>((acc, key) => {
+                                acc[key] = formValue[key];
                                 return acc;
-                            }, {} as any);
+                            }, {}) as unknown as TInput;
                         } else {
-                            return value;
+                            return value as TInput;
                         }
                     }),
                     distinctUntilChanged(options?.distinctComparator ?? hasSameEntries),
@@ -142,11 +144,12 @@ export function formGroupCurrentValueSignal<
 export function formControlCurrentValueSignal<T>(
     formControl: ValueOrSignal<AbstractControl<T | null>>,
     options?: { distinctComparator?: (previous: T, current: T) => boolean; debounceTime?: number }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: return type, see #161
 ): Signal<Exclude<T, FormControlState<any>> | null> {
     return toSignal(
         (isSignal(formControl) ? toObservable(formControl) : of(formControl)).pipe(
             filter((e) => !!e?.valueChanges),
-            switchMap((e) => (e.valueChanges as Observable<T>).pipe(startWith(e.value!))),
+            switchMap((e) => (e.valueChanges as Observable<T>).pipe(startWith(e.value as T))),
             distinctUntilChanged(options?.distinctComparator),
             options?.debounceTime === -1 ? tap(noop) : debounceTime(options?.debounceTime ?? 1)
         ),
@@ -155,5 +158,5 @@ export function formControlCurrentValueSignal<T>(
                 ? null // Signal might not yet be initialized if it is a required input (https://angular.dev/errors/NG0950/)
                 : (formControl?.value ?? null)) as T,
         }
-    ) as Signal<Exclude<T, FormControlState<any>> | null>;
+    ) as ReturnType<typeof formControlCurrentValueSignal<T>>;
 }

@@ -15,7 +15,7 @@ export class RadioButtonGroupService implements OnDestroy {
     private readonly _nameSubject = new BehaviorSubject<string>(`puibe-radio-button-group-${nextUniqueId++}`);
     private readonly _ngControlSubject = new BehaviorSubject<NgControl>(null);
     private _elementSubject = new BehaviorSubject<HTMLElement>(null);
-    private _onChange: (value: any) => void = null;
+    private _onChange: (value: unknown) => void = null;
 
     private readonly _ngControl$ = this._ngControlSubject.pipe(
         filter((ngControl) => ngControl != null),
@@ -61,7 +61,7 @@ export class RadioButtonGroupService implements OnDestroy {
         shareReplay({ refCount: true, bufferSize: 1 })
     );
 
-    public constructor(@Optional() @Inject(FORM_CONFIG) private readonly _config: FormConfig) {}
+    constructor(@Optional() @Inject(FORM_CONFIG) private readonly _config: FormConfig) {}
 
     public registerNgControl(ngControl: NgControl, element: HTMLElement) {
         this._ngControlSubject.next(ngControl);
@@ -76,6 +76,7 @@ export class RadioButtonGroupService implements OnDestroy {
         });
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method of a service in the constructor of PuibeRadioButtonGroupComponent, see #161
     public registerOnChange(onChange: (value: any) => void) {
         this._onChange = onChange;
     }
@@ -96,6 +97,7 @@ export class RadioButtonGroupService implements OnDestroy {
         this._nameSubject.next(value);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method of a service in the constructor of PuibeRadioButtonGroupComponent, see #161
     public setValue(value: any) {
         if (this._onChange) {
             this._onChange(value);

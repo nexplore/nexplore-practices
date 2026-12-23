@@ -51,7 +51,7 @@ function toFormControlOptions<T>(
 }
 
 function updateFormGroupDefinition(
-    controlDefs: FormGroupDefinitionRecord<any> | undefined,
+    controlDefs: FormGroupDefinitionRecord<FormGroupValueBase> | undefined,
     formGroup: FormGroup,
     formBuilder: FormBuilder,
     options: { emitChangeEvents: boolean }
@@ -63,12 +63,13 @@ function updateFormGroupDefinition(
     Object.entries(controlDefs).forEach(
         ([key, controlDef]: [
             string,
-            AbstractControl<any> | FormControlDefinition<any> | FormControlDefinitionValueOmitted,
+            AbstractControl | FormControlDefinition<unknown> | FormControlDefinitionValueOmitted,
         ]) => {
             if (controlDef instanceof AbstractControl) {
                 formGroup.addControl(key, controlDef, { emitEvent: options.emitChangeEvents });
             } else {
                 if (formGroup.contains(key)) {
+                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- contains(key) guarantees the control; get() and controls[key] differ for keys with dots
                     const existingControl = formGroup.get(key)!;
 
                     const needsToRecreateControl =
@@ -115,7 +116,7 @@ function updateFormGroupDefinition(
     });
 }
 
-function isFormControlDefinition(value: any): value is FormControlDefinition<any> {
+function isFormControlDefinition(value: unknown): value is FormControlDefinition<unknown> {
     return (
         typeof value === 'object' &&
         value !== null &&
@@ -144,7 +145,7 @@ export function createExtendedFormGroup<TDefinition extends FormGroupDefinition<
 ): TypedExtendedFormGroup<TDefinition> & Extensions {
     const injector = config?.injector ?? inject(Injector);
 
-    let formGroup: FormGroup<any>;
+    let formGroup: FormGroup;
 
     if (typeof definition === 'function') {
         const formBuilder = inject(FormBuilder);
@@ -198,12 +199,12 @@ export function createExtendedFormGroup<TDefinition extends FormGroupDefinition<
             });
         });
     } else {
-        const controls = Object.keys(definition).reduce((acc, key) => {
+        const controls = Object.keys(definition).reduce<Record<string, FormControl>>((acc, key) => {
             if (isFormControlDefinition(definition[key])) {
                 const controlDef = definition[key];
-                (acc as any)[key] = new FormControl(controlDef.value, toFormControlOptions(controlDef));
+                acc[key] = new FormControl(controlDef.value, toFormControlOptions(controlDef));
             } else {
-                (acc as any)[key] = new FormControl(definition[key]);
+                acc[key] = new FormControl(definition[key]);
             }
             return acc;
         }, {});
@@ -211,21 +212,21 @@ export function createExtendedFormGroup<TDefinition extends FormGroupDefinition<
         formGroup = new FormGroup(controls);
     }
     const formSignals = formValueSignalsDependencyTracker(formGroup, { injector });
-    const statusSignalMap = new Map<string, Signal<any>>();
+    const statusSignalMap = new Map<string, Signal<unknown>>();
 
     function getSignalForObservable<T>(key: string, observable: Observable<T>, initialValue: T): Signal<T> {
-        if (!statusSignalMap.has(key)) {
-            const signal = runInInjectionContext(injector, () =>
-                untracked(() => toSignal(observable, { initialValue }))
-            );
+        // The map only holds signals created below for the same key, so the signal has the type T.
+        let signal = statusSignalMap.get(key) as Signal<T> | undefined;
+        if (!signal) {
+            signal = runInInjectionContext(injector, () => untracked(() => toSignal(observable, { initialValue })));
             statusSignalMap.set(key, signal);
         }
-        return statusSignalMap.get(key)!;
+        return signal;
     }
 
     const SIGNAL_POSTFIX = 'Signal';
     // TODO: Consider refactor from proxy to a inherited class, or another solution. Not that proxies are bad, but they are not a well known pattern.
-    const formGroupProxy = new Proxy<any>(formGroup, {
+    const formGroupProxy = new Proxy(formGroup, {
         get: (target, prop, receiver) => {
             switch (prop) {
                 case 'value':
@@ -319,7 +320,8 @@ export function createExtendedFormGroup<TDefinition extends FormGroupDefinition<
                 default: {
                     const extension = extensions[prop as keyof Extensions];
                     if (extension) {
-                        return extension.bind(formGroupProxy);
+                        // The extensions are typed for the extended form group, which is what the proxy represents.
+                        return (extension as (...args: never[]) => unknown).bind(formGroupProxy);
                     }
                     return Reflect.get(target, prop, receiver);
                 }
@@ -327,5 +329,5 @@ export function createExtendedFormGroup<TDefinition extends FormGroupDefinition<
         },
     });
 
-    return formGroupProxy;
+    return formGroupProxy as unknown as TypedExtendedFormGroup<TDefinition> & Extensions;
 }

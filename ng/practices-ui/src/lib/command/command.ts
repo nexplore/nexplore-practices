@@ -88,14 +88,14 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
         try {
             this._triggeredSubject.next();
 
-            if (options?.beforeExecuteHandler && options?.beforeExecuteHandler(args!) === false) {
+            if (options?.beforeExecuteHandler && options?.beforeExecuteHandler(args as TArgs) === false) {
                 return false;
             }
 
             this._busySubject.next(true);
 
             // Execute the handler function and check the result type
-            let res = (handlerFn as any)(args);
+            let res: unknown = handlerFn(args as TArgs);
 
             // If promise, wrap observable
             if (res instanceof Promise) {
@@ -113,25 +113,25 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
                     error: (error: unknown) => {
                         this._busySubject.next(false);
                         this._errorSubject.next(error as Error);
-                        this._onComplete(options, args!, undefined, error);
+                        this._onComplete(options, args as TArgs, undefined, error);
                     },
                     complete: () => {
                         this._busySubject.next(false);
-                        this._onComplete(options, args!, result, undefined);
+                        this._onComplete(options, args as TArgs, result, undefined);
                     },
                 });
 
                 return true;
             } else {
                 // If the result was not an observable, directly complete with result
-                this._resultSubject.next(res);
+                this._resultSubject.next(res as TResult);
                 this._busySubject.next(false);
-                return this._onComplete(options, args!, res, undefined);
+                return this._onComplete(options, args as TArgs, res, undefined);
             }
         } catch (err) {
-            this._errorSubject.next(err as any);
+            this._errorSubject.next(err as Error);
             this._busySubject.next(false);
-            this._onComplete(options, args!, undefined, err);
+            this._onComplete(options, args as TArgs, undefined, err);
             return false;
         }
     };
@@ -159,7 +159,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
             try {
                 options.afterExecuteHandler({ args, result, error });
             } catch (err) {
-                this._errorSubject.next(err as any);
+                this._errorSubject.next(err as Error);
                 return false;
             }
         }
@@ -246,7 +246,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
     ): LegacyCommandBase<TArgs, TResult> {
         if (commandOrHandler instanceof AbstractCommand) {
             return LegacyCommand.from<TArgs, TResult>(
-                (args: any) => commandOrHandler.triggerAsync(args as TArgs) as Promise<TResult>,
+                (args: TArgs) => commandOrHandler.triggerAsync(args) as Promise<TResult>,
                 defaultOptions
             );
         } else if (commandOrHandler instanceof LegacyCommandBase) {
@@ -256,7 +256,10 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
                 return commandOrHandler;
             }
         } else if (commandOrHandler instanceof Function) {
-            return new LegacyCommand(commandOrHandler as any, defaultOptions);
+            return new LegacyCommand<TArgs, TResult>(
+                commandOrHandler as LegacyCommandAsyncHandlerFn<TArgs, TResult>,
+                defaultOptions
+            );
         } else {
             return new LegacyCommand<TArgs, TResult>(() => commandOrHandler, defaultOptions);
         }

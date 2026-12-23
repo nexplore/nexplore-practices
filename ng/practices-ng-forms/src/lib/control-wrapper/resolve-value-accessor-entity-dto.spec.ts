@@ -4,7 +4,7 @@ import { resolveValueAccessorEntityDto } from './resolve-value-accessor-entity-d
 
 class PersonDto implements INswagGeneratedType {
     public name?: string;
-    public init(data?: any) {
+    public init(data?: { name?: string }) {
         this.name = data?.name;
     }
     public toJSON() {

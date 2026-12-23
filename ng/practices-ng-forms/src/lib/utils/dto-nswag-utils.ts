@@ -30,13 +30,15 @@ export function cloneObjectDeep<T>(value: T): T {
     } else if (value instanceof File) {
         return value;
     } else if (isDto(value)) {
-        const newInstance = new (value as any).__proto__.constructor();
+        const newInstance = new (
+            value as unknown as { __proto__: { constructor: new () => Record<string, unknown> } }
+        ).__proto__.constructor();
         const entries = Object.entries(value as object).map(([key, v]) => [key, cloneObjectDeep(v)]);
         entries.forEach(([key, v]) => {
             newInstance[key] = v;
         });
-        return newInstance;
-    } else if (typeof value === 'object' && (value as any).__proto__ === Object.prototype) {
+        return newInstance as T;
+    } else if (typeof value === 'object' && (value as { __proto__?: unknown }).__proto__ === Object.prototype) {
         const entries = Object.entries(value as object).map(([key, v]) => [key, cloneObjectDeep(v)]);
         return Object.fromEntries(entries);
     } else {
@@ -68,7 +70,7 @@ export function cloneDtoWith<T extends INswagGeneratedType>(dto: T, updateData?:
     const clone = cloneDto(dto);
     Object.entries(updateData ?? {}).forEach(([key, value]) => {
         if (value !== undefined) {
-            (clone as any)[key] = cloneObjectDeep(value); // Clone the value to avoid any potential side effects.
+            (clone as Record<string, unknown>)[key] = cloneObjectDeep(value); // Clone the value to avoid any potential side effects.
         }
     });
     return clone;
@@ -92,7 +94,7 @@ export function createDtoWith<T extends INswagGeneratedType>(
     const instance = new dtoType();
     Object.entries(updateData ?? {}).forEach(([key, value]) => {
         if (value !== undefined) {
-            (instance as any)[key] = value;
+            (instance as Record<string, unknown>)[key] = value;
         }
     });
     return instance;

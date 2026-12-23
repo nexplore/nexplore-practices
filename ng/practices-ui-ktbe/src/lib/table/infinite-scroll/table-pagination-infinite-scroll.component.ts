@@ -114,6 +114,7 @@ export class PuibeTablePaginationInfiniteScrollComponent implements OnInit, Afte
             this.hasMoreDataSubject.next(true);
         }
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the prefetch completes after the first result (take(1))
         this._table.tableViewSource.prefetchNextPage(skip, take, isLastFetch).subscribe(() => {
             this.busySubject.next(false);
             this.busyCountSubject.next(this.busyCountSubject.value - 1);

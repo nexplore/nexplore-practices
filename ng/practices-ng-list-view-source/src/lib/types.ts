@@ -124,6 +124,7 @@ export interface TableColumn {
     sortDir?: OrderDirection | null;
     columnLabel?: string;
     columnLabelKey?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: translation params of an exported interface are untyped, see #161
     columnLabelKeyParams?: any;
 
     orderingFieldName?: string;
@@ -162,7 +163,9 @@ export type WithMutableDataOptions = {
 
 export type ListViewSourceEnhancements<TViewSource> = {
     busySignal: Signal<boolean>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: errors are untyped, see #161
     errorSignal: Signal<any>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: filter and data type are not type parameters of ListViewSourceEnhancements, see #161
     queryParamsSignal: Signal<TypedQueryParamsWithFilter<any, any>>;
     pageDataSignal: Signal<ExtractData<TViewSource>[]>;
     totalCountSignal: Signal<number | null>;
@@ -177,6 +180,7 @@ export type ListViewSourceEnhancements<TViewSource> = {
 
 export type EnhancedListViewSource<TViewSource> = TViewSource &
     ListViewSourceEnhancements<TViewSource> &
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: matches filterable list view sources of every data type, and adds nothing for others, see #161
     (TViewSource extends FilterableListViewSource<any, infer TFilter> ? { filterSignal: Signal<TFilter> } : any);
 
 export type MutableEnhancedListViewSource<TViewSource> = EnhancedListViewSource<TViewSource> & {

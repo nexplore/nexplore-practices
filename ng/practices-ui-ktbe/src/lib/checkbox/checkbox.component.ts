@@ -43,7 +43,7 @@ let nextUniqueId = 0;
 })
 export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
     private _ngControlSubject = new BehaviorSubject<NgControl>(null);
-    private _onChange: (value: any) => void = null;
+    private _onChange: (value: unknown) => void = null;
 
     public readonly id = 'puibe-checkbox-' + nextUniqueId++;
 
@@ -179,14 +179,17 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public writeValue(_: any): void {}
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnChange(onChange: (value: any) => void): void {
         this._onChange = onChange;
     }
 
     private _onTouched = () => {};
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnTouched(onTouched: any): void {
         this._onTouched = onTouched;
     }

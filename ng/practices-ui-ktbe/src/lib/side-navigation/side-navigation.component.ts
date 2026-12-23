@@ -137,6 +137,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
     @Input() public initialExpandedRoute: PuibeMetaRoute | string | string[];
 
     /** Allows to customize the function, that is used to compare equality amongst route objects*/
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     @Input() public routeComparableFn: (route: PuibeMetaRoute<unknown>) => any;
 
     /** Allows to customize when an item should be marked active */
@@ -434,6 +435,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
 
     public onBack(pane: NavPane) {
         // Setup a subscription for the next update of the side panes
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- completes after the next update of the side panes (take(1))
         this.openedSidePanes$.pipe(skip(1), take(1), observeOn(asyncScheduler)).subscribe(() => {
             const sidePaneEl = this.sidePaneComponents
                 .toArray()

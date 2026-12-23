@@ -143,10 +143,12 @@ export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAc
         this._setInputValue(this._date);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnChange(fn: any): void {
         this._onChangeHandler = fn;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnTouched(fn: any): void {
         this._onTouched = fn;
     }

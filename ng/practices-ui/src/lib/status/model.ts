@@ -1,5 +1,6 @@
 import type { Observable, Subscription } from 'rxjs';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, see #161
 export type StatusError = true | string | { [key: string]: any } | undefined | Error;
 
 export type StatusSuccess = boolean | string | undefined;
@@ -67,6 +68,7 @@ export interface StatusProgressOptions {
 export interface StatusHubConfig {
     maxVisibleEventCount: number;
     messageEventTimeToLiveMs: number;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, see #161
     eventPropertyComparator?: (a: any, b: any, propertyKey: string) => boolean | undefined;
     disableLogErrorsToConsole?: boolean;
     busyAsSilentByDefault?: boolean;

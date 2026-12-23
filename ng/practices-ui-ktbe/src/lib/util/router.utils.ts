@@ -135,6 +135,9 @@ export type PuibeMetaRouteMatch = PuibeMetaRoute & {
     pathFromRoot?: string;
 };
 
+/** The child routes the Angular router loaded for `loadChildren` (an internal property of the router). */
+type WithLoadedRoutes = { _loadedRoutes?: PuibeMetaRoute[] };
+
 /** Replaces :placeholders in url with the supplied params */
 export function applyParamsToUrl(url: string, params: Params): string {
     if (!url || !params) {
@@ -386,7 +389,7 @@ export function getRoutesForUrl(
                 }, 0);
 
                 if (routeScore > longestRouteScore) {
-                    (routePath as any)._score = routeScore;
+                    (routePath as PuibeMetaRouteMatch[] & { _score?: number })._score = routeScore;
                     return { longestRoutePath: routePath, longestRouteScore: routeScore };
                 } else {
                     return previousMatch;
@@ -415,7 +418,7 @@ export function getRoutesForUrl(
     ): PuibeMetaRouteMatch[][] => {
         currentSegment = normalizeUrlForComparision(currentSegment ?? url, '');
         const routes: PuibeMetaRouteMatch[] = getAllMatchingRoutes(
-            parentRoute.children ?? (parentRoute as any)._loadedRoutes,
+            parentRoute.children ?? (parentRoute as PuibeMetaRoute & WithLoadedRoutes)._loadedRoutes,
             {
                 url,
                 currentSegment,
@@ -433,7 +436,7 @@ export function getRoutesForUrl(
                 route.pathFromRoot = '/' + route.pathFromRoot;
             }
 
-            if (!route.children?.length && !(route as any)._loadedRoutes?.length) {
+            if (!route.children?.length && !(route as PuibeMetaRouteMatch & WithLoadedRoutes)._loadedRoutes?.length) {
                 return [newRoutes];
             } else if (route.isExactMatch) {
                 return recurse(

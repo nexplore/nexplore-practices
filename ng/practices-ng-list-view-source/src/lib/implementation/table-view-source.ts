@@ -7,11 +7,14 @@ import type {
     IOrdering,
     IQueryParams,
     IQueryParamsWithFilter,
+    OrderDirection,
     TableColumnDefinitions,
     TableColumnItem,
     TableViewSourceConfig,
 } from '../types';
 import { FilterableListViewSource } from './list-view-source';
+
+type SortedTableColumnItem<TData> = TableColumnItem<TData> & { sortDir: OrderDirection };
 
 /** Makes sure only one column has sortDir set */
 function resetSortDir<TData>(column: TableColumnItem<TData>, columns: TableColumnItem<TData>[]) {
@@ -75,10 +78,11 @@ export class TableViewSource<TData, TFilter = TData>
         if (val instanceof Array) {
             val = val.map<TableColumnItem<TData>>((item) => (typeof item === 'object' ? item : { fieldName: item }));
             this._columnsArraySubject.next(val);
-            this._columnsMap = {};
+            const columnsMap: TableColumnDefinitions<TData> = {};
+            this._columnsMap = columnsMap;
             val.forEach((def) => {
                 if (def.fieldName) {
-                    this._columnsMap![def.fieldName] = def;
+                    columnsMap[def.fieldName] = def;
                 }
             });
         } else {
@@ -86,8 +90,9 @@ export class TableViewSource<TData, TFilter = TData>
                 this._columnsMap = val;
                 this._columnsArraySubject.next(
                     Object.entries(val).map(([fieldName, def]) => {
-                        (def as any).fieldName = fieldName;
-                        return def as TableColumnItem<any>;
+                        const column = def as TableColumnItem<TData>;
+                        column.fieldName = fieldName as keyof TData;
+                        return column;
                     })
                 );
             } else {
@@ -98,10 +103,12 @@ export class TableViewSource<TData, TFilter = TData>
     }
 
     public get columns(): TableColumnDefinitions<TData> {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the public getter type is non-null, but the map is null after `columns = null`; it is returned unchanged
         return this._columnsMap!;
     }
 
     public get columnsArray(): Array<TableColumnItem<TData>> {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the public getter type is non-null, but the array is null after `columns = null`; it is returned unchanged
         return this._columnsArraySubject.value!;
     }
 
@@ -181,7 +188,9 @@ export class TableViewSource<TData, TFilter = TData>
         columnsArray: Array<TableColumnItem<TData>>
     ): T {
         const userDefinedOrderings =
-            columnsArray.filter((d) => d.sortable && d.sortDir != null).map(this._getFieldOrdering) ?? [];
+            columnsArray
+                .filter((d): d is SortedTableColumnItem<TData> => !!d.sortable && d.sortDir != null)
+                .map(this._getFieldOrdering) ?? [];
         const defaultOrderings = params?.orderings ?? [];
 
         return {
@@ -190,7 +199,7 @@ export class TableViewSource<TData, TFilter = TData>
         };
     }
 
-    private _getFieldOrdering = (columnDefinition: TableColumnItem<TData>): IOrdering => {
+    private _getFieldOrdering = (columnDefinition: SortedTableColumnItem<TData>): IOrdering => {
         let field = columnDefinition.fieldName as string;
         if (columnDefinition.orderingFieldName) {
             field = columnDefinition.orderingFieldName;
@@ -198,6 +207,6 @@ export class TableViewSource<TData, TFilter = TData>
             field = this.transformFieldForOrdering(field);
         }
 
-        return { field, direction: columnDefinition.sortDir! };
+        return { field, direction: columnDefinition.sortDir };
     };
 }

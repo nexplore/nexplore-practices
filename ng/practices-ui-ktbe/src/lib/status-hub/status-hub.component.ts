@@ -47,6 +47,7 @@ export class PuibeStatusHubComponent {
     private _blockScroll = new BlockScrollStrategy(this._viewportRuler, document);
 
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: diagnostics data of an exported component, see #161
     public data: any = {};
 
     @ContentChild(PuibeErrorStatusDirective, { static: true }) public readonly statusError: PuibeErrorStatusDirective;
@@ -159,7 +160,7 @@ export class PuibeStatusHubComponent {
     }
 
     private _getPositionClasses(position: ToastPosition) {
-        let className = '';
+        let className: string;
         switch (position) {
             case 'bottom':
                 className = 'items-center bottom-0 left-0 right-0 md:bottom-5 lg:bottom-10';

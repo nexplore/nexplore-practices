@@ -24,6 +24,7 @@ export class PuibeStatusToastComponent {
     public readonly IconSize = IconSize;
     public readonly IconDirection = IconDirection;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     @Input() public status: StatusEventExt & { error?: any; dismiss?: () => void };
 
     @Input() public errorTemplate: TemplateRef<StatusTemplateContext>;
@@ -63,6 +64,9 @@ export class PuibeStatusToastComponent {
     }
 
     private isDialogCloseResult(ev: StatusEventExt) {
-        return typeof ev.result === 'object' && (ev.result as any)?.representsDialogClose;
+        return (
+            typeof ev.result === 'object' &&
+            (ev.result as { representsDialogClose?: unknown } | null)?.representsDialogClose
+        );
     }
 }

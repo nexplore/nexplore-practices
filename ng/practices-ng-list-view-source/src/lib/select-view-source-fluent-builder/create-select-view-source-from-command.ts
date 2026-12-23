@@ -3,6 +3,7 @@ import type { ValueOrGetter } from '@nexplore/practices-ng-common-util';
 import { unwrapSignalLike } from '@nexplore/practices-ng-common-util';
 import type { Observable } from 'rxjs';
 import { of } from 'rxjs';
+import type { IQueryParamsWithFilter } from '../types';
 import { commandToListResultObservable } from '../utils/command-list-util';
 import {
     createViewSourceResultLoader,
@@ -71,7 +72,7 @@ export function createSelectViewSourceFromCommand<
     const currentCommand = () => unwrapSignalLike<QueryCommand<TArgs, TData> | undefined>(command);
     const loader = createViewSourceResultLoader(currentCommand);
 
-    const toListResult = (result$: Observable<TData[] | null | undefined>, params: any) =>
+    const toListResult = (result$: Observable<TData[] | null | undefined>, params: IQueryParamsWithFilter<TFilter>) =>
         result$.pipe(
             options.sortInMemory
                 ? arrayToInMemorySortedListResult<TData, TFilter>(params, { disableFiltering: true })
@@ -82,7 +83,7 @@ export function createSelectViewSourceFromCommand<
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot relate the generic config type (without loadFn, with AdditionalConfig) to the select view source config
         {
             ...config,
-            loadFn: (params: any) => {
+            loadFn: (params: IQueryParamsWithFilter<TFilter>) => {
                 if (!options.triggerQueryCommandWithFilter) {
                     loader.setLoadedFilter(params.filter);
                     const cmd = currentCommand();

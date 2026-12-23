@@ -60,7 +60,7 @@ describe('deepMerge', () => {
     });
 
     it('should merge even with circular references', () => {
-        const obj1: any = {
+        const obj1: { a: number; b: { c: number; d: number; e?: unknown } } = {
             a: 1,
             b: {
                 c: 2,
@@ -70,7 +70,7 @@ describe('deepMerge', () => {
 
         obj1.b.e = obj1;
 
-        const obj2: any = {
+        const obj2 = {
             b: {
                 c: 4,
             },

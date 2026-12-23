@@ -122,6 +122,7 @@ export class PuibeLabelDirective implements OnInit {
         const observer = new ResizeObserver(update);
         observer.observe(el);
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the destroy notifier completes when the directive is destroyed
         this._destroy$.subscribe(() => observer.disconnect());
     }
 

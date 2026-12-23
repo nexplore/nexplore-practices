@@ -109,16 +109,19 @@ export class DatePickerInputComponent implements ControlValueAccessor, Validator
         return null;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method of a public component, see #161
     public writeValue(obj: any): void {
         setTimeout(() => {
             this.date = obj == null ? null : new Date(obj);
         });
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method of a public component, see #161
     public registerOnChange(fn: any): void {
         this._dateChangedHandler = fn;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method of a public component, see #161
     public registerOnTouched(fn: any): void {
         this._touchChangedHandler = fn;
     }

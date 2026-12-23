@@ -13,14 +13,17 @@ import type {
 } from '../types';
 import type { HasTypedQueryParams } from '../types-internal';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of an exported type, accepts list results of every data type, see #161
 export type Data<TResult extends Partial<IListResult<any>>> = TResult extends IListResult<infer T> ? T : never;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of an exported type, accepts list results of every data type, see #161
 export type TypedTableViewSourceFilter<TForm, TResult extends Partial<IListResult<any>>> =
     TForm extends TypedPartialFormGroup<Data<TResult>>
         ? TypedPartialFormGroupValues<TForm, Data<TResult>>
         : TForm extends FormGroup
           ? FormGroupValues<TForm>
-          : any;
+          : // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: filter type of an exported type for forms that are no FormGroup, see #161
+            any;
 
 type TypedTableViewSourceConfigCore<TData, TResult extends Partial<IListResult<TData>>, TFilter, TOrdering> = Omit<
     TableViewSourceConfig<TData>,
@@ -55,6 +58,7 @@ export type TypedTableViewSourceConfigPartial<
     TResult extends Partial<IListResult<TData>>,
     TFilter,
     TOrdering,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of an exported type, `Record<string, unknown>` would reject interfaces, see #161
     TOmit extends Record<string, any> | {},
 > = Omit<TypedTableViewSourceConfigCore<TData, TResult, TFilter, TOrdering>, keyof TOmit> &
     HasTypedQueryParams<TFilter, TOrdering>;

@@ -11,7 +11,7 @@ describe('enhanceWithMutableData', () => {
     });
     it('should enhance with writable pageDataSignal', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const source = enhanceListViewSource(
                 new ListViewSource(
@@ -45,7 +45,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should reset data when refresh is called', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const source = enhanceListViewSource(
                 new ListViewSource(
@@ -82,7 +82,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should stream new value from page$ after pageDataSignal is set', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const source = enhanceListViewSource(
                 new ListViewSource(
@@ -95,7 +95,7 @@ describe('enhanceWithMutableData', () => {
                 )
             ).withMutableData();
 
-            source.page$.subscribe((page: any) => results.push(page));
+            source.page$.subscribe((page: unknown) => results.push(page));
 
             jest.runAllTimers();
             TestBed.tick();
@@ -114,7 +114,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should stream new value from pageData$ after pageDataSignal is set', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const source = enhanceListViewSource(
                 new ListViewSource(
@@ -127,7 +127,7 @@ describe('enhanceWithMutableData', () => {
                 )
             ).withMutableData();
 
-            source.pageData$.subscribe((page: any) => results.push(page));
+            source.pageData$.subscribe((page: unknown) => results.push(page));
 
             jest.runAllTimers();
             TestBed.tick();
@@ -146,7 +146,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should sort manipulated data according to query params', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const testData = [
                 { id: 4, name: 'a' },
@@ -167,12 +167,12 @@ describe('enhanceWithMutableData', () => {
                 )
             ).withMutableData();
 
-            source.pageData$.subscribe((page: any) => results.push(page));
+            source.pageData$.subscribe((page: unknown) => results.push(page));
 
             jest.runAllTimers();
             TestBed.tick();
 
-            source.pageDataSignal.update((data: any) => [
+            source.pageDataSignal.update((data: { id: number; name: string }[]) => [
                 ...data,
                 {
                     id: 6,
@@ -214,7 +214,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should not sort manipulated data when disabled', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const testData = [
                 { id: 4, name: 'a' },
@@ -237,12 +237,12 @@ describe('enhanceWithMutableData', () => {
                 disableInMemorySorting: true,
             });
 
-            source.pageData$.subscribe((page: any) => results.push(page));
+            source.pageData$.subscribe((page: unknown) => results.push(page));
 
             jest.runAllTimers();
             TestBed.tick();
 
-            source.pageDataSignal.update((data: any) => [
+            source.pageDataSignal.update((data: { id: number; name: string }[]) => [
                 ...data,
                 {
                     id: 6,
@@ -284,7 +284,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should enhance with writable totalCountSignal', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const source = enhanceListViewSource(
                 new ListViewSource(
@@ -316,7 +316,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should stream new value from page$ after totalCountSignal is set', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const source = enhanceListViewSource(
                 new ListViewSource(
@@ -329,7 +329,7 @@ describe('enhanceWithMutableData', () => {
                 )
             ).withMutableData();
 
-            source.page$.subscribe((page: any) => results.push(page));
+            source.page$.subscribe((page: unknown) => results.push(page));
 
             jest.runAllTimers();
             TestBed.tick();
@@ -348,7 +348,7 @@ describe('enhanceWithMutableData', () => {
 
     it('should stream new value from page$ after totalCountSignal AND pageDataSignal is set', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const source = enhanceListViewSource(
                 new ListViewSource(
@@ -361,7 +361,7 @@ describe('enhanceWithMutableData', () => {
                 )
             ).withMutableData();
 
-            source.page$.subscribe((page: any) => results.push(page));
+            source.page$.subscribe((page: unknown) => results.push(page));
 
             jest.runAllTimers();
             TestBed.tick();
@@ -382,12 +382,12 @@ describe('enhanceWithMutableData', () => {
 
     it('should not emit an initial empty page from page$ before the first source page arrives', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
             const response$ = new Subject<{ data: number[]; total: number }>();
 
             const source = enhanceListViewSource(new ListViewSource((_params) => response$, {})).withMutableData();
 
-            source.page$.subscribe((page: any) => results.push(page));
+            source.page$.subscribe((page: unknown) => results.push(page));
 
             source.refresh();
 

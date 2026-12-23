@@ -27,6 +27,7 @@ export class PuibeStickyDirective implements OnInit, OnDestroy, OnChanges {
 
     constructor(private elementRef: ElementRef<HTMLElement>) {}
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property type, see #161
     public toggleClass: () => any = () => {
         const el = this.elementRef.nativeElement;
         const rect = el.getBoundingClientRect();

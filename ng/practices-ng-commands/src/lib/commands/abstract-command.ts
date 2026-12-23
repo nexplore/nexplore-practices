@@ -61,18 +61,18 @@ export abstract class AbstractCommand<
     public trigger(): void;
     public trigger(args: TArgs, triggerOptions?: CommandTriggerOptions): void;
     public trigger(args?: TArgs, triggerOptions?: CommandTriggerOptions): void {
-        this.triggerAsync(args!, triggerOptions);
+        this.triggerAsync(args as TArgs, triggerOptions);
     }
 
     public addOnBeforeExecuteHandler(handler: (args: TArgs) => boolean | void): void {
         const innerHandler = this.options.beforeExecuteHandler;
         this.options.beforeExecuteHandler = innerHandler
-            ? (...args: any[]) => {
-                  const result = (handler as any)(...args);
+            ? (...args: [TArgs]) => {
+                  const result = handler(...args);
                   if (result === false) {
                       return false;
                   }
-                  return (innerHandler as any)(...args);
+                  return innerHandler(...args);
               }
             : handler;
     }
@@ -80,9 +80,9 @@ export abstract class AbstractCommand<
     public addOnAfterExecuteHandler(handler: (params: CommandAfterExecuteResult<TArgs>) => void): void {
         const innerHandler = this.options.afterExecuteHandler;
         this.options.afterExecuteHandler = innerHandler
-            ? (...args: any[]) => {
-                  (handler as any)(...args);
-                  (innerHandler as any)(...args);
+            ? (...args: [CommandAfterExecuteResult<TArgs>]) => {
+                  handler(...args);
+                  innerHandler(...args);
               }
             : handler;
     }

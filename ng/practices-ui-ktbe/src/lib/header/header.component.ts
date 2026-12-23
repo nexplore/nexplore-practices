@@ -71,6 +71,7 @@ export class PuibeHeaderComponent implements OnInit {
     public routerConfig: boolean | Routes = true;
 
     /** Allows to customize the function, that is used to compare equality amongst route objects. By default, a partial subset of the route object is used. The result of this function is always JSON-serialized.*/
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     @Input() public routeComparableFn: (route: PuibeMetaRoute<unknown>) => any;
 
     /**

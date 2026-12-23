@@ -109,7 +109,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     private _translate = inject(TranslateService);
 
     /** Handler used by NG_VALUE_ACCESSOR */
-    private _changeHandler: (v: any) => void;
+    private _changeHandler: (v: unknown) => void;
     /** Handler used by NG_VALUE_ACCESSOR */
     private _touchedHandler: () => void;
 
@@ -409,12 +409,15 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     }
 
     // NG_VALUE_ACCESSOR START
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public writeValue(obj: any): void {
         this.selectedDate = obj;
     }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnChange(fn: any): void {
         this._changeHandler = fn;
     }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnTouched(fn: any): void {
         this._touchedHandler = fn;
     }
@@ -495,7 +498,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     }
 
     public canChangePeriodView(nextView: CalendarViewMode) {
-        const currentIndex = this.allowedViewModes.indexOf(nextView as any);
+        const currentIndex = (this.allowedViewModes as readonly CalendarPeriodType[]).indexOf(nextView);
         if (currentIndex !== -1) {
             return true;
         } else {
@@ -535,7 +538,9 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
 
     private _drillDownPeriodView(date: Date) {
         let nextView: CalendarPeriodType;
-        const currentIndex = this.allowedViewModes.indexOf(this.activeViewModeSignal() as any);
+        const currentIndex = (this.allowedViewModes as readonly CalendarPeriodType[]).indexOf(
+            this.activeViewModeSignal()
+        );
         if (currentIndex === 0) {
             nextView = this.activeViewModeSignal();
         } else if (currentIndex !== -1) {

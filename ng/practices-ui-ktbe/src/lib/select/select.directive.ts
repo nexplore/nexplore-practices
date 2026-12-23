@@ -15,7 +15,7 @@ import {
     ViewContainerRef,
     ViewEncapsulation,
 } from '@angular/core';
-import { SIGNAL, signalSetFn } from '@angular/core/primitives/signals';
+import { SIGNAL, SignalNode, signalSetFn } from '@angular/core/primitives/signals';
 import { NgControl } from '@angular/forms';
 import { trace } from '@nexplore/practices-ng-logging';
 import { DestroyService } from '@nexplore/practices-ui';
@@ -44,6 +44,9 @@ export class PuibeSelectDeepStyleComponent {
     @HostBinding('attr.aria-hidden')
     public ariaHidden = 'true';
 }
+
+/** A property of the ng-select component: a plain value, a signal or a writable (model/input) signal. */
+type NgSelectComponentProp = { set?: unknown; [SIGNAL]?: SignalNode<unknown> } | null | undefined;
 
 @Directive({
     standalone: true,
@@ -145,7 +148,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
             this._cdr.markForCheck();
         });
 
-        const selectedValues = this._readComponentProp<any[]>('selectedValues');
+        const selectedValues = this._readComponentProp<unknown[]>('selectedValues');
         if (!selectedValues?.length) {
             // If there is an item with a `null` value, select it initially
             const nullItem = this._ngSelectComponent.itemsList.findItem(null);
@@ -201,7 +204,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         // find the correspondig label and format a string
         let selectedValuesString = '';
         // get all labels of selected values
-        const selectedValues = this._readComponentProp<any[]>('selectedValues') || [];
+        const selectedValues = this._readComponentProp<Record<string, unknown>[]>('selectedValues') || [];
         const bindLabel = this._readComponentProp<string | undefined>('bindLabel');
         selectedValues.forEach(
             (elem, index) => (selectedValuesString += (index > 0 ? ', ' : '') + (elem[bindLabel ?? 'label'] || ''))
@@ -210,18 +213,19 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
     }
 
     // Helper to read a property from the ng-select component that may be a plain value or a signal/function
-    private _readComponentProp<T = any>(prop: string): T {
-        const p = (this._ngSelectComponent as any)[prop];
+    private _readComponentProp<T = unknown>(prop: string): T {
+        const p = (this._ngSelectComponent as unknown as Record<string, unknown>)[prop];
         if (typeof p === 'function') {
             return p();
         }
 
-        return p;
+        return p as T;
     }
 
     // Helper to write a property to the ng-select component that may accept direct assignment or a signal `.set()` method
-    private _writeComponentProp(prop: string, value: any): void {
-        const p = (this._ngSelectComponent as any)[prop];
+    private _writeComponentProp(prop: string, value: unknown): void {
+        const component = this._ngSelectComponent as unknown as Record<string, unknown>;
+        const p = component[prop] as NgSelectComponentProp;
         if (p != null && typeof p.set === 'function') {
             p.set(value);
             return;
@@ -233,7 +237,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
             return;
         }
 
-        (this._ngSelectComponent as any)[prop] = value;
+        component[prop] = value;
     }
 
     private ngSelectInputElement() {

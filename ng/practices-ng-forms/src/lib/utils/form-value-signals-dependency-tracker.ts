@@ -20,7 +20,7 @@ import {
 } from 'rxjs';
 import type { FormGroupValues } from './form.types';
 
-type TrackedFormControlValueSignal<T = any> = Signal<T>;
+type TrackedFormControlValueSignal<T> = Signal<T>;
 
 export type FormValueSignalsDependencyTracker<TFormValue> = {
     /**
@@ -103,6 +103,7 @@ export function formValueSignalsDependencyTracker<TForm extends FormGroup, TForm
         /**
          * Handler that is called whenever a new dependency is tracked
          */
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: signal of any control value, see #161
         onTrackDependencyHandler?: (key: string, control: AbstractControl, signal: Signal<any>) => void;
     }
 ): FormValueSignalsDependencyTracker<TFormValue> {
@@ -118,12 +119,12 @@ export function formValueSignalsDependencyTracker<TForm extends FormGroup, TForm
     );
 
     // A record containing a signal for each property that is read
-    const cache: Record<keyof TFormValue, TrackedFormControlValueSignal> = {} as any;
+    const cache: { [K in keyof TFormValue]?: TrackedFormControlValueSignal<TFormValue[K]> } = {};
     let keysSignal: Signal<string[]>;
 
     trace('createFormSignalProxy', { form, options });
 
-    function debounceIfConfigured<T>(filterFn?: (v: any) => boolean): MonoTypeOperatorFunction<T> {
+    function debounceIfConfigured<T>(filterFn?: (v: T) => boolean): MonoTypeOperatorFunction<T> {
         return options?.debounceTime
             ? debounce((value) => {
                   debounceSourceSubject.next(options.debounceTime);
@@ -165,19 +166,21 @@ export function formValueSignalsDependencyTracker<TForm extends FormGroup, TForm
                 });
             }
 
-            return cache[controlName]; // Return the signal object itself
+            // Like before, undefined if the form has no such control
+            return cache[controlName] as TrackedFormControlValueSignal<TFormValue[TKey]>; // Return the signal object itself
         },
         hasSignal(controlName: string): boolean {
             return controlName in cache;
         },
         evaluateSignal<TKey extends keyof TFormValue & string>(controlName: TKey): void {
             if (controlName in cache) {
-                cache[controlName]();
+                // The cache only holds signals, so ?. never skips a call here
+                cache[controlName]?.();
             }
         },
         getSignal<TKey extends keyof TFormValue & string>(
             controlName: TKey
-        ): TrackedFormControlValueSignal<TFormValue[TKey]> {
+        ): TrackedFormControlValueSignal<TFormValue[TKey]> | undefined {
             return cache[controlName];
         },
         getOrCreateSignalForControlsAddedOrRemoved(): Signal<ArrayLike<string | symbol>> {

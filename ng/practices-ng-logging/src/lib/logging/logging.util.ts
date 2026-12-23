@@ -6,6 +6,7 @@ const logTopicConfig = new Map<string, boolean>();
  * @param topicAndContext The topic of the message and further context for example `log('TheComponentName', 'theMethodeThatWasCalled', messageToLog, {some: 'data'})`
  * @param messages Message or data to log, just like console.log works
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function (any value, like console.log), see #161
 export function log(topic: string, context?: string | unknown, ...messages: any[]): void {
     if (typeof context !== 'string') {
         messages.unshift(context);
@@ -31,6 +32,7 @@ export function log(topic: string, context?: string | unknown, ...messages: any[
  * @param context Further context, for example `log('TheComponentName', 'theMethodeThatWasCalled', messageToLog, {some: 'data'})`
  * @param messages Message or data to log, just like console.log works
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function (any value, like console.log), see #161
 export function trace(topic: string, context?: string | unknown, ...messages: any[]): void {
     if (typeof context !== 'string') {
         messages.unshift(context);
@@ -102,7 +104,7 @@ export function configureDebugLogging(): void {
                 });
             }
         }
-        (window as any).enableLog = (topic = '*', enabled = true): void => {
+        (window as Window & { enableLog?: unknown }).enableLog = (topic = '*', enabled = true): void => {
             if (typeof topic !== 'string') {
                 if (topic === false) {
                     logTopicConfig.clear();

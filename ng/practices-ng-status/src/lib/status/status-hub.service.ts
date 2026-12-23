@@ -146,6 +146,7 @@ export class StatusHubService {
      * @param progressOptions Additional options
      * @param initiator An object representing the original operation. An identifier will be attached to the object preventing multiple status messages of the same operation
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of a public method, see #161
     public register(operation: Observable<StatusEvent>, progressOptions?: StatusProgressOptions, initiator?: any) {
         if (this._skipNewEventSubscriptions) {
             return Subscription.EMPTY;
@@ -243,7 +244,7 @@ export class StatusHubService {
         this._skipNewEventSubscriptions = skip;
     }
 
-    private unwrapMessage(message: SuccessMessage | ErrorMessage | undefined, result: any): string | undefined {
+    private unwrapMessage(message: SuccessMessage | ErrorMessage | undefined, result: unknown): string | undefined {
         if (typeof message === 'function') {
             try {
                 return message(result);

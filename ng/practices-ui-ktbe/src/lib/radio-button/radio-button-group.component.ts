@@ -166,14 +166,17 @@ export class PuibeRadioButtonGroupComponent implements ControlValueAccessor, Aft
         }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public writeValue(_: any): void {}
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnChange(onChange: (value: any) => void): void {
         this._radioButtonGroupService.registerOnChange(onChange);
     }
 
     private _onTouched = () => {};
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
     public registerOnTouched(onTouched: any): void {
         this._onTouched = onTouched;
     }

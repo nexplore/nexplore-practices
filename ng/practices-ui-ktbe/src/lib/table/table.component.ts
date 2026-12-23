@@ -21,7 +21,9 @@ import { PageService } from './pagination/page.service';
 import { patchTableColumn, TableColumnItem, TableViewSource, TableViewSourceConfig } from './table-view-source';
 
 export interface ColumnTemplate {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property of an exported interface, see #161
     componentType?: Type<any>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property of an exported interface, see #161
     template?: TemplateRef<any>;
     hideInRow?: boolean;
     hideInHeader?: boolean;
@@ -49,9 +51,12 @@ export type TableInteractionEvent =
         forwardRef(() => PuibeTableColumnComponent),
     ],
 })
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: implemented interface of an exported component, see #161
 export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> {
     private _beforeColumnTemplate = new BehaviorSubject<ColumnTemplate>(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred type of the public columns$, see #161
     private readonly _defaultTableColumnsSubject = new BehaviorSubject<Array<TableColumnItem<any>>>([]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred type of the public tableViewSource getter and tableViewSource$, see #161
     private readonly _tableViewSourceSubject = new BehaviorSubject<TableViewSource<any>>(null);
     private readonly _interactionEventsSubject = new Subject<TableInteractionEvent>();
     private readonly _statusOptionsSubject = new BehaviorSubject<StatusProgressOptions>(null);
@@ -74,6 +79,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
     }
 
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
     public set tableViewSource(value: TableViewSource<any>) {
         // Static attributes of puibe-table-column are set before tableViewSource: merge them, keep the other columns.
         const defaults = this._defaultTableColumnsSubject.value;
@@ -183,6 +189,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
         this._interactionEventsSubject.next(event);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method signature, see #161
     public patchColumn(column: TableColumnItem<any> | string, partialUpdate: Partial<TableColumnItem<any>>) {
         this.tableViewSource?.patchColumn(column, partialUpdate);
         this._defaultTableColumnsSubject.next(
@@ -195,6 +202,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
      * which was bound to `[field]` later. Like this, the values are applied as if they had been set after `[field]`.
      * Values `undefined` or `null` are not patched: before, they did not change the bound column either.
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method signature, see #161
     public replacePlaceholderColumn(placeholder: TableColumnItem<any>, column: TableColumnItem<any>) {
         if (this.tableViewSource?.columnsArray?.includes(placeholder)) {
             this.tableViewSource.columns = this.tableViewSource.columnsArray.filter((c) => c !== placeholder);
@@ -211,11 +219,13 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
         }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method signature, see #161
     public getColumn(column: TableColumnItem<any>) {
         if (!column) {
             return column ?? {};
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred return type of the public getColumn, see #161
         let existingColumn: TableColumnItem<any>;
         if (this.tableViewSource) {
             existingColumn = column.fieldName
@@ -233,6 +243,6 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
     }
 }
 
-function withoutNullValues(column: TableColumnItem<any>): Partial<TableColumnItem<any>> {
+function withoutNullValues(column: TableColumnItem<unknown>): Partial<TableColumnItem<unknown>> {
     return Object.fromEntries(Object.entries(column).filter(([_, value]) => value != null));
 }

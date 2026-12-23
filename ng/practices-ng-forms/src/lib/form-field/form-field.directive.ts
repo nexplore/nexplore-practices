@@ -22,7 +22,7 @@ export class PuiFormFieldDirective {
 
     public readonly isReadonlySignal = toSignal(this._readonlyDirective?.isReadonly$ ?? of(false));
 
-    public constructor() {
+    constructor() {
         const markControlService = inject(PuiMarkControlService, { optional: true });
         markControlService?.touched$.pipe(takeUntilDestroyed()).subscribe(() => {
             this._formFieldService.markAsTouched();

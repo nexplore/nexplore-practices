@@ -246,6 +246,7 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
      * We only update the pagination's current page on blur of the input field, or
      * when they press enter.
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method signature, see #161
     public updateCurrentPage(event: any): void {
         const parsed = parseInt(event.target.value);
 

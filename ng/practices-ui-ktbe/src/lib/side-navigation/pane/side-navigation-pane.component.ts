@@ -43,6 +43,7 @@ export class PuibeSideNavigationPaneComponent {
 
     /** @internal For debugging and diagnostics only (Angular Dev tools)  */
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: route data of an exported component, see #161
     public data: any;
 
     constructor(private elementRef: ElementRef<HTMLElement>) {}

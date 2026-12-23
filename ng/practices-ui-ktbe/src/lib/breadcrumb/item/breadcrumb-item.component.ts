@@ -44,6 +44,7 @@ export class PuibeBreadcrumbItemComponent {
         'font-normal text-dark-gray-50-solid hover:cursor-text hover:text-dark-gray-50-solid';
 
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: routerLink input type (like Angular's RouterLink commands), see #161
     public routerLink: string | any[];
 
     @Input()
@@ -70,6 +71,7 @@ export class PuibeBreadcrumbItemComponent {
 
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
     @Input()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: route data of an exported component, see #161
     public data: any;
 
     public get renderType() {

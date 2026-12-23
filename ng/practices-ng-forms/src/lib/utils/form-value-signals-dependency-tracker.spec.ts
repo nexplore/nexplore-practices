@@ -1,6 +1,6 @@
 import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, UntypedFormGroup } from '@angular/forms';
 import { createFormValueSignalsProxyWithAutoTrackingDependencies } from './create-form-value-signals-proxy-with-auto-tracking-dependencies';
 
 describe('createFormValueSignalsProxyWithAutoTrackingDependencies', () => {
@@ -69,9 +69,9 @@ describe('createFormValueSignalsProxyWithAutoTrackingDependencies', () => {
     });
 
     it('should track when controls are iterated dynamically and keys change', () => {
-        const results: Array<any> = [];
+        const results: Array<unknown> = [];
         TestBed.runInInjectionContext(() => {
-            const form = new FormGroup<any>({
+            const form = new UntypedFormGroup({
                 a: new FormControl<null | boolean>(false),
             });
 

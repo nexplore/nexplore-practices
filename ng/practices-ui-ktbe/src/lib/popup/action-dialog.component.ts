@@ -41,7 +41,10 @@ import { PuibeModalComponent } from './modal.component';
         PuibeHideIfEmptyTextDirective,
     ],
 })
-export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any, TDialogData>, TDialogData = unknown> {
+export class ActionDialogComponent<
+    TAction extends PuibeDialogActionTemplate<unknown, TDialogData>,
+    TDialogData = unknown,
+> {
     private readonly _injector = inject(Injector);
 
     // model() instead of input(): PuibeActionDialogService sets the values on the component instance.
@@ -115,14 +118,16 @@ export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any
     public data = inject<TDialogData>(DIALOG_DATA);
     public dialogRef = inject(DialogRef);
 
-    public readonly commandInputSignal = model<CombinedCommandInput<TAction, any> | null>(null, { alias: 'command' });
+    public readonly commandInputSignal = model<CombinedCommandInput<TAction, unknown> | null>(null, {
+        alias: 'command',
+    });
     protected readonly commandSignal = command.fromInputSignal(this.commandInputSignal);
 
-    public set command(value: CombinedCommandInput<TAction, any>) {
+    public set command(value: CombinedCommandInput<TAction, unknown>) {
         this.commandInputSignal.set(value);
     }
 
-    public get command(): Command<TAction, any> {
+    public get command(): Command<TAction, unknown> {
         return this.commandSignal();
     }
 
@@ -141,7 +146,7 @@ export class ActionDialogComponent<TAction extends PuibeDialogActionTemplate<any
                         ? command.fromInput(action.command, commandOptions)
                         : command.fromInput(action.command),
                 };
-            }) as any;
+            }) as DialogAction<TAction>[];
         });
     }
 

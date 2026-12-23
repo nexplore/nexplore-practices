@@ -54,18 +54,16 @@ export function sortArrayByQueryParamsInMemory<TData, TFilter>(
         orderingOverrides?: { [p: string]: (a: TData) => number | string | Date } | undefined;
     }
 ) {
-    const field = params.orderings?.[0]?.field;
-    const sortFieldHandler =
-        (field && options?.orderingOverrides?.[field]) || params.orderings?.length
-            ? (a: any): any => a[params.orderings![0].field]
-            : null;
-
-    if (!sortFieldHandler) {
+    const orderings = params.orderings;
+    const field = orderings?.[0]?.field;
+    if (!orderings || !((field && options?.orderingOverrides?.[field]) || orderings.length)) {
         return data;
     }
 
+    const sortFieldHandler = (a: TData) => a[orderings[0].field as keyof TData];
+
     return data.sort((a, b) =>
-        params.orderings![0].direction === OrderDirection.Asc
+        orderings[0].direction === OrderDirection.Asc
             ? sortFieldHandler(a) > sortFieldHandler(b)
                 ? 1
                 : -1
@@ -101,9 +99,10 @@ export function createListResultFromArrayAndApplyQueryParamsInMemory<TData, TFil
     }
 
     if (!options?.disableFiltering && params.filter) {
-        data = data.filter((d: any) =>
-            Object.entries(params.filter as any).every(([key, value]) =>
-                value === null ? true : d[key]?.toString()?.includes(value?.toString())
+        const filter = params.filter;
+        data = data.filter((d) =>
+            Object.entries(filter).every(([key, value]) =>
+                value === null ? true : d[key as keyof TData]?.toString()?.includes(String(value?.toString()))
             )
         );
     }

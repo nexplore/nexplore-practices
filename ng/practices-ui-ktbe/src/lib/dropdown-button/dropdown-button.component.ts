@@ -26,7 +26,9 @@ export interface DropdownMenuOption {
     queryParams?: object;
     onClickHandler?: (option: DropdownMenuOption) => void;
     labelTranslationKey?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property of an exported interface, see #161
     labelContent?: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property of an exported interface, see #161
     iconTemplate?: TemplateRef<any>;
 }
 
