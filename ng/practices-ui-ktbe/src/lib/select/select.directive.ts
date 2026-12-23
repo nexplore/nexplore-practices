@@ -228,8 +228,8 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         }
 
         // This is a dangerous hack relying on Angular signals internals and is only a temporary solution until ng-select supports writable signals
-        if (typeof p === 'function' && (p as any)[SIGNAL] != null) {
-            signalSetFn((p as any)[SIGNAL], value);
+        if (typeof p === 'function' && p[SIGNAL] != null) {
+            signalSetFn(p[SIGNAL], value);
             return;
         }
 

@@ -3,6 +3,11 @@ import type { ChangeDetectorRef } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { PuibeExpansionPanelComponent } from './expansion-panel.component';
 
+// getComputedStyle is mocked with only the properties the component reads.
+function computedStyle(style: Partial<CSSStyleDeclaration>): CSSStyleDeclaration {
+    return style as CSSStyleDeclaration;
+}
+
 describe('PuibeExpansionPanelComponent', () => {
     let component: PuibeExpansionPanelComponent;
     let markForCheck: jest.Mock;
@@ -21,12 +26,12 @@ describe('PuibeExpansionPanelComponent', () => {
         setHeadingHeight(48);
         setHeadingAfterWrapperWidth(headingAfterWrapper, 42);
 
-        component.headingText = { nativeElement: heading } as ElementRef<HTMLElement>;
-        component.headingAfterWrapper = { nativeElement: headingAfterWrapper } as ElementRef<HTMLElement>;
-        component.headingAfterInlineHost = { nativeElement: headingAfterInlineHost } as ElementRef<HTMLElement>;
-        component.headingAfterActionHost = { nativeElement: headingAfterActionHost } as ElementRef<HTMLElement>;
+        component.headingText = { nativeElement: heading };
+        component.headingAfterWrapper = { nativeElement: headingAfterWrapper };
+        component.headingAfterInlineHost = { nativeElement: headingAfterInlineHost };
+        component.headingAfterActionHost = { nativeElement: headingAfterActionHost };
 
-        jest.spyOn(window, 'getComputedStyle').mockReturnValue({ lineHeight: '24px' } as CSSStyleDeclaration);
+        jest.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle({ lineHeight: '24px' }));
 
         component['updateHeadingAfterPosition']();
 
@@ -42,12 +47,12 @@ describe('PuibeExpansionPanelComponent', () => {
         setHeadingHeight(48);
         setHeadingAfterWrapperWidth(headingAfterWrapper, 42);
 
-        component.headingText = { nativeElement: heading } as ElementRef<HTMLElement>;
-        component.headingAfterWrapper = { nativeElement: headingAfterWrapper } as ElementRef<HTMLElement>;
-        component.headingAfterInlineHost = { nativeElement: headingAfterInlineHost } as ElementRef<HTMLElement>;
-        component.headingAfterActionHost = { nativeElement: headingAfterActionHost } as ElementRef<HTMLElement>;
+        component.headingText = { nativeElement: heading };
+        component.headingAfterWrapper = { nativeElement: headingAfterWrapper };
+        component.headingAfterInlineHost = { nativeElement: headingAfterInlineHost };
+        component.headingAfterActionHost = { nativeElement: headingAfterActionHost };
 
-        jest.spyOn(window, 'getComputedStyle').mockReturnValue({ lineHeight: '24px' } as CSSStyleDeclaration);
+        jest.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle({ lineHeight: '24px' }));
 
         component['updateHeadingAfterPosition']();
         setHeadingHeight(24);
@@ -66,12 +71,12 @@ describe('PuibeExpansionPanelComponent', () => {
         setHeadingHeight(48);
         setHeadingAfterWrapperWidth(headingAfterWrapper, 42);
 
-        component.headingText = { nativeElement: heading } as ElementRef<HTMLElement>;
-        component.headingAfterWrapper = { nativeElement: headingAfterWrapper } as ElementRef<HTMLElement>;
-        component.headingAfterInlineHost = { nativeElement: headingAfterInlineHost } as ElementRef<HTMLElement>;
-        component.headingAfterActionHost = { nativeElement: headingAfterActionHost } as ElementRef<HTMLElement>;
+        component.headingText = { nativeElement: heading };
+        component.headingAfterWrapper = { nativeElement: headingAfterWrapper };
+        component.headingAfterInlineHost = { nativeElement: headingAfterInlineHost };
+        component.headingAfterActionHost = { nativeElement: headingAfterActionHost };
 
-        jest.spyOn(window, 'getComputedStyle').mockReturnValue({ lineHeight: '24px' } as CSSStyleDeclaration);
+        jest.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle({ lineHeight: '24px' }));
 
         component['updateHeadingAfterPosition']();
         setHeadingAfterWrapperWidth(headingAfterWrapper, 64);

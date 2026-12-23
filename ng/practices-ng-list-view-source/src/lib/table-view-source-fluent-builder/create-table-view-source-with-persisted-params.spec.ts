@@ -175,9 +175,7 @@ describe('createTableViewSourceWithPersistedParams', () => {
             await flushAsyncWork();
 
             expect(loadFn).toHaveBeenCalled();
-            const params = (
-                loadFn.mock.calls[loadFn.mock.calls.length - 1] as unknown as [IQueryParamsWithFilter<TestFilter>]
-            )[0];
+            const params = loadFn.mock.calls[loadFn.mock.calls.length - 1][0];
             expect(params).toMatchObject(persistedParams);
         });
     });
@@ -242,7 +240,7 @@ describe('createTableViewSourceWithPersistedParams', () => {
             await flushAsyncWork();
 
             expect(loadFn).toHaveBeenCalled();
-            const [params] = loadFn.mock.calls[loadFn.mock.calls.length - 1] as [IQueryParamsWithFilter<TestFilter>];
+            const [params] = loadFn.mock.calls[loadFn.mock.calls.length - 1];
             expect(params).toMatchObject(persistedParams);
         });
     });

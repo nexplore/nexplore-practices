@@ -167,10 +167,7 @@ export function applyParameterizedUrlSegmentToPathTemplate({
     const segmentStartsWithSlash = urlWithParams.startsWith('/');
     const aliasMatchSegments =
         typeof aliasUrlTemplate === 'string' &&
-        (segmentStartsWithSlash
-            ? aliasUrlTemplate
-            : trimChars(aliasUrlTemplate as string, '/', { start: true })
-        )?.split('/');
+        (segmentStartsWithSlash ? aliasUrlTemplate : trimChars(aliasUrlTemplate, '/', { start: true }))?.split('/');
 
     const templateSegments = pathTemplate.split('/');
     if (!aliasMatchSegments && templateSegments.length > urlSegments.length) {
@@ -521,7 +518,7 @@ export function collectRouteParams(root: ActivatedRouteSnapshot): Params {
     let params = {};
     const stack: ActivatedRouteSnapshot[] = [root];
     while (stack.length > 0) {
-        const route = stack.pop()!;
+        const route = stack.pop();
         params = { ...params, ...route.params };
         stack.push(...route.children);
     }

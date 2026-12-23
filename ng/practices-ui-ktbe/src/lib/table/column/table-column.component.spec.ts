@@ -22,10 +22,10 @@ function createViewSource(columns: TableColumnItem<Row>[]) {
 function render(
     template: string,
     {
-        column = { fieldName: 'name' } as TableColumnItem<Row> | null,
-        columns = undefined as TableColumnItem<Row>[] | undefined,
+        column = { fieldName: 'name' },
+        columns = undefined,
         withViewSource = true,
-    } = {}
+    }: { column?: TableColumnItem<Row> | null; columns?: TableColumnItem<Row>[]; withViewSource?: boolean } = {}
 ) {
     @Component({
         imports: [PuibeTableComponent, PuibeTableColumnComponent, PuibeTableColumnTranslateDirective],
@@ -59,7 +59,7 @@ describe('PuibeTableColumnComponent', () => {
             const { fixture, columnElement } = render(
                 `<puibe-table [tableViewSource]="viewSource"><puibe-table-column ${attributes} /></puibe-table>`
             );
-            const viewSource = fixture.componentInstance.viewSource!;
+            const viewSource = fixture.componentInstance.viewSource;
 
             expect(viewSource.columnsArray).toEqual([{ fieldName: 'name', columnLabel: 'Name', sortable: true }]);
             expect(viewSource.columnsArray[0]).toBe(fixture.componentInstance.column());
@@ -87,7 +87,7 @@ describe('PuibeTableColumnComponent', () => {
             { column: { fieldName: 'name', columnLabelKey: 'Labels.Name' } }
         );
 
-        expect(fixture.componentInstance.viewSource!.columnsArray).toEqual([
+        expect(fixture.componentInstance.viewSource.columnsArray).toEqual([
             { fieldName: 'name', columnLabelKey: 'Labels.Name', columnLabelKeyParams: { count: 2 } },
         ]);
     });
@@ -99,7 +99,7 @@ describe('PuibeTableColumnComponent', () => {
             </puibe-table>`
         );
 
-        expect(fixture.componentInstance.viewSource!.columnsArray).toEqual([
+        expect(fixture.componentInstance.viewSource.columnsArray).toEqual([
             { fieldName: 'name', columnLabelKey: 'Labels.Name', columnLabelKeyParams: { count: 2 } },
         ]);
     });
@@ -108,7 +108,7 @@ describe('PuibeTableColumnComponent', () => {
         const { fixture } = render(
             `<puibe-table [tableViewSource]="viewSource"><puibe-table-column columnLabel="Name" [field]="column()" /></puibe-table>`
         );
-        const viewSource = fixture.componentInstance.viewSource!;
+        const viewSource = fixture.componentInstance.viewSource;
         const otherColumn: TableColumnItem<Row> = { fieldName: 'other' };
         viewSource.upsertColumn(otherColumn);
 
@@ -124,7 +124,7 @@ describe('PuibeTableColumnComponent', () => {
             `<puibe-table [tableViewSource]="viewSource"><puibe-table-column columnLabel="Name" [field]="column()" /></puibe-table>`,
             { column: null, columns: [nameColumn] }
         );
-        const viewSource = fixture.componentInstance.viewSource!;
+        const viewSource = fixture.componentInstance.viewSource;
 
         fixture.componentInstance.column.set(nameColumn);
         fixture.detectChanges();
@@ -157,7 +157,7 @@ describe('PuibeTableColumnComponent', () => {
             </puibe-table>`,
             { columns: [{ fieldName: 'name' }, { fieldName: 'title', sortable: true, sortDir: OrderDirection.Desc }] }
         );
-        const viewSource = fixture.componentInstance.viewSource!;
+        const viewSource = fixture.componentInstance.viewSource;
 
         expect(viewSource.columnsArray).toEqual([
             { fieldName: 'name', sortable: true, sortDir: OrderDirection.Asc },
@@ -194,7 +194,7 @@ describe('PuibeTableColumnComponent', () => {
                 `<puibe-table [tableViewSource]="viewSource"><puibe-table-column [field]="column()" /></puibe-table>`,
                 { column: { fieldName: 'name', sortable: true } }
             );
-            const button = result.columnElement.querySelector('[role="button"]') as HTMLElement;
+            const button = result.columnElement.querySelector<HTMLElement>('[role="button"]');
             return { ...result, button };
         }
 
@@ -207,7 +207,7 @@ describe('PuibeTableColumnComponent', () => {
             const event = new KeyboardEvent('keydown', { key, cancelable: true });
             button.dispatchEvent(event);
 
-            expect(fixture.componentInstance.viewSource!.columnsArray[0].sortDir).toBe(OrderDirection.Desc);
+            expect(fixture.componentInstance.viewSource.columnsArray[0].sortDir).toBe(OrderDirection.Desc);
             expect(event.defaultPrevented).toBe(true);
         });
 
@@ -216,7 +216,7 @@ describe('PuibeTableColumnComponent', () => {
 
             button.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', cancelable: true }));
 
-            expect(fixture.componentInstance.viewSource!.columnsArray[0].sortDir).toBeUndefined();
+            expect(fixture.componentInstance.viewSource.columnsArray[0].sortDir).toBeUndefined();
         });
     });
 });

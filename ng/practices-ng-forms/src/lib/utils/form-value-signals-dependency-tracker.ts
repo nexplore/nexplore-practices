@@ -126,7 +126,7 @@ export function formValueSignalsDependencyTracker<TForm extends FormGroup, TForm
     function debounceIfConfigured<T>(filterFn?: (v: any) => boolean): MonoTypeOperatorFunction<T> {
         return options?.debounceTime
             ? debounce((value) => {
-                  debounceSourceSubject.next(options.debounceTime!);
+                  debounceSourceSubject.next(options.debounceTime);
                   trace('createFormSignalProxy', 'value', { value }, 'debouncing...');
 
                   return debounce$.pipe(
@@ -157,7 +157,7 @@ export function formValueSignalsDependencyTracker<TForm extends FormGroup, TForm
                     form,
                 });
 
-                options?.onTrackDependencyHandler?.(controlName as string, form.controls[controlName], valueSignal);
+                options?.onTrackDependencyHandler?.(controlName, form.controls[controlName], valueSignal);
             } else {
                 trace('createFormSignalProxy', 'get', controlName, 'fallback', {
                     form,

@@ -19,7 +19,7 @@ export function createSelectViewSource<
 >(
     config: TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams, TOrdering>
 ): SelectViewSourceWithSignals<TData, TFilter> {
-    return createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter, TOrdering>(config) as any;
+    return createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter, TOrdering>(config);
 }
 
 export function createTypedFactory<TData>() {

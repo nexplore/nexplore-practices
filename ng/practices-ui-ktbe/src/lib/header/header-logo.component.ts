@@ -12,7 +12,7 @@ import { PuibeIconKtbeLogoComponent } from '../icons/icon-ktbe-logo.component';
 export class PuibeHeaderLogoComponent {
     @HostListener('click', ['$event'])
     public onItemClick(ev: MouseEvent) {
-        const element = ev.composedPath().find((t) => t instanceof HTMLAnchorElement) as HTMLAnchorElement;
+        const element = ev.composedPath().find((t) => t instanceof HTMLAnchorElement);
         if (element) {
             this.clickLink.emit(ev);
         }

@@ -398,9 +398,9 @@ describe('createTableViewSourceFromData', () => {
         it('should handle static result without total property', () => {
             TestBed.runInInjectionContext(() => {
                 const testData = [new TestItem('John', 25)];
-                const partialResult = {
+                const partialResult: { data: TestItem[]; total?: number } = {
                     data: testData,
-                } as { data: TestItem[]; total?: number };
+                };
 
                 const vs = createTableViewSourceFromData(partialResult).withConfig({
                     columns: ['name', 'age'],

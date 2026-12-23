@@ -65,7 +65,7 @@ export function sortArrayByQueryParamsInMemory<TData, TFilter>(
     }
 
     return data.sort((a, b) =>
-        params!.orderings![0].direction === OrderDirection.Asc
+        params.orderings![0].direction === OrderDirection.Asc
             ? sortFieldHandler(a) > sortFieldHandler(b)
                 ? 1
                 : -1

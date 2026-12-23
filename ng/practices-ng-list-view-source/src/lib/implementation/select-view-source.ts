@@ -32,6 +32,7 @@ export class SelectViewSource<TData, TFilter = TData>
         defaults: Partial<IQueryParamsWithFilter<TFilter>> = {}
     ) {
         // TODO: Implement paging / virtual scrolling. Taking the first 200 elements for now.
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot type the empty default filter as the type parameter TFilter
         super(loadFn, { filter: {} as TFilter, skip: 0, take: 200, ...defaults });
         Object.assign(this, config);
     }

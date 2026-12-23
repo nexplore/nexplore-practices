@@ -65,7 +65,7 @@ export function getScrollParent(node: Element) {
         }
     }
 
-    return getScrollParent(parentNode as Element);
+    return getScrollParent(parentNode);
 }
 
 /**

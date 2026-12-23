@@ -73,11 +73,9 @@ export class TableViewSource<TData, TFilter = TData>
 
     public set columns(val: TableColumnDefinitions<Partial<TData>> | Array<keyof TData> | TableColumnItem<TData>[]) {
         if (val instanceof Array) {
-            val = val.map((item) =>
-                typeof item === 'object' ? item : { fieldName: item }
-            ) as TableColumnItem<TData>[];
+            val = val.map<TableColumnItem<TData>>((item) => (typeof item === 'object' ? item : { fieldName: item }));
             this._columnsArraySubject.next(val);
-            this._columnsMap = {} as any;
+            this._columnsMap = {};
             val.forEach((def) => {
                 if (def.fieldName) {
                     this._columnsMap![def.fieldName] = def;
@@ -85,7 +83,7 @@ export class TableViewSource<TData, TFilter = TData>
             });
         } else {
             if (val) {
-                this._columnsMap = val as TableColumnDefinitions<TData>;
+                this._columnsMap = val;
                 this._columnsArraySubject.next(
                     Object.entries(val).map(([fieldName, def]) => {
                         (def as any).fieldName = fieldName;
@@ -116,6 +114,7 @@ export class TableViewSource<TData, TFilter = TData>
         loadFn: (params: IQueryParamsWithFilter<TFilter>) => Observable<IListResult<TData>>,
         public readonly defaults: Partial<IQueryParamsWithFilter<TFilter>> = {}
     ) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot type the empty default filter as the type parameter TFilter
         super(loadFn, { filter: {} as TFilter, ...defaults });
         Object.assign(this, config);
         this.columns = config.columns ?? [];
@@ -124,7 +123,7 @@ export class TableViewSource<TData, TFilter = TData>
 
     protected override getQueryParams$(queryParams$: Observable<IQueryParams>): Observable<IQueryParams> {
         return combineLatest([queryParams$, this.columnsArray$]).pipe(
-            map(([params, columnsArray]) => this._getParamsWithOrdering(params, columnsArray!))
+            map(([params, columnsArray]) => this._getParamsWithOrdering(params, columnsArray))
         );
     }
 
@@ -136,7 +135,7 @@ export class TableViewSource<TData, TFilter = TData>
         this._columnsArraySubject.next(upsertTableColumn(this.columnsArray, field));
 
         if (field.fieldName) {
-            this._columnsMap = { ...this._columnsMap, [field.fieldName]: field } as TableColumnDefinitions<TData>;
+            this._columnsMap = { ...this._columnsMap, [field.fieldName]: field };
         }
 
         return field;
@@ -147,7 +146,7 @@ export class TableViewSource<TData, TFilter = TData>
 
         const fieldName = typeof field === 'string' ? field : field.fieldName;
         if (fieldName) {
-            this._columnsMap = { ...this._columnsMap, [fieldName]: updatedField } as TableColumnDefinitions<TData>;
+            this._columnsMap = { ...this._columnsMap, [fieldName]: updatedField };
         }
         this._columnsArraySubject.next([...updatedArray]);
 

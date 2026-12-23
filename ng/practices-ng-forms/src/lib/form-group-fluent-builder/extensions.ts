@@ -200,7 +200,7 @@ export function createExtendedFormGroup<TDefinition extends FormGroupDefinition<
     } else {
         const controls = Object.keys(definition).reduce((acc, key) => {
             if (isFormControlDefinition(definition[key])) {
-                const controlDef = definition[key] as FormControlDefinition<any>;
+                const controlDef = definition[key];
                 (acc as any)[key] = new FormControl(controlDef.value, toFormControlOptions(controlDef));
             } else {
                 (acc as any)[key] = new FormControl(definition[key]);
@@ -319,7 +319,7 @@ export function createExtendedFormGroup<TDefinition extends FormGroupDefinition<
                 default: {
                     const extension = extensions[prop as keyof Extensions];
                     if (extension) {
-                        return extension.bind(formGroupProxy as any);
+                        return extension.bind(formGroupProxy);
                     }
                     return Reflect.get(target, prop, receiver);
                 }

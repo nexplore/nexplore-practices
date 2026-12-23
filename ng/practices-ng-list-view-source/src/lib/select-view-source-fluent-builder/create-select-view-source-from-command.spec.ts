@@ -471,7 +471,7 @@ describe('createSelectViewSourceFromCommand', () => {
                 return of(createDtos([`cmd2-${filter?.name ?? 'all'}`])).pipe(delay(1000));
             })
         );
-        host.command.trigger(undefined as any);
+        host.command.trigger(undefined);
         vs.filter({ name: 'A' });
         await flush();
 

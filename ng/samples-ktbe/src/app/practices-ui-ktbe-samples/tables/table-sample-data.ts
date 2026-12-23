@@ -9,6 +9,7 @@ export interface SampleModel {
 }
 
 function generateItem<TItem>(i: number) {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the generated sample items only fill the fields that all sample models share
     return { id: i, name: `Eintrag ${i}`, created: new Date() } as TItem;
 }
 

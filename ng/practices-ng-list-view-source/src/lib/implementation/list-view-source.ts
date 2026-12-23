@@ -131,7 +131,7 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
 
         return this.loadFn(params).pipe(
             catchError((err: unknown) => {
-                this.errorSubject.next(err as object);
+                this.errorSubject.next(err);
                 this.busySubject.next(false);
 
                 return EMPTY;
@@ -162,6 +162,7 @@ export class FilterableListViewSource<TData, TFilter>
         loadFn: (params: IQueryParamsWithFilter<TFilter>) => Observable<IListResult<TData>>,
         defaults: Partial<IQueryParamsWithFilter<TFilter>> = {}
     ) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot type the empty default filter as the type parameter TFilter
         super(loadFn as any, { filter: {} as TFilter, ...defaults });
     }
 

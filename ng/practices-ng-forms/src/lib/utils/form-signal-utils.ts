@@ -103,10 +103,11 @@ export function formGroupCurrentValueMappedSignal<
                 options?.initialValue === undefined
                     ? options?.map
                         ? (undefined as TResult)
-                        : ({} as TResult)
+                        : // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- without a map function the empty object stands for the form value TResult
+                          ({} as TResult)
                     : (options.initialValue as TResult),
         }
-    ) as Signal<TResult>;
+    );
 }
 
 /**
@@ -125,7 +126,7 @@ export function formGroupCurrentValueSignal<
         distinctComparator?: NoInfer<(previous: TValue, current: TValue) => boolean>;
     }
 ): Signal<TValue> {
-    return formGroupCurrentValueMappedSignal(formGroup, options) as Signal<TValue>;
+    return formGroupCurrentValueMappedSignal(formGroup, options);
 }
 
 /**

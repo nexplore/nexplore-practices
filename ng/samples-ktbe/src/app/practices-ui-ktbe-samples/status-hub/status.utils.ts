@@ -41,7 +41,7 @@ export function registerStatusForNavigation(ev: NavigationStart, injector: Injec
         mergeMap(() =>
             of(routerUtil.getRoutesForUrl(ev.url)).pipe(
                 mergeMap((routes) =>
-                    routes.length > 0 ? titleService.getLocalizedTitleForRoute$(routes.slice(-1)[0]!) : of(null)
+                    routes.length > 0 ? titleService.getLocalizedTitleForRoute$(routes.slice(-1)[0]) : of(null)
                 ),
                 map((routeTitle) => (routeTitle ? `Seite "${routeTitle}" wird geladen...` : `Seite wird geladen...`))
             )

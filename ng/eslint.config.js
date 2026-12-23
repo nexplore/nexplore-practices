@@ -18,7 +18,10 @@ module.exports = [
         languageOptions: {
             parserOptions: {
                 parser: tseslint.parser,
-                project: ['./tsconfig.*?.json'],
+                // Every file is type-checked with the tsconfig of its project (e.g. the strict tsconfig.lib.json), found via
+                // the tsconfig.json next to it. A fixed list relative to this folder would use tsconfig.base.json (not strict).
+                projectService: true,
+                tsconfigRootDir: __dirname,
             },
         },
         plugins: {
@@ -53,6 +56,13 @@ module.exports = [
                 'error',
                 { accessibility: 'explicit', overrides: { constructors: 'no-public' } },
             ],
+            // Type assertions only with `as`, never on object literals (use a typed variable or `satisfies`),
+            // and none that do not change the type (#122).
+            '@typescript-eslint/consistent-type-assertions': [
+                'error',
+                { assertionStyle: 'as', objectLiteralTypeAssertions: 'never' },
+            ],
+            '@typescript-eslint/no-unnecessary-type-assertion': 'error',
             '@angular-eslint/template/no-negated-async': 'off',
             '@angular-eslint/no-input-rename': 'off',
             // Rules introduced by newer lint presets; kept as warnings until the code base is modernized

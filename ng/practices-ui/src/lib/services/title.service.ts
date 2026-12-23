@@ -50,7 +50,7 @@ export class TitleService extends TitleStrategy {
      */
     public getLocalizedTitleForRoute$(route: Route) {
         if (this._config.localize && typeof route?.title === 'string') {
-            return this._translateService.get(route.title!);
+            return this._translateService.get(route.title);
         } else {
             return of(route?.title);
         }
@@ -81,7 +81,7 @@ export class TitleService extends TitleStrategy {
 
         return merge(
             this._config.localize && typeof defaultTitle === 'string'
-                ? this._translateService.stream(defaultTitle!)
+                ? this._translateService.stream(defaultTitle)
                 : of(defaultTitle),
             this._breadcrumbTitlesSubject.pipe(map((arr) => findBreadcrumbTitle(arr)))
         ).pipe(filter((title) => title !== null && title !== undefined));

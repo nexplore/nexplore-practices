@@ -21,7 +21,7 @@ export function resolveValueAccessorEntityDto(
 ): INswagGeneratedType | null {
     return (
         instance.getValueAccessorEntityDto?.() ??
-        (isDto(currentDtoValue) ? (currentDtoValue as INswagGeneratedType) : null) ??
+        (isDto(currentDtoValue) ? currentDtoValue : null) ??
         instance.getValueAccessorEntityDtoSignalToAutoResetForm?.()() ??
         null
     );

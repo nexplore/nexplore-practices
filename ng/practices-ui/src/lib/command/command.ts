@@ -113,7 +113,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
                     error: (error: unknown) => {
                         this._busySubject.next(false);
                         this._errorSubject.next(error as Error);
-                        this._onComplete(options!, args!, undefined, error);
+                        this._onComplete(options, args!, undefined, error);
                     },
                     complete: () => {
                         this._busySubject.next(false);
@@ -258,7 +258,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
         } else if (commandOrHandler instanceof Function) {
             return new LegacyCommand(commandOrHandler as any, defaultOptions);
         } else {
-            return new LegacyCommand<TArgs, TResult>(() => commandOrHandler as TResult, defaultOptions);
+            return new LegacyCommand<TArgs, TResult>(() => commandOrHandler, defaultOptions);
         }
     }
 

@@ -49,7 +49,7 @@ export async function tryTriggerCommandAsync<TArgs, TResult>(
                 })
             );
 
-            const wasTriggered = command.trigger(args!, triggerOptions as any);
+            const wasTriggered = command.trigger(args, triggerOptions as any);
 
             if (!wasTriggered) {
                 subscription.unsubscribe();

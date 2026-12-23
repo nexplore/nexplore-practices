@@ -98,8 +98,10 @@ export class PuibeTwoColumnNavComponent implements AfterViewInit {
 
     private loadHeadingElements() {
         this.headingElements = Array.from(
-            this.twoColumnLayout.leftColumnContent.nativeElement.querySelectorAll(this.headingSelectors.join(','))
-        ) as HTMLHeadingElement[];
+            this.twoColumnLayout.leftColumnContent.nativeElement.querySelectorAll<HTMLHeadingElement>(
+                this.headingSelectors.join(',')
+            )
+        );
     }
 
     private getHeadingIndexFromVerticalOffset(verticalOffset: number) {

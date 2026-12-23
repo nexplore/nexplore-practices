@@ -130,7 +130,8 @@ export class PuiAwaitQueryDirective<T> {
                     case 'loading': {
                         trace('puiAwaitQuery', 'loading', this.id, { willBeDelayed: this._hasLoadedFirstTime });
                         this.loading.emit(true);
-                        const newState$ = of({ state: 'loading' as State });
+                        const loadingState: { state: State } = { state: 'loading' };
+                        const newState$ = of(loadingState);
                         return this._hasLoadedFirstTime
                             ? newState$.pipe(delay(this.getLoadingDebounceTimeMs()))
                             : newState$;

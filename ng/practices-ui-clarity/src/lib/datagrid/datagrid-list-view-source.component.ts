@@ -197,12 +197,11 @@ export class DatagridListViewSourceDirective implements AfterViewInit, OnDestroy
             throw new Error('Clarity sort comparators are not supported with ListViewSource');
         }
 
-        return [
-            {
-                field: state.sort.by,
-                direction: state.sort.reverse ? OrderDirection.Desc : OrderDirection.Asc,
-            } as IOrdering,
-        ];
+        const ordering: IOrdering = {
+            field: state.sort.by as string,
+            direction: state.sort.reverse ? OrderDirection.Desc : OrderDirection.Asc,
+        };
+        return [ordering];
     }
 
     private clearDatagridSorting() {

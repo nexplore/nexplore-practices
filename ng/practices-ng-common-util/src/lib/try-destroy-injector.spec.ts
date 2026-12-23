@@ -16,10 +16,10 @@ describe('tryDestroyInjector', () => {
     });
 
     it('should not throw if destroy method does not exist', () => {
-        const mockInjector = {} as Injector;
+        const mockInjector: Partial<Injector> = {};
 
         expect(() => {
-            tryDestroyInjector(mockInjector);
+            tryDestroyInjector(mockInjector as Injector);
         }).not.toThrow();
     });
 

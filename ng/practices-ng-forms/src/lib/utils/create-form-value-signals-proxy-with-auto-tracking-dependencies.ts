@@ -63,7 +63,7 @@ export function createFormValueSignalsProxyWithAutoTrackingDependencies<
         Signal<TFormValue & FormValueSignalsRecord<TFormValue>>
     > = {};
 
-    return new Proxy<TFormValue & FormValueSignalsRecord<TFormValue>>(form.value as any, {
+    return new Proxy<TFormValue & FormValueSignalsRecord<TFormValue>>(form.value, {
         get(_target, prop: keyof TFormValue extends string ? keyof TFormValue : never) {
             // Fields can be accessed either directly or via a signal, for example, a form group like `new FormGroup({ field1: new FormControl("hi") })`, can be accessed as `form.value.field1` or `form.value.field1Signal`
             const asksForSignalReference = prop.endsWith('Signal');

@@ -38,7 +38,7 @@ export function triggerLegacyCommandAsync<TResult>(
             };
         }
 
-        const wasTriggered = command.trigger(args!);
+        const wasTriggered = command.trigger(args);
 
         if (!wasTriggered) {
             subscription.unsubscribe();

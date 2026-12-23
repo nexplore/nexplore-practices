@@ -28,7 +28,7 @@ export function cloneObjectDeep<T>(value: T): T {
     } else if (value instanceof Array) {
         return value.map(cloneObjectDeep) as T;
     } else if (value instanceof File) {
-        return value as T;
+        return value;
     } else if (isDto(value)) {
         const newInstance = new (value as any).__proto__.constructor();
         const entries = Object.entries(value as object).map(([key, v]) => [key, cloneObjectDeep(v)]);

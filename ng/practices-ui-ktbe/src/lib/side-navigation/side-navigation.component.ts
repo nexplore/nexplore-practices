@@ -613,7 +613,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
     /** Safari treats scripted focus after a mouse click as `:focus-visible`, so only show it after keyboard input. */
     private _focusOptions(): FocusOptions {
         // `focusVisible` is not yet part of the TypeScript DOM typings.
-        return { focusVisible: this._inputModality.mostRecentModality === 'keyboard' } as FocusOptions;
+        return { focusVisible: this._inputModality.mostRecentModality === 'keyboard' };
     }
 
     private _getExpandedPath(): PuibeMetaRoute[] {

@@ -68,7 +68,7 @@ export function createSelectViewSourceFromCommand<
     config?: AdditionalConfig & Omit<TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>, 'loadFn'>
 ): SelectViewSourceWithSignals<TData, TFilter> {
     const options = { sortInMemory: false, triggerQueryCommandWithFilter: true, ...config };
-    const currentCommand = () => unwrapSignalLike(command) as QueryCommand<TArgs, TData> | undefined;
+    const currentCommand = () => unwrapSignalLike<QueryCommand<TArgs, TData> | undefined>(command);
     const loader = createViewSourceResultLoader(currentCommand);
 
     const toListResult = (result$: Observable<TData[] | null | undefined>, params: any) =>
@@ -78,19 +78,22 @@ export function createSelectViewSourceFromCommand<
                 : arrayToListResult()
         );
 
-    const selectViewSource = createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter>({
-        ...config,
-        loadFn: (params: any) => {
-            if (!options.triggerQueryCommandWithFilter) {
-                loader.setLoadedFilter(params.filter);
-                const cmd = currentCommand();
-                return cmd
-                    ? commandToListResultObservable(cmd, params, { sortInMemory: options.sortInMemory })
-                    : toListResult(of([]), params);
-            }
-            return toListResult(loader.load(params.filter), params);
-        },
-    } as TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>);
+    const selectViewSource = createSelectViewSourceInternal<TData, TLabelKey, TQueryParams, TFilter>(
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot relate the generic config type (without loadFn, with AdditionalConfig) to the select view source config
+        {
+            ...config,
+            loadFn: (params: any) => {
+                if (!options.triggerQueryCommandWithFilter) {
+                    loader.setLoadedFilter(params.filter);
+                    const cmd = currentCommand();
+                    return cmd
+                        ? commandToListResultObservable(cmd, params, { sortInMemory: options.sortInMemory })
+                        : toListResult(of([]), params);
+                }
+                return toListResult(loader.load(params.filter), params);
+            },
+        } as TypedSelectViewSourceConfig<TData, TLabelKey, TQueryParams>
+    );
 
     const reload = selectViewSource.refresh.bind(selectViewSource);
     // Without triggering the command, the select view source shows any result of the command.

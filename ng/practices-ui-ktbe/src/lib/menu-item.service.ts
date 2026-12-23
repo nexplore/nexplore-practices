@@ -52,7 +52,7 @@ export class MenuItemService implements OnDestroy {
 
     private _routerNavigationEnd$: Observable<NavigationEnd> = this._router.events.pipe(
         filter((event) => event instanceof NavigationEnd),
-        map((event) => event as NavigationEnd),
+        map((event) => event),
         startWith(null)
     );
     public readonly routerLinkActive$ = combineLatest([

@@ -440,6 +440,7 @@ export class PuiFormFieldService implements OnDestroy {
     }
 
     public updateIcon(value: Partial<FormFieldIconConfig>) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the partial update is merged into the complete current config
         this._iconSubject.next({ ...this._iconSubject.value, ...value } as FormFieldIconConfig);
     }
 
@@ -478,7 +479,7 @@ export class PuiFormFieldService implements OnDestroy {
      * An example where this is useful, is the file-input, which updates the text when the file changes or when the input is focused.
      **/
     public updateOverlayText(value: Partial<FormFieldOverlayTextConfig>) {
-        this._overlayTextSubject.next({ ...this._overlayTextSubject.value, ...value } as FormFieldOverlayTextConfig);
+        this._overlayTextSubject.next({ ...this._overlayTextSubject.value, ...value });
     }
 
     public ngOnDestroy(): void {

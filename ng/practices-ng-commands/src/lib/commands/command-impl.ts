@@ -105,6 +105,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     constructor(
         public readonly injector: Injector,
         private _handler: CommandAsyncHandlerArg<TArgs, TResult>,
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- all options are optional, but TS cannot type an empty object as the type parameter TOptions
         public readonly options: TOptions = {} as TOptions
     ) {
         super();
@@ -485,7 +486,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 if (run) {
                     run.stopped = true;
                     if (run.emitted) {
-                        run.settle?.(run.emitted.value as TResult);
+                        run.settle?.(run.emitted.value);
                     } else {
                         run.cancelled = true;
                         run.settle?.(ABORTED);
