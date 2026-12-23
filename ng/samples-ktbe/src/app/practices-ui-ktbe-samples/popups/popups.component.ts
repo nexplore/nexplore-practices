@@ -1,5 +1,14 @@
 import { DIALOG_DATA } from '@angular/cdk/dialog';
-import { Component, ElementRef, HostBinding, inject, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    ElementRef,
+    HostBinding,
+    inject,
+    ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StatusService } from '@nexplore/practices-ui';
 import {
     FLYOUT_PROVIDERS,
@@ -29,6 +38,13 @@ import { AppModalComponent } from './modal.component';
     providers: [...MODAL_PROVIDERS, ...FLYOUT_PROVIDERS], // TODO: Normally you would probably `importProvidersFrom(PracticesKtbeDialogModule)` in the bootstrap module
 })
 export class AppPopupsComponent {
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private readonly _modalService = inject(PuibeModalService);
+    private readonly _flyoutService = inject(PuibeFlyoutService);
+    private readonly _actionDialog = inject(PuibeActionDialogService);
+    private readonly _status = inject(StatusService);
+
     @HostBinding('class')
     public className = 'flex flex-col gap-4';
 
@@ -53,19 +69,14 @@ export class AppPopupsComponent {
         {}
     );
 
-    constructor(
-        private readonly _modalService: PuibeModalService,
-        private readonly _flyoutService: PuibeFlyoutService,
-        private readonly _actionDialog: PuibeActionDialogService,
-        private readonly _status: StatusService
-    ) {}
-
     public openModal(): void {
         const ref = this._modalService.open(AppModalComponent, {
             data: { name: 'diamonds' },
         });
 
-        ref.closed.subscribe((data) => console.log('Closed with data', data));
+        ref.closed
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((data) => console.log('Closed with data', data));
     }
 
     public openFlyout(): void {

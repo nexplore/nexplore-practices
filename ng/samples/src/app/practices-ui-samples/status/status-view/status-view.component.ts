@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StatusService } from '@nexplore/practices-ui';
 import { interval, of } from 'rxjs';
 import { delay, map, take } from 'rxjs/operators';
@@ -10,14 +11,22 @@ import { delay, map, take } from 'rxjs/operators';
     standalone: false,
 })
 export class StatusViewComponent {
-    constructor(private statusService: StatusService) {}
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private statusService = inject(StatusService);
 
     public register3SecondQuery() {
-        this.statusService.registerQuery(of(true).pipe(delay(3000))).subscribe();
+        this.statusService
+            .registerQuery(of(true).pipe(delay(3000)))
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe();
     }
 
     public registerClientUnsubscribingQuery() {
-        this.statusService.registerQuery(interval(1000).pipe(take(2))).subscribe();
+        this.statusService
+            .registerQuery(interval(1000).pipe(take(2)))
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe();
     }
 
     public registerQueryWithError() {
@@ -29,16 +38,21 @@ export class StatusViewComponent {
                     })
                 )
             )
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
     public registerActionWithDefaultSuccessMessage() {
-        this.statusService.registerAction(of(true).pipe(delay(1000))).subscribe();
+        this.statusService
+            .registerAction(of(true).pipe(delay(1000)))
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe();
     }
 
     public registerActionWithCustomSuccessMessage() {
         this.statusService
             .registerAction(of(true).pipe(delay(1000)), 'The action completed with a custom message')
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
@@ -51,6 +65,7 @@ export class StatusViewComponent {
                     })
                 )
             )
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
@@ -65,6 +80,7 @@ export class StatusViewComponent {
                 undefined,
                 'The action failed with a custom message'
             )
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 }

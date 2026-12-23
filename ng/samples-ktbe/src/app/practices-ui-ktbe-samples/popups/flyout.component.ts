@@ -1,5 +1,5 @@
 import { DIALOG_DATA, DialogModule, DialogRef } from '@angular/cdk/dialog';
-import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import {
     PuibeButtonDirective,
     PuibeFlyoutComponent,
@@ -27,8 +27,6 @@ interface Data {
     ],
 })
 export class AppFlyoutComponent {
-    constructor(
-        public dialogRef: DialogRef,
-        @Inject(DIALOG_DATA) public data: Data
-    ) {}
+    public dialogRef = inject(DialogRef);
+    public data = inject<Data>(DIALOG_DATA);
 }

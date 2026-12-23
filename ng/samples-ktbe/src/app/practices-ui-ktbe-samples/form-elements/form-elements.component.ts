@@ -1,5 +1,6 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
     AbstractControl,
     FormBuilder,
@@ -59,6 +60,12 @@ function defaultLoadFn(params: IQueryParamsWithFilter<IItem>) {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormElementsComponent implements OnInit {
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private fb = inject(FormBuilder);
+    private readonly _titleService = inject(TitleService);
+    private router = inject(Router);
+
     public foods = items;
     public foodSource = new SelectViewSource<IItem>({ label: 'name', value: 'id' }, defaultLoadFn);
     public readonly: boolean;
@@ -127,12 +134,6 @@ export class FormElementsComponent implements OnInit {
         }
     );
 
-    constructor(
-        private fb: FormBuilder,
-        private readonly _titleService: TitleService,
-        private router: Router
-    ) {}
-
     public ngOnInit() {
         this._titleService.setBreadcrumbTitle('A very sleek breadcrumb title');
         this._titleService.setTitle("LOL, I've overridden the page title with a ridiculously long one.", {
@@ -144,7 +145,9 @@ export class FormElementsComponent implements OnInit {
         this.searchPendingSubject.next(true);
 
         // do some async work here, if done set pending to false
-        timer(500).subscribe(() => this.searchPendingSubject.next(false));
+        timer(500)
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe(() => this.searchPendingSubject.next(false));
     }
 
     public toggleReadonly() {

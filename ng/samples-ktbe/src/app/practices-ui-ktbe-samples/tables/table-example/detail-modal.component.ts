@@ -1,5 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { Component, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import {
     PracticesKtbeDefaultModule,
@@ -37,6 +37,9 @@ import { SampleType } from './table-example.types';
     ],
 })
 export class AppTableDetailModalComponent {
+    public dialogRef = inject(DialogRef);
+    public data = inject<SampleListEntry>(DIALOG_DATA);
+
     private readonly _formBuilder = inject(FormBuilder);
 
     public readonly form = this._formBuilder.group({
@@ -55,9 +58,4 @@ export class AppTableDetailModalComponent {
         { label: 'Type 2', value: SampleType.Type2 },
         { label: 'Type 3', value: SampleType.Type3 },
     ];
-
-    constructor(
-        public dialogRef: DialogRef,
-        @Inject(DIALOG_DATA) public data: SampleListEntry
-    ) {}
 }

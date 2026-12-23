@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
@@ -17,7 +17,11 @@ import { translations } from './translations';
     bootstrap: [AppComponent],
 })
 export class AppModule {
-    constructor(private translateService: TranslateService) {
+    private translateService = inject(TranslateService);
+
+    constructor() {
+        // Completes when the translations are loaded; the root module lives as long as the application.
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- see above
         this.translateService.use('en').subscribe();
         this.translateService.setTranslation('en', translations);
     }

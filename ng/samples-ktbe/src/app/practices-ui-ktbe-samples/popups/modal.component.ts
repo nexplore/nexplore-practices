@@ -1,5 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { PracticesKtbeDialogModule, PuibeButtonDirective } from '@nexplore/practices-ui-ktbe';
 
 interface Data {
@@ -14,8 +14,6 @@ interface Data {
     imports: [PracticesKtbeDialogModule, PuibeButtonDirective],
 })
 export class AppModalComponent {
-    constructor(
-        public dialogRef: DialogRef,
-        @Inject(DIALOG_DATA) public data: Data
-    ) {}
+    public dialogRef = inject(DialogRef);
+    public data = inject<Data>(DIALOG_DATA);
 }

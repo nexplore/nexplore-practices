@@ -1,4 +1,5 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { createListViewSource, IListViewSource, OrderDirection, StatusService } from '@nexplore/practices-ui';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -12,12 +13,16 @@ import { listEndpointMock } from '../endpointMock';
     standalone: false,
 })
 export class ListViewSourceComponent implements OnDestroy {
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private statusService = inject(StatusService);
+
     public lastRequestedApiUrl: string;
     public listViewSource: IListViewSource<string>;
 
     private destroy$ = new Subject<void>();
 
-    constructor(private statusService: StatusService) {
+    constructor() {
         this.listViewSource = this.statusService.registerListViewSource(
             createListViewSource(listEndpointMock, { take: 30 })
         );
@@ -54,7 +59,10 @@ export class ListViewSourceComponent implements OnDestroy {
     }
 
     public fetchAll() {
-        this.listViewSource.fetchAllData().subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
+        this.listViewSource
+            .fetchAllData()
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
     }
 
     public refresh() {

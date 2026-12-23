@@ -35,6 +35,7 @@ export function registerStatusForNavigation(ev: NavigationStart, injector: Injec
     const resolveStart = router.events.pipe(first((ev2) => ev2 instanceof ResolveStart && ev2.id === ev.id));
 
     // Register simple background query until guards are being checked
+    // eslint-disable-next-line rxjs/no-ignored-subscription -- completes when the navigation ends or the guards are checked
     statusService.registerQuery(end.pipe(takeUntil(guardsCheckStart))).subscribe();
 
     const progressMessage = timer(1500).pipe(
@@ -48,6 +49,7 @@ export function registerStatusForNavigation(ev: NavigationStart, injector: Injec
         )
     );
 
+    // eslint-disable-next-line rxjs/no-ignored-subscription -- first() completes after one event of this navigation
     resolveStart.subscribe((_) => {
         // After guard check ended, register the blocking query with message
         statusService
@@ -55,7 +57,7 @@ export function registerStatusForNavigation(ev: NavigationStart, injector: Injec
                 blocking: true,
                 progressMessage,
             })
-            // eslint-disable-next-line rxjs/no-nested-subscribe
+            // eslint-disable-next-line rxjs/no-nested-subscribe, rxjs/no-ignored-subscription -- completes when the navigation ends
             .subscribe();
     });
 }

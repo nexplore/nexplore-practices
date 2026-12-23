@@ -1,4 +1,5 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
     FilterableListViewSource,
     IFilterableListViewSource,
@@ -24,13 +25,17 @@ interface ISampleFilter {
     standalone: false,
 })
 export class FilterableListViewSourceComponent implements OnDestroy {
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private statusService = inject(StatusService);
+
     public lastRequestedApiUrl: string;
     public listViewSource: IFilterableListViewSource<string, ISampleFilter>;
     public filter: ISampleFilter = { param1: undefined, param2: undefined, param3: false };
 
     private destroy$ = new Subject<void>();
 
-    constructor(private statusService: StatusService) {
+    constructor() {
         this.listViewSource = this.statusService.registerFilterableListViewSource(
             new FilterableListViewSource(
                 (params: IQueryParamsWithFilter<ISampleFilter>) => {
@@ -80,7 +85,10 @@ export class FilterableListViewSourceComponent implements OnDestroy {
     }
 
     public fetchAll() {
-        this.listViewSource.fetchAllData().subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
+        this.listViewSource
+            .fetchAllData()
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
     }
 
     public refresh() {
@@ -99,10 +107,6 @@ export class FilterableListViewSourceComponent implements OnDestroy {
             take: 45,
             orderings: [{ field: 'LastName', direction: OrderDirection.Asc }],
         });
-    }
-
-    public toggleCheckbox() {
-        this.filter.param3 = !this.filter.param3;
     }
 
     public applyFilter() {

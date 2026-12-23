@@ -22,7 +22,7 @@ function generateSampleData<TItem = SampleModel>(size: number, generateItemFn = 
     return data as TItem[];
 }
 
-export const tableSampleLoadFn = <TItem = SampleModel, TFilter = any>(
+export const tableSampleLoadFn = <TItem = SampleModel, TFilter = unknown>(
     params: IQueryParamsWithFilter<TFilter>,
     size: number,
     generateItemFn = generateItem<TItem>

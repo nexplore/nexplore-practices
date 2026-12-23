@@ -1,4 +1,5 @@
-import { Component, inject, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { LegacyCommand, StatusCategory, StatusService } from '@nexplore/practices-ui';
 import {
@@ -36,6 +37,10 @@ import { AppComponent } from '../../app.component';
     ],
 })
 export class StatusHubComponent implements OnDestroy {
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private appComponent = inject(AppComponent);
+
     public Error = Error;
 
     public statusService = inject(StatusService);
@@ -95,7 +100,9 @@ export class StatusHubComponent implements OnDestroy {
         );
     });
 
-    constructor(private appComponent: AppComponent) {
+    constructor() {
+        const appComponent = this.appComponent;
+
         appComponent.overrideStatusHub = true;
     }
 
@@ -110,6 +117,7 @@ export class StatusHubComponent implements OnDestroy {
                     setTimeout(() => s.error(new Error('Test error 1')), 100);
                 })
             )
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
@@ -121,6 +129,7 @@ export class StatusHubComponent implements OnDestroy {
                 }),
                 'YES IT WORKED'
             )
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
@@ -129,13 +138,17 @@ export class StatusHubComponent implements OnDestroy {
             .registerQuery(timer(15000), {
                 statusCategory: this.statusCategory,
             })
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
     public toggleBusy(): void {
         this.busyS.next(!this.busyS.value);
         if (this.busyS.value) {
-            this.statusService.registerQuery(this.busyS.asObservable().pipe(takeWhile((b) => b))).subscribe();
+            this.statusService
+                .registerQuery(this.busyS.asObservable().pipe(takeWhile((b) => b)))
+                .pipe(takeUntilDestroyed(this._destroyRef))
+                .subscribe();
         }
     }
 
@@ -146,6 +159,7 @@ export class StatusHubComponent implements OnDestroy {
                 .registerQuery(this.busyS.asObservable().pipe(takeWhile((b) => b)), {
                     progressMessage: 'Loading something...',
                 })
+                .pipe(takeUntilDestroyed(this._destroyRef))
                 .subscribe();
         }
     }
@@ -160,6 +174,7 @@ export class StatusHubComponent implements OnDestroy {
                     timer(12000).pipe(map(() => 'Really, we are almost almost properly there now! Probably...'))
                 ),
             })
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 }

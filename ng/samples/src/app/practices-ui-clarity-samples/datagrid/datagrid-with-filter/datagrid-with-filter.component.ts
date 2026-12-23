@@ -39,7 +39,7 @@ export class DatagridWithFilterComponent {
         return item.id;
     }
 
-    public convertToUserFilter(filter: any[]): IUserFilter {
+    public convertToUserFilter(filter: { property: string; value: string }[]): IUserFilter {
         const userFilter: IUserFilter = {};
         if (filter && filter.length) {
             for (const filterEntry of filter) {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AggregatedStatusInfo, StatusError, StatusHubService, StatusSuccess } from '@nexplore/practices-ui';
 import { Subscription } from 'rxjs';
 
@@ -9,6 +9,8 @@ import { Subscription } from 'rxjs';
     standalone: false,
 })
 export class StatusAlertComponent implements OnInit, OnDestroy {
+    private statusHub = inject(StatusHubService);
+
     private subscription: Subscription;
     public busy: boolean;
 
@@ -17,8 +19,6 @@ export class StatusAlertComponent implements OnInit, OnDestroy {
 
     public successDismissFn: () => void;
     public errorDismissFn: () => void;
-
-    constructor(private statusHub: StatusHubService) {}
 
     public ngOnInit() {
         this.subscription = this.statusHub.status$.subscribe((status) => this.setStatus(status));

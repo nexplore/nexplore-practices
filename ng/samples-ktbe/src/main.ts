@@ -27,7 +27,7 @@ function InitializeLanguage(): string {
     return languageKeys.de;
 }
 
-function InitializeAppFactory(translateService: TranslateService): () => Observable<any> {
+function InitializeAppFactory(translateService: TranslateService): () => Observable<unknown> {
     return () => translateService.use('de-ch');
 }
 
