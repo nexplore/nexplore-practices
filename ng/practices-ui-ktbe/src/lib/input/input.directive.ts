@@ -2,10 +2,12 @@ import {
     afterEveryRender,
     afterRenderEffect,
     booleanAttribute,
+    DestroyRef,
     Directive,
     ElementRef,
     HostBinding,
     HostListener,
+    inject,
     input,
     Input,
     numberAttribute,
@@ -69,6 +71,22 @@ function verticalPaddingAndBorder(element: HTMLElement): number | undefined {
     );
 }
 
+/**
+ * What the row limits depend on besides the line height (which the `lh` unit follows by itself): box sizing, padding,
+ * border, and the root font size of rem-based values such as the default min-height.
+ */
+function rowLimitsLayout(element: HTMLElement): string {
+    const computed = getComputedStyle(element);
+    return [
+        computed.boxSizing,
+        computed.paddingTop,
+        computed.paddingBottom,
+        computed.borderTopWidth,
+        computed.borderBottomWidth,
+        getComputedStyle(element.ownerDocument.documentElement).fontSize,
+    ].join(' ');
+}
+
 /** Whether a computed min-height limits the height at all. */
 function isMinHeightLimit(value: string): boolean {
     return !!value && value !== 'auto' && parseFloat(value) !== 0;
@@ -129,6 +147,9 @@ export class PuibeInputDirective implements OnInit {
         minHeight: { applied: '', previous: '' },
         maxHeight: { applied: '', previous: '' },
     };
+    /** Watches for layout changes the row limits depend on, see rowLimitsLayout. */
+    private _rowLimitsObserver: ResizeObserver | undefined;
+    private _rowLimitsLayout = '';
 
     constructor(
         private _elementRef: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
@@ -147,6 +168,8 @@ export class PuibeInputDirective implements OnInit {
                     this._applyAutosize(this.puibeAutosize(), this.minRows(), this.maxRows());
                 }
             });
+
+            inject(DestroyRef).onDestroy(() => this._observeRowLimitsLayout(false));
         }
     }
 
@@ -183,6 +206,31 @@ export class PuibeInputDirective implements OnInit {
 
         this._setHeightLimit('minHeight', minHeight);
         this._setHeightLimit('maxHeight', maxHeight);
+        this._observeRowLimitsLayout(!!needsComputedStyle);
+    }
+
+    /**
+     * The row limits contain measured pixel values (padding, border, default min-height). A change of them, e.g. by a
+     * stylesheet that loads after the first render or a rem-based padding at a breakpoint, changes the size of the
+     * content box: compute the limits again then. The textarea growing with its content does not change the layout.
+     */
+    private _observeRowLimitsLayout(observe: boolean) {
+        const element = this._elementRef.nativeElement;
+        if (!observe) {
+            this._rowLimitsObserver?.disconnect();
+            this._rowLimitsObserver = undefined;
+            return;
+        }
+
+        this._rowLimitsLayout = rowLimitsLayout(element);
+        if (!this._rowLimitsObserver && typeof ResizeObserver !== 'undefined') {
+            this._rowLimitsObserver = new ResizeObserver(() => {
+                if (rowLimitsLayout(element) !== this._rowLimitsLayout) {
+                    this._applyAutosize(this.puibeAutosize(), this.minRows(), this.maxRows());
+                }
+            });
+            this._rowLimitsObserver.observe(element);
+        }
     }
 
     /** The computed min-height from the CSS classes and the consumer, without the one set by the directive. */

@@ -280,6 +280,70 @@ describe('PuibeInputDirective autosize', () => {
         expect(textarea.style.maxHeight).toBe('calc(3lh + 22px)');
     });
 
+    describe('when the padding or border changes after the first render', () => {
+        const originalResizeObserver = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+        let notifyResize: (() => void) | undefined;
+        let disconnected: boolean;
+
+        beforeEach(() => {
+            notifyResize = undefined;
+            disconnected = false;
+            // jsdom has no ResizeObserver: keep its callback to call it like the browser does on a size change.
+            (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+                constructor(callback: () => void) {
+                    notifyResize = callback;
+                }
+                observe() {}
+                disconnect() {
+                    disconnected = true;
+                }
+            };
+        });
+
+        afterEach(() => {
+            (globalThis as { ResizeObserver?: unknown }).ResizeObserver = originalResizeObserver;
+        });
+
+        it('should compute the row limits again', async () => {
+            const { textarea } = await setup({ autosize: true, minRows: 2, maxRows: 3 });
+            expect(textarea.style.maxHeight).toBe('calc(3lh + 22px)');
+
+            // e.g. a stylesheet that loads after the first render
+            textarea.style.padding = '20px';
+            notifyResize?.();
+
+            expect(textarea.style.minHeight).toBe('calc(2lh + 42px)');
+            expect(textarea.style.maxHeight).toBe('calc(3lh + 42px)');
+        });
+
+        it('should keep the row limits when only the content size changes', async () => {
+            const { textarea } = await setup({ autosize: true, maxRows: 3 });
+            textarea.style.maxHeight = 'calc(3lh + 22px)';
+            const setMaxHeight = jest.spyOn(textarea.style, 'maxHeight', 'set');
+
+            notifyResize?.();
+
+            expect(setMaxHeight).not.toHaveBeenCalled();
+        });
+
+        it('should stop observing without row limits and on destroy', async () => {
+            const { fixture, host } = await setup({ autosize: true, maxRows: 3 });
+            expect(notifyResize).toBeDefined();
+
+            host.maxRows.set(undefined);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(disconnected).toBe(true);
+
+            disconnected = false;
+            host.maxRows.set(3);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.destroy();
+            expect(disconnected).toBe(true);
+        });
+    });
+
     it('should leave a max-height alone that someone else changed in the meantime', async () => {
         const fixture = TestBed.createComponent(TestTextareaOwnLimitsHostComponent);
         const host = fixture.componentInstance;
