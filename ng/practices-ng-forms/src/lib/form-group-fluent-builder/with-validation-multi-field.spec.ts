@@ -6,7 +6,7 @@ import { formGroup } from './api';
 describe('withValidationMultiField', () => {
     it('should add multi-field validation to form group', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
             const fg = formGroup
                 .withBuilder(({ control }) => ({
                     field1: control<string | null>(null),
@@ -55,7 +55,7 @@ describe('withValidationMultiField', () => {
 
     it('should also work when withValidation is used at the same time', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
             const fg = formGroup
                 .withBuilder(({ control }) => ({
                     field1: control<string | null>(null),
@@ -126,7 +126,7 @@ describe('withValidationMultiField', () => {
 
     it('should handle changing both fields in sequence', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
             const fg = formGroup
                 .withBuilder(({ control }) => ({
                     field1: control<string | null>(null),
@@ -221,7 +221,7 @@ describe('withValidationMultiField', () => {
 
     it('should handle form group reset behavior properly', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
             const fg = formGroup
                 .withBuilder(({ control }) => ({
                     field1: control<string | null>(null),
@@ -289,7 +289,7 @@ describe('withValidationMultiField', () => {
 
     it('should use signal value within validation function', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             // Create a signal that will be used in the validation function
             const minLengthSignal = signal(3);
@@ -377,7 +377,7 @@ describe('withValidationMultiField', () => {
 
     it('should support multiple multi-field validations applied in sequence', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             // Create form with three fields to test different validation rules
             const fg = formGroup
@@ -527,7 +527,7 @@ describe('withValidationMultiField', () => {
 
     it('should apply validation errors only to specified controlNames', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             // Create form with three fields but only apply validation errors to specific fields
             const fg = formGroup

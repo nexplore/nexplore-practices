@@ -22,7 +22,7 @@ interface ComponentCategory {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
-    categories: ComponentCategory[] = [
+    public categories: ComponentCategory[] = [
         {
             name: 'Layout & Typography',
             icon: 'layout',

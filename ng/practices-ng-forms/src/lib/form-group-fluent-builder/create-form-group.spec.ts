@@ -39,9 +39,11 @@ describe('withBuilder', () => {
 
     it('should update controls based on signals when using factory function', () => {
         TestBed.runInInjectionContext(() => {
-            const sourceSignal = signal<FormGroupDefinitionRecord<any>>({ name: { value: 'Lara Croft' } });
+            const sourceSignal = signal<FormGroupDefinitionRecord<Record<string, unknown>>>({
+                name: { value: 'Lara Croft' },
+            });
 
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const fg = formGroup.withBuilder(() => sourceSignal());
 
@@ -63,9 +65,11 @@ describe('withBuilder', () => {
 
     it('should update control values based on signals when using factory function', () => {
         TestBed.runInInjectionContext(() => {
-            const sourceSignal = signal<FormGroupDefinitionRecord<any>>({ name: { value: 'Lara Croft' } });
+            const sourceSignal = signal<FormGroupDefinitionRecord<Record<string, unknown>>>({
+                name: { value: 'Lara Croft' },
+            });
 
-            const results: any[] = [];
+            const results: unknown[] = [];
 
             const fg = formGroup.withBuilder(() => sourceSignal());
 

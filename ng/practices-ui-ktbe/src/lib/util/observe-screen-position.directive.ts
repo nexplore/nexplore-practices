@@ -13,10 +13,10 @@ export class ObserveScreenPositionDirective implements OnInit, OnDestroy {
 
     /** Observes the position on the screen. Checks continously every frame */
     @Output()
-    puibeObserveScreenPosition = new EventEmitter<ScreenPositionChange>();
+    public puibeObserveScreenPosition = new EventEmitter<ScreenPositionChange>();
 
     @Input()
-    set puibeObserveScreenPositionEnabled(val: boolean) {
+    public set puibeObserveScreenPositionEnabled(val: boolean) {
         if (val && !this.isActive) {
             this.isActive = true;
             requestAnimationFrame(this.observe);
@@ -53,11 +53,11 @@ export class ObserveScreenPositionDirective implements OnInit, OnDestroy {
         }
     };
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         requestAnimationFrame(this.observe);
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.isActive = false;
     }
 }

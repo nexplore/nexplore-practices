@@ -20,10 +20,10 @@ export class PageService {
      * Page size, a value of 0 means no pagination
      */
     private _size = 0;
-    get size(): number {
+    public get size(): number {
         return this._size;
     }
-    set size(size: number) {
+    public set size(size: number) {
         const oldSize = this._size;
         if (size !== oldSize) {
             if (!this._preventEmit) {
@@ -52,10 +52,10 @@ export class PageService {
      * Total items (needed to guess the last page)
      */
     private _totalItems?: number;
-    get totalItems(): number {
+    public get totalItems(): number {
         return this._totalItems || 0; // remains 0 if not set to avoid breaking change
     }
-    set totalItems(total: number) {
+    public set totalItems(total: number) {
         this._totalItems = total;
         // If we have less items than before, we might need to change the current page
         if (this.current > this.last) {
@@ -67,7 +67,7 @@ export class PageService {
      * Last page
      */
     private _last: number;
-    get last(): number {
+    public get last(): number {
         if (this._last) {
             return this._last;
         }
@@ -77,7 +77,7 @@ export class PageService {
         }
         return 1;
     }
-    set last(page: number) {
+    public set last(page: number) {
         this._last = page;
     }
 
@@ -86,13 +86,13 @@ export class PageService {
      */
     private _change = new Subject<number>();
     // We do not want to expose the Subject itself, but the Observable which is read-only
-    get change(): Observable<number> {
+    public get change(): Observable<number> {
         return this._change.asObservable();
     }
 
     private _sizeChange = new Subject<number>();
 
-    get sizeChange(): Observable<number> {
+    public get sizeChange(): Observable<number> {
         return this._sizeChange.asObservable();
     }
 
@@ -100,10 +100,10 @@ export class PageService {
      * Current page
      */
     private _current = 1;
-    get current(): number {
+    public get current(): number {
         return this._current;
     }
-    set current(page: number) {
+    public set current(page: number) {
         if (page !== this._current) {
             this._stateDebouncer.changeStart();
             this._current = page;
@@ -117,7 +117,7 @@ export class PageService {
     /**
      * Moves to the previous page if it exists
      */
-    previous() {
+    public previous() {
         if (this.current > 1) {
             this.current--;
         }
@@ -126,7 +126,7 @@ export class PageService {
     /**
      * Moves to the next page if it exists
      */
-    next() {
+    public next() {
         if (this.current < this.last) {
             this.current++;
         }
@@ -135,7 +135,7 @@ export class PageService {
     /**
      * Index of the first item displayed on the current page, starting at 0, -1 if none displayed
      */
-    get firstItem(): number {
+    public get firstItem(): number {
         if (this._totalItems === 0) {
             return -1;
         }
@@ -149,7 +149,7 @@ export class PageService {
     /**
      * Index of the last item displayed on the current page, starting at 0, -1 if none displayed
      */
-    get lastItem(): number {
+    public get lastItem(): number {
         if (this._totalItems === 0) {
             return -1;
         }
@@ -167,7 +167,7 @@ export class PageService {
     /**
      * Resets the page size to 0
      */
-    resetPageSize(preventEmit = false): void {
+    public resetPageSize(preventEmit = false): void {
         this._preventEmit = preventEmit;
         this.size = 0;
     }

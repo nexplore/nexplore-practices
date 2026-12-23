@@ -11,8 +11,8 @@ export const FORM_STATE_EMPTY: IFormState = {
 };
 
 export class PuiFormStateConfig {
-    invalidElementSelector?: string;
-    dirtyElementSelector?: string;
+    public invalidElementSelector?: string;
+    public dirtyElementSelector?: string;
 }
 
 export const INVALID_CONTROL_DEFAULT_SELECTOR =
@@ -32,9 +32,9 @@ export function provideFormStateConfig(config: Partial<PuiFormStateConfig>): Pro
  * Throwing this error will show a simple Error-Toast, telling the user a formular has invalid changes
  */
 export class PuiFormularInvalidError extends Error {
-    readonly $type = 'PuiFormularInvalidError';
+    public readonly $type = 'PuiFormularInvalidError';
 
-    readonly displayOptions = {
+    public readonly displayOptions = {
         hideTechnicalDetails: true,
     };
 }

@@ -5,15 +5,15 @@ import { Observable, Subject } from 'rxjs';
 export class PuiMarkControlService implements OnDestroy {
     private _touchedSubject = new Subject<void>();
 
-    get touched$(): Observable<void> {
+    public get touched$(): Observable<void> {
         return this._touchedSubject.asObservable();
     }
 
-    markAsTouched() {
+    public markAsTouched() {
         this._touchedSubject.next();
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this._touchedSubject.complete();
     }
 }

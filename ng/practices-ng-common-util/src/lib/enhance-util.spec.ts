@@ -99,7 +99,7 @@ describe('enhance', () => {
 
         // Verify property is not writable
         expect(() => {
-            (enhanced as any).constant = 100;
+            (enhanced as { constant: unknown }).constant = 100;
         }).toThrow(TypeError);
         expect(enhanced.constant).toBe(42);
     });

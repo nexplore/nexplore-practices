@@ -21,13 +21,13 @@ import { setHostAttr } from '../util/utils';
 })
 export class PuibeLegacyClickCommandDirective<TArgs, TResult> implements OnInit {
     @HostListener('click')
-    onClick() {
+    public onClick() {
         this.command?.trigger(this.commandArgs);
     }
 
     @HostListener('keyup.enter')
     @HostListener('keyup.space')
-    onKeyupEnter() {
+    public onKeyupEnter() {
         if (!this._elementRef.nativeElement.matches('a, button')) {
             // If it is not a button, manually trigger the command
             this.command?.trigger(this.commandArgs);
@@ -38,16 +38,16 @@ export class PuibeLegacyClickCommandDirective<TArgs, TResult> implements OnInit 
     private _legacyCommandOptions: LegacyCommandOptions<TArgs>;
     private _currentCommandSubscription: Subscription;
 
-    readonly destroy$ = inject(DestroyService);
+    public readonly destroy$ = inject(DestroyService);
     private _status = inject(StatusService);
     private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    set command(v: ILegacyCommand<TArgs, TResult>) {
+    public set command(v: ILegacyCommand<TArgs, TResult>) {
         const newCommmand = LegacyCommand.from(v, this.commandOptions);
         this._legacyCommandSubject.next(newCommmand);
     }
 
-    get command(): LegacyCommandBase<TArgs, TResult> {
+    public get command(): LegacyCommandBase<TArgs, TResult> {
         return this._legacyCommandSubject.value;
     }
 
@@ -57,7 +57,7 @@ export class PuibeLegacyClickCommandDirective<TArgs, TResult> implements OnInit 
      * Use `puiClickCommand` instead (from `@nexplore/practices-ng-commands`)
      **/
     @Input()
-    set puibeClickCommand(v: '' | ILegacyCommand<TArgs, TResult>) {
+    public set puibeClickCommand(v: '' | ILegacyCommand<TArgs, TResult>) {
         if (v !== '') {
             // This check for empty string is needed to support the existing syntax that goes: `<element puibeClickCommand [clickCommand]="command">`
             this.command = v;
@@ -70,25 +70,25 @@ export class PuibeLegacyClickCommandDirective<TArgs, TResult> implements OnInit 
      * Use `puiClickCommand` instead (from `@nexplore/practices-ng-commands`), or directly `clickCommand` on [puibeButton] or [puibeTeaser].
      **/
     @Input()
-    set clickCommand(v: '' | ILegacyCommand<TArgs, TResult>) {
+    public set clickCommand(v: '' | ILegacyCommand<TArgs, TResult>) {
         if (v !== '') {
             // This check for empty string is needed to support the existing syntax that goes: `<element puibeClickCommand [clickCommand]="command">`
             this.command = v;
         }
     }
 
-    readonly command$ = this._legacyCommandSubject.pipe(
+    public readonly command$ = this._legacyCommandSubject.pipe(
         tap((c) => this._registerCommand(c)), // Make sure the command is first registered in the directive
         shareReplay({ refCount: true, bufferSize: 1 })
     );
 
-    @Input() commandArgs: TArgs;
+    @Input() public commandArgs: TArgs;
 
     /**
      *
      *
      * Default options for the passed in command */
-    @Input() set commandOptions(value: LegacyCommandOptions<TArgs>) {
+    @Input() public set commandOptions(value: LegacyCommandOptions<TArgs>) {
         this._legacyCommandOptions = value;
 
         if (this.command) {
@@ -96,7 +96,7 @@ export class PuibeLegacyClickCommandDirective<TArgs, TResult> implements OnInit 
         }
     }
 
-    get commandOptions() {
+    public get commandOptions() {
         return this._legacyCommandOptions;
     }
 
@@ -125,11 +125,11 @@ export class PuibeLegacyClickCommandDirective<TArgs, TResult> implements OnInit 
         }
     };
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.command$.pipe(takeUntil(this.destroy$)).subscribe();
     }
 
-    addSubscription(sub: Subscription) {
+    public addSubscription(sub: Subscription) {
         this._currentCommandSubscription?.add(sub);
     }
 }

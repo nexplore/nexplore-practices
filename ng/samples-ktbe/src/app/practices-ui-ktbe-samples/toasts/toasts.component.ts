@@ -9,13 +9,13 @@ import { PuibeIconLoginComponent, PuibeToastActionDirective, PuibeToastComponent
     imports: [PuibeIconLoginComponent, PuibeToastComponent, PuibeToastActionDirective],
 })
 export class ToastsComponent {
-    visible = false;
+    public visible = false;
 
-    toggleDetails() {
+    public toggleDetails() {
         this.visible = !this.visible;
     }
 
-    close() {
+    public close() {
         console.log('implement custom closing logic here!');
     }
 }

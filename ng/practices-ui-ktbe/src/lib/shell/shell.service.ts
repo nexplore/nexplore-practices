@@ -27,13 +27,16 @@ type RequestOpenRouteInSideMenuConfig = Omit<RequestOpenRouteInSideMenuOptionsPa
 @Injectable({ providedIn: 'root' })
 export class PuibeShellService {
     private requestOpenRouteInSideMenuSubject = new Subject<RequestOpenRouteInSideMenuConfig>();
-    readonly requestOpenRouteInSideMenu$ = this.requestOpenRouteInSideMenuSubject.asObservable();
+    public readonly requestOpenRouteInSideMenu$ = this.requestOpenRouteInSideMenuSubject.asObservable();
 
     constructor(private router: Router) {}
 
-    openRouteInSideMenu(options: RequestOpenRouteInSideMenuOptionsParam): void;
-    openRouteInSideMenu(route: Route[] | string, routerConfig?: Route[]): void;
-    openRouteInSideMenu(options: RequestOpenRouteInSideMenuOptionsParam | Route[] | string, routerConfig?: Route[]) {
+    public openRouteInSideMenu(options: RequestOpenRouteInSideMenuOptionsParam): void;
+    public openRouteInSideMenu(route: Route[] | string, routerConfig?: Route[]): void;
+    public openRouteInSideMenu(
+        options: RequestOpenRouteInSideMenuOptionsParam | Route[] | string,
+        routerConfig?: Route[]
+    ) {
         routerConfig =
             (typeof options === 'object' && 'routerConfig' in options ? options.routerConfig : routerConfig) ??
             routerConfig ??

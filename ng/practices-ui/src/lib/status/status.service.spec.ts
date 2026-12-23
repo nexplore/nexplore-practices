@@ -1,4 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import type { Observable } from 'rxjs';
 import { distinctUntilChanged, first, firstValueFrom, shareReplay, Subject, take, timer } from 'rxjs';
 import { LegacyCommand } from '../command';
 import type { IListResult } from '../list';
@@ -190,7 +191,7 @@ describe('StatusService', () => {
 
     describe('registerListViewSource$', () => {
         it('should emit final status to statusHub when unsubscribing from listviewsource observable', async () => {
-            const resultSubject = new Subject<IListResult<any>>();
+            const resultSubject = new Subject<IListResult<unknown>>();
             const statusHub = new StatusHubService();
             const result: boolean[] = [];
             const testSubscription = statusHub.busy$.pipe(distinctUntilChanged()).subscribe((ev) => {
@@ -198,7 +199,7 @@ describe('StatusService', () => {
             });
             const statusService = new StatusService(statusHub);
 
-            const listViewSource = new ListViewSource<any>((_) => {
+            const listViewSource = new ListViewSource<unknown>((_) => {
                 return resultSubject;
             });
 
@@ -206,7 +207,9 @@ describe('StatusService', () => {
 
             const statusSubscription = listViewSource$.subscribe();
 
-            (listViewSource as any).fetchData({}).subscribe();
+            (listViewSource as unknown as { fetchData: (params: object) => Observable<unknown> })
+                .fetchData({})
+                .subscribe();
 
             statusSubscription.unsubscribe();
 

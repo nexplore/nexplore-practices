@@ -47,7 +47,10 @@
         ],
         "lint": {
             "inputs": ["default", "{workspaceRoot}/.eslintrc.json", "{workspaceRoot}/eslint.config.js"],
-            "cache": true
+            "cache": true,
+            "options": {
+                "max-warnings": 0
+            }
         },
         "@angular-devkit/build-angular:application": {
             "cache": true,

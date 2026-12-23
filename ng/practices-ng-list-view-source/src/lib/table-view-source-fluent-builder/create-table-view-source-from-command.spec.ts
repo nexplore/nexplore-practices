@@ -39,7 +39,7 @@ describe('fromCommand', () => {
 
     it('should update table view source pageData$ when command triggered and receives new result', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: TestDto[][] = [];
 
             const cmd = command.action((count: number) =>
                 Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i))
@@ -68,7 +68,7 @@ describe('fromCommand', () => {
 
     it('should by default NOT trigger the command when the view source is created', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: string[] = [];
 
             const cmd = command.action((count: number) =>
                 Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i))
@@ -89,7 +89,7 @@ describe('fromCommand', () => {
 
     it('should by default NOT trigger the command when refresh is called', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: string[] = [];
 
             const cmd = command.action((count: number) =>
                 Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i))
@@ -111,7 +111,7 @@ describe('fromCommand', () => {
 
     it('should trigger the command when refresh is called and triggerQueryCommandWithFilter is true', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: string[] = [];
 
             const cmd = command.action((count: number) =>
                 Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i))
@@ -135,7 +135,7 @@ describe('fromCommand', () => {
 
     it('should update table view source data when command is configured withMutableResult', () => {
         TestBed.runInInjectionContext(() => {
-            const results: any[] = [];
+            const results: TestDto[][] = [];
 
             const cmd = command.query
                 .withManualTrigger((count: number) =>
@@ -175,9 +175,9 @@ describe('fromCommand', () => {
         type CountFilter = { count?: number };
 
         function createQuery(handlerCalls: unknown[], delayMs = 50, autoTrigger = false) {
-            const handler = (filter: any) => {
+            const handler = (filter: CountFilter | void) => {
                 handlerCalls.push(filter);
-                const count = filter?.count ?? 0;
+                const count = (filter as CountFilter | undefined)?.count ?? 0;
                 return of(Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i))).pipe(delay(delayMs));
             };
             return TestBed.runInInjectionContext(() =>
@@ -425,7 +425,7 @@ describe('fromCommand', () => {
             const busy: boolean[] = [];
             let slow = false;
             const cmd = TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: CountFilter | undefined) => {
                     args.push(filter);
                     const count = filter?.count ?? 0;
                     const data = Array.from({ length: count }, (_, i) => new TestDto(`Test ${i}`, i));

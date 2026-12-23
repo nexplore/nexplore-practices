@@ -62,31 +62,31 @@ import { ClarityModule, ClrDateInput } from '@clr/angular';
     ],
 })
 export class DatePickerInputComponent implements ControlValueAccessor, Validator {
-    @Input() labelClass = 'clr-col-12 clr-col-md-2';
-    @Input() inputClass = '';
-    @Input() placeholder: string = undefined;
+    @Input() public labelClass = 'clr-col-12 clr-col-md-2';
+    @Input() public inputClass = '';
+    @Input() public placeholder: string = undefined;
 
-    form = new FormGroup({
+    public form = new FormGroup({
         date: new FormControl<Date | null>(null),
     });
 
-    @ViewChild(ClrDateInput, { static: true }) dateInput: ClrDateInput;
+    @ViewChild(ClrDateInput, { static: true }) public dateInput: ClrDateInput;
 
-    date: Date;
+    public date: Date;
 
-    control: AbstractControl;
+    public control: AbstractControl;
 
     private _touchChangedHandler: () => {};
     private _dateChangedHandler: (_: Date) => void;
 
-    onTouched() {
+    public onTouched() {
         if (this._touchChangedHandler) {
             this._touchChangedHandler();
         }
         this.triggerValidation();
     }
 
-    onDateChanged(date: Date) {
+    public onDateChanged(date: Date) {
         this.date = date;
         if (this._dateChangedHandler) {
             this._dateChangedHandler(date);
@@ -94,7 +94,7 @@ export class DatePickerInputComponent implements ControlValueAccessor, Validator
         this.triggerValidation();
     }
 
-    triggerValidation() {
+    public triggerValidation() {
         // We just need this to be async to work with the most current validity
         setTimeout(() => {
             if (this.control) {
@@ -103,27 +103,30 @@ export class DatePickerInputComponent implements ControlValueAccessor, Validator
         });
     }
 
-    validate(control: AbstractControl) {
+    public validate(control: AbstractControl) {
         this.control = control;
         this.form.controls.date.setErrors(control.errors);
         return null;
     }
 
-    writeValue(obj: any): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method of a public component, see #161
+    public writeValue(obj: any): void {
         setTimeout(() => {
             this.date = obj == null ? null : new Date(obj);
         });
     }
 
-    registerOnChange(fn: any): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method of a public component, see #161
+    public registerOnChange(fn: any): void {
         this._dateChangedHandler = fn;
     }
 
-    registerOnTouched(fn: any): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method of a public component, see #161
+    public registerOnTouched(fn: any): void {
         this._touchChangedHandler = fn;
     }
 
-    setDisabledState?(isDisabled: boolean): void {
+    public setDisabledState?(isDisabled: boolean): void {
         if (isDisabled) {
             this.form.controls.date.disable();
         } else {

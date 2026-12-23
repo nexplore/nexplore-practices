@@ -71,6 +71,7 @@ export class PuiAwaitQueryDirective<T> {
     private _previousState?: State;
     private _previousLoadingTimestamp?: number;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the input accepts a query with any arguments, see #161
     public readonly querySignal = input.required<Command<any, T>>({ alias: 'puiAwaitQuery' });
 
     public readonly optionsSignal = input<Partial<AwaitQueryOptions>>({}, { alias: 'puiAwaitQueryOptions' });
@@ -130,7 +131,8 @@ export class PuiAwaitQueryDirective<T> {
                     case 'loading': {
                         trace('puiAwaitQuery', 'loading', this.id, { willBeDelayed: this._hasLoadedFirstTime });
                         this.loading.emit(true);
-                        const newState$ = of({ state: 'loading' as State });
+                        const loadingState: { state: State } = { state: 'loading' };
+                        const newState$ = of(loadingState);
                         return this._hasLoadedFirstTime
                             ? newState$.pipe(delay(this.getLoadingDebounceTimeMs()))
                             : newState$;
@@ -162,7 +164,7 @@ export class PuiAwaitQueryDirective<T> {
                         this._handleLoading();
                         break;
                     case 'error':
-                        this._handleError(param);
+                        this._handleError(param as Error);
                         break;
                     case 'value':
                         this._handleResult(param as T);
@@ -194,28 +196,29 @@ export class PuiAwaitQueryDirective<T> {
 
     private _handleLoading(): void {
         this._previousLoadingTimestamp = performance.now();
-        if (!this._hasLoadedFirstTime && this.loadingFirstTimeTemplateSignal()) {
+        const loadingFirstTimeTemplate = this._hasLoadedFirstTime ? null : this.loadingFirstTimeTemplateSignal();
+        const loadingTemplate = loadingFirstTimeTemplate ? null : this.loadingTemplateSignal();
+        if (loadingFirstTimeTemplate) {
             trace('puiAwaitQuery', 'handleLoadingFirstTime', this.id);
             this._viewContainerRef.clear();
-            this._viewContainerRef.createEmbeddedView(this.loadingFirstTimeTemplateSignal()!).detectChanges();
+            this._viewContainerRef.createEmbeddedView(loadingFirstTimeTemplate).detectChanges();
             this.rendered.emit('loading');
-        } else if (this.loadingTemplateSignal()) {
+        } else if (loadingTemplate) {
             trace('puiAwaitQuery', 'handleLoading', this.id);
             this._viewContainerRef.clear();
-            this._viewContainerRef.createEmbeddedView(this.loadingTemplateSignal()!).detectChanges();
+            this._viewContainerRef.createEmbeddedView(loadingTemplate).detectChanges();
             this.rendered.emit('loading');
         }
 
         this._hasLoadedFirstTime = true;
     }
 
-    private _handleError(error: any): void {
+    private _handleError(error: Error): void {
         this._viewContainerRef.clear();
         trace('puiAwaitQuery', 'handleError', this.id, { error });
-        if (this.errorTemplateSignal()) {
-            this._viewContainerRef
-                .createEmbeddedView(this.errorTemplateSignal()!, { $implicit: error })
-                .detectChanges();
+        const errorTemplate = this.errorTemplateSignal();
+        if (errorTemplate) {
+            this._viewContainerRef.createEmbeddedView(errorTemplate, { $implicit: error }).detectChanges();
             this.rendered.emit('error');
         }
     }
@@ -231,11 +234,10 @@ export class PuiAwaitQueryDirective<T> {
         // Set timeout to prevent error: NG0602
         setTimeout(() => {
             const isEmpty = !value || (Array.isArray(value) && !value.length);
-            if (this.emptyTemplateSignal() && isEmpty) {
+            const emptyTemplate = this.emptyTemplateSignal();
+            if (emptyTemplate && isEmpty) {
                 if (!this.querySignal().busy) {
-                    this._viewContainerRef
-                        .createEmbeddedView(this.emptyTemplateSignal()!, { $implicit: value })
-                        .detectChanges();
+                    this._viewContainerRef.createEmbeddedView(emptyTemplate, { $implicit: value }).detectChanges();
                 }
             } else {
                 trace('puiAwaitQuery', 'handleResult:render', this.id, {
@@ -269,7 +271,7 @@ export class PuiAwaitQueryDirective<T> {
         }
     }
 
-    static ngTemplateContextGuard<T>(_dir: PuiAwaitQueryDirective<T>, _ctx: unknown): _ctx is { $implicit: T } {
+    public static ngTemplateContextGuard<T>(_dir: PuiAwaitQueryDirective<T>, _ctx: unknown): _ctx is { $implicit: T } {
         return true;
     }
 }

@@ -14,7 +14,7 @@ import { CalendarPeriodType, DateInput, PuibeCalendarPeriodService } from './ser
 /** @internal */
 export class PuibeCalendarPickerAnchorDirective implements OnInit {
     @HostListener('keydown', ['$event'])
-    onKeydown(ev: KeyboardEvent) {
+    public onKeydown(ev: KeyboardEvent) {
         if (ev.code === 'Enter' || ev.code === 'Space') {
             ev.preventDefault();
             if (!this.disableCalendarKeyboardActivation) {
@@ -29,7 +29,7 @@ export class PuibeCalendarPickerAnchorDirective implements OnInit {
     }
 
     @HostListener('blur', ['$event'])
-    onBlur(ev: FocusEvent) {
+    public onBlur(ev: FocusEvent) {
         // If we have an open overlay, close it (unless it is the next focused target)
         if (!!this._flyoutRef && !this._flyoutRef?.calendar.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget)) {
             this.closeOverlay();
@@ -46,7 +46,7 @@ export class PuibeCalendarPickerAnchorDirective implements OnInit {
     private _maxDate: Date;
     private _flyoutRef: PuibeCalendarFlyoutRef;
 
-    static readonly HOST_DIRECTIVE_FOR_INPUT = {
+    public static readonly HOST_DIRECTIVE_FOR_INPUT = {
         directive: PuibeCalendarPickerAnchorDirective,
         inputs: [
             'type',
@@ -67,55 +67,55 @@ export class PuibeCalendarPickerAnchorDirective implements OnInit {
      * Set `true` to disable this behavior.
      */
     @Input()
-    disableCalendarKeyboardActivation: boolean;
+    public disableCalendarKeyboardActivation: boolean;
 
     @Input()
-    calendarViewMode: CalendarViewMode;
+    public calendarViewMode: CalendarViewMode;
 
     @Input()
-    type: CalendarPeriodType;
+    public type: CalendarPeriodType;
 
     @Input()
-    calendarAllowedViewModes: AllowedViewModesArray;
+    public calendarAllowedViewModes: AllowedViewModesArray;
 
     @Input()
-    calendarHideWeekLabels: boolean;
+    public calendarHideWeekLabels: boolean;
 
     @Input()
-    calendarHideTodayButton: boolean;
+    public calendarHideTodayButton: boolean;
 
     @Input()
-    calendarInitialDate: DateInput;
+    public calendarInitialDate: DateInput;
 
     /** Set `true` to completely disable the calendar popup. */
     @Input()
-    disableCalendar: boolean;
+    public disableCalendar: boolean;
 
     @Input()
-    set min(value: DateInput) {
+    public set min(value: DateInput) {
         this._minDate = this._calendarPeriodService.parse(this.type, value, { strict: true });
     }
 
-    get min(): Date | null {
+    public get min(): Date | null {
         return this._minDate;
     }
 
     @Input()
-    set max(value: DateInput) {
+    public set max(value: DateInput) {
         this._maxDate = this._calendarPeriodService.parse(this.type, value, { strict: true });
     }
 
-    get max(): Date | null {
+    public get max(): Date | null {
         return this._maxDate;
     }
 
     @Output()
-    readonly calendarOpenChange = new EventEmitter<boolean>();
+    public readonly calendarOpenChange = new EventEmitter<boolean>();
 
     @Output()
-    readonly calendarDateChange = new EventEmitter<Date>();
+    public readonly calendarDateChange = new EventEmitter<Date>();
 
-    ngOnInit() {
+    public ngOnInit() {
         setHostAttr('autocomplete', !this.disableCalendar && 'off', this._elementRef);
         setHostAttr('aria-haspopup', !this.disableCalendar && 'dialog', this._elementRef);
 
@@ -162,16 +162,18 @@ export class PuibeCalendarPickerAnchorDirective implements OnInit {
                     } else {
                         return EMPTY;
                     }
-                })
+                }),
+                // Also ends the subscriptions to the calendar of an overlay that is still open when the directive is destroyed
+                takeUntil(this._destroy$)
             )
             .subscribe();
     }
 
-    isOpen() {
+    public isOpen() {
         return !!this._flyoutRef;
     }
 
-    toggleOverlayAndApplyPreviewDate(options: { side: 'start' | 'end'; initiator: 'button' | 'keyboard' }) {
+    public toggleOverlayAndApplyPreviewDate(options: { side: 'start' | 'end'; initiator: 'button' | 'keyboard' }) {
         if (this._flyoutRef) {
             this._applyPreviewDate();
             this.closeOverlay();
@@ -180,7 +182,7 @@ export class PuibeCalendarPickerAnchorDirective implements OnInit {
         }
     }
 
-    openOverlay({ side, initiator }: { side: 'start' | 'end'; initiator: 'button' | 'keyboard' }) {
+    public openOverlay({ side, initiator }: { side: 'start' | 'end'; initiator: 'button' | 'keyboard' }) {
         if (this._flyoutRef || this.disableCalendar) {
             return;
         }
@@ -236,18 +238,18 @@ export class PuibeCalendarPickerAnchorDirective implements OnInit {
         this.calendarOpenChange.emit(true);
     }
 
-    closeOverlay() {
+    public closeOverlay() {
         this._flyoutRef?.close();
     }
 
-    setDate(date: Date) {
+    public setDate(date: Date) {
         this._date = date;
         if (this._flyoutRef?.calendar) {
             this._flyoutRef.calendar.selectedDate = date;
         }
     }
 
-    getDate() {
+    public getDate() {
         return this._date;
     }
 

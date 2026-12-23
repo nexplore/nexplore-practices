@@ -20,6 +20,7 @@ export type ILegacyCommand<TArgs = void, TResult = unknown> =
  *
  * Use `CommandInput`
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of a type parameter, see #161
 export type CombinedCommandInput<TArgs = any, TResult = unknown> =
     ILegacyCommand<TArgs, TResult> | AbstractCommand<TArgs, TResult> | CommandAsyncHandlerFn<TArgs, TResult>;
 
@@ -28,6 +29,7 @@ export type CombinedCommandInput<TArgs = any, TResult = unknown> =
  *
  * Use `CommandInput`
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of a type parameter, see #161
 export type ILegacyCombinedCommand<TArgs = any, TResult = unknown> =
     | ILegacyCommand<TArgs, TResult>
     | AbstractCommand<TArgs, TResult>

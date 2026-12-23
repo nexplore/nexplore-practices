@@ -32,7 +32,7 @@ import { SampleModel, tableSampleLoadFn } from '../tables/table-sample-data';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablesInfiniteScrollingComponent {
-    tableSource = new TableViewSource<SampleModel>(
+    public tableSource = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },

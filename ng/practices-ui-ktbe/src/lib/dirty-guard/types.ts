@@ -30,6 +30,7 @@ export interface DirtyGuardComponentState {
     subscription?: Subscription;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of an exported type parameter, see #161
 export interface PuibeDirtyGuardEvent<TService = any> {
     type:
         | 'enabled'

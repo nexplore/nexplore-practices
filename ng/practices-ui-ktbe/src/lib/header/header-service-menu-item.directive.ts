@@ -27,44 +27,44 @@ const withAnimationClassNames = 'after:border-b-2';
 })
 export class PuibeHeaderServiceMenuItemDirective implements OnInit, DoCheck, OnDestroy {
     @HostBinding('class')
-    className = className;
+    public className = className;
 
     /** Link of the item. With Angular's `RouterLink` on the same element, its URL is used for the active state. */
     @Input()
-    set routerLink(value: MenuItemRouterLink) {
+    public set routerLink(value: MenuItemRouterLink) {
         this._menuItemService.setRouterLink(value);
     }
 
     /** Marks the item as active for this URL, without Angular's `RouterLink`. Takes precedence over `routerLink`. */
     @Input()
-    set navLink(value: MenuItemRouterLink) {
+    public set navLink(value: MenuItemRouterLink) {
         this._menuItemService.setNavLink(value);
     }
 
     @Input()
-    set routerLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
+    public set routerLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
         this._menuItemService.setRouterLinkActiveOptions(value);
     }
 
     /** Options for `navLink`. Takes precedence over `routerLinkActiveOptions`. */
     @Input()
-    set navLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
+    public set navLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
         this._menuItemService.setNavLinkActiveOptions(value);
     }
 
     @Input()
-    set isActive(value: boolean) {
+    public set isActive(value: boolean) {
         this._menuItemService.setIsActive(value);
     }
 
     @Input()
-    set withAnimation(value: boolean) {
+    public set withAnimation(value: boolean) {
         this._withAnimation = value;
         if (this._isActive != null) {
             this.setClassNames(this._isActive);
         }
     }
-    get withAnimation(): boolean {
+    public get withAnimation(): boolean {
         return this._withAnimation;
     }
     private _withAnimation = true;
@@ -82,7 +82,7 @@ export class PuibeHeaderServiceMenuItemDirective implements OnInit, DoCheck, OnD
         private _translate: TranslateService
     ) {}
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block');
         this.screenReaderTextElement = createScreenReaderTextElement(this._elementRef, this._renderer);
 
@@ -93,11 +93,11 @@ export class PuibeHeaderServiceMenuItemDirective implements OnInit, DoCheck, OnD
         });
     }
 
-    ngDoCheck(): void {
+    public ngDoCheck(): void {
         this._menuItemService.checkAngularRouterLink();
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         removeParentElementFromDom(this._elementRef, this._renderer);
     }
 

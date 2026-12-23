@@ -24,7 +24,7 @@ export class PuibeFormDirective {
      * This has been deprecated in favor of the input `enableDirtyFormNavigationGuard`, which enables the dirty guard for the current form with a simple boolean flag.
      */
     @Output()
-    readonly formStateChange = getElementFormStates$(this._elementRef.nativeElement);
+    public readonly formStateChange = getElementFormStates$(this._elementRef.nativeElement);
 
     public markAsTouched() {
         this._innerDirective.markAsTouched();

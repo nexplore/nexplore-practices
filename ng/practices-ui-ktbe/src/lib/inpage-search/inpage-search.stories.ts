@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { PuibeInpageSearchComponent } from './inpage-search.component';
@@ -16,7 +15,7 @@ const meta: Meta<Args> = {
     argTypes: { placeholder: { type: 'string' }, label: { type: 'string' }, pending: { type: 'boolean' } },
     decorators: [
         moduleMetadata({
-            imports: [PuibeInpageSearchComponent, BrowserAnimationsModule],
+            imports: [PuibeInpageSearchComponent],
         }),
     ],
     render: (args) => ({

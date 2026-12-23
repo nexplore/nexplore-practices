@@ -31,42 +31,42 @@ const withoutAnimationClassNames = 'after:border-b-0';
 })
 export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDestroy {
     @HostBinding('class')
-    className: string = classNames;
+    public className: string = classNames;
 
     /** Link of the item. With Angular's `RouterLink` on the same element, its URL is used for the active state. */
     @Input()
-    set routerLink(value: MenuItemRouterLink) {
+    public set routerLink(value: MenuItemRouterLink) {
         this._menuItemService.setRouterLink(value);
     }
 
     /** Marks the item as active for this URL, without Angular's `RouterLink`. Takes precedence over `routerLink`. */
     @Input()
-    set navLink(value: MenuItemRouterLink) {
+    public set navLink(value: MenuItemRouterLink) {
         this._menuItemService.setNavLink(value);
     }
 
     @Input()
-    set routerLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
+    public set routerLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
         this._menuItemService.setRouterLinkActiveOptions(value);
     }
 
     /** Options for `navLink`. Takes precedence over `routerLinkActiveOptions`. */
     @Input()
-    set navLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
+    public set navLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
         this._menuItemService.setNavLinkActiveOptions(value);
     }
 
     @Input()
-    set isActive(value: boolean) {
+    public set isActive(value: boolean) {
         this._menuItemService.setIsActive(value);
     }
 
     @Input()
-    set withAnimation(value: boolean) {
+    public set withAnimation(value: boolean) {
         this._withAnimation = value;
         this._reapplyClassNames();
     }
-    get withAnimation(): boolean {
+    public get withAnimation(): boolean {
         return this._withAnimation;
     }
     private _withAnimation = true;
@@ -75,21 +75,21 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
     private _isActive: boolean | null = null;
 
     @Input()
-    set isSmall(value: boolean) {
+    public set isSmall(value: boolean) {
         this._isSmall = value;
         this._reapplyClassNames();
     }
-    get isSmall(): boolean {
+    public get isSmall(): boolean {
         return this._isSmall;
     }
     private _isSmall = false;
 
     @Input()
-    set isIcon(value: boolean) {
+    public set isIcon(value: boolean) {
         this._isIcon = value;
         this._reapplyClassNames();
     }
-    get isIcon(): boolean {
+    public get isIcon(): boolean {
         return this._isIcon;
     }
     private _isIcon = false;
@@ -107,7 +107,7 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
         private _translate: TranslateService
     ) {}
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block').then((listItem) => {
             this._listItem = listItem;
             this._setListItemClassNames();
@@ -121,11 +121,11 @@ export class PuibeHeaderMainMenuItemDirective implements OnInit, DoCheck, OnDest
         });
     }
 
-    ngDoCheck(): void {
+    public ngDoCheck(): void {
         this._menuItemService.checkAngularRouterLink();
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         removeParentElementFromDom(this._elementRef, this._renderer);
     }
 

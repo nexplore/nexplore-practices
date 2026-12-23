@@ -96,6 +96,7 @@ export function computedPipe<T, A, B, C, D, E, F, G, H, I>(
  */
 export function computedPipe<TSource, TResult = unknown>(
     signalOrObs: SignalSource<TSource>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the operators of the pipe can have any types, see #161
     ...operations: OperatorFunction<any, any>[]
 ): Signal<undefined | TResult> {
     assertInInjectionContext(computedPipe);
@@ -104,6 +105,10 @@ export function computedPipe<TSource, TResult = unknown>(
             ? signalOrObs
             : toObservable(isSignal(signalOrObs) ? signalOrObs : computed(signalOrObs));
 
-    const observable = (sourceObservable.pipe as any)(...operations);
+    // Same as `sourceObservable.pipe(...operations)`, which has no typed overload for an array of operators
+    const observable = operations.reduce<Observable<unknown>>(
+        (obs, op) => op(obs),
+        sourceObservable
+    ) as Observable<TResult>;
     return toSignal(observable);
 }

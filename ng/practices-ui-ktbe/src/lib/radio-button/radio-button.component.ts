@@ -17,40 +17,41 @@ let nextUniqueId = 0;
 })
 export class PuibeRadioButtonComponent {
     @Input()
-    value: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
+    public value: any;
 
     @Input()
-    label: string;
+    public label: string;
 
     @Input()
-    description: string;
+    public description: string;
 
     @Input()
-    descriptionAsTooltip = false;
+    public descriptionAsTooltip = false;
 
-    uniqueId = `radio-button-${nextUniqueId++}`;
+    public uniqueId = `radio-button-${nextUniqueId++}`;
 
-    name$ = this._radioButtonGroupService.name$;
-    checked$ = this._formFieldService.value$.pipe(
+    public name$ = this._radioButtonGroupService.name$;
+    public checked$ = this._formFieldService.value$.pipe(
         map((v) => v != null && JSON.stringify(v) === JSON.stringify(this.value))
     );
 
-    isRequired$ = this._formFieldService.isRequired$;
+    public isRequired$ = this._formFieldService.isRequired$;
 
-    invalid$ = this._formFieldService.invalid$;
-    displayAsInvalid$ = this._formFieldService.displayAsInvalid$;
-    disabled$ = this._formFieldService.disabled$;
+    public invalid$ = this._formFieldService.invalid$;
+    public displayAsInvalid$ = this._formFieldService.displayAsInvalid$;
+    public disabled$ = this._formFieldService.disabled$;
 
     constructor(
         private _radioButtonGroupService: RadioButtonGroupService,
         private _formFieldService: PuiFormFieldService
     ) {}
 
-    markAsTouched() {
+    public markAsTouched() {
         this._formFieldService.markAsTouched();
     }
 
-    setValueInGroup() {
+    public setValueInGroup() {
         this._radioButtonGroupService.setValue(this.value);
     }
 }

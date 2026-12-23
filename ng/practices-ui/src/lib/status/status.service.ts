@@ -5,7 +5,7 @@ import { LegacyCommand } from '../command/command';
 import { LegacyCommandBase } from '../command/command-base';
 
 import { IFilterableListViewSource, IListViewSource } from '../list';
-import { ErrorMessage, StatusEvent, StatusProgressOptions, SuccessMessage } from './model';
+import { ErrorMessage, StatusError, StatusEvent, StatusProgressOptions, SuccessMessage } from './model';
 import { StatusHubService } from './status-hub.service';
 
 type CommandWithStatusSubscription<TArgs, TResult> = LegacyCommandBase<TArgs, TResult> & {
@@ -25,11 +25,11 @@ export class StatusService {
     constructor(private statusHub: StatusHubService) {}
 
     /** Immediately presents a success message to the user */
-    showSuccessMessage = (message: string) => {
+    public showSuccessMessage = (message: string) => {
         this.statusHub.register(of({ success: message, busy: false }));
     };
 
-    registerQuery = <T>(sourceObservable: Observable<T>, progressOptions?: StatusProgressOptions) => {
+    public registerQuery = <T>(sourceObservable: Observable<T>, progressOptions?: StatusProgressOptions) => {
         const operation = new BehaviorSubject<StatusEvent>({ busy: false });
         this.statusHub.register(
             operation.pipe(map((s) => Object.assign({}, s, { success: undefined }))),
@@ -42,7 +42,7 @@ export class StatusService {
         return this._registerObservable(sourceObservable, new Subscriber(operation));
     };
 
-    registerAction = <T>(
+    public registerAction = <T>(
         sourceObservable: Observable<T>,
         successMessage?: SuccessMessage,
         errorMessage?: ErrorMessage,
@@ -69,7 +69,7 @@ export class StatusService {
         return this._registerObservable(sourceObservable, new Subscriber(operation));
     };
 
-    registerListViewSource$ = <TSource extends IListViewSource<TData>, TData>(
+    public registerListViewSource$ = <TSource extends IListViewSource<TData>, TData>(
         listViewSource: TSource,
         progressOptions?: StatusProgressOptions
     ) => {
@@ -80,21 +80,31 @@ export class StatusService {
         });
     };
 
-    registerListViewSource = <TSource extends IListViewSource<TData>, TData>(
+    public registerListViewSource = <TSource extends IListViewSource<TData>, TData>(
         listViewSource: TSource,
         progressOptions?: StatusProgressOptions
     ) => {
-        return this._registerListViewSourceInternal(listViewSource as any, progressOptions) as TSource;
+        return this._registerListViewSourceInternal(
+            listViewSource as unknown as IListViewSource<{}>,
+            progressOptions
+        ) as TSource;
     };
 
-    registerFilterableListViewSource = <TSource extends IFilterableListViewSource<TData, TFilter>, TData, TFilter>(
+    public registerFilterableListViewSource = <
+        TSource extends IFilterableListViewSource<TData, TFilter>,
+        TData,
+        TFilter,
+    >(
         listViewSource: TSource,
         progressOptions?: StatusProgressOptions
     ) => {
-        return this._registerListViewSourceInternal(listViewSource as any, progressOptions) as TSource;
+        return this._registerListViewSourceInternal(
+            listViewSource as unknown as IFilterableListViewSource<{}, {}>,
+            progressOptions
+        ) as TSource;
     };
 
-    subscribeToListViewSource = <TSource extends IListViewSource<TData>, TData>(
+    public subscribeToListViewSource = <TSource extends IListViewSource<TData>, TData>(
         listViewSource: TSource,
         progressOptions?: StatusProgressOptions
     ) => {
@@ -135,7 +145,7 @@ export class StatusService {
      * @param command The command to register
      * @returns A new command that is wrapped with status notifications
      */
-    registerCommand<TArgs, TResult>(
+    public registerCommand<TArgs, TResult>(
         command: LegacyCommandBase<TArgs, TResult>
     ): CommandWithStatusSubscription<TArgs, TResult> {
         const commandWithStatus = LegacyCommand.withDefaultOptions(command, {
@@ -160,7 +170,7 @@ export class StatusService {
      * @param command The command to subscribe to
      * @returns A subscription to the status service
      */
-    subscribeToCommand<TArgs, TResult>(command: LegacyCommandBase<TArgs, TResult>): Subscription {
+    public subscribeToCommand<TArgs, TResult>(command: LegacyCommandBase<TArgs, TResult>): Subscription {
         return command.triggered$
             .pipe(
                 switchMap(() => {
@@ -222,7 +232,7 @@ export class StatusService {
                     (err: unknown) => {
                         statusSubscriber.next({
                             busy: false,
-                            error: err as any,
+                            error: err as StatusError,
                             success: undefined,
                         });
                         statusSubscriber.complete();

@@ -10,17 +10,17 @@ import { ChangeDetectionStrategy, Component, HostBinding, Input } from '@angular
 })
 export class PuibePanelComponent {
     @HostBinding('class')
-    className = 'block';
+    public className = 'block';
 
-    @Input() heading: string | null;
+    @Input() public heading: string | null;
 
-    @Input() headingLevel = '2';
+    @Input() public headingLevel = '2';
 
-    @Input() caption: string | null;
-
-    @Input()
-    variant: 'sand' | 'white' = 'sand';
+    @Input() public caption: string | null;
 
     @Input()
-    addItemPadding = true;
+    public variant: 'sand' | 'white' = 'sand';
+
+    @Input()
+    public addItemPadding = true;
 }

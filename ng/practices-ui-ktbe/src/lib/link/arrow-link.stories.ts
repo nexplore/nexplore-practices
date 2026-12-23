@@ -1,7 +1,12 @@
-import { provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { provideRouter, withHashLocation } from '@angular/router';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
 import { PuibeArrowLinkComponent } from './arrow-link.component';
+
+/** Target of the links and of the initial navigation, so the router finds a route (no NG04002). */
+@Component({ selector: 'puibe-arrow-link-story-empty-route', standalone: true, template: '' })
+class EmptyRouteComponent {}
 
 type Args = {
     label: string;
@@ -17,7 +22,10 @@ const meta: Meta<Args> = {
         routerLink: { type: 'string' },
     },
     decorators: [
-        applicationConfig({ providers: [provideRouter([])] }),
+        // The wildcard route matches the initial navigation and the links; the hash location keeps the iframe URL.
+        applicationConfig({
+            providers: [provideRouter([{ path: '**', component: EmptyRouteComponent }], withHashLocation())],
+        }),
         moduleMetadata({
             imports: [PuibeArrowLinkComponent],
         }),

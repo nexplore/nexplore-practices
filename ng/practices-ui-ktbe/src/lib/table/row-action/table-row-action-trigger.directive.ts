@@ -7,7 +7,7 @@ import { setHostClassNames } from '../../util/utils';
 })
 export class PuibeTableRowActionTriggerDirective {
     @HostListener('click', ['$event.target'])
-    onClick(elem) {
+    public onClick(elem) {
         if (this.puibeTableRowActionTriggerDisabledSignal()) {
             return;
         }

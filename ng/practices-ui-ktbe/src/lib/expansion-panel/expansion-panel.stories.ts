@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { PuibeIconEditComponent } from '../icons/icon-edit.component';
@@ -41,12 +40,7 @@ const meta: Meta<Args> = {
     },
     decorators: [
         moduleMetadata({
-            imports: [
-                PuibeExpansionPanelComponent,
-                BrowserAnimationsModule,
-                PuibeIconInvalidComponent,
-                PuibeIconEditComponent,
-            ],
+            imports: [PuibeExpansionPanelComponent, PuibeIconInvalidComponent, PuibeIconEditComponent],
         }),
     ],
     render: (args) => ({

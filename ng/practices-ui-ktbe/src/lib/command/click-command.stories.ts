@@ -1,5 +1,4 @@
 import { Component, Input } from '@angular/core';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { command } from '@nexplore/practices-ng-commands';
 import { LegacyCommand } from '@nexplore/practices-ui';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
@@ -117,7 +116,6 @@ const meta: Meta<Args> = {
                 PuibeIconLoginComponent,
                 PuibeIconGoNextComponent,
                 PuibeIconSearchComponent,
-                BrowserAnimationsModule,
                 PuibeClickCommandDirective,
                 PuibeStatusHubComponent,
                 ClickCommandWithStatusStoryComponent,

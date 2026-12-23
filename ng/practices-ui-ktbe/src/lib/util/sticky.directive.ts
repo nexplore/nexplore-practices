@@ -11,23 +11,24 @@ export class PuibeStickyDirective implements OnInit, OnDestroy, OnChanges {
     private scrollParent: Element | Document;
 
     @Input()
-    puibeSticky: boolean;
+    public puibeSticky: boolean;
 
     @Input()
-    puibeStickyClass: string;
+    public puibeStickyClass: string;
 
     @Input()
-    puibeStickyThresholdPx = 0;
+    public puibeStickyThresholdPx = 0;
 
     @Input()
-    puibeStickyDir: 'top' | 'left' | 'right' | 'bottom' = 'top';
+    public puibeStickyDir: 'top' | 'left' | 'right' | 'bottom' = 'top';
 
     @Input()
-    puibeStickyOffClass: string;
+    public puibeStickyOffClass: string;
 
     constructor(private elementRef: ElementRef<HTMLElement>) {}
 
-    toggleClass: () => any = () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property type, see #161
+    public toggleClass: () => any = () => {
         const el = this.elementRef.nativeElement;
         const rect = el.getBoundingClientRect();
 
@@ -45,13 +46,13 @@ export class PuibeStickyDirective implements OnInit, OnDestroy, OnChanges {
         );
     };
 
-    ngOnChanges(_changes: SimpleChanges): void {
+    public ngOnChanges(_changes: SimpleChanges): void {
         if (this.resizeObserver) {
             this.updateSticky();
         }
     }
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.resizeObserver = new ResizeObserver((_ch) => {
             this.toggleClass();
         });
@@ -59,7 +60,7 @@ export class PuibeStickyDirective implements OnInit, OnDestroy, OnChanges {
         this.updateSticky();
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.resizeObserver?.disconnect();
     }
 

@@ -1,16 +1,16 @@
 import type { Observable } from 'rxjs';
 import { Subscription, takeUntil } from 'rxjs';
 
-type LegacyCommandLike = {
-    trigger: (args: any, options?: any) => boolean;
-    error$: Observable<any>;
-    result$: Observable<any>;
-    completed$: Observable<any>;
-    triggerAsync?: (args: any, options?: any) => Promise<any>;
+type LegacyCommandLike<TArgs, TResult> = {
+    trigger: (args: TArgs) => boolean;
+    error$: Observable<unknown>;
+    result$: Observable<TResult>;
+    completed$: Observable<unknown>;
+    triggerAsync?: (args: TArgs) => Promise<TResult | null>;
 };
-export function triggerLegacyCommandAsync<TResult>(
-    command: LegacyCommandLike,
-    args: any,
+export function triggerLegacyCommandAsync<TArgs, TResult>(
+    command: LegacyCommandLike<TArgs, TResult>,
+    args: TArgs,
     abortSignal?: AbortSignal
 ): Promise<TResult | null> {
     if ('triggerAsync' in command && command.triggerAsync) {
@@ -38,7 +38,7 @@ export function triggerLegacyCommandAsync<TResult>(
             };
         }
 
-        const wasTriggered = command.trigger(args!);
+        const wasTriggered = command.trigger(args);
 
         if (!wasTriggered) {
             subscription.unsubscribe();

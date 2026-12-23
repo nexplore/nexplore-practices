@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { PuibeNavExpansionPanelComponent } from './nav-expansion-panel.component';
@@ -17,7 +16,7 @@ const meta: Meta<Args> = {
     },
     decorators: [
         moduleMetadata({
-            imports: [PuibeNavExpansionPanelComponent, BrowserAnimationsModule],
+            imports: [PuibeNavExpansionPanelComponent],
         }),
     ],
 

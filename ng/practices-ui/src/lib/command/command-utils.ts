@@ -7,6 +7,10 @@ import { LegacyCommandBase } from './command-base';
 import type { CombinedCommandInput } from './command-interface.types';
 import type { LegacyCommandTriggerOptions } from './command.types';
 
+type LegacyCommandWithTriggerAsync<TArgs, TResult> = LegacyCommandBase<TArgs, TResult> & {
+    triggerAsync: (args: TArgs | undefined, triggerOptions: unknown) => Promise<TResult>;
+};
+
 /**
  * Triggers the command and waits for the result asynchronously. Throws an error if the action fails.
  *
@@ -23,16 +27,19 @@ export async function tryTriggerCommandAsync<TArgs, TResult>(
     triggerOptions?: CommandTriggerOptions | LegacyCommandTriggerOptions<TArgs>
 ): Promise<TResult | false | null | undefined> {
     if (command instanceof Function) {
-        return await firstValueFromMaybeAsync(command(args!, (triggerOptions as any)?.abortSignal));
+        return await firstValueFromMaybeAsync(
+            command(args as TArgs, (triggerOptions as CommandTriggerOptions | undefined)?.abortSignal as AbortSignal)
+        );
     }
 
     if (command instanceof AbstractCommand) {
-        return await command.triggerAsync(args!, triggerOptions as CommandTriggerOptions);
+        return await command.triggerAsync(args as TArgs, triggerOptions as CommandTriggerOptions);
     }
 
     if (command instanceof LegacyCommandBase) {
         if ('triggerAsync' in command && command.triggerAsync) {
-            return await (command as any).triggerAsync(args, triggerOptions);
+            // A subclass can have a `triggerAsync` method, which `LegacyCommandBase` does not declare
+            return await (command as LegacyCommandWithTriggerAsync<TArgs, TResult>).triggerAsync(args, triggerOptions);
         }
         return await new Promise((resolve, reject) => {
             const subscription = new Subscription();
@@ -49,7 +56,7 @@ export async function tryTriggerCommandAsync<TArgs, TResult>(
                 })
             );
 
-            const wasTriggered = command.trigger(args!, triggerOptions as any);
+            const wasTriggered = command.trigger(args, triggerOptions as LegacyCommandTriggerOptions<TArgs>);
 
             if (!wasTriggered) {
                 subscription.unsubscribe();
@@ -59,11 +66,13 @@ export async function tryTriggerCommandAsync<TArgs, TResult>(
     } else return null;
 }
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- public API: parameter and return types of an exported function, see #161 */
 export function tryTriggerCommand(
     command: CombinedCommandInput,
     args?: any,
     triggerOptions?: CommandTriggerOptions | LegacyCommandTriggerOptions<any>
 ): any {
+    /* eslint-enable @typescript-eslint/no-explicit-any */
     if (command instanceof Function) {
         return command(args, (triggerOptions as CommandTriggerOptions)?.abortSignal ?? new AbortSignal());
     }
@@ -73,6 +82,6 @@ export function tryTriggerCommand(
     }
 
     if (command instanceof LegacyCommandBase) {
-        return command.trigger(args, triggerOptions as LegacyCommandTriggerOptions<any>);
+        return command.trigger(args, triggerOptions as LegacyCommandTriggerOptions<unknown>);
     }
 }

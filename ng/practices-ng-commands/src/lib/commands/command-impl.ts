@@ -38,38 +38,38 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     private _startedRuns = 0;
 
     /** Observable with the results of the handler function */
-    readonly result$ = this._resultSubject.asObservable();
+    public readonly result$ = this._resultSubject.asObservable();
 
     /** Observable emitting whenever the handler is triggered*/
-    readonly triggered$ = this._triggeredSubject.asObservable();
+    public readonly triggered$ = this._triggeredSubject.asObservable();
 
     /** Observable emitting whenever the handler source observable completes or exits with error */
-    readonly completed$ = this._completedSubject.asObservable();
+    public readonly completed$ = this._completedSubject.asObservable();
 
     /** Observable of the current and future busy state */
-    readonly busy$ = this._busySubject.asObservable();
+    public readonly busy$ = this._busySubject.asObservable();
 
     /** Observable emitting whenever the handler throws an error */
-    readonly error$ = this._errorSubject.asObservable();
+    public readonly error$ = this._errorSubject.asObservable();
 
-    get result(): TResult | undefined {
+    public get result(): TResult | undefined {
         return this._latestResult;
     }
 
     /** The arguments of the invocation that produced `result`. */
-    override get lastInvokedWithArgs(): TArgs | undefined {
+    public override get lastInvokedWithArgs(): TArgs | undefined {
         return this._lastInvokedWithArgs;
     }
 
-    get busy(): boolean {
+    public get busy(): boolean {
         return this._busySubject.value;
     }
 
-    get error(): unknown | Error | undefined {
+    public get error(): unknown | Error | undefined {
         return this._latestError;
     }
 
-    get busySignal(): Signal<boolean> {
+    public get busySignal(): Signal<boolean> {
         if (!this._busySignal) {
             this._busySignal = untracked(() =>
                 runInInjectionContext(this.injector, () => toSignal(this.busy$, { initialValue: this.busy }))
@@ -78,7 +78,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         return this._busySignal;
     }
 
-    get resultSignal(): Signal<TResult | undefined> {
+    public get resultSignal(): Signal<TResult | undefined> {
         if (!this._resultSignal) {
             this._resultSignal = untracked(() =>
                 runInInjectionContext(this.injector, () =>
@@ -91,7 +91,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         return this._resultSignal;
     }
 
-    get errorSignal(): Signal<Error | undefined> {
+    public get errorSignal(): Signal<Error | undefined> {
         if (!this._errorSignal) {
             this._errorSignal = untracked(() =>
                 runInInjectionContext(this.injector, () =>
@@ -105,12 +105,13 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     constructor(
         public readonly injector: Injector,
         private _handler: CommandAsyncHandlerArg<TArgs, TResult>,
-        readonly options: TOptions = {} as TOptions
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- all options are optional, but TS cannot type an empty object as the type parameter TOptions
+        public readonly options: TOptions = {} as TOptions
     ) {
         super();
     }
 
-    readonly triggerAsync = (
+    public readonly triggerAsync = (
         args: TArgs,
         triggerOptions?: CommandTriggerOptions
     ): Promise<TResult | typeof ABORTED> => {
@@ -168,7 +169,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 } else if (this._runningRun?.promise && this._runningRun.args === args) {
                     // The running run has the same arguments: its result is the result of this trigger.
                     const joined = this._runningRun;
-                    const outcome = await settledUnlessAborted(joined.promise!, abortSignal);
+                    const outcome = await settledUnlessAborted(this._runningRun.promise, abortSignal);
                     if (!('value' in outcome)) {
                         run.cancelled = true;
                         return ABORTED;
@@ -238,7 +239,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
 
         // `cancel()` stops the handler, so a stopped run would never settle by itself.
         const stopped = new Promise<TResult | typeof ABORTED>((resolve) => {
-            run.settle = resolve;
+            run.settle = resolve as (value: unknown) => void;
         });
         run.args = args;
         run.number = ++this._startedRuns;
@@ -355,7 +356,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                     }
                 });
 
-                return (await Promise.race([completed, stopped]))!;
+                return await Promise.race([completed, stopped]);
             } else {
                 // If the result was not an observable, directly complete with result.
                 // A handler that cancelled its own run (e.g. via a `busy$` subscriber) already ended it.
@@ -474,7 +475,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         return ABORTED;
     }
 
-    cancel = () => {
+    public cancel = () => {
         if (this._subscription || this.busy) {
             let stoppedRun: CommandRun | undefined;
             if (this.options.isCancellable) {
@@ -485,7 +486,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
                 if (run) {
                     run.stopped = true;
                     if (run.emitted) {
-                        run.settle?.(run.emitted.value as TResult);
+                        run.settle?.(run.emitted.value);
                     } else {
                         run.cancelled = true;
                         run.settle?.(ABORTED);
@@ -577,7 +578,7 @@ type CommandRun = {
     /** The latest result an observable handler delivered. */
     emitted?: { value: unknown };
     /** Settles the promise of `triggerAsync` of a stopped run. */
-    settle?: (value: any) => void;
+    settle?: (value: unknown) => void;
 };
 
 const runsByTrigger = new WeakMap<Promise<unknown>, CommandRun>();

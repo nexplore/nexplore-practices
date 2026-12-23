@@ -28,6 +28,7 @@ export function formFieldsChangeEffect<
     TForm extends FormGroup = TypedFormGroup<TValue>,
 >(
     formSignalOrValue: ValueOrSignal<TForm>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type, see #161
     effectFn: (value: Exclude<TValue, FormControlState<any>>) => void,
     options?: { debounceTime?: number }
 ): EffectRef {
@@ -74,7 +75,7 @@ export function formFieldsChangeEffect<
 
         if (currentValue && (formGotDirtyFirstTimeSignal() || form.dirty)) {
             trace('formFieldsChangeEffect', { currentValue, formStatus: form.status, form });
-            effectFn(currentValue as any);
+            effectFn(currentValue as Parameters<typeof effectFn>[0]);
         }
     });
 }
@@ -91,6 +92,7 @@ export function formFieldsChangeEffect<
  */
 export function formControlChangeEffect<TValue>(
     control: ValueOrSignal<AbstractControl<TValue>>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type, see #161
     effectFn: (value: Exclude<TValue, FormControlState<any>>) => void,
     options?: { debounceTime?: number }
 ): EffectRef {
@@ -115,12 +117,12 @@ export function formControlChangeEffect<TValue>(
             currentInjector = Injector.create({ providers: [], parent: injector });
 
             currentSignal = untracked(() =>
-                toSignal(
+                toSignal<TValue | typeof INITIAL, typeof INITIAL>(
                     abstractControl.valueChanges.pipe(
                         filter(() => abstractControl.dirty),
                         options?.debounceTime ? debounceTime(options.debounceTime) : tap(noop)
                     ),
-                    { injector: currentInjector, initialValue: INITIAL as any }
+                    { injector: currentInjector, initialValue: INITIAL }
                 )
             );
 
@@ -130,7 +132,7 @@ export function formControlChangeEffect<TValue>(
         if (currentSignal) {
             const currentValue = currentSignal();
             if (currentValue !== INITIAL) {
-                effectFn(currentValue as any);
+                effectFn(currentValue as Parameters<typeof effectFn>[0]);
             }
         }
     });

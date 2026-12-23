@@ -43,12 +43,14 @@ export function createTableViewSource<
     );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of the partial config, `Record<string, unknown>` would reject interfaces, see #161
 export function createTypedFactory<TData, TPartial extends Record<string, any> = {}>(partialConfig?: TPartial) {
     return <TFilter, TResult extends Partial<IListResult<TData>>, TOrdering = TData>(
         config: TypedTableViewSourceConfigPartial<TData, TResult, TFilter, TOrdering, TPartial>
-    ): TableViewSourceWithSignals<TData, TFilter> & Extensions =>
-        createTableViewSource({
-            ...partialConfig,
-            ...config,
-        } as any);
+    ): TableViewSourceWithSignals<TData, TFilter> & Extensions => {
+        const fullConfig = { ...partialConfig, ...config };
+        return createTableViewSource(
+            fullConfig as unknown as TypedTableViewSourceConfig<TData, TResult, TFilter, TOrdering>
+        );
+    };
 }

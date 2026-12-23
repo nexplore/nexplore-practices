@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 
@@ -19,7 +18,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [PuibeToastComponent, BrowserAnimationsModule],
+            imports: [PuibeToastComponent],
         }),
     ],
     render: (args) => ({

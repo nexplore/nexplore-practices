@@ -7,7 +7,7 @@ import { LegacyCommandBase } from '@nexplore/practices-ui';
  * Whether the value of an action is something to execute (a function, a command or a legacy command) rather than the
  * plain result of the action (e.g. `CANCEL: false`).
  */
-export function isActionCommandInput(value: unknown): value is CombinedCommandInput<any, any> {
+export function isActionCommandInput(value: unknown): value is CombinedCommandInput<unknown, unknown> {
     if (typeof value === 'function' || value instanceof AbstractCommand || value instanceof LegacyCommandBase) {
         return true;
     }

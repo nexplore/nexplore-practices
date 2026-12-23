@@ -122,7 +122,7 @@ describe('toSignalLazy', () => {
         // If the subscription-code includes reads to other signals, it could unintentionally trigger change detection
         TestBed.runInInjectionContext(() => {
             const results: string[] = [];
-            const hiddenDependencySignal = signal<any>(null);
+            const hiddenDependencySignal = signal<unknown>(null);
 
             const observable = new Observable<string>((subscriber) => {
                 const hidden = hiddenDependencySignal();
@@ -219,13 +219,13 @@ describe('toSignalLazy', () => {
             TestBed.runInInjectionContext(() => {
                 // Arrange
                 const subject = new Subject<{ id: number; value: string }>();
-                const customEqual = (a: any, b: any) => a?.id === b?.id;
+                const customEqual = (a: { id: number } | undefined, b: { id: number } | undefined) => a?.id === b?.id;
 
                 const lazySignal = toSignalLazy(subject, { equal: customEqual });
                 const regularSignal = toSignal(subject, { equal: customEqual });
 
-                const lazyResults: any[] = [];
-                const regularResults: any[] = [];
+                const lazyResults: unknown[] = [];
+                const regularResults: unknown[] = [];
 
                 effect(() => lazyResults.push(lazySignal()));
                 effect(() => regularResults.push(regularSignal()));

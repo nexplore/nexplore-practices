@@ -28,24 +28,25 @@ import { PuibeBreadcrumbItemComponent } from './item/breadcrumb-item.component';
 })
 export class PuibeBreadcrumbComponent implements OnInit {
     @HostBinding('attr.role')
-    readonly role = 'navigation';
+    public readonly role = 'navigation';
 
     @HostBinding('aria-label')
-    readonly ariaLabel = this.translate.instant('Practices.Labels_Navigation_Breadcrumbs');
+    public readonly ariaLabel = this.translate.instant('Practices.Labels_Navigation_Breadcrumbs');
 
     @Input()
-    useRouterConfig?: boolean | PuibeMetaRoutes;
+    public useRouterConfig?: boolean | PuibeMetaRoutes;
 
     @Input()
-    alwaysShowHome?: boolean;
+    public alwaysShowHome?: boolean;
 
     @Input()
-    hideCurrentlyActiveItem?: boolean;
+    public hideCurrentlyActiveItem?: boolean;
 
     /* @internal For debugging and diagnostics only */
-    data?: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: diagnostics data of an exported component, see #161
+    public data?: any;
 
-    get routerConfig() {
+    public get routerConfig() {
         if (typeof this.useRouterConfig === 'object') {
             return this.useRouterConfig;
         } else {
@@ -54,7 +55,7 @@ export class PuibeBreadcrumbComponent implements OnInit {
     }
 
     // Returns the current Route[] path
-    routePath$ = this.router?.events
+    public routePath$ = this.router?.events
         ? this.router.events.pipe(
               filter((ev) => ev instanceof NavigationEnd),
               startWith(of(undefined)),
@@ -66,14 +67,14 @@ export class PuibeBreadcrumbComponent implements OnInit {
     constructor(
         @Optional() private router: Router,
         @Optional() private activatedRoute: ActivatedRoute,
-        @Optional() readonly titleService: TitleService,
-        @Optional() readonly translate: TranslateService,
+        @Optional() public readonly titleService: TitleService,
+        @Optional() public readonly translate: TranslateService,
         private _cdr: ChangeDetectorRef,
         private _destroy$: DestroyService,
         private routerUtilService: RouterUtilService
     ) {}
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.titleService.breadcrumbTitles$.pipe(takeUntil(this._destroy$)).subscribe(() => this._cdr.markForCheck());
     }
 
@@ -118,7 +119,7 @@ export class PuibeBreadcrumbComponent implements OnInit {
         return filteredRoutes;
     }
 
-    getLocalizedTitle$(r: PuibeMetaRouteMatch) {
+    public getLocalizedTitle$(r: PuibeMetaRouteMatch) {
         const title = r.data?.breadcrumb?.title ?? (r.title as string);
         if (this.titleService) {
             // Add the search query to the path
@@ -139,7 +140,7 @@ export class PuibeBreadcrumbComponent implements OnInit {
         }
     }
 
-    isActiveRoute(route: PuibeMetaRouteMatch) {
+    public isActiveRoute(route: PuibeMetaRouteMatch) {
         const url = route.pathFromRoot;
         const currentHrefPath = getWindowHrefRelativePath();
 

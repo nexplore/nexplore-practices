@@ -39,6 +39,7 @@ import { validateAsync, validateAsyncConditional, validateConditional, validateD
  * @param form The form group to configure the validators for.
  * @param validatorDefinitions An object containing the control names and their validators, or a function that returns such an object and receives the bound validators as argument, which can be used to create dependent validators.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the constraint must match ValidatorDefinition, which accepts every AbstractControl instantiation
 export function configureFormValidationsEffect<TControls extends { [K in keyof TControls]: AbstractControl<any, any> }>(
     form: FormGroup<TControls> | Signal<FormGroup<TControls>> | (() => FormGroup<TControls>),
     validatorDefinitions: NoInfer<
@@ -55,7 +56,7 @@ export function configureFormValidationsEffect<TControls extends { [K in keyof T
                 // Bind the validators to the form
                 validatorDefinitions = validatorDefinitions({
                     conditional: validateConditional,
-                    dependent: (arg1: any) => validateDependent(form, arg1),
+                    dependent: (validators) => validateDependent(form, validators),
                     async: validateAsync,
                     asyncConditional: validateAsyncConditional,
                 });
@@ -63,7 +64,7 @@ export function configureFormValidationsEffect<TControls extends { [K in keyof T
         });
 
         Object.entries(validatorDefinitions).forEach(([key, validator]) => {
-            const control = (unwrappedFormGroup.controls as any)[key] as AbstractControl;
+            const control = (unwrappedFormGroup.controls as Record<string, AbstractControl>)[key];
             control.addValidators(validator as ValidatorFn);
             control.updateValueAndValidity();
         });

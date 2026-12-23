@@ -26,7 +26,7 @@ import { PuibeTableComponent } from '../table.component';
 })
 export class PuibeTablePaginationInfiniteScrollComponent implements OnInit, AfterViewInit, OnDestroy {
     @Input()
-    pageSize: number = DEFAULT_PAGE_SIZE;
+    public pageSize: number = DEFAULT_PAGE_SIZE;
 
     private _totalCount = 0;
 
@@ -42,20 +42,20 @@ export class PuibeTablePaginationInfiniteScrollComponent implements OnInit, Afte
     private hasMoreDataSubject = new BehaviorSubject(true);
     private hasPagedOnceSubject = new BehaviorSubject(false);
 
-    readonly busy$ = this.busySubject.asObservable();
-    readonly busyCount$ = this.busyCountSubject.asObservable();
-    readonly noMoreData$ = combineLatest([this.hasMoreDataSubject, this.hasPagedOnceSubject]).pipe(
+    public readonly busy$ = this.busySubject.asObservable();
+    public readonly busyCount$ = this.busyCountSubject.asObservable();
+    public readonly noMoreData$ = combineLatest([this.hasMoreDataSubject, this.hasPagedOnceSubject]).pipe(
         map(([hasMoreData, hasPagedOnce]) => hasPagedOnce && !hasMoreData)
     );
 
-    readonly tableNoItems$ = this._table.noItems$;
+    public readonly tableNoItems$ = this._table.noItems$;
 
     constructor(
         private _table: PuibeTableComponent,
         private _destroy$: DestroyService
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         // Hook up with view source -> to reset prefetched in case the params get updated.
         this._table.tableViewSource.page$.pipe(takeUntil(this._destroy$)).subscribe((page) => {
             this._totalCount = page.total;
@@ -93,11 +93,11 @@ export class PuibeTablePaginationInfiniteScrollComponent implements OnInit, Afte
             .subscribe();
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         this._observer.observe(this._marker.nativeElement);
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this._observer.disconnect();
     }
 
@@ -114,6 +114,7 @@ export class PuibeTablePaginationInfiniteScrollComponent implements OnInit, Afte
             this.hasMoreDataSubject.next(true);
         }
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the prefetch completes after the first result (take(1))
         this._table.tableViewSource.prefetchNextPage(skip, take, isLastFetch).subscribe(() => {
             this.busySubject.next(false);
             this.busyCountSubject.next(this.busyCountSubject.value - 1);

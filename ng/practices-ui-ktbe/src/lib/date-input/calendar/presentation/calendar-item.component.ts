@@ -12,42 +12,42 @@ import { CalendarPeriodItem } from '../../services/calendar-period.service';
 })
 export class PuibeCalendarItemComponent {
     @HostBinding('class')
-    readonly className = 'min-w-8 min-h-7 flex flex-1 justify-stretch';
+    public readonly className = 'min-w-8 min-h-7 flex flex-1 justify-stretch';
 
     @HostBinding('class.max-h-8')
     @HostBinding('class.max-sm:max-h-9')
     @Input()
-    restrictSizeToCircle: boolean;
+    public restrictSizeToCircle: boolean;
 
     @Input()
-    labelShort: string;
+    public labelShort: string;
 
     @Input()
-    label: string;
+    public label: string;
 
     @Input()
-    selected: boolean;
+    public selected: boolean;
 
     @Input()
-    today: boolean;
+    public today: boolean;
 
     @Input()
-    isOtherPeriod: boolean;
+    public isOtherPeriod: boolean;
 
     @Input()
-    disabled: boolean;
+    public disabled: boolean;
 
     @Input()
-    focused: boolean;
+    public focused: boolean;
 
     @Input()
-    set periodItem(value: CalendarPeriodItem) {
+    public set periodItem(value: CalendarPeriodItem) {
         this.labelShort = value.labelShort;
         this.label = value.label;
         this.isOtherPeriod = value.isOtherPeriod;
     }
 
-    isFocusable(): boolean {
+    public isFocusable(): boolean {
         if (this.disabled) {
             return false;
         }

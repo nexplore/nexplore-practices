@@ -30,8 +30,7 @@
                 "configDir": "practices-ui-ktbe/.storybook",
                 "browserTarget": "practices-ui-ktbe:build-storybook",
                 "styles": ["samples-ktbe/src/styles.css"],
-                "compodoc": true,
-                "compodocArgs": ["-e", "json", "-d", "practices-ui-ktbe"],
+                "compodoc": false,
                 "port": 6006
             },
             "readyWhen": {
@@ -46,8 +45,7 @@
                 "configDir": "practices-ui-ktbe/.storybook",
                 "browserTarget": "practices-ui-ktbe:build-storybook",
                 "styles": ["samples-ktbe/src/styles.css"],
-                "compodoc": true,
-                "compodocArgs": ["-e", "json", "-d", "practices-ui-ktbe"],
+                "compodoc": false,
                 "outputDir": "dist/storybook/practices-ui-ktbe"
             }
         },

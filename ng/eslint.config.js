@@ -18,7 +18,10 @@ module.exports = [
         languageOptions: {
             parserOptions: {
                 parser: tseslint.parser,
-                project: ['./tsconfig.*?.json'],
+                // Every file is type-checked with the tsconfig of its project (e.g. the strict tsconfig.lib.json), found via
+                // the tsconfig.json next to it. A fixed list relative to this folder would use tsconfig.base.json (not strict).
+                projectService: true,
+                tsconfigRootDir: __dirname,
             },
         },
         plugins: {
@@ -48,12 +51,24 @@ module.exports = [
                     caughtErrorsIgnorePattern: '^_',
                 },
             ],
+            // Class members state their visibility (#111).
+            '@typescript-eslint/explicit-member-accessibility': [
+                'error',
+                { accessibility: 'explicit', overrides: { constructors: 'no-public' } },
+            ],
+            // Type assertions only with `as`, never on object literals (use a typed variable or `satisfies`),
+            // and none that do not change the type (#122).
+            '@typescript-eslint/consistent-type-assertions': [
+                'error',
+                { assertionStyle: 'as', objectLiteralTypeAssertions: 'never' },
+            ],
+            '@typescript-eslint/no-unnecessary-type-assertion': 'error',
             '@angular-eslint/template/no-negated-async': 'off',
             '@angular-eslint/no-input-rename': 'off',
-            // Rules introduced by newer lint presets; kept as warnings until the code base is modernized
-            '@angular-eslint/prefer-inject': 'warn',
-            '@angular-eslint/prefer-on-push-component-change-detection': 'warn',
-            'no-useless-assignment': 'warn',
+            '@angular-eslint/prefer-inject': 'error',
+            // Switching the components to OnPush changes when they render; tracked in #92.
+            '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+            'no-useless-assignment': 'error',
             '@angular-eslint/template/label-has-associated-control': 'off',
             '@nx/enforce-module-boundaries': [
                 'error',
@@ -125,6 +140,22 @@ module.exports = [
         },
         languageOptions: {
             parser: require('jsonc-eslint-parser'),
+        },
+    },
+    {
+        files: ['**/src/lib/**/*.ts'],
+        ignores: ['**/*.spec.ts'],
+        rules: {
+            // The constructor parameters of the library classes are public API (subclasses call super(...), tests and
+            // applications call new ...). Moving them to inject() is a breaking change, planned for 15.0.0.
+            '@angular-eslint/prefer-inject': 'off',
+        },
+    },
+    {
+        files: ['**/*.spec.ts'],
+        rules: {
+            // A test subscribes for its own duration; TestBed tears the fixtures down afterwards.
+            'rxjs/no-ignored-subscription': 'off',
         },
     },
     {

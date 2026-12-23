@@ -26,46 +26,47 @@ export const panelExpansionAnimation: AnimationTriggerMetadata = trigger('sidePa
     animations: [panelExpansionAnimation],
 })
 export class PuibeSideNavigationPaneComponent {
-    @Input() heading: string;
+    @Input() public heading: string;
 
-    @Input() open: boolean;
-    @Output() openChange = new EventEmitter<boolean>();
+    @Input() public open: boolean;
+    @Output() public openChange = new EventEmitter<boolean>();
 
-    @Output() backClick = new EventEmitter<void>();
+    @Output() public backClick = new EventEmitter<void>();
 
-    @Input() canClose: boolean;
+    @Input() public canClose: boolean;
 
-    @Input() canGoBack: boolean;
+    @Input() public canGoBack: boolean;
 
-    @Input() noHeader: boolean;
+    @Input() public noHeader: boolean;
 
-    @ViewChild('contentRef') contentRef: ElementRef<HTMLDivElement>;
+    @ViewChild('contentRef') public contentRef: ElementRef<HTMLDivElement>;
 
     /** @internal For debugging and diagnostics only (Angular Dev tools)  */
     @Input()
-    data: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: route data of an exported component, see #161
+    public data: any;
 
     constructor(private elementRef: ElementRef<HTMLElement>) {}
 
-    close() {
+    public close() {
         this.openChange.emit(false);
     }
 
-    back() {
+    public back() {
         this.backClick.emit();
     }
 
-    scrollIntoView() {
+    public scrollIntoView() {
         this.elementRef.nativeElement.scrollIntoView({ behavior: 'smooth' });
     }
 
-    focusFirstItem(selector?: string, options?: FocusOptions) {
+    public focusFirstItem(selector?: string, options?: FocusOptions) {
         this.contentRef?.nativeElement
             .querySelector<HTMLElement>(`${selector ?? 'puibe-side-navigation-item'} > [data-nav-btn]`)
             ?.focus(options);
     }
 
-    onClickFooter(event: PointerEvent) {
+    public onClickFooter(event: PointerEvent) {
         const target = event.target as HTMLElement;
         // If a link was clicked, close the nav pane
         if (target.matches('a, button, [routerLink]')) {

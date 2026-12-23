@@ -22,20 +22,23 @@ import type {
 } from '../types';
 
 export class ListViewSource<TData> implements IListViewSource<TData> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected member of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected nonPartialDefaults: IQueryParams | IQueryParamsWithFilter<any>;
 
     protected busySubject = new BehaviorSubject<boolean>(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected member of an exported class, errors are untyped, see #161
     protected errorSubject = new BehaviorSubject<any>(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected member of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected queryParamsSubject = new BehaviorSubject<IQueryParams | IQueryParamsWithFilter<any>>({});
 
     protected pageDataSubject = new BehaviorSubject<TData[]>([]);
     protected prefetchedDataSubject = new BehaviorSubject<TData[]>([]);
 
-    busy$ = this.busySubject.asObservable();
-    error$ = this.errorSubject.asObservable();
-    queryParams$ = defer(() => this.getQueryParams$(this.queryParamsSubject.asObservable()));
+    public busy$ = this.busySubject.asObservable();
+    public error$ = this.errorSubject.asObservable();
+    public queryParams$ = defer(() => this.getQueryParams$(this.queryParamsSubject.asObservable()));
 
-    page$ = defer(() => this.getQueryParams$(this.queryParamsSubject)).pipe(
+    public page$ = defer(() => this.getQueryParams$(this.queryParamsSubject)).pipe(
         debounceTime(300),
         switchMap((e) => this.changePage(e)),
         tap((newResult) => {
@@ -45,7 +48,7 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
         share()
     );
 
-    pageData$ = combineLatest([this.page$, this.pageDataSubject]).pipe(
+    public pageData$ = combineLatest([this.page$, this.pageDataSubject]).pipe(
         distinctUntilChanged(),
         map(() => {
             return this.pageDataSubject.value;
@@ -60,7 +63,7 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
         this.queryParamsSubject.next(this.nonPartialDefaults);
     }
 
-    fetchAllData(): Observable<IListResult<TData>> {
+    public fetchAllData(): Observable<IListResult<TData>> {
         return this.busy$.pipe(
             filter((busy) => !busy),
             take(1),
@@ -68,26 +71,26 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
         );
     }
 
-    getQueryParams(): IQueryParams | undefined {
+    public getQueryParams(): IQueryParams | undefined {
         return this.queryParamsSubject.value;
     }
 
-    sort(orderings: IOrdering[]) {
+    public sort(orderings: IOrdering[]) {
         this.updatePage({ orderings });
     }
 
-    page(skip: number, take: number) {
+    public page(skip: number, take: number) {
         this.updatePage({ skip, take });
     }
 
-    prefetchNextPage(skip: number, take: number, isLastPrefetch = false) {
+    public prefetchNextPage(skip: number, take: number, isLastPrefetch = false) {
         this.applyPrefetched();
         return this.prefetchData({ skip, take, includeTotal: false }).pipe(
             tap(() => isLastPrefetch && this.applyPrefetched())
         );
     }
 
-    private prefetchData(params: Partial<IQueryParams | IQueryParamsWithFilter<any>>) {
+    private prefetchData(params: Partial<IQueryParams | IQueryParamsWithFilter<unknown>>) {
         const newParams = { ...this.nonPartialDefaults, ...this.getQueryParams(), ...params };
         return this.fetchData(newParams).pipe(
             take(1),
@@ -100,15 +103,15 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
         this.prefetchedDataSubject.next([]);
     }
 
-    refresh() {
+    public refresh() {
         this.updatePage({});
     }
 
-    reset() {
+    public reset() {
         this.updatePage(this.nonPartialDefaults);
     }
 
-    update(params: Partial<IQueryParams>) {
+    public update(params: Partial<IQueryParams>) {
         this.updatePage(params);
     }
 
@@ -116,22 +119,25 @@ export class ListViewSource<TData> implements IListViewSource<TData> {
         return queryParams$;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected method of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected updatePage(params: Partial<IQueryParams | IQueryParamsWithFilter<any>>) {
         const newParams = { ...this.nonPartialDefaults, ...this.getQueryParams(), ...params };
         this.queryParamsSubject.next(newParams);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected method of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected changePage(params: IQueryParams | IQueryParamsWithFilter<any>) {
         return this.fetchData(params);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: protected method of an exported class, the filter type is not a type parameter of ListViewSource, see #161
     protected fetchData(params: IQueryParams | IQueryParamsWithFilter<any>) {
         this.busySubject.next(true);
         this.errorSubject.next(null);
 
         return this.loadFn(params).pipe(
             catchError((err: unknown) => {
-                this.errorSubject.next(err as object);
+                this.errorSubject.next(err);
                 this.busySubject.next(false);
 
                 return EMPTY;
@@ -146,14 +152,14 @@ export class FilterableListViewSource<TData, TFilter>
     extends ListViewSource<TData>
     implements IFilterableListViewSource<TData, TFilter>
 {
-    override queryParams$ = defer(() => this.getQueryParams$(this.queryParamsSubject.asObservable())) as Observable<
-        IQueryParamsWithFilter<TFilter>
-    >;
+    public override queryParams$ = defer(() =>
+        this.getQueryParams$(this.queryParamsSubject.asObservable())
+    ) as Observable<IQueryParamsWithFilter<TFilter>>;
 
     /**
      * Stream of the current filter object, only emits if changed
      */
-    filter$ = this.queryParams$.pipe(
+    public filter$ = this.queryParams$.pipe(
         map((p) => p.filter),
         distinctUntilChanged((prev, current) => prev === current)
     );
@@ -162,18 +168,22 @@ export class FilterableListViewSource<TData, TFilter>
         loadFn: (params: IQueryParamsWithFilter<TFilter>) => Observable<IListResult<TData>>,
         defaults: Partial<IQueryParamsWithFilter<TFilter>> = {}
     ) {
-        super(loadFn as any, { filter: {} as TFilter, ...defaults });
+        super(loadFn as (params: IQueryParams) => Observable<IListResult<TData>>, {
+            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS cannot type the empty default filter as the type parameter TFilter
+            filter: {} as TFilter,
+            ...defaults,
+        });
     }
 
-    filter(filter: TFilter) {
-        return this.updatePage({ filter: filter as any, skip: 0 });
+    public filter(filter: TFilter) {
+        return this.updatePage({ filter, skip: 0 });
     }
 
-    override update(params: Partial<IQueryParamsWithFilter<TFilter>>): void {
+    public override update(params: Partial<IQueryParamsWithFilter<TFilter>>): void {
         this.updatePage(params);
     }
 
-    override getQueryParams(): IQueryParamsWithFilter<TFilter> | undefined {
+    public override getQueryParams(): IQueryParamsWithFilter<TFilter> | undefined {
         return this.queryParamsSubject.value as IQueryParamsWithFilter<TFilter>;
     }
 }

@@ -30,13 +30,13 @@ export const FLYOUT_PROVIDERS = [PuibeFlyoutService, Dialog];
     ],
 })
 export class PuibeFlyoutComponent {
-    @Input() hideFooter = false;
+    @Input() public hideFooter = false;
 
-    @Input() buttonsAlignment: 'start' | 'end' = 'start';
+    @Input() public buttonsAlignment: 'start' | 'end' = 'start';
 
     constructor(private readonly _puibeFlyoutService: PuibeFlyoutService) {}
 
-    closeFlyout(): void {
+    public closeFlyout(): void {
         this._puibeFlyoutService.closeRef();
     }
 }

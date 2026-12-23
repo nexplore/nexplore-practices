@@ -194,10 +194,10 @@ describe('isObjDeepEqual', () => {
 
     it('should handle basic cyclic references', () => {
         // Create objects with simple self-references
-        const obj1: any = { a: 1 };
+        const obj1: { a: number; self?: unknown } = { a: 1 };
         obj1.self = obj1;
 
-        const obj2: any = { a: 1 };
+        const obj2: { a: number; self?: unknown } = { a: 1 };
         obj2.self = obj2;
 
         // Should handle cyclic references correctly
@@ -212,8 +212,8 @@ describe('isObjDeepEqual', () => {
 
     it('should handle cyclic references with reference sharing', () => {
         // Create objects with shared references
-        const obj1: any = { a: 1, b: { c: 2 } };
-        const obj2: any = { a: 1, b: { c: 2 } }; // Different reference for b
+        const obj1: { a: number; b: { c: number } } = { a: 1, b: { c: 2 } };
+        const obj2: { a: number; b: { c: number } } = { a: 1, b: { c: 2 } }; // Different reference for b
 
         // With depth 1, still deep compares the first level's properties
         // Since obj1.b and obj2.b have the same structure, they'll be equal
@@ -232,10 +232,10 @@ describe('isObjDeepEqual', () => {
 
     it('should handle cyclic references with property changes at different depths', () => {
         // Simple objects with cyclic references
-        const obj1: any = { a: 1, b: { c: 2 } };
+        const obj1: { a: number; b: { c: number }; cycle?: unknown } = { a: 1, b: { c: 2 } };
         obj1.cycle = obj1; // Self-reference
 
-        const obj2: any = { a: 1, b: { c: 2 } };
+        const obj2: { a: number; b: { c: number }; cycle?: unknown } = { a: 1, b: { c: 2 } };
         obj2.cycle = obj2; // Self-reference
 
         // Share b reference to isolate this test
@@ -259,12 +259,12 @@ describe('isObjDeepEqual', () => {
 
     it('should handle nested cyclic references', () => {
         // Create objects with nested circular references
-        const obj1: any = { a: 1 };
-        const nested1: any = { parent: obj1, value: 2 };
+        const obj1: { a: number; nested?: unknown } = { a: 1 };
+        const nested1: { parent: unknown; value: number } = { parent: obj1, value: 2 };
         obj1.nested = nested1; // Two-way reference
 
-        const obj2: any = { a: 1 };
-        const nested2: any = { parent: obj2, value: 2 };
+        const obj2: { a: number; nested?: unknown } = { a: 1 };
+        const nested2: { parent: unknown; value: number } = { parent: obj2, value: 2 };
         obj2.nested = nested2; // Two-way reference
 
         // Should handle nested cyclic references
@@ -376,7 +376,7 @@ describe('isObjDeepEqual', () => {
         const obj2 = { a: 1, b: 3 };
 
         // With custom comparator that considers all 'b' values equal
-        const customComparator = (val1: any, val2: any, key: string) => {
+        const customComparator = (val1: unknown, val2: unknown, key: string) => {
             if (key === 'b') {
                 return true;
             }

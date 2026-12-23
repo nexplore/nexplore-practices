@@ -11,13 +11,13 @@ import { IUserListEntry } from '../model';
     standalone: false,
 })
 export class DatagridWithoutFilterComponent {
-    userSource: IListViewSource<IUserListEntry> = createListViewSource(
+    public userSource: IListViewSource<IUserListEntry> = createListViewSource(
         userEndpointMock,
 
         { orderings: [{ field: 'lastname', direction: OrderDirection.Asc }] }
     );
 
-    trackById(index: number, item: IUserListEntry) {
+    public trackById(index: number, item: IUserListEntry) {
         return item.id;
     }
 }

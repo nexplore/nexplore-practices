@@ -24,13 +24,13 @@ let nextUniqueId = 0;
 })
 export class PuibeCheckboxGroupComponent implements OnDestroy {
     @Input()
-    readonlyEmptyValuePlaceholder: string;
+    public readonlyEmptyValuePlaceholder: string;
 
     private readonly _hideOptionalSubject = new BehaviorSubject<boolean>(false);
     private readonly _checkboxesSubject = new BehaviorSubject<PuibeCheckboxComponent[]>([]);
     private readonly _checkboxes$ = this._checkboxesSubject.asObservable();
 
-    readonly id = 'puibe-checkbox-group-' + nextUniqueId++;
+    public readonly id = 'puibe-checkbox-group-' + nextUniqueId++;
 
     private readonly _allCheckboxesOptional$ = this._checkboxes$.pipe(
         switchMap((checkboxes) =>
@@ -41,7 +41,7 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
         )
     );
 
-    readonly selectedCheckboxes$ = this._checkboxes$.pipe(
+    public readonly selectedCheckboxes$ = this._checkboxes$.pipe(
         map((checkboxes) => Array.from(checkboxes)), // unwrap checkboxes from queryList
         switchMap((checkboxes) =>
             combineLatest(
@@ -59,12 +59,12 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
     // TODO: Rethink naming of all these observables. They are confusing in the sense that they are not affecting the underlying
     //       form-controls, but rather the visual representation of the control. E.g. `isOptional$` should be `displayAsOptional$`
     //       At the same time, the `invalid$` observable maybe deleted, since it is not used anywhere.
-    readonly isOptional$ = this._allCheckboxesOptional$.pipe(
+    public readonly isOptional$ = this._allCheckboxesOptional$.pipe(
         combineLatestWith(this._hideOptionalSubject),
         map(([allCheckboxesOptional, hideOptional]) => allCheckboxesOptional && !hideOptional)
     );
 
-    readonly invalid$ = this._checkboxes$.pipe(
+    public readonly invalid$ = this._checkboxes$.pipe(
         switchMap((checkboxes) =>
             combineLatest(
                 checkboxes.map((c) => c.invalid$),
@@ -73,7 +73,7 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
         )
     );
 
-    readonly displayAsInvalid$ = this._checkboxes$.pipe(
+    public readonly displayAsInvalid$ = this._checkboxes$.pipe(
         switchMap((checkboxes) =>
             combineLatest(
                 checkboxes.map((c) => c.displayAsInvalid$),
@@ -82,7 +82,7 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
         )
     );
 
-    readonly pending$ = this._checkboxes$.pipe(
+    public readonly pending$ = this._checkboxes$.pipe(
         switchMap((checkboxes) =>
             combineLatest(
                 checkboxes.map((c) => c.pending$),
@@ -91,7 +91,7 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
         )
     );
 
-    readonly errors$ = this._checkboxes$.pipe(
+    public readonly errors$ = this._checkboxes$.pipe(
         switchMap((checkboxes) =>
             combineLatest(
                 checkboxes.map((c) => c.errors$),
@@ -103,9 +103,9 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
         )
     );
 
-    readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
+    public readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
 
-    readonly dirty$ = this._checkboxes$.pipe(
+    public readonly dirty$ = this._checkboxes$.pipe(
         switchMap((checkboxes) =>
             combineLatest(
                 checkboxes.map((c) => c.dirty$),
@@ -115,28 +115,28 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
     );
 
     @Input()
-    legend: string;
+    public legend: string;
 
     @Input()
-    isLegendSrOnly = false;
+    public isLegendSrOnly = false;
 
     @Input()
-    legendAsLabel = false;
+    public legendAsLabel = false;
 
     @Input()
-    hint: string;
+    public hint: string;
 
     @Input()
-    displayInline = false;
+    public displayInline = false;
 
     @Input()
-    gapVariant: 'default' | 'large' = 'default';
+    public gapVariant: 'default' | 'large' = 'default';
 
     @Input()
-    hideGroupBorder = false;
+    public hideGroupBorder = false;
 
     @Input()
-    set hideOptional(value: boolean) {
+    public set hideOptional(value: boolean) {
         this._hideOptionalSubject.next(value);
     }
     constructor(
@@ -150,11 +150,11 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
         });
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this._checkboxesSubject.complete();
     }
 
-    markAsTouched() {
+    public markAsTouched() {
         this._checkboxesSubject.getValue().forEach((c) => c.markAsTouched());
     }
 
@@ -167,7 +167,7 @@ export class PuibeCheckboxGroupComponent implements OnDestroy {
      * @param checkbox The child checkbox to register.
      * @param _destroy$ A reference to the cihld checkbox's destroy$ observable.
      */
-    registerChildCheckbox(checkbox: PuibeCheckboxComponent, _destroy$: DestroyService) {
+    public registerChildCheckbox(checkbox: PuibeCheckboxComponent, _destroy$: DestroyService) {
         this._checkboxesSubject.next([...this._checkboxesSubject.value, checkbox]);
         _destroy$.pipe(takeUntil(this._destroy$)).subscribe(() => {
             this._checkboxesSubject.next(this._checkboxesSubject.value.filter((c) => c !== checkbox));

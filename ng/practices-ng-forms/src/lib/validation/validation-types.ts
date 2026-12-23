@@ -3,6 +3,7 @@ import type { FormGroupValues } from '../utils/form.types';
 import type { ConditionalValidatorResult } from './validation-internal.util';
 import type { validateAsync, validateAsyncConditional, validateConditional } from './validators';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of a type used by exported types, see #161
 export type ValidatorDefinition<TControls extends { [K in keyof TControls]: AbstractControl<any, any> }> = {
     [key in keyof TControls]: ValidatorFn | ValidatorFn[];
 };

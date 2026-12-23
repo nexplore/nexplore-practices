@@ -4,13 +4,13 @@ import type { LegacyCommandOptions, LegacyCommandTriggerOptions } from './comman
 
 /** Links the command with another command, adding default options */
 export class PassthroughCommand<TArgs = void, TResult = void> extends LegacyCommandBase<TArgs, TResult> {
-    readonly result$ = this.baseCommand.result$;
-    readonly triggered$ = this.baseCommand.triggered$;
-    readonly completed$ = this.baseCommand.completed$;
-    readonly busy$ = this.baseCommand.busy$;
-    readonly error$ = this.baseCommand.error$;
+    public readonly result$ = this.baseCommand.result$;
+    public readonly triggered$ = this.baseCommand.triggered$;
+    public readonly completed$ = this.baseCommand.completed$;
+    public readonly busy$ = this.baseCommand.busy$;
+    public readonly error$ = this.baseCommand.error$;
 
-    readonly canExecute$ = this.defaultOptions?.canExecute$
+    public readonly canExecute$ = this.defaultOptions?.canExecute$
         ? combineLatest([this.baseCommand.canExecute$, defer(() => this.defaultOptions?.canExecute$ ?? EMPTY)]).pipe(
               map(([a, b]) => (a === undefined || a === true) && (b === undefined || b === true)),
               startWith(true),
@@ -18,17 +18,17 @@ export class PassthroughCommand<TArgs = void, TResult = void> extends LegacyComm
           )
         : this.baseCommand.canExecute$;
 
-    cancel = this.baseCommand.cancel;
+    public cancel = this.baseCommand.cancel;
 
-    get busy() {
+    public get busy() {
         return this.baseCommand.busy;
     }
 
-    get canExecute() {
+    public get canExecute() {
         return this.baseCommand.canExecute;
     }
 
-    readonly options: LegacyCommandOptions<TArgs>;
+    public readonly options: LegacyCommandOptions<TArgs>;
 
     constructor(
         private baseCommand: LegacyCommandBase<TArgs, TResult>,
@@ -61,7 +61,7 @@ export class PassthroughCommand<TArgs = void, TResult = void> extends LegacyComm
         };
     }
 
-    trigger: (args?: TArgs, overrideOptions?: LegacyCommandTriggerOptions<TArgs>) => boolean = (
+    public trigger: (args?: TArgs, overrideOptions?: LegacyCommandTriggerOptions<TArgs>) => boolean = (
         args,
         overrideOptions
     ) => {

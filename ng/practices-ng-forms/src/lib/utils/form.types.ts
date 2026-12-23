@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- public API types: constraints and conditional types must accept every form control and NSwag DTO instantiation, see #161 */
 import type { Signal } from '@angular/core';
 import type { AbstractControl, FormControl, FormControlState, FormGroup, ValidationErrors } from '@angular/forms';
 

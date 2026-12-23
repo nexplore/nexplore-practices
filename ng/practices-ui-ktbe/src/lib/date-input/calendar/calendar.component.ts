@@ -70,7 +70,7 @@ const defaultViewModes: AllowedViewModesArray = ['date', 'month', 'year'];
 })
 export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     @HostListener('keydown', ['$event'])
-    onFocusedKeydown(ev: KeyboardEvent) {
+    public onFocusedKeydown(ev: KeyboardEvent) {
         if (this.disabled) {
             return;
         }
@@ -79,7 +79,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     }
 
     @HostListener('focusout', ['$event'])
-    onFocusout(ev: FocusEvent) {
+    public onFocusout(ev: FocusEvent) {
         if (!ev.relatedTarget && this.focusedDateSignal() && this.isEventTargetOnCalendarOrCurrentDate(ev.target)) {
             ev.preventDefault();
 
@@ -89,7 +89,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     }
 
     @HostListener('focus', ['$event'])
-    onFocusin(ev: FocusEvent) {
+    public onFocusin(ev: FocusEvent) {
         const newInitialDate = this.selectedDateSignal() ?? this.focusedDateSignal();
         if (newInitialDate && !this.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget)) {
             this._initialDateSignal.set(newInitialDate);
@@ -97,7 +97,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     }
 
     @HostListener('blur', ['$event'])
-    onBlur(ev: FocusEvent) {
+    public onBlur(ev: FocusEvent) {
         if (!this.isEventTargetOnCalendarOrAnySubchild(ev.relatedTarget) && this.blurHandler) {
             this.blurHandler();
         }
@@ -109,7 +109,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     private _translate = inject(TranslateService);
 
     /** Handler used by NG_VALUE_ACCESSOR */
-    private _changeHandler: (v: any) => void;
+    private _changeHandler: (v: unknown) => void;
     /** Handler used by NG_VALUE_ACCESSOR */
     private _touchedHandler: () => void;
 
@@ -158,12 +158,12 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     private readonly _monthSignal = computed(() => this._periodSignal()?.month);
     private readonly _yearSignal = computed(() => this._periodSignal()?.year);
 
-    readonly idSignal = signal(this._elementRef.nativeElement.id || 'date-picker');
-    readonly idEffect = effect(() => this._setIdAttr(this.idSignal())); // Syncs the id attribute
+    public readonly idSignal = signal(this._elementRef.nativeElement.id || 'date-picker');
+    public readonly idEffect = effect(() => this._setIdAttr(this.idSignal())); // Syncs the id attribute
 
-    readonly focusedDateSignal = signal<Date>(null);
-    readonly selectedDateSignal = signal<Date>(undefined);
-    readonly selectedDateEffect = effect(() => {
+    public readonly focusedDateSignal = signal<Date>(null);
+    public readonly selectedDateSignal = signal<Date>(undefined);
+    public readonly selectedDateEffect = effect(() => {
         const date = this.selectedDateSignal();
         if (date === undefined) {
             return;
@@ -176,17 +176,19 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         }
     });
 
-    readonly activeViewModeSignal = computed(() =>
+    public readonly activeViewModeSignal = computed(() =>
         getSignalsFirstValue(this._requestedViewModeSignal(), this._selectionModeSignal(), this.allowedViewModes[0])
     );
 
-    readonly ariaInitialDateLabelSignal = computed(() =>
+    public readonly ariaInitialDateLabelSignal = computed(() =>
         this._datePeriodService.formatLong(this.activeViewModeSignal(), this._initialDateSignal())
     );
 
-    readonly dateForCurrentPeriodViewSignal = computed(() => new Date(this._yearSignal(), this._monthSignal(), 1));
+    public readonly dateForCurrentPeriodViewSignal = computed(
+        () => new Date(this._yearSignal(), this._monthSignal(), 1)
+    );
 
-    readonly canMovePrevPeriodSignal = computed(() => {
+    public readonly canMovePrevPeriodSignal = computed(() => {
         const period = this._prevPeriodSignal();
 
         const prevPeriodDate = new Date(period.year, period.month, 31);
@@ -197,7 +199,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         return true;
     });
 
-    readonly canMoveNextPeriodSignal = computed(() => {
+    public readonly canMoveNextPeriodSignal = computed(() => {
         const period = this._nextPeriodSignal();
 
         const nextPeriodDate = new Date(period.year, period.month, 1);
@@ -208,7 +210,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         return true;
     });
 
-    readonly isTodayWithinMinMaxSignal = computed(() => {
+    public readonly isTodayWithinMinMaxSignal = computed(() => {
         const [min, max] = [this._minDateSignal(), this._maxDateSignal()];
         const today = this._getToday();
         if (min && today < min) {
@@ -222,10 +224,10 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         return true;
     });
 
-    readonly ariaNotificationOutputSignal = signal<string>('');
+    public readonly ariaNotificationOutputSignal = signal<string>('');
 
     /** The help description is for screen reader users, explaing keyboard shortcuts. Changes based on the selection mode.  */
-    readonly helpDescriptionSignal = computed(() => {
+    public readonly helpDescriptionSignal = computed(() => {
         switch (this._selectionModeSignal()) {
             case 'month':
                 return this._translate.instant('Practices.Labels_DatePicker_HelpDescription_Month');
@@ -237,7 +239,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         }
     });
 
-    readonly noSelectedDateLabelSignal = computed(() => {
+    public readonly noSelectedDateLabelSignal = computed(() => {
         switch (this._selectionModeSignal()) {
             case 'month':
                 return this._translate.instant('Practices.Labels_DatePicker_NoSelectedDate_Month');
@@ -249,29 +251,29 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         }
     });
 
-    readonly focusedDateLabelSignal = computed(
+    public readonly focusedDateLabelSignal = computed(
         () =>
             this._translate.instant('Practices.Labels_DatePicker_SelectedDate') +
             ': ' +
             this._datePeriodService.formatLong(this.activeViewModeSignal(), this.focusedDateSignal())
     );
 
-    readonly labeledByIdSignal = computed(() => this._getLabeledBy(this.idSignal()));
-    readonly describedByIdSignal = computed(() => this._getDescribedBy(this.idSignal()));
-    readonly valueLabelIdSignal = computed(() => this._getValueLabelBy(this.idSignal()));
+    public readonly labeledByIdSignal = computed(() => this._getLabeledBy(this.idSignal()));
+    public readonly describedByIdSignal = computed(() => this._getDescribedBy(this.idSignal()));
+    public readonly valueLabelIdSignal = computed(() => this._getValueLabelBy(this.idSignal()));
 
     @HostBinding('class')
-    readonly className = 'h-80 w-80 overflow-hidden max-sm:w-screen max-sm:h-96 relative block';
+    public readonly className = 'h-80 w-80 overflow-hidden max-sm:w-screen max-sm:h-96 relative block';
 
     // Note: Role 'application' allows the keyboard shortcuts to work consistently. Role 'dialog' does not allow this.
     @HostBinding('attr.role')
-    readonly ariaRole = 'application';
+    public readonly ariaRole = 'application';
 
     /**
      * The initial date is used to determine which date to initially focus when the calendar is opened.
      */
     @Input()
-    set initialDate(value: DateInput) {
+    public set initialDate(value: DateInput) {
         this._initialDateSignal.set(
             this._datePeriodService.parse(this.activeViewModeSignal(), value, {
                 strict: false,
@@ -281,52 +283,52 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
 
     /** Change view mode between date, month, or year view */
     @Input()
-    set viewMode(value: CalendarViewMode) {
+    public set viewMode(value: CalendarViewMode) {
         this._requestedViewModeSignal.set(value);
     }
 
     @Input()
-    hideTodayButton: boolean;
+    public hideTodayButton: boolean;
 
     /**
      * Customize which view modes the user may have access to.
      */
     @Input()
-    allowedViewModes: AllowedViewModesArray = defaultViewModes;
+    public allowedViewModes: AllowedViewModesArray = defaultViewModes;
 
     @Input()
-    hideWeekLabels: boolean;
+    public hideWeekLabels: boolean;
 
     @HostBinding('class.opacity-70')
     @HostBinding('class.pointer-events-none')
     @HostBinding('attr.aria-disabled')
     @Input()
-    disabled: boolean;
+    public disabled: boolean;
 
     @Input()
-    blurHandler: () => void;
+    public blurHandler: () => void;
 
     @Input()
-    toolbarAdditionalItemsTemplate: TemplateRef<unknown>;
+    public toolbarAdditionalItemsTemplate: TemplateRef<unknown>;
 
     @Input()
-    set id(val: string) {
+    public set id(val: string) {
         this.idSignal.set(val);
     }
 
-    get id() {
+    public get id() {
         return this._elementRef.nativeElement.id;
     }
 
     @Input()
-    set selectedDate(val: DateInput) {
+    public set selectedDate(val: DateInput) {
         if (this.selectedDate !== val) {
             const parsed = this._datePeriodService.parse(this.selectionMode, val, { strict: false });
             this.selectedDateSignal.set(parsed);
         }
     }
 
-    get selectedDate(): Date {
+    public get selectedDate(): Date {
         return this.selectedDateSignal();
     }
 
@@ -334,63 +336,63 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
      * The mode of selection, also changes the view mode
      */
     @Input()
-    set selectionMode(value: CalendarPeriodType) {
+    public set selectionMode(value: CalendarPeriodType) {
         this._selectionModeSignal.set(value ?? 'date');
     }
 
-    get selectionMode() {
+    public get selectionMode() {
         return this._selectionModeSignal();
     }
 
     @Input()
-    set min(value: DateInput) {
+    public set min(value: DateInput) {
         const parsed = this._datePeriodService.parse(this.selectionMode, value, { strict: false });
         this._minDateSignal.set(parsed);
     }
 
-    get min(): Date | null {
+    public get min(): Date | null {
         return this._minDateSignal();
     }
 
     @Input()
-    set max(value: DateInput) {
+    public set max(value: DateInput) {
         const parsed = this._datePeriodService.parse(this.selectionMode, value, { strict: false });
         this._maxDateSignal.set(parsed);
     }
 
-    get max(): Date | null {
+    public get max(): Date | null {
         return this._maxDateSignal();
     }
 
     @Input()
-    ariaAdditionalDescription: string;
+    public ariaAdditionalDescription: string;
 
     /**
      * Emits all changes of the selected date
      */
     @Output()
-    selectedDateChange = new EventEmitter<Date>();
+    public selectedDateChange = new EventEmitter<Date>();
 
     /**
      * Emits the date that the user clicked on
      */
     @Output()
-    clickDate = new EventEmitter<Date>();
+    public clickDate = new EventEmitter<Date>();
 
     /**
      * Emits the selected date when the user navigates using the keyboard (ARROW keys or other shortcuts)
      */
     @Output()
-    keyboardNavigateDate = new EventEmitter<Date>();
+    public keyboardNavigateDate = new EventEmitter<Date>();
 
     /**
      * Emits the selected date when ENTER, SPACE or TAB is pressed while datepicker is focused.
      * If ESCAPE is pressed, emits `null`
      */
     @Output()
-    keyboardSubmit = new EventEmitter<Date>();
+    public keyboardSubmit = new EventEmitter<Date>();
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         if (!this.allowedViewModes) {
             this.allowedViewModes = defaultViewModes;
         }
@@ -407,29 +409,32 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
     }
 
     // NG_VALUE_ACCESSOR START
-    writeValue(obj: any): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
+    public writeValue(obj: any): void {
         this.selectedDate = obj;
     }
-    registerOnChange(fn: any): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
+    public registerOnChange(fn: any): void {
         this._changeHandler = fn;
     }
-    registerOnTouched(fn: any): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: ControlValueAccessor method signature, see #161
+    public registerOnTouched(fn: any): void {
         this._touchedHandler = fn;
     }
-    setDisabledState?(isDisabled: boolean): void {
+    public setDisabledState?(isDisabled: boolean): void {
         this.disabled = isDisabled;
     }
     // NG_VALUE_ACCESSOR END
 
-    focus() {
+    public focus() {
         this._elementRef.nativeElement.focus();
     }
 
-    getNativeElement() {
+    public getNativeElement() {
         return this._elementRef.nativeElement;
     }
 
-    moveToday() {
+    public moveToday() {
         const today = this._getToday();
         if (!this._canMoveToDate(today)) {
             return;
@@ -450,7 +455,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         return this._datePeriodService.convertDateToFitPeriodType(this.selectionMode, new Date());
     }
 
-    moveNextPeriod() {
+    public moveNextPeriod() {
         if (!this.canMoveNextPeriodSignal()) {
             return;
         }
@@ -460,7 +465,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         this.focusedDateSignal.set(null);
     }
 
-    movePrevPeriod() {
+    public movePrevPeriod() {
         if (!this.canMovePrevPeriodSignal()) {
             return;
         }
@@ -471,7 +476,7 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         this.focusedDateSignal.set(null);
     }
 
-    onItemClick(item: CalendarPeriodItem) {
+    public onItemClick(item: CalendarPeriodItem) {
         if (!this._canMoveToDate(item.date)) {
             return;
         }
@@ -492,8 +497,8 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         }
     }
 
-    canChangePeriodView(nextView: CalendarViewMode) {
-        const currentIndex = this.allowedViewModes.indexOf(nextView as any);
+    public canChangePeriodView(nextView: CalendarViewMode) {
+        const currentIndex = (this.allowedViewModes as readonly CalendarPeriodType[]).indexOf(nextView);
         if (currentIndex !== -1) {
             return true;
         } else {
@@ -501,25 +506,25 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
         }
     }
 
-    isEventTargetOnCalendarOrCurrentDate(eventTarget: EventTarget) {
+    public isEventTargetOnCalendarOrCurrentDate(eventTarget: EventTarget) {
         return (
             eventTarget === this._elementRef.nativeElement ||
             (eventTarget as HTMLElement).matches('[data-focused-date]')
         );
     }
 
-    isEventTargetOnCalendarOrAnySubchild(eventTarget: EventTarget) {
+    public isEventTargetOnCalendarOrAnySubchild(eventTarget: EventTarget) {
         return (
             eventTarget === this._elementRef.nativeElement ||
             this._elementRef.nativeElement.contains(eventTarget as HTMLElement)
         );
     }
 
-    itemDisabledHandler = (item: CalendarPeriodItem) => {
+    public itemDisabledHandler = (item: CalendarPeriodItem) => {
         return false === this._canMoveToDate(item.date);
     };
 
-    tryChangePeriodView(nextView: CalendarViewMode) {
+    public tryChangePeriodView(nextView: CalendarViewMode) {
         if (nextView !== this.activeViewModeSignal() && this.canChangePeriodView(nextView)) {
             this._requestedViewModeSignal.set(nextView);
             const firstItemOfCurrentPeriod = this._datePeriodService.convertDateToFitPeriodType(
@@ -533,7 +538,9 @@ export class PuibeCalendarComponent implements OnInit, ControlValueAccessor {
 
     private _drillDownPeriodView(date: Date) {
         let nextView: CalendarPeriodType;
-        const currentIndex = this.allowedViewModes.indexOf(this.activeViewModeSignal() as any);
+        const currentIndex = (this.allowedViewModes as readonly CalendarPeriodType[]).indexOf(
+            this.activeViewModeSignal()
+        );
         if (currentIndex === 0) {
             nextView = this.activeViewModeSignal();
         } else if (currentIndex !== -1) {

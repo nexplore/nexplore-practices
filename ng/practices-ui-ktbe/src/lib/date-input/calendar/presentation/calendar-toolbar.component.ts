@@ -8,5 +8,5 @@ import { Component, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 })
 export class PuibeCalendarToolbarComponent {
     @HostBinding('class')
-    readonly className = 'flex items-center justify-between gap-1';
+    public readonly className = 'flex items-center justify-between gap-1';
 }

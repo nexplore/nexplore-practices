@@ -1,4 +1,5 @@
-import { Component, inject, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { LegacyCommand, StatusCategory, StatusService } from '@nexplore/practices-ui';
 import {
@@ -36,31 +37,35 @@ import { AppComponent } from '../../app.component';
     ],
 })
 export class StatusHubComponent implements OnDestroy {
-    Error = Error;
+    private readonly _destroyRef = inject(DestroyRef);
 
-    statusService = inject(StatusService);
+    private appComponent = inject(AppComponent);
 
-    busyS = new BehaviorSubject<boolean>(false);
+    public Error = Error;
 
-    categories = ['query', 'query-list', 'action', 'action-save', 'action-delete'];
-    statusCategory: StatusCategory;
+    public statusService = inject(StatusService);
 
-    simpleCommand = LegacyCommand.create(() => {
+    public busyS = new BehaviorSubject<boolean>(false);
+
+    public categories = ['query', 'query-list', 'action', 'action-save', 'action-delete'];
+    public statusCategory: StatusCategory;
+
+    public simpleCommand = LegacyCommand.create(() => {
         return timer(3000);
     });
-    successCommand = LegacyCommand.create(
+    public successCommand = LegacyCommand.create(
         () => {
             return timer(1000);
         },
         { successMessage: 'Yeah it worked!' }
     );
-    blockingCommand = LegacyCommand.create(
+    public blockingCommand = LegacyCommand.create(
         () => {
             return timer(4000);
         },
         { blocking: true }
     );
-    msgCommand = LegacyCommand.create(
+    public msgCommand = LegacyCommand.create(
         () => {
             return timer(6000);
         },
@@ -68,7 +73,7 @@ export class StatusHubComponent implements OnDestroy {
             progressMessage: 'Please wait...',
         }
     );
-    blockingMsgCommand = LegacyCommand.create(
+    public blockingMsgCommand = LegacyCommand.create(
         () => {
             return timer(6000);
         },
@@ -78,16 +83,16 @@ export class StatusHubComponent implements OnDestroy {
             successMessage: 'The long blocking operation is finally finished!',
         }
     );
-    errorCommand = LegacyCommand.create(() => {
+    public errorCommand = LegacyCommand.create(() => {
         throw new Error('I threw immedeately! ' + Math.random());
     });
-    saveCommand = LegacyCommand.create(() => {
+    public saveCommand = LegacyCommand.create(() => {
         return timer(6000);
     });
-    deleteCommand = LegacyCommand.create(() => {
+    public deleteCommand = LegacyCommand.create(() => {
         return timer(6000);
     });
-    errorAsyncCommand = LegacyCommand.create(() => {
+    public errorAsyncCommand = LegacyCommand.create(() => {
         return timer(1000).pipe(
             map((_) => {
                 throw new Error('Here is your error!');
@@ -95,25 +100,28 @@ export class StatusHubComponent implements OnDestroy {
         );
     });
 
-    constructor(private appComponent: AppComponent) {
+    constructor() {
+        const appComponent = this.appComponent;
+
         appComponent.overrideStatusHub = true;
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.appComponent.overrideStatusHub = false;
     }
 
-    genError(): void {
+    public genError(): void {
         this.statusService
             .registerQuery(
                 new Observable((s) => {
                     setTimeout(() => s.error(new Error('Test error 1')), 100);
                 })
             )
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
-    genSuccess(): void {
+    public genSuccess(): void {
         this.statusService
             .registerAction(
                 new Observable((s) => {
@@ -121,36 +129,42 @@ export class StatusHubComponent implements OnDestroy {
                 }),
                 'YES IT WORKED'
             )
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
-    registerQuery(): void {
+    public registerQuery(): void {
         this.statusService
             .registerQuery(timer(15000), {
                 statusCategory: this.statusCategory,
             })
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 
-    toggleBusy(): void {
+    public toggleBusy(): void {
         this.busyS.next(!this.busyS.value);
         if (this.busyS.value) {
-            this.statusService.registerQuery(this.busyS.asObservable().pipe(takeWhile((b) => b))).subscribe();
+            this.statusService
+                .registerQuery(this.busyS.asObservable().pipe(takeWhile((b) => b)))
+                .pipe(takeUntilDestroyed(this._destroyRef))
+                .subscribe();
         }
     }
 
-    toggleBusyWithMessage(): void {
+    public toggleBusyWithMessage(): void {
         this.busyS.next(!this.busyS.value);
         if (this.busyS.value) {
             this.statusService
                 .registerQuery(this.busyS.asObservable().pipe(takeWhile((b) => b)), {
                     progressMessage: 'Loading something...',
                 })
+                .pipe(takeUntilDestroyed(this._destroyRef))
                 .subscribe();
         }
     }
 
-    toggleBusyBlocking(): void {
+    public toggleBusyBlocking(): void {
         this.statusService
             .registerQuery(timer(15000), {
                 blocking: true,
@@ -160,6 +174,7 @@ export class StatusHubComponent implements OnDestroy {
                     timer(12000).pipe(map(() => 'Really, we are almost almost properly there now! Probably...'))
                 ),
             })
+            .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe();
     }
 }

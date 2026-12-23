@@ -15,7 +15,7 @@ export class RadioButtonGroupService implements OnDestroy {
     private readonly _nameSubject = new BehaviorSubject<string>(`puibe-radio-button-group-${nextUniqueId++}`);
     private readonly _ngControlSubject = new BehaviorSubject<NgControl>(null);
     private _elementSubject = new BehaviorSubject<HTMLElement>(null);
-    private _onChange: (value: any) => void = null;
+    private _onChange: (value: unknown) => void = null;
 
     private readonly _ngControl$ = this._ngControlSubject.pipe(
         filter((ngControl) => ngControl != null),
@@ -24,18 +24,18 @@ export class RadioButtonGroupService implements OnDestroy {
     private readonly _valueChanges$ = this._ngControl$.pipe(switchMap((ngControl) => ngControl.valueChanges));
     private readonly _statusChanges$ = this._ngControl$.pipe(switchMap((ngControl) => ngControl.statusChanges));
 
-    readonly value$ = merge(this._valueChanges$, this._ngControl$.pipe(map((control) => control.value)));
+    public readonly value$ = merge(this._valueChanges$, this._ngControl$.pipe(map((control) => control.value)));
 
-    readonly status$ = merge(this._statusChanges$, this._ngControl$.pipe(map((control) => control.status))).pipe(
+    public readonly status$ = merge(this._statusChanges$, this._ngControl$.pipe(map((control) => control.status))).pipe(
         map((s) => s as Status)
     );
 
-    readonly isRequired$ = this._ngControl$.pipe(
+    public readonly isRequired$ = this._ngControl$.pipe(
         switchMap((ngControl) => this.status$.pipe(map(() => ngControl.control.hasValidator(Validators.required))))
     );
 
-    readonly invalid$ = this.status$.pipe(map((status) => status === 'INVALID'));
-    readonly displayAsInvalid$ = combineLatest([this.invalid$, this._ngControl$]).pipe(
+    public readonly invalid$ = this.status$.pipe(map((status) => status === 'INVALID'));
+    public readonly displayAsInvalid$ = combineLatest([this.invalid$, this._ngControl$]).pipe(
         map(([invalid, ngControl]) => {
             const hideInvalidIfUntouched = this._config?.hideInvalidIfUntouched ?? false;
             const allowDisplayAsInvalid = hideInvalidIfUntouched ? ngControl.touched : true;
@@ -43,10 +43,10 @@ export class RadioButtonGroupService implements OnDestroy {
         }),
         startWith(false)
     );
-    readonly pending$ = this.status$.pipe(map((status) => status === 'PENDING'));
-    readonly disabled$ = this.status$.pipe(map((status) => status === 'DISABLED'));
+    public readonly pending$ = this.status$.pipe(map((status) => status === 'PENDING'));
+    public readonly disabled$ = this.status$.pipe(map((status) => status === 'DISABLED'));
 
-    readonly errors$ = combineLatest([this._ngControl$, this.displayAsInvalid$]).pipe(
+    public readonly errors$ = combineLatest([this._ngControl$, this.displayAsInvalid$]).pipe(
         map(([ngControl, displayAsInvalid]) => {
             if (!displayAsInvalid) {
                 return null;
@@ -56,14 +56,14 @@ export class RadioButtonGroupService implements OnDestroy {
         })
     );
 
-    readonly elementState$ = this._elementSubject.pipe(
+    public readonly elementState$ = this._elementSubject.pipe(
         switchMap((el) => getElementFormStates$(el)),
         shareReplay({ refCount: true, bufferSize: 1 })
     );
 
-    public constructor(@Optional() @Inject(FORM_CONFIG) private readonly _config: FormConfig) {}
+    constructor(@Optional() @Inject(FORM_CONFIG) private readonly _config: FormConfig) {}
 
-    registerNgControl(ngControl: NgControl, element: HTMLElement) {
+    public registerNgControl(ngControl: NgControl, element: HTMLElement) {
         this._ngControlSubject.next(ngControl);
         this._elementSubject.next(element);
 
@@ -76,38 +76,40 @@ export class RadioButtonGroupService implements OnDestroy {
         });
     }
 
-    registerOnChange(onChange: (value: any) => void) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method of a service in the constructor of PuibeRadioButtonGroupComponent, see #161
+    public registerOnChange(onChange: (value: any) => void) {
         this._onChange = onChange;
     }
 
-    get hideOptional$() {
+    public get hideOptional$() {
         return this._hideOptionalSubject.asObservable();
     }
 
-    setHideOptional(value: boolean) {
+    public setHideOptional(value: boolean) {
         this._hideOptionalSubject.next(value);
     }
 
-    get name$() {
+    public get name$() {
         return this._nameSubject.asObservable();
     }
 
-    setName(value: string) {
+    public setName(value: string) {
         this._nameSubject.next(value);
     }
 
-    setValue(value: any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method of a service in the constructor of PuibeRadioButtonGroupComponent, see #161
+    public setValue(value: any) {
         if (this._onChange) {
             this._onChange(value);
         }
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this._nameSubject.complete();
         this._ngControlSubject.complete();
     }
 
-    markAsTouched() {
+    public markAsTouched() {
         const ngControl = this._ngControlSubject.getValue();
 
         if (ngControl) {

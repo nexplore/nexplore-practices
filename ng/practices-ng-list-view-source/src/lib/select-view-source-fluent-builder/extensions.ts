@@ -1,7 +1,7 @@
 import { maybeAsyncToObservable } from '@nexplore/practices-ng-common-util';
 import { map } from 'rxjs/operators';
 import { SelectViewSource } from '../implementation/select-view-source';
-import type { EnhancedListViewSource, IListResult } from '../types';
+import type { EnhancedListViewSource, IListResult, IQueryParamsWithFilter } from '../types';
 import { enhanceListViewSource, getDefaultQueryParams } from '../utils/internal-util';
 import type { SelectViewSourceFilterType, SelectViewSourceLabelKey, TypedSelectViewSourceConfig } from './types';
 
@@ -30,7 +30,7 @@ export function createSelectViewSourceInternal<
                           }
                 )
             ),
-        getDefaultQueryParams(config) as any
+        getDefaultQueryParams(config) as unknown as Partial<IQueryParamsWithFilter<TFilter>>
     );
 
     return enhanceListViewSource(viewSource);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { TitleService } from '@nexplore/practices-ui';
 import { PuibeBreadcrumbComponent } from '@nexplore/practices-ui-ktbe';
@@ -11,9 +11,12 @@ import { PuibeBreadcrumbComponent } from '@nexplore/practices-ui-ktbe';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BreadcrumbComponent {
-    canOpenSubRoute = true;
+    public canOpenSubRoute = true;
 
-    constructor(router: Router, titleService: TitleService) {
+    constructor() {
+        const router = inject(Router);
+        const titleService = inject(TitleService);
+
         if (router.routerState.snapshot.root.queryParams.someId) {
             setTimeout(() => {
                 // TODO: This setTimeout is required because `TitleService.updateTitle` would otherwise override the custom title
@@ -33,7 +36,7 @@ export class BreadcrumbComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Breadcrumb2Component {
-    canOpenSubRoute = false;
+    public canOpenSubRoute = false;
 }
 
 @Component({
@@ -44,5 +47,5 @@ export class Breadcrumb2Component {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Breadcrumb3Component {
-    canOpenSubRoute = false;
+    public canOpenSubRoute = false;
 }

@@ -6,10 +6,10 @@ import { Component, Directive, HostBinding, ChangeDetectionStrategy } from '@ang
 })
 export class PuibeModalTitleDirective {
     @HostBinding('attr.role')
-    readonly role = 'heading';
+    public readonly role = 'heading';
 
     @HostBinding('attr.aria-level')
-    readonly ariaLevel = '1';
+    public readonly ariaLevel = '1';
 }
 
 @Component({

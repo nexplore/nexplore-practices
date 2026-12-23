@@ -1,3 +1,4 @@
+<!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- closes the navigation on a click on the backdrop; keyboard users close it with Escape -->
 <div
     [className]="className"
     (click)="$event.target === el && onOverlayClick()"
@@ -43,7 +44,7 @@
                         </div>
                     }
                     @if (pane.route; as route) {
-                        @for (child of route.children; track child; let first = $first) {
+                        @for (child of route.children; track $index + ':' + child.path; let first = $first) {
                             <!-- Use ng-template to recursively expand all children -->
                             <ng-container
                                 *ngTemplateOutlet="

@@ -14,7 +14,7 @@ export interface PuibeCalendarFlyoutRef {
 export class PuibeCalendarFlyoutService {
     private _overlayService = inject(Overlay);
 
-    openCalendarFlyout({
+    public openCalendarFlyout({
         anchorRef,
         side,
         configureCalendar,
@@ -68,6 +68,7 @@ export class PuibeCalendarFlyoutService {
             overlayRef.dispose();
         };
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- completes when the overlay is disposed
         overlayRef.backdropClick().subscribe(() => {
             closeHandler();
         });

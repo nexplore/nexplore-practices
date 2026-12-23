@@ -1,5 +1,14 @@
 import { DIALOG_DATA } from '@angular/cdk/dialog';
-import { Component, ElementRef, HostBinding, inject, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    ElementRef,
+    HostBinding,
+    inject,
+    ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StatusService } from '@nexplore/practices-ui';
 import {
     FLYOUT_PROVIDERS,
@@ -29,13 +38,20 @@ import { AppModalComponent } from './modal.component';
     providers: [...MODAL_PROVIDERS, ...FLYOUT_PROVIDERS], // TODO: Normally you would probably `importProvidersFrom(PracticesKtbeDialogModule)` in the bootstrap module
 })
 export class AppPopupsComponent {
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private readonly _modalService = inject(PuibeModalService);
+    private readonly _flyoutService = inject(PuibeFlyoutService);
+    private readonly _actionDialog = inject(PuibeActionDialogService);
+    private readonly _status = inject(StatusService);
+
     @HostBinding('class')
-    className = 'flex flex-col gap-4';
+    public className = 'flex flex-col gap-4';
 
     @ViewChild('openFlyoutButton', { read: ElementRef<HTMLElement>, static: true })
     protected flyoutButtonRef: ElementRef<HTMLElement>;
 
-    openConfirmDelete = this._actionDialog.createShowCommand(
+    public openConfirmDelete = this._actionDialog.createShowCommand(
         PUIBE_DIALOG_PRESETS.confirmDelete((args: { specialNumber: number }) =>
             timer(1000).pipe(
                 map(() => {
@@ -48,27 +64,22 @@ export class AppPopupsComponent {
         )
     );
 
-    openConfirmDiscard = this._actionDialog.createShowCommand(
+    public openConfirmDiscard = this._actionDialog.createShowCommand(
         PUIBE_DIALOG_PRESETS.confirmDiscardUnsavedChanges(true),
         {}
     );
 
-    constructor(
-        private readonly _modalService: PuibeModalService,
-        private readonly _flyoutService: PuibeFlyoutService,
-        private readonly _actionDialog: PuibeActionDialogService,
-        private readonly _status: StatusService
-    ) {}
-
-    openModal(): void {
+    public openModal(): void {
         const ref = this._modalService.open(AppModalComponent, {
             data: { name: 'diamonds' },
         });
 
-        ref.closed.subscribe((data) => console.log('Closed with data', data));
+        ref.closed
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((data) => console.log('Closed with data', data));
     }
 
-    openFlyout(): void {
+    public openFlyout(): void {
         this._flyoutService.open(
             AppFlyoutComponent,
             {
@@ -79,7 +90,7 @@ export class AppPopupsComponent {
         );
     }
 
-    openConfirmCustom = async () => {
+    public openConfirmCustom = async () => {
         // Call dialog with simple yes/no choice
         const choice = await this._actionDialog.showAsync({
             actions: [PUIBE_DIALOG_ACTIONS.YES, PUIBE_DIALOG_ACTIONS.NO],
@@ -152,7 +163,7 @@ export class AppPopupsComponent {
         }
     };
 
-    openConfirmNoContent = async () => {
+    public openConfirmNoContent = async () => {
         await this._actionDialog.showAsync({
             actions: [PUIBE_DIALOG_ACTIONS.OK],
             title: 'I only have a title!',
@@ -168,5 +179,5 @@ export class AppPopupsComponent {
         <h3>{{ data?.answer ?? 'ERROR' }}</h3>`,
 })
 class AnswerToEverythingComponent {
-    data = inject<{ answer: string }>(DIALOG_DATA);
+    public data = inject<{ answer: string }>(DIALOG_DATA);
 }

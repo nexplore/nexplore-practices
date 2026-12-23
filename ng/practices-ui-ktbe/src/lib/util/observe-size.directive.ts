@@ -10,11 +10,11 @@ export class PuibeObserveSizeDirective implements OnInit, OnDestroy {
     private obs: ResizeObserver;
 
     @Output()
-    puibeObserveSize = new EventEmitter<SizeChange>();
+    public puibeObserveSize = new EventEmitter<SizeChange>();
 
     constructor(private elementRef: ElementRef<HTMLElement>) {}
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.obs = new ResizeObserver((ch) => {
             this.puibeObserveSize.emit(ch[0].contentRect);
         });
@@ -23,7 +23,7 @@ export class PuibeObserveSizeDirective implements OnInit, OnDestroy {
         this.puibeObserveSize.emit(this.elementRef.nativeElement.getBoundingClientRect());
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.obs.disconnect();
     }
 }

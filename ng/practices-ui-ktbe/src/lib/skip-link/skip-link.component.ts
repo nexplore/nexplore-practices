@@ -9,9 +9,9 @@ import { PuibeIconGoNextComponent } from '../icons/icon-go-next.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuibeSkipLinkComponent {
-    @Input() href: string;
+    @Input() public href: string;
 
-    onClick(ev: Event) {
+    public onClick(ev: Event) {
         if (this.href?.startsWith('#')) {
             setTimeout(() => {
                 document.querySelector<HTMLElement>(this.href)?.focus();

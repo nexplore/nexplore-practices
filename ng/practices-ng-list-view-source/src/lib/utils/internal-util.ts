@@ -1,3 +1,4 @@
+import type { Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { enhance, firstCharToUpper } from '@nexplore/practices-ng-common-util';
 import { map } from 'rxjs/operators';
@@ -29,13 +30,16 @@ export function getDefaultQueryParams<TFilter, TQueryParams>(
     return params as Partial<TypedQueryParamsWithFilter<TFilter, TQueryParams>>;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- must accept list view sources of every data type, ListViewSource is invariant in TData
 export function enhanceListViewSource<TViewSource extends ListViewSource<any>>(
     source: TViewSource
 ): EnhancedListViewSource<TViewSource> {
     const signalEnhancements: ListViewSourceEnhancements<TViewSource> = {
         busySignal: toSignal(source.busy$, { initialValue: false }),
         errorSignal: toSignal(source.error$, { initialValue: null }),
-        queryParamsSignal: toSignal(source.queryParams$, { initialValue: {} as any }),
+        queryParamsSignal: toSignal(source.queryParams$, { initialValue: {} }) as Signal<
+            TypedQueryParamsWithFilter<unknown, unknown>
+        >,
         pageDataSignal: toSignal(source.pageData$, { initialValue: [] }),
         totalCountSignal: toSignal(source.page$.pipe(map((p) => p?.total ?? null)), { initialValue: 0 }),
         withMutableData: (options) => enhanceWithMutableData(source as EnhancedListViewSource<TViewSource>, options),

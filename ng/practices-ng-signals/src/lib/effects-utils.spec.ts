@@ -9,7 +9,7 @@ describe('withEffects', () => {
 
     it('should run method with source object as parameter', () => {
         TestBed.runInInjectionContext(() => {
-            let resultSource: any;
+            let resultSource: unknown;
             const source = withEffects({}, (mySource) => {
                 resultSource = mySource;
             });

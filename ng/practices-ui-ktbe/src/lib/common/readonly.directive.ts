@@ -17,7 +17,7 @@ import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 export class PuibeReadonlyDirective {
     private readonly _puiReadonlyDirective = inject(PuiReadonlyDirective);
 
-    readonly isReadonly$ = this._puiReadonlyDirective.isReadonly$;
+    public readonly isReadonly$ = this._puiReadonlyDirective.isReadonly$;
 
-    readonly isReadonlySignal = this._puiReadonlyDirective.isReadonlySignal;
+    public readonly isReadonlySignal = this._puiReadonlyDirective.isReadonlySignal;
 }

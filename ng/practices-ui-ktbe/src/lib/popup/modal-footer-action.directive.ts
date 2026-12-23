@@ -8,14 +8,14 @@ import { PuibeModalService } from './modal.service';
 })
 export class PuibeModalFooterActionDirective {
     @HostListener('click')
-    onClick() {
+    public onClick() {
         if (this.shouldClose) {
             this._puibeModalService.closeRef();
         }
     }
 
     @Input()
-    shouldClose = true;
+    public shouldClose = true;
 
     constructor(private readonly _puibeModalService: PuibeModalService) {}
 }

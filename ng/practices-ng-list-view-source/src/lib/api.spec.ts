@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { command } from '@nexplore/practices-ng-commands';
 import { of } from 'rxjs';
-import type { IOrdering } from './api';
+import type { IOrdering, TypedOrdering } from './api';
 import { OrderDirection, selectViewSource, tableViewSource } from './api';
 import { createListResultFromArray } from './utils/list-result-util';
 
@@ -289,11 +289,11 @@ describe('tableViewSource', () => {
             expect(source).toBeDefined();
             expect(source.columnsArray.length).toBe(4);
 
-            const titleColumn = source.columnsArray.find((c: any) => c.fieldName === 'title');
+            const titleColumn = source.columnsArray.find((c) => c.fieldName === 'title');
             expect(titleColumn?.columnLabel).toBe('Task Title');
             expect(titleColumn?.orderingFieldName).toBe('TaskTitle');
 
-            const statusColumn = source.columnsArray.find((c: any) => c.fieldName === 'status');
+            const statusColumn = source.columnsArray.find((c) => c.fieldName === 'status');
             expect(statusColumn?.columnLabelKey).toBe('task.status');
         });
     });
@@ -360,7 +360,7 @@ describe('tableViewSource', () => {
                         skip: 0,
                         take: 25,
                     }),
-                    save: (params: any) => {
+                    save: (params: unknown) => {
                         // Mock save implementation
                         console.log('Saving params:', params);
                     },
@@ -373,8 +373,8 @@ describe('tableViewSource', () => {
 
     it('should support untypedOrdering with tableViewSource', () => {
         TestBed.runInInjectionContext(() => {
-            function untypedOrdering(ordering: IOrdering): any {
-                return ordering;
+            function untypedOrdering<T>(ordering: IOrdering): TypedOrdering<T> {
+                return ordering as TypedOrdering<T>;
             }
 
             class Report {
@@ -386,7 +386,7 @@ describe('tableViewSource', () => {
 
             const source = tableViewSource.withType({
                 type: Report,
-                loadFn: (_params: any) =>
+                loadFn: (_params: unknown) =>
                     of({
                         data: [new Report('Monthly Report', 1), new Report('Weekly Report', 2)],
                     }),
@@ -500,8 +500,8 @@ describe('tableViewSource', () => {
 
 describe('selectViewSource', () => {
     it('should support selectViewSource with untypedOrdering for server-only fields', () => {
-        function untypedOrdering(ordering: IOrdering): any {
-            return ordering;
+        function untypedOrdering<T>(ordering: IOrdering): TypedOrdering<T> {
+            return ordering as TypedOrdering<T>;
         }
 
         class Item {
@@ -515,7 +515,7 @@ describe('selectViewSource', () => {
             label: string,
             _skip?: number,
             _take?: number,
-            _orderings?: any,
+            _orderings?: IOrdering[],
             _includeTotal?: boolean
         ) => {
             return [{ id: 1, label: label }];

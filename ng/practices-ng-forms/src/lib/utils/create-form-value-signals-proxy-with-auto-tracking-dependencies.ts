@@ -43,6 +43,7 @@ export function createFormValueSignalsProxyWithAutoTrackingDependencies<
         /**
          * Handler that is called whenever a new dependency is tracked
          */
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: signal of any control value, see #161
         onTrackDependencyHandler?: (key: string, control: AbstractControl, signal: Signal<any>) => void;
     },
     $$state?: {
@@ -63,7 +64,7 @@ export function createFormValueSignalsProxyWithAutoTrackingDependencies<
         Signal<TFormValue & FormValueSignalsRecord<TFormValue>>
     > = {};
 
-    return new Proxy<TFormValue & FormValueSignalsRecord<TFormValue>>(form.value as any, {
+    return new Proxy<TFormValue & FormValueSignalsRecord<TFormValue>>(form.value, {
         get(_target, prop: keyof TFormValue extends string ? keyof TFormValue : never) {
             // Fields can be accessed either directly or via a signal, for example, a form group like `new FormGroup({ field1: new FormControl("hi") })`, can be accessed as `form.value.field1` or `form.value.field1Signal`
             const asksForSignalReference = prop.endsWith('Signal');
@@ -93,7 +94,7 @@ export function createFormValueSignalsProxyWithAutoTrackingDependencies<
                 // Check if we already have a cached signal for the control
                 if (!dependencyTracker.hasSignal(prop)) {
                     // Use the dependency tracker to create a signal for the control
-                    dependencyTracker.getOrCreateSignalForControl(prop as any);
+                    dependencyTracker.getOrCreateSignalForControl(prop);
                 }
 
                 if (asksForSignalReference) {

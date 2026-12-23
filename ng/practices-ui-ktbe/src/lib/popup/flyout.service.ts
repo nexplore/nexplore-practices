@@ -55,7 +55,7 @@ export class PuibeFlyoutService {
         private readonly _overlay: Overlay
     ) {}
 
-    open<R = unknown>(
+    public open<R = unknown>(
         componentOrTemplateRef: ComponentType<unknown> | TemplateRef<unknown>,
         config?: PuibeFlyoutConfig,
         buttonRef?: HTMLElement
@@ -125,7 +125,7 @@ export class PuibeFlyoutService {
         return this._dialogRef as DialogRef<R>;
     }
 
-    closeRef(): void {
+    public closeRef(): void {
         if (this._dialogRef != null) {
             this._dialogRef.close(this._dialogRef.config.data);
             this._dialogRef = null;

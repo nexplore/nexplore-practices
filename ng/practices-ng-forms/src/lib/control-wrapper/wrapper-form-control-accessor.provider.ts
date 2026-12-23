@@ -25,6 +25,7 @@ import { cloneDtoWith, isDto } from '../utils/dto-nswag-utils';
 import { resolveValueAccessorEntityDto } from './resolve-value-accessor-entity-dto';
 import type { INswagGeneratedType, TypedPartialFormGroup } from '../utils/form.types';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default type of the wrapped value, see #161
 export interface WrapperFormControlAccessor<T = any> {
     /**
      * The formGroup or control that will be used to read and write values as well as to validate the form control.
@@ -40,6 +41,7 @@ export interface WrapperFormControlAccessor<T = any> {
      *
      * By default, the value changes are listened to using `formGroup.valueChanges`.
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: implementations may emit any value, see #161
     valueAccessorWrapperFormValueChange$?: Observable<any>;
 
     /**
@@ -54,6 +56,7 @@ export interface WrapperFormControlAccessor<T = any> {
      *
      * By default, the value is written to the formGroup using `formGroup.reset(value)`.
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: mirrors ControlValueAccessor.writeValue, see #161
     writeValue?(value: any): void;
 
     /**
@@ -114,9 +117,7 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
             )
         );
     }
-    function getValueAccessorWrapperFormControl(
-        instance: WrapperFormControlAccessor
-    ): AbstractControl<any, any> | TypedPartialFormGroup<any> | undefined {
+    function getValueAccessorWrapperFormControl(instance: WrapperFormControlAccessor): AbstractControl | undefined {
         const formControl = instance.getValueAccessorWrapperFormControl();
         if (isSignal(formControl)) {
             return formControl();
@@ -149,11 +150,11 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
                 // We need to hold it separately, because the form control might be a `FormGroup` or `FormControl` that does not have a direct reference to the DTO.
                 // We need to be able to access the DTO in the `registerOnChange` method, so we can make sure that, in case of a DTO, the value is cloned and merged with the DTO before passing it to the change emitter.
                 // It can be overridden by implementing the `getValueAccessorEntityDto` or `getValueAccessorEntityDtoSignalToAutoResetForm` methods.
-                let currentDtoValue: any | null = null;
+                let currentDtoValue: unknown = null;
 
                 trace('WrapperFormControlAccessor', 'NG_VALUE_ACCESSOR', { instance });
 
-                function writeEntityToForm(obj: any): void {
+                function writeEntityToForm(obj: unknown): void {
                     currentDtoValue = obj;
                     if (instance.writeValue) {
                         trace('WrapperFormControlAccessor', 'calling (custom) method');
@@ -186,7 +187,7 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
                 }
 
                 return {
-                    writeValue(value: any) {
+                    writeValue(value: unknown) {
                         const form = getValueAccessorWrapperFormControl(instance);
                         trace('WrapperFormControlAccessor', 'writeValue', instance, {
                             value,
@@ -196,7 +197,7 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
                         });
                         writeEntityToForm(value);
                     },
-                    registerOnChange(fn: any) {
+                    registerOnChange(fn: (value: unknown) => void) {
                         const formControl = getValueAccessorWrapperFormControl(instance);
 
                         (
@@ -208,6 +209,7 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
                             EMPTY
                         )
                             .pipe(safeTakeUntilDestroyed(destroyRef))
+                            // eslint-disable-next-line rxjs/no-ignored-subscription -- ends with the host via safeTakeUntilDestroyed(destroyRef)
                             .subscribe((value) => {
                                 untracked(() => {
                                     trace('WrapperFormControlAccessor', 'on value change', instance, {
@@ -242,7 +244,7 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
                                 });
                             });
                     },
-                    registerOnTouched(fn: any) {
+                    registerOnTouched(fn: () => void) {
                         const formControl = getValueAccessorWrapperFormControl(instance);
                         if (!formControl) {
                             return;
@@ -253,6 +255,7 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
                                 filter((ev) => ev instanceof TouchedChangeEvent && ev.touched),
                                 safeTakeUntilDestroyed(destroyRef)
                             )
+                            // eslint-disable-next-line rxjs/no-ignored-subscription -- ends with the host via safeTakeUntilDestroyed(destroyRef)
                             .subscribe(() => {
                                 trace('WrapperFormControlAccessor', 'on touched', instance);
                                 fn();
@@ -327,7 +330,8 @@ export function provideWrappedFormControlAccessors(component: Type<WrapperFormCo
                         });
                     },
                     registerOnValidatorChange(fn: () => void) {
-                        isValidChange$.subscribe(fn);
+                        // eslint-disable-next-line rxjs/no-ignored-subscription -- ends with the host via safeTakeUntilDestroyed(destroyRef)
+                        isValidChange$.pipe(safeTakeUntilDestroyed(destroyRef)).subscribe(fn);
                     },
                 };
             },

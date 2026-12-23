@@ -53,7 +53,7 @@ export function filterableListEndpointMock(
     url = url.replace(/[?&]$/, '');
 
     if (skip === 60) {
-        return throwError({ toString: () => 'An Error occurred while loading result #60' });
+        return throwError(() => new Error('An Error occurred while loading result #60'));
     }
 
     return of({ data: [url], total: 1 }).pipe(delay(100));

@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { PuiFormularInvalidError } from '@nexplore/practices-ng-forms';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
@@ -21,7 +20,7 @@ const meta: Meta<Args> = {
     tags: ['autodocs'],
     decorators: [
         moduleMetadata({
-            imports: [PuibeStatusToastComponent, BrowserAnimationsModule],
+            imports: [PuibeStatusToastComponent],
         }),
     ],
     render: (args) => ({

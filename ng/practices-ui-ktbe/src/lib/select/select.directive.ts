@@ -15,7 +15,7 @@ import {
     ViewContainerRef,
     ViewEncapsulation,
 } from '@angular/core';
-import { SIGNAL, signalSetFn } from '@angular/core/primitives/signals';
+import { SIGNAL, SignalNode, signalSetFn } from '@angular/core/primitives/signals';
 import { NgControl } from '@angular/forms';
 import { trace } from '@nexplore/practices-ng-logging';
 import { DestroyService } from '@nexplore/practices-ui';
@@ -42,8 +42,11 @@ const arrowUpIconClassName = `${baseArrowIconClassName} -rotate-180`;
 })
 export class PuibeSelectDeepStyleComponent {
     @HostBinding('attr.aria-hidden')
-    ariaHidden = 'true';
+    public ariaHidden = 'true';
 }
+
+/** A property of the ng-select component: a plain value, a signal or a writable (model/input) signal. */
+type NgSelectComponentProp = { set?: unknown; [SIGNAL]?: SignalNode<unknown> } | null | undefined;
 
 @Directive({
     standalone: true,
@@ -52,43 +55,43 @@ export class PuibeSelectDeepStyleComponent {
 })
 export class PuibeSelectDirective implements OnInit, AfterViewInit {
     @HostListener('blur')
-    onBlur() {
+    public onBlur() {
         this._formFieldService.markAsTouched();
     }
 
     @HostListener('open')
-    onOpen() {
+    public onOpen() {
         if (!this.useSearchIconIfSearchable || !this._readComponentProp('searchable')) {
             this._formFieldService.updateIcon({ className: arrowUpIconClassName });
         }
     }
 
     @HostListener('close')
-    onClose() {
+    public onClose() {
         if (!this.useSearchIconIfSearchable || !this._readComponentProp('searchable')) {
             this._formFieldService.updateIcon({ className: arrowDownIconClassName });
         }
     }
 
     @Input()
-    set loading(value: boolean) {
+    public set loading(value: boolean) {
         this._formFieldService.setLoading(value);
     }
 
     @Input('aria-describedby')
-    ariaDescribedby: string;
+    public ariaDescribedby: string;
 
     @Input()
-    set placeholder(value: string) {
+    public set placeholder(value: string) {
         this._formFieldService.setElementPlaceholder(value);
     }
 
-    get placeholder(): string {
+    public get placeholder(): string {
         return this._formFieldService.getElementPlaceholder();
     }
 
     @Input()
-    useSearchIconIfSearchable: boolean = this._config?.useSearchIconIfSelectSearchable ?? false;
+    public useSearchIconIfSearchable: boolean = this._config?.useSearchIconIfSelectSearchable ?? false;
 
     constructor(
         private _elementRef: ElementRef<HTMLElement>,
@@ -102,7 +105,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         @Optional() @Inject(FORM_CONFIG) private readonly _config: FormConfig
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         this._viewContainerRef.createComponent(PuibeSelectDeepStyleComponent);
 
         this._formFieldService.registerNgControl(
@@ -145,7 +148,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
             this._cdr.markForCheck();
         });
 
-        const selectedValues = this._readComponentProp<any[]>('selectedValues');
+        const selectedValues = this._readComponentProp<unknown[]>('selectedValues');
         if (!selectedValues?.length) {
             // If there is an item with a `null` value, select it initially
             const nullItem = this._ngSelectComponent.itemsList.findItem(null);
@@ -182,7 +185,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
             .subscribe(() => this._ngSelectComponent.handleClearClick());
     }
 
-    ngAfterViewInit() {
+    public ngAfterViewInit() {
         // This need to be done after view init, because the select-view-source directive set searchable at on init
         const searchable = this._readComponentProp('searchable');
         this._formFieldService.setIcon({
@@ -196,12 +199,12 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         }
     }
 
-    getReadOnlyValue() {
+    public getReadOnlyValue() {
         // ngSelect usually only return the id as value
         // find the correspondig label and format a string
         let selectedValuesString = '';
         // get all labels of selected values
-        const selectedValues = this._readComponentProp<any[]>('selectedValues') || [];
+        const selectedValues = this._readComponentProp<Record<string, unknown>[]>('selectedValues') || [];
         const bindLabel = this._readComponentProp<string | undefined>('bindLabel');
         selectedValues.forEach(
             (elem, index) => (selectedValuesString += (index > 0 ? ', ' : '') + (elem[bindLabel ?? 'label'] || ''))
@@ -210,30 +213,31 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
     }
 
     // Helper to read a property from the ng-select component that may be a plain value or a signal/function
-    private _readComponentProp<T = any>(prop: string): T {
-        const p = (this._ngSelectComponent as any)[prop];
+    private _readComponentProp<T = unknown>(prop: string): T {
+        const p = (this._ngSelectComponent as unknown as Record<string, unknown>)[prop];
         if (typeof p === 'function') {
             return p();
         }
 
-        return p;
+        return p as T;
     }
 
     // Helper to write a property to the ng-select component that may accept direct assignment or a signal `.set()` method
-    private _writeComponentProp(prop: string, value: any): void {
-        const p = (this._ngSelectComponent as any)[prop];
+    private _writeComponentProp(prop: string, value: unknown): void {
+        const component = this._ngSelectComponent as unknown as Record<string, unknown>;
+        const p = component[prop] as NgSelectComponentProp;
         if (p != null && typeof p.set === 'function') {
             p.set(value);
             return;
         }
 
         // This is a dangerous hack relying on Angular signals internals and is only a temporary solution until ng-select supports writable signals
-        if (typeof p === 'function' && (p as any)[SIGNAL] != null) {
-            signalSetFn((p as any)[SIGNAL], value);
+        if (typeof p === 'function' && p[SIGNAL] != null) {
+            signalSetFn(p[SIGNAL], value);
             return;
         }
 
-        (this._ngSelectComponent as any)[prop] = value;
+        component[prop] = value;
     }
 
     private ngSelectInputElement() {

@@ -26,7 +26,9 @@ export interface DropdownMenuOption {
     queryParams?: object;
     onClickHandler?: (option: DropdownMenuOption) => void;
     labelTranslationKey?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property of an exported interface, see #161
     labelContent?: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: property of an exported interface, see #161
     iconTemplate?: TemplateRef<any>;
 }
 
@@ -66,56 +68,56 @@ export class PuibeDropdownButtonComponent implements AfterViewInit, AfterContent
     private _buttonPaddingLeftPxSubject = new BehaviorSubject<number>(0);
     private _buttonPaddingRightPxSubject = new BehaviorSubject<number>(0);
 
-    readonly uniqueId = nextUniqueId++;
-    readonly uniqueIdTrigger = `dropdown-trigger-${this.uniqueId}`;
-    readonly menuMinWidth$ = this._menuMinWidthSubject.asObservable();
-    readonly buttonPaddingLeftPx$ = this._buttonPaddingLeftPxSubject.asObservable();
-    readonly buttonPaddingRightPx$ = this._buttonPaddingRightPxSubject.asObservable();
+    public readonly uniqueId = nextUniqueId++;
+    public readonly uniqueIdTrigger = `dropdown-trigger-${this.uniqueId}`;
+    public readonly menuMinWidth$ = this._menuMinWidthSubject.asObservable();
+    public readonly buttonPaddingLeftPx$ = this._buttonPaddingLeftPxSubject.asObservable();
+    public readonly buttonPaddingRightPx$ = this._buttonPaddingRightPxSubject.asObservable();
 
     @ViewChild('triggerButton', { static: true })
-    triggerButton: ElementRef;
+    public triggerButton: ElementRef;
 
     @Input()
-    options: DropdownMenuOption[];
+    public options: DropdownMenuOption[];
 
     @Input()
-    hideArrows = false;
+    public hideArrows = false;
 
     @Input()
-    size: Size = 'large';
+    public size: Size = 'large';
 
     @Input()
-    menuPositions: ConnectedPosition[];
+    public menuPositions: ConnectedPosition[];
 
     @Input()
-    menuAlignment: 'left' | 'right' = 'left';
+    public menuAlignment: 'left' | 'right' = 'left';
 
     @Output()
-    menuOpen: EventEmitter<void> = new EventEmitter<void>();
+    public menuOpen: EventEmitter<void> = new EventEmitter<void>();
 
     @Output()
-    menuClose: EventEmitter<void> = new EventEmitter<void>();
+    public menuClose: EventEmitter<void> = new EventEmitter<void>();
 
     // CdkMenu menu should handle this aria state, but it doesn't set to false when closing via click outside of menu, so we do it manually
-    isExpanded = false;
+    public isExpanded = false;
 
     constructor(private _router: Router) {}
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         this.computeMenuStyles();
     }
 
-    ngAfterContentChecked(): void {
+    public ngAfterContentChecked(): void {
         this.computeMenuStyles();
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this._menuMinWidthSubject.complete();
         this._buttonPaddingLeftPxSubject.complete();
         this._buttonPaddingRightPxSubject.complete();
     }
 
-    handleOpen(): void {
+    public handleOpen(): void {
         // Emitted before the menu is attached: measure the button now, so the menu is rendered with its final min width and
         // padding. The menu overlay measures its size once to position itself (and to push itself into the viewport on
         // small screens), and the values computed during the last change detection may be outdated.
@@ -124,12 +126,12 @@ export class PuibeDropdownButtonComponent implements AfterViewInit, AfterContent
         this.isExpanded = true;
     }
 
-    handleClose(): void {
+    public handleClose(): void {
         this.menuClose.emit();
         this.isExpanded = false;
     }
 
-    handleMenuItemTriggered(option: DropdownMenuOption): void {
+    public handleMenuItemTriggered(option: DropdownMenuOption): void {
         if (option.onClickHandler) {
             option.onClickHandler(option);
         }
@@ -140,7 +142,7 @@ export class PuibeDropdownButtonComponent implements AfterViewInit, AfterContent
         }
     }
 
-    getMenuPositions(): ConnectedPosition[] {
+    public getMenuPositions(): ConnectedPosition[] {
         if (this.menuPositions) {
             return this.menuPositions;
         }

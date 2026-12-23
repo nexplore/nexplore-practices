@@ -13,9 +13,12 @@
  * @returns `true` if the objects are equal, `false` otherwise.
  */
 export function isObjShallowEqual(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function, see #161
     obj1: any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function, see #161
     obj2: any,
     propertyFilter?: (key: string) => boolean,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function, see #161
     customComparator?: (value1: any, value2: any, key: string) => boolean | undefined
 ): boolean {
     if (obj1 === obj2) {

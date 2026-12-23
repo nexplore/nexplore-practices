@@ -6,8 +6,9 @@ import type { Injector } from '@angular/core';
  * @param injector The injector to destroy.
  */
 export function tryDestroyInjector(injector: Injector): void {
-    if ((injector as any)?.destroy) {
+    const destroyable = injector as (Injector & { destroy?: () => void }) | null | undefined;
+    if (destroyable?.destroy) {
         // Try to destroy the previous injector. TODO: There is no public API for this
-        (injector as any).destroy();
+        destroyable.destroy();
     }
 }

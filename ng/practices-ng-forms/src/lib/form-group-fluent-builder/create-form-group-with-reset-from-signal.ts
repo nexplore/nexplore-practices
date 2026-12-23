@@ -60,6 +60,7 @@ export function createFormGroupWithResetFromSignal<
     }
 ): FormGroupEnhancedWithSignals<
     FormControlsOfValues<
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: return type of createFormGroupWithResetFromSignal, see #161
         TDefinition extends FormGroupDefinitionRecord<any>
             ? ExtractActualValueFromDefinition<
                   DefinitionWithNullValuesInferredFromValue<TDefinition, TSignalValue>,
@@ -76,7 +77,16 @@ export function createFormGroupWithResetFromSignal<
         config
     );
 
-    return extendWithResetFromSignal.call(formGroup as any, dtoSignal, config as any) as any;
+    // The definition types are too complex for TypeScript to relate the generic form group to the declared return type.
+    const baseFormGroup: FormGroupEnhancedWithSignals = formGroup;
+    const extendedFormGroup: unknown = extendWithResetFromSignal.call(
+        baseFormGroup,
+        dtoSignal,
+        config as ResetWithSignalConfig<Required<FormGroupValueBase>, FormGroupValueBase> | undefined
+    );
+    return extendedFormGroup as ReturnType<
+        typeof createFormGroupWithResetFromSignal<TSignalValue, TValue, TDefinition>
+    >;
 }
 
 export function createTypedFormGroupWithResetFromSignalFactory<TValue extends FormGroupValueBase>() {

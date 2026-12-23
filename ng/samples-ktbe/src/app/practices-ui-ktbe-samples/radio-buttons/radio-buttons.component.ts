@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PuibeRadioButtonComponent, PuibeRadioButtonGroupComponent } from '@nexplore/practices-ui-ktbe';
 import { delay, map, of } from 'rxjs';
@@ -11,7 +11,9 @@ import { delay, map, of } from 'rxjs';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioButtonsComponent {
-    mainForm = this.fb.group({
+    private fb = inject(FormBuilder);
+
+    public mainForm = this.fb.group({
         basic: this.fb.control<string>(null),
         basicWithHint: this.fb.control<string>(null),
         required: this.fb.control<string>(null, Validators.required),
@@ -28,7 +30,5 @@ export class RadioButtonsComponent {
         disabled: this.fb.control<string>({ value: '3', disabled: true }),
     });
 
-    myCoolModel: number;
-
-    constructor(private fb: FormBuilder) {}
+    public myCoolModel: number;
 }

@@ -19,7 +19,7 @@ import { PuiMarkControlService } from './mark-control.service';
  * Internally the `PuiFormDirective` is assigned to the `formGroup` via a private property.
  */
 export function getPuiFormDirectiveForFormGroup(formGroup: FormGroup | unknown): PuiFormDirective | undefined {
-    return (formGroup as any).$$puiFormDirective;
+    return (formGroup as { $$puiFormDirective?: PuiFormDirective }).$$puiFormDirective;
 }
 
 /**
@@ -28,7 +28,7 @@ export function getPuiFormDirectiveForFormGroup(formGroup: FormGroup | unknown):
  * Assigns the given `PuiFormDirective` to the given `formGroup`.
  */
 function assignPuiFormDirectiveToFormGroup(formGroup: FormGroup, directive: PuiFormDirective) {
-    (formGroup as any).$$puiFormDirective = directive;
+    (formGroup as { $$puiFormDirective?: PuiFormDirective }).$$puiFormDirective = directive;
 }
 
 /**
@@ -65,7 +65,7 @@ export class PuiFormDirective implements PuiCanDeactivate {
      */
     public readonly formGroupSignal = input<FormGroup | null>(null, { alias: 'formGroup' });
 
-    public constructor() {
+    constructor() {
         const destroyRef = inject(DestroyRef);
         const dirtyGuardService = inject(PuiDirtyGuardService, { optional: true });
         const elementRef = inject(ElementRef);

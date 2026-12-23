@@ -15,13 +15,17 @@ import { isObjShallowEqual } from './is-obj-shallow-equal';
  * @returns `true` if the objects are deeply equal, `false` otherwise.
  */
 export function isObjDeepEqual(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function, see #161
     obj1: any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function, see #161
     obj2: any,
     options?: {
         maximumDepth?: number;
         propertyFilter?: (key: string) => boolean;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function, see #161
         customComparator?: (value1: any, value2: any, key: string) => boolean | undefined;
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of an exported function, see #161
     visited: Map<any, Set<any>> = new Map()
 ): boolean {
     const maximumDepth = options?.maximumDepth ?? 10;
@@ -41,18 +45,16 @@ export function isObjDeepEqual(
 
     if (typeof obj1 === 'object' && typeof obj2 === 'object') {
         // Handle cyclic references
-        if (visited.has(obj1)) {
-            const visitedObj2Set = visited.get(obj1);
-            if (visitedObj2Set?.has(obj2)) {
-                return true; // Already visited this pair
-            }
+        const visitedObj2Set = visited.get(obj1);
+        if (visitedObj2Set?.has(obj2)) {
+            return true; // Already visited this pair
         }
 
         // Record that we're comparing obj1 with obj2
-        if (!visited.has(obj1)) {
+        if (!visitedObj2Set) {
             visited.set(obj1, new Set([obj2]));
         } else {
-            visited.get(obj1)!.add(obj2);
+            visitedObj2Set.add(obj2);
         }
 
         // Handle Date objects

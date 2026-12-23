@@ -14,6 +14,7 @@ export type PuiFormFieldConfig = {
     /**
      * Function to map validation errors to a translation key and a interpolation parameters object.
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: translation parameters of any shape, see #161
     mapErrorsToTranslationParamsFn: (errors: ValidationErrors | null) => { key: string; param: any }[];
 
     /**

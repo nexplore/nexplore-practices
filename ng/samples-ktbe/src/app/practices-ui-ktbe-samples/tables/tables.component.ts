@@ -57,37 +57,37 @@ import { TableExampleComponent } from './table-example/table-example.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablesComponent {
-    tableSource1 = new TableViewSource<SampleModel>(
+    public tableSource1 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },
         (params) => tableSampleLoadFn(params, 5)
     );
 
-    tableSource2 = new TableViewSource<SampleModel>(
+    public tableSource2 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },
         (params) => tableSampleLoadFn(params, 5)
     );
-    selectedItem2 = null;
+    public selectedItem2 = null;
 
-    tableSource3 = new TableViewSource<SampleModel>(
+    public tableSource3 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },
         (params) => tableSampleLoadFn(params, 5)
     );
-    selectedItems3 = null;
+    public selectedItems3 = null;
 
-    tableSource4 = new TableViewSource<SampleModel>(
+    public tableSource4 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },
         (params) => tableSampleLoadFn(params, 1000)
     );
 
-    tableSource5 = new TableViewSource<SampleModel>(
+    public tableSource5 = new TableViewSource<SampleModel>(
         {
             columns: {
                 id: { sortable: false },
@@ -98,7 +98,7 @@ export class TablesComponent {
         (params) => tableSampleLoadFn(params, 5)
     );
 
-    tableSource6 = new TableViewSource<SampleModel>(
+    public tableSource6 = new TableViewSource<SampleModel>(
         {
             columns: {
                 id: { sortable: false },
@@ -109,7 +109,7 @@ export class TablesComponent {
         (params) => tableSampleLoadFn(params, 5)
     );
 
-    tableSource7 = new TableViewSource<SampleModel>(
+    public tableSource7 = new TableViewSource<SampleModel>(
         {
             columns: {
                 id: { sortable: false },
@@ -120,7 +120,7 @@ export class TablesComponent {
         (params) => tableSampleLoadFn(params, 5)
     );
 
-    tableSource8 = new TableViewSource<SampleModel>(
+    public tableSource8 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },
@@ -128,14 +128,14 @@ export class TablesComponent {
         { take: 30 }
     );
 
-    tableSource9 = new TableViewSource<SampleModel>(
+    public tableSource9 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },
         (params) => tableSampleLoadFn(params, 5)
     );
 
-    tableSource10 = new TableViewSource<SampleModel>(
+    public tableSource10 = new TableViewSource<SampleModel>(
         {
             columns: ['id', 'name', 'created'],
         },

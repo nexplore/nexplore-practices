@@ -12,5 +12,5 @@ import { isSignal } from '@angular/core';
  */
 export function getSignalsFirstValue<T>(...signals: Array<Signal<T> | T>): T {
     const signalValues = signals.map((s) => (isSignal(s) ? s() : s));
-    return signalValues.find((v) => v !== undefined && v !== null)!;
+    return signalValues.find((v) => v !== undefined && v !== null) as T;
 }

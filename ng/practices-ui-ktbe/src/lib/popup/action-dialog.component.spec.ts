@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { ActionDialogComponent } from './action-dialog.component';
+import type { PuibeDialogActionTemplate } from './action-dialog.types';
 
 describe('ActionDialogComponent', () => {
     function createComponent() {
@@ -14,12 +15,12 @@ describe('ActionDialogComponent', () => {
         return runInInjectionContext(injector, () => new ActionDialogComponent());
     }
 
-    function isContentEmpty(component: ActionDialogComponent<any>): boolean {
-        return (component as any).isContentEmptySignal();
+    function isContentEmpty(component: ActionDialogComponent<PuibeDialogActionTemplate<unknown, unknown>>): boolean {
+        return component['isContentEmptySignal']();
     }
 
-    function reportEmptyContent(component: ActionDialogComponent<any>) {
-        (component as any).isContentEmptySignal.set(true);
+    function reportEmptyContent(component: ActionDialogComponent<PuibeDialogActionTemplate<unknown, unknown>>) {
+        component['isContentEmptySignal'].set(true);
     }
 
     it('should forget that the content was empty when the content is removed', () => {

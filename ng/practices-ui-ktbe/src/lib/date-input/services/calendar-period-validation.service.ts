@@ -18,7 +18,10 @@ const fullDateRegexPattern = {
 export class PuibeCalendarPeriodValidationService {
     private readonly _calendarPeriodService = inject(PuibeCalendarPeriodService);
 
-    validateMinMax(value: Date, config: { periodType: CalendarPeriodType; min?: Date; max?: Date }): ValidationErrors {
+    public validateMinMax(
+        value: Date,
+        config: { periodType: CalendarPeriodType; min?: Date; max?: Date }
+    ): ValidationErrors {
         if (value) {
             if (config.min && value < config.min) {
                 return {
@@ -35,7 +38,7 @@ export class PuibeCalendarPeriodValidationService {
         return null;
     }
 
-    validateInputForPartialValue(
+    public validateInputForPartialValue(
         inputEl: HTMLInputElement,
         config: { periodType: CalendarPeriodType }
     ): ValidationErrors {

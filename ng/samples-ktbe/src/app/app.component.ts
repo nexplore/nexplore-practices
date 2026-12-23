@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Injector, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Injector, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TitleService } from '@nexplore/practices-ui';
 import {
@@ -61,35 +61,40 @@ import { translations } from './translations';
     ],
 })
 export class AppComponent {
+    private _translateService = inject(TranslateService);
+    private _titleService = inject(TitleService);
+    private _shellService = inject(PuibeShellService);
+
     private readonly languageKeys = { de: 'de-ch', fr: 'fr-ch', en: 'en-us' };
-    readonly availableLanguages = ['de', 'fr', 'en'];
+    public readonly availableLanguages = ['de', 'fr', 'en'];
 
-    openSideNav: boolean;
+    public openSideNav: boolean;
 
-    currentLang$ = this._translateService.onLangChange.pipe(
+    public currentLang$ = this._translateService.onLangChange.pipe(
         map((l) => l.lang),
         startWith(this._translateService.getCurrentLang())
     );
 
     // Without the debounce we will get a `ExpressionChangedAfterItHasBeenCheckedError`
-    title$ = this._titleService.title$.pipe(debounceTime(1));
+    public title$ = this._titleService.title$.pipe(debounceTime(1));
 
-    overrideStatusHub = false;
+    public overrideStatusHub = false;
 
-    constructor(
-        private _translateService: TranslateService,
-        private _titleService: TitleService,
-        private _shellService: PuibeShellService,
-        router: Router,
-        routerUtil: RouterUtilService,
-        injector: Injector
-    ) {
+    constructor() {
+        const router = inject(Router);
+        const routerUtil = inject(RouterUtilService);
+        const injector = inject(Injector);
+
+        // The root component lives as long as the application, so its subscriptions need no teardown.
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- completes when the translations are loaded
         this._translateService.use(this.languageKeys.en).subscribe();
         void this._translateService.setFallbackLang(this.languageKeys.en);
         this._translateService.setTranslation(this.languageKeys.en, translations);
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- root component, lives as long as the application
         this._titleService.title$.subscribe((t) => console.log('🎉Title Updated: ' + t));
 
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- root component, lives as long as the application
         router.events.subscribe((ev) => {
             if (ev instanceof NavigationStart) {
                 // This method registers status for navigation events
@@ -109,19 +114,20 @@ export class AppComponent {
         });
     }
 
-    isLanguageActive(language: string): boolean {
+    public isLanguageActive(language: string): boolean {
         return this._translateService.getCurrentLang() === this.languageKeys[language.toLowerCase()];
     }
 
-    onLanguageChange(language: string) {
+    public onLanguageChange(language: string) {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- completes when the translations are loaded
         this._translateService.use(this.languageKeys[language.toLowerCase()]).subscribe();
     }
 
-    onClick() {
+    public onClick() {
         console.log('clicked');
     }
 
-    onClickMainMenu() {
+    public onClickMainMenu() {
         // Opens current route by default (in mobile view only opens the main menu)
         this._shellService.openRouteInSideMenu({ routePath: [] });
     }

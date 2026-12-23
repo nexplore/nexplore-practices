@@ -20,6 +20,7 @@ import { PuibeTableColumnComponent } from './table-column.component';
  * `translate="Labels.xyz"` replaces the whole content of the column, including the sort button.
  */
 @Directive({
+    // eslint-disable-next-line @angular-eslint/directive-selector -- renaming the selector is a breaking change
     selector: 'puibe-table-column[translate]',
     standalone: true,
     providers: [DestroyService],
@@ -30,14 +31,15 @@ export class PuibeTableColumnTranslateDirective implements AfterViewInit {
     private _translate = inject(TranslateService);
     private _destroy = inject(DestroyService);
 
-    @Input() translate: string;
+    @Input() public translate: string;
 
     @Input()
-    set translateParams(value: any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
+    public set translateParams(value: any) {
         this._table?.patchColumn(this._columnComponent.field, { columnLabelKeyParams: value });
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         // If the columnLabelKey is set to empty string, it means the `translate` input was set without an parameter, like
         // `<puibe-table-column translate>Labels.xyz</puibe-table-column>`.
         // This means we need to translate the content of the column.

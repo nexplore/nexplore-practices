@@ -8,11 +8,11 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 })
 export class PuibeSelectOptionComponent<T> {
     @Input()
-    item!: T;
+    public item!: T;
 
     @Input()
-    bindLabel!: keyof T;
+    public bindLabel!: keyof T;
 
     @Input()
-    bindMetadata!: keyof T;
+    public bindMetadata!: keyof T;
 }

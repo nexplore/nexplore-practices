@@ -175,9 +175,7 @@ describe('createTableViewSourceWithPersistedParams', () => {
             await flushAsyncWork();
 
             expect(loadFn).toHaveBeenCalled();
-            const params = (
-                loadFn.mock.calls[loadFn.mock.calls.length - 1] as unknown as [IQueryParamsWithFilter<TestFilter>]
-            )[0];
+            const params = loadFn.mock.calls[loadFn.mock.calls.length - 1][0];
             expect(params).toMatchObject(persistedParams);
         });
     });
@@ -242,7 +240,7 @@ describe('createTableViewSourceWithPersistedParams', () => {
             await flushAsyncWork();
 
             expect(loadFn).toHaveBeenCalled();
-            const [params] = loadFn.mock.calls[loadFn.mock.calls.length - 1] as [IQueryParamsWithFilter<TestFilter>];
+            const [params] = loadFn.mock.calls[loadFn.mock.calls.length - 1];
             expect(params).toMatchObject(persistedParams);
         });
     });
@@ -418,7 +416,7 @@ describe('createTableViewSourceWithPersistedParams', () => {
                 const nameColumn = vs.columnsArray.find((c) => c.fieldName === 'name');
 
                 expect(queryParams.orderings).toHaveLength(1);
-                expect(queryParams.orderings![0]).toEqual({ field: 'name', direction: OrderDirection.Desc });
+                expect(queryParams.orderings?.[0]).toEqual({ field: 'name', direction: OrderDirection.Desc });
                 expect(nameColumn?.sortDir).toBe(OrderDirection.Desc);
             });
         });
@@ -492,7 +490,7 @@ describe('createTableViewSourceWithPersistedParams', () => {
 
                 // Query params should reflect the persisted state
                 expect(queryParams.orderings).toHaveLength(1);
-                expect(queryParams.orderings![0]).toEqual({ field: 'age', direction: OrderDirection.Desc });
+                expect(queryParams.orderings?.[0]).toEqual({ field: 'age', direction: OrderDirection.Desc });
 
                 // Column state must also reflect the persisted state (this is what the bug fix ensures)
                 expect(ageColumn?.sortDir).toBe(OrderDirection.Desc);
@@ -527,7 +525,7 @@ describe('createTableViewSourceWithPersistedParams', () => {
                             save: jest.fn(),
                         },
                     }
-                ).withFilterForm({ filterForm: filterForm as any });
+                ).withFilterForm({ filterForm });
 
                 await flushAsyncWork();
                 await flushAsyncWork(400); // allow filter form synchronization debounce to settle

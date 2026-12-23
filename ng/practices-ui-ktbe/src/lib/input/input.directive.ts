@@ -21,34 +21,34 @@ const invalidClassNames = 'border-red placeholder-shown:border-l-ktbe-6 placehol
 })
 export class PuibeInputDirective implements OnInit {
     @HostListener('blur')
-    onBlur() {
+    public onBlur() {
         if (this._elementRef.nativeElement.type !== 'file') {
             this._formFieldService.markAsTouched();
         }
     }
 
     @Input('aria-describedby')
-    ariaDescribedby: string;
+    public ariaDescribedby: string;
 
     @Input()
-    valueFormatter: (value: string) => string;
+    public valueFormatter: (value: string) => string;
 
     @Input()
-    set id(value: string) {
+    public set id(value: string) {
         this._formFieldService.setId(value);
     }
 
     @Input()
-    set placeholder(value: string) {
+    public set placeholder(value: string) {
         this._formFieldService.setElementPlaceholder(value);
     }
 
-    get placeholder(): string {
+    public get placeholder(): string {
         return this._formFieldService.getElementPlaceholder();
     }
 
     @HostBinding('class')
-    className = className;
+    public className = className;
 
     constructor(
         private _elementRef: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
@@ -57,7 +57,7 @@ export class PuibeInputDirective implements OnInit {
         private _destroy$: DestroyService
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         this._formFieldService.registerNgControl(this._ngControl, this._elementRef.nativeElement);
 
         setHostClassNames(

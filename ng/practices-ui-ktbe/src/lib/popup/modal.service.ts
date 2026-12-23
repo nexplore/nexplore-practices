@@ -20,7 +20,7 @@ export class PuibeModalService {
 
     constructor(private readonly _dialog: Dialog) {}
 
-    open<R = unknown, C = unknown, D = unknown>(
+    public open<R = unknown, C = unknown, D = unknown>(
         componentOrTemplateRef: ComponentType<C> | TemplateRef<unknown>,
         config?: DialogConfig<D>
     ): DialogRef<R, C> {
@@ -30,7 +30,7 @@ export class PuibeModalService {
         return this._dialogRef as DialogRef<R, C>;
     }
 
-    closeRef(): void {
+    public closeRef(): void {
         if (this._dialogRef != null) {
             this._dialogRef.close(this._dialogRef.config.data);
             this._dialogRef = null;

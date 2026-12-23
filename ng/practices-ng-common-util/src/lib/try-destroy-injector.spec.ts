@@ -16,10 +16,10 @@ describe('tryDestroyInjector', () => {
     });
 
     it('should not throw if destroy method does not exist', () => {
-        const mockInjector = {} as Injector;
+        const mockInjector: Partial<Injector> = {};
 
         expect(() => {
-            tryDestroyInjector(mockInjector);
+            tryDestroyInjector(mockInjector as Injector);
         }).not.toThrow();
     });
 
@@ -39,7 +39,7 @@ describe('tryDestroyInjector', () => {
         TestBed.runInInjectionContext(() => {
             const injector = Injector.create({ providers: [], parent: inject(Injector) });
             tryDestroyInjector(injector);
-            const destroyed = (injector as any).destroyed;
+            const destroyed = (injector as Injector & { destroyed?: boolean }).destroyed;
             expect(destroyed).toBe(true);
         });
     });
@@ -48,7 +48,7 @@ describe('tryDestroyInjector', () => {
         TestBed.runInInjectionContext(() => {
             const injector = Injector.create({ providers: [], parent: inject(Injector) });
             let isDestroyed = false;
-            let latestValue: any = null;
+            let latestValue: number | null = null;
             const mySignal = signal(0);
             runInInjectionContext(injector, () => {
                 effect((onCleanup) => {

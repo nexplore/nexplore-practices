@@ -45,5 +45,5 @@ export function createQueryCommand<TArg, TResult>(
         },
     });
 
-    return queryCommand as QueryCommand<TArg, TResult>;
+    return queryCommand;
 }

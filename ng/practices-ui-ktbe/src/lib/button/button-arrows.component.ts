@@ -21,14 +21,16 @@ const rightArrowClassNames = '-ml-10 -mr-3';
 export class PuibeButtonArrowsComponent implements OnInit, OnDestroy {
     private _variantSubject = new BehaviorSubject<Variant>('right-arrow');
 
-    readonly fillClassName$ = this._parentButtonDirective.variant$.pipe(map((variant) => this.fillClassName(variant)));
+    public readonly fillClassName$ = this._parentButtonDirective.variant$.pipe(
+        map((variant) => this.fillClassName(variant))
+    );
 
     @Input()
-    set variant(value: Variant) {
+    public set variant(value: Variant) {
         this._variantSubject.next(value);
     }
 
-    get variant() {
+    public get variant() {
         return this._variantSubject.getValue();
     }
 
@@ -37,7 +39,8 @@ export class PuibeButtonArrowsComponent implements OnInit, OnDestroy {
         private _elementRef: ElementRef
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the subject is completed in ngOnDestroy
         this._variantSubject.subscribe((variant) =>
             setHostClassNames(
                 {
@@ -49,7 +52,7 @@ export class PuibeButtonArrowsComponent implements OnInit, OnDestroy {
         );
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this._variantSubject.complete();
     }
 

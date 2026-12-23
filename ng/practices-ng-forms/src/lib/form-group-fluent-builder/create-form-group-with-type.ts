@@ -93,5 +93,10 @@ export function createFormGroupWithType<
         };
     }
 
-    return createExtendedFormGroup(initialValueOrDefinition!, config) as any;
+    // Like the former non-null assertion: with a type, the overloads require the definition.
+    const definition = initialValueOrDefinition as DefinitionSatisfyingType<NoInfer<TSatisfy>, TValueOrDef>;
+    return createExtendedFormGroup(definition, config) as unknown as FormGroupEnhancedWithSignals<
+        FormControlsOfValues<ValueSatisfying<TValueOrDef, TSatisfy>>
+    > &
+        Extensions;
 }

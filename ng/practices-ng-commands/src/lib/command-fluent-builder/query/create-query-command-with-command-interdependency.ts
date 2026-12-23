@@ -76,7 +76,7 @@ export function createQueryCommandWithCommandInterdependency<TSourceResult, TRes
         const override = { args: latestSourceResult as TSourceResult, resultNumber: sourceResultCount };
         overrideSourceResultState = override;
         trace('QueryCommand', 'Triggered by source command', { latestSourceResult, queryCommand, sourceCommand });
-        queryCommand.trigger(null as any); // Seems hacky, but we know that the sourceCommand is not triggered with any args
+        queryCommand.trigger(null as TSourceArgs); // Seems hacky, but we know that the sourceCommand is not triggered with any args
         // The run takes the override when it starts. A trigger that started no run (e.g. `beforeExecuteHandler`) leaves it.
         if (overrideSourceResultState === override) {
             overrideSourceResultState = undefined;

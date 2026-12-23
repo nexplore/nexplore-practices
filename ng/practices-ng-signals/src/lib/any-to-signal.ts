@@ -1,7 +1,6 @@
 import type { Signal } from '@angular/core';
 import { assertInInjectionContext, computed, isSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import type { Observable } from 'rxjs';
 import { isObservable } from 'rxjs';
 import type { SignalOrObservable } from './types';
 
@@ -19,6 +18,6 @@ export function anyToSignal<T, TDefault = undefined>(
     return isSignal(source)
         ? source
         : isObservable(source)
-          ? toSignal(source as Observable<T>, { initialValue: options?.defaultValue as any })
-          : computed(() => source as T);
+          ? toSignal<T | TDefault, TDefault>(source, { initialValue: options?.defaultValue as TDefault })
+          : computed(() => source);
 }

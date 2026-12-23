@@ -5,8 +5,8 @@
  * as a host directive (a directive has no styles of its own).
  */
 export class ClassNames {
-    static readonly TABLE_COLUMN = 'group border-b p-3 leading-tight font-medium align-bottom';
-    static readonly TABLE_CELL =
+    public static readonly TABLE_COLUMN = 'group border-b p-3 leading-tight font-medium align-bottom';
+    public static readonly TABLE_CELL =
         'puibe-table-cell border-dark-gray-68 p-3 leading-tight group-last-of-type:border-b-black align-middle overflow-hidden text-ellipsis';
-    static readonly TABLE_ROW = 'group font-light';
+    public static readonly TABLE_ROW = 'group font-light';
 }

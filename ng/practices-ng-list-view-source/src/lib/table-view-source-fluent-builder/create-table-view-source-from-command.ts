@@ -2,7 +2,7 @@ import type { AbstractCommand } from '@nexplore/practices-ng-commands';
 import type { ValueOrGetter, ValueOrSignal } from '@nexplore/practices-ng-common-util';
 import { unwrapSignalLike } from '@nexplore/practices-ng-common-util';
 import type { TypedFormGroup } from '@nexplore/practices-ng-forms';
-import type { IListResult } from '../types';
+import type { IListResult, IQueryParamsWithFilter } from '../types';
 import type { HasTypedQueryParams } from '../types-internal';
 import { commandToListResultObservable } from '../utils/command-list-util';
 import {
@@ -80,7 +80,7 @@ export function createTableViewSourceFromCommand<TData, TArgs, TFilter = TArgs, 
 
     const tableViewSource = createExtendableTableViewSource<TData, TFilter>(
         config,
-        (params: any) => {
+        (params: IQueryParamsWithFilter<TFilter>) => {
             const cmd = currentCommand();
             if (!triggerQueryCommandWithFilter) {
                 loader.setLoadedFilter(params.filter);
@@ -136,7 +136,9 @@ function createTableViewSourceFactoryFluentApi<TData, TArgs>(
                     | ValueOrSignal<TypedFormGroup<TFilter>>
                 )
         ) {
-            return createTableViewSourceFromCommand(command, config).withFilterForm(config as any);
+            return createTableViewSourceFromCommand(command, config).withFilterForm(
+                config as Parameters<Extensions['withFilterForm']>[0]
+            );
         },
         withPersistedParams<TFilter = TArgs, TOrdering = TData>(
             config: AdditionalConfig &

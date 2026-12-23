@@ -53,6 +53,7 @@ export type CommandAsyncHandlerArg<TArgs, TResult> = CommandAsyncHandlerFn<TArgs
 
 export type Command<TArgs = void, TResult = void> = CommandWithSignalsAndStatus<TArgs, TResult>;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of a type parameter, see #161
 export type CommandInput<TArgs = any, TResult = unknown> =
     AbstractCommand<TArgs, TResult> | CommandAsyncHandlerFn<TArgs, TResult> | ILegacyCommand<TArgs, TResult>;
 

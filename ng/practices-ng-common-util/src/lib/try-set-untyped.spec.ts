@@ -5,13 +5,13 @@ describe('trySetUntyped', () => {
     it('should set a property on an object', () => {
         const obj = { name: 'Test' };
         trySetUntyped(obj, 'age', 30);
-        expect((obj as any).age).toBe(30);
+        expect((obj as { name: string; age?: number }).age).toBe(30);
     });
 
     it('should update an existing property on an object', () => {
         const obj = { name: 'Test' };
         trySetUntyped(obj, 'name', 'Updated');
-        expect((obj as any).name).toBe('Updated');
+        expect(obj.name).toBe('Updated');
     });
 
     it('should do nothing when object is null', () => {
@@ -29,6 +29,6 @@ describe('trySetUntyped', () => {
     it('should work with complex objects', () => {
         const obj = { user: { details: {} } };
         trySetUntyped(obj.user.details, 'age', 30);
-        expect((obj.user.details as any).age).toBe(30);
+        expect((obj.user.details as { age?: number }).age).toBe(30);
     });
 });

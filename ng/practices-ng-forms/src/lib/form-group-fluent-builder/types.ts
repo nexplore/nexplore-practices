@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- public API types: defaults, constraints and conditional types must accept every form group value and definition, see #161 */
 import type { Injector, Signal } from '@angular/core';
 import type {
     AbstractControl,

@@ -2,6 +2,7 @@
     @case ('sideNav') {
         <a
             (click)="openSidenav()"
+            (keydown.enter)="openSidenav()"
             [class]="classNamesAnchor"
             [ngClass]="active ? [classNamesActive] : []"
             [ariaLabel]="isHome ? ('Practices.Labels_Navigation_Home' | translate) : undefined"

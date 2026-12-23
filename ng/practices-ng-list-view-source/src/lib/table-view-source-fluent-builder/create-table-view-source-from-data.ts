@@ -22,6 +22,7 @@ type LoadFn<TFilter, TResult> = (params: IQueryParamsWithFilter<TFilter>) => May
  * @param loadFn The data to use, either as a static value, a signal, or a function returning the data.
  * @returns A fluent API to further configure the TableViewSource.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of an exported function, accepts list results of every data type, see #161
 export function createTableViewSourceFromData<TResult extends IListResult<any>, TFilter = unknown>(
     loadFn: LoadFn<TFilter, TResult> | ValueOrSignal<TResult | Data<TResult>>
 ): TypedTableViewSourceFactoryFluentApi<Data<TResult>> {
@@ -56,6 +57,7 @@ export function createTableViewSourceFromData<TResult extends IListResult<any>, 
 }
 
 type PartialConfig<TData> = {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: part of the return type of fromData, the filter type is inferred later, see #161
     loadFn: LoadFn<any, Partial<IListResult<TData>>>;
 };
 
@@ -65,6 +67,7 @@ type TypedTableViewSourceFactoryFluentApi<TData> = {
     withPersistedParams: ReturnType<typeof createdTypedWithPersistedParamsFactory<TData, PartialConfig<TData>>>;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the constraint must accept every function
 function wrapWithBehavior<TSource extends (...args: any) => any>(
     source: TSource,
     behavior: undefined | ((source: ReturnType<TSource>) => void)
@@ -73,7 +76,7 @@ function wrapWithBehavior<TSource extends (...args: any) => any>(
         return source;
     }
 
-    return ((...args: any[]) => {
+    return ((...args: Parameters<TSource>) => {
         const result = source(...args);
         behavior(result);
         return result;
@@ -82,6 +85,7 @@ function wrapWithBehavior<TSource extends (...args: any) => any>(
 
 function createTableViewSourceFactoryFluentApi<TData>(
     partialConfig: PartialConfig<TData>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- must accept table view sources of every filter type, TableViewSource is invariant in TFilter
     behavior?: (source: TableViewSource<TData, any>) => void
 ): TypedTableViewSourceFactoryFluentApi<TData> {
     return {

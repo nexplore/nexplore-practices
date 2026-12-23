@@ -25,28 +25,28 @@ import { PuibeExpansionPanelComponent } from '../expansion-panel/expansion-panel
     imports: [PuibeExpansionPanelComponent, NgClass],
 })
 export class PuibeNavExpansionPanelComponent implements AfterViewInit {
-    @HostListener('window:resize', []) onWindowResize() {
+    @HostListener('window:resize', []) public onWindowResize() {
         this.updateBar();
     }
 
-    @HostBinding('class') className = 'block';
+    @HostBinding('class') public className = 'block';
 
-    @ViewChild(PuibeExpansionPanelComponent, { static: true }) expansionPanel: PuibeExpansionPanelComponent;
+    @ViewChild(PuibeExpansionPanelComponent, { static: true }) public expansionPanel: PuibeExpansionPanelComponent;
 
-    @ViewChild('movingBar') movingBar: ElementRef<HTMLDivElement>;
+    @ViewChild('movingBar') public movingBar: ElementRef<HTMLDivElement>;
 
-    @ViewChildren('navHeading') navHeadings: QueryList<ElementRef<HTMLAnchorElement>>;
+    @ViewChildren('navHeading') public navHeadings: QueryList<ElementRef<HTMLAnchorElement>>;
 
-    @Input() navigationHeadings: string[];
+    @Input() public navigationHeadings: string[];
 
-    @Input() heading: string;
+    @Input() public heading: string;
 
-    @Output() headingClicked: EventEmitter<number> = new EventEmitter<number>();
+    @Output() public headingClicked: EventEmitter<number> = new EventEmitter<number>();
 
-    @Output() activeIndexChanged: EventEmitter<number> = new EventEmitter<number>();
+    @Output() public activeIndexChanged: EventEmitter<number> = new EventEmitter<number>();
 
     private _activeIndex: number;
-    get activeIndex() {
+    public get activeIndex() {
         return this._activeIndex;
     }
     private set activeIndex(value: number) {
@@ -61,11 +61,11 @@ export class PuibeNavExpansionPanelComponent implements AfterViewInit {
         private readonly cdr: ChangeDetectorRef
     ) {}
 
-    ngAfterViewInit() {
+    public ngAfterViewInit() {
         this.clearActive(); // Reset initially, so the bar has it's height and top set.
     }
 
-    setActive(index: number) {
+    public setActive(index: number) {
         if (index === this.activeIndex) {
             return;
         }
@@ -73,7 +73,7 @@ export class PuibeNavExpansionPanelComponent implements AfterViewInit {
         this.activeIndex = index;
     }
 
-    onHeadingClick(index: number, event: MouseEvent) {
+    public onHeadingClick(index: number, event: MouseEvent) {
         event.preventDefault();
 
         if (!this.headingClicked.observed) {
@@ -83,7 +83,7 @@ export class PuibeNavExpansionPanelComponent implements AfterViewInit {
         this.headingClicked.emit(index);
     }
 
-    clearActive() {
+    public clearActive() {
         this.activeIndex = -1;
     }
 

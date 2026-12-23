@@ -47,8 +47,8 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
             template: `<div><button type="button" ${selector} ${attributes}>Item</button></div>`,
         })
         class HostComponent {
-            readonly id = 'probe';
-            readonly link = signal<string | null>(null);
+            public readonly id = 'probe';
+            public readonly link = signal<string | null>(null);
         }
 
         TestBed.configureTestingModule({
@@ -104,7 +104,7 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
         const harness = await RouterTestingHarness.create(url);
         await harness.fixture.whenStable();
 
-        return harness.routeNativeElement.querySelector('button') as HTMLButtonElement;
+        return harness.routeNativeElement.querySelector<HTMLButtonElement>('button');
     }
 
     it('is active when the routerLink attribute matches the current route', async () => {
@@ -347,7 +347,7 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
 
     it('refreshes the screen reader text on a navigation that keeps the item active', async () => {
         const button = await renderAt('/probe', 'routerLink="probe"');
-        const screenReaderText = button.querySelector('.sr-only') as HTMLSpanElement;
+        const screenReaderText = button.querySelector<HTMLSpanElement>('.sr-only');
         expect(screenReaderText.innerText).toBe('Practices.Labels_Navigation_ActiveMenuItem');
 
         const translate = TestBed.inject(TranslateService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PuibeCheckboxComponent, PuibeCheckboxGroupComponent } from '@nexplore/practices-ui-ktbe';
 import { delay, map, of } from 'rxjs';
@@ -11,7 +11,9 @@ import { delay, map, of } from 'rxjs';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxesComponent {
-    mainForm = this.fb.group({
+    private fb = inject(FormBuilder);
+
+    public mainForm = this.fb.group({
         basicWithoutGroup: this.fb.control<boolean>(null),
         basicWithoutGroupRequired: this.fb.control<boolean>(null, Validators.requiredTrue),
         basicWithoutGroupAsyncValidator: this.fb.control<boolean>(null, [], (c) =>
@@ -48,7 +50,5 @@ export class CheckboxesComponent {
         disabled: this.fb.control<boolean>({ value: true, disabled: true }),
     });
 
-    myCoolModel: number;
-
-    constructor(private fb: FormBuilder) {}
+    public myCoolModel: number;
 }

@@ -44,6 +44,7 @@ export interface FormFieldIconConfig {
     /**
      * The type of the component to be instantiated
      */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: accepts every component class, see #161
     component: Type<any>;
 
     /**
@@ -290,7 +291,9 @@ export class PuiFormFieldService implements OnDestroy {
         combineLatestWith(this.loading$),
         map(([status, loading]) => status === 'PENDING' || loading === true)
     );
-    public readonly errorsTranslationKeys$ = this.errors$.pipe(map(this.config.mapErrorsToTranslationParamsFn));
+    public readonly errorsTranslationKeys$ = this.errors$.pipe(
+        map((errors) => this.config.mapErrorsToTranslationParamsFn(errors))
+    );
 
     public readonly element$ = this._elementSubject.asObservable();
 
@@ -440,6 +443,7 @@ export class PuiFormFieldService implements OnDestroy {
     }
 
     public updateIcon(value: Partial<FormFieldIconConfig>) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the partial update is merged into the complete current config
         this._iconSubject.next({ ...this._iconSubject.value, ...value } as FormFieldIconConfig);
     }
 
@@ -478,7 +482,7 @@ export class PuiFormFieldService implements OnDestroy {
      * An example where this is useful, is the file-input, which updates the text when the file changes or when the input is focused.
      **/
     public updateOverlayText(value: Partial<FormFieldOverlayTextConfig>) {
-        this._overlayTextSubject.next({ ...this._overlayTextSubject.value, ...value } as FormFieldOverlayTextConfig);
+        this._overlayTextSubject.next({ ...this._overlayTextSubject.value, ...value });
     }
 
     public ngOnDestroy(): void {

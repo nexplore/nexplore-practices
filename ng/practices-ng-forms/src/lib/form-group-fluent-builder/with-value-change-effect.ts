@@ -24,6 +24,7 @@ import { formFieldsChangeEffect } from '../utils/form-effect-utils';
  */
 export function extendWithValueChangeEffect<TFormGroup extends FormGroupEnhancedWithSignals>(
     this: TFormGroup,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of withValueChangeEffect, see #161
     effectFn: (value: Exclude<FormGroupValues<TFormGroup>, FormControlState<any>>) => void,
     options?: { debounceTime?: number }
 ): TFormGroup {

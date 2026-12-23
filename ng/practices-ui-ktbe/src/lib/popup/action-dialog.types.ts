@@ -4,10 +4,12 @@ import type { CombinedCommandInput } from '@nexplore/practices-ui';
 import type { Variant } from '../button/button.directive';
 import { registerPresetCommandOptions } from './action-dialog-action-utils';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, see #161
 export type DialogAction<TAction> = TAction & { command?: CommandInput<void, any> };
 
 export type DialogContent = string | TemplateRef<unknown> | Type<unknown>;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of an exported type parameter, see #161
 export interface PuibeDialogActionTemplate<TResult = any, TArgs = void> {
     label?: string;
     labelKey?: string;
@@ -43,6 +45,7 @@ export type PuibeDialogActionMap<
 };
 
 export type PuibeDialogActionMapUntyped = {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, see #161
     [key: string | symbol | number]: CombinedCommandInput<any, any> | unknown;
 };
 

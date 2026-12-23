@@ -19,7 +19,7 @@ export class RouterUtilService {
     ) {}
 
     /** Returns a list of route segments for the given url */
-    getRoutesForUrl(
+    public getRoutesForUrl(
         url: string,
         routeConfig?: Routes,
         options?: { fullMatch?: boolean; includeHomeSlashRoute?: boolean }
@@ -32,7 +32,7 @@ export class RouterUtilService {
         return res;
     }
 
-    getUrlForRoutePath(routes: PuibeMetaRoute[]) {
+    public getUrlForRoutePath(routes: PuibeMetaRoute[]) {
         return getUrlForRoutes(routes);
     }
 
@@ -43,7 +43,7 @@ export class RouterUtilService {
      * @param fallbackRouterConfig Allows to pass a custom routerConfig as a fallback, in case no routes are found
      * @returns A list for each route segment in the given url
      */
-    getSegmentsForActivatedRouteSnapshot(
+    public getSegmentsForActivatedRouteSnapshot(
         root: ActivatedRouteSnapshot,
         fallbackRouterConfig?: Routes
     ): (PuibeMetaRoute & { pathFromRoot?: string })[] {
@@ -75,11 +75,11 @@ export class RouterUtilService {
         }
     }
 
-    normalizeUrlForComparision(str: string, paramMap?: Params): string {
+    public normalizeUrlForComparision(str: string, paramMap?: Params): string {
         return normalizeUrlForComparision(str, this.getBaseUrl(), paramMap ?? this.getRouteParams());
     }
 
-    getBaseUrl(): string {
+    public getBaseUrl(): string {
         let baseHref = this.locationStrategy.prepareExternalUrl(this.locationStrategy.getBaseHref() || '/');
         if (baseHref.startsWith('/') === false) {
             baseHref = '/' + baseHref;

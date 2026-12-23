@@ -14,14 +14,14 @@ import { PuibeSelectableDirective, PuibeSelectionDirective } from './selection.d
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuibeTableSelectionCheckboxComponent {
-    readonly checked$ = this._selectableRow?.selected$ ?? this._selectionTable.selectAll;
+    public readonly checked$ = this._selectableRow?.selected$ ?? this._selectionTable.selectAll;
 
     constructor(
         @Optional() private _selectableRow: PuibeSelectableDirective,
         private _selectionTable: PuibeSelectionDirective
     ) {}
 
-    onChange(checked: boolean) {
+    public onChange(checked: boolean) {
         if (this._selectableRow) {
             this._selectableRow.toggle(checked);
         } else {
@@ -36,6 +36,7 @@ export class PuibeTableSelectionCheckboxComponent {
 })
 export class PuibeTableSelectionDirective {
     constructor(table: PuibeTableComponent, selection: PuibeSelectionDirective) {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- completes when the selection directive on the same element is destroyed
         selection.selectionMode$.subscribe((selectionMode) => {
             if (selectionMode === 'multi') {
                 table.beforeColumnTemplate = { componentType: PuibeTableSelectionCheckboxComponent };
@@ -52,7 +53,7 @@ export class PuibeTableSelectionDirective {
 })
 export class PuibeTableSelectableDirective {
     @HostListener('click')
-    onClick() {
+    public onClick() {
         if (this._host.selectable && this._host.selectionMode === 'single') {
             this._host.toggle();
         }
@@ -62,6 +63,7 @@ export class PuibeTableSelectableDirective {
         private _host: PuibeSelectableDirective,
         private _elementRef: ElementRef
     ) {
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- all sources end with takeUntil when the selectable directive on the same element is destroyed
         combineLatest([this._host.selected$, this._host.selectable$, this._host.selectionMode$]).subscribe(
             ([isSelected, isSelectable, selectionMode]) => {
                 const isSingleSelect = selectionMode === 'single';

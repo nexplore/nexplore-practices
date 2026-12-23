@@ -11,11 +11,11 @@ import { timer } from 'rxjs';
     templateUrl: './commands.component.html',
 })
 export class CommandsComponent {
-    simpleCommand = command.action(() => {
+    public simpleCommand = command.action(() => {
         return timer(3000);
     });
 
-    saveCommand = command.action(
+    public saveCommand = command.action(
         () => {
             return timer(6000);
         },
@@ -26,11 +26,11 @@ export class CommandsComponent {
         }
     );
 
-    deleteCommand = command.actionDelete(() => {
+    public deleteCommand = command.actionDelete(() => {
         return timer(6000);
     });
 
-    blockingCommand = command.action(
+    public blockingCommand = command.action(
         () => {
             return timer(4000);
         },

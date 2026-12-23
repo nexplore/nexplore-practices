@@ -11,25 +11,25 @@ import { PuibeIconKtbeLogoComponent } from '../icons/icon-ktbe-logo.component';
 })
 export class PuibeHeaderLogoComponent {
     @HostListener('click', ['$event'])
-    onItemClick(ev: MouseEvent) {
-        const element = ev.composedPath().find((t) => t instanceof HTMLAnchorElement) as HTMLAnchorElement;
+    public onItemClick(ev: MouseEvent) {
+        const element = ev.composedPath().find((t) => t instanceof HTMLAnchorElement);
         if (element) {
             this.clickLink.emit(ev);
         }
     }
 
     @Input()
-    link = '/';
+    public link = '/';
 
     @Input()
-    image: string;
+    public image: string;
 
     @Input()
-    alt: string;
+    public alt: string;
 
     @Input()
-    caption: string;
+    public caption: string;
 
     @Output()
-    clickLink = new EventEmitter<MouseEvent>();
+    public clickLink = new EventEmitter<MouseEvent>();
 }

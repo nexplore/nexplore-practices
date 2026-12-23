@@ -11,8 +11,8 @@ import { RouterLink } from '@angular/router';
 })
 export class PuibeArrowLinkComponent {
     @Input()
-    routerLink: string;
+    public routerLink: string;
 
     @Input()
-    label: string;
+    public label: string;
 }

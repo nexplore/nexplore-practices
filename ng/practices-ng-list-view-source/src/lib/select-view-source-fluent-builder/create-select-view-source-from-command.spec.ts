@@ -4,6 +4,8 @@ import { command } from '@nexplore/practices-ng-commands';
 import { BehaviorSubject, concat, delay, EMPTY, map, NEVER, of, switchMap, throwError, timer } from 'rxjs';
 import { createSelectViewSourceFromCommand } from './create-select-view-source-from-command';
 
+type NameFilter = { name?: string } | undefined;
+
 describe('createSelectViewSourceFromCommand', () => {
     class TestDto {
         constructor(public name: string) {}
@@ -267,7 +269,7 @@ describe('createSelectViewSourceFromCommand', () => {
     describe('with an existing result that another select view source loaded with a filter', () => {
         function createCommand(handlerCalls: unknown[]) {
             return TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: NameFilter) => {
                     handlerCalls.push(filter);
                     return of(createDtos([filter?.name ?? 'all'])).pipe(delay(50));
                 })
@@ -312,7 +314,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const args: unknown[] = [];
             const results: TestDto[][] = [];
             const cmd = TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: NameFilter) => {
                     args.push(filter);
                     return of(createDtos([filter?.name ?? 'all'])).pipe(delay(filter?.name ? 2000 : 50));
                 })
@@ -366,7 +368,7 @@ describe('createSelectViewSourceFromCommand', () => {
         const mode = signal(1);
 
         const cmd = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger((filter: any) => {
+            command.query.withManualTrigger((filter: NameFilter) => {
                 args.push(filter);
                 return of(createDtos([filter?.name || 'all'])).pipe(delay(1000));
             })
@@ -399,14 +401,14 @@ describe('createSelectViewSourceFromCommand', () => {
 
         const cmd = TestBed.runInInjectionContext(() =>
             command.query.withManualTrigger(
-                (filter: any) => {
+                (filter: NameFilter) => {
                     args.push(filter);
                     return filter?.name ? of(createDtos([filter.name])).pipe(delay(50)) : store.asObservable();
                 },
                 { concurrentTriggerBehavior: { type: 'cancelRunning' } }
             )
         );
-        cmd.trigger(undefined as any);
+        cmd.trigger(undefined);
         const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
         vs.pageData$.subscribe((data) => results.push(data));
         await flush();
@@ -425,7 +427,7 @@ describe('createSelectViewSourceFromCommand', () => {
         const results: TestDto[][] = [];
         const createCommand = (args: unknown[], prefix: string) =>
             TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: NameFilter) => {
                     args.push(filter);
                     return of(createDtos([`${prefix}-${filter?.name ?? 'all'}`])).pipe(delay(50));
                 })
@@ -455,7 +457,7 @@ describe('createSelectViewSourceFromCommand', () => {
 
         const host = {
             command: TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger(() => of(createDtos(['cmd1'])).pipe(delay(50)))
+                command.query.withManualTrigger((_filter: NameFilter) => of(createDtos(['cmd1'])).pipe(delay(50)))
             ),
         };
         const vs = TestBed.runInInjectionContext(() =>
@@ -466,12 +468,12 @@ describe('createSelectViewSourceFromCommand', () => {
         await flush();
 
         host.command = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger((filter: any) => {
+            command.query.withManualTrigger((filter: NameFilter) => {
                 args2.push(filter);
                 return of(createDtos([`cmd2-${filter?.name ?? 'all'}`])).pipe(delay(1000));
             })
         );
-        host.command.trigger(undefined as any);
+        host.command.trigger(undefined);
         vs.filter({ name: 'A' });
         await flush();
 
@@ -507,14 +509,12 @@ describe('createSelectViewSourceFromCommand', () => {
         ])('should not trigger the command again when the handler %s', async (_, handler) => {
             let handlerCalls = 0;
             const cmd = TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger(() => {
+                command.query.withManualTrigger<TestDto[] | undefined>(() => {
                     handlerCalls++;
-                    return handler() as any;
+                    return handler();
                 })
             );
-            const vs = TestBed.runInInjectionContext(() =>
-                createSelectViewSourceFromCommand(cmd as any, { label: 'name' })
-            );
+            const vs = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
 
             vs.pageData$.subscribe();
             await flush();
@@ -577,7 +577,7 @@ describe('createSelectViewSourceFromCommand', () => {
         function createMutableCommand(args: unknown[]) {
             return TestBed.runInInjectionContext(() =>
                 command.query
-                    .withManualTrigger((filter: any) => {
+                    .withManualTrigger((filter: NameFilter) => {
                         args.push(filter);
                         return filter?.name === 'none'
                             ? of(undefined).pipe(delay(1000))
@@ -719,7 +719,7 @@ describe('createSelectViewSourceFromCommand', () => {
         const cached = createDtos(['X']);
 
         const cmd = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger((filter: any) => {
+            command.query.withManualTrigger((filter: NameFilter | 'cached') => {
                 args.push(filter);
                 return of(filter === 'cached' ? cached : createDtos(['all'])).pipe(delay(50));
             })
@@ -729,10 +729,10 @@ describe('createSelectViewSourceFromCommand', () => {
         vs.pageData$.subscribe((data) => results.push(data.map((d) => d.name)));
         await flush();
 
-        cmd.trigger('cached' as any);
+        cmd.trigger('cached');
         await flush();
         cached.splice(0, 1, new TestDto('Y'));
-        cmd.trigger('cached' as any);
+        cmd.trigger('cached');
         await flush();
 
         expect(args).toEqual([{}, 'cached', 'cached']);
@@ -744,7 +744,7 @@ describe('createSelectViewSourceFromCommand', () => {
         const results: TestDto[][] = [];
 
         const cmd = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger((filter: any) => {
+            command.query.withManualTrigger((filter: NameFilter | string[]) => {
                 args.push(filter);
                 return of(createDtos(Array.isArray(filter) ? filter : [filter?.name || 'all'])).pipe(delay(50));
             })
@@ -792,7 +792,7 @@ describe('createSelectViewSourceFromCommand', () => {
     describe('with a slow handler', () => {
         function createSlowCommand(args: unknown[]) {
             return TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: NameFilter | 'fail') => {
                     args.push(filter);
                     if (filter === 'fail') {
                         return timer(1000).pipe(switchMap(() => throwError(() => new Error('fail'))));
@@ -825,7 +825,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const results: TestDto[][] = [];
             const cmd = TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger(
-                    (filter: any) => {
+                    (filter: NameFilter) => {
                         args.push(filter);
                         return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
                     },
@@ -851,7 +851,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const results: TestDto[][] = [];
             const cmd = TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger(
-                    (filter: any) => {
+                    (filter: NameFilter) => {
                         args.push(filter);
                         return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
                     },
@@ -880,7 +880,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const results: TestDto[][] = [];
             const cmd = TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger(
-                    (filter: any) => {
+                    (filter: NameFilter | 'external') => {
                         args.push(filter);
                         if (filter === 'external') {
                             return of(createDtos(['external']));
@@ -899,7 +899,7 @@ describe('createSelectViewSourceFromCommand', () => {
             await jest.advanceTimersByTimeAsync(400);
             vs.filter({ name: '' });
             await jest.advanceTimersByTimeAsync(1200);
-            cmd.trigger('external' as any);
+            cmd.trigger('external');
             await flush();
 
             expect(args).toEqual([{}, { name: 'A' }, { name: '' }, 'external']);
@@ -911,7 +911,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const results: TestDto[][] = [];
             const cmd = TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger(
-                    (filter: any) => {
+                    (filter: NameFilter) => {
                         args.push(filter);
                         return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
                     },
@@ -977,7 +977,7 @@ describe('createSelectViewSourceFromCommand', () => {
             vs.pageData$.subscribe((data) => results.push(data));
             await flush();
 
-            cmd.triggerAsync('fail' as any).catch(() => undefined);
+            cmd.triggerAsync('fail').catch(() => undefined);
             vs.filter({ name: 'A' });
             await flush();
 
@@ -1010,9 +1010,9 @@ describe('createSelectViewSourceFromCommand', () => {
 
             const vs = TestBed.runInInjectionContext(() =>
                 createSelectViewSourceFromCommand(
-                    command.query.withAutoTrigger((filter: any) => {
+                    command.query.withAutoTrigger((filter: NameFilter | void) => {
                         args.push(filter);
-                        return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
+                        return of(createDtos([(filter as NameFilter | undefined)?.name ?? 'all'])).pipe(delay(1000));
                     }),
                     { label: 'name' }
                 )
@@ -1063,7 +1063,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const vs = TestBed.runInInjectionContext(() =>
                 createSelectViewSourceFromCommand(
                     command.query.withManualTrigger(
-                        (filter: any) => {
+                        (filter: NameFilter) => {
                             args.push(filter);
                             return store.pipe(
                                 map((dtos) => dtos.filter((d) => !filter?.name || d.name === filter.name))
@@ -1092,7 +1092,7 @@ describe('createSelectViewSourceFromCommand', () => {
         const busy: boolean[] = [];
         let slow = false;
         const cmd = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger((filter: any) =>
+            command.query.withManualTrigger((filter: NameFilter) =>
                 slow ? NEVER : of(createDtos([filter?.name ?? 'all'])).pipe(delay(50))
             )
         );
@@ -1116,7 +1116,7 @@ describe('createSelectViewSourceFromCommand', () => {
     it('should not show the list of the previous filter when the handler completes without a result', async () => {
         const results: TestDto[][] = [];
         const cmd = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger((filter: any) =>
+            command.query.withManualTrigger((filter: NameFilter) =>
                 filter?.name === 'x' ? EMPTY : of(createDtos([filter?.name ?? 'all'])).pipe(delay(50))
             )
         );
@@ -1136,7 +1136,7 @@ describe('createSelectViewSourceFromCommand', () => {
         const busy: boolean[] = [];
         let slow = false;
         const cmd = TestBed.runInInjectionContext(() =>
-            command.query.withManualTrigger((filter: any) =>
+            command.query.withManualTrigger((filter: NameFilter) =>
                 slow ? NEVER : of(createDtos([filter?.name ?? 'all'])).pipe(delay(50))
             )
         );
@@ -1180,7 +1180,7 @@ describe('createSelectViewSourceFromCommand', () => {
 
         function createSharedCommand(handlerCalls: unknown[]) {
             return TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: NameFilter) => {
                     handlerCalls.push(filter);
                     return of(createDtos([filter?.name ?? 'all'])).pipe(delay(50));
                 })
@@ -1252,7 +1252,7 @@ describe('createSelectViewSourceFromCommand', () => {
     describe('when the command changes', () => {
         function createCommand(handlerCalls: unknown[], prefix: string) {
             return TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: NameFilter) => {
                     handlerCalls.push(filter);
                     return of(createDtos([`${prefix}-${filter?.name ?? 'all'}`])).pipe(delay(50));
                 })
@@ -1339,7 +1339,7 @@ describe('createSelectViewSourceFromCommand', () => {
 
             const createSlowCommand = (args: unknown[], prefix: string) =>
                 TestBed.runInInjectionContext(() =>
-                    command.query.withManualTrigger((filter: any) => {
+                    command.query.withManualTrigger((filter: NameFilter) => {
                         args.push(filter);
                         return of(createDtos([`${prefix}-${filter?.name ?? 'all'}`])).pipe(delay(1000));
                     })
@@ -1366,7 +1366,7 @@ describe('createSelectViewSourceFromCommand', () => {
         it('should not show a result of the previous command that arrives after the switch', async () => {
             const results: TestDto[][] = [];
             const cmd1 = TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) =>
+                command.query.withManualTrigger((filter: NameFilter) =>
                     of(createDtos([`cmd1-${filter?.name ?? 'all'}`])).pipe(delay(200))
                 )
             );
@@ -1456,7 +1456,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const args: unknown[] = [];
             const cmd = TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger(
-                    (filter: any) => {
+                    (filter: NameFilter) => {
                         args.push(filter);
                         return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
                     },
@@ -1485,15 +1485,17 @@ describe('createSelectViewSourceFromCommand', () => {
 
         it('should load its filter again when the run of another select view source replaced its run and completed first (not cancellable)', async () => {
             const args: unknown[] = [];
+            // `isCancellable` is no public query option, so it is passed without the excess property check of an object literal.
+            const notCancellableOptions = {
+                isCancellable: false,
+                concurrentTriggerBehavior: { type: 'cancelRunning' as const },
+            };
             const cmd = TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger(
-                    (filter: any) => {
-                        args.push(filter);
-                        const name = filter?.name ?? 'all';
-                        return of(createDtos([name])).pipe(delay(name === 'a' ? 1000 : 50));
-                    },
-                    { isCancellable: false, concurrentTriggerBehavior: { type: 'cancelRunning' } } as any
-                )
+                command.query.withManualTrigger((filter: NameFilter) => {
+                    args.push(filter);
+                    const name = filter?.name ?? 'all';
+                    return of(createDtos([name])).pipe(delay(name === 'a' ? 1000 : 50));
+                }, notCancellableOptions)
             );
             const a = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
             const b = TestBed.runInInjectionContext(() => createSelectViewSourceFromCommand(cmd, { label: 'name' }));
@@ -1522,7 +1524,7 @@ describe('createSelectViewSourceFromCommand', () => {
             const results: TestDto[][] = [];
             const cmd = TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger(
-                    (filter: any) => {
+                    (filter: NameFilter) => {
                         args.push(filter);
                         // A store: a search keeps running and delivers updates.
                         return filter?.name
@@ -1553,7 +1555,7 @@ describe('createSelectViewSourceFromCommand', () => {
         it('should trigger the command on refresh() even while its own run with the same filter is still running', async () => {
             const args: unknown[] = [];
             const cmd = TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) => {
+                command.query.withManualTrigger((filter: NameFilter) => {
                     args.push(filter);
                     return of(createDtos([filter?.name ?? 'all'])).pipe(delay(1000));
                 })
@@ -1575,20 +1577,20 @@ describe('createSelectViewSourceFromCommand', () => {
             const args2: unknown[] = [];
             const results: TestDto[][] = [];
             const cmd1 = TestBed.runInInjectionContext(() =>
-                command.query.withManualTrigger((filter: any) =>
+                command.query.withManualTrigger((filter: NameFilter) =>
                     of(createDtos([`cmd1-${filter?.name ?? 'all'}`])).pipe(delay(1000))
                 )
             );
             const cmd2 = TestBed.runInInjectionContext(() =>
                 command.query.withManualTrigger(
-                    (filter: any) => {
+                    (filter: NameFilter) => {
                         args2.push(filter);
                         return filter?.name ? of(createDtos([`cmd2-${filter.name}`])).pipe(delay(50)) : NEVER;
                     },
                     { concurrentTriggerBehavior: { type: 'cancelRunning' } }
                 )
             );
-            cmd2.trigger(undefined as any);
+            cmd2.trigger(undefined);
 
             const commandSignal = signal(cmd1);
             const vs = TestBed.runInInjectionContext(() =>

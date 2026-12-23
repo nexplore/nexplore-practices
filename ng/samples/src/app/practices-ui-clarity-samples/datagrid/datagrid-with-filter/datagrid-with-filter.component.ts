@@ -21,7 +21,7 @@ interface IUserFilter {
     standalone: false,
 })
 export class DatagridWithFilterComponent {
-    userSource: IFilterableListViewSource<IUserListEntry, IUserFilter> = new FilterableListViewSource(
+    public userSource: IFilterableListViewSource<IUserListEntry, IUserFilter> = new FilterableListViewSource(
         (params: IQueryParamsWithFilter<IUserFilter>) => {
             return filterableUserEndpointMock(
                 params.filter.firstname,
@@ -35,11 +35,11 @@ export class DatagridWithFilterComponent {
         { orderings: [{ field: 'lastname', direction: OrderDirection.Asc }] }
     );
 
-    trackById(index: number, item: IUserListEntry) {
+    public trackById(index: number, item: IUserListEntry) {
         return item.id;
     }
 
-    convertToUserFilter(filter: any[]): IUserFilter {
+    public convertToUserFilter(filter: { property: string; value: string }[]): IUserFilter {
         const userFilter: IUserFilter = {};
         if (filter && filter.length) {
             for (const filterEntry of filter) {

@@ -8,5 +8,5 @@ import type { ValueOrSignal } from './types';
  * @returns The unwrapped value.
  */
 export function unwrapSignal<T>(valueOrSignal: ValueOrSignal<T>): T {
-    return isSignal(valueOrSignal) ? (valueOrSignal() as T) : valueOrSignal;
+    return isSignal(valueOrSignal) ? valueOrSignal() : valueOrSignal;
 }

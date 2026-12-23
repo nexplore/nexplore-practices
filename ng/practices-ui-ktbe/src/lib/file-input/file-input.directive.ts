@@ -23,25 +23,25 @@ const MARK_TOUCHED_DELAY = 100;
 })
 export class PuibeFileInputDirective implements OnInit, ControlValueAccessor {
     @HostListener('change')
-    emitFiles() {
+    public emitFiles() {
         const file = this.inputElement.files[0];
         this._onChange(file);
     }
 
     @HostListener('click')
-    onClick() {
+    public onClick() {
         this._fileDialogIsOpen = true;
     }
 
     @HostListener('keydown', ['$event'])
-    onKeydown(ev: KeyboardEvent) {
+    public onKeydown(ev: KeyboardEvent) {
         if (ev.code === 'Tab' && document.activeElement === this.inputElement) {
             this._formFieldService.markAsTouched();
         }
     }
 
     @HostListener('focus')
-    onFocus() {
+    public onFocus() {
         this._formFieldService.updateOverlayText({ isFocused: true });
 
         // this is a workaround to trigger mark as touched on upload dialoge close.
@@ -53,12 +53,12 @@ export class PuibeFileInputDirective implements OnInit, ControlValueAccessor {
     }
 
     @HostListener('blur')
-    onBlur() {
+    public onBlur() {
         this._formFieldService.updateOverlayText({ isFocused: false });
     }
 
     @Input()
-    placeholder?: string;
+    public placeholder?: string;
 
     private _fileDialogIsOpen = false;
     private _value: File | string | null = null;
@@ -75,7 +75,7 @@ export class PuibeFileInputDirective implements OnInit, ControlValueAccessor {
         this.inputElement = this._elementRef.nativeElement;
     }
 
-    writeValue(value: File | string | null): void {
+    public writeValue(value: File | string | null): void {
         this._value = value;
         this._formFieldService.updateOverlayText({ text: this._toOverlayText(value) });
         if (!value) {
@@ -83,17 +83,17 @@ export class PuibeFileInputDirective implements OnInit, ControlValueAccessor {
         }
     }
 
-    registerOnChange(fn: (file: File) => void): void {
+    public registerOnChange(fn: (file: File) => void): void {
         this._onChange = fn;
     }
 
-    registerOnTouched(_: () => void): void {}
+    public registerOnTouched(_: () => void): void {}
 
-    setDisabledState(isDisabled: boolean): void {
+    public setDisabledState(isDisabled: boolean): void {
         this._elementRef.nativeElement.disabled = isDisabled;
     }
 
-    ngOnInit() {
+    public ngOnInit() {
         // If no placeholder is set, it will use the default placeholder for file inputs
         if (!this.placeholder) {
             this.placeholder = this._translate.instant('Practices.Labels_No_File_Selected');
@@ -109,6 +109,7 @@ export class PuibeFileInputDirective implements OnInit, ControlValueAccessor {
         // The field always shows the file name or the placeholder, so the label cannot be displayed as a placeholder.
         // The form field can outlive this input (e.g. when switching to another input type), so release the label again.
         const releaseLabel = this._formFieldService.requireLabelAlwaysVisible();
+        // eslint-disable-next-line rxjs/no-ignored-subscription -- the destroy notifier completes when the directive is destroyed
         this._destroy$.subscribe(releaseLabel);
 
         // Hide native file input content to hide the default button and label

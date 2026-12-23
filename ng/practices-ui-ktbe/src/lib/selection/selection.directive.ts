@@ -8,67 +8,72 @@ import { PuibeSelectionMode } from './types';
     standalone: true,
 })
 export class PuibeSelectionDirective implements OnDestroy {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred type of the public selectedItem(s) getters and observables, see #161
     private _selectionSubject = new BehaviorSubject<any[]>([]);
     private _selectionModeSubject = new BehaviorSubject<PuibeSelectionMode>('single');
 
     @Input()
-    set selectedItem(val: any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
+    public set selectedItem(val: any) {
         this._selectionSubject.next(val instanceof Array ? val : [val]);
     }
 
-    get selectedItem() {
+    public get selectedItem() {
         return this._selectionSubject.value[0];
     }
 
     @Input()
-    set selectedItems(val: any[]) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
+    public set selectedItems(val: any[]) {
         this._selectionSubject.next(val instanceof Array ? val : val == null ? [] : [val]);
     }
 
-    get selectedItems() {
+    public get selectedItems() {
         return this._selectionSubject.value;
     }
 
-    readonly selectedItem$ = this._selectionSubject.pipe(map((s) => s[0]));
+    public readonly selectedItem$ = this._selectionSubject.pipe(map((s) => s[0]));
 
-    readonly selectedItems$ = this._selectionSubject.asObservable();
-
-    @Output()
-    readonly selectedItemChange = this.selectedItem$.pipe(skip(1));
+    public readonly selectedItems$ = this._selectionSubject.asObservable();
 
     @Output()
-    readonly selectedItemsChange = this.selectedItems$.pipe(skip(1));
+    public readonly selectedItemChange = this.selectedItem$.pipe(skip(1));
+
+    @Output()
+    public readonly selectedItemsChange = this.selectedItems$.pipe(skip(1));
 
     @Input()
-    set puibeSelectionMode(val: PuibeSelectionMode) {
+    public set puibeSelectionMode(val: PuibeSelectionMode) {
         this.selectionMode = val;
     }
 
     @Input()
-    set selectionMode(val: PuibeSelectionMode) {
+    public set selectionMode(val: PuibeSelectionMode) {
         this._selectionModeSubject.next(val);
     }
 
-    get selectionMode() {
+    public get selectionMode() {
         return this._selectionModeSubject.value;
     }
 
-    readonly selectionMode$ = this._selectionModeSubject.asObservable();
+    public readonly selectionMode$ = this._selectionModeSubject.asObservable();
 
     @Output()
-    selectionChange = new EventEmitter<any>();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: output type, see #161
+    public selectionChange = new EventEmitter<any>();
 
     @Output()
-    puibeSelectionChange = this.selectionChange;
+    public puibeSelectionChange = this.selectionChange;
 
     @Output()
-    selectAll = new EventEmitter<boolean>();
+    public selectAll = new EventEmitter<boolean>();
 
-    toggleAll(selected: boolean) {
+    public toggleAll(selected: boolean) {
         this.selectAll.emit(selected);
     }
 
-    toggle(item: any, requestSelect?: boolean) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: method signature, see #161
+    public toggle(item: any, requestSelect?: boolean) {
         switch (this.selectionMode) {
             case 'single': {
                 requestSelect = requestSelect == null ? this.selectedItem !== item : requestSelect;
@@ -98,7 +103,7 @@ export class PuibeSelectionDirective implements OnDestroy {
         }
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this._selectionSubject.complete();
         this._selectionModeSubject.complete();
     }
@@ -110,35 +115,38 @@ export class PuibeSelectionDirective implements OnDestroy {
     providers: [DestroyService],
 })
 export class PuibeSelectableDirective {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: the inferred type of the public selectable getter and observables, see #161
     private _selectableSubject = new BehaviorSubject<boolean | any>(false);
     @Input()
-    set puibeSelectable(val: boolean | any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
+    public set puibeSelectable(val: boolean | any) {
         this._selectableSubject.next(val);
     }
 
     @Input()
-    set selectable(val: boolean | any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: input type, see #161
+    public set selectable(val: boolean | any) {
         this._selectableSubject.next(val);
     }
 
-    get selectable() {
+    public get selectable() {
         return this._selectableSubject.value;
     }
 
-    readonly selectable$ = this._selectableSubject.pipe(takeUntil(this._destroy$));
+    public readonly selectable$ = this._selectableSubject.pipe(takeUntil(this._destroy$));
 
     // Fallback used when no model is assigned to the `selectable` binding
     private _fallbackModel = {};
 
-    readonly selected$ = this._selection.selectedItems$.pipe(
+    public readonly selected$ = this._selection.selectedItems$.pipe(
         map((items) => this.selectable && items.includes(this.selectableModel)),
         distinctUntilChanged(),
         takeUntil(this._destroy$)
     );
 
-    readonly selectionMode$ = this._selection.selectionMode$.pipe(takeUntil(this._destroy$));
+    public readonly selectionMode$ = this._selection.selectionMode$.pipe(takeUntil(this._destroy$));
 
-    get selectionMode() {
+    public get selectionMode() {
         return this._selection.selectionMode;
     }
 
@@ -151,11 +159,11 @@ export class PuibeSelectableDirective {
         });
     }
 
-    toggle(select?: boolean) {
+    public toggle(select?: boolean) {
         this._selection.toggle(this.selectableModel, select);
     }
 
-    get selectableModel() {
+    public get selectableModel() {
         return this.selectable === true ? this._fallbackModel : this.selectable;
     }
 }

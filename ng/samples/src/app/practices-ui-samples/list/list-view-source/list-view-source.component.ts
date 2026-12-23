@@ -1,4 +1,5 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { createListViewSource, IListViewSource, OrderDirection, StatusService } from '@nexplore/practices-ui';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -12,28 +13,32 @@ import { listEndpointMock } from '../endpointMock';
     standalone: false,
 })
 export class ListViewSourceComponent implements OnDestroy {
-    lastRequestedApiUrl: string;
-    listViewSource: IListViewSource<string>;
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private statusService = inject(StatusService);
+
+    public lastRequestedApiUrl: string;
+    public listViewSource: IListViewSource<string>;
 
     private destroy$ = new Subject<void>();
 
-    constructor(private statusService: StatusService) {
+    constructor() {
         this.listViewSource = this.statusService.registerListViewSource(
             createListViewSource(listEndpointMock, { take: 30 })
         );
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this.destroy$.next();
     }
 
-    attach() {
+    public attach() {
         this.listViewSource.pageData$
             .pipe(takeUntil(this.destroy$))
             .subscribe((data) => (this.lastRequestedApiUrl = data[0]));
     }
 
-    toggleSort() {
+    public toggleSort() {
         let { orderings } = this.listViewSource.getQueryParams();
         if (orderings.length) {
             if (orderings[0].direction === OrderDirection.Asc) {
@@ -48,24 +53,27 @@ export class ListViewSourceComponent implements OnDestroy {
         this.listViewSource.sort(orderings);
     }
 
-    page() {
+    public page() {
         const { skip, take } = this.listViewSource.getQueryParams();
         this.listViewSource.page(skip + take, take);
     }
 
-    fetchAll() {
-        this.listViewSource.fetchAllData().subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
+    public fetchAll() {
+        this.listViewSource
+            .fetchAllData()
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
     }
 
-    refresh() {
+    public refresh() {
         this.listViewSource.refresh();
     }
 
-    reset() {
+    public reset() {
         this.listViewSource.reset();
     }
 
-    update() {
+    public update() {
         this.listViewSource.update({
             skip: 30,
             take: 45,

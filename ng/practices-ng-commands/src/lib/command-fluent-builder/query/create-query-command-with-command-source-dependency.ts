@@ -19,6 +19,7 @@ import { createQueryCommand } from './command-query-util';
  * @param handler The handler function that will be called when the command is triggered.
  * @param options Options for the command.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: default of a type parameter, see #161
 export function createQueryCommandWithCommandSourceDependency<TArgs, TResult, TSourceArgs = any>(
     sourceCommand: Command<TSourceArgs, TArgs>,
     handler: CommandAsyncHandlerArg<TArgs, TResult>,

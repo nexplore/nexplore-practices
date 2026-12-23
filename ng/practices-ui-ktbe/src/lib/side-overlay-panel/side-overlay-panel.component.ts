@@ -35,7 +35,7 @@ export class PuibeSideOverlayPanelComponent {
 
     // Converting the output to new output-syntax will result in NG0953 runtime error (https://github.com/angular/angular/issues/60110)
     @Output()
-    closed = new EventEmitter<void>();
+    public closed = new EventEmitter<void>();
 
     protected portal: Portal<unknown>;
 

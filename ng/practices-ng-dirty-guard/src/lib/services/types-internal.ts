@@ -11,7 +11,7 @@ export class DirtyGuardConfig implements PuiDirtyGuardConfig {
         this.evaluateDiscardChangesAsyncHandler = config.evaluateDiscardChangesAsyncHandler;
     }
 
-    evaluateDiscardChangesAsyncHandler: () => boolean | Observable<boolean> | Promise<boolean>;
+    public evaluateDiscardChangesAsyncHandler: () => boolean | Observable<boolean> | Promise<boolean>;
 }
 
 export interface DirtyGuardComponentState {

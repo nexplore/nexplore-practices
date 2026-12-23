@@ -11,19 +11,26 @@ function isStatusSuccessAndContainsMessageOrGenericCategory(s: StatusEventExt): 
     return !!(s.success && (typeof s.success === 'string' || s.statusCategory?.startsWith('action-')));
 }
 
-export function getLatestStatusEventsList$(aggregatedStatusMap$: Observable<StatusMap>, config: StatusHubConfig) {
+type StatusEventWithTimestamp = StatusEventExt & { timestamp: number };
+
+export function getLatestStatusEventsList$(
+    aggregatedStatusMap$: Observable<StatusMap>,
+    config: StatusHubConfig
+): Observable<StatusEventExt[]> {
     return aggregatedStatusMap$.pipe(
         map((statusMap) => {
             const now = performance.now();
             const events = Object.values(statusMap)
                 .filter(
-                    (s) =>
-                        (s.error || isStatusSuccessAndContainsMessageOrGenericCategory(s)) &&
-                        !s._hasBeenPushedAway &&
-                        s.timestamp &&
-                        ((s.error && s._isAlreadyVisible) || now - s.timestamp < config.messageEventTimeToLiveMs)
+                    (s): s is StatusEventWithTimestamp =>
+                        !!(
+                            (s.error || isStatusSuccessAndContainsMessageOrGenericCategory(s)) &&
+                            !s._hasBeenPushedAway &&
+                            s.timestamp &&
+                            ((s.error && s._isAlreadyVisible) || now - s.timestamp < config.messageEventTimeToLiveMs)
+                        )
                 )
-                .sort((a, b) => b.timestamp! - a.timestamp!); // Sort by timestamp
+                .sort((a, b) => b.timestamp - a.timestamp); // Sort by timestamp
 
             const pushedAway = events.slice(config.maxVisibleEventCount);
             pushedAway.forEach((s) => {
@@ -61,7 +68,7 @@ export function getLatestStatusEventsList$(aggregatedStatusMap$: Observable<Stat
             const refreshTimestampsForSuccessEvents = events
                 .filter((ev) => ev.autohide === true)
                 .map((ev) => {
-                    const age = performance.now() - ev.timestamp!;
+                    const age = performance.now() - ev.timestamp;
                     const timeUntilAutohide = config.messageEventTimeToLiveMs - age;
                     return timeUntilAutohide;
                 });
@@ -76,7 +83,7 @@ export function getLatestStatusEventsList$(aggregatedStatusMap$: Observable<Stat
                                 events.filter(
                                     (ev) =>
                                         !ev.autohide ||
-                                        performance.now() - ev.timestamp! < config.messageEventTimeToLiveMs
+                                        performance.now() - ev.timestamp < config.messageEventTimeToLiveMs
                                 )
                             )
                         )

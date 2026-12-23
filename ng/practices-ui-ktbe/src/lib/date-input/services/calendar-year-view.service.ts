@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class PuibeCalendarYearViewService {
-    readonly yearsPerColumn = 7;
-    readonly yearsPerRow = 5;
+    public readonly yearsPerColumn = 7;
+    public readonly yearsPerRow = 5;
 
-    get yearsPerView() {
+    public get yearsPerView() {
         return this.yearsPerColumn * this.yearsPerRow;
     }
 
@@ -25,7 +25,7 @@ export class PuibeCalendarYearViewService {
         return this.getStartDecade(year) + this.yearsPerView - 1;
     }
 
-    getYearRangeLabel(year: number) {
+    public getYearRangeLabel(year: number) {
         const startDecade = this.getStartDecade(year);
         const endDecade = this.getEndDecade(year);
         return `${startDecade} - ${endDecade}`;

@@ -61,7 +61,7 @@ describe('PuibeLabelDirective', () => {
     it('should treat a bare alwaysVisible attribute as true and "false" as false', () => {
         const fixture = TestBed.createComponent(TestAttributeHostComponent);
         fixture.detectChanges();
-        const [bare, disabled] = Array.from(fixture.nativeElement.querySelectorAll('label')) as HTMLLabelElement[];
+        const [bare, disabled] = Array.from<HTMLLabelElement>(fixture.nativeElement.querySelectorAll('label'));
 
         expect(bare.classList).toContain('opacity-100');
         expect(disabled.classList).toContain('opacity-0');

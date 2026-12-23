@@ -1,4 +1,5 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
     FilterableListViewSource,
     IFilterableListViewSource,
@@ -24,13 +25,17 @@ interface ISampleFilter {
     standalone: false,
 })
 export class FilterableListViewSourceComponent implements OnDestroy {
-    lastRequestedApiUrl: string;
-    listViewSource: IFilterableListViewSource<string, ISampleFilter>;
-    filter: ISampleFilter = { param1: undefined, param2: undefined, param3: false };
+    private readonly _destroyRef = inject(DestroyRef);
+
+    private statusService = inject(StatusService);
+
+    public lastRequestedApiUrl: string;
+    public listViewSource: IFilterableListViewSource<string, ISampleFilter>;
+    public filter: ISampleFilter = { param1: undefined, param2: undefined, param3: false };
 
     private destroy$ = new Subject<void>();
 
-    constructor(private statusService: StatusService) {
+    constructor() {
         this.listViewSource = this.statusService.registerFilterableListViewSource(
             new FilterableListViewSource(
                 (params: IQueryParamsWithFilter<ISampleFilter>) => {
@@ -49,17 +54,17 @@ export class FilterableListViewSourceComponent implements OnDestroy {
         );
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this.destroy$.next();
     }
 
-    attach() {
+    public attach() {
         this.listViewSource.pageData$
             .pipe(takeUntil(this.destroy$))
             .subscribe((data) => (this.lastRequestedApiUrl = data[0]));
     }
 
-    toggleSort() {
+    public toggleSort() {
         let { orderings } = this.listViewSource.getQueryParams();
         if (orderings.length) {
             if (orderings[0].direction === OrderDirection.Asc) {
@@ -74,25 +79,28 @@ export class FilterableListViewSourceComponent implements OnDestroy {
         this.listViewSource.sort(orderings);
     }
 
-    page() {
+    public page() {
         const { skip, take } = this.listViewSource.getQueryParams();
         this.listViewSource.page(skip + take, take);
     }
 
-    fetchAll() {
-        this.listViewSource.fetchAllData().subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
+    public fetchAll() {
+        this.listViewSource
+            .fetchAllData()
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe((listResult) => (this.lastRequestedApiUrl = listResult.data[0]));
     }
 
-    refresh() {
+    public refresh() {
         this.listViewSource.refresh();
     }
 
-    reset() {
+    public reset() {
         this.listViewSource.reset();
         this.filter = { param1: undefined, param2: undefined, param3: false };
     }
 
-    update() {
+    public update() {
         this.listViewSource.update({
             filter: this.filter,
             skip: 30,
@@ -101,11 +109,7 @@ export class FilterableListViewSourceComponent implements OnDestroy {
         });
     }
 
-    toggleCheckbox() {
-        this.filter.param3 = !this.filter.param3;
-    }
-
-    applyFilter() {
+    public applyFilter() {
         this.listViewSource.filter(this.filter);
     }
 }

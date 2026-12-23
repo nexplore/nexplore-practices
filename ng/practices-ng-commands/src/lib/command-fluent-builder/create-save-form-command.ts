@@ -26,7 +26,7 @@ export function createSaveFormCommand<TFormGroup extends FormGroup, TArgs = void
     return createCommandWithSignalsAndStatus(
         (args: TArgs, signal: AbortSignal) => {
             const formGroup = typeof formGroupOrGetter === 'function' ? formGroupOrGetter(args) : formGroupOrGetter;
-            const handlerFn = typeof handler === 'function' ? handler : (_: any, __: AbortSignal) => handler;
+            const handlerFn = typeof handler === 'function' ? handler : (_: TArgs, __: AbortSignal) => handler;
             return formStateService.runWithFormValidityCheck(formGroup, () => handlerFn(args, signal));
         },
         options,

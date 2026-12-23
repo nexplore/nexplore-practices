@@ -25,19 +25,19 @@ export class StatusHubService {
         filter: (ev) => !(ev.error instanceof DOMException && ev.error.name === 'AbortError'),
     };
 
-    get currentBusyOperations() {
+    public get currentBusyOperations() {
         return Object.values(this._aggregatedStatusMapSubject.value).filter((ev) => ev.busy);
     }
 
     /**
      * An observable of a list with the latest status events that have either an error or a success message
      **/
-    readonly latestStatusEvents$ = getLatestStatusEventsList$(this._aggregatedStatusMapSubject, this.config);
+    public readonly latestStatusEvents$ = getLatestStatusEventsList$(this._aggregatedStatusMapSubject, this.config);
 
     /**
      * An observable of an aggregated view of the latest status events
      **/
-    readonly aggregatedStatus$ = this._aggregatedStatusMapSubject.pipe(
+    public readonly aggregatedStatus$ = this._aggregatedStatusMapSubject.pipe(
         map((statusMap: StatusMap) => {
             const aggregatedStatus = this.createEmptyAggregatedStatusInfo();
             const now = performance.now();
@@ -115,16 +115,16 @@ export class StatusHubService {
     /** @deprecated
      * Use currentAggregatedStatus$ instead
      */
-    readonly status$ = this.aggregatedStatus$;
+    public readonly status$ = this.aggregatedStatus$;
 
     /** An observable representing the latest busy state */
-    readonly busy$ = this.aggregatedStatus$.pipe(
+    public readonly busy$ = this.aggregatedStatus$.pipe(
         map((s) => s.busy),
         shareReplay({ bufferSize: 1, refCount: true })
     );
 
     /** An observable representing the latest busy state **blocking** the user-interface */
-    readonly busyAndBlocking$ = this.aggregatedStatus$.pipe(
+    public readonly busyAndBlocking$ = this.aggregatedStatus$.pipe(
         map((s) => s.busy && s.blocking),
         shareReplay({ bufferSize: 1, refCount: true })
     );
@@ -135,7 +135,7 @@ export class StatusHubService {
      * @param config The config to use for this stream
      * @returns A stream of the latest status events with the given config
      */
-    getLatestStatusEventsWithConfig$(config: StatusHubConfig) {
+    public getLatestStatusEventsWithConfig$(config: StatusHubConfig) {
         return getLatestStatusEventsList$(this._aggregatedStatusMapSubject, config);
     }
 
@@ -146,7 +146,8 @@ export class StatusHubService {
      * @param progressOptions Additional options
      * @param initiator An object representing the original operation. An identifier will be attached to the object preventing multiple status messages of the same operation
      */
-    register(operation: Observable<StatusEvent>, progressOptions?: StatusProgressOptions, initiator?: any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: parameter type of a public method, see #161
+    public register(operation: Observable<StatusEvent>, progressOptions?: StatusProgressOptions, initiator?: any) {
         if (this._skipNewEventSubscriptions) {
             return Subscription.EMPTY;
         }
@@ -243,7 +244,7 @@ export class StatusHubService {
         this._skipNewEventSubscriptions = skip;
     }
 
-    private unwrapMessage(message: SuccessMessage | ErrorMessage | undefined, result: any): string | undefined {
+    private unwrapMessage(message: SuccessMessage | ErrorMessage | undefined, result: unknown): string | undefined {
         if (typeof message === 'function') {
             try {
                 return message(result);

@@ -24,17 +24,21 @@ export const extensions = {
 export type Extensions = typeof extensions;
 
 export type WithUsedExtensions<
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: constraint of an exported type, matches table view sources of every type, see #161
     TTableViewSource extends TableViewSource<any, any> & Partial<Extensions>,
     TExtensionKey extends string | number | symbol = keyof TTableViewSource,
 > = Omit<TTableViewSource, TExtensionKey>;
 
 export type ExtractFilterTypeFrom<TTableViewSource> =
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, matches table view sources of every data type, see #161
     TTableViewSource extends TableViewSource<any, infer TFilter> ? TFilter : never;
 
 export type ExtractDataTypeFrom<TTableViewSource> =
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, matches table view sources of every filter type, see #161
     TTableViewSource extends TableViewSource<infer TData, any> ? TData : never;
 
 export type ExtractResultTypeFrom<TTableViewSource> =
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: exported type, matches table view sources of every filter type, see #161
     TTableViewSource extends TableViewSource<infer TData, any> ? IListResult<TData> : never;
 
 export function createExtendableTableViewSource<TData, TFilter>(
@@ -62,8 +66,8 @@ export function createExtendableTableViewSource<TData, TFilter>(
     );
 
     Object.entries(extensions).forEach(([key, extension]) => {
-        (tableViewSource as any)[key] = extension.bind(tableViewSource);
+        Object.assign(tableViewSource, { [key]: extension.bind(tableViewSource) });
     });
 
-    return enhanceListViewSource(tableViewSource) as any;
+    return enhanceListViewSource(tableViewSource) as TableViewSourceWithSignals<TData, TFilter> & Extensions;
 }

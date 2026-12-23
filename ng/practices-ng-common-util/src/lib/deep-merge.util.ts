@@ -1,4 +1,4 @@
-function mergeRecursive(obj: any, newObj: any, visited: any[] = []): any {
+function mergeRecursive(obj: Record<string, unknown>, newObj: object, visited: unknown[] = []): void {
     if (!obj || !newObj) {
         return;
     }
@@ -8,12 +8,12 @@ function mergeRecursive(obj: any, newObj: any, visited: any[] = []): any {
     }
 
     visited.push(newObj);
-    Object.entries(newObj).forEach(([key, value]) => {
+    Object.entries(newObj).forEach(([key, value]: [string, unknown]) => {
         if (typeof value === 'object' && value !== null) {
             if (!obj[key]) {
                 obj[key] = value;
             } else {
-                mergeRecursive(obj[key], value, visited);
+                mergeRecursive(obj[key] as Record<string, unknown>, value, visited);
             }
         } else if (value !== undefined) {
             obj[key] = value;
@@ -22,14 +22,16 @@ function mergeRecursive(obj: any, newObj: any, visited: any[] = []): any {
 }
 
 type DeepPartial<T> =
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: part of the signature of deepMerge; an interface is not assignable to Record<string, unknown>, see #161
     T extends Record<string, any>
         ? {
               [P in keyof T]?: DeepPartial<T[P]>;
           }
         : T;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- public API: an interface is not assignable to Record<string, unknown>, see #161
 export function deepMerge<T extends Record<string, any>>(options?: T, newOptions?: DeepPartial<T>): T {
-    const merged: any = {
+    const merged: Record<string, unknown> = {
         ...options,
     };
 
@@ -37,5 +39,5 @@ export function deepMerge<T extends Record<string, any>>(options?: T, newOptions
         mergeRecursive(merged, newOptions);
     }
 
-    return merged;
+    return merged as T;
 }
