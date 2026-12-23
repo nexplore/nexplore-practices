@@ -125,6 +125,7 @@ export class PuibeInputDirective implements OnInit {
         minHeight: { applied: '', previous: '' },
         maxHeight: { applied: '', previous: '' },
     };
+    private _autosizeClassesApplied = false;
 
     constructor(
         private _elementRef: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
@@ -136,7 +137,12 @@ export class PuibeInputDirective implements OnInit {
         // even without autosize.
         effect(() => {
             const { minHeight, maxHeight } = this._rowLimits();
-            setHostClassNames({ [autosizeClassNames]: this._autosize() }, this._elementRef);
+            const autosize = this._autosize();
+            // Remove the classes only if the directive added them: a consumer may use them without puibeAutosize.
+            if (autosize || this._autosizeClassesApplied) {
+                setHostClassNames({ [autosizeClassNames]: autosize }, this._elementRef);
+                this._autosizeClassesApplied = autosize;
+            }
             this._setHeightLimit('minHeight', minHeight);
             this._setHeightLimit('maxHeight', maxHeight);
         });

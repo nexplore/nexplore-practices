@@ -97,6 +97,17 @@ class TestInputHostComponent {
     control = new FormControl('');
 }
 
+/** A textarea that sizes itself with the Tailwind class, without puibeAutosize. */
+@Component({
+    standalone: true,
+    imports: [PuibeInputDirective, ReactiveFormsModule],
+    providers: [FormFieldService, DecimalPipe],
+    template: `<textarea puibeInput class="field-sizing-content resize-none" [formControl]="control"></textarea>`,
+})
+class TestOwnFieldSizingHostComponent {
+    control = new FormControl('');
+}
+
 /** A textarea with the attributes of another autosize directive, e.g. ngx-autosize. */
 @Component({
     standalone: true,
@@ -250,6 +261,15 @@ describe('PuibeInputDirective autosize', () => {
         await render(fixture);
 
         expect(textarea.style.maxHeight).toBe('200px');
+    });
+
+    it('should keep the field-sizing class of a consumer that does not use puibeAutosize', async () => {
+        const fixture = TestBed.createComponent(TestOwnFieldSizingHostComponent);
+        await render(fixture);
+        const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+
+        expect(textarea.classList).toContain(AUTOSIZE_CLASS);
+        expect(textarea.classList).toContain('resize-none');
     });
 
     it('should not react to a plain autosize attribute, e.g. of another autosize directive', async () => {
