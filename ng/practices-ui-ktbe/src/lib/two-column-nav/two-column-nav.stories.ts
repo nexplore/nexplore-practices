@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { PuibeTwoColumnNavComponent } from './two-column-nav.component';
@@ -19,7 +18,7 @@ const meta: Meta = {
     },
     decorators: [
         moduleMetadata({
-            imports: [PuibeTwoColumnNavComponent, BrowserAnimationsModule],
+            imports: [PuibeTwoColumnNavComponent],
         }),
     ],
     render: (args) => ({

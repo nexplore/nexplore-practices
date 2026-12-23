@@ -3,7 +3,7 @@ import { applicationConfig, componentWrapperDecorator, moduleMetadata } from '@s
 import { CommonModule } from '@angular/common';
 import { Injectable } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { providePractices } from '@nexplore/practices-ui';
 import {
     MissingTranslationHandler,
@@ -39,10 +39,11 @@ export class PuibeSBMissingTranslationHandler implements MissingTranslationHandl
 
 export const decorators: Decorator[] = [
     moduleMetadata({
-        imports: [StorybookWrapperComponent, BrowserAnimationsModule, CommonModule, FormsModule, ReactiveFormsModule],
+        imports: [StorybookWrapperComponent, CommonModule, FormsModule, ReactiveFormsModule],
     }),
     applicationConfig({
         providers: [
+            provideAnimationsAsync(),
             provideTranslateService({
                 missingTranslationHandler: provideMissingTranslationHandler(PuibeSBMissingTranslationHandler),
             }),

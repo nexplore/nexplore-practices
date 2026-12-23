@@ -1,5 +1,5 @@
 import type { StorybookConfig } from '@storybook/angular';
-import mainRoot from '../../.storybook/main';
+import mainRoot from '../../.storybook/main.ts';
 
 const config: StorybookConfig = {
     ...mainRoot,

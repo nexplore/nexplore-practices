@@ -1,4 +1,3 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { PracticesKtbeTableComponentsModule } from '../../index';
@@ -26,7 +25,6 @@ const meta: Meta<Args> = {
                 PuibeIconGoNextComponent,
                 PuibeIconSearchComponent,
                 PuibeIconHomeComponent,
-                BrowserAnimationsModule,
                 PracticesKtbeTableComponentsModule,
             ],
         }),

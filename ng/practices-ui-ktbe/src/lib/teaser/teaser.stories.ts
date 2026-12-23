@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { PuibeTeaserComponent } from './teaser.component';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 
 type Args = {
@@ -20,7 +19,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [PuibeTeaserComponent, BrowserAnimationsModule, RouterTestingModule],
+            imports: [PuibeTeaserComponent, RouterTestingModule],
         }),
     ],
     render: (args) => ({

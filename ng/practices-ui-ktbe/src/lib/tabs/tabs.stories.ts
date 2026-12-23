@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import type { PuibeTabSelectionItem } from './tabs.component';
 import { PuibeTabsComponent } from './tabs.component';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 
@@ -18,7 +17,7 @@ const meta: Meta<Args> = {
     argTypes: {},
     decorators: [
         moduleMetadata({
-            imports: [PuibeTabsComponent, BrowserAnimationsModule, RouterTestingModule, NgSelectModule],
+            imports: [PuibeTabsComponent, RouterTestingModule, NgSelectModule],
         }),
     ],
     render: (args) => ({
