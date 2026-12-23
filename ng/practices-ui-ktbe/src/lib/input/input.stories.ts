@@ -372,6 +372,19 @@ export const AutosizeTextareaWithMinAndMaxRows: Story = {
     },
 };
 
+// More lines than maxRows: the textarea stops at three rows plus padding and scrolls. As in any scrolling textarea, the
+// next line shows in the bottom padding.
+export const AutosizeTextareaAboveMaxRows: Story = {
+    name: 'Textarea - autosize above maxRows',
+    args: {
+        labelText: 'Text-Area mit Autosize (maxRows 3)',
+        value: 'Zeile 1\nZeile 2\nZeile 3\nZeile 4\nZeile 5\nZeile 6',
+        inputType: 'textarea',
+        autosize: true,
+        maxRows: 3,
+    },
+};
+
 export const ReadonlyAutosizeTextarea: Story = {
     name: 'Textarea - autosize readonly',
     args: {
