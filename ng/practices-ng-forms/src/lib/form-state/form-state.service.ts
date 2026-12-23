@@ -41,7 +41,7 @@ export class PuiFormStateService {
     /**
      * Disable the dirty guard.
      */
-    disableDirtyGuard(disabled: boolean): void {
+    public disableDirtyGuard(disabled: boolean): void {
         log('app', 'disableDirtyGuard', disabled);
         this._globalRouteGuardService.disabled = disabled;
     }
@@ -50,7 +50,7 @@ export class PuiFormStateService {
      * Run a function without the dirty guard enabled.
      * Use this when you need to navigate away from a page without the dirty guard being triggered.
      */
-    runWithoutDirtyGuard<T>(fn: () => T): T {
+    public runWithoutDirtyGuard<T>(fn: () => T): T {
         const previouslyDisabled = this._globalRouteGuardService.disabled;
         this.disableDirtyGuard(true);
         log('app', 'runWithoutDirtyGuard', { previouslyDisabled });
@@ -81,7 +81,7 @@ export class PuiFormStateService {
      * @param fn The function to call if the form state is valid.
      * @param options Options for the validity check.
      */
-    runWithFormValidityCheck = async <T>(
+    public runWithFormValidityCheck = async <T>(
         formState: IFormState,
         fn: () => MaybeAsync<T>,
         options?: ValidityCheckOptions
@@ -105,7 +105,7 @@ export class PuiFormStateService {
      *
      * Normally you would use `runWithFormValidityCheck` instead of this function.
      */
-    checkFormValidityAndDisableDirtyGuard = (formState: IFormState, options?: ValidityCheckOptions): boolean => {
+    public checkFormValidityAndDisableDirtyGuard = (formState: IFormState, options?: ValidityCheckOptions): boolean => {
         trace('FormStateService', 'onBeforeSave', { formState });
         this._isLocked = true;
         const valid = this._getIsFormStateValid(formState);
@@ -140,7 +140,7 @@ export class PuiFormStateService {
      *
      * Normally you would use `runWithFormValidityCheck` instead of this function.
      */
-    reenableDirtyGuard = (): void => {
+    public reenableDirtyGuard = (): void => {
         trace('FormStateService', 'onAfterSave');
         this._isLocked = false;
         this.disableDirtyGuard(false);

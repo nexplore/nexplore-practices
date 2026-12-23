@@ -26,7 +26,7 @@ import { LegacyCommandsComponent } from './legacy-commands/commands.component';
     ],
 })
 export class ButtonsComponent {
-    options1: DropdownMenuOption[] = [
+    public options1: DropdownMenuOption[] = [
         {
             labelContent: 'Hin zu den Form Elements',
             routerLink: '/form-elements',
@@ -41,7 +41,7 @@ export class ButtonsComponent {
         },
     ];
 
-    options2: DropdownMenuOption[] = [
+    public options2: DropdownMenuOption[] = [
         {
             labelContent: 'Login via AD',
             onClickHandler: () => console.log('Login via AD clicked'),
@@ -56,7 +56,7 @@ export class ButtonsComponent {
         },
     ];
 
-    options3: DropdownMenuOption[] = [
+    public options3: DropdownMenuOption[] = [
         {
             labelContent: 'Langer langer Text der Platz braucht',
             onClickHandler: () => console.log('Option 1 clicked'),
@@ -71,15 +71,15 @@ export class ButtonsComponent {
         },
     ];
 
-    menuOpenHandler(): void {
+    public menuOpenHandler(): void {
         console.log('Dropdown-Menü geöffnet');
     }
 
-    menuCloseHandler(): void {
+    public menuCloseHandler(): void {
         console.log('Dropdown-Menü geschlossen');
     }
 
-    customDropdownOptionHandler(): void {
+    public customDropdownOptionHandler(): void {
         console.log('Very custom dropdown option clicked');
     }
 }

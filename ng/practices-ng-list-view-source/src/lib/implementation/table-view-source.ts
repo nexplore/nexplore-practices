@@ -65,13 +65,13 @@ export class TableViewSource<TData, TFilter = TData>
     extends FilterableListViewSource<TData, TFilter>
     implements TableViewSourceConfig<TData>
 {
-    columnTranslationPrefix?: string;
-    transformFieldForOrdering?: (field: string) => string;
+    public columnTranslationPrefix?: string;
+    public transformFieldForOrdering?: (field: string) => string;
 
     private _columnsArraySubject = new BehaviorSubject<TableColumnItem<TData>[] | null>(null);
     private _columnsMap: TableColumnDefinitions<TData> | null = null;
 
-    set columns(val: TableColumnDefinitions<Partial<TData>> | Array<keyof TData> | TableColumnItem<TData>[]) {
+    public set columns(val: TableColumnDefinitions<Partial<TData>> | Array<keyof TData> | TableColumnItem<TData>[]) {
         if (val instanceof Array) {
             val = val.map((item) =>
                 typeof item === 'object' ? item : { fieldName: item }
@@ -99,15 +99,15 @@ export class TableViewSource<TData, TFilter = TData>
         }
     }
 
-    get columns(): TableColumnDefinitions<TData> {
+    public get columns(): TableColumnDefinitions<TData> {
         return this._columnsMap!;
     }
 
-    get columnsArray(): Array<TableColumnItem<TData>> {
+    public get columnsArray(): Array<TableColumnItem<TData>> {
         return this._columnsArraySubject.value!;
     }
 
-    readonly columnsArray$ = this._columnsArraySubject.asObservable().pipe(filter((d) => d != null));
+    public readonly columnsArray$ = this._columnsArraySubject.asObservable().pipe(filter((d) => d != null));
 
     constructor(
         config: Omit<TableViewSourceConfig<TData>, 'columns'> & {
@@ -128,11 +128,11 @@ export class TableViewSource<TData, TFilter = TData>
         );
     }
 
-    override getQueryParams(): IQueryParamsWithFilter<TFilter> {
+    public override getQueryParams(): IQueryParamsWithFilter<TFilter> {
         return this._getParamsWithOrdering(super.getQueryParams(), this.columnsArray);
     }
 
-    upsertColumn(field: TableColumnItem<TData>) {
+    public upsertColumn(field: TableColumnItem<TData>) {
         this._columnsArraySubject.next(upsertTableColumn(this.columnsArray, field));
 
         if (field.fieldName) {
@@ -142,7 +142,7 @@ export class TableViewSource<TData, TFilter = TData>
         return field;
     }
 
-    patchColumn(field: TableColumnItem<TData> | string, partialUpdate: Partial<TableColumnItem<TData>>) {
+    public patchColumn(field: TableColumnItem<TData> | string, partialUpdate: Partial<TableColumnItem<TData>>) {
         const { updatedArray, updatedField } = patchTableColumn(this.columnsArray, field, partialUpdate);
 
         const fieldName = typeof field === 'string' ? field : field.fieldName;
@@ -154,7 +154,7 @@ export class TableViewSource<TData, TFilter = TData>
         return updatedField;
     }
 
-    override update(params: Partial<IQueryParamsWithFilter<TFilter>>): void {
+    public override update(params: Partial<IQueryParamsWithFilter<TFilter>>): void {
         super.update(params);
 
         // If orderings were updated, we need to patch the columns accordingly

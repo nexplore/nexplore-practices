@@ -42,7 +42,7 @@ export class PuibeMigratingClickCommandHostDirective<
     private readonly _legacyClickCommandDirective = inject(PuibeLegacyClickCommandDirective);
 
     @Input()
-    set clickCommand(v: TCommandInput | undefined | null) {
+    public set clickCommand(v: TCommandInput | undefined | null) {
         if (v instanceof LegacyCommandBase) {
             this._legacyClickCommandDirective.command = v;
         } else {
@@ -51,13 +51,13 @@ export class PuibeMigratingClickCommandHostDirective<
     }
 
     @Input()
-    set commandArgs(v: NoInfer<TArgs> | undefined | null) {
+    public set commandArgs(v: NoInfer<TArgs> | undefined | null) {
         this._legacyClickCommandDirective.commandArgs = v;
         this._modernClickCommandDirective.commandArgsSignal.set(v);
     }
 
     @Input()
-    set commandOptions(v: CombinedCommandOptions<NoInfer<TCommandInput>> | undefined | null) {
+    public set commandOptions(v: CombinedCommandOptions<NoInfer<TCommandInput>> | undefined | null) {
         this._legacyClickCommandDirective.commandOptions = v;
 
         const modernOptions = v as CommandOptions<TArgs>;

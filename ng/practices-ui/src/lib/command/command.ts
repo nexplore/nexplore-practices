@@ -27,48 +27,48 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
     private _canExecute = true;
 
     /** Observable with the results of the handler function */
-    readonly result$ = this._resultSubject.asObservable();
+    public readonly result$ = this._resultSubject.asObservable();
 
     /** Observable emitting whenever the handler is triggered*/
-    readonly triggered$ = this._triggeredSubject.asObservable();
+    public readonly triggered$ = this._triggeredSubject.asObservable();
 
     /** Observable emitting whenever the handler source observable completes or exits with error */
-    readonly completed$ = this._completedSubject.asObservable();
+    public readonly completed$ = this._completedSubject.asObservable();
 
     /** Observable of the current and future busy state */
-    readonly busy$ = this._busySubject.asObservable();
+    public readonly busy$ = this._busySubject.asObservable();
 
     /** Observable emitting whenever the handler throws an error */
-    readonly error$ = this._errorSubject.asObservable();
+    public readonly error$ = this._errorSubject.asObservable();
 
     /** Observable of the current and future canExecute state that was provided
      *
      * @deprecated CanExecute is no longer recommended, as it is considered not a good practice to disable buttons based on the state of the command.
      **/
-    readonly canExecute$ = defer(() => this.options?.canExecute$ ?? of(true)).pipe(
+    public readonly canExecute$ = defer(() => this.options?.canExecute$ ?? of(true)).pipe(
         tap((canExecute) => {
             this._canExecute = canExecute;
         }),
         shareReplay({ bufferSize: 1, refCount: true })
     );
 
-    get busy() {
+    public get busy() {
         return this._busySubject.value;
     }
 
-    get canExecute() {
+    public get canExecute() {
         return this._canExecute;
     }
 
     constructor(
         private _handler: LegacyCommandAsyncHandlerArg<TArgs, TResult>,
-        readonly options?: LegacyCommandOptions<TArgs>
+        public readonly options?: LegacyCommandOptions<TArgs>
     ) {
         super();
     }
 
     /** Triggers the command, returning `true` if it was successfully triggered, and `false` if the command was already running or `canExecute` was `false`. */
-    readonly trigger = (args?: TArgs, overrideOptions?: LegacyCommandTriggerOptions<TArgs>) => {
+    public readonly trigger = (args?: TArgs, overrideOptions?: LegacyCommandTriggerOptions<TArgs>) => {
         this._ensureCanExecuteWasEvaluated();
 
         if (this.canExecute === false || this.busy) {
@@ -136,7 +136,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
         }
     };
 
-    cancel = () => {
+    public cancel = () => {
         if (this._subscription) {
             this._subscription.unsubscribe();
             this._subscription = undefined;
@@ -210,7 +210,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
      * @param options Optional options for the command
      * @returns a new command
      */
-    static create<TArgs = void, TResult = void>(
+    public static create<TArgs = void, TResult = void>(
         handler: LegacyCommandAsyncHandlerArg<TArgs, TResult>,
         options?: LegacyCommandOptions<TArgs>
     ) {
@@ -234,7 +234,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
      * @param defaultOptions The default options to apply when the inner command has not specified them
      * @returns a new command or the provided command if it was already a command and no `defaultOptions` were provided
      */
-    static from<TArgs = void, TResult = void>(
+    public static from<TArgs = void, TResult = void>(
         commandOrHandler:
             | CombinedCommandInput<TArgs, TResult>
             | AbstractCommand<TArgs, TResult>
@@ -272,7 +272,7 @@ export class LegacyCommand<TArgs = void, TResult = unknown> extends LegacyComman
      * @param defaultOptions the default options to apply when the inner command has not specified them
      * @returns a new command that wraps the inner command
      */
-    static withDefaultOptions<TArgs = void, TResult = void>(
+    public static withDefaultOptions<TArgs = void, TResult = void>(
         innerCommand: LegacyCommandBase<TArgs, TResult>,
         defaultOptions: LegacyCommandOptions<TArgs>
     ) {

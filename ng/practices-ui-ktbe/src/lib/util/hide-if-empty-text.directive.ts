@@ -15,7 +15,7 @@ export class PuibeHideIfEmptyTextDirective {
     private readonly _elementRef = inject(ElementRef<HTMLElement>);
 
     @Output()
-    emptyTextChange = new EventEmitter<boolean>();
+    public emptyTextChange = new EventEmitter<boolean>();
 
     constructor(destroyRef: DestroyRef) {
         const element = this._elementRef.nativeElement;

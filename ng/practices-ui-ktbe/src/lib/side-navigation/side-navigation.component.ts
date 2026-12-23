@@ -92,37 +92,37 @@ type NavPane = { route: PuibeMetaRouteExt; parents: PuibeMetaRoute[]; comparable
     providers: [DestroyService],
 })
 export class PuibeSideNavigationComponent implements OnChanges {
-    get className() {
+    public get className() {
         return `${className} ${
             !this.noOverlay ? 'fixed top-0 bottom-0 left-0 overflow-x-auto w-screen h-screen z-50' : 'h-full'
         } ${this.open ? 'opacity-100' : 'w-0! opacity-0 hidden'}`;
     }
 
     private _openSubject = new BehaviorSubject<boolean>(false);
-    readonly open$ = this._openSubject.asObservable();
+    public readonly open$ = this._openSubject.asObservable();
 
-    @Input() set open(v: boolean) {
+    @Input() public set open(v: boolean) {
         this._openSubject.next(v);
     }
 
-    get open() {
+    public get open() {
         return this._openSubject.value;
     }
 
-    @Input() itemAfterTemplate: TemplateRef<unknown>;
+    @Input() public itemAfterTemplate: TemplateRef<unknown>;
 
-    @Input() sidemenuFooterTemplate: TemplateRef<unknown>;
+    @Input() public sidemenuFooterTemplate: TemplateRef<unknown>;
 
-    @Output() openChange = new EventEmitter<boolean>();
+    @Output() public openChange = new EventEmitter<boolean>();
 
-    @Output() itemClick = new EventEmitter<PuibeMetaRoute>();
+    @Output() public itemClick = new EventEmitter<PuibeMetaRoute>();
 
-    @Input() noOverlay: boolean;
+    @Input() public noOverlay: boolean;
 
-    @Input() noHeader: boolean;
+    @Input() public noHeader: boolean;
 
     private _useRouterConfig: boolean | PuibeMetaRoute[];
-    @Input() set useRouterConfig(v: boolean | PuibeMetaRoute[]) {
+    @Input() public set useRouterConfig(v: boolean | PuibeMetaRoute[]) {
         this._useRouterConfig = v;
         if (Array.isArray(v)) {
             this._routesSubject.next(v);
@@ -130,50 +130,51 @@ export class PuibeSideNavigationComponent implements OnChanges {
             this._routesSubject.next(v ? this._router?.config : []);
         }
     }
-    get useRouterConfig() {
+    public get useRouterConfig() {
         return this._useRouterConfig;
     }
 
-    @Input() initialExpandedRoute: PuibeMetaRoute | string | string[];
+    @Input() public initialExpandedRoute: PuibeMetaRoute | string | string[];
 
     /** Allows to customize the function, that is used to compare equality amongst route objects*/
-    @Input() routeComparableFn: (route: PuibeMetaRoute<unknown>) => any;
+    @Input() public routeComparableFn: (route: PuibeMetaRoute<unknown>) => any;
 
     /** Allows to customize when an item should be marked active */
-    @Input() isRouteActiveFn: (route: PuibeMetaRoute<unknown>, url: string) => boolean | null;
+    @Input() public isRouteActiveFn: (route: PuibeMetaRoute<unknown>, url: string) => boolean | null;
 
-    @ViewChildren(PuibeSideNavigationPaneComponent) sidePaneComponents: QueryList<PuibeSideNavigationPaneComponent>;
+    @ViewChildren(PuibeSideNavigationPaneComponent)
+    public sidePaneComponents: QueryList<PuibeSideNavigationPaneComponent>;
 
-    @ViewChild('scrollContainer') scrollContainerRef: ElementRef<HTMLElement>;
+    @ViewChild('scrollContainer') public scrollContainerRef: ElementRef<HTMLElement>;
 
     private _expandedPathSubject = new BehaviorSubject<PuibeMetaRoute[]>(null);
-    set expandedPath(v: PuibeMetaRoute[]) {
+    public set expandedPath(v: PuibeMetaRoute[]) {
         this._expandedPathSubject.next(v);
     }
-    get expandedPath() {
+    public get expandedPath() {
         return this._expandedPathSubject.value;
     }
 
     private _currentlyVisiblePaneRouteSubject = new BehaviorSubject<PuibeMetaRoute>(null);
-    set currentlyVisiblePaneRoute(v: PuibeMetaRoute) {
+    public set currentlyVisiblePaneRoute(v: PuibeMetaRoute) {
         this._currentlyVisiblePaneRouteSubject.next(v);
     }
-    get currentlyVisiblePaneRoute() {
+    public get currentlyVisiblePaneRoute() {
         return this._currentlyVisiblePaneRouteSubject.value;
     }
 
     private _routesSubject = new BehaviorSubject<PuibeMetaRoutes>([]);
-    get routes() {
+    public get routes() {
         return this._routesSubject.value;
     }
 
-    readonly isMobileBreakpoint$ = this._breakpointObserver.observe(PUIBE_BREAKPOINT_MAX_W_LG).pipe(
+    public readonly isMobileBreakpoint$ = this._breakpointObserver.observe(PUIBE_BREAKPOINT_MAX_W_LG).pipe(
         map((state) => {
             return state.matches;
         })
     );
 
-    readonly openedSidePanes$: Observable<NavPane[]> = combineLatest([
+    public readonly openedSidePanes$: Observable<NavPane[]> = combineLatest([
         this._routesSubject,
         this._expandedPathSubject,
         this._openSubject,
@@ -188,7 +189,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
         shareReplay({ refCount: true, bufferSize: 1 })
     );
 
-    readonly activeSidePane$ = combineLatest([
+    public readonly activeSidePane$ = combineLatest([
         this.openedSidePanes$,
         this._expandedPathSubject,
         this._currentlyVisiblePaneRouteSubject,
@@ -200,7 +201,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
     );
 
     constructor(
-        @Optional() readonly title: TitleService,
+        @Optional() public readonly title: TitleService,
         @Optional() private _router: Router,
         @Optional() private _activatedRoute: ActivatedRoute,
         @Optional() private _shellService: PuibeShellService,
@@ -268,9 +269,9 @@ export class PuibeSideNavigationComponent implements OnChanges {
         return this._routerUtilService.getRoutesForUrl(url, this.routes);
     }
 
-    readonly trackyByFn = (_: number, item: NavPane) => this._routeToComparable(item.route);
+    public readonly trackyByFn = (_: number, item: NavPane) => this._routeToComparable(item.route);
 
-    ngOnChanges(_changes: SimpleChanges): void {
+    public ngOnChanges(_changes: SimpleChanges): void {
         if (this.open && !this.noOverlay) {
             this._scrollToOpenedNavPane();
             document.body.style.overflow = 'hidden';
@@ -279,7 +280,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
         }
     }
 
-    canExpand(route: PuibeMetaRoute) {
+    public canExpand(route: PuibeMetaRoute) {
         if (route.children?.length > 1) {
             return true;
         } else if (route.children?.length === 1) {
@@ -289,7 +290,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
         }
     }
 
-    isExpanded(route: PuibeMetaRoute, parents: PuibeMetaRoute[], expandedPath?: PuibeMetaRoute[]) {
+    public isExpanded(route: PuibeMetaRoute, parents: PuibeMetaRoute[], expandedPath?: PuibeMetaRoute[]) {
         if (!this.canExpand(route)) {
             return false;
         }
@@ -321,7 +322,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
         );
     }
 
-    getActivePane(
+    public getActivePane(
         navPanes: NavPane[],
         state: { expandedPath: PuibeMetaRoute[]; currentlyVisiblePaneRoute: PuibeMetaRoute }
     ): NavPane {
@@ -366,7 +367,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
         return false;
     }
 
-    isActiveRoute(route: PuibeMetaRoute, parents: PuibeMetaRoute[]) {
+    public isActiveRoute(route: PuibeMetaRoute, parents: PuibeMetaRoute[]) {
         const routePath = this._getRouterLink([route, ...parents]).join('/');
 
         if (this.isRouteActiveFn) {
@@ -396,17 +397,17 @@ export class PuibeSideNavigationComponent implements OnChanges {
         return false;
     }
 
-    mergeParents(child: PuibeMetaRoute | PuibeMetaRoute[], parents: PuibeMetaRoute[]) {
+    public mergeParents(child: PuibeMetaRoute | PuibeMetaRoute[], parents: PuibeMetaRoute[]) {
         return [...parents, ...(Array.isArray(child) ? child : [child])];
     }
 
-    onOverlayClick() {
+    public onOverlayClick() {
         if (!this.noOverlay) {
             this.close();
         }
     }
 
-    async onItemClick(child: PuibeMetaRoute, ...parents: Array<PuibeMetaRoute | PuibeMetaRoute[]>) {
+    public async onItemClick(child: PuibeMetaRoute, ...parents: Array<PuibeMetaRoute | PuibeMetaRoute[]>) {
         if (this.canExpand(child)) {
             this.expandedPath = [...parents.flatMap((p) => (Array.isArray(p) ? p : [p])), child];
             await this._scrollToOpenedNavPane();
@@ -427,11 +428,11 @@ export class PuibeSideNavigationComponent implements OnChanges {
     }
 
     // TODO (15196): Future Improvement: Add further keyboard navigation like arrow left to go back. Regarding accessiblity https://www.w3.org/WAI/ARIA/apg/patterns/menubar/#examples
-    onEscape() {
+    public onEscape() {
         this.close();
     }
 
-    onBack(pane: NavPane) {
+    public onBack(pane: NavPane) {
         // Setup a subscription for the next update of the side panes
         this.openedSidePanes$.pipe(skip(1), take(1), observeOn(asyncScheduler)).subscribe(() => {
             const sidePaneEl = this.sidePaneComponents
@@ -455,13 +456,13 @@ export class PuibeSideNavigationComponent implements OnChanges {
         this.currentlyVisiblePaneRoute = this.expandedPath.slice(-1)[0];
     }
 
-    onOpenChange(open: boolean) {
+    public onOpenChange(open: boolean) {
         if (!open && !this.noOverlay) {
             this.close();
         }
     }
 
-    isSubPane(_route: PuibeMetaRoute, parents: PuibeMetaRoute[]) {
+    public isSubPane(_route: PuibeMetaRoute, parents: PuibeMetaRoute[]) {
         if (!parents?.length) {
             return false;
         }
@@ -469,7 +470,7 @@ export class PuibeSideNavigationComponent implements OnChanges {
         return true;
     }
 
-    isLastPaneRoute(route: PuibeMetaRoute) {
+    public isLastPaneRoute(route: PuibeMetaRoute) {
         if (!this.expandedPath?.length) {
             return true;
         }
@@ -479,13 +480,13 @@ export class PuibeSideNavigationComponent implements OnChanges {
         return (lastRoute?.path ?? '') === (route?.path ?? '');
     }
 
-    close() {
+    public close() {
         this.open = false;
         this.openChange.emit(false);
         this.expandedPath = undefined;
     }
 
-    getLocalizedTitle$(r: PuibeMetaRoute) {
+    public getLocalizedTitle$(r: PuibeMetaRoute) {
         if (this.title) {
             return this.title.getLocalizedTitleForRoute$(r);
         } else {

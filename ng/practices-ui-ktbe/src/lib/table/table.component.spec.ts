@@ -30,11 +30,11 @@ function render(template: string, columns: TableColumnItem<Row>[] | null) {
         template,
     })
     class HostComponent {
-        readonly columns = columns;
-        readonly viewSource = createViewSource(columns);
+        public readonly columns = columns;
+        public readonly viewSource = createViewSource(columns);
         /** For a view source bound later: `[tableViewSource]="viewSource$ | async"`, then `viewSource$.next(viewSource)`. */
-        readonly viewSource$ = new BehaviorSubject<TableViewSource<Row> | null>(null);
-        readonly noValue = undefined;
+        public readonly viewSource$ = new BehaviorSubject<TableViewSource<Row> | null>(null);
+        public readonly noValue = undefined;
     }
 
     TestBed.configureTestingModule({ providers: [provideTranslateService()] });

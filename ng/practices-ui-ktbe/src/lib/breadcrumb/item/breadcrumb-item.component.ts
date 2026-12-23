@@ -26,52 +26,53 @@ import { A11yModule } from '@angular/cdk/a11y';
     ],
 })
 export class PuibeBreadcrumbItemComponent {
-    readonly IconSize = IconSize;
+    public readonly IconSize = IconSize;
 
     @HostBinding('attr.role')
-    readonly role = 'listitem';
+    public readonly role = 'listitem';
 
     @HostBinding('class')
-    readonly className = 'flex gap-3 items-center group text-small  fill-dark-gray-50-solid ';
+    public readonly className = 'flex gap-3 items-center group text-small  fill-dark-gray-50-solid ';
 
-    readonly classNamesHomeIcon = 'mb-0.5 h-5 w-5 inline-flex items-center';
+    public readonly classNamesHomeIcon = 'mb-0.5 h-5 w-5 inline-flex items-center';
 
-    readonly classNamesAnchor = 'text-small gap-1 flex items-center no-underline hover:fill-black';
+    public readonly classNamesAnchor = 'text-small gap-1 flex items-center no-underline hover:fill-black';
 
-    readonly classNamesFallback = 'text-dark-gray-50-solid text-small flex items-center no-underline';
+    public readonly classNamesFallback = 'text-dark-gray-50-solid text-small flex items-center no-underline';
 
-    readonly classNamesActive = 'font-normal text-dark-gray-50-solid hover:cursor-text hover:text-dark-gray-50-solid';
-
-    @Input()
-    routerLink: string | any[];
+    public readonly classNamesActive =
+        'font-normal text-dark-gray-50-solid hover:cursor-text hover:text-dark-gray-50-solid';
 
     @Input()
-    routerConfig: PuibeMetaRoutes;
+    public routerLink: string | any[];
+
+    @Input()
+    public routerConfig: PuibeMetaRoutes;
 
     /** If true, then on click, will open the side-navigation instead of navigating to the link */
     @Input()
-    shouldOpenSideNav: boolean;
+    public shouldOpenSideNav: boolean;
 
     @Input()
-    active: boolean;
+    public active: boolean;
 
     @Input()
-    href: string;
+    public href: string;
 
     @Input()
-    target: string;
+    public target: string;
 
     @Input()
-    rel: string;
+    public rel: string;
 
     @Input()
-    hasHomeIcon: boolean;
+    public hasHomeIcon: boolean;
 
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
     @Input()
-    data: any;
+    public data: any;
 
-    get renderType() {
+    public get renderType() {
         if (this.shouldOpenSideNav) {
             return 'sideNav';
         } else if (this.href) {
@@ -84,10 +85,10 @@ export class PuibeBreadcrumbItemComponent {
 
     constructor(
         @Optional() private router: Router,
-        @Optional() readonly shellService: PuibeShellService
+        @Optional() public readonly shellService: PuibeShellService
     ) {}
 
-    get isHome() {
+    public get isHome() {
         if (this.hasHomeIcon !== undefined) {
             return this.hasHomeIcon;
         }
@@ -103,7 +104,7 @@ export class PuibeBreadcrumbItemComponent {
         return this.routerLink === '/';
     }
 
-    openSidenav() {
+    public openSidenav() {
         if (!this.shellService) {
             console.error('puibe-breadcrumbs: Cannot call `openRouteInSideMenu` as PuibeShellService not available!');
         } else {

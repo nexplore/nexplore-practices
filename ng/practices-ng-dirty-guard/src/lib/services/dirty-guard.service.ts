@@ -86,7 +86,7 @@ export class PuiDirtyGuardService implements OnDestroy {
         trace('PuiDirtyGuardService', 'beforeUnloadHandler', 'allowing browser navigation');
     };
 
-    activateComponent(component: DirtyGuardSupportedComponent | unknown) {
+    public activateComponent(component: DirtyGuardSupportedComponent | unknown) {
         if (!component || typeof component !== 'object') {
             return;
         }
@@ -105,7 +105,7 @@ export class PuiDirtyGuardService implements OnDestroy {
         }
     }
 
-    deactivateComponent(component: unknown) {
+    public deactivateComponent(component: unknown) {
         if (component && typeof component === 'object') {
             PuiDirtyGuardService._componentOwners.delete(component);
         }
@@ -118,11 +118,11 @@ export class PuiDirtyGuardService implements OnDestroy {
         }
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         window.removeEventListener('beforeunload', this.beforeUnloadHandler);
     }
 
-    setDirtyGuardHandler(value: PuiDirtyGuardHandler | null) {
+    public setDirtyGuardHandler(value: PuiDirtyGuardHandler | null) {
         this._configuredDirtyGuardHandler = createPuiDirtyGuard(value);
     }
 

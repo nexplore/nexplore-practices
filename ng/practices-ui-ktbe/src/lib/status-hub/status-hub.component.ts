@@ -39,7 +39,7 @@ type ToastPosition = 'top-left' | 'top' | 'top-right' | 'bottom-left' | 'bottom'
     animations: [listEntryAnimation, scaleAnimation, slowFadeAnimation],
 })
 export class PuibeStatusHubComponent {
-    readonly IconSize = IconSize;
+    public readonly IconSize = IconSize;
 
     private _statusHub = inject(StatusHubService);
     private _viewportRuler = inject(ViewportRuler);
@@ -47,19 +47,19 @@ export class PuibeStatusHubComponent {
     private _blockScroll = new BlockScrollStrategy(this._viewportRuler, document);
 
     /** @internal For debugging and diagnostics only (Angular Dev tools) */
-    data: any = {};
+    public data: any = {};
 
-    @ContentChild(PuibeErrorStatusDirective, { static: true }) readonly statusError: PuibeErrorStatusDirective;
+    @ContentChild(PuibeErrorStatusDirective, { static: true }) public readonly statusError: PuibeErrorStatusDirective;
 
     /**
      * Allows to override the default configuration of the status hub service.
      */
     @Input()
-    set statusHubConfig(value: Partial<StatusHubConfig>) {
+    public set statusHubConfig(value: Partial<StatusHubConfig>) {
         this._statusHub.config = { ...this._statusHub.config, ...value };
     }
 
-    get statusHubConfig(): StatusHubConfig {
+    public get statusHubConfig(): StatusHubConfig {
         return this._statusHub.config;
     }
 
@@ -67,28 +67,28 @@ export class PuibeStatusHubComponent {
      * Configures the time in milliseconds, that incoming message/error-alerts will be throttled, to prevent flickering and information-overload.
      */
     @Input()
-    alertThrottleTimeMs = 100;
+    public alertThrottleTimeMs = 100;
 
     /**
      * Configures the time in milliseconds, which the busy spinner will wait until shown, preventing flickering and information-overload.
      */
     @Input()
-    spinnerThrottleTimeMs = 2000;
+    public spinnerThrottleTimeMs = 2000;
 
     @Input()
-    disableDefaultProgressMessage = false;
+    public disableDefaultProgressMessage = false;
 
     @Input()
-    set position(value: ToastPosition) {
+    public set position(value: ToastPosition) {
         this.positionClasses = this._getPositionClasses(value);
     }
 
     @Output()
-    dismissed = new EventEmitter<StatusEventExt>();
+    public dismissed = new EventEmitter<StatusEventExt>();
 
-    positionClasses = this._getPositionClasses('bottom-left');
+    public positionClasses = this._getPositionClasses('bottom-left');
 
-    readonly progressMessage$ = this._statusHub.status$.pipe(
+    public readonly progressMessage$ = this._statusHub.status$.pipe(
         tap((aggregatedStatus) => (this.data.aggregatedStatus = aggregatedStatus)),
         map((s) => this._getProgressMessage(s)),
         switchMap((message, i) =>
@@ -96,7 +96,7 @@ export class PuibeStatusHubComponent {
         ) // Notice the delay prevents flickering
     );
 
-    readonly busyNoMessage$ = combineLatest([this._statusHub.status$, this.progressMessage$]).pipe(
+    public readonly busyNoMessage$ = combineLatest([this._statusHub.status$, this.progressMessage$]).pipe(
         map(([status, message]) => (message ? false : status.busy)),
         tap((busy) => (this.data.busyNoMessage = busy)),
         switchMap((message, i) =>
@@ -104,7 +104,7 @@ export class PuibeStatusHubComponent {
         ) // Notice the delay prevents flickering of the spinner
     );
 
-    readonly busyAndBlocking$ = this._statusHub.busyAndBlocking$.pipe(
+    public readonly busyAndBlocking$ = this._statusHub.busyAndBlocking$.pipe(
         tap((busyAndBlocking) => {
             this.data.busyAndBlocking = busyAndBlocking;
             if (busyAndBlocking) {
@@ -115,7 +115,7 @@ export class PuibeStatusHubComponent {
         })
     );
 
-    readonly statusToasts$: Observable<StatusEventExt[]> = defer(() =>
+    public readonly statusToasts$: Observable<StatusEventExt[]> = defer(() =>
         this._statusHub.getLatestStatusEventsWithConfig$(this.statusHubConfig)
     ).pipe(
         tap((evs) => {
@@ -124,7 +124,7 @@ export class PuibeStatusHubComponent {
         debounceTime(this.alertThrottleTimeMs) // Debounce to prevent extreme fast flickering
     );
 
-    readonly trackByFn = (i: number, item: StatusEvent): number | undefined => item.id ?? item.timestamp ?? i;
+    public readonly trackByFn = (i: number, item: StatusEvent): number | undefined => item.id ?? item.timestamp ?? i;
 
     private _getProgressMessage(status: AggregatedStatusInfo): string | null {
         if (status.progressMessage) {

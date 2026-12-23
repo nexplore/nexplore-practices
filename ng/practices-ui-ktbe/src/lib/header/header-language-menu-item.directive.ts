@@ -28,7 +28,7 @@ const inactiveClassNames =
 })
 export class PuibeHeaderLanguageMenuItemDirective implements OnInit, AfterViewInit {
     @HostListener('click')
-    onClick() {
+    public onClick() {
         if (!this.isActive) {
             this.languageChanged.emit(this.language);
         }
@@ -37,31 +37,31 @@ export class PuibeHeaderLanguageMenuItemDirective implements OnInit, AfterViewIn
     }
 
     @HostBinding('class')
-    className: string = className;
+    public className: string = className;
 
     private _isActive: boolean;
     @Input()
-    set isActive(value: boolean) {
+    public set isActive(value: boolean) {
         this._isActive = value;
         this._elementRef.nativeElement.tabIndex = value ? -1 : 0;
         this.updateStylesAndAriaAttributes();
     }
-    get isActive(): boolean {
+    public get isActive(): boolean {
         return this._isActive;
     }
 
     @Output()
-    languageChanged: EventEmitter<string> = new EventEmitter();
+    public languageChanged: EventEmitter<string> = new EventEmitter();
 
     private _language: PuibeLocale;
 
     @Input()
-    set language(value: PuibeLocale) {
+    public set language(value: PuibeLocale) {
         this._elementRef.nativeElement.innerText = value;
         this._language = value;
     }
 
-    get language(): PuibeLocale {
+    public get language(): PuibeLocale {
         return this._language;
     }
     constructor(
@@ -70,7 +70,7 @@ export class PuibeHeaderLanguageMenuItemDirective implements OnInit, AfterViewIn
         private _translateService: TranslateService
     ) {}
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.renderSeparator();
 
         setHostAttr(
@@ -80,7 +80,7 @@ export class PuibeHeaderLanguageMenuItemDirective implements OnInit, AfterViewIn
         );
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         if (!this.language) {
             this._language = this._elementRef.nativeElement.innerText?.trim() as PuibeLocale;
         }

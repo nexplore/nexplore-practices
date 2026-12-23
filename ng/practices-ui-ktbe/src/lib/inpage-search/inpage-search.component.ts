@@ -22,41 +22,41 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class PuibeInpageSearchComponent implements ControlValueAccessor {
     @Input()
-    placeholder?: string;
+    public placeholder?: string;
 
     @Input()
-    label?: string;
+    public label?: string;
 
     @Input()
-    pending?: boolean;
+    public pending?: boolean;
 
     @Input()
-    set searchTerm(searchTerm: string | undefined) {
+    public set searchTerm(searchTerm: string | undefined) {
         this.searchTermSubject.next(searchTerm);
         this.onSearchTermChange(searchTerm);
     }
 
     @Output()
-    searchTermChange = new EventEmitter<string>();
+    public searchTermChange = new EventEmitter<string>();
 
-    onChange?: (searchTerm: string) => void;
+    public onChange?: (searchTerm: string) => void;
 
     private searchTermSubject = new BehaviorSubject<string | undefined>(undefined);
-    searchTerm$ = this.searchTermSubject.asObservable();
+    public searchTerm$ = this.searchTermSubject.asObservable();
 
-    onSearchTermChange(searchTerm: string) {
+    public onSearchTermChange(searchTerm: string) {
         if (this.onChange) {
             this.onChange(searchTerm);
         }
         this.searchTermChange.emit(searchTerm);
     }
 
-    writeValue(value: string): void {
+    public writeValue(value: string): void {
         this.searchTermSubject.next(value);
     }
 
-    registerOnChange(fn: (searchTerm: string) => void): void {
+    public registerOnChange(fn: (searchTerm: string) => void): void {
         this.onChange = fn;
     }
-    registerOnTouched(_fn: () => void): void {}
+    public registerOnTouched(_fn: () => void): void {}
 }

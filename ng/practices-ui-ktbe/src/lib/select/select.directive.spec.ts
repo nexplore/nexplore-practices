@@ -27,11 +27,11 @@ import { PuibeSelectDirective } from './select.directive';
     `,
 })
 class HostComponent {
-    readonly ngSelect = viewChild.required(NgSelectComponent);
-    items = ['Pizza', 'Pasta'];
-    panelClass: unknown = { 'my-panel': true };
-    loading = false;
-    formGroup = new FormGroup({ value: new FormControl<string | null>(null, Validators.required) });
+    public readonly ngSelect = viewChild.required(NgSelectComponent);
+    public items = ['Pizza', 'Pasta'];
+    public panelClass: unknown = { 'my-panel': true };
+    public loading = false;
+    public formGroup = new FormGroup({ value: new FormControl<string | null>(null, Validators.required) });
 }
 
 describe('PuibeSelectDirective', () => {

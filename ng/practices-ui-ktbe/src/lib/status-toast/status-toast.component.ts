@@ -21,18 +21,18 @@ export type StatusTemplateContext<TError = StatusError> = {
 export class PuibeStatusToastComponent {
     private _translate = inject(TranslateService);
 
-    readonly IconSize = IconSize;
-    readonly IconDirection = IconDirection;
+    public readonly IconSize = IconSize;
+    public readonly IconDirection = IconDirection;
 
-    @Input() status: StatusEventExt & { error?: any; dismiss?: () => void };
+    @Input() public status: StatusEventExt & { error?: any; dismiss?: () => void };
 
-    @Input() errorTemplate: TemplateRef<StatusTemplateContext>;
+    @Input() public errorTemplate: TemplateRef<StatusTemplateContext>;
 
-    @Output() dismissed = new EventEmitter<void>();
+    @Output() public dismissed = new EventEmitter<void>();
 
-    showDetails = false;
+    public showDetails = false;
 
-    onDismiss(): void {
+    public onDismiss(): void {
         if (this.status?.dismiss) {
             this.status?.dismiss();
         }
@@ -40,7 +40,7 @@ export class PuibeStatusToastComponent {
         this.dismissed.emit();
     }
 
-    getSuccessMessage(ev: StatusEventExt) {
+    public getSuccessMessage(ev: StatusEventExt) {
         if (typeof ev.success === 'string') {
             return ev.success;
         }

@@ -21,14 +21,14 @@ export class PuiGlobalRouteGuardService {
     public overrideDisableAllGuards?: boolean;
 
     private _requestUnsavedChangesDialogSubject = new Subject<(canDeactivate: boolean) => void>();
-    readonly requestUnsavedChangesDialog$ = this._requestUnsavedChangesDialogSubject.asObservable();
+    public readonly requestUnsavedChangesDialog$ = this._requestUnsavedChangesDialogSubject.asObservable();
 
     /**
      * Sends a request to all active dirty guards to show a dialog if there are any dirty forms.
      *
      * @param handler The handler will be called with the result of the dialog. `true` if the user wants to discard changes, `false` if the user wants to stay on the page.
      */
-    readonly requestUnsavedChangesDialogIfAnyDirty = (handler: (canDeactivate: boolean) => void) => {
+    public readonly requestUnsavedChangesDialogIfAnyDirty = (handler: (canDeactivate: boolean) => void) => {
         this._requestUnsavedChangesDialogSubject.next(handler);
     };
 }

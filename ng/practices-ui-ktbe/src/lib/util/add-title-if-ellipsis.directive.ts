@@ -7,7 +7,7 @@ import { AfterViewInit, Directive, ElementRef } from '@angular/core';
 export class PuibeAddTitleIfEllipsisDirective implements AfterViewInit {
     constructor(private elementRef: ElementRef<HTMLElement>) {}
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         const element = this.elementRef.nativeElement;
         if (element.offsetWidth < element.scrollWidth) {
             element.title = element.innerText;

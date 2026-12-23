@@ -21,39 +21,39 @@ let nextUniqueId = 0;
 })
 export class PuibeTeaserComponent {
     @Input()
-    title: string;
+    public title: string;
 
     @Input()
-    titleLevel = '5';
+    public titleLevel = '5';
 
     @Input()
-    subtitle: string;
+    public subtitle: string;
 
     @Input()
-    subtitleLevel = '6';
+    public subtitleLevel = '6';
 
     @Input()
-    teaserLink: string | string[]; // TODO: Refactor html to use a/button depending on type (for accessibility reasons)
+    public teaserLink: string | string[]; // TODO: Refactor html to use a/button depending on type (for accessibility reasons)
 
     @Input()
-    navigatable: boolean;
+    public navigatable: boolean;
 
     @Output()
-    navigate = new EventEmitter<void>();
+    public navigate = new EventEmitter<void>();
 
     @Input()
-    variant: 'sand' | 'red' = 'sand';
+    public variant: 'sand' | 'red' = 'sand';
 
     @Input()
-    navigationExtras: NavigationExtras = undefined;
+    public navigationExtras: NavigationExtras = undefined;
 
     private _id: string = (nextUniqueId++).toString();
     @Input()
-    set id(value: string) {
+    public set id(value: string) {
         this._id = value;
     }
 
-    get id() {
+    public get id() {
         return this._id;
     }
 
@@ -62,7 +62,7 @@ export class PuibeTeaserComponent {
         @Optional() private readonly _activatedRoute: ActivatedRoute
     ) {}
 
-    onNavigate() {
+    public onNavigate() {
         if (this.teaserLink) {
             this._router.navigate(
                 Array.isArray(this.teaserLink) ? this.teaserLink : [this.teaserLink],

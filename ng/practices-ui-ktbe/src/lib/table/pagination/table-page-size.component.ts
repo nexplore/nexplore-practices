@@ -21,12 +21,12 @@ let nextUniqueId = 0;
     imports: [FormsModule, A11yModule],
 })
 export class PuibeTablePageSizeComponent implements OnInit {
-    readonly page = inject(PageService);
+    public readonly page = inject(PageService);
 
-    @Input() pageSizeOptions: number[] = DEFAULT_PAGE_SIZE_OPTIONS;
-    @Input() pageSizeOptionsId = 'puibe-table-page-size-' + nextUniqueId++;
+    @Input() public pageSizeOptions: number[] = DEFAULT_PAGE_SIZE_OPTIONS;
+    @Input() public pageSizeOptionsId = 'puibe-table-page-size-' + nextUniqueId++;
 
-    ngOnInit() {
+    public ngOnInit() {
         if (!this.pageSizeOptions || this.pageSizeOptions.length === 0) {
             this.pageSizeOptions = [this.page.size];
         }

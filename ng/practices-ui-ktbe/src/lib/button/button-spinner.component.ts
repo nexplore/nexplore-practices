@@ -12,9 +12,11 @@ import { PuibeButtonDirective, Variant } from './button.directive';
     imports: [PuibeIconSpinnerComponent, NgClass, AsyncPipe],
 })
 export class PuibeButtonSpinnerComponent {
-    readonly busy$ = this._parentButtonDirective.busy$;
-    readonly buttonSize$ = this._parentButtonDirective.size$;
-    readonly fillClassName$ = this._parentButtonDirective.variant$.pipe(map((variant) => this.fillClassName(variant)));
+    public readonly busy$ = this._parentButtonDirective.busy$;
+    public readonly buttonSize$ = this._parentButtonDirective.size$;
+    public readonly fillClassName$ = this._parentButtonDirective.variant$.pipe(
+        map((variant) => this.fillClassName(variant))
+    );
 
     constructor(private _parentButtonDirective: PuibeButtonDirective) {}
 

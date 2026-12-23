@@ -13,12 +13,12 @@ import { PuiDirtyGuardHandler } from '../types';
 })
 export class PuiGlobalDirtyGuardDirective implements OnInit, OnDestroy {
     @Input('puiGlobalDirtyGuardDisabled')
-    set disabled(disabled: boolean) {
+    public set disabled(disabled: boolean) {
         this.routeGuardService.disabled = disabled;
         trace('puiGlobalDirtyGuard', 'disabled', disabled, this);
     }
 
-    get disabled() {
+    public get disabled() {
         return this.routeGuardService.disabled;
     }
 
@@ -30,12 +30,12 @@ export class PuiGlobalDirtyGuardDirective implements OnInit, OnDestroy {
      * By default, a dialog will be shown when the user tries to navigate away from a page with unsaved changes.
      */
     @Input()
-    set dirtyGuardHandler(value: PuiDirtyGuardHandler | null) {
+    public set dirtyGuardHandler(value: PuiDirtyGuardHandler | null) {
         this.routeGuardService.setDirtyGuardHandler(value);
     }
 
     constructor(
-        readonly routeGuardService: PuiDirtyGuardService,
+        public readonly routeGuardService: PuiDirtyGuardService,
         r: RouterOutlet
     ) {
         r.activateEvents.pipe(takeUntilDestroyed()).subscribe((compInstance) => {
@@ -49,11 +49,11 @@ export class PuiGlobalDirtyGuardDirective implements OnInit, OnDestroy {
         });
     }
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         trace('puiGlobalDirtyGuard', 'initialized', this);
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         trace('puiGlobalDirtyGuard', 'destroyed', this);
     }
 }

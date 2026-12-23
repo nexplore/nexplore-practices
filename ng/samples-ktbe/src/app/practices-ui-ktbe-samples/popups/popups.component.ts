@@ -30,12 +30,12 @@ import { AppModalComponent } from './modal.component';
 })
 export class AppPopupsComponent {
     @HostBinding('class')
-    className = 'flex flex-col gap-4';
+    public className = 'flex flex-col gap-4';
 
     @ViewChild('openFlyoutButton', { read: ElementRef<HTMLElement>, static: true })
     protected flyoutButtonRef: ElementRef<HTMLElement>;
 
-    openConfirmDelete = this._actionDialog.createShowCommand(
+    public openConfirmDelete = this._actionDialog.createShowCommand(
         PUIBE_DIALOG_PRESETS.confirmDelete((args: { specialNumber: number }) =>
             timer(1000).pipe(
                 map(() => {
@@ -48,7 +48,7 @@ export class AppPopupsComponent {
         )
     );
 
-    openConfirmDiscard = this._actionDialog.createShowCommand(
+    public openConfirmDiscard = this._actionDialog.createShowCommand(
         PUIBE_DIALOG_PRESETS.confirmDiscardUnsavedChanges(true),
         {}
     );
@@ -60,7 +60,7 @@ export class AppPopupsComponent {
         private readonly _status: StatusService
     ) {}
 
-    openModal(): void {
+    public openModal(): void {
         const ref = this._modalService.open(AppModalComponent, {
             data: { name: 'diamonds' },
         });
@@ -68,7 +68,7 @@ export class AppPopupsComponent {
         ref.closed.subscribe((data) => console.log('Closed with data', data));
     }
 
-    openFlyout(): void {
+    public openFlyout(): void {
         this._flyoutService.open(
             AppFlyoutComponent,
             {
@@ -79,7 +79,7 @@ export class AppPopupsComponent {
         );
     }
 
-    openConfirmCustom = async () => {
+    public openConfirmCustom = async () => {
         // Call dialog with simple yes/no choice
         const choice = await this._actionDialog.showAsync({
             actions: [PUIBE_DIALOG_ACTIONS.YES, PUIBE_DIALOG_ACTIONS.NO],
@@ -152,7 +152,7 @@ export class AppPopupsComponent {
         }
     };
 
-    openConfirmNoContent = async () => {
+    public openConfirmNoContent = async () => {
         await this._actionDialog.showAsync({
             actions: [PUIBE_DIALOG_ACTIONS.OK],
             title: 'I only have a title!',
@@ -168,5 +168,5 @@ export class AppPopupsComponent {
         <h3>{{ data?.answer ?? 'ERROR' }}</h3>`,
 })
 class AnswerToEverythingComponent {
-    data = inject<{ answer: string }>(DIALOG_DATA);
+    public data = inject<{ answer: string }>(DIALOG_DATA);
 }

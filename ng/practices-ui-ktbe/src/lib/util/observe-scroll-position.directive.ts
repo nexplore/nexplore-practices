@@ -10,12 +10,12 @@ export type ScrollPositionChange = { top: number; left: number };
 export class ObserveScrollPositionDirective implements OnInit, OnDestroy, AfterViewInit {
     /** Observes the position relative to the scroll parent, whenever scrolled */
     @Output()
-    puibeObserveScrollPosition = new EventEmitter<ScrollPositionChange>();
+    public puibeObserveScrollPosition = new EventEmitter<ScrollPositionChange>();
 
     @Input()
-    puibeObserveScrollPositionScrollParent: Element;
+    public puibeObserveScrollPositionScrollParent: Element;
 
-    scrollParent: Element | Document;
+    public scrollParent: Element | Document;
 
     constructor(private elementRef: ElementRef<HTMLElement>) {}
 
@@ -29,7 +29,7 @@ export class ObserveScrollPositionDirective implements OnInit, OnDestroy, AfterV
         });
     };
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.scrollParent =
             this.puibeObserveScrollPositionScrollParent ?? getScrollParent(this.elementRef.nativeElement);
         this.scrollParent.addEventListener('scroll', this.checkScrollPosition, { passive: true });
@@ -39,11 +39,11 @@ export class ObserveScrollPositionDirective implements OnInit, OnDestroy, AfterV
         }
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         this.checkScrollPosition();
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.scrollParent.removeEventListener('scroll', this.checkScrollPosition);
         window.removeEventListener('scroll', this.checkScrollPosition);
     }

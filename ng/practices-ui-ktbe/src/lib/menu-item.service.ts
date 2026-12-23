@@ -55,7 +55,7 @@ export class MenuItemService implements OnDestroy {
         map((event) => event as NavigationEnd),
         startWith(null)
     );
-    readonly routerLinkActive$ = combineLatest([
+    public readonly routerLinkActive$ = combineLatest([
         this._navLinkSubject,
         this._routerLinkActiveOptionsSubject,
         this._navLinkActiveOptionsSubject,
@@ -79,7 +79,7 @@ export class MenuItemService implements OnDestroy {
     constructor(private _router: Router) {}
 
     /** Whether the item is a link, for styling. With `RouterLink`, even an empty link navigates. */
-    get hasLink(): boolean {
+    public get hasLink(): boolean {
         const routerLink = this._routerLink;
         const hasRouterLink = this._angularRouterLink ? routerLink != null : !isEmptyLink(routerLink);
         return !isEmptyLink(this._navLinkSubject.value) || hasRouterLink;
@@ -89,7 +89,7 @@ export class MenuItemService implements OnDestroy {
      * Link of the item. When Angular's `RouterLink` is on the same element, its URL (the actual navigation target) is
      * used for the active state. Otherwise the link is handled like a `navLink`. `''` and `[]` count as no link.
      */
-    setRouterLink(value: MenuItemRouterLink) {
+    public setRouterLink(value: MenuItemRouterLink) {
         // A binding that creates an equal commands array on every change detection is no change.
         const changed = !shallowEqual(value, this._routerLink);
         this._routerLink = value;
@@ -103,20 +103,20 @@ export class MenuItemService implements OnDestroy {
      * Link used only for the active state. Takes precedence over `routerLink`. Strings are parsed as absolute URLs,
      * `''` and `[]` count as no link.
      */
-    setNavLink(value: MenuItemRouterLink) {
+    public setNavLink(value: MenuItemRouterLink) {
         if (!shallowEqual(value, this._navLinkSubject.value)) {
             this._navLinkSubject.next(value);
         }
     }
 
-    setRouterLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
+    public setRouterLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
         if (!shallowEqual(value, this._routerLinkActiveOptionsSubject.value)) {
             this._routerLinkActiveOptionsSubject.next(value);
         }
     }
 
     /** Takes precedence over the `routerLinkActiveOptions`. */
-    setNavLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
+    public setNavLinkActiveOptions(value: MenuItemRouterLinkActiveOptions) {
         if (!shallowEqual(value, this._navLinkActiveOptionsSubject.value)) {
             this._navLinkActiveOptionsSubject.next(value);
         }
@@ -126,7 +126,7 @@ export class MenuItemService implements OnDestroy {
      * Re-evaluates the active state when the inputs of Angular's `RouterLink` changed. To be called from `ngDoCheck`,
      * which runs after all inputs of the element are set, as `RouterLink` does not expose changes of its inputs.
      */
-    checkAngularRouterLink() {
+    public checkAngularRouterLink() {
         const routerLink = this._angularRouterLink;
         if (!routerLink) {
             return;
@@ -147,10 +147,10 @@ export class MenuItemService implements OnDestroy {
         }
     }
 
-    get isActive$() {
+    public get isActive$() {
         return this._isActiveSubject.asObservable();
     }
-    setIsActive(value: boolean) {
+    public setIsActive(value: boolean) {
         return this._isActiveSubject.next(value);
     }
 
@@ -188,7 +188,7 @@ export class MenuItemService implements OnDestroy {
         return Array.isArray(link) ? this._router.createUrlTree(link) : this._urlSerializer.parse(link as string);
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this._navLinkSubject.complete();
         this._routerLinkActiveOptionsSubject.complete();
         this._navLinkActiveOptionsSubject.complete();

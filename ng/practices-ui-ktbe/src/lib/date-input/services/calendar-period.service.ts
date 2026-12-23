@@ -45,7 +45,7 @@ export class PuibeCalendarPeriodService {
     private _calendarYearViewService = inject(PuibeCalendarYearViewService);
     private _translateService = inject(TranslateService);
 
-    getFormatPlaceholder(type: CalendarPeriodType) {
+    public getFormatPlaceholder(type: CalendarPeriodType) {
         switch (type) {
             case 'month':
                 return this._translateService.instant('Practices.Labels_DatePicker_Placeholder_Month');
@@ -57,7 +57,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    format(type: CalendarPeriodType, date: Date) {
+    public format(type: CalendarPeriodType, date: Date) {
         if (!date || isNaN(date.getTime())) {
             return '';
         }
@@ -72,7 +72,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    formatLong(type: CalendarPeriodType, date: Date) {
+    public formatLong(type: CalendarPeriodType, date: Date) {
         if (!date || isNaN(date.getTime())) {
             return '';
         }
@@ -87,7 +87,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    parse(
+    public parse(
         type: CalendarPeriodType,
         inputText: DateInput,
         options: { strict?: boolean; referenceDate?: Date }
@@ -167,7 +167,7 @@ export class PuibeCalendarPeriodService {
         return null;
     }
 
-    convertDateToFitPeriodType(type: CalendarPeriodType, date: Date) {
+    public convertDateToFitPeriodType(type: CalendarPeriodType, date: Date) {
         switch (type) {
             case 'month':
                 return new Date(date.getFullYear(), date.getMonth());
@@ -179,7 +179,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    dateMatchesPeriod(type: CalendarPeriodType, date: Date, period: CalendarPeriod) {
+    public dateMatchesPeriod(type: CalendarPeriodType, date: Date, period: CalendarPeriod) {
         switch (type) {
             case 'month':
                 return date.getFullYear() === period.year;
@@ -209,7 +209,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    arePeriodsEqual(type: CalendarPeriodType, period1: CalendarPeriod, period2: CalendarPeriod) {
+    public arePeriodsEqual(type: CalendarPeriodType, period1: CalendarPeriod, period2: CalendarPeriod) {
         switch (type) {
             case 'month':
                 return period1.year === period2.year;
@@ -221,7 +221,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    getFirstItemOfPeriod(type: string, period: CalendarPeriod): Date {
+    public getFirstItemOfPeriod(type: string, period: CalendarPeriod): Date {
         switch (type) {
             case 'month':
                 return new Date(period.year, 0);
@@ -233,7 +233,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    getLastItemOfPeriod(type: string, period: CalendarPeriod): Date {
+    public getLastItemOfPeriod(type: string, period: CalendarPeriod): Date {
         switch (type) {
             case 'month':
                 return new Date(period.year, 11);
@@ -245,7 +245,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    moveNextPeriod(type: CalendarPeriodType, period: CalendarPeriod) {
+    public moveNextPeriod(type: CalendarPeriodType, period: CalendarPeriod) {
         switch (type) {
             case 'month':
                 return { month: 0, year: period.year + 1 };
@@ -261,7 +261,7 @@ export class PuibeCalendarPeriodService {
         }
     }
 
-    movePrevPeriod(type: CalendarPeriodType, period: CalendarPeriod) {
+    public movePrevPeriod(type: CalendarPeriodType, period: CalendarPeriod) {
         switch (type) {
             case 'month':
                 return { month: 11, year: period.year - 1 };

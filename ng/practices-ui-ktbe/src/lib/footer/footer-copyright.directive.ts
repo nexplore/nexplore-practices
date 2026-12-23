@@ -8,5 +8,5 @@ const className = 'text-very-small font-light leading-normal';
 })
 export class PuibeFooterCopyrightDirective {
     @HostBinding('class')
-    className = className;
+    public className = className;
 }

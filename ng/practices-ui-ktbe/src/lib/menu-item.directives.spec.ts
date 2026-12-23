@@ -47,8 +47,8 @@ describe.each(directives)('$name active state', ({ selector, directive }) => {
             template: `<div><button type="button" ${selector} ${attributes}>Item</button></div>`,
         })
         class HostComponent {
-            readonly id = 'probe';
-            readonly link = signal<string | null>(null);
+            public readonly id = 'probe';
+            public readonly link = signal<string | null>(null);
         }
 
         TestBed.configureTestingModule({

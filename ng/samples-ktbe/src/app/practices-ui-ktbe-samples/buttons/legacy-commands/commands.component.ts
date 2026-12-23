@@ -11,19 +11,19 @@ import { timer } from 'rxjs';
     templateUrl: './commands.component.html',
 })
 export class LegacyCommandsComponent {
-    simpleCommand = LegacyCommand.create(() => {
+    public simpleCommand = LegacyCommand.create(() => {
         return timer(3000);
     });
 
-    saveCommand = LegacyCommand.create(() => {
+    public saveCommand = LegacyCommand.create(() => {
         return timer(6000);
     });
 
-    deleteCommand = LegacyCommand.create(() => {
+    public deleteCommand = LegacyCommand.create(() => {
         return timer(6000);
     });
 
-    blockingCommand = LegacyCommand.create(
+    public blockingCommand = LegacyCommand.create(
         () => {
             return timer(4000);
         },

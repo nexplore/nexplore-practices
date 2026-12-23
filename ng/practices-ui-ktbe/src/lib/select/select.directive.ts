@@ -42,7 +42,7 @@ const arrowUpIconClassName = `${baseArrowIconClassName} -rotate-180`;
 })
 export class PuibeSelectDeepStyleComponent {
     @HostBinding('attr.aria-hidden')
-    ariaHidden = 'true';
+    public ariaHidden = 'true';
 }
 
 @Directive({
@@ -52,43 +52,43 @@ export class PuibeSelectDeepStyleComponent {
 })
 export class PuibeSelectDirective implements OnInit, AfterViewInit {
     @HostListener('blur')
-    onBlur() {
+    public onBlur() {
         this._formFieldService.markAsTouched();
     }
 
     @HostListener('open')
-    onOpen() {
+    public onOpen() {
         if (!this.useSearchIconIfSearchable || !this._readComponentProp('searchable')) {
             this._formFieldService.updateIcon({ className: arrowUpIconClassName });
         }
     }
 
     @HostListener('close')
-    onClose() {
+    public onClose() {
         if (!this.useSearchIconIfSearchable || !this._readComponentProp('searchable')) {
             this._formFieldService.updateIcon({ className: arrowDownIconClassName });
         }
     }
 
     @Input()
-    set loading(value: boolean) {
+    public set loading(value: boolean) {
         this._formFieldService.setLoading(value);
     }
 
     @Input('aria-describedby')
-    ariaDescribedby: string;
+    public ariaDescribedby: string;
 
     @Input()
-    set placeholder(value: string) {
+    public set placeholder(value: string) {
         this._formFieldService.setElementPlaceholder(value);
     }
 
-    get placeholder(): string {
+    public get placeholder(): string {
         return this._formFieldService.getElementPlaceholder();
     }
 
     @Input()
-    useSearchIconIfSearchable: boolean = this._config?.useSearchIconIfSelectSearchable ?? false;
+    public useSearchIconIfSearchable: boolean = this._config?.useSearchIconIfSelectSearchable ?? false;
 
     constructor(
         private _elementRef: ElementRef<HTMLElement>,
@@ -102,7 +102,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         @Optional() @Inject(FORM_CONFIG) private readonly _config: FormConfig
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         this._viewContainerRef.createComponent(PuibeSelectDeepStyleComponent);
 
         this._formFieldService.registerNgControl(
@@ -182,7 +182,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
             .subscribe(() => this._ngSelectComponent.handleClearClick());
     }
 
-    ngAfterViewInit() {
+    public ngAfterViewInit() {
         // This need to be done after view init, because the select-view-source directive set searchable at on init
         const searchable = this._readComponentProp('searchable');
         this._formFieldService.setIcon({
@@ -196,7 +196,7 @@ export class PuibeSelectDirective implements OnInit, AfterViewInit {
         }
     }
 
-    getReadOnlyValue() {
+    public getReadOnlyValue() {
         // ngSelect usually only return the id as value
         // find the correspondig label and format a string
         let selectedValuesString = '';

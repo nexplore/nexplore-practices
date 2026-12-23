@@ -11,7 +11,7 @@ import { delay, map, of } from 'rxjs';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioButtonsComponent {
-    mainForm = this.fb.group({
+    public mainForm = this.fb.group({
         basic: this.fb.control<string>(null),
         basicWithHint: this.fb.control<string>(null),
         required: this.fb.control<string>(null, Validators.required),
@@ -28,7 +28,7 @@ export class RadioButtonsComponent {
         disabled: this.fb.control<string>({ value: '3', disabled: true }),
     });
 
-    myCoolModel: number;
+    public myCoolModel: number;
 
     constructor(private fb: FormBuilder) {}
 }

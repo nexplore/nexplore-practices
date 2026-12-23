@@ -53,19 +53,19 @@ export type AutofocusContentOnRouterNavigationConfig = {
     providers: [DestroyService],
 })
 export class PuibeShellComponent {
-    @Input() hideBreadcrumbs = false;
+    @Input() public hideBreadcrumbs = false;
 
     @Input()
-    breadcrumbsRouterConfig: boolean | Routes = true;
+    public breadcrumbsRouterConfig: boolean | Routes = true;
 
     @Input()
-    stickyBreadcrumbs = false;
+    public stickyBreadcrumbs = false;
 
     @Input()
-    breadcrumbsAlwaysShowHome = false;
+    public breadcrumbsAlwaysShowHome = false;
 
     @Input()
-    loading = false;
+    public loading = false;
 
     /**
      * Set `true` to automaticly focus the first element in the content, whenever a navigation occurs.
@@ -73,23 +73,23 @@ export class PuibeShellComponent {
      * Respects the attributes `autofocus` and `cdkFocusInitial`
      */
     @Input()
-    autofocusContentOnRouterNavigation = false;
+    public autofocusContentOnRouterNavigation = false;
 
     /**
      * Only applies if `autofocusContentOnRouterNavigation` is set to `true`.
      * Configures the behavior of the autofocus.
      */
     @Input()
-    autofocusContentOnRouterNavigationConfig: AutofocusContentOnRouterNavigationConfig = {
+    public autofocusContentOnRouterNavigationConfig: AutofocusContentOnRouterNavigationConfig = {
         skipFirst: true,
         focus: true,
         scrollIntoView: true,
     };
 
-    @ViewChild('content') contentRef: ElementRef<HTMLElement>;
+    @ViewChild('content') public contentRef: ElementRef<HTMLElement>;
 
     constructor(
-        readonly shellService: PuibeShellService,
+        public readonly shellService: PuibeShellService,
         destroy$: DestroyService,
         @Optional() private _router: Router
     ) {

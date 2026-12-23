@@ -70,7 +70,7 @@ export class PuibeLabelDirective implements OnInit {
         });
     }
 
-    ngOnInit() {
+    public ngOnInit() {
         this._formFieldService.id$
             .pipe(takeUntil(this._destroy$))
             .subscribe((id) => setHostAttr('for', id, this._elementRef));
@@ -109,7 +109,7 @@ export class PuibeLabelDirective implements OnInit {
     /**
      * @deprecated Use {@link labelTextSignal} instead. Kept for backwards compatibility.
      */
-    getLabel(): string {
+    public getLabel(): string {
         return this._elementRef.nativeElement.innerText;
     }
 

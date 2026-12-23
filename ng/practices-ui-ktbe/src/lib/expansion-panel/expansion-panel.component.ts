@@ -59,99 +59,99 @@ const bodyExpansionAnimation: AnimationTriggerMetadata = trigger('bodyExpansion'
 })
 export class PuibeExpansionPanelComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
     @HostBinding('class')
-    className = 'block';
+    public className = 'block';
 
     @ViewChild(CdkAccordionItem, { static: true })
-    accordionItem: CdkAccordionItem;
+    public accordionItem: CdkAccordionItem;
 
     @ViewChild('content', { static: true })
-    contentRef: ElementRef<HTMLElement>;
+    public contentRef: ElementRef<HTMLElement>;
 
     @ViewChild('headingText')
-    headingText?: ElementRef<HTMLElement>;
+    public headingText?: ElementRef<HTMLElement>;
 
     @ViewChild('headingAfterWrapper')
-    headingAfterWrapper?: ElementRef<HTMLElement>;
+    public headingAfterWrapper?: ElementRef<HTMLElement>;
 
     @ViewChild('headingAfterInlineHost')
-    headingAfterInlineHost?: ElementRef<HTMLElement>;
+    public headingAfterInlineHost?: ElementRef<HTMLElement>;
 
     @ViewChild('headingAfterActionHost')
-    headingAfterActionHost?: ElementRef<HTMLElement>;
+    public headingAfterActionHost?: ElementRef<HTMLElement>;
 
     private _id: string = (nextUniqueId++).toString();
     @Input()
-    set id(value: string) {
+    public set id(value: string) {
         this._id = value;
     }
-    get id() {
+    public get id() {
         return this._id;
     }
 
-    @Input() heading: string;
+    @Input() public heading: string;
 
-    @Input() headingLevel = '2';
+    @Input() public headingLevel = '2';
 
-    @Input() caption: string;
+    @Input() public caption: string;
 
     @Input()
-    set isExpanded(value: boolean) {
+    public set isExpanded(value: boolean) {
         if (this.isInitiallyCollapsed !== undefined) {
             this.isInitiallyCollapsed = false;
         }
         this.accordionItem.expanded = value;
     }
-    get isExpanded(): boolean {
+    public get isExpanded(): boolean {
         return this.accordionItem.expanded;
     }
 
     @Input()
-    variant: 'sand' | 'white' | 'red' | 'light-sand' = 'sand';
+    public variant: 'sand' | 'white' | 'red' | 'light-sand' = 'sand';
 
     @Input()
-    addItemPadding = true;
+    public addItemPadding = true;
 
     @Input()
-    compact = false;
+    public compact = false;
 
     /**
      * By default, when expanding a panel, it will automaticly scroll into view. Also, when toggling a already expanded panel which is only barely visible on the screen, it will scroll into view INSTEAD of collapsing.
      * Set to `true` to disable this behavior.
      */
     @Input()
-    disableScrollIntoView = false;
+    public disableScrollIntoView = false;
 
     /**
      * If `true`, allows scrolling the panel content, when overflowing
      */
     @Input()
-    enableContentScroll = false;
+    public enableContentScroll = false;
 
     /**
      * If `true`, truncates the heading text with ellipsis when it overflows.
      */
     @Input()
-    truncateHeading = false;
+    public truncateHeading = false;
 
-    get isSand(): boolean {
+    public get isSand(): boolean {
         return this.variant === 'sand';
     }
 
-    get isLightSand(): boolean {
+    public get isLightSand(): boolean {
         return this.variant === 'light-sand';
     }
 
-    get isWhite(): boolean {
+    public get isWhite(): boolean {
         return this.variant === 'white';
     }
 
-    get isRed(): boolean {
+    public get isRed(): boolean {
         return this.variant === 'red';
     }
 
     // The idea of this property:
     // `isInitiallyCollapsed` is only true, if `isExpanded` is initially false. As soon `isExpanded` gets changed, `isInitiallyCollapsed` gets reset to false.
-    isInitiallyCollapsed?: boolean = undefined;
+    public isInitiallyCollapsed?: boolean = undefined;
 
     private resizeObserver?: ResizeObserver;
 
@@ -160,11 +160,11 @@ export class PuibeExpansionPanelComponent implements OnInit, AfterViewInit, OnCh
         private cdr: ChangeDetectorRef
     ) {}
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this.isInitiallyCollapsed = !this.isExpanded;
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         this.resizeObserver = new ResizeObserver(() => this.updateHeadingAfterPosition());
 
         queueMicrotask(() => {
@@ -177,19 +177,19 @@ export class PuibeExpansionPanelComponent implements OnInit, AfterViewInit, OnCh
         });
     }
 
-    ngOnChanges(): void {
+    public ngOnChanges(): void {
         queueMicrotask(() => this.updateHeadingAfterPosition());
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.resizeObserver?.disconnect();
     }
 
-    _getExpandedState(): 'expanded' | 'collapsed' {
+    public _getExpandedState(): 'expanded' | 'collapsed' {
         return this.accordionItem.expanded ? 'expanded' : 'collapsed';
     }
 
-    toggle(accordionItem: CdkAccordionItem) {
+    public toggle(accordionItem: CdkAccordionItem) {
         if (
             !this.disableScrollIntoView &&
             accordionItem.expanded &&
@@ -208,7 +208,7 @@ export class PuibeExpansionPanelComponent implements OnInit, AfterViewInit, OnCh
         this.isInitiallyCollapsed = false;
     }
 
-    scrollIntoView(timeout = 1) {
+    public scrollIntoView(timeout = 1) {
         setTimeout(() => {
             this.elRef.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, timeout);

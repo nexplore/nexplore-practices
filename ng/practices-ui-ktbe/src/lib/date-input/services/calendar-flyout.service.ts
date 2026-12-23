@@ -14,7 +14,7 @@ export interface PuibeCalendarFlyoutRef {
 export class PuibeCalendarFlyoutService {
     private _overlayService = inject(Overlay);
 
-    openCalendarFlyout({
+    public openCalendarFlyout({
         anchorRef,
         side,
         configureCalendar,

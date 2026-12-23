@@ -19,16 +19,16 @@ import { DialogContent } from './action-dialog.types';
 })
 export class DialogTemplateContentComponent {
     @Input()
-    content: DialogContent;
+    public content: DialogContent;
 
     @Input()
-    contentInputs: any;
+    public contentInputs: any;
 
-    get isContentTemplate() {
+    public get isContentTemplate() {
         return this.content instanceof TemplateRef;
     }
 
-    get isContentString() {
+    public get isContentString() {
         return typeof this.content === 'string';
     }
 }

@@ -28,7 +28,7 @@ const mockTranslation = {
 };
 
 class FakeLoader implements TranslateLoader {
-    getTranslation(_lang: string) {
+    public getTranslation(_lang: string) {
         return of(mockTranslation);
     }
 }

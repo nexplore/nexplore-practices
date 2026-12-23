@@ -76,58 +76,58 @@ export class PuibeButtonDirective implements OnInit, OnDestroy {
     private _disabled: boolean;
     private _disabledOverride: boolean;
 
-    readonly variant$ = this._variantSubject.asObservable();
-    readonly size$ = this._sizeSubject.asObservable();
-    readonly busy$ = this._busySubject.asObservable();
+    public readonly variant$ = this._variantSubject.asObservable();
+    public readonly size$ = this._sizeSubject.asObservable();
+    public readonly busy$ = this._busySubject.asObservable();
 
     @Input()
-    set variant(value: Variant) {
+    public set variant(value: Variant) {
         this._variantSubject.next(value);
     }
 
-    get variant() {
+    public get variant() {
         return this._variantSubject.value;
     }
 
     @Input()
-    set size(value: Size) {
+    public set size(value: Size) {
         this._sizeSubject.next(value);
     }
 
-    get size() {
+    public get size() {
         return this._sizeSubject.value;
     }
 
     @Input()
-    set busy(value: boolean) {
+    public set busy(value: boolean) {
         this._busySubject.next(value);
     }
 
-    get busy() {
+    public get busy() {
         return this._busySubject.value;
     }
 
     @Input()
-    set scaleOnHover(value: boolean) {
+    public set scaleOnHover(value: boolean) {
         this._scaleOnHoverSubject.next(value);
     }
 
-    get scaleOnHover() {
+    public get scaleOnHover() {
         return this._scaleOnHoverSubject.value;
     }
 
     @Input()
-    set disabled(value: boolean) {
+    public set disabled(value: boolean) {
         this._disabled = value;
         this._updateDisabledAttribute();
     }
 
-    get disabled() {
+    public get disabled() {
         return this._disabled;
     }
 
     @Input()
-    type?: string;
+    public type?: string;
 
     /**
      * If `true` disables the new default animation behavior, which somehwat smoothes out the scale animation, but may impact performance.
@@ -135,7 +135,7 @@ export class PuibeButtonDirective implements OnInit, OnDestroy {
      * @internal @deprecated This property is experimental, and might get removed in the future
      **/
     @Input()
-    disableSmoothAnimationTransform: boolean;
+    public disableSmoothAnimationTransform: boolean;
 
     constructor(private _elementRef: ElementRef<HTMLButtonElement | HTMLAnchorElement>) {
         const clickCommandDirective = inject(PuiClickCommandDirective);
@@ -155,7 +155,7 @@ export class PuibeButtonDirective implements OnInit, OnDestroy {
         });
     }
 
-    ngOnInit() {
+    public ngOnInit() {
         combineLatest([this._variantSubject, this._sizeSubject, this._scaleOnHoverSubject]).subscribe(
             ([variant, size, scaleOnHover]) =>
                 setHostClassNames(
@@ -177,14 +177,14 @@ export class PuibeButtonDirective implements OnInit, OnDestroy {
         }
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this._variantSubject.complete();
         this._sizeSubject.complete();
         this._busySubject.complete();
         this._scaleOnHoverSubject.complete();
     }
 
-    overrideDisabled(value: boolean) {
+    public overrideDisabled(value: boolean) {
         this._disabledOverride = value;
         this._updateDisabledAttribute();
     }

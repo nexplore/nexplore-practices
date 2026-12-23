@@ -10,6 +10,6 @@ import { PuibeCalendarToolbarComponent } from './calendar-toolbar.component';
 })
 export class PuibeCalendarGridLayoutComponent {
     @HostBinding('class')
-    readonly className =
+    public readonly className =
         'grid grid-cols-[10rem_auto_1fr_auto] max-sm:grid-cols-[12rem_1fr_auto] grid-rows-[auto_1fr] gap-2 px-4 flex-1';
 }

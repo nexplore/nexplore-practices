@@ -11,7 +11,7 @@ import { PuibeBreadcrumbComponent } from '@nexplore/practices-ui-ktbe';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BreadcrumbComponent {
-    canOpenSubRoute = true;
+    public canOpenSubRoute = true;
 
     constructor(router: Router, titleService: TitleService) {
         if (router.routerState.snapshot.root.queryParams.someId) {
@@ -33,7 +33,7 @@ export class BreadcrumbComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Breadcrumb2Component {
-    canOpenSubRoute = false;
+    public canOpenSubRoute = false;
 }
 
 @Component({
@@ -44,5 +44,5 @@ export class Breadcrumb2Component {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Breadcrumb3Component {
-    canOpenSubRoute = false;
+    public canOpenSubRoute = false;
 }

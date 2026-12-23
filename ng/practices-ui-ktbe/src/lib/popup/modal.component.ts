@@ -36,15 +36,15 @@ import { PUIBE_MODAL_CONFIG, PuibeModalConfig } from './types';
 export class PuibeModalComponent {
     private readonly config = inject<PuibeModalConfig>(PUIBE_MODAL_CONFIG, { optional: true });
 
-    @Input() hideCloseButton = false;
+    @Input() public hideCloseButton = false;
 
-    @Input() hideDoubleDividerLine = false;
+    @Input() public hideDoubleDividerLine = false;
 
-    @Input() buttonsAlignment: 'start' | 'end' = this.config?.buttonsAlignment ?? 'start';
+    @Input() public buttonsAlignment: 'start' | 'end' = this.config?.buttonsAlignment ?? 'start';
 
     constructor(private readonly _puibeDialogService: PuibeModalService) {}
 
-    closeModal(): void {
+    public closeModal(): void {
         this._puibeDialogService.closeRef();
     }
 }

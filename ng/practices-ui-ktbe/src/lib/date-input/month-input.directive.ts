@@ -13,7 +13,7 @@ import { PuibeCalendarPickerInputDirective } from './calendar-picker-input.direc
 export class PuibeMonthInputDirective {
     /** If `true`, the form model value will always be a Date object with the last day of the respective month. */
     @Input()
-    endOfMonth = false;
+    public endOfMonth = false;
 
     constructor(@Self() picker: PuibeCalendarPickerInputDirective) {
         picker.configure({

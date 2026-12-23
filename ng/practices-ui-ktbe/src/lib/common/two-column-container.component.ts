@@ -9,17 +9,17 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, Vie
     imports: [NgClass],
 })
 export class PuibeTwoColumnLayoutComponent {
-    @HostBinding('class') className = 'block';
+    @HostBinding('class') public className = 'block';
 
-    @Input() mobileOrder: 'right first' | 'left first' = 'right first';
+    @Input() public mobileOrder: 'right first' | 'left first' = 'right first';
 
-    @Input() horizontalDistribution: '50/50' | '66/33' = '66/33';
+    @Input() public horizontalDistribution: '50/50' | '66/33' = '66/33';
 
-    @ViewChild('left') leftColumnContent: ElementRef<HTMLDivElement>;
+    @ViewChild('left') public leftColumnContent: ElementRef<HTMLDivElement>;
 
-    @ViewChild('right') rightColumnContent: ElementRef<HTMLDivElement>;
+    @ViewChild('right') public rightColumnContent: ElementRef<HTMLDivElement>;
 
-    _mobileOrderMap = {
+    public _mobileOrderMap = {
         'right first': {
             right: 'order-1 md:order-2 mb-4 md:mb-0 md:pl-4',
             left: 'order-2 md:order-1',
@@ -27,7 +27,7 @@ export class PuibeTwoColumnLayoutComponent {
         'left first': { left: 'mb-4 md:mb-0', right: 'md:pl-4' },
     };
 
-    _horizontalDistributionMap = {
+    public _horizontalDistributionMap = {
         '50/50': { left: 'md:basis-1/2', right: 'md:basis-1/2' },
         '66/33': { left: 'md:basis-8/12', right: 'md:basis-4/12' },
     };

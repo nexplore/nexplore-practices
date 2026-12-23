@@ -14,12 +14,12 @@ import { PuibeTableCellDirective } from './table-cell.directive';
 })
 export class PuibeTableCellComponent {
     @HostBinding('attr.role')
-    role = 'cell';
+    public role = 'cell';
 
-    @Input() align: 'center' | 'right' | 'left' = 'left';
+    @Input() public align: 'center' | 'right' | 'left' = 'left';
 
     @HostBinding('class')
-    get className() {
+    public get className() {
         return `text-${this.align}`;
     }
 }

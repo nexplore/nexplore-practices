@@ -5,5 +5,5 @@ import { Directive, HostBinding } from '@angular/core';
 })
 export class PuibeTableHoverEmphasisDirective {
     @HostBinding('class')
-    className = 'group-hover:decoration-red group-hover:underline';
+    public className = 'group-hover:decoration-red group-hover:underline';
 }

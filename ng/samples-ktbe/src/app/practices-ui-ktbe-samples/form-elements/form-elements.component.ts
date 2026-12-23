@@ -59,12 +59,12 @@ function defaultLoadFn(params: IQueryParamsWithFilter<IItem>) {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormElementsComponent implements OnInit {
-    foods = items;
-    foodSource = new SelectViewSource<IItem>({ label: 'name', value: 'id' }, defaultLoadFn);
-    readonly: boolean;
+    public foods = items;
+    public foodSource = new SelectViewSource<IItem>({ label: 'name', value: 'id' }, defaultLoadFn);
+    public readonly: boolean;
 
     // This is an example of the enhanced formGroup builder
-    mainForm = formGroup.withBuilder(({ control }) => ({
+    public mainForm = formGroup.withBuilder(({ control }) => ({
         svnumber: control<string>(null, [this.svNumberValidator]),
         basicText: control<string>(null),
         basicTextWithNotice: control<string>(null),
@@ -106,23 +106,26 @@ export class FormElementsComponent implements OnInit {
         requiredFile: control<File>(null, Validators.required),
     }));
 
-    myCoolModel: number;
+    public myCoolModel: number;
 
-    searchPendingSubject = new BehaviorSubject(false);
-    searchPending$ = this.searchPendingSubject.pipe(
+    public searchPendingSubject = new BehaviorSubject(false);
+    public searchPending$ = this.searchPendingSubject.pipe(
         debounceTime(100),
         map((result) => result)
     );
 
-    readonly saveCommand = command.actionSaveForm(this.mainForm, async (params?: { navigateBackToList: boolean }) => {
-        await firstValueFrom(timer(3000));
-        this.mainForm.markAsPristine();
-        this.mainForm.markAsUntouched();
+    public readonly saveCommand = command.actionSaveForm(
+        this.mainForm,
+        async (params?: { navigateBackToList: boolean }) => {
+            await firstValueFrom(timer(3000));
+            this.mainForm.markAsPristine();
+            this.mainForm.markAsUntouched();
 
-        if (params?.navigateBackToList) {
-            return await this.router.navigate(['/']);
+            if (params?.navigateBackToList) {
+                return await this.router.navigate(['/']);
+            }
         }
-    });
+    );
 
     constructor(
         private fb: FormBuilder,
@@ -130,29 +133,29 @@ export class FormElementsComponent implements OnInit {
         private router: Router
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         this._titleService.setBreadcrumbTitle('A very sleek breadcrumb title');
         this._titleService.setTitle("LOL, I've overridden the page title with a ridiculously long one.", {
             localize: false,
         });
     }
 
-    search() {
+    public search() {
         this.searchPendingSubject.next(true);
 
         // do some async work here, if done set pending to false
         timer(500).subscribe(() => this.searchPendingSubject.next(false));
     }
 
-    toggleReadonly() {
+    public toggleReadonly() {
         this.readonly = !this.readonly;
     }
 
-    logFormFields() {
+    public logFormFields() {
         console.log(this.mainForm.getRawValue());
     }
 
-    svNrFormatter(input: string): string {
+    public svNrFormatter(input: string): string {
         // check if correct dot was entered.
         if (/^\d{3}\.$/m.test(input) || /^\d{3}\.\d{4}\.$/m.test(input) || /^\d{3}\.\d{4}\.\d{4}\.$/m.test(input)) {
             return input;
@@ -176,7 +179,7 @@ export class FormElementsComponent implements OnInit {
         return newValue.substring(0, pattern.length);
     }
 
-    svNumberValidator(control: AbstractControl): ValidationErrors | null {
+    public svNumberValidator(control: AbstractControl): ValidationErrors | null {
         const value = control.value;
         if (!value) return null;
 

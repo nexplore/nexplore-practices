@@ -8,7 +8,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
     standalone: false,
 })
 export class DatePickerViewComponent {
-    formGroup = new FormGroup({
+    public formGroup = new FormGroup({
         birthdate: new FormControl<Date | null>(null),
         birthdateDisabled: new FormControl<Date | null>({ value: null, disabled: true }),
         birthdateRequired: new FormControl<Date | null>(null, Validators.required),

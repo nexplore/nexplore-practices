@@ -38,38 +38,38 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     private _startedRuns = 0;
 
     /** Observable with the results of the handler function */
-    readonly result$ = this._resultSubject.asObservable();
+    public readonly result$ = this._resultSubject.asObservable();
 
     /** Observable emitting whenever the handler is triggered*/
-    readonly triggered$ = this._triggeredSubject.asObservable();
+    public readonly triggered$ = this._triggeredSubject.asObservable();
 
     /** Observable emitting whenever the handler source observable completes or exits with error */
-    readonly completed$ = this._completedSubject.asObservable();
+    public readonly completed$ = this._completedSubject.asObservable();
 
     /** Observable of the current and future busy state */
-    readonly busy$ = this._busySubject.asObservable();
+    public readonly busy$ = this._busySubject.asObservable();
 
     /** Observable emitting whenever the handler throws an error */
-    readonly error$ = this._errorSubject.asObservable();
+    public readonly error$ = this._errorSubject.asObservable();
 
-    get result(): TResult | undefined {
+    public get result(): TResult | undefined {
         return this._latestResult;
     }
 
     /** The arguments of the invocation that produced `result`. */
-    override get lastInvokedWithArgs(): TArgs | undefined {
+    public override get lastInvokedWithArgs(): TArgs | undefined {
         return this._lastInvokedWithArgs;
     }
 
-    get busy(): boolean {
+    public get busy(): boolean {
         return this._busySubject.value;
     }
 
-    get error(): unknown | Error | undefined {
+    public get error(): unknown | Error | undefined {
         return this._latestError;
     }
 
-    get busySignal(): Signal<boolean> {
+    public get busySignal(): Signal<boolean> {
         if (!this._busySignal) {
             this._busySignal = untracked(() =>
                 runInInjectionContext(this.injector, () => toSignal(this.busy$, { initialValue: this.busy }))
@@ -78,7 +78,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         return this._busySignal;
     }
 
-    get resultSignal(): Signal<TResult | undefined> {
+    public get resultSignal(): Signal<TResult | undefined> {
         if (!this._resultSignal) {
             this._resultSignal = untracked(() =>
                 runInInjectionContext(this.injector, () =>
@@ -91,7 +91,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         return this._resultSignal;
     }
 
-    get errorSignal(): Signal<Error | undefined> {
+    public get errorSignal(): Signal<Error | undefined> {
         if (!this._errorSignal) {
             this._errorSignal = untracked(() =>
                 runInInjectionContext(this.injector, () =>
@@ -105,12 +105,12 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
     constructor(
         public readonly injector: Injector,
         private _handler: CommandAsyncHandlerArg<TArgs, TResult>,
-        readonly options: TOptions = {} as TOptions
+        public readonly options: TOptions = {} as TOptions
     ) {
         super();
     }
 
-    readonly triggerAsync = (
+    public readonly triggerAsync = (
         args: TArgs,
         triggerOptions?: CommandTriggerOptions
     ): Promise<TResult | typeof ABORTED> => {
@@ -474,7 +474,7 @@ export class CommandImpl<TArgs, TResult, TOptions extends CommandOptions<TArgs> 
         return ABORTED;
     }
 
-    cancel = () => {
+    public cancel = () => {
         if (this._subscription || this.busy) {
             let stoppedRun: CommandRun | undefined;
             if (this.options.isCancellable) {

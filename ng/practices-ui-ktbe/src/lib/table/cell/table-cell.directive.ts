@@ -11,9 +11,9 @@ import { setHostClassNames } from '../../util/utils';
 })
 export class PuibeTableCellDirective implements OnInit, AfterViewInit {
     @HostBinding('class')
-    className = ClassNames.TABLE_CELL;
+    public className = ClassNames.TABLE_CELL;
 
-    @Input() noPadding = false;
+    @Input() public noPadding = false;
 
     constructor(
         @Optional()
@@ -23,7 +23,7 @@ export class PuibeTableCellDirective implements OnInit, AfterViewInit {
         private _elementRef: ElementRef
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         setHostClassNames(
             {
                 ['border-b']: this.parentRow === null || this.parentRow.borderBottom,
@@ -34,7 +34,7 @@ export class PuibeTableCellDirective implements OnInit, AfterViewInit {
         );
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         // If this method is not called after view init, then the default class name would override this one.
         setHostClassNames(
             {

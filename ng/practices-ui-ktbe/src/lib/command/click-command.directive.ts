@@ -22,7 +22,7 @@ export class PuibeClickCommandDirective<TArgs, TResult, TCommandInput extends Co
     );
 
     @Input()
-    set puibeClickCommand(v: '' | TCommandInput) {
+    public set puibeClickCommand(v: '' | TCommandInput) {
         if (v !== '') {
             this._migratingClickCommandHostDirective.clickCommand = v;
         }

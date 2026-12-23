@@ -3,11 +3,11 @@ import type { INswagGeneratedType } from '../utils/form.types';
 import { resolveValueAccessorEntityDto } from './resolve-value-accessor-entity-dto';
 
 class PersonDto implements INswagGeneratedType {
-    name?: string;
-    init(data?: any) {
+    public name?: string;
+    public init(data?: any) {
         this.name = data?.name;
     }
-    toJSON() {
+    public toJSON() {
         return { name: this.name };
     }
 }

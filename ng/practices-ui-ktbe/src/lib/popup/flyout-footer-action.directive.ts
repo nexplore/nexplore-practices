@@ -8,14 +8,14 @@ import { PuibeFlyoutService } from './flyout.service';
 })
 export class PuibeFlyoutFooterActionDirective {
     @HostListener('click')
-    onClick() {
+    public onClick() {
         if (this.shouldClose) {
             this._puibeFlyoutService.closeRef();
         }
     }
 
     @Input()
-    shouldClose = true;
+    public shouldClose = true;
 
     constructor(private readonly _puibeFlyoutService: PuibeFlyoutService) {}
 }

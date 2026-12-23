@@ -11,12 +11,12 @@ import { FORM_CONFIG } from '../form/form.config';
     imports: [NgClass],
 })
 export class PuibeReadonlyLabelValueComponent {
-    readonly themeConfig = inject(FORM_CONFIG, { optional: true });
-    readonly useSmallLabelFallback = this.themeConfig?.useSmallTextForReadonlyLabel;
+    public readonly themeConfig = inject(FORM_CONFIG, { optional: true });
+    public readonly useSmallLabelFallback = this.themeConfig?.useSmallTextForReadonlyLabel;
 
     @Input()
-    label: string;
+    public label: string;
 
     @Input()
-    useSmallLabel: boolean | null = null;
+    public useSmallLabel: boolean | null = null;
 }

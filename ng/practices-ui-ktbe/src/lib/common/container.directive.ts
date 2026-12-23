@@ -6,5 +6,5 @@ import { Directive, HostBinding } from '@angular/core';
 })
 export class PuibeContainerDirective {
     @HostBinding('class')
-    className = 'container mx-auto max-w-[1350px]';
+    public className = 'container mx-auto max-w-[1350px]';
 }

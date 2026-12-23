@@ -26,30 +26,30 @@ export const DIALOG_OPTIONS = new InjectionToken<{}>('DialogOptions');
 })
 export class DialogComponent {
     @Input()
-    title: string;
+    public title: string;
 
     @Input()
-    message: string;
+    public message: string;
 
     @Input()
-    actions: DialogAction[];
+    public actions: DialogAction[];
 
     @Input()
-    treatMessageAsHtml = false;
+    public treatMessageAsHtml = false;
 
     @Output()
-    dismissed = new EventEmitter<void>();
+    public dismissed = new EventEmitter<void>();
 
     @Output()
-    completed = new EventEmitter<unknown>();
+    public completed = new EventEmitter<unknown>();
 
-    currentlyRunningAction?: DialogAction;
+    public currentlyRunningAction?: DialogAction;
 
-    get opened() {
+    public get opened() {
         return this.isOpened;
     }
 
-    set opened(value: boolean) {
+    public set opened(value: boolean) {
         this.isOpened = value;
         if (value === false) {
             this.dismissed.emit();
@@ -67,7 +67,7 @@ export class DialogComponent {
         }
     }
 
-    onClick(action: DialogAction) {
+    public onClick(action: DialogAction) {
         if (!action.handle) {
             this.completed.next(action);
         } else {
@@ -89,7 +89,7 @@ export class DialogComponent {
         }
     }
 
-    isBusy(action: DialogAction) {
+    public isBusy(action: DialogAction) {
         return this.currentlyRunningAction === action;
     }
 }

@@ -12,7 +12,7 @@ import { PuibeTableColActionsComponent } from './table-col-actions.component';
     `,
 })
 class HostComponent {
-    showOptionsMenu = true;
+    public showOptionsMenu = true;
 }
 
 describe('PuibeTableColActionsComponent', () => {

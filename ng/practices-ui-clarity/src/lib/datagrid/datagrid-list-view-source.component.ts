@@ -25,7 +25,7 @@ import { distinctUntilChanged, map, observeOn, skip, startWith, switchMap, tap }
 })
 export class DatagridListViewSourceDirective implements AfterViewInit, OnDestroy {
     @HostListener('clrDgRefresh', ['$event'])
-    onDatagridRefresh(state: ClrDatagridStateInterface) {
+    public onDatagridRefresh(state: ClrDatagridStateInterface) {
         this.datagridStateSubject.next(state);
     }
 
@@ -39,22 +39,22 @@ export class DatagridListViewSourceDirective implements AfterViewInit, OnDestroy
     private ignoreNextDatagridStateChange = false;
 
     @Input()
-    set puiclrListViewSource(value) {
+    public set puiclrListViewSource(value) {
         this.listViewSourceSubject.next(value);
     }
 
     @Input()
-    pagination: ClrDatagridPagination;
+    public pagination: ClrDatagridPagination;
 
     @Input()
-    filterConverter: (filter: {}[]) => {};
+    public filterConverter: (filter: {}[]) => {};
 
     constructor(
         private datagrid: ClrDatagrid,
         private cdr: ChangeDetectorRef
     ) {}
 
-    ngAfterViewInit() {
+    public ngAfterViewInit() {
         this.subscription = this.listViewSourceSubject
             .pipe(
                 switchMap((listViewSource) => {
@@ -102,7 +102,7 @@ export class DatagridListViewSourceDirective implements AfterViewInit, OnDestroy
             .subscribe();
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         if (this.subscription) {
             this.subscription.unsubscribe();
         }

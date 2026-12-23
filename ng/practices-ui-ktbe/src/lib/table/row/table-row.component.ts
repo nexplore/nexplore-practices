@@ -16,18 +16,18 @@ import { PuibeTableCellComponent } from '../cell/table-cell.component';
 })
 export class PuibeTableRowComponent {
     @HostBinding('class')
-    className = ClassNames.TABLE_ROW;
+    public className = ClassNames.TABLE_ROW;
 
     @HostBinding('attr.role')
-    role = 'row';
+    public role = 'row';
 
     @Input()
-    borderBottom = true;
+    public borderBottom = true;
 
     @Input()
-    borderTop = false;
+    public borderTop = false;
 
-    readonly beforeColumnTemplate$ = this._table.beforeColumnTemplate$;
+    public readonly beforeColumnTemplate$ = this._table.beforeColumnTemplate$;
 
     constructor(private _table: PuibeTableComponent) {}
 }

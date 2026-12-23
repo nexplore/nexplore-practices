@@ -11,15 +11,15 @@ import { BehaviorSubject } from 'rxjs';
     imports: [PuibeTabsComponent, JsonPipe, AsyncPipe, PuibeDetailPageDirective],
 })
 export class TabsComponent {
-    items: Array<PuibeTabSelectionItem> = [
+    public items: Array<PuibeTabSelectionItem> = [
         { label: 'Lorem Ipsum', id: '1' },
         { label: 'Dolor sit amet', id: '2' },
         { label: 'consectetur adipiscing elit', id: '3' },
     ];
 
-    selectedElement$ = new BehaviorSubject<PuibeTabSelectionItem>(this.items[2]);
+    public selectedElement$ = new BehaviorSubject<PuibeTabSelectionItem>(this.items[2]);
 
-    onChange(id: string) {
+    public onChange(id: string) {
         const found = this.items.find((element) => element.id === id);
         this.selectedElement$.next(found);
     }

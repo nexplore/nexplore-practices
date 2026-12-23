@@ -57,24 +57,24 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
     private readonly _statusOptionsSubject = new BehaviorSubject<StatusProgressOptions>(null);
 
     @HostBinding('class')
-    readonly className = 'border-collapse border-spacing-0 transition-all duration-150';
+    public readonly className = 'border-collapse border-spacing-0 transition-all duration-150';
 
-    readonly headerCellClassName = ClassNames.TABLE_COLUMN;
+    public readonly headerCellClassName = ClassNames.TABLE_COLUMN;
 
     @HostBinding('attr.role')
     @Input()
-    role = 'table';
+    public role = 'table';
 
     @Input()
-    columnTranslationPrefix: string;
+    public columnTranslationPrefix: string;
 
     @Input()
-    set beforeColumnTemplate(value: ColumnTemplate) {
+    public set beforeColumnTemplate(value: ColumnTemplate) {
         this._beforeColumnTemplate.next(value);
     }
 
     @Input()
-    set tableViewSource(value: TableViewSource<any>) {
+    public set tableViewSource(value: TableViewSource<any>) {
         // Static attributes of puibe-table-column are set before tableViewSource: merge them, keep the other columns.
         const defaults = this._defaultTableColumnsSubject.value;
         if (value && !value.columnsArray) {
@@ -89,7 +89,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
         this._tableViewSourceSubject.next(value);
     }
 
-    get tableViewSource() {
+    public get tableViewSource() {
         return this._tableViewSourceSubject.value;
     }
 
@@ -97,24 +97,24 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
      * Options for the status service, specifiying how `tableViewSource` is registered.
      */
     @Input()
-    set statusOptions(value: StatusProgressOptions) {
+    public set statusOptions(value: StatusProgressOptions) {
         this._statusOptionsSubject.next(value);
     }
 
     @Input()
-    showBusyAnimation = true;
+    public showBusyAnimation = true;
 
     @Input()
-    noItemsMessage: string | undefined = undefined;
+    public noItemsMessage: string | undefined = undefined;
 
-    readonly beforeColumnTemplate$ = this._beforeColumnTemplate.asObservable();
+    public readonly beforeColumnTemplate$ = this._beforeColumnTemplate.asObservable();
 
-    readonly tableViewSource$ = combineLatest([this._tableViewSourceSubject, this._statusOptionsSubject]).pipe(
+    public readonly tableViewSource$ = combineLatest([this._tableViewSourceSubject, this._statusOptionsSubject]).pipe(
         filter(([viewSource, _]) => !!viewSource),
         switchMap(([viewSource, options]) => this._statusService.registerListViewSource$(viewSource, options)) // TODO: List view source should auto register using fluent builder api
     );
 
-    readonly columns$ = combineLatest([
+    public readonly columns$ = combineLatest([
         this.tableViewSource$.pipe(
             switchMap((s) => s.columnsArray$), // Make sure we have the latest version of the columns
             startWith(null) // We need to start with null, so that the default value below will be used as a fallback
@@ -122,25 +122,25 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
         this._defaultTableColumnsSubject.asObservable(),
     ]).pipe(map(([cur, def]) => cur ?? def ?? []));
 
-    readonly busy$ = this.tableViewSource$.pipe(switchMap((s) => s.busy$));
+    public readonly busy$ = this.tableViewSource$.pipe(switchMap((s) => s.busy$));
 
-    readonly noItems$ = this.tableViewSource$.pipe(
+    public readonly noItems$ = this.tableViewSource$.pipe(
         switchMap((s) => s.pageData$),
         map((pageData) => !pageData?.length),
         startWith(undefined)
     );
 
-    readonly busyAndNoItems$ = combineLatest([this.busy$, this.noItems$]).pipe(
+    public readonly busyAndNoItems$ = combineLatest([this.busy$, this.noItems$]).pipe(
         map(([busy, noItems]) => busy && (noItems || noItems === undefined))
     );
 
-    readonly itemsCount$ = this.tableViewSource$.pipe(
+    public readonly itemsCount$ = this.tableViewSource$.pipe(
         switchMap((s) => s.pageData$),
         map((pageData) => pageData?.length),
         startWith(undefined)
     );
 
-    readonly eventNotificationTranslationKeys$ = this._interactionEventsSubject.pipe(
+    public readonly eventNotificationTranslationKeys$ = this._interactionEventsSubject.pipe(
         map((event) => {
             switch (event.type) {
                 case 'sort':
@@ -179,11 +179,11 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
             });
     }
 
-    triggerInteractionEvent(event: TableInteractionEvent) {
+    public triggerInteractionEvent(event: TableInteractionEvent) {
         this._interactionEventsSubject.next(event);
     }
 
-    patchColumn(column: TableColumnItem<any> | string, partialUpdate: Partial<TableColumnItem<any>>) {
+    public patchColumn(column: TableColumnItem<any> | string, partialUpdate: Partial<TableColumnItem<any>>) {
         this.tableViewSource?.patchColumn(column, partialUpdate);
         this._defaultTableColumnsSubject.next(
             patchTableColumn(this._defaultTableColumnsSubject.value, column, partialUpdate).updatedArray
@@ -195,7 +195,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
      * which was bound to `[field]` later. Like this, the values are applied as if they had been set after `[field]`.
      * Values `undefined` or `null` are not patched: before, they did not change the bound column either.
      */
-    replacePlaceholderColumn(placeholder: TableColumnItem<any>, column: TableColumnItem<any>) {
+    public replacePlaceholderColumn(placeholder: TableColumnItem<any>, column: TableColumnItem<any>) {
         if (this.tableViewSource?.columnsArray?.includes(placeholder)) {
             this.tableViewSource.columns = this.tableViewSource.columnsArray.filter((c) => c !== placeholder);
         }
@@ -211,7 +211,7 @@ export class PuibeTableComponent implements Partial<TableViewSourceConfig<any>> 
         }
     }
 
-    getColumn(column: TableColumnItem<any>) {
+    public getColumn(column: TableColumnItem<any>) {
         if (!column) {
             return column ?? {};
         }

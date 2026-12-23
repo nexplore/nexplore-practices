@@ -25,18 +25,18 @@ import { PuibeIconOptionsComponent } from '../../icons/icon-options.component';
 })
 export class PuibeTableColActionsComponent implements AfterViewInit {
     @HostBinding('class')
-    className = 'flex gap-1';
+    public className = 'flex gap-1';
 
     @Input()
-    showOptionsMenu = false;
+    public showOptionsMenu = false;
 
-    @ViewChild(CdkMenuTrigger) cdkMenuTriggerFor: CdkMenuTrigger;
-    @ViewChild('contentTemplate') contentTemplate: TemplateRef<unknown>;
-    @ViewChild('menuItemsSlot', { read: ViewContainerRef }) menuItemsSlot: ViewContainerRef;
+    @ViewChild(CdkMenuTrigger) public cdkMenuTriggerFor: CdkMenuTrigger;
+    @ViewChild('contentTemplate') public contentTemplate: TemplateRef<unknown>;
+    @ViewChild('menuItemsSlot', { read: ViewContainerRef }) public menuItemsSlot: ViewContainerRef;
 
     private readonly _destroyRef = inject(DestroyRef);
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         if (this.showOptionsMenu) {
             /* if the menu is closed the template ref has to be inserted in a hidden field for the rowAction to work properly */
             this.cdkMenuTriggerFor.closed.pipe(startWith(true), takeUntilDestroyed(this._destroyRef)).subscribe(() => {

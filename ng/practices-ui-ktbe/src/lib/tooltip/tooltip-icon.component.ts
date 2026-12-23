@@ -28,5 +28,5 @@ import { Component, HostBinding, ChangeDetectionStrategy } from '@angular/core';
     </svg>`,
 })
 export class PuibeTooltipIconComponent {
-    @HostBinding('class') class = '';
+    @HostBinding('class') public class = '';
 }

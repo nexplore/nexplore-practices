@@ -62,19 +62,19 @@ import { translations } from './translations';
 })
 export class AppComponent {
     private readonly languageKeys = { de: 'de-ch', fr: 'fr-ch', en: 'en-us' };
-    readonly availableLanguages = ['de', 'fr', 'en'];
+    public readonly availableLanguages = ['de', 'fr', 'en'];
 
-    openSideNav: boolean;
+    public openSideNav: boolean;
 
-    currentLang$ = this._translateService.onLangChange.pipe(
+    public currentLang$ = this._translateService.onLangChange.pipe(
         map((l) => l.lang),
         startWith(this._translateService.getCurrentLang())
     );
 
     // Without the debounce we will get a `ExpressionChangedAfterItHasBeenCheckedError`
-    title$ = this._titleService.title$.pipe(debounceTime(1));
+    public title$ = this._titleService.title$.pipe(debounceTime(1));
 
-    overrideStatusHub = false;
+    public overrideStatusHub = false;
 
     constructor(
         private _translateService: TranslateService,
@@ -109,19 +109,19 @@ export class AppComponent {
         });
     }
 
-    isLanguageActive(language: string): boolean {
+    public isLanguageActive(language: string): boolean {
         return this._translateService.getCurrentLang() === this.languageKeys[language.toLowerCase()];
     }
 
-    onLanguageChange(language: string) {
+    public onLanguageChange(language: string) {
         this._translateService.use(this.languageKeys[language.toLowerCase()]).subscribe();
     }
 
-    onClick() {
+    public onClick() {
         console.log('clicked');
     }
 
-    onClickMainMenu() {
+    public onClickMainMenu() {
         // Opens current route by default (in mobile view only opens the main menu)
         this._shellService.openRouteInSideMenu({ routePath: [] });
     }

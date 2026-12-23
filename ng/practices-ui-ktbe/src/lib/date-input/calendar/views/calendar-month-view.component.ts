@@ -37,61 +37,63 @@ export class PuibeCalendarMonthViewComponent {
     private _translateService = inject(TranslateService);
 
     @HostBinding('class')
-    readonly className = 'flex flex-auto flex-col';
+    public readonly className = 'flex flex-auto flex-col';
 
-    readonly rowLabelsHeader = {
+    public readonly rowLabelsHeader = {
         long: this._translateService.instant('Practices.Labels_DatePicker_Calendarweek'),
         short: this._translateService.instant('Practices.Labels_DatePicker_CalendarweekShort'),
     };
 
-    readonly headers = this._dateService.getWeekdaysFormat();
+    public readonly headers = this._dateService.getWeekdaysFormat();
 
-    readonly viewDateSignal = signal<Date>(null);
-    readonly selectedDateSignal = signal<Date>(null);
-    readonly focusedDateSignal = signal<Date>(null);
+    public readonly viewDateSignal = signal<Date>(null);
+    public readonly selectedDateSignal = signal<Date>(null);
+    public readonly focusedDateSignal = signal<Date>(null);
 
-    readonly dateRowsSignal = computed(() => this._getMonthsForYear(this.viewDateSignal()));
+    public readonly dateRowsSignal = computed(() => this._getMonthsForYear(this.viewDateSignal()));
 
-    readonly selectedItemSignal = computed(() => this._findItemByDate(this.selectedDateSignal()));
-    readonly focusedItemSignal = computed(() => this._findItemByDate(this.focusedDateSignal()));
+    public readonly selectedItemSignal = computed(() => this._findItemByDate(this.selectedDateSignal()));
+    public readonly focusedItemSignal = computed(() => this._findItemByDate(this.focusedDateSignal()));
 
-    readonly todayItemSignal = computed(() => this._findItemByDate(new Date()));
+    public readonly todayItemSignal = computed(() => this._findItemByDate(new Date()));
 
-    readonly periodLabelSignal = computed(() => this._dateService.format(this.viewDateSignal(), DateFormat.YEAR));
+    public readonly periodLabelSignal = computed(() =>
+        this._dateService.format(this.viewDateSignal(), DateFormat.YEAR)
+    );
 
     @Input()
-    set view(value: Date) {
+    public set view(value: Date) {
         this.viewDateSignal.set(value);
     }
 
     @Input()
-    set selected(value: Date) {
+    public set selected(value: Date) {
         this.selectedDateSignal.set(value);
     }
 
     @Input()
-    set focused(value: Date) {
+    public set focused(value: Date) {
         this.focusedDateSignal.set(value);
     }
 
     @Input()
-    disabled: boolean;
+    public disabled: boolean;
 
     @Input()
-    canClickPeriodHeader: boolean;
+    public canClickPeriodHeader: boolean;
 
     @Input()
-    itemDisabledHandler: (item: CalendarPeriodItem) => boolean;
+    public itemDisabledHandler: (item: CalendarPeriodItem) => boolean;
 
     @Output()
-    readonly clickItem = new EventEmitter<CalendarPeriodItem>();
+    public readonly clickItem = new EventEmitter<CalendarPeriodItem>();
 
     @Output()
-    readonly clickPeriodHeader = new EventEmitter<void>();
+    public readonly clickPeriodHeader = new EventEmitter<void>();
 
-    trackByShortLabel = (_: number, item: CalendarPeriodItem) => item.labelShort;
+    public trackByShortLabel = (_: number, item: CalendarPeriodItem) => item.labelShort;
 
-    isItemDisabled(item: CalendarPeriodItem) {
+    public isItemDisabled(item: CalendarPeriodItem) {
         if (this.disabled) {
             return true;
         }

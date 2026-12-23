@@ -33,8 +33,8 @@ export class TitleService extends TitleStrategy {
     private _titleSubject: Subject<string> = new BehaviorSubject<string>('');
     private _breadcrumbTitlesSubject = new BehaviorSubject<BreadcrumbTitle[]>([]);
 
-    readonly title$: Observable<string> = this._titleSubject.asObservable();
-    readonly breadcrumbTitles$: Observable<BreadcrumbTitle[]> = this._breadcrumbTitlesSubject.asObservable();
+    public readonly title$: Observable<string> = this._titleSubject.asObservable();
+    public readonly breadcrumbTitles$: Observable<BreadcrumbTitle[]> = this._breadcrumbTitlesSubject.asObservable();
 
     constructor(
         @Inject(TITLE_SERVICE_CONFIG) private readonly _config: TitleServiceConfig,

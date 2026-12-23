@@ -49,10 +49,10 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
     @Input('puibeSelectViewSource')
-    set selectViewSource(value: SelectViewSource<any>) {
+    public set selectViewSource(value: SelectViewSource<any>) {
         this._selectViewSourceSubject.next(this._statusService.registerListViewSource(value, this.statusOptions));
     }
-    get selectViewSource() {
+    public get selectViewSource() {
         return this._selectViewSourceSubject.value;
     }
 
@@ -62,24 +62,24 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
      * By default, the status service will register the select view source with the `silent` option set to true, so it will not show a global loading message.
      */
     @Input()
-    statusOptions: StatusProgressOptions = { silent: true };
+    public statusOptions: StatusProgressOptions = { silent: true };
 
     @Input()
-    set bindLabel(value: string) {
+    public set bindLabel(value: string) {
         if (this.selectViewSource != null) {
             this.selectViewSource.label = value;
         }
     }
 
     @Input()
-    set bindValue(value: string) {
+    public set bindValue(value: string) {
         if (this.selectViewSource != null) {
             this.selectViewSource.value = value;
         }
     }
 
     @Input()
-    set searchable(value: boolean) {
+    public set searchable(value: boolean) {
         if (this.selectViewSource != null) {
             this.selectViewSource.searchable = value;
             this.setSearchMode(this.selectViewSource.searchable, this.selectViewSource.localSearch);
@@ -100,7 +100,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
         this._writeComponentProp('items', []);
     }
 
-    ngOnInit() {
+    public ngOnInit() {
         this._selectViewSource$.pipe(takeUntil(this._destroy$)).subscribe((viewSource) => {
             // bindLabel
             if (viewSource.label != null && typeof viewSource.label === 'string') {
@@ -189,7 +189,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
             .subscribe(() => this._resetSearchIfDropped());
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         if (this._selectDirective) {
             // Override readonly value function to provide a stream of updated data
             this._formFieldService.setReadonlyValueFunction(() =>
@@ -201,7 +201,7 @@ export class PuibeSelectViewSourceDirective implements OnInit, OnDestroy, AfterV
         }
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this._selectViewSourceSubject.complete();
         this._searchInputSubject.complete();
     }

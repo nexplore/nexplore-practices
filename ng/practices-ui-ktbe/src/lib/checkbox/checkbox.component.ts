@@ -45,37 +45,37 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
     private _ngControlSubject = new BehaviorSubject<NgControl>(null);
     private _onChange: (value: any) => void = null;
 
-    readonly id = 'puibe-checkbox-' + nextUniqueId++;
+    public readonly id = 'puibe-checkbox-' + nextUniqueId++;
 
     @Input()
-    useSmallTextForReadonlyLabel: boolean | null = null;
+    public useSmallTextForReadonlyLabel: boolean | null = null;
 
     @Input()
-    label: string;
+    public label: string;
 
     /**
      * If true, the label will be aligned vertically to the start of the checkbox.
      */
     @Input()
-    alignLabelStart = false;
+    public alignLabelStart = false;
 
     @Input()
-    description: string;
+    public description: string;
 
-    readonly value$ = this._formFieldService.value$;
-    readonly checked$ = this.value$.pipe(map((value) => value === true));
+    public readonly value$ = this._formFieldService.value$;
+    public readonly checked$ = this.value$.pipe(map((value) => value === true));
 
-    readonly status$: Observable<FormFieldStatus> = this._formFieldService.status$;
+    public readonly status$: Observable<FormFieldStatus> = this._formFieldService.status$;
 
-    readonly isRequired$ = this._formFieldService.isRequired$;
+    public readonly isRequired$ = this._formFieldService.isRequired$;
 
-    readonly touched$ = this._formFieldService.touched$;
+    public readonly touched$ = this._formFieldService.touched$;
 
-    readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
+    public readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
 
-    readonly invalid$ = this.status$.pipe(map((status) => status === 'INVALID'));
+    public readonly invalid$ = this.status$.pipe(map((status) => status === 'INVALID'));
 
-    readonly displayAsInvalid$ = combineLatest([this.invalid$, this.touched$]).pipe(
+    public readonly displayAsInvalid$ = combineLatest([this.invalid$, this.touched$]).pipe(
         map(([invalid, touched]) => {
             const hideInvalidIfUntouched = this._config?.hideInvalidIfUntouched ?? false;
             const allowDisplayAsInvalid = hideInvalidIfUntouched ? touched : true;
@@ -84,13 +84,13 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         startWith(false)
     );
 
-    readonly pending$ = this.status$.pipe(map((status) => status === 'PENDING'));
+    public readonly pending$ = this.status$.pipe(map((status) => status === 'PENDING'));
 
-    readonly disabled$ = this.status$.pipe(map((status) => status === 'DISABLED'));
+    public readonly disabled$ = this.status$.pipe(map((status) => status === 'DISABLED'));
 
     // displayAsInvalid$ emits on every status change of the currently bound control (status$ follows a swapped control),
     // which is exactly when its errors can change.
-    readonly errors$ = this.displayAsInvalid$.pipe(
+    public readonly errors$ = this.displayAsInvalid$.pipe(
         map((displayAsInvalid) => {
             const errors = this._ngControlSubject.value?.control?.errors;
             if (!displayAsInvalid || errors == null) {
@@ -106,14 +106,14 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         })
     );
 
-    readonly elementState$ = getElementFormStates$(this._elementRef.nativeElement).pipe(
+    public readonly elementState$ = getElementFormStates$(this._elementRef.nativeElement).pipe(
         shareReplay({ refCount: true, bufferSize: 1 })
     );
 
-    readonly dirty$ = this.elementState$.pipe(map((state) => state.dirty));
+    public readonly dirty$ = this.elementState$.pipe(map((state) => state.dirty));
 
-    isInGroup = false;
-    groupId = null;
+    public isInGroup = false;
+    public groupId = null;
 
     constructor(
         private readonly _injector: Injector,
@@ -132,7 +132,7 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         }
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         const ngControl = this._injector.get(NgControl);
         this._formFieldService.registerNgControl(ngControl, this._elementRef.nativeElement);
         this._ngControlSubject.next(ngControl);
@@ -146,7 +146,7 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         });
     }
 
-    onChange() {
+    public onChange() {
         if (this.isInGroup) {
             this._parent.markAsTouched();
         } else {
@@ -160,11 +160,11 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
     }
 
     /** Marks the control as touched when the checkbox loses the focus, like the value accessors of Angular do for an input. */
-    onBlur() {
+    public onBlur() {
         this._onTouched();
     }
 
-    markAsTouched() {
+    public markAsTouched() {
         const ngControl = this._ngControlSubject.getValue();
 
         if (ngControl) {
@@ -179,19 +179,19 @@ export class PuibeCheckboxComponent implements ControlValueAccessor, AfterViewIn
         }
     }
 
-    writeValue(_: any): void {}
+    public writeValue(_: any): void {}
 
-    registerOnChange(onChange: (value: any) => void): void {
+    public registerOnChange(onChange: (value: any) => void): void {
         this._onChange = onChange;
     }
 
     private _onTouched = () => {};
 
-    registerOnTouched(onTouched: any): void {
+    public registerOnTouched(onTouched: any): void {
         this._onTouched = onTouched;
     }
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this._ngControlSubject.complete();
     }
 

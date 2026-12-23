@@ -16,5 +16,5 @@ export class PuibeFooterComponent {
      * Sets the breakpoint for when the items should be aligned horizontally and not be wrapping anymore.
      */
     @Input()
-    flexBreakpoint: 'md' | 'lg' = 'md';
+    public flexBreakpoint: 'md' | 'lg' = 'md';
 }

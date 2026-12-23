@@ -48,6 +48,11 @@ module.exports = [
                     caughtErrorsIgnorePattern: '^_',
                 },
             ],
+            // Class members state their visibility (#111).
+            '@typescript-eslint/explicit-member-accessibility': [
+                'error',
+                { accessibility: 'explicit', overrides: { constructors: 'no-public' } },
+            ],
             '@angular-eslint/template/no-negated-async': 'off',
             '@angular-eslint/no-input-rename': 'off',
             // Rules introduced by newer lint presets; kept as warnings until the code base is modernized

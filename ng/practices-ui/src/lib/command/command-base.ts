@@ -8,30 +8,30 @@ import type { LegacyCommandOptions, LegacyCommandTriggerOptions } from './comman
  */
 export abstract class LegacyCommandBase<TArgs, TResult> {
     /** Observable with the results of the handler function */
-    abstract readonly result$: Observable<TResult>;
+    public abstract readonly result$: Observable<TResult>;
 
     /** Observable emitting whenever the handler is triggered*/
-    abstract readonly triggered$: Observable<void>;
+    public abstract readonly triggered$: Observable<void>;
 
     /** Observable emitting whenever the handler source observable completes or exits with error */
-    abstract readonly completed$: Observable<void>;
+    public abstract readonly completed$: Observable<void>;
 
     /** Observable of the current and future busy state */
-    abstract readonly busy$: Observable<boolean>;
+    public abstract readonly busy$: Observable<boolean>;
 
     /** Observable emitting whenever the handler throws an error */
-    abstract readonly error$: Observable<Error>;
+    public abstract readonly error$: Observable<Error>;
 
     /** Observable of the current and future canExecute state that was provided  */
-    abstract readonly canExecute$: Observable<boolean>;
+    public abstract readonly canExecute$: Observable<boolean>;
 
-    abstract trigger: (args?: TArgs, overrideOptions?: LegacyCommandTriggerOptions<TArgs>) => boolean;
+    public abstract trigger: (args?: TArgs, overrideOptions?: LegacyCommandTriggerOptions<TArgs>) => boolean;
 
-    abstract cancel: () => void;
+    public abstract cancel: () => void;
 
-    abstract readonly busy: boolean;
+    public abstract readonly busy: boolean;
 
-    abstract readonly canExecute: boolean;
+    public abstract readonly canExecute: boolean;
 
-    abstract readonly options?: LegacyCommandOptions<TArgs>;
+    public abstract readonly options?: LegacyCommandOptions<TArgs>;
 }

@@ -23,7 +23,7 @@ export class DialogService {
         this.document = document as Document;
     }
 
-    showMessage<T = unknown>(
+    public showMessage<T = unknown>(
         title: string,
         message: string,
         dialogActions: DialogAction<T>[],
@@ -56,7 +56,7 @@ export class DialogService {
         });
     }
 
-    alert(
+    public alert(
         title: string,
         message: string,
         okLabel?: string,
@@ -71,7 +71,7 @@ export class DialogService {
         return this.showMessage(title, message, [okAction], treatMessageAsHtml).pipe(map(() => null));
     }
 
-    alertAsync<T = unknown>(
+    public alertAsync<T = unknown>(
         title: string,
         message: string,
         okAsyncHandler: () => ObservableInput<T>,
@@ -88,7 +88,7 @@ export class DialogService {
         return this.showMessage(title, message, [okAction], treatMessageAsHtml);
     }
 
-    confirm(
+    public confirm(
         title: string,
         message: string,
         confirmLabel?: string,
@@ -113,7 +113,7 @@ export class DialogService {
         );
     }
 
-    confirmAsync<T = unknown>(
+    public confirmAsync<T = unknown>(
         title: string,
         message: string,
         confirmAsyncHandler: () => ObservableInput<T>,

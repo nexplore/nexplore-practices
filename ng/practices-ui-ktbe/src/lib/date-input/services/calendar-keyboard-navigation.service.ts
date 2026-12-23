@@ -20,7 +20,7 @@ export class PuibeCalendarKeyboardNavigationService {
      * @param event The Keyboard event
      * @returns The modified date
      */
-    navigateDateByKeyboard(periodType: CalendarPeriodType, startDate: Date, event: KeyboardEvent): Date {
+    public navigateDateByKeyboard(periodType: CalendarPeriodType, startDate: Date, event: KeyboardEvent): Date {
         let horizontalUnit: keyof Duration;
         let verticalUnit: keyof Duration;
         let pageUnit: keyof Duration;

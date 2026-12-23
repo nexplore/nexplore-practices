@@ -14,14 +14,14 @@ import { PuibeSelectableDirective, PuibeSelectionDirective } from './selection.d
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuibeTableSelectionCheckboxComponent {
-    readonly checked$ = this._selectableRow?.selected$ ?? this._selectionTable.selectAll;
+    public readonly checked$ = this._selectableRow?.selected$ ?? this._selectionTable.selectAll;
 
     constructor(
         @Optional() private _selectableRow: PuibeSelectableDirective,
         private _selectionTable: PuibeSelectionDirective
     ) {}
 
-    onChange(checked: boolean) {
+    public onChange(checked: boolean) {
         if (this._selectableRow) {
             this._selectableRow.toggle(checked);
         } else {
@@ -52,7 +52,7 @@ export class PuibeTableSelectionDirective {
 })
 export class PuibeTableSelectableDirective {
     @HostListener('click')
-    onClick() {
+    public onClick() {
         if (this._host.selectable && this._host.selectionMode === 'single') {
             this._host.toggle();
         }

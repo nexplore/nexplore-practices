@@ -21,7 +21,7 @@ type HeadingSelector = `${HeadingTagNames}#${string}` | `${HeadingTagNames}[id]`
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuibeTwoColumnNavComponent implements AfterViewInit {
-    @HostListener('window:scroll', []) onWindowScroll() {
+    @HostListener('window:scroll', []) public onWindowScroll() {
         if (this.updateActiveOnScroll) {
             const verticalOffset = window.pageYOffset || document.documentElement.scrollTop || 0;
             const headingIndex = this.getHeadingIndexFromVerticalOffset(verticalOffset);
@@ -29,9 +29,9 @@ export class PuibeTwoColumnNavComponent implements AfterViewInit {
         }
     }
 
-    @HostBinding('class') className = 'block';
+    @HostBinding('class') public className = 'block';
 
-    @Input() heading: string;
+    @Input() public heading: string;
 
     /**
      * An array of heading + id selectors (specific headings using '#' or all headings with ids using '[id]').
@@ -54,11 +54,12 @@ export class PuibeTwoColumnNavComponent implements AfterViewInit {
      * @remark Since the ids of the heading elements will be appended to the current url hash,
      * they must be slugified.
      */
-    @Input() headingSelectors: HeadingSelector[] = ['h1[id]', 'h2[id]', 'h3[id]', 'h4[id]', 'h5[id]', 'h6[id]'];
+    @Input() public headingSelectors: HeadingSelector[] = ['h1[id]', 'h2[id]', 'h3[id]', 'h4[id]', 'h5[id]', 'h6[id]'];
 
-    @ViewChild(PuibeNavExpansionPanelComponent, { static: true }) navExpansionPanel: PuibeNavExpansionPanelComponent;
+    @ViewChild(PuibeNavExpansionPanelComponent, { static: true })
+    public navExpansionPanel: PuibeNavExpansionPanelComponent;
 
-    @ViewChild(PuibeTwoColumnLayoutComponent, { static: true }) twoColumnLayout: PuibeTwoColumnLayoutComponent;
+    @ViewChild(PuibeTwoColumnLayoutComponent, { static: true }) public twoColumnLayout: PuibeTwoColumnLayoutComponent;
 
     private headingElements: HTMLHeadingElement[];
 
@@ -66,7 +67,7 @@ export class PuibeTwoColumnNavComponent implements AfterViewInit {
 
     private updateActiveOnScroll = true;
 
-    scrollIntoView(index: number) {
+    public scrollIntoView(index: number) {
         this.loadHeadingElements(); // Update references to heading elements in case they have changed
 
         if (index >= 0 && index < this.headingElements.length) {
@@ -81,13 +82,13 @@ export class PuibeTwoColumnNavComponent implements AfterViewInit {
         }
     }
 
-    updateLocationHash(index: number) {
+    public updateLocationHash(index: number) {
         const url = new URL(window.location.href);
         url.hash = index >= 0 && index < this.headingElements.length ? this.headingElements[index].id : '';
         window.history.replaceState(null, null, url);
     }
 
-    ngAfterViewInit() {
+    public ngAfterViewInit() {
         this.loadHeadingElements();
 
         this.navExpansionPanel.navigationHeadings = this.headingElements.map((h) => h.innerText);

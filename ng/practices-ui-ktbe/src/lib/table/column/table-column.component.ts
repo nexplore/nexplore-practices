@@ -52,7 +52,7 @@ import { computedPipe, subscriptionEffect } from '@nexplore/practices-ng-signals
     providers: [DestroyService],
 })
 export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterViewInit {
-    readonly IconSize = IconSize;
+    public readonly IconSize = IconSize;
 
     private _column: TableColumnItem<any>;
     /** Whether `_column` was created by the getter of `field`, because no column object was bound (yet). */
@@ -70,7 +70,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     @ViewChild('contentWrapper', { static: false }) public content: ElementRef<HTMLElement>;
 
     @Input()
-    set field(value: TableColumnItem<any> | string | undefined) {
+    public set field(value: TableColumnItem<any> | string | undefined) {
         if (typeof value === 'string') {
             this.fieldName = value;
         } else if (typeof value === 'object') {
@@ -92,7 +92,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         }
     }
 
-    get field(): TableColumnItem<any> {
+    public get field(): TableColumnItem<any> {
         if (!this._column) {
             this._column = {};
             this._columnIsPlaceholder = true;
@@ -101,7 +101,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     }
 
     @Input()
-    set fieldName(val: string | number | symbol) {
+    public set fieldName(val: string | number | symbol) {
         if (typeof val === 'object') {
             val = (val as TableColumnItem<any>).fieldName;
         }
@@ -110,17 +110,17 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     }
 
     @Input()
-    set sortable(val: boolean) {
+    public set sortable(val: boolean) {
         this._table?.patchColumn(this.field, { sortable: val });
     }
 
     @Input()
-    set sortDir(val: OrderDirection) {
+    public set sortDir(val: OrderDirection) {
         this._table?.patchColumn(this.field, { sortDir: val });
     }
 
     @Input()
-    set columnLabel(val: string) {
+    public set columnLabel(val: string) {
         this._table?.patchColumn(this.field, { columnLabel: val });
     }
 
@@ -129,7 +129,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
      * Use it instead of `translate`, which collides with the `translate` directive of ngx-translate.
      */
     @Input()
-    set columnLabelKey(val: string) {
+    public set columnLabelKey(val: string) {
         this._table?.patchColumn(this.field, { columnLabelKey: val });
     }
 
@@ -137,19 +137,19 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
      * Interpolation parameters of the `columnLabelKey` translation.
      */
     @Input()
-    set columnLabelKeyParams(val: Record<string, unknown>) {
+    public set columnLabelKeyParams(val: Record<string, unknown>) {
         this._table?.patchColumn(this.field, { columnLabelKeyParams: val });
     }
 
     @Input()
-    set orderingFieldName(val: string) {
+    public set orderingFieldName(val: string) {
         this._table?.patchColumn(this.field, { orderingFieldName: val });
     }
 
     @Input()
-    align: 'center' | 'right' | 'left' = 'left';
+    public align: 'center' | 'right' | 'left' = 'left';
 
-    @Input() noPadding = false;
+    @Input() public noPadding = false;
 
     private _column$ = combineLatest([this._table.columns$, this._columnChangeSubject]).pipe(
         map(([_, field]) => this._table.getColumn(field ?? this._column)),
@@ -157,7 +157,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
     );
 
     // `stream`, so that the label follows asynchronously loaded translations and language changes.
-    readonly label$ = this._column$.pipe(
+    public readonly label$ = this._column$.pipe(
         map((column) => this._getTableColumnLabelSource(column)),
         distinctUntilChanged((a, b) => a.text === b.text && a.key === b.key && a.params === b.params),
         switchMap(({ text, key, params }) =>
@@ -165,13 +165,13 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         )
     );
 
-    readonly busy$ = this._table.tableViewSource$.pipe(switchMap((s) => s.busy$));
+    public readonly busy$ = this._table.tableViewSource$.pipe(switchMap((s) => s.busy$));
 
-    readonly iconDir$ = this._column$.pipe(map((column) => sortDirToIconDir(column?.sortDir)));
+    public readonly iconDir$ = this._column$.pipe(map((column) => sortDirToIconDir(column?.sortDir)));
 
-    readonly sortDirLabel$ = this._column$.pipe(map((column) => this._translateSortDirLabel(column)));
+    public readonly sortDirLabel$ = this._column$.pipe(map((column) => this._translateSortDirLabel(column)));
 
-    readonly clickToSortLabel$ = this._column$.pipe(map((column) => this._translateClickToSortLabel(column)));
+    public readonly clickToSortLabel$ = this._column$.pipe(map((column) => this._translateClickToSortLabel(column)));
 
     constructor(
         private _table: PuibeTableComponent,
@@ -209,7 +209,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         });
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         // TODO (Api smell): All inputs like align, noPadding, and sortable can technically be set dynamically, but this implementation in init handler does not support it. Refactor to signal based approach.
         setHostClassNames(
             {
@@ -232,7 +232,7 @@ export class PuibeTableColumnComponent implements TableColumnItem<any>, AfterVie
         });
     }
 
-    toggleDir() {
+    public toggleDir() {
         const column = this._ownOrResolvedColumn(this._table.getColumn(this._column));
         if (column.sortable) {
             this.sortDir = column.sortDir === OrderDirection.Desc ? OrderDirection.Asc : OrderDirection.Desc;

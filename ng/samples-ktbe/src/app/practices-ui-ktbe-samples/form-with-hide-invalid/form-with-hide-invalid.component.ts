@@ -53,12 +53,12 @@ const formConfig: FormConfig = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormWithHideInvalidComponent {
-    @ViewChildren(PuibeFormDirective) forms: QueryList<PuibeFormDirective>;
+    @ViewChildren(PuibeFormDirective) public forms: QueryList<PuibeFormDirective>;
 
-    foods = items;
-    foodSource = new SelectViewSource<IItem>({ label: 'name', value: 'id' }, defaultLoadFn);
+    public foods = items;
+    public foodSource = new SelectViewSource<IItem>({ label: 'name', value: 'id' }, defaultLoadFn);
 
-    mainForm = this._fb.group({
+    public mainForm = this._fb.group({
         // Fields
         requiredText: this._fb.control<string>(null, Validators.required),
         requiredNumber: this._fb.control<number>(null, Validators.required),
@@ -84,7 +84,7 @@ export class FormWithHideInvalidComponent {
         requiredRadioButtonGroup: this._fb.control<string>(null, Validators.required),
     });
 
-    cbForm = this._fb.group({
+    public cbForm = this._fb.group({
         checkbox1: this._fb.control<boolean>(null),
         checkbox2: this._fb.control<boolean>(null),
         checkbox3: this._fb.control<boolean>(null),
@@ -92,11 +92,11 @@ export class FormWithHideInvalidComponent {
         checkbox5: this._fb.control<boolean>(null),
     });
 
-    myCoolModel: number;
+    public myCoolModel: number;
 
     constructor(private _fb: FormBuilder) {}
 
-    fakeSubmit() {
+    public fakeSubmit() {
         this.forms.forEach((partialForm) => partialForm.markAsTouched());
     }
 }

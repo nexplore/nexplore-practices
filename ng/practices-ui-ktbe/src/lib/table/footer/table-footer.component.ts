@@ -12,8 +12,8 @@ import { PuibeTableRowComponent } from '../row/table-row.component';
 })
 export class PuibeTableFooterComponent {
     @HostBinding('attr.role')
-    role = 'rowgroup';
+    public role = 'rowgroup';
 
     @ContentChildren(PuibeTableRowComponent)
-    rows: QueryList<PuibeTableRowComponent>;
+    public rows: QueryList<PuibeTableRowComponent>;
 }

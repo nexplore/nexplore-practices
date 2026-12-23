@@ -42,12 +42,12 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
     private _pageSubscription: Subscription;
 
     @HostBinding('class')
-    className = 'flex justify-between';
+    public className = 'flex justify-between';
 
-    @ContentChild(PuibeTablePageSizeComponent) _pageSizeComponent: PuibeTablePageSizeComponent;
-    @ViewChild('currentPageInput') currentPageInputRef: ElementRef;
+    @ContentChild(PuibeTablePageSizeComponent) public _pageSizeComponent: PuibeTablePageSizeComponent;
+    @ViewChild('currentPageInput') public currentPageInputRef: ElementRef;
 
-    readonly commonStringsKeys = {
+    public readonly commonStringsKeys = {
         firstPage: 'Practices.Labels_Table_FirstPage',
         lastPage: 'Practices.Labels_Table_LastPage',
         nextPage: 'Practices.Labels_Table_NextPage',
@@ -58,17 +58,17 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
     };
 
     @Input()
-    disableCurrentPageInput: boolean;
+    public disableCurrentPageInput: boolean;
 
     /**
      * Page size
      */
-    get pageSize(): number | string {
+    public get pageSize(): number | string {
         return this.page.size;
     }
 
     @Input()
-    set pageSize(size: number | string) {
+    public set pageSize(size: number | string) {
         if (typeof size === 'number') {
             this.page.size = size as number;
         }
@@ -77,12 +77,12 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
     /**
      * Total items (needed to guess the last page)
      */
-    get totalItems(): number | string {
+    public get totalItems(): number | string {
         return this.page.totalItems;
     }
 
     @Input()
-    set totalItems(total: number | string) {
+    public set totalItems(total: number | string) {
         if (typeof total === 'number') {
             this.page.totalItems = total as number;
         }
@@ -91,12 +91,12 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
     /**
      * Last page
      */
-    get lastPage(): number | string {
+    public get lastPage(): number | string {
         return this.page.last;
     }
 
     @Input()
-    set lastPage(last: number | string) {
+    public set lastPage(last: number | string) {
         if (typeof last === 'number') {
             this.page.last = last as number;
         }
@@ -105,21 +105,21 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
     /**
      * Current page
      */
-    get currentPage(): number | string {
+    public get currentPage(): number | string {
         return this.page.current;
     }
 
     @Input()
-    set currentPage(page: number | string) {
+    public set currentPage(page: number | string) {
         if (typeof page === 'number') {
             this.page.current = page as number;
         }
     }
 
     @Input()
-    showFirstAndLastPageButton = false;
+    public showFirstAndLastPageButton = false;
 
-    @Output() currentPageChange = new EventEmitter<number>(false);
+    @Output() public currentPageChange = new EventEmitter<number>(false);
 
     constructor(
         private _table: PuibeTableComponent,
@@ -131,7 +131,7 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
      * Subscription to the Page service for page changes.
      * Note: this only emits after the datagrid is initialized/stabalized and the page changes.
      */
-    ngOnInit() {
+    public ngOnInit() {
         // Hook up with view source
         this._table.tableViewSource$
             .pipe(
@@ -192,7 +192,7 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
         this._pageSubscription = this.page.change.subscribe((current) => this.currentPageChange.emit(current));
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this.page.resetPageSize(true);
         if (this._pageSubscription) {
             this._pageSubscription.unsubscribe();
@@ -202,35 +202,35 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
     /**
      * Moves to the previous page if it exists
      */
-    previous() {
+    public previous() {
         this.page.previous();
     }
 
     /**
      * Moves to the next page if it exists
      */
-    next() {
+    public next() {
         this.page.next();
     }
 
     /**
      * Index of the first item displayed on the current page, starting at 0, -1 if none displayed
      */
-    get firstItem(): number {
+    public get firstItem(): number {
         return this.page.firstItem;
     }
 
     /**
      * Index of the last item displayed on the current page, starting at 0, -1 if none displayed
      */
-    get lastItem(): number {
+    public get lastItem(): number {
         return this.page.lastItem;
     }
 
     /**
      * Conditionally adds page numbers before and after the current page
      */
-    get middlePages(): number[] {
+    public get middlePages(): number[] {
         const middlePages: number[] = [];
         if (this.page.current > 1) {
             middlePages.push(this.page.current - 1);
@@ -246,7 +246,7 @@ export class PuibeTablePaginationComponent implements OnDestroy, OnInit {
      * We only update the pagination's current page on blur of the input field, or
      * when they press enter.
      */
-    updateCurrentPage(event: any): void {
+    public updateCurrentPage(event: any): void {
         const parsed = parseInt(event.target.value);
 
         // if the input value, is not a number, we don't update the page

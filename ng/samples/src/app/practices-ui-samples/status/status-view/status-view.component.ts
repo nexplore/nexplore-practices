@@ -12,15 +12,15 @@ import { delay, map, take } from 'rxjs/operators';
 export class StatusViewComponent {
     constructor(private statusService: StatusService) {}
 
-    register3SecondQuery() {
+    public register3SecondQuery() {
         this.statusService.registerQuery(of(true).pipe(delay(3000))).subscribe();
     }
 
-    registerClientUnsubscribingQuery() {
+    public registerClientUnsubscribingQuery() {
         this.statusService.registerQuery(interval(1000).pipe(take(2))).subscribe();
     }
 
-    registerQueryWithError() {
+    public registerQueryWithError() {
         this.statusService
             .registerQuery(
                 interval(1000).pipe(
@@ -32,17 +32,17 @@ export class StatusViewComponent {
             .subscribe();
     }
 
-    registerActionWithDefaultSuccessMessage() {
+    public registerActionWithDefaultSuccessMessage() {
         this.statusService.registerAction(of(true).pipe(delay(1000))).subscribe();
     }
 
-    registerActionWithCustomSuccessMessage() {
+    public registerActionWithCustomSuccessMessage() {
         this.statusService
             .registerAction(of(true).pipe(delay(1000)), 'The action completed with a custom message')
             .subscribe();
     }
 
-    registerActionWithDefaultErrorMessage() {
+    public registerActionWithDefaultErrorMessage() {
         this.statusService
             .registerAction(
                 interval(1000).pipe(
@@ -54,7 +54,7 @@ export class StatusViewComponent {
             .subscribe();
     }
 
-    registerActionWithCustomErrorMessage() {
+    public registerActionWithCustomErrorMessage() {
         this.statusService
             .registerAction(
                 interval(1000).pipe(

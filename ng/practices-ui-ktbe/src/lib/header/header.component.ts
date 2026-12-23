@@ -45,22 +45,22 @@ import { PuibeShellService } from '../shell/shell.service';
 })
 export class PuibeHeaderComponent implements OnInit {
     @Input()
-    logoLink = '/';
+    public logoLink = '/';
 
     @Input()
-    logoImage = '/assets/Kanton-Bern.svg';
+    public logoImage = '/assets/Kanton-Bern.svg';
 
     @Input()
-    logoCaption: string;
+    public logoCaption: string;
 
     @Input()
-    logoAltTitle = '';
+    public logoAltTitle = '';
 
     /**
      * If `true`, the side navigation will be displayed in an opened state
      */
     @Input()
-    openSideNav: boolean;
+    public openSideNav: boolean;
 
     /**
      * If `true`, populates the side menu by reading out the global route configuration.
@@ -68,16 +68,16 @@ export class PuibeHeaderComponent implements OnInit {
      * If `false`, the side menu has to be manually populated (Using [puibeSideNavigation] selector)
      */
     @Input()
-    routerConfig: boolean | Routes = true;
+    public routerConfig: boolean | Routes = true;
 
     /** Allows to customize the function, that is used to compare equality amongst route objects. By default, a partial subset of the route object is used. The result of this function is always JSON-serialized.*/
-    @Input() routeComparableFn: (route: PuibeMetaRoute<unknown>) => any;
+    @Input() public routeComparableFn: (route: PuibeMetaRoute<unknown>) => any;
 
     /**
      * If `true`, the gap between the main menu items will be smaller, allowing for more items to fit.
      */
     @Input()
-    narrowMainMenu: boolean;
+    public narrowMainMenu: boolean;
 
     /**
      * Allows to define a custom template that will be rendered for each item in the side navigation.
@@ -103,7 +103,7 @@ export class PuibeHeaderComponent implements OnInit {
      * </ng-template>
      * ```
      */
-    @Input() sidemenuItemAfterTemplate: TemplateRef<unknown>;
+    @Input() public sidemenuItemAfterTemplate: TemplateRef<unknown>;
 
     /**
      * Allows to define a custom footer template to be rendered inside the sidemenu (only visible in mobile view).
@@ -143,19 +143,19 @@ export class PuibeHeaderComponent implements OnInit {
      * </ng-template>
      * ```
      */
-    @Input() sidemenuFooterTemplate: TemplateRef<unknown>;
+    @Input() public sidemenuFooterTemplate: TemplateRef<unknown>;
 
     @Output()
-    openSideNavChange = new EventEmitter<boolean>();
+    public openSideNavChange = new EventEmitter<boolean>();
 
     @Output()
-    sideNavItemClick = new EventEmitter<PuibeMetaRoute>();
+    public sideNavItemClick = new EventEmitter<PuibeMetaRoute>();
 
-    @ViewChild('headerLogoWrapper', { static: true }) headerLogoWrapper: ElementRef<HTMLElement>;
+    @ViewChild('headerLogoWrapper', { static: true }) public headerLogoWrapper: ElementRef<HTMLElement>;
 
-    headerLogoWrapperPortal: DomPortal;
+    public headerLogoWrapperPortal: DomPortal;
 
-    readonly isMobileBreakpoint$ = this.breakpointObserver.observe(PUIBE_BREAKPOINT_MAX_W_LG).pipe(
+    public readonly isMobileBreakpoint$ = this.breakpointObserver.observe(PUIBE_BREAKPOINT_MAX_W_LG).pipe(
         map((state) => {
             return state.matches;
         })
@@ -166,21 +166,21 @@ export class PuibeHeaderComponent implements OnInit {
         private shellService: PuibeShellService
     ) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         this.headerLogoWrapperPortal = new DomPortal(this.headerLogoWrapper);
     }
 
-    onOpenSideNavChange(open: boolean) {
+    public onOpenSideNavChange(open: boolean) {
         this.openSideNavChange.emit(open);
         this.openSideNav = open;
     }
 
-    onClickHamburgerMenu() {
+    public onClickHamburgerMenu() {
         // Open current route by default
         this.shellService.openRouteInSideMenu({ routePath: [] });
     }
 
-    onClickLogoLink() {
+    public onClickLogoLink() {
         this.openSideNav = false;
     }
 }

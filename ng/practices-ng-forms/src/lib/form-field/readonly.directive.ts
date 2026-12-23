@@ -14,11 +14,11 @@ import { BehaviorSubject } from 'rxjs';
 export class PuiReadonlyDirective {
     private readonly readonlySubject = new BehaviorSubject<boolean>(false);
 
-    readonly isReadonly$ = this.readonlySubject.asObservable();
+    public readonly isReadonly$ = this.readonlySubject.asObservable();
 
-    readonly isReadonlySignal = toSignal(this.isReadonly$);
+    public readonly isReadonlySignal = toSignal(this.isReadonly$);
 
-    @Input() set puiReadonly(readonly: boolean) {
+    @Input() public set puiReadonly(readonly: boolean) {
         this.readonlySubject.next(readonly);
     }
 }

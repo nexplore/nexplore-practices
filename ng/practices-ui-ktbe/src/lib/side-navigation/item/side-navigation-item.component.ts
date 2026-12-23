@@ -13,35 +13,35 @@ import { IconSize } from '../../icons/icon.interface';
     imports: [NgClass, PuibeIconArrowBreadcrumbComponent, RouterLink, RouterLinkActive, NgTemplateOutlet],
 })
 export class PuibeSideNavigationItemComponent {
-    readonly IconSize = IconSize;
+    public readonly IconSize = IconSize;
 
     @HostBinding('class')
-    readonly className = 'flex gap-2 items-center outline-hidden bg-white';
+    public readonly className = 'flex gap-2 items-center outline-hidden bg-white';
 
     @HostBinding('attr.role')
-    readonly role = 'listitem';
+    public readonly role = 'listitem';
 
-    @Input() routerLink: string | any[];
+    @Input() public routerLink: string | any[];
 
-    @Input() href: string;
+    @Input() public href: string;
 
-    @Input() target: string;
+    @Input() public target: string;
 
-    @Input() rel: string;
+    @Input() public rel: string;
 
-    @Input() active: boolean;
+    @Input() public active: boolean;
 
-    @Input() expanded: boolean;
+    @Input() public expanded: boolean;
 
-    @Input() canExpand: boolean;
+    @Input() public canExpand: boolean;
 
-    @Input() autofocus: boolean;
+    @Input() public autofocus: boolean;
 
-    @Output() activate = new EventEmitter<Event>();
+    @Output() public activate = new EventEmitter<Event>();
 
     /** @internal For debugging and diagnostics only (Angular Dev tools)  */
     @Input()
-    data: any;
+    public data: any;
 
-    isRouteActive: boolean;
+    public isRouteActive: boolean;
 }

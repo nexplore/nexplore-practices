@@ -21,11 +21,11 @@ export abstract class AbstractStatefulPipe<TResult, TInput = any, TArgs extends 
     private _previousInput?: TInput;
     private _previousArgs?: TArgs | [];
 
-    ngOnDestroy(): void {
+    public ngOnDestroy(): void {
         this.currentSubscription?.unsubscribe();
     }
 
-    transform(value: TInput, ...args: TArgs | []): TResult | undefined | null {
+    public transform(value: TInput, ...args: TArgs | []): TResult | undefined | null {
         if (
             this._previousInput !== value ||
             this._previousArgs?.length !== args.length ||
@@ -63,7 +63,10 @@ export abstract class AbstractStatefulPipe<TResult, TInput = any, TArgs extends 
         return this._currentResult;
     }
 
-    abstract transformAsync(input: TInput, ...args: TArgs): Observable<TResult> | Promise<TResult> | TResult | null;
+    public abstract transformAsync(
+        input: TInput,
+        ...args: TArgs
+    ): Observable<TResult> | Promise<TResult> | TResult | null;
 
     private _setResult(result: TResult | null): void {
         this._currentResult = result;

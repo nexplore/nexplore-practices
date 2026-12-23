@@ -30,43 +30,43 @@ export interface PuibeTabSelectionItem {
     imports: [NgClass, NgSelectModule, FormsModule, PuibeIconArrowComponent],
 })
 export class PuibeTabsComponent implements OnInit {
-    activeClassNames = 'bg-anthrazit text-white';
+    public activeClassNames = 'bg-anthrazit text-white';
 
     @Input()
-    items: PuibeTabSelectionItem[];
+    public items: PuibeTabSelectionItem[];
 
     @Input()
-    selectedItemId: string;
+    public selectedItemId: string;
 
     @Input()
-    ariaLabel = '';
+    public ariaLabel = '';
 
-    @Input() showBorder = true;
+    @Input() public showBorder = true;
 
     @Output()
-    selectedItemChange = new EventEmitter<string>();
+    public selectedItemChange = new EventEmitter<string>();
 
-    @ViewChild('arrow') ArrowIcon: ElementRef<HTMLDivElement>;
+    @ViewChild('arrow') public ArrowIcon: ElementRef<HTMLDivElement>;
 
     constructor(private renderer: Renderer2) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         if (!this.selectedItemId && this.items.length > 0) {
             this.onChange(this.items[0].id);
         }
     }
 
-    onOpen() {
+    public onOpen() {
         this.renderer.removeClass(this.ArrowIcon.nativeElement, 'rotate-0');
         this.renderer.addClass(this.ArrowIcon.nativeElement, 'rotate-180');
     }
 
-    onClose() {
+    public onClose() {
         this.renderer.removeClass(this.ArrowIcon.nativeElement, 'rotate-180');
         this.renderer.addClass(this.ArrowIcon.nativeElement, 'rotate-0');
     }
 
-    onChange(selectedItemId) {
+    public onChange(selectedItemId) {
         this.selectedItemId = selectedItemId;
         if (this.selectedItemChange) {
             this.selectedItemChange.emit(selectedItemId);

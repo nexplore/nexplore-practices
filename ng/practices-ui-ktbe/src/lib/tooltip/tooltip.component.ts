@@ -101,7 +101,7 @@ export class PuibeTooltipButtonComponent implements AfterViewInit, OnDestroy {
     private _templatePortal: TemplatePortal<HTMLDivElement> | undefined;
     private _overlayObserver: MutationObserver | undefined;
 
-    @HostListener('document:keydown.escape') onKeydownHandler() {
+    @HostListener('document:keydown.escape') public onKeydownHandler() {
         this._overlayRef?.detach();
     }
 

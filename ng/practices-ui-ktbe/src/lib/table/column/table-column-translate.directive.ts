@@ -30,14 +30,14 @@ export class PuibeTableColumnTranslateDirective implements AfterViewInit {
     private _translate = inject(TranslateService);
     private _destroy = inject(DestroyService);
 
-    @Input() translate: string;
+    @Input() public translate: string;
 
     @Input()
-    set translateParams(value: any) {
+    public set translateParams(value: any) {
         this._table?.patchColumn(this._columnComponent.field, { columnLabelKeyParams: value });
     }
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         // If the columnLabelKey is set to empty string, it means the `translate` input was set without an parameter, like
         // `<puibe-table-column translate>Labels.xyz</puibe-table-column>`.
         // This means we need to translate the content of the column.

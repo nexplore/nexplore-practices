@@ -79,7 +79,7 @@ export enum DateFormat {
 
 @Injectable({ providedIn: 'root' })
 export class DateService {
-    locale: Locale;
+    public locale: Locale;
     constructor(@Optional() private translateService?: TranslateService) {
         this.translateService?.onLangChange
             .pipe(
@@ -108,11 +108,11 @@ export class DateService {
             });
     }
 
-    parseOrDefault = (text: DateInput, defaultDate: Date) => {
+    public parseOrDefault = (text: DateInput, defaultDate: Date) => {
         return this.parse(text) ?? defaultDate;
     };
 
-    parse(text: DateInput, referenceDate?: Date) {
+    public parse(text: DateInput, referenceDate?: Date) {
         if (typeof text === 'string') {
             for (const format of dateParseFormats) {
                 const result = parse(text, format, referenceDate === undefined ? new Date() : referenceDate, {
@@ -138,19 +138,19 @@ export class DateService {
         return null;
     }
 
-    getDateWithAddition(date: Date, duration: Duration) {
+    public getDateWithAddition(date: Date, duration: Duration) {
         return add(date, duration);
     }
 
-    getDateWithReplaced(date: Date, duration: Duration) {
+    public getDateWithReplaced(date: Date, duration: Duration) {
         return set(date, duration);
     }
 
-    getDateAtMidnite(date: Date) {
+    public getDateAtMidnite(date: Date) {
         return set(date, { hours: 0, milliseconds: 0, minutes: 0, seconds: 0 });
     }
 
-    getMonthsFormat(): FormattedDate[] {
+    public getMonthsFormat(): FormattedDate[] {
         const months = [];
         for (let i = 0; i < 12; i++) {
             const month = set(startOfYear(new Date()), { month: i });
@@ -163,7 +163,7 @@ export class DateService {
         return months;
     }
 
-    format(date: DateInput, dateFormat: DateFormat) {
+    public format(date: DateInput, dateFormat: DateFormat) {
         date = this.parse(date);
         if (date) {
             return format(date, dateFormat.toString(), { locale: this.locale });
@@ -172,7 +172,7 @@ export class DateService {
         }
     }
 
-    getWeekdaysFormat(): FormattedDate[] {
+    public getWeekdaysFormat(): FormattedDate[] {
         const days = [];
         for (let i = 0; i < 7; i++) {
             const localeOptions = { locale: this.locale };
@@ -188,19 +188,19 @@ export class DateService {
         return days;
     }
 
-    setDayOfWeek(date: Date, day: number) {
+    public setDayOfWeek(date: Date, day: number) {
         return setDay(date, day, { locale: this.locale });
     }
 
-    getDaysInMonth(date: Date): number;
-    getDaysInMonth(year: number, month: number): number;
-    getDaysInMonth(dateOrYear: Date | number, month?: number) {
+    public getDaysInMonth(date: Date): number;
+    public getDaysInMonth(year: number, month: number): number;
+    public getDaysInMonth(dateOrYear: Date | number, month?: number) {
         const date = typeof dateOrYear === 'number' ? new Date(dateOrYear, month) : dateOrYear;
 
         return getDaysInMonth(date);
     }
 
-    getDayOfWeek(date: Date) {
+    public getDayOfWeek(date: Date) {
         return +this.format(date, DateFormat.WEEKDAY_NUMBER);
     }
 }

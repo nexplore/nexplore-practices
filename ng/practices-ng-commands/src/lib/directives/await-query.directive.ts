@@ -269,7 +269,7 @@ export class PuiAwaitQueryDirective<T> {
         }
     }
 
-    static ngTemplateContextGuard<T>(_dir: PuiAwaitQueryDirective<T>, _ctx: unknown): _ctx is { $implicit: T } {
+    public static ngTemplateContextGuard<T>(_dir: PuiAwaitQueryDirective<T>, _ctx: unknown): _ctx is { $implicit: T } {
         return true;
     }
 }

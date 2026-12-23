@@ -52,9 +52,9 @@ const items: Item[] = [
     `,
 })
 class HostComponent {
-    readonly = true;
-    itemSource = new SelectViewSource<Item>(null, () => of({ data: items, total: items.length }));
-    formGroup = new FormGroup({ value: new FormControl<number | null>(1) });
+    public readonly = true;
+    public itemSource = new SelectViewSource<Item>(null, () => of({ data: items, total: items.length }));
+    public formGroup = new FormGroup({ value: new FormControl<number | null>(1) });
 }
 
 @Component({
@@ -81,8 +81,8 @@ class HostComponent {
     `,
 })
 class PuiReadonlyHostComponent {
-    itemSource = new SelectViewSource<Item>(null, () => of({ data: items, total: items.length }));
-    formGroup = new FormGroup({ value: new FormControl<number | null>(1) });
+    public itemSource = new SelectViewSource<Item>(null, () => of({ data: items, total: items.length }));
+    public formGroup = new FormGroup({ value: new FormControl<number | null>(1) });
 }
 
 describe('PuibeSelectViewSourceDirective', () => {
@@ -142,13 +142,13 @@ describe('PuibeSelectViewSourceDirective', () => {
     ></ng-select>`,
 })
 class SearchHostComponent {
-    control = new FormControl<unknown>(null);
-    multiple = false;
-    editableSearchTerm = false;
+    public control = new FormControl<unknown>(null);
+    public multiple = false;
+    public editableSearchTerm = false;
     /** `undefined`: the default of ng-select (clears the search term on add if the dropdown closes on select). */
-    clearSearchOnAdd: boolean | undefined = undefined;
-    readonly loadedFilters: string[] = [];
-    readonly source = new SelectViewSource<Item>(
+    public clearSearchOnAdd: boolean | undefined = undefined;
+    public readonly loadedFilters: string[] = [];
+    public readonly source = new SelectViewSource<Item>(
         { label: 'name', value: 'id' },
         (params: IQueryParamsWithFilter<Item>) => {
             const term = params.filter.name ?? '';

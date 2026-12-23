@@ -8,20 +8,20 @@ import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular
 })
 export class PuibeCalendarRowLabelComponent {
     @HostBinding('class')
-    readonly className = 'min-w-8 min-h-7 flex flex-1 items-center justify-stretch font-light';
+    public readonly className = 'min-w-8 min-h-7 flex flex-1 items-center justify-stretch font-light';
 
     @HostBinding('class.max-h-8')
     @HostBinding('class.max-sm:max-h-9')
     @Input()
-    restrictSizeToCircle: boolean;
+    public restrictSizeToCircle: boolean;
 
     @HostBinding('class.font-light')
     @Input()
-    useFontLight: boolean;
+    public useFontLight: boolean;
 
     @Input()
-    labelShort: string;
+    public labelShort: string;
 
     @Input()
-    label: string;
+    public label: string;
 }

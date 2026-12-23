@@ -36,12 +36,12 @@ import { CalendarPeriodType, DateInput, PuibeCalendarPeriodService } from './ser
 /** @internal */
 export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAccessor, Validator {
     @HostListener('change')
-    onChange() {
+    public onChange() {
         this._setNewDate(this._parseCurrentInputValue());
     }
 
     @HostListener('keydown', ['$event'])
-    onKeydown(ev: KeyboardEvent) {
+    public onKeydown(ev: KeyboardEvent) {
         if (ev.code?.startsWith('Key') && !ev.altKey && !ev.ctrlKey) {
             ev.preventDefault();
         } else if (ev.code === 'Enter' || ev.code === 'Space') {
@@ -50,7 +50,7 @@ export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAc
     }
 
     @HostListener('focus')
-    onFocus() {
+    public onFocus() {
         this._updateAriaDescription();
     }
 
@@ -58,11 +58,11 @@ export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAc
     private _onChangeHandler: (date: DateInput) => void;
     private _onTouched: () => void;
 
-    @Input() type: CalendarPeriodType = 'date';
+    @Input() public type: CalendarPeriodType = 'date';
 
-    @Input() helpDescriptionKey = 'Practices.Labels_DatePicker_HelpDescription';
+    @Input() public helpDescriptionKey = 'Practices.Labels_DatePicker_HelpDescription';
 
-    @Input() getModelValueHandler: (date: Date | null) => DateInput = (date) => date;
+    @Input() public getModelValueHandler: (date: Date | null) => DateInput = (date) => date;
 
     constructor(
         protected readonly _elementRef: ElementRef<HTMLInputElement>,
@@ -80,7 +80,7 @@ export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAc
         this._updateAriaDescription();
     }
 
-    configure(options: {
+    public configure(options: {
         type: CalendarPeriodType;
         helpDescriptionKey: string;
         getModelValueHandler?: (date: Date | null) => DateInput;
@@ -97,7 +97,7 @@ export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAc
         });
     }
 
-    ngOnInit(): void {
+    public ngOnInit(): void {
         this._formFieldService.setFocusedPlaceholder(this._calendarPeriodService.getFormatPlaceholder(this.type));
 
         this._formFieldService.setReadonlyValueFunction(() => this.getReadOnlyValue());
@@ -128,7 +128,7 @@ export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAc
         });
     }
 
-    getReadOnlyValue() {
+    public getReadOnlyValue() {
         const value = this.getModelValueHandler(this._date);
         if (isValid(value)) {
             return this._datepipe.transform(value);
@@ -137,26 +137,26 @@ export class PuibeCalendarPickerInputDirective implements OnInit, ControlValueAc
         }
     }
 
-    writeValue(date: DateInput): void {
+    public writeValue(date: DateInput): void {
         this._date = this._calendarPeriodService.parse(this.type, date, { strict: true });
         this._setDatePickerValue(this._date);
         this._setInputValue(this._date);
     }
 
-    registerOnChange(fn: any): void {
+    public registerOnChange(fn: any): void {
         this._onChangeHandler = fn;
     }
 
-    registerOnTouched(fn: any): void {
+    public registerOnTouched(fn: any): void {
         this._onTouched = fn;
     }
 
-    setDisabledState?(isDisabled: boolean): void {
+    public setDisabledState?(isDisabled: boolean): void {
         this._calendarPicker.closeOverlay();
         setHostAttr('disabled', isDisabled, this._elementRef);
     }
 
-    validate() {
+    public validate() {
         return (
             this._validationService.validateInputForPartialValue(this._elementRef.nativeElement, {
                 periodType: this.type,

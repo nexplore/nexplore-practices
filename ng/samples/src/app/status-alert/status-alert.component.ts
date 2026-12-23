@@ -10,21 +10,21 @@ import { Subscription } from 'rxjs';
 })
 export class StatusAlertComponent implements OnInit, OnDestroy {
     private subscription: Subscription;
-    busy: boolean;
+    public busy: boolean;
 
-    error: StatusError;
-    success: StatusSuccess;
+    public error: StatusError;
+    public success: StatusSuccess;
 
-    successDismissFn: () => void;
-    errorDismissFn: () => void;
+    public successDismissFn: () => void;
+    public errorDismissFn: () => void;
 
     constructor(private statusHub: StatusHubService) {}
 
-    ngOnInit() {
+    public ngOnInit() {
         this.subscription = this.statusHub.status$.subscribe((status) => this.setStatus(status));
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         if (this.subscription) {
             this.subscription.unsubscribe();
         }
@@ -38,7 +38,7 @@ export class StatusAlertComponent implements OnInit, OnDestroy {
         this.errorDismissFn = () => status.dismissError();
     }
 
-    getSuccessMessage() {
+    public getSuccessMessage() {
         if (!this.success) {
             return undefined;
         }
@@ -50,7 +50,7 @@ export class StatusAlertComponent implements OnInit, OnDestroy {
         }
     }
 
-    getErrorMessage() {
+    public getErrorMessage() {
         if (!this.error) {
             return undefined;
         }

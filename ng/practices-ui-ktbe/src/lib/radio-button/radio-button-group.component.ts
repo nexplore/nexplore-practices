@@ -61,67 +61,67 @@ export class PuibeRadioButtonGroupComponent implements ControlValueAccessor, Aft
     private _touched = false;
 
     @Input()
-    useSmallTextForReadonlyLabel: boolean | null = null;
+    public useSmallTextForReadonlyLabel: boolean | null = null;
 
     @Input()
-    set name(value: string) {
+    public set name(value: string) {
         this._radioButtonGroupService.setName(value);
     }
 
     @Input()
-    set hideOptional(value: boolean) {
+    public set hideOptional(value: boolean) {
         this._radioButtonGroupService.setHideOptional(value);
     }
 
     @Input()
-    legend: string;
+    public legend: string;
 
     @Input()
-    isLegendSrOnly = false;
+    public isLegendSrOnly = false;
 
     @Input()
-    legendAsLabel = false;
+    public legendAsLabel = false;
 
     @Input()
-    hint: string;
+    public hint: string;
 
     @Input()
-    displayInline = false;
+    public displayInline = false;
 
     @Input()
-    gapVariant: 'default' | 'large' = 'default';
+    public gapVariant: 'default' | 'large' = 'default';
 
     @Input()
-    hideGroupBorder = false;
+    public hideGroupBorder = false;
 
     @Input()
-    readonlyEmptyValuePlaceholder: string;
+    public readonlyEmptyValuePlaceholder: string;
 
     @ContentChildren(PuibeRadioButtonComponent, { descendants: true })
     private radioButtons: QueryList<PuibeRadioButtonComponent>;
 
-    name$ = this._radioButtonGroupService.name$;
+    public name$ = this._radioButtonGroupService.name$;
 
-    readonly labelOfSelectedRadio$ = this._radioButtonGroupService.value$.pipe(
+    public readonly labelOfSelectedRadio$ = this._radioButtonGroupService.value$.pipe(
         map((value) => this.radioButtons.find((item) => item.value === value)?.label)
     );
 
     // TODO: Rethink naming of all these observables. They are confusing in the sense that they are not affecting the underlying
     //       form-controls, but rather the visual representation of the control. E.g. `isOptional$` should be `displayAsOptional$`
     //       At the same time, the `invalid$` observable maybe deleted, since it is not used anywhere.
-    isOptional$ = this._radioButtonGroupService.isRequired$.pipe(
+    public isOptional$ = this._radioButtonGroupService.isRequired$.pipe(
         combineLatestWith(this._radioButtonGroupService.hideOptional$),
         map(([isRequired, hideOptional]) => !isRequired && !hideOptional)
     );
-    readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
+    public readonly isReadonly$ = this._readonlyDirective?.isReadonly$ ?? of(false);
 
-    invalid$ = this._radioButtonGroupService.invalid$;
-    displayAsInvalid$ = this._radioButtonGroupService.displayAsInvalid$;
-    pending$ = this._radioButtonGroupService.pending$;
+    public invalid$ = this._radioButtonGroupService.invalid$;
+    public displayAsInvalid$ = this._radioButtonGroupService.displayAsInvalid$;
+    public pending$ = this._radioButtonGroupService.pending$;
 
-    dirty$ = this._radioButtonGroupService.elementState$.pipe(map((state) => state.dirty));
+    public dirty$ = this._radioButtonGroupService.elementState$.pipe(map((state) => state.dirty));
 
-    errors$ = this._radioButtonGroupService.errors$.pipe(
+    public errors$ = this._radioButtonGroupService.errors$.pipe(
         map((errors) => {
             if (errors == null) {
                 return [];
@@ -145,7 +145,7 @@ export class PuibeRadioButtonGroupComponent implements ControlValueAccessor, Aft
         @Optional() private readonly _readonlyDirective: PuiReadonlyDirective
     ) {}
 
-    ngAfterViewInit(): void {
+    public ngAfterViewInit(): void {
         const ngControl = this._injector.get(NgControl);
         if (ngControl.control) {
             this._radioButtonGroupService.registerNgControl(ngControl, this._elementRef.nativeElement);
@@ -157,7 +157,7 @@ export class PuibeRadioButtonGroupComponent implements ControlValueAccessor, Aft
             .subscribe((_) => this.markAsTouched());
     }
 
-    markAsTouched() {
+    public markAsTouched() {
         if (!this._touched) {
             if (this._onTouched) {
                 this._onTouched();
@@ -166,15 +166,15 @@ export class PuibeRadioButtonGroupComponent implements ControlValueAccessor, Aft
         }
     }
 
-    writeValue(_: any): void {}
+    public writeValue(_: any): void {}
 
-    registerOnChange(onChange: (value: any) => void): void {
+    public registerOnChange(onChange: (value: any) => void): void {
         this._radioButtonGroupService.registerOnChange(onChange);
     }
 
     private _onTouched = () => {};
 
-    registerOnTouched(onTouched: any): void {
+    public registerOnTouched(onTouched: any): void {
         this._onTouched = onTouched;
     }
 

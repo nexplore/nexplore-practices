@@ -11,7 +11,7 @@ import { delay, map, of } from 'rxjs';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxesComponent {
-    mainForm = this.fb.group({
+    public mainForm = this.fb.group({
         basicWithoutGroup: this.fb.control<boolean>(null),
         basicWithoutGroupRequired: this.fb.control<boolean>(null, Validators.requiredTrue),
         basicWithoutGroupAsyncValidator: this.fb.control<boolean>(null, [], (c) =>
@@ -48,7 +48,7 @@ export class CheckboxesComponent {
         disabled: this.fb.control<boolean>({ value: true, disabled: true }),
     });
 
-    myCoolModel: number;
+    public myCoolModel: number;
 
     constructor(private fb: FormBuilder) {}
 }

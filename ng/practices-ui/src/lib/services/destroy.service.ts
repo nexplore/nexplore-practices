@@ -9,7 +9,7 @@ export class DestroyService extends Observable<void> implements OnDestroy {
         super((subscriber) => this.life$.subscribe(subscriber));
     }
 
-    ngOnDestroy() {
+    public ngOnDestroy() {
         this.life$.next();
         this.life$.complete();
     }

@@ -39,18 +39,18 @@ import { SampleType } from './table-example.types';
 export class AppTableDetailModalComponent {
     private readonly _formBuilder = inject(FormBuilder);
 
-    readonly form = this._formBuilder.group({
+    public readonly form = this._formBuilder.group({
         name: this._formBuilder.control<string>(this.data.name),
         type: this._formBuilder.control<string>(this.data.type),
         active: this._formBuilder.control<boolean>(this.data.active),
     });
 
-    readonly activeItems = [
+    public readonly activeItems = [
         { label: 'Active', value: true },
         { label: 'Inactive', value: false },
     ];
 
-    readonly typeItems = [
+    public readonly typeItems = [
         { label: 'Type 1', value: SampleType.Type1 },
         { label: 'Type 2', value: SampleType.Type2 },
         { label: 'Type 3', value: SampleType.Type3 },

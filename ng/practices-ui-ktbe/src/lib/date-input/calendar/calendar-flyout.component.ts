@@ -21,7 +21,7 @@ import { PuibeCalendarToolbarItemDirective } from './presentation/calendar-toolb
     providers: [],
 })
 export class PuibeCalendarFlyoutComponent {
-    @ViewChild(PuibeCalendarComponent, { static: true }) readonly calendar: PuibeCalendarComponent;
+    @ViewChild(PuibeCalendarComponent, { static: true }) public readonly calendar: PuibeCalendarComponent;
 
-    readonly cancelClick = new EventEmitter<void>();
+    public readonly cancelClick = new EventEmitter<void>();
 }

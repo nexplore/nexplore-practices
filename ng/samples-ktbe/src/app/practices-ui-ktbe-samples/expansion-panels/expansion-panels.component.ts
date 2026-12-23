@@ -13,7 +13,7 @@ import {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExpansionPanelsComponent {
-    @ViewChild('twoColumnNavContent', { static: true }) twoColumnNavContent: ElementRef<HTMLDivElement>;
+    @ViewChild('twoColumnNavContent', { static: true }) public twoColumnNavContent: ElementRef<HTMLDivElement>;
 
     constructor(private readonly renderer: Renderer2) {}
 

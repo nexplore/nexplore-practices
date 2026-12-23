@@ -32,11 +32,11 @@ function render(
         template,
     })
     class HostComponent {
-        readonly column = signal<TableColumnItem<Row> | null>(column);
-        readonly sortDir = OrderDirection.Asc;
-        readonly noValue = undefined;
-        readonly nullValue = null;
-        readonly viewSource = withViewSource ? createViewSource(columns ?? (column ? [column] : [])) : undefined;
+        public readonly column = signal<TableColumnItem<Row> | null>(column);
+        public readonly sortDir = OrderDirection.Asc;
+        public readonly noValue = undefined;
+        public readonly nullValue = null;
+        public readonly viewSource = withViewSource ? createViewSource(columns ?? (column ? [column] : [])) : undefined;
     }
 
     TestBed.configureTestingModule({ providers: [provideTranslateService()] });
@@ -222,9 +222,9 @@ describe('PuibeTableColumnComponent', () => {
 });
 
 class DelayedTranslateLoader implements TranslateLoader {
-    readonly translations = new Subject<Record<string, string>>();
+    public readonly translations = new Subject<Record<string, string>>();
 
-    getTranslation(): Observable<Record<string, string>> {
+    public getTranslation(): Observable<Record<string, string>> {
         return this.translations;
     }
 }

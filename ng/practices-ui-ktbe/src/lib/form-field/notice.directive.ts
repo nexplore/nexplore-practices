@@ -8,5 +8,5 @@ const className = 'mt-2 text-base font-light leading-tight';
 })
 export class PuibeNoticeDirective {
     @HostBinding('class')
-    className = className;
+    public className = className;
 }
