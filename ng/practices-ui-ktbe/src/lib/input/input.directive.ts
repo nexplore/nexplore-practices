@@ -1,4 +1,5 @@
 import {
+    afterEveryRender,
     afterRenderEffect,
     booleanAttribute,
     Directive,
@@ -96,6 +97,9 @@ export class PuibeInputDirective implements OnInit {
     className = className;
 
     private _autosizeApplied = false;
+    private _rowLimitsPending = false;
+    private _appliedMinHeight = '';
+    private _appliedMaxHeight = '';
 
     constructor(
         private _elementRef: ElementRef<HTMLInputElement | HTMLTextAreaElement>,
@@ -103,20 +107,56 @@ export class PuibeInputDirective implements OnInit {
         private _formFieldService: FormFieldService,
         private _destroy$: DestroyService
     ) {
-        // After rendering, because the row heights need the computed line height, padding and border.
-        afterRenderEffect(() => this._applyAutosize(this.autosize(), this.minRows(), this.maxRows()));
+        if (_elementRef.nativeElement instanceof HTMLTextAreaElement) {
+            // After rendering, because the row heights need the computed line height, padding and border.
+            afterRenderEffect(() => this._applyAutosize(this.autosize(), this.minRows(), this.maxRows()));
+
+            // A textarea that is not in the DOM yet (e.g. in a readonly puibe-form-field) has no computed style:
+            // compute the row heights at the first render after it was inserted.
+            afterEveryRender(() => {
+                if (this._rowLimitsPending) {
+                    this._applyAutosize(this.autosize(), this.minRows(), this.maxRows());
+                }
+            });
+        }
     }
 
     private _applyAutosize(autosize: boolean, minRows: number | undefined, maxRows: number | undefined) {
         const element = this._elementRef.nativeElement;
-        if (!(element instanceof HTMLTextAreaElement) || (!autosize && !this._autosizeApplied)) {
+        if (!autosize && !this._autosizeApplied) {
             return;
         }
 
         this._autosizeApplied = autosize;
         setHostClassNames({ [autosizeClassNames]: autosize }, this._elementRef);
-        element.style.minHeight = autosize && minRows ? heightForRows(element, minRows) : '';
-        element.style.maxHeight = autosize && maxRows ? heightForRows(element, maxRows) : '';
+
+        const needsComputedStyle = autosize && (minRows || maxRows);
+        this._rowLimitsPending = !!needsComputedStyle && !element.isConnected;
+        if (this._rowLimitsPending) {
+            return;
+        }
+
+        this._appliedMinHeight = this._setOwnHeightLimit(
+            'minHeight',
+            autosize && minRows ? heightForRows(element, minRows) : '',
+            this._appliedMinHeight
+        );
+        this._appliedMaxHeight = this._setOwnHeightLimit(
+            'maxHeight',
+            autosize && maxRows ? heightForRows(element, maxRows) : '',
+            this._appliedMaxHeight
+        );
+    }
+
+    /** Sets a height limit, or removes the one set before. Leaves a limit set by someone else alone. */
+    private _setOwnHeightLimit(property: 'minHeight' | 'maxHeight', value: string, applied: string): string {
+        const style = this._elementRef.nativeElement.style;
+        if (value) {
+            style[property] = value;
+        } else if (applied && style[property] === applied) {
+            style[property] = '';
+        }
+        return value;
     }
 
     ngOnInit() {

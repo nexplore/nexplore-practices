@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -45,6 +45,64 @@ class TestTextareaAttributeHostComponent {
     standalone: true,
     imports: [PuibeInputDirective, ReactiveFormsModule],
     providers: [FormFieldService, DecimalPipe],
+    template: `
+        <textarea
+            puibeInput
+            [autosize]="autosize()"
+            [maxRows]="maxRows()"
+            [formControl]="control"
+            style="${TEXTAREA_STYLE}; min-height: 50px; max-height: 300px"
+        ></textarea>
+    `,
+})
+class TestTextareaOwnLimitsHostComponent {
+    control = new FormControl('');
+    autosize = signal(true);
+    maxRows = signal<number | undefined>(undefined);
+}
+
+/** Projects its content only while shown, like puibe-form-field in readonly mode. */
+@Component({
+    standalone: true,
+    selector: 'puibe-test-toggle',
+    template: `
+        @if (show()) {
+            <ng-content />
+        }
+    `,
+})
+class TestToggleComponent {
+    show = input(false);
+}
+
+@Component({
+    standalone: true,
+    imports: [PuibeInputDirective, ReactiveFormsModule, TestToggleComponent],
+    providers: [FormFieldService, DecimalPipe],
+    template: `
+        <puibe-test-toggle [show]="show()">
+            <textarea
+                #textarea
+                puibeInput
+                autosize
+                minRows="2"
+                maxRows="4"
+                [formControl]="control"
+                style="${TEXTAREA_STYLE}"
+            ></textarea>
+        </puibe-test-toggle>
+    `,
+})
+class TestProjectedTextareaHostComponent {
+    control = new FormControl('');
+    show = signal(false);
+    textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textarea');
+}
+
+@Component({
+    standalone: true,
+    imports: [PuibeInputDirective, ReactiveFormsModule],
+    providers: [FormFieldService, DecimalPipe],
     template: `<input puibeInput type="text" autosize maxRows="3" [formControl]="control" />`,
 })
 class TestInputHostComponent {
@@ -54,6 +112,10 @@ class TestInputHostComponent {
 describe('PuibeInputDirective autosize', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
     });
 
     async function setup(options: { autosize?: boolean; minRows?: number; maxRows?: number } = {}) {
@@ -115,6 +177,60 @@ describe('PuibeInputDirective autosize', () => {
 
         expect(textarea.classList).toContain('field-sizing-content');
         expect(textarea.style.maxHeight).toBe('82px');
+    });
+
+    it('should compute the row limits once a textarea that was not in the DOM is inserted', async () => {
+        // Browsers return an empty computed style for an element that is not in the DOM, jsdom does not.
+        const getComputedStyle = window.getComputedStyle.bind(window);
+        jest.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudoElement) =>
+            element.isConnected ? getComputedStyle(element, pseudoElement) : document.createElement('div').style
+        );
+        const fixture = TestBed.createComponent(TestProjectedTextareaHostComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const textarea = fixture.componentInstance.textarea().nativeElement;
+        expect(textarea.isConnected).toBe(false);
+
+        fixture.componentInstance.show.set(true);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(textarea.isConnected).toBe(true);
+        expect(textarea.style.minHeight).toBe('62px');
+        expect(textarea.style.maxHeight).toBe('102px');
+    });
+
+    it('should keep a min-height and max-height set by the consumer', async () => {
+        const fixture = TestBed.createComponent(TestTextareaOwnLimitsHostComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const host = fixture.componentInstance;
+        const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+
+        expect(textarea.style.minHeight).toBe('50px');
+        expect(textarea.style.maxHeight).toBe('300px');
+
+        host.autosize.set(false);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(textarea.style.minHeight).toBe('50px');
+        expect(textarea.style.maxHeight).toBe('300px');
+    });
+
+    it('should remove only the max-height it set itself', async () => {
+        const fixture = TestBed.createComponent(TestTextareaOwnLimitsHostComponent);
+        const host = fixture.componentInstance;
+        host.maxRows.set(3);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+        expect(textarea.style.maxHeight).toBe('82px');
+
+        host.maxRows.set(undefined);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(textarea.style.maxHeight).toBe('');
+        expect(textarea.style.minHeight).toBe('50px');
     });
 
     it('should ignore autosize on an input element', async () => {
