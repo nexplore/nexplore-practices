@@ -70,6 +70,23 @@ it('applies all once and retries only the failed row, even after a missing ackno
     expect(calls).toEqual([['a', 'b', 'c'], ['b']]);
 });
 
+it('keeps a declined selection editable and preserves previous acknowledgements on a declined retry', async () => {
+    let pass = 0;
+    const review = new PuiBatchReview(proposal, async () =>
+        ++pass === 2 ? [{ id: 'b', status: 'failed', error: 'Busy' }] : 'declined'
+    );
+    review.batch.include('a', false);
+    await review.approve();
+    expect(review.selected()).toEqual(['b']);
+    expect(review.busy()).toBe(false);
+    expect(review.approved()).toBe(false);
+    expect(review.results()).toEqual([]);
+    await review.approve();
+    await review.retry('b');
+    expect(review.error('b')).toBe('Busy');
+    expect(review.results()).toHaveLength(1);
+});
+
 it('aborts the request and ignores late acknowledgements', async () => {
     let signal: AbortSignal | undefined;
     const state = new PuiBatchReview(proposal, async (ids, stop) => {

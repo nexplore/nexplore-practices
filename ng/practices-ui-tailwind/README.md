@@ -14,6 +14,12 @@ Use `PuiActionRegistry` for palette commands, shortcuts, menus and toolbar actio
 
 [Actions, proposals and generated sources](./docs/agent/actions.md) covers the contracts and optional packages. [Run the local example](../samples-tailwind/README.md) to try the shared actions and the two MCP packages.
 
+## Chat
+
+Use `PuiChatController` with your model and tool sources. Compose messages, approvals, suggestions, status and a Signal Forms prompt from the main entry. Add `/chat-endpoint`, `/chat-mcp`, `/mcp-app-host`, `/chat-markdown` or `/chat-testing` where needed.
+
+[Chat with tools](./docs/agent/chat.md) covers the model contract, event stream, host safeguards and replaceable parts. To try a real MCP view inside a conversation, run `npm run start:agent` from `ng` and open [Agent chat](http://localhost:3001/agent-chat).
+
 ## Component readiness
 
 The [component inventory](../samples-tailwind/src/app/guide/component-index.ts) records readiness for each public component and directive. Rate the reliability of the supported behavior, not the number of features.
@@ -190,10 +196,7 @@ The library includes a basic set of svg-based icons:
 
 ## Installation
 
-The library works like [shadcn/ui](https://ui.shadcn.com/docs/cli): `ng add` prepares the app, the components are then
-added one by one **as source code** into your app. The package itself only ships the foundation the copied code
-imports at runtime: `providePracticesTailwind()` and the configuration tokens (`FORM_CONFIG`, `PUIBE_MODAL_CONFIG`).
-No component is imported from the package.
+The [shadcn/ui](https://ui.shadcn.com/docs/cli) source-copy workflow starts with `ng add`. Add components **as source code** to your app and import them locally. The package supplies `providePracticesTailwind()` and the configuration tokens. When using the packaged agent or chat integrations, import the registry, controller and their standalone parts from the same package so they share a single runtime instance.
 
 ```bash
 ng add @nexplore/practices-ui-tailwind

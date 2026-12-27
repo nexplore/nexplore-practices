@@ -5,7 +5,11 @@ import { PuiChangeItemComponent, PuiChangeSetComponent } from './change-review';
 import { isPuiChangeSet, PuiChangeResult, PuiChangeRow, PuiChangeSetDto } from './change-set-dto';
 import { PuiDraft, PuiDraftBatch } from './drafts';
 
-export type PuiApplyChanges = (ids: readonly string[], signal: AbortSignal) => Promise<readonly PuiChangeResult[]>;
+/** A declined request never reached the server. Its selection remains available for review. */
+export type PuiApplyChanges = (
+    ids: readonly string[],
+    signal: AbortSignal
+) => Promise<readonly PuiChangeResult[] | 'declined'>;
 
 function draft(row: PuiChangeRow): PuiDraft<PuiChangeRow> {
     const { kind, id } = row;
@@ -59,24 +63,23 @@ export class PuiBatchReview {
     private async submit(ids: readonly string[]) {
         if (!ids.length || this.busy() || this.aborted()) return;
         this.running.set(ids);
-        let results: readonly PuiChangeResult[] = [];
+        let results: readonly PuiChangeResult[] | 'declined';
         try {
             results = await this.apply(ids, this.aborter.signal);
         } catch {
             // A transport error has no per-row acknowledgements.
-        } finally {
-            if (!this.aborted()) {
-                const next = new Map(this.progress());
-                for (const id of ids) {
-                    const rows = Array.isArray(results) ? results.filter((result) => result?.id === id) : [];
-                    const success = rows.length === 1 && rows[0].status === 'applied';
-                    const error = rows.length === 1 && typeof rows[0].error === 'string' ? rows[0].error : undefined;
-                    next.set(id, success ? { id, status: 'applied' } : { id, status: 'failed', error });
-                }
-                this.progress.set(next);
-                this.running.set([]);
-            }
+            results = [];
         }
+        this.running.set([]);
+        if (this.aborted() || results === 'declined') return;
+        const next = new Map(this.progress());
+        for (const id of ids) {
+            const rows = Array.isArray(results) ? results.filter((result) => result?.id === id) : [];
+            const success = rows.length === 1 && rows[0].status === 'applied';
+            const error = rows.length === 1 && typeof rows[0].error === 'string' ? rows[0].error : undefined;
+            next.set(id, success ? { id, status: 'applied' } : { id, status: 'failed', error });
+        }
+        this.progress.set(next);
     }
 }
 

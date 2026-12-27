@@ -12,6 +12,7 @@ It checks the tool manifest, generates the source registry, builds the productio
 
 | URL                                                    | Purpose                                                                                                                              |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [Agent chat](http://localhost:3001/agent-chat)         | Conversations with the local MCP app, human approval and an in-tab action                                                            |
 | [Agent actions](http://localhost:3001/agent-actions)   | Shared actions, keyboard shortcuts, optional WebMCP, activity and approval                                                           |
 | [MCP app preview](http://localhost:3001/mcp-app)       | The same two view components with an in-page fixture bridge                                                                          |
 | `http://localhost:3001/mcp`                            | Stateless Streamable HTTP with hosted views and lazy chunks                                                                          |
@@ -23,6 +24,17 @@ It checks the tool manifest, generates the source registry, builds the productio
 In Agent actions, leave the filter empty and press G then I outside the field. Press G then P to review publication, or find the actions with Ctrl/⌘+K. Open a row to read its diff. Approve all 24 rows to see Pencil fail once in the batch. Retry that row, then choose Done. Reopening the list shows the original draft products. The server creates a fresh in-memory copy for every request. It makes no outbound data calls and stores no changes.
 
 WebMCP starts disabled. On a browser that exposes `document.modelContext`, enable it on the actions page. The registered tools go away when disabled or when leaving the page.
+
+## Try the chat
+
+Use the same `npm run start:agent` command. Open [Agent chat](http://localhost:3001/agent-chat) for hosted chunks or [single-file chat](http://localhost:3001/agent-chat?package=single) for embedded HTML. Both use the isolated proxy on port 3002. Choose **Scripted** to follow these steps without downloading a model.
+
+1. Choose **List inventory**. Type Ink in the embedded filter, or send **Find Ink** in the composer to prefill it.
+2. Choose **Review publication** and allow the proposal. Open Notebook to compare the values. Clear its checkbox and approve the selection. The host shows the exact app-only request in a separate sheet. Check it before allowing it. Retry Pencil and confirm that only its ID is sent. The review shows 23 applied rows and one skipped row.
+3. Choose **Pin Notebook here**. Decline or approve, then check the agent label and **In-tab activity**. Edit a prompt to start another branch or regenerate a reply.
+4. For a model-generated reply, check the picker. Chrome AI uses native tools where supported and otherwise offers plain text when available. LFM2.5-350M requires WebGPU with shader-f16. Check the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-350M-ONNX/blob/d11593fd9eb408e322667926656598896c2d5ff9/LICENSE) before choosing to download about 260 MB. The browser loads the weights at runtime. Model replies can be wrong. Check the review for actual row status.
+
+The [chat guide](../practices-ui-tailwind/docs/agent/chat.md) covers adapters, the local endpoint and host permissions. The sandbox has an opaque inner frame. Only the emitted public MCP assets accept its `null` origin.
 
 ## Connect a host
 

@@ -6,16 +6,20 @@ The separate Angular app rendered both inventory tools inside the inner frame of
 
 | Package     |     Bytes | Gzip bytes | External assets |
 | ----------- | --------: | ---------: | --------------: |
-| Hosted      | 1,127,049 |    293,236 |               6 |
-| Single HTML | 1,134,945 |    291,264 |               0 |
+| Hosted      | 1,120,589 |    291,268 |               6 |
+| Single HTML | 1,127,965 |    288,544 |               0 |
 
 These are build sizes for the complete reachable HTML, module and stylesheet graph. Gzip is summed per file. The numbers exclude the guide, server, proxy and protocol messages. The hosted app has an absolute base of `http://localhost:3001/mcp-assets/`. It advertises that origin in both `resourceDomains` and `baseUriDomains`. Only the six reachable assets are served. The embedded package has no external asset or base URI.
 
 [Run the local example](../../../samples-tailwind/README.md) and connect basic-host to both endpoints. The browser checks covered these paths.
 
-- Both lists showed 24 products. Filtering to Ink left one product. A hosted tool input of `{"query":"book"}` filled the Signal Form and returned Notebook and Sketchbook.
+- Both lists showed 24 products. Filtering to Ink left one product. A hosted tool input of `{"query":"book"}` filled the Signal Form and returned Notebook and Sketchbook. Switching the host from light to dark updated the embedded theme.
 - In hosted review, opening Notebook showed the Draft to Published diff. Excluding it and approving the selection produced 22 successes and one failure. Retrying Pencil completed all 23 selected rows, with Notebook marked as skipped.
 - In single-file review, approving all produced 23 successes and one failure. Retrying Pencil completed all 24. A new request still reads draft fixtures.
+
+## Embedded chat host
+
+[Agent chat](./chat.md) exercises the same packages with a separate sandbox proxy. Its host confirms the exact IDs before invoking the app-only tool. Declining keeps the selection and earlier results available. Both package modes completed a selection with one skipped row and a one-row retry.
 
 ## Original packaging probe
 

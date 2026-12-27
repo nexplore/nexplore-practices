@@ -9,7 +9,11 @@ module.exports = [
     {
         files: ['**/*.ts'],
         plugins: { pui: puiPlugin },
-        rules: { 'pui/app-tool-portable': 'error', 'pui/define-app-tool-static': 'error' },
+        rules: {
+            'pui/no-unsafe-html': 'error',
+            'pui/app-tool-portable': 'error',
+            'pui/define-app-tool-static': 'error',
+        },
     },
     {
         files: ['src/**/*.ts'],
@@ -28,6 +32,7 @@ module.exports = [
         files: ['src/**/*.html'],
         plugins: { pui: puiPlugin },
         rules: {
+            'pui/no-unsafe-html': 'error',
             'pui/no-host-class-binding-override': 'error',
             '@angular-eslint/template/alt-text': 'error',
             '@angular-eslint/template/click-events-have-key-events': 'error',

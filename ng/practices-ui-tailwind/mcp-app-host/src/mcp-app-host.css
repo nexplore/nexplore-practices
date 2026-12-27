@@ -1,0 +1,40 @@
+@layer components {
+    .pui-mcp-app-frame {
+        display: block;
+        min-inline-size: 0;
+        container-type: inline-size;
+    }
+    .pui-mcp-app-frame iframe {
+        display: block;
+        inline-size: 100%;
+        max-block-size: min(31rem, 50dvh);
+        min-block-size: 10rem;
+        border: 0;
+    }
+    .pui-mcp-app-frame iframe:not([height]) {
+        block-size: min(28rem, 50dvh);
+    }
+    .pui-mcp-app-frame > p,
+    .pui-mcp-view-request {
+        padding: var(--space-action-gap);
+        font-size: var(--text-size-sm);
+        overflow-wrap: anywhere;
+    }
+    .pui-mcp-view-request {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-action-gap);
+    }
+    .pui-mcp-view-request > p {
+        unicode-bidi: isolate;
+        direction: ltr;
+    }
+    .pui-mcp-app-frame > [role='alert'] {
+        color: var(--destructive);
+    }
+    .pui-mcp-app-frame[data-status='loading'] iframe {
+        visibility: hidden;
+        block-size: 0;
+        min-block-size: 0;
+    }
+}

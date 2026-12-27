@@ -1,0 +1,28 @@
+@layer components {
+    .pui-chat-approval {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-stack-gap);
+        border-block-start: 1px solid var(--border);
+        padding: var(--space-action-gap);
+        font-size: var(--text-size-sm);
+        overflow-wrap: anywhere;
+    }
+    .pui-chat-approval > pre {
+        white-space: pre-wrap;
+        max-block-size: 12rem;
+        overflow: auto;
+        padding: var(--space-stack-gap);
+        background: var(--muted);
+        border-radius: var(--field-radius);
+    }
+    .pui-chat-approval > footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: end;
+        gap: var(--space-stack-gap);
+    }
+    .pui-chat-approval > p {
+        margin: 0;
+    }
+}

@@ -1,0 +1,13 @@
+@layer components {
+    .pui-chat-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-stack-gap);
+    }
+    .pui-chat-suggestions > .pui-button {
+        border-radius: var(--radius-size-surface-lg);
+        white-space: normal;
+        text-align: start;
+        height: auto;
+    }
+}

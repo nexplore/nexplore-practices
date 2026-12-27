@@ -60,6 +60,9 @@ test('rejects unknown hosts, cross-origin requests and unauthenticated access', 
     assert.equal(proxy.status, 200);
     assert.ok(proxy.headers.get('content-security-policy').includes('frame-ancestors ' + origin));
     assert.equal((await fetch(sandbox + '/mcp')).status, 404);
+    assert.equal((await fetch(origin + '/mcp-assets/unknown', { headers: { Origin: 'null' } })).status, 403);
+    assert.equal((await fetch(origin + '/', { headers: { Origin: 'null' } })).status, 403);
+    assert.match(await proxy.text(), /sandbox="allow-scripts"/);
     assert.equal((await fetch(sandbox + '/index.html')).status, 404);
 });
 
@@ -99,7 +102,7 @@ for (const mode of ['hosted', 'single']) {
                     const base = markup.match(/<base href="([^"]+)"/)[1];
                     assert.equal(base, origin + '/mcp-assets/');
                     const script = markup.match(/<script[^>]*src="([^"]+)"/)[1];
-                    for (const from of [sandbox, basicSandbox]) {
+                    for (const from of [sandbox, basicSandbox, 'null']) {
                         const asset = await fetch(new URL(script, base), { headers: { Origin: from } });
                         assert.equal(asset.status, 200);
                         assert.equal(asset.headers.get('access-control-allow-origin'), from);

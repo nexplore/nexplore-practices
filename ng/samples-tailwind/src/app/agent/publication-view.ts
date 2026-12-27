@@ -5,7 +5,7 @@ import {
     PuiBatchReviewComponent,
     PuiAgentOriginDirective,
 } from '@nexplore/practices-ui-tailwind';
-import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
+import { PuiMcpAppBridge, PuiMcpToolDeclined } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { z } from 'zod';
 import { proposePublication } from './inventory.tool';
 
@@ -27,6 +27,9 @@ const response = z.object({
                     {{ review.failed() }} failed.
                 </p>
             } @else {
+                @if (declined()) {
+                    <p role="status">Request declined. No changes were sent. You can review the selection again.</p>
+                }
                 <pui-batch-review [review]="review" (done)="finished.set(true)" />
             }
         } @else if (bridge.toolResult()) {
@@ -36,6 +39,7 @@ const response = z.object({
 })
 export class PublicationView {
     protected readonly bridge = inject(PuiMcpAppBridge);
+    protected readonly declined = signal(false);
     protected readonly finished = signal(false);
     protected readonly state = signal<PuiBatchReview | undefined>(undefined);
 
@@ -45,17 +49,25 @@ export class PublicationView {
             const dto = this.bridge.toolResult()?.structuredContent;
             const input = proposePublication.input.safeParse(this.bridge.toolInput());
             this.finished.set(false);
+            this.declined.set(false);
             if (!isPuiChangeSet(dto) || !input.success) {
                 this.state.set(undefined);
                 return;
             }
             const review = new PuiBatchReview(dto, async (ids, signal) => {
-                const result = await this.bridge.callTool(
-                    proposePublication.name + '.commit',
-                    { input: input.data, ids },
-                    signal
-                );
-                return response.parse(result.structuredContent).results;
+                this.declined.set(false);
+                try {
+                    const result = await this.bridge.callTool(
+                        proposePublication.name + '.commit',
+                        { input: input.data, ids },
+                        signal
+                    );
+                    return response.parse(result.structuredContent).results;
+                } catch (error) {
+                    if (!(error instanceof PuiMcpToolDeclined)) throw error;
+                    if (!signal.aborted) this.declined.set(true);
+                    return 'declined';
+                }
             });
             this.state.set(review);
             cleanup(() => review.abort());

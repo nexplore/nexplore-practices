@@ -532,8 +532,48 @@ const portableTool = {
     },
 };
 
+const noUnsafeHtml = {
+    meta: { type: 'problem', schema: [] },
+    create(context) {
+        const sink =
+            /^(?:(?:attr\.)?(?:innerHTML|outerHTML|srcdoc)|insertAdjacentHTML|setHTMLUnsafe|bypassSecurityTrust\w+)$/i;
+        const report = (node) =>
+            context.report({
+                node,
+                message: 'Render text and explicit DOM nodes. HTML sinks and trust bypasses are forbidden.',
+            });
+        return {
+            MemberExpression(node) {
+                const key = node.computed ? getStaticStringValue(node.property) : node.property.name;
+                if (key && sink.test(key)) report(node);
+            },
+            CallExpression(node) {
+                const property = node.callee.property;
+                const name = property?.name ?? getStaticStringValue(property);
+                const index =
+                    name === 'setProperty' ? 1 : name === 'setAttribute' ? (node.arguments.length > 2 ? 1 : 0) : -1;
+                if (index >= 0 && sink.test(getStaticStringValue(node.arguments[index]) ?? '')) report(node);
+            },
+            Property(node) {
+                const key = getPropertyKeyName(node);
+                if (!key) return;
+                if (sink.test(key.replace(/^\[|\]$/g, ''))) report(node);
+                if (
+                    key === 'template' &&
+                    /\[(?:attr\.)?(?:innerHTML|outerHTML|srcdoc)\]/i.test(getStaticStringValue(node.value) ?? '')
+                )
+                    report(node);
+            },
+            BoundAttribute(node) {
+                if (sink.test(node.name)) report(node);
+            },
+        };
+    },
+};
+
 module.exports = {
     rules: {
+        'no-unsafe-html': noUnsafeHtml,
         'app-tool-portable': portableTool,
         'define-app-tool-static': staticTool,
         'container-layout': {

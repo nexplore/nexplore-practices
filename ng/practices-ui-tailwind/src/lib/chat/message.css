@@ -1,0 +1,46 @@
+@layer components {
+    .pui-chat-message {
+        display: grid;
+        gap: var(--space-stack-gap);
+        grid-template-columns: minmax(0, 1fr);
+        overflow-wrap: anywhere;
+        min-inline-size: 0;
+        color: var(--surface-foreground);
+        line-height: 1.55;
+    }
+    .pui-chat-message > header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-stack-gap);
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+        font-weight: 600;
+    }
+    .pui-chat-message > p {
+        margin: 0;
+        white-space: pre-wrap;
+    }
+    .pui-chat-message[data-role='user'] {
+        justify-self: end;
+        inline-size: fit-content;
+        max-inline-size: min(85%, 60ch);
+        background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+        padding: var(--space-stack-gap) var(--space-action-gap);
+        border-radius: var(--radius-size-surface-lg);
+        border-end-end-radius: var(--radius-size-surface-sm);
+    }
+    .pui-chat-message a {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        color: var(--primary);
+    }
+    .pui-chat-message summary {
+        cursor: pointer;
+        overflow-wrap: anywhere;
+    }
+    .pui-chat-message pre {
+        white-space: pre-wrap;
+        margin: 0;
+        font-size: var(--text-size-sm);
+    }
+}

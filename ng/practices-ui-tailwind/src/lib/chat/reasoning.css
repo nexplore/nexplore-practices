@@ -1,0 +1,13 @@
+@layer components {
+    .pui-chat-reasoning {
+        display: block;
+        color: var(--muted-foreground);
+        font-size: var(--text-size-sm);
+    }
+    .pui-chat-reasoning > details > p {
+        margin-block: var(--space-stack-gap);
+        padding-inline-start: var(--space-action-gap);
+        border-inline-start: 1px solid var(--border);
+        white-space: pre-wrap;
+    }
+}

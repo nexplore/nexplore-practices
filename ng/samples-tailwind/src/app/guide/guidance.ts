@@ -209,6 +209,12 @@ export const guidance: Guidance = {
             'Keep selected rows visible or easy to review. Add filtering and bulk actions when repeated clicks dominate.',
         related: ['Checkbox group', 'Bulk selection', 'Multiselect combobox', 'Grid table'],
     },
+    'Agent chat': {
+        use: 'Offer a conversation with tools that can return an interactive view or request a decision.',
+        avoid: 'Keep direct controls for tasks that already take a single click.',
+        caution: 'Treat replies as untrusted. Check every proposed action and every draft from a view.',
+        related: ['Agent actions', 'MCP app', 'Bulk review'],
+    },
     'Agent actions': {
         use: 'Make a task available from the toolbar, command palette and an optional browser assistant.',
         avoid: 'Do not offer tools that cannot validate their arguments or show an exact proposal.',
@@ -219,7 +225,7 @@ export const guidance: Guidance = {
         use: 'Show a focused view of a tool result inside a host.',
         avoid: 'Keep account sign-in and tokens outside the view.',
         caution: 'This preview uses local fixtures. Use the local host to test the actual sandbox and bridge.',
-        related: ['Agent actions', 'Bulk review'],
+        related: ['Agent actions', 'Agent chat', 'Bulk review'],
     },
     'Bulk review': {
         use: 'Check proposed edits, additions and removals together before committing them.',

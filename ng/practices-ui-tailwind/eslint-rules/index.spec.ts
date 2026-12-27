@@ -6,6 +6,27 @@ import { Linter } from 'eslint';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const puiPlugin = require('./index.cjs');
 
+describe('safe rendering', () => {
+    const rules = { 'pui/no-unsafe-html': 'error' } as const;
+    it('rejects DOM, renderer, trust and Angular template sinks', () => {
+        for (const statement of [
+            'box.innerHTML = text;',
+            "box['outerHTML'] = text;",
+            "renderer.setProperty(node, 'innerHTML', text);",
+            "box.insertAdjacentHTML('afterbegin', text);",
+            'sanitizer.bypassSecurityTrustHtml(html);',
+            "sanitizer['bypassSecurityTrustResourceUrl'](url);",
+            'const meta = {template: \'<p [innerHTML]="value"></p>\'};',
+            "const host = {'[innerHTML]':'input()'};",
+            "frame.setAttribute('srcdoc', text);",
+        ])
+            expect(lintScript(statement, rules)).toHaveLength(1);
+        expect(lintTemplate('<p [innerHTML]="value"></p>', rules)).toHaveLength(1);
+        expect(lintTemplate('<p>{{ value }}</p>', rules)).toEqual([]);
+        expect(lintScript('node.append(document.createTextNode(value));', rules)).toEqual([]);
+    });
+});
+
 describe('standalone blocks', () => {
     it('uses container metrics and excludes coupled dependencies', () => {
         const rules = { 'pui/container-layout': 'error' } as const;

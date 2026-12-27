@@ -11,6 +11,41 @@ export interface PuiPendingAction extends PuiActionRequest {
     decide(approved: boolean): void;
 }
 
+export type PuiActionPresenter = (item: PuiPendingAction) => void;
+
+/** A presenter decides where to show a request. Only an applied, idle batch can finish as approved. */
+export function presentAction(
+    present: PuiActionPresenter,
+    request: PuiActionRequest,
+    abort?: AbortSignal,
+    batch?: PuiBatchReview
+): Promise<boolean> {
+    if (abort?.aborted) return Promise.resolve(false);
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const cancel = () => item.decide(false);
+        const item: PuiPendingAction = {
+            ...request,
+            batch,
+            decide: (approved) => {
+                if (settled || (approved && batch && (!batch.approved() || batch.busy() || batch.aborted()))) return;
+                settled = true;
+                abort?.removeEventListener('abort', cancel);
+                if (!approved) batch?.abort();
+                resolve(approved);
+            },
+        };
+        abort?.addEventListener('abort', cancel, { once: true });
+        try {
+            present(item);
+        } catch (error) {
+            abort?.removeEventListener('abort', cancel);
+            batch?.abort();
+            reject(error);
+        }
+    });
+}
+
 @Injectable({ providedIn: 'root' })
 export class PuiActionConfirm {
     private readonly queue = signal<readonly PuiPendingAction[]>([]);
@@ -21,28 +56,22 @@ export class PuiActionConfirm {
     }
 
     request(request: PuiActionRequest, abort?: AbortSignal, batch?: PuiBatchReview): Promise<boolean> {
-        if (abort?.aborted) return Promise.resolve(false);
-        return new Promise((resolve) => {
-            let settled = false;
-            const cancel = () => item.decide(false);
-            const item: PuiPendingAction = {
-                ...request,
-                batch,
-                decide: (approved) => {
-                    if (
-                        settled ||
-                        (approved && (item !== this.pending() || (batch && (!batch.approved() || batch.busy()))))
-                    )
-                        return;
-                    settled = true;
-                    abort?.removeEventListener('abort', cancel);
-                    this.queue.update((items) => items.filter((candidate) => candidate !== item));
-                    if (!approved) batch?.abort();
-                    resolve(approved);
-                },
-            };
-            this.queue.update((items) => [...items, item]);
-            abort?.addEventListener('abort', cancel, { once: true });
+        let current: PuiPendingAction;
+        return presentAction(
+            (item) => {
+                current = {
+                    ...item,
+                    decide: (approved) => {
+                        if (!approved || this.pending() === current) item.decide(approved);
+                    },
+                };
+                this.queue.update((items) => [...items, current]);
+            },
+            request,
+            abort,
+            batch
+        ).finally(() => {
+            this.queue.update((items) => items.filter((candidate) => candidate !== current));
         });
     }
 }

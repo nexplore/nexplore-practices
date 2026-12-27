@@ -55,6 +55,28 @@ test('offers a complete, acyclic source graph and a metadata entry for each copy
     assert.ok(text('llms-full.txt').includes('class PuiActionRegistry'));
 });
 
+test('ships each chat part with an example and keeps optional view styles with their source', () => {
+    const chat = json('r/chat.json');
+    for (const part of chat.meta.declarations) {
+        assert.ok(part.examples.length, 'missing chat example for ' + part.selector);
+    }
+    assert.ok(
+        !chat.files.some(
+            (file) => file.content.includes('streaming-markdown') || file.content.includes('@modelcontextprotocol/')
+        )
+    );
+    for (const [name, selector] of [
+        ['chat-markdown', 'pui-chat-markdown'],
+        ['mcp-app-host', 'pui-mcp-app-frame'],
+    ]) {
+        const entry = json('r/' + name + '.json');
+        const part = entry.meta.declarations.find((d) => d.selector === selector);
+        assert.ok(part.examples.length);
+        assert.ok(part.tokens.includes('--space-action-gap'));
+        assert.ok(entry.files.some((file) => file.path.endsWith('.css') && file.content.includes('.' + selector)));
+    }
+});
+
 test('check mode reports missing, modified and obsolete files without writing', () => {
     const dist = mkdtempSync(join(tmpdir(), 'pui-registry-'));
     const generated = join(dist, 'r', 'item.json');

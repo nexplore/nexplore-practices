@@ -1,3 +1,4 @@
+import { svgGlyph } from './svg-glyph';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from '@jest/globals';
@@ -219,4 +220,20 @@ describe('Pluggable icons (PuiIconRegistry & PuiIconComponent)', () => {
             expect(host.getAttribute('data-rotation')).toBe('180');
         });
     });
+});
+
+it('renders the geometry of every shipped glyph and rejects active content, CSS references and foreign elements', () => {
+    for (const svg of [...Object.values(LUCIDE_ICONS), ...Object.values(KTBE_ICONS)]) {
+        expect(svgGlyph(document, { kind: 'svg', svg })?.childElementCount).toBeGreaterThan(0);
+    }
+    for (const svg of [
+        '<svg><foreignObject/></svg>',
+        '<svg><path onload="x"/></svg>',
+        '<svg><path fill="url(https://example.org/paint)"/></svg>',
+        '<svg><animate attributeName="href" values="a;b"/></svg>',
+        '<svg><image href="/private"/></svg>',
+    ]) {
+        expect(svgGlyph(document, { kind: 'svg', svg })).toBeUndefined();
+    }
+    expect(svgGlyph(document, { kind: 'sprite', href: 'javascript:alert(1)' })).toBeUndefined();
 });

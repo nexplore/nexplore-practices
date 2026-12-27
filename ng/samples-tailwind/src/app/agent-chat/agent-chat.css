@@ -1,0 +1,154 @@
+@layer components {
+    :host {
+        display: block;
+        container-type: inline-size;
+    }
+    .workshop {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-action-gap);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-size-surface-lg);
+        padding: var(--space-card-padding);
+    }
+    .workshop h2,
+    .workshop h3,
+    .workshop p {
+        margin: 0;
+    }
+    .workshop h2 {
+        font-size: var(--text-size-h3);
+        font-weight: 600;
+    }
+    .workshop > header,
+    .notice,
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-stack-gap);
+    }
+    .workshop > header {
+        justify-content: space-between;
+    }
+    .workshop > header p,
+    .settings .help,
+    .empty p,
+    footer small,
+    .history,
+    .text-action {
+        color: var(--muted-foreground);
+        font-size: var(--text-size-sm);
+    }
+    .connection {
+        font-weight: 500;
+        color: var(--muted-foreground);
+        background: var(--muted);
+        border-radius: var(--button-radius);
+        padding: var(--space-stack-gap) var(--space-control-inset);
+        font-size: var(--text-size-xs);
+    }
+    .connection[data-connected='true'] {
+        color: var(--success);
+        background: color-mix(in srgb, var(--success) 9%, var(--surface));
+    }
+    .settings {
+        display: grid;
+        grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+        align-items: center;
+        gap: var(--space-action-gap);
+        border-block-end: 1px solid var(--border);
+        padding-block-end: var(--space-action-gap);
+    }
+    .help {
+        display: grid;
+        gap: var(--space-stack-gap);
+        justify-items: start;
+    }
+    .workshop a,
+    .text-action:hover,
+    .text-action[aria-pressed='true'] {
+        color: var(--primary);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .workshop progress {
+        display: block;
+        max-width: 100%;
+    }
+    .notice > q {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        max-block-size: 8rem;
+        overflow: auto;
+    }
+    .notice {
+        padding: var(--space-control-inset);
+        border-radius: var(--field-radius);
+        background: var(--muted);
+        font-size: var(--text-size-sm);
+    }
+    .workshop pui-chat-viewport {
+        max-block-size: min(66dvh, 44rem);
+    }
+    .empty {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-stack-gap);
+        text-align: center;
+        padding-block: var(--space-section-gap);
+    }
+    .empty pui-icon {
+        color: var(--primary);
+    }
+    .empty h3 {
+        font-size: var(--text-size-lg);
+        font-weight: 550;
+    }
+    .prompt-text {
+        white-space: pre-wrap;
+    }
+    .text-action {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        font-size: var(--text-size-xs);
+        padding-block: var(--space-stack-gap);
+    }
+    .actions:empty {
+        display: none;
+    }
+    .actions textarea {
+        width: 100%;
+        display: block;
+        padding: var(--space-control-inset);
+        border: 1px solid var(--input);
+        background: var(--input-background);
+        border-radius: var(--field-radius);
+        margin-block-end: var(--space-stack-gap);
+    }
+    .workshop footer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-stack-gap);
+    }
+    .workshop footer small {
+        font-size: var(--text-size-xs);
+    }
+    .history {
+        margin-block: var(--space-action-gap);
+    }
+    .history > summary {
+        cursor: pointer;
+    }
+    @container (width < 36rem) {
+        .workshop {
+            padding: var(--space-control-inset);
+        }
+        .settings {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-stack-gap);
+        }
+    }
+}

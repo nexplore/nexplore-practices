@@ -3,6 +3,8 @@
     "dest": "../dist/practices-ui-tailwind",
     "assets": [
         { "glob": "**/*", "input": "mcp-app/sandbox", "output": "mcp-app/sandbox" },
+        { "glob": "chat-markdown.css", "input": "chat-markdown/src", "output": "chat-markdown" },
+        { "glob": "mcp-app-host.css", "input": "mcp-app-host/src", "output": "mcp-app-host" },
         {
             "glob": "*.css",
             "input": "src",

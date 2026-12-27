@@ -59,7 +59,15 @@
                 "index": "samples-tailwind/src/index.html",
                 "polyfills": [],
                 "tsConfig": "samples-tailwind/tsconfig.app.json",
-                "assets": ["samples-tailwind/src/favicon.ico", "samples-tailwind/src/assets"],
+                "assets": [
+                    "samples-tailwind/src/favicon.ico",
+                    "samples-tailwind/src/assets",
+                    {
+                        "glob": "ort-wasm-simd-threaded.asyncify.{wasm,mjs}",
+                        "input": "node_modules/onnxruntime-web/dist",
+                        "output": "assets/onnx"
+                    }
+                ],
                 "styles": [
                     "samples-tailwind/src/styles.css",
                     {

@@ -1,0 +1,41 @@
+@layer components {
+    .pui-chat-tool-call {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-size-surface-md);
+        background: var(--surface);
+        overflow-wrap: anywhere;
+    }
+    .pui-chat-tool-call > details {
+        padding: var(--space-control-inset) var(--space-action-gap);
+        font-size: var(--text-size-sm);
+    }
+    .pui-chat-tool-call > details > summary {
+        cursor: pointer;
+    }
+    .pui-chat-tool-call > details > summary > span {
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+        margin-inline-start: var(--space-stack-gap);
+    }
+    .pui-chat-tool-call > details > strong {
+        display: block;
+        margin-block-start: var(--space-stack-gap);
+    }
+    .pui-chat-tool-call > details > pre {
+        max-block-size: 16rem;
+        overflow: auto;
+        white-space: pre-wrap;
+    }
+    .pui-chat-tool-call[data-state='complete'] > details > summary > span {
+        color: var(--success);
+    }
+    .pui-chat-tool-call > [role='alert'] {
+        color: var(--destructive);
+        margin: var(--space-stack-gap) var(--space-action-gap);
+    }
+    .pui-chat-tool-call > .pui-mcp-app-frame {
+        border-block-start: 1px solid var(--border);
+    }
+}
