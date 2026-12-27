@@ -348,6 +348,9 @@
         .extras {
             display: none;
         }
+        .mast app-chat-launcher {
+            margin-inline-start: auto;
+        }
         .mast .frame {
             min-height: 4.75rem;
             gap: calc(var(--space-stack-gap) / 2);

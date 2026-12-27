@@ -45,6 +45,8 @@ import {
     updateLayout,
 } from '@nexplore/practices-ui-tailwind';
 import { Appearance } from '../appearance';
+import { ChatLayout } from '../agent-chat/chat-layout';
+import { ChatLauncher } from '../agent-chat/chat-launcher';
 import { readinessLabels } from './component-index';
 import { Feature, features, matchesFeature } from './features';
 import { GuideNavigationComponent } from './guide-navigation';
@@ -88,6 +90,7 @@ class GuideSession {
     styleUrls: ['./guide-cards.css', './guide.component.css', './guide-compact.css', './guide-workpanes.css'],
     imports: [
         GuideNavigationComponent,
+        ChatLauncher,
         ComparisonPreview,
         Related,
         PuiBadgeComponent,
@@ -134,9 +137,14 @@ class GuideSession {
                 '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
         }),
     ],
-    host: { '[attr.data-mode]': "touch() ? 'touch' : 'desktop'", '[attr.data-layout]': 'mode()' },
+    host: {
+        '[attr.data-mode]': "touch() ? 'touch' : 'desktop'",
+        '[attr.data-layout]': 'mode()',
+        '[attr.data-chat-page]': 'chat.page() || null',
+    },
 })
 export class GuideComponent {
+    readonly chat = inject(ChatLayout);
     readonly angularVersion = VERSION.major;
     private readonly router = inject(Router);
     readonly readinessLabels = readinessLabels;
@@ -238,7 +246,7 @@ export class GuideComponent {
 
     constructor() {
         afterRenderEffect(() => {
-            if (!this.example()) return;
+            if (this.chat.page() || !this.example()) return;
             const heading = this.exampleTitle()?.nativeElement;
             heading?.focus({ preventScroll: true });
             heading?.closest('.example')?.scrollTo(0, 0);

@@ -142,6 +142,43 @@
     .history > summary {
         cursor: pointer;
     }
+    :host([data-layout='panel']) {
+        display: flex;
+        flex-direction: column;
+        .workshop {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-block-size: 0;
+            border: 0;
+            padding: var(--space-action-gap) 0 0;
+            gap: var(--space-stack-gap);
+        }
+        .workshop > * {
+            flex: none;
+        }
+        .workshop > header p,
+        .help:empty,
+        footer small {
+            display: none;
+        }
+        .workshop h2 {
+            font-size: var(--text-size-sm);
+        }
+        .settings {
+            padding-block-end: var(--space-stack-gap);
+        }
+        .workshop > pui-chat-viewport {
+            flex: 1;
+            min-block-size: 12rem;
+            max-block-size: none;
+        }
+        .history {
+            flex: none;
+            max-block-size: 35dvh;
+            overflow: auto;
+        }
+    }
     @container (width < 36rem) {
         .workshop {
             padding: var(--space-control-inset);

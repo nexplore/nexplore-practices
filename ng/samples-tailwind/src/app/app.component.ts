@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, Injector, inject } from '@angular/core';
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import { GuideComponent } from './guide/guide.component';
+import { ChatLauncher } from './agent-chat/chat-launcher';
 import { Related } from './guide/related';
 import { TitleService } from '@nexplore/practices-ui';
 import {
@@ -55,6 +56,7 @@ import { germanTranslations, translations } from './translations';
         PuiSkipLinkComponent,
         AsyncPipe,
         GuideComponent,
+        ChatLauncher,
         Related,
         PuiStatusHubComponent,
     ],

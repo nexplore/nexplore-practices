@@ -193,7 +193,11 @@ export const catalog = [
         ['Form validation', 'Show errors after a field is touched.', '/form-with-hide-invalid'],
     ]),
     ...section('Agents', [
-        ['Agent chat', 'Talk to the inventory tools, review a proposal and pin a product in this tab.', '/agent-chat'],
+        [
+            'Agent chat',
+            'Keep the conversation open while you browse, filter inventory and review a proposal.',
+            '/agent-chat',
+        ],
         ['Agent actions', 'Run a tool, inspect its origin and review changes before applying them.', '/agent-actions'],
         ['MCP app', 'Preview the isolated inventory views used by an MCP host.', '/mcp-app'],
     ]),

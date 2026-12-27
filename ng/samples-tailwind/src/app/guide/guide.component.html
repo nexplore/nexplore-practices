@@ -22,6 +22,9 @@
                 <button class="command" (click)="palette.open.set(true)">Commands <kbd>Ctrl K</kbd></button>
             }
         </div>
+        @if (!chat.page()) {
+            <app-chat-launcher />
+        }
         <button
             class="theme-trigger"
             [cdkMenuTriggerFor]="themes"
@@ -83,7 +86,7 @@
         </ng-template>
     </div>
 </header>
-<main id="main" class="frame" tabindex="-1">
+<main [attr.id]="chat.page() ? null : 'main'" [hidden]="chat.page()" class="frame" tabindex="-1">
     @if (touch() && !workspaceOpen() && !example()) {
         <section class="cover">
             <div>
@@ -181,7 +184,7 @@
         }
         <section class="content">
             <div class="example" [hidden]="!example()">
-                @if (example(); as current) {
+                @if (!chat.page() && example(); as current) {
                     <div class="example-heading">
                         <a
                             routerLink="/"
@@ -225,7 +228,7 @@
                     }
                 }
                 <router-outlet />
-                @if (example(); as current) {
+                @if (!chat.page() && example(); as current) {
                     <app-related
                         [route]="current.route"
                         (commands)="palette.open.set(true)"

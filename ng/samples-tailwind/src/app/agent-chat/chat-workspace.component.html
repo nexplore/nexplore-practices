@@ -1,0 +1,49 @@
+<div class="pages"><ng-content /></div>
+<section
+    #conversation
+    [id]="layout.page() ? 'main' : 'agent-conversation'"
+    tabindex="-1"
+    class="conversation"
+    [hidden]="!layout.visible()"
+    [attr.role]="layout.page() ? 'main' : 'complementary'"
+    aria-labelledby="chat-title"
+    (keydown.escape)="onEscape($event)"
+>
+    @if (layout.page()) {
+        <header>
+            <h1 id="chat-title">Agent chat</h1>
+            <a puiButton size="small" [routerLink]="layout.returnUrl()">
+                <pui-icon name="arrow-left" size="s" />
+                {{ layout.canDock() ? 'Dock chat' : 'Back to page' }}
+            </a>
+        </header>
+    } @else {
+        <header>
+            <h2 id="chat-title"><pui-icon name="agent-chat" size="s" />Agent chat</h2>
+            <a puiButton size="small" routerLink="/agent-chat" [queryParams]="layout.packageQuery()">
+                Full page
+                <pui-icon name="external-link" size="xs" />
+            </a>
+            <button
+                puiButton
+                size="small"
+                type="button"
+                aria-label="Minimize agent chat"
+                title="Minimize chat"
+                (click)="minimize()"
+            >
+                <pui-icon name="minus" size="s" />
+            </button>
+        </header>
+    }
+    @defer (when layout.visible()) {
+        <app-agent-chat />
+    } @loading {
+        <p role="status">Opening chat…</p>
+    } @error {
+        <p role="alert">Could not load chat. Reload this page to try again.</p>
+    }
+    @if (layout.page()) {
+        <app-related route="/agent-chat" />
+    }
+</section>

@@ -34,6 +34,12 @@ Use the same `npm run start:agent` command. Open [Agent chat](http://localhost:3
 3. Choose **Pin Notebook here**. Decline or approve, then check the agent label and **In-tab activity**. Edit a prompt to start another branch or regenerate a reply.
 4. For a model-generated reply, check the picker. Chrome AI uses native tools where supported and otherwise offers plain text when available. LFM2.5-350M requires WebGPU with shader-f16. Check the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-350M-ONNX/blob/d11593fd9eb408e322667926656598896c2d5ff9/LICENSE) before choosing to download about 260 MB. The browser loads the weights at runtime. Model replies can be wrong. Check the review for actual row status.
 
+### Continue while browsing
+
+Open **Chat** from the guide header or the portal example. On a wide screen, use **Full page** and **Dock chat** to switch layouts. On a phone, use **Back to page** to return to the previous route. Start a publication review, deselect Notebook, then leave the page and reopen chat. The selection, your draft and any pending decision stay with the same conversation.
+
+Minimizing leaves the current turn running. Choose **Stop** to cancel it. The first open selects the hosted or single-file package for this tab's conversation. Reload to start over or switch packages. No transcript is saved to browser storage.
+
 The [chat guide](../practices-ui-tailwind/docs/agent/chat.md) covers adapters, the local endpoint and host permissions. The sandbox has an opaque inner frame. Only the emitted public MCP assets accept its `null` origin.
 
 ## Connect a host

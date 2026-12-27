@@ -49,6 +49,23 @@ Call `createChat()` in an injection context, such as a component field initializ
 - `edit(userId, text)` and `regenerate(assistantId)` start branches. `branches(id)` lists siblings. `selectBranch(id)` restores history without reissuing calls. A new generation can request tools again.
 - `respond({ id, approved })` answers only the pending decision with that ID. With a batch, the person first selects and applies rows in the review. A bare approval cannot skip that step.
 
+## Keep a conversation across pages
+
+The sample mounts the conversation beside the router outlet. Choose **Chat** in the guide to open a side panel on wide screens. **Full page** and **Dock chat** change its layout. On a phone, the same button opens the full page and **Back to page** returns to the previous route. The guide and portal share one conversation.
+
+Use a shell that stays mounted for the whole visit. Angular loads the deferred block on first open. Hiding its container keeps the composer, selected model, active requests and embedded tool views alive.
+
+```html
+<router-outlet />
+<section aria-label="Chat" [hidden]="!visible()">
+    @defer (when visible()) {
+    <app-agent-chat />
+    }
+</section>
+```
+
+Minimizing leaves approvals pending. Use **Stop** to cancel a turn. Dispose the controller, transport and worker when the conversation ends. A reload starts a fresh conversation. The sample keeps no transcript in storage and never replays tool calls to rebuild a view.
+
 ## Replace the presentation
 
 The main entry renders text with interpolation. `pui-chat-message` groups sources, collapses reasoning and displays files as links or labels. It accepts actions and footer slots. Use a typed `ng-template puiChatPart="text" let-part` or `puiChatPart="tool-call"` to replace one part. Keep `pui-chat-tool-call` around custom tool views for details, status, errors and `pui-chat-approval`. In-tab proposals reuse [batch review](./actions.md#review-and-apply).

@@ -1,0 +1,54 @@
+@layer components {
+    :host {
+        display: inline-flex;
+    }
+    button {
+        display: inline-flex;
+        position: relative;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-stack-gap);
+        min-block-size: var(--size-touch-min);
+        min-inline-size: var(--size-touch-min);
+        padding-inline: var(--space-control-inset);
+        border-radius: var(--button-radius);
+        font-size: var(--text-size-sm);
+        font-weight: var(--button-weight);
+        cursor: pointer;
+    }
+    button:hover {
+        background: var(--muted);
+    }
+    button[aria-expanded='true'] {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+    button[data-status='error'] {
+        --chat-indicator: var(--destructive);
+    }
+    button:not([aria-expanded='true']):is(
+            [data-status='approval'],
+            [data-status='running'],
+            [data-status='streaming'],
+            [data-status='error']
+        )::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 0.25rem;
+        inset-inline-end: 0.125rem;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        background: var(--chat-indicator, var(--primary));
+        border-radius: 50%;
+    }
+    @container (width < 48rem) {
+        button span {
+            display: none;
+        }
+        button {
+            min-block-size: max(2.75rem, var(--size-touch-min));
+            min-inline-size: max(2.75rem, var(--size-touch-min));
+            padding-inline: 0;
+        }
+    }
+}

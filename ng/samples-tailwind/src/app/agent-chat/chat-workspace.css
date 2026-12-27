@@ -1,0 +1,78 @@
+@layer components {
+    :host {
+        display: block;
+        min-inline-size: 0;
+    }
+    .pages,
+    .conversation {
+        min-inline-size: 0;
+    }
+    .conversation {
+        --text-size-h2: clamp(1.25rem, 2.5cqi, 1.5rem);
+        --text-size-h3: 1.125rem;
+        --line-height-h2: 1.25;
+        --line-height-h3: 1.35;
+        --heading-gap: var(--space-stack-gap);
+    }
+    header,
+    h2 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-stack-gap);
+        align-items: center;
+    }
+    header {
+        padding-block: var(--space-action-gap);
+    }
+    h1,
+    h2 {
+        margin: 0;
+        margin-inline-end: auto;
+        font-size: var(--text-size-h2);
+    }
+    .conversation:focus {
+        outline: none;
+    }
+    .conversation:focus-visible :is(h1, h2) {
+        outline: 2px solid var(--ring);
+        outline-offset: 0.125rem;
+    }
+    :host([data-chat='page']) {
+        min-block-size: 100dvh;
+        background: var(--surface-subtle);
+    }
+    :host([data-chat='page']) .conversation {
+        width: min(64rem, 100% - 2 * clamp(1rem, 4vw, 4rem));
+        margin-inline: auto;
+        padding-block-end: max(var(--space-action-gap), env(safe-area-inset-bottom));
+    }
+    :host([data-chat='panel']) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(26rem, 33vw, 35rem);
+        align-items: start;
+    }
+    :host([data-chat='panel']) .conversation {
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        inset-block-start: 0;
+        block-size: 100dvh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-inline-start: 1px solid var(--border);
+        background: var(--surface);
+        padding-inline: var(--space-action-gap);
+    }
+    :host([data-chat='panel']) header {
+        flex: none;
+        border-block-end: 1px solid var(--border);
+    }
+    :host([data-chat='panel']) h2 {
+        font-size: var(--text-size-lg);
+        font-weight: 600;
+    }
+    :host([data-chat='panel']) app-agent-chat {
+        flex: 1;
+        min-block-size: 0;
+    }
+}

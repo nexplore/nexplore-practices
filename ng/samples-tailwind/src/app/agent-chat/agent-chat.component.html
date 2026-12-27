@@ -82,7 +82,9 @@
                     }
                 }
                 @default {
-                    <p>Scripted replies use the tools below. No model download.</p>
+                    @if (layout.page()) {
+                        <p>Scripted replies use the tools below. No model download.</p>
+                    }
                 }
             }
             @if (choice() !== 'scripted' && available()) {
@@ -175,7 +177,7 @@
             <div class="empty">
                 <pui-icon name="file" size="l" />
                 <h3>What would you like to check?</h3>
-                <p>Try “Find Ink” or pin a product to this page.</p>
+                <p>Try “Find Ink” or pin a product in this tab.</p>
             </div>
         }
     </pui-chat-viewport>

@@ -15,6 +15,9 @@
         font-size: var(--text-size-base);
         --gutter: clamp(1rem, 4cqi, 4rem);
     }
+    :host([data-chat-page]) {
+        min-block-size: 0;
+    }
     .frame {
         width: min(76rem, 100% - 2 * var(--gutter));
         margin-inline: auto;

@@ -45,7 +45,8 @@ const examples: PuiMetaRoute[] = [
     {
         path: 'agent-chat',
         title: 'Agent chat',
-        loadComponent: () => import('./agent-chat/agent-chat').then((m) => m.AgentChat),
+        // The workspace owns the lazy conversation so switching pages preserves its live tool views.
+        children: [],
     },
     {
         path: 'agent-actions',

@@ -26,6 +26,7 @@ import { PuiMcpChatSource, puiMcpView } from '@nexplore/practices-ui-tailwind/ch
 import { PUI_MCP_SANDBOX_URL, PuiMcpAppFrameComponent } from '@nexplore/practices-ui-tailwind/mcp-app-host';
 import { z } from 'zod';
 import { ChromeChatModel } from './chrome';
+import { ChatLayout } from './chat-layout';
 import { LfmChatModel, webGpuAvailable } from './lfm';
 import { lfmId, lfmRevision } from './lfm-format';
 import { inventoryTools } from './inventory';
@@ -57,11 +58,12 @@ const server = 'http://localhost:3001';
         PuiMcpAppFrameComponent,
     ],
     providers: [{ provide: PUI_MCP_SANDBOX_URL, useValue: 'http://localhost:3002/sandbox.html' }],
-    host: { class: 'agent-chat' },
+    host: { class: 'agent-chat', '[attr.data-layout]': 'layout.mode()' },
     templateUrl: './agent-chat.component.html',
     styleUrl: './agent-chat.css',
 })
 export class AgentChat {
+    readonly layout = inject(ChatLayout);
     private readonly doc = inject(DOCUMENT);
     private readonly destroy = inject(DestroyRef);
     private readonly registry = inject(PuiActionRegistry);
@@ -72,7 +74,7 @@ export class AgentChat {
     readonly webGpu = signal<boolean | undefined>(undefined);
     readonly local = this.doc.location.origin === server;
     readonly mcp = new PuiMcpChatSource({
-        url: new URL(this.doc.location.search === '?package=single' ? '/mcp-single' : '/mcp', server),
+        url: new URL(this.layout.single() ? '/mcp-single' : '/mcp', server),
         modelTools: ['inventory_list', 'inventory_publish'],
         viewTools: { inventory_publish: ['inventory_publish.commit'] },
     });
@@ -110,6 +112,7 @@ export class AgentChat {
     readonly view = puiMcpView;
 
     constructor() {
+        this.layout.attach(this.chat, this.destroy);
         this.destroy.onDestroy(
             this.registry.register({
                 id: 'pin_product',

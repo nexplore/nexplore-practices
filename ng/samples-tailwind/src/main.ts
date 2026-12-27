@@ -24,6 +24,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { APP_ROUTES } from './app/app.routes';
 import { Appearance } from './app/appearance';
+import { ChatWorkspace } from './app/agent-chat/chat-workspace';
 
 registerLocaleData(localeEnCH);
 
@@ -40,12 +41,14 @@ try {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         RouterOutlet,
+        ChatWorkspace,
         PuiActionConfirmComponent,
         PuiGlobalDirtyGuardDirective,
         PuiFeedbackComponent,
         PuiFeedbackPartDirective,
     ],
-    template: `<router-outlet puiGlobalDirtyGuard /><pui-action-confirm />
+    template: `<app-chat-workspace><router-outlet puiGlobalDirtyGuard /></app-chat-workspace>
+        <pui-action-confirm />
         @defer (when feedback && feedback.phase() !== 'idle') {
             <pui-feedback><ng-template puiFeedbackPart="trigger" /></pui-feedback>
         }`,
@@ -77,6 +80,8 @@ bootstrapApplication(SampleRootComponent, {
         provideTranslateService(),
         provideTranslateLabels(),
         provideIcons({
+            'agent-chat':
+                '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M8 19l-5 3 1.3-5A9 9 0 1 1 8 19Z"/><path d="M8 10h8M8 14h5"/></svg>',
             feedback:
                 '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 3h10a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-1-3V7a4 4 0 0 1 4-4Z"/><path d="M8 9h8M8 13h5"/></svg>',
         }),

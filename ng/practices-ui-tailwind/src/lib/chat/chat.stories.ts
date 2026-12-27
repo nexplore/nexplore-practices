@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { PuiScriptedChatModel } from '@nexplore/practices-ui-tailwind/chat-testing';
 import { Meta, StoryObj } from '@storybook/angular';
@@ -162,4 +162,20 @@ class ReviewExample {
 
 export const ApprovalAndBatchReview: StoryObj = {
     render: () => ({ moduleMetadata: { imports: [ReviewExample] }, template: '<pui-chat-review-example />' }),
+};
+
+export const MinimizeAndResume: StoryObj = {
+    render: () => ({
+        moduleMetadata: { imports: [ReviewExample, PuiButtonDirective] },
+        props: { open: signal(true) },
+        template: `<p>Start a review or type a draft. Minimize the chat and reopen it to continue.</p>
+            <button puiButton aria-controls="conversation" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+                {{ open() ? 'Minimize chat' : 'Resume chat' }}
+            </button>
+            <section id="conversation" aria-label="Inventory chat" [hidden]="!open()">
+                @defer (when open()) {
+                    <pui-chat-review-example />
+                }
+            </section>`,
+    }),
 };
