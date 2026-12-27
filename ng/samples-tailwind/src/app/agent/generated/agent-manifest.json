@@ -1,0 +1,122 @@
+{
+    "version": 1,
+    "tools": [
+        {
+            "name": "inventory_list",
+            "title": "List inventory",
+            "description": "List stock and publication status for products matching a name. An empty query lists all products.",
+            "group": "Inventory",
+            "shortcut": "g i",
+            "annotations": {
+                "readOnlyHint": true,
+                "openWorldHint": false
+            },
+            "view": {
+                "module": "./inventory-view",
+                "component": "InventoryView"
+            },
+            "inputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 40
+                    }
+                },
+                "additionalProperties": false
+            },
+            "outputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "stock": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "Draft",
+                                        "Published"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "stock",
+                                "status"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": [
+                    "items"
+                ],
+                "additionalProperties": false
+            },
+            "registration": {
+                "resourceUri": "ui://inventory/inventory_list.html"
+            }
+        },
+        {
+            "name": "inventory_publish",
+            "title": "Review publication",
+            "description": "Propose publishing products matching a name. An empty query proposes all products. Nothing is saved.",
+            "group": "Inventory",
+            "shortcut": "g p",
+            "annotations": {
+                "readOnlyHint": false,
+                "consequentialHint": true,
+                "openWorldHint": false
+            },
+            "view": {
+                "module": "./publication-view",
+                "component": "PublicationView"
+            },
+            "inputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 40
+                    }
+                },
+                "additionalProperties": false
+            },
+            "outputSchema": {
+                "$ref": "change-set.schema.json"
+            },
+            "registration": {
+                "resourceUri": "ui://inventory/inventory_publish.html",
+                "commit": {
+                    "name": "inventory_publish.commit",
+                    "_meta": {
+                        "ui": {
+                            "visibility": [
+                                "app"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

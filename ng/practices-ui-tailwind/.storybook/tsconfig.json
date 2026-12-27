@@ -6,13 +6,15 @@
         "resolveJsonModule": true,
         "strictNullChecks": true
     },
-    "exclude": [
-        "../src/test.ts",
-        "../src/**/*.spec.ts",
-        "../portal/src/**/*.spec.ts",
-        "../status/src/**/*.spec.ts",
-        "../translate/src/**/*.spec.ts"
+    "exclude": ["../src/test.ts", "../**/*.spec.ts"],
+    "include": [
+        "../src/**/*",
+        "../portal/src/**/*",
+        "../status/src/**/*",
+        "../translate/src/**/*",
+        "../*/src/**/*.stories.ts",
+        "../*/*/src/**/*.stories.ts",
+        "./preview.ts"
     ],
-    "include": ["../src/**/*", "../portal/src/**/*", "../status/src/**/*", "../translate/src/**/*", "./preview.ts"],
     "files": ["./typings.d.ts"]
 }

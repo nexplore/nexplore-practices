@@ -2,6 +2,8 @@
  * Public API Surface of practices-ui-tailwind
  */
 export * from './lib/navigation-core/navigation-core';
+export * from './lib/change-review/change-set-dto';
+export * from './lib/change-review/batch-review';
 export * from './lib/change-review/drafts';
 export * from './lib/change-review/diff';
 export * from './lib/change-review/change-review';
@@ -40,6 +42,11 @@ export * from './lib/gestures/gestures';
 export * from './lib/virtual-list/virtual-list';
 export * from './lib/panes/panes';
 export * from './lib/workspace-shell/workspace-shell';
+export * from './lib/actions/action';
+export * from './lib/actions/webmcp';
+export * from './lib/actions/registry';
+export * from './lib/actions/confirmation';
+export * from './lib/actions/activity';
 export * from './lib/shortcuts/shortcuts';
 export * from './lib/command-palette/command-palette';
 export * from './lib/desktop-menu/desktop-menu';

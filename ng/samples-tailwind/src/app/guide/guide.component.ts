@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
+    DestroyRef,
     afterRenderEffect,
     ElementRef,
     Component,
@@ -22,7 +23,7 @@ import {
     PuiBreadcrumbComponent,
     PuiBreadcrumbItemComponent,
     PuiCommandPaletteComponent,
-    PuiCommandRegistry,
+    PuiActionRegistry,
     PuiFeedbackTriggerDirective,
     PuiIconComponent,
     PuiSkipLinkComponent,
@@ -113,7 +114,6 @@ class GuideSession {
         PuiWorkspaceShellComponent,
     ],
     providers: [
-        PuiCommandRegistry,
         PuiToastService,
         provideIcons({
             keyboard:
@@ -179,6 +179,7 @@ export class GuideComponent {
     readonly groups = ['All', ...new Set(features.map((item) => item.group)), 'Saved'];
     readonly groupIcons: Record<string, string> = {
         All: 'collection',
+        Agents: 'keyboard',
         'Layout & typography': 'guide',
         'Form controls': 'edit',
         'Form concepts': 'guide',
@@ -254,14 +255,18 @@ export class GuideComponent {
                 return;
             }
         });
-        const registry = inject(PuiCommandRegistry);
+        const registry = inject(PuiActionRegistry);
+        const destroy = inject(DestroyRef);
         for (const feature of features) {
-            registry.register({
-                id: feature.name,
-                label: feature.name,
-                group: feature.group,
-                run: () => this.openFeature(feature),
-            });
+            destroy.onDestroy(
+                registry.register({
+                    id: feature.name,
+                    title: feature.name,
+                    annotations: { readOnlyHint: true },
+                    group: feature.group,
+                    run: () => this.openFeature(feature),
+                })
+            );
         }
     }
 

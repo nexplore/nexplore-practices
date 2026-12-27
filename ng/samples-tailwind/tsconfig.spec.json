@@ -1,4 +1,5 @@
 {
     "extends": "../tsconfig.spec.json",
+    "compilerOptions": { "strictNullChecks": true },
     "include": ["src/**/*.spec.ts", "src/**/*.d.ts"]
 }

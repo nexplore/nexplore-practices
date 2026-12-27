@@ -15,7 +15,33 @@ const ENGLISH_LABELS = Object.fromEntries(
     Object.entries(PUI_DEFAULT_LABELS).map(([fullKey, value]) => [fullKey.replace(/^Practices\./, ''), value])
 );
 
-const GERMAN_LABELS: Record<string, string> = {
+type LabelName = keyof typeof PUI_DEFAULT_LABELS extends `Practices.${infer Name}` ? Name : never;
+const GERMAN_LABELS: Record<LabelName, string> = {
+    Agent_agent: 'Agent',
+    Agent_activity: 'Aktivitätsverlauf',
+    Agent_empty: 'Noch keine Aktionen.',
+    Agent_user: 'Du',
+    Agent_palette: 'Befehlspalette',
+    Agent_shortcut: 'Tastenkürzel',
+    'Agent_agent-webmcp': 'Browserassistent',
+    'Agent_agent-mcp': 'MCP-App',
+    'Agent_agent-chat': 'Chatassistent',
+    Agent_running: 'Wird ausgeführt',
+    Agent_review: 'Wartet auf Freigabe',
+    Agent_applied: 'Abgeschlossen',
+    Agent_skipped: 'Übersprungen',
+    Agent_applying: 'Wird angewendet…',
+    Agent_failed: 'Fehlgeschlagen',
+    Agent_cancelled: 'Abgebrochen',
+    Agent_approve: 'Freigeben',
+    Agent_approveAll: 'Alle freigeben',
+    Agent_approveSelected: 'Auswahl freigeben',
+    Agent_retry: 'Erneut versuchen',
+    Agent_retryRow: '{{name}} erneut versuchen',
+    Agent_cancel: 'Abbrechen',
+    Agent_done: 'Fertig',
+    Agent_selected: '{{count}} von {{total}} ausgewählt',
+    Agent_result: '{{count}} angewendet · {{failed}} fehlgeschlagen',
     Review_count: '{{count}} Eigenschaften geändert',
     Review_one: '1 Eigenschaft geändert',
     Review_include: '{{name}} einschliessen',
@@ -108,6 +134,7 @@ const GERMAN_LABELS: Record<string, string> = {
     Blocks_edit: 'Bearbeiten',
     Blocks_empty: 'Keine Ergebnisse',
     Blocks_failed: 'Speichern fehlgeschlagen',
+    Blocks_toggleSidebar: 'Seitenleiste ein- oder ausblenden',
     Blocks_help: 'Tastenkürzel',
     Blocks_modified: 'Geändert',
     Blocks_pin: 'Anheften',

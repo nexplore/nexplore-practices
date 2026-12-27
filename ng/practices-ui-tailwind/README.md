@@ -8,6 +8,12 @@ See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
 [Feedback](./src/lib/feedback/README.md) is opt-in. Compose the picker, review sheet and submission destinations or use the default flow.
 
+## Actions and tool views
+
+Use `PuiActionRegistry` for palette commands, shortcuts, menus and toolbar actions. A feature can expose a portable `defineAppTool` through `/agent`. Browser registration is opt-in through `/agent/webmcp`. The `/mcp-app` bridge connects a separately built Angular view to its host. Consequential tools produce a proposal for human review.
+
+[Actions, proposals and generated sources](./docs/agent/actions.md) covers the contracts and optional packages. [Run the local example](../samples-tailwind/README.md) to try the shared actions and the two MCP packages.
+
 ## Component readiness
 
 The [component inventory](../samples-tailwind/src/app/guide/component-index.ts) records readiness for each public component and directive. Rate the reliability of the supported behavior, not the number of features.

@@ -19,18 +19,16 @@
             <pui-dialog-template-content [content]="content()" [contentInputs]="contentInputs() ?? data" />
         </div>
     }
-    @for (action of actions(); track $index) {
+    @for (button of buttons(); track button.action) {
         <button
             puiButton
-            [variant]="action.variant ?? (action.primary ? 'primary' : 'secondary')"
-            [clickCommand]="action.command ?? command()"
-            [commandOptions]="{ status: { silent: isActionSilent(action) } }"
-            [commandArgs]="action.command ? data : action"
+            [variant]="button.action.variant ?? (button.action.primary ? 'primary' : 'secondary')"
+            [clickCommand]="button.invoke"
             [disabled]="busy()"
             puiModalFooterAction
             [shouldClose]="false"
         >
-            {{ action.label ?? (action.labelKey | puiLabel) }}
+            {{ button.action.label ?? (button.action.labelKey | puiLabel) }}
         </button>
     }
 

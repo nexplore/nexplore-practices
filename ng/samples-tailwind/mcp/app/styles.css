@@ -1,0 +1,22 @@
+@import 'tailwindcss' source(none);
+@import '../../../practices-ui-tailwind/src/theme.css';
+@import '../../../practices-ui-tailwind/src/base.css';
+@import '../../../practices-ui-tailwind/src/utilities.css';
+@import '../../../practices-ui-tailwind/src/lib/icons/icons.css';
+@import '../../../practices-ui-tailwind/src/lib/input/input.css';
+@import '../../../practices-ui-tailwind/src/lib/form-field/form-field.css';
+@import '../../../practices-ui-tailwind/src/lib/button/button.css';
+@import '../../../practices-ui-tailwind/src/lib/change-review/change-review.css';
+@import '../../../practices-ui-tailwind/src/lib/change-review/batch-review.css';
+@import '../../../practices-ui-tailwind/src/lib/actions/activity.css';
+@source './main.ts';
+@source '../../src/app/agent/*-view.ts';
+@source '../../../practices-ui-tailwind/src/lib/{change-review,form-field,input,button,icons}/**/*.{ts,html}';
+
+@layer base {
+    body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+    }
+}

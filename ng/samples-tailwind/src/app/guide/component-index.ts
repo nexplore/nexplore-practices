@@ -20,6 +20,10 @@ type Rating =
     | { readiness: 'deprecated'; replacement: FeatureName };
 
 export const componentIndex = {
+    PuiBatchReviewComponent: 'Agent actions',
+    PuiAgentActivityComponent: 'Agent actions',
+    PuiActionConfirmComponent: 'Agent actions',
+    PuiAgentOriginDirective: 'Agent actions',
     PuiChangeItemComponent: 'Bulk review',
     PuiChangeSetComponent: 'Bulk review',
     PuiDiffComponent: 'Bulk review',
@@ -152,7 +156,7 @@ export const componentIndex = {
     PuiShellResponsiveDirective: 'Regions',
     PuiShellToggleDirective: 'Regions',
     PuiSidebarShortcutDirective: 'Regions',
-    PuiShortcutDirective: 'Keyboard shortcuts',
+    PuiActionDirective: 'Keyboard shortcuts',
     PuiShortcutHelpDialogComponent: 'Keyboard shortcuts',
     PuiSidebarComponent: 'Sidebar shell',
     PuiSidebarShellComponent: 'Sidebar shell',

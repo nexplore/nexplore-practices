@@ -6,6 +6,29 @@
     "prefix": "app",
     "generators": {},
     "targets": {
+        "mcp-app": {
+            "executor": "@angular/build:application",
+            "options": {
+                "browser": "samples-tailwind/mcp/app/main.ts",
+                "index": "samples-tailwind/mcp/app/index.html",
+                "tsConfig": "samples-tailwind/mcp/app/tsconfig.json",
+                "styles": ["samples-tailwind/mcp/app/styles.css"],
+                "outputPath": "dist/mcp-app/hosted",
+                "baseHref": "http://localhost:3001/mcp-assets/",
+                "optimization": {
+                    "scripts": true,
+                    "styles": { "minify": true, "inlineCritical": false },
+                    "fonts": false
+                },
+                "sourceMap": false,
+                "outputHashing": "all"
+            }
+        },
+        "mcp-app-single": {
+            "executor": "nx:run-commands",
+            "dependsOn": ["mcp-app"],
+            "options": { "command": "node samples-tailwind/mcp/package.mjs" }
+        },
         "mcp-spike": {
             "executor": "@angular/build:application",
             "options": {

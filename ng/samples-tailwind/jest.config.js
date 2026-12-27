@@ -1,18 +1,18 @@
 module.exports = {
-    globals: {
-        passWithNoTests: true,
-    },
+    displayName: 'samples-tailwind',
+    preset: '../jest.preset.js',
+    // The transport and registry integration tests run with node:test after packaging.
+    testMatch: ['<rootDir>/src/**/*.spec.ts'],
     transform: {
-        '^.+\\.tsx?$': [
-            'ts-jest',
+        '^.+\\.(ts|mjs|js|html)$': [
+            'jest-preset-angular',
             {
                 tsconfig: '<rootDir>/tsconfig.spec.json',
-                diagnostics: {
-                    ignoreCodes: [151001],
-                },
+                stringifyContentPathRegex: '\\.(html|svg)$',
             },
         ],
     },
+    transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
     modulePathIgnorePatterns: ['<rootDir>/dist'],
     reporters: [
         'default',

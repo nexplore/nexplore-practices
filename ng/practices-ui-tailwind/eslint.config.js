@@ -117,6 +117,11 @@ module.exports = [
     ...nx.configs['flat/angular'],
     ...nx.configs['flat/angular-template'],
     ...baseConfig,
+    {
+        files: ['**/*.ts'],
+        plugins: { pui: puiPlugin },
+        rules: { 'pui/app-tool-portable': 'error', 'pui/define-app-tool-static': 'error' },
+    },
     // after the base config, which configures the same rule for all projects
     {
         files: ['**/*.json'],
@@ -145,7 +150,14 @@ module.exports = [
     },
     // Core TS rules for all library TypeScript files (core, portal, translate)
     {
-        files: ['src/**/*.ts', 'portal/src/**/*.ts', 'status/src/**/*.ts', 'translate/src/**/*.ts'],
+        files: [
+            'src/**/*.ts',
+            'portal/src/**/*.ts',
+            'status/src/**/*.ts',
+            'agent/**/*.ts',
+            'mcp-app/src/**/*.ts',
+            'translate/src/**/*.ts',
+        ],
         plugins: { pui: puiPlugin },
         languageOptions: {
             parserOptions: {
@@ -185,7 +197,13 @@ module.exports = [
     },
     // Runtime library component/directive conventions (excludes specs and stories)
     {
-        files: ['src/lib/**/*.ts', 'portal/src/lib/**/*.ts', 'status/src/lib/**/*.ts'],
+        files: [
+            'src/lib/**/*.ts',
+            'portal/src/lib/**/*.ts',
+            'status/src/lib/**/*.ts',
+            'agent/**/src/**/*.ts',
+            'mcp-app/src/**/*.ts',
+        ],
         ignores: ['**/*.spec.ts', '**/*.stories.ts', '**/*.stories.with-entrance-animation.ts'],
         plugins: { pui: puiPlugin },
         rules: {
@@ -230,7 +248,14 @@ module.exports = [
     },
     // Allowlist for files with legitimate RxJS stream work (still blocks legacy forms/decorators/animations/@ngx-translate/core)
     {
-        files: [...RXJS_ALLOWLIST, 'src/**/*.spec.ts', 'portal/src/**/*.spec.ts', 'status/src/**/*.spec.ts'],
+        files: [
+            ...RXJS_ALLOWLIST,
+            'src/**/*.spec.ts',
+            'portal/src/**/*.spec.ts',
+            'status/src/**/*.spec.ts',
+            'agent/**/*.spec.ts',
+            'mcp-app/src/**/*.spec.ts',
+        ],
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -268,7 +293,14 @@ module.exports = [
     },
     // Spec files: allow minimal test host components without OnPush or pui-* host class
     {
-        files: ['src/**/*.spec.ts', 'portal/src/**/*.spec.ts', 'status/src/**/*.spec.ts', 'translate/src/**/*.spec.ts'],
+        files: [
+            'src/**/*.spec.ts',
+            'portal/src/**/*.spec.ts',
+            'status/src/**/*.spec.ts',
+            'agent/**/*.spec.ts',
+            'mcp-app/src/**/*.spec.ts',
+            'translate/src/**/*.spec.ts',
+        ],
         rules: {
             '@angular-eslint/prefer-on-push-component-change-detection': 'off',
             '@angular-eslint/component-selector': 'off',
@@ -278,7 +310,13 @@ module.exports = [
     },
     // Angular templates in practices-ui-tailwind (core + portal): tokens only, no [class] overrides on pui hosts, a11y rules at error
     {
-        files: ['src/**/*.html', 'portal/src/**/*.html', 'status/src/**/*.html'],
+        files: [
+            'src/**/*.html',
+            'portal/src/**/*.html',
+            'status/src/**/*.html',
+            'agent/**/*.html',
+            'mcp-app/src/**/*.html',
+        ],
         plugins: { pui: puiPlugin },
         rules: {
             'pui/no-tailwind-raw-values': 'error',

@@ -1,21 +1,24 @@
-import { computed, signal } from '@angular/core';
+import { computed, Signal, signal, WritableSignal } from '@angular/core';
 
 export type PuiDraft<T> = { id: string } & (
     { kind: 'add'; proposed: T } | { kind: 'update'; original: T; proposed: T } | { kind: 'remove'; original: T }
 );
 
 export class PuiDraftBatch<T> {
-    private readonly _items = signal<readonly PuiDraft<T>[]>([]);
-    private readonly _included = signal<ReadonlySet<string>>(new Set());
-    readonly items = this._items.asReadonly();
+    private readonly _items: WritableSignal<readonly PuiDraft<T>[]>;
+    private readonly _included: WritableSignal<ReadonlySet<string>>;
+    readonly items: Signal<readonly PuiDraft<T>[]>;
     readonly selected = computed(() => this.items().filter((item) => this.includes(item.id)));
 
     constructor(items: readonly PuiDraft<T>[]) {
         if (new Set(items.map((item) => item.id)).size !== items.length) {
             throw new Error('Draft IDs must be unique');
         }
-        this._items.set([...items]);
-        this._included.set(new Set(items.filter((item) => item.kind !== 'remove').map((item) => item.id)));
+        this._items = signal<readonly PuiDraft<T>[]>([...items]);
+        this.items = this._items.asReadonly();
+        this._included = signal<ReadonlySet<string>>(
+            new Set(items.filter((item) => item.kind !== 'remove').map((item) => item.id))
+        );
     }
 
     includes(id: string): boolean {

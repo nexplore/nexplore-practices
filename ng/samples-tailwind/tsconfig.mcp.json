@@ -1,0 +1,4 @@
+{
+    "extends": "./mcp/app/tsconfig.json",
+    "include": ["mcp/app/**/*.ts", "src/app/agent/generated/server-tools.ts"]
+}

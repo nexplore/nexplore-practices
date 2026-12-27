@@ -32,13 +32,17 @@ export class PuiNavLinkDirective {
                 )
               : (node.href ?? node.routerLink ?? '#');
     }
-    activate(event: MouseEvent | KeyboardEvent) {
+    activate(event: Event) {
         const node = this.node();
         if (node.disabled) {
             event.preventDefault();
             return;
         }
-        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        if (
+            (event instanceof MouseEvent || event instanceof KeyboardEvent) &&
+            (event.metaKey || event.ctrlKey || event.shiftKey)
+        )
+            return;
         if (node.routerLink && this.router) {
             event.preventDefault();
             void this.router.navigate([node.routerLink], { queryParams: node.queryParams });

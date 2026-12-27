@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, viewChild } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, viewChild, effect, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CdkMenuModule } from '@angular/cdk/menu';
 import { PuiSplitButtonComponent } from '../desktop-menu/desktop-menu';
@@ -14,7 +14,7 @@ import {
     PuiWorkspaceShellComponent,
 } from './workspace-shell';
 import { constrainRatio } from '../panes/panes';
-import { PuiShortcutDirective, PuiShortcutService } from '../shortcuts/shortcuts';
+import { PuiActionDirective, PuiActionRegistry } from '../actions/registry';
 import { fuzzyMatch, PuiCommandPaletteComponent } from '../command-palette/command-palette';
 import {
     PuiToolbarActionComponent,
@@ -35,26 +35,40 @@ it('keeps room for a permanent settings menu even when the actions alone would f
 @Component({
     selector: 'pui-shortcut-fixture',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiShortcutDirective],
-    template: `<button [puiShortcut]="keys()" shortcutLabel="Practices.Blocks_documents">
+    imports: [PuiActionDirective],
+    template: `<button puiAction="documents">
         {{ label('Practices.Blocks_documents') }}
     </button>`,
 })
 class ShortcutFixture {
     readonly label = injectLabel();
     readonly keys = signal('g d');
+    private readonly registry = inject(PuiActionRegistry);
+    constructor() {
+        effect((cleanup) =>
+            cleanup(
+                this.registry.register({
+                    id: 'documents',
+                    shortcut: this.keys(),
+                    title: 'Practices.Blocks_documents',
+                    annotations: { readOnlyHint: true },
+                    run: () => undefined,
+                })
+            )
+        );
+    }
 }
 it('registers a shortcut once and cleans it up when its input changes or host is removed', () => {
     const fixture = TestBed.createComponent(ShortcutFixture);
-    const service = TestBed.inject(PuiShortcutService);
+    const service = TestBed.inject(PuiActionRegistry);
     fixture.detectChanges();
     fixture.detectChanges();
-    expect(service.entries().map((item) => item.keys)).toEqual(['g d']);
+    expect(service.shortcuts().map((item) => item.shortcut)).toEqual(['g d']);
     fixture.componentInstance.keys.set('g p');
     fixture.detectChanges();
-    expect(service.entries().map((item) => item.keys)).toEqual(['g p']);
+    expect(service.shortcuts().map((item) => item.shortcut)).toEqual(['g p']);
     fixture.destroy();
-    expect(service.entries()).toEqual([]);
+    expect(service.shortcuts()).toEqual([]);
 });
 const stack: TabStack = {
     id: 'main',
@@ -189,10 +203,17 @@ it('matches ordered subsequences and opens with the platform chord', () => {
     expect(fixture.componentInstance.open()).toBe(true);
 });
 it('detects collisions, suppresses typing and disposes shortcuts', () => {
-    const service = TestBed.inject(PuiShortcutService);
-    const entry = { keys: 'g d', label: 'Docs', run: jest.fn() };
+    const service = TestBed.inject(PuiActionRegistry);
+    const entry = {
+        id: 'docs',
+        shortcut: 'g d',
+        title: 'Docs',
+        annotations: { readOnlyHint: true },
+        run: jest.fn<() => void>(),
+    };
     const cleanup = service.register(entry);
     expect(() => service.register(entry)).toThrow();
+    expect(() => service.register({ ...entry, id: 'other', shortcut: 'g' })).toThrow();
     const input = document.createElement('input');
     document.body.append(input);
     for (const target of [input, document])
@@ -200,7 +221,7 @@ it('detects collisions, suppresses typing and disposes shortcuts', () => {
     input.remove();
     cleanup();
     expect(entry.run).toHaveBeenCalledTimes(1);
-    expect(service.entries()).toHaveLength(0);
+    expect(service.shortcuts()).toHaveLength(0);
 });
 it('reserves the overflow trigger only when needed', () => {
     expect(visibleActions([40, 40, 40], 120, 25)).toBe(3);

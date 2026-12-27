@@ -9,6 +9,9 @@
         "postbuild": "npm run build:schematics"
     },
     "peerDependencies": {
+        "@modelcontextprotocol/ext-apps": "^2.1.0",
+        "@modelcontextprotocol/client": "^2.0.0",
+        "zod": "^4.2.0",
         "modern-screenshot": "^4.7.0",
         "@nexplore/practices-ng-logging": "0.0.0-VERSION",
         "@angular-devkit/core": ">=22.0.0 <23.0.0",
@@ -33,6 +36,9 @@
         "tailwindcss": ">=4 <5"
     },
     "peerDependenciesMeta": {
+        "@modelcontextprotocol/ext-apps": { "optional": true },
+        "@modelcontextprotocol/client": { "optional": true },
+        "zod": { "optional": true },
         "modern-screenshot": { "optional": true },
         "@nexplore/practices-ng-logging": { "optional": true },
         "@nexplore/practices-ng-status": { "optional": true },
@@ -55,6 +61,7 @@
         "fast-glob": "^3.3.3"
     },
     "exports": {
+        "./mcp-app/sandbox/*": "./mcp-app/sandbox/*",
         "./shells.css": {
             "style": "./shells.css",
             "default": "./shells.css"

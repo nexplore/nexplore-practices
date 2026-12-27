@@ -1,5 +1,24 @@
 # Angular views in basic-host
 
+## Inventory tool views
+
+The separate Angular app rendered both inventory tools inside the inner frame of the ext-apps 2.1.0 basic-host example. Use hosted chunks by default to load only the requested view. The single file embeds both views and the bridge.
+
+| Package     |     Bytes | Gzip bytes | External assets |
+| ----------- | --------: | ---------: | --------------: |
+| Hosted      | 1,127,049 |    293,236 |               6 |
+| Single HTML | 1,134,945 |    291,264 |               0 |
+
+These are build sizes for the complete reachable HTML, module and stylesheet graph. Gzip is summed per file. The numbers exclude the guide, server, proxy and protocol messages. The hosted app has an absolute base of `http://localhost:3001/mcp-assets/`. It advertises that origin in both `resourceDomains` and `baseUriDomains`. Only the six reachable assets are served. The embedded package has no external asset or base URI.
+
+[Run the local example](../../../samples-tailwind/README.md) and connect basic-host to both endpoints. The browser checks covered these paths.
+
+- Both lists showed 24 products. Filtering to Ink left one product. A hosted tool input of `{"query":"book"}` filled the Signal Form and returned Notebook and Sketchbook.
+- In hosted review, opening Notebook showed the Draft to Published diff. Excluding it and approving the selection produced 22 successes and one failure. Retrying Pencil completed all 23 selected rows, with Notebook marked as skipped.
+- In single-file review, approving all produced 23 successes and one failure. Retrying Pencil completed all 24. A new request still reads draft fixtures.
+
+## Original packaging probe
+
 Use hosted chunks first for the local demo. Both modes rendered the tool result in the inner sandbox. Hosted keeps the lazy view separate and works with the normal application builder output. The single file is smaller for this probe but requires an extra bundling pass and eager imports.
 
 | Build       | Gzip bytes | Call to visible result, two local runs | External assets |

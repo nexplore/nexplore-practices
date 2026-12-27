@@ -1,4 +1,5 @@
-import { computed, Directive, ElementRef, inject, Injectable, input, signal } from '@angular/core';
+import { computed, DestroyRef, Directive, ElementRef, inject, Injectable, input, signal } from '@angular/core';
+import { PuiActionRegistry } from '../actions/registry';
 import { PuiObserveSizeDirective } from '../util/observe-size.directive';
 export type ShellTier = 'compact' | 'medium' | 'expanded' | 'wide';
 export function shellTier(width: number, rem = 16): ShellTier {
@@ -62,27 +63,28 @@ export class PuiShellResponsiveDirective {
         });
     }
 }
+let sidebarNumber = 0;
 @Directive({
     selector: '[puiSidebarShortcut]',
-    host: { '(keydown)': 'shortcut($event)' },
+    host: { class: 'pui-sidebar-shortcut' },
 })
 export class PuiSidebarShortcutDirective {
-    private readonly core = inject(ShellCore);
-    shortcut(event: KeyboardEvent) {
-        if (
-            !event.defaultPrevented &&
-            !event.repeat &&
-            !event.altKey &&
-            !event.shiftKey &&
-            (event.ctrlKey || event.metaKey) &&
-            event.key.toLowerCase() === 'b' &&
-            event.target instanceof HTMLElement &&
-            !event.target.closest('input,textarea,select,[contenteditable],[role="textbox"]')
-        ) {
-            event.preventDefault();
-            event.stopPropagation();
-            this.core.toggle('start', event.target);
-        }
+    constructor() {
+        const core = inject(ShellCore);
+        const scope = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+        const remove = inject(PuiActionRegistry).register({
+            id: 'pui.sidebar.' + ++sidebarNumber,
+            title: 'Practices.Blocks_toggleSidebar',
+            shortcut: 'mod+b',
+            surfaces: ['shortcut'],
+            annotations: { readOnlyHint: true },
+            scope,
+            run: () => {
+                const target = scope.ownerDocument.activeElement;
+                core.toggle('start', target instanceof HTMLElement ? target : scope);
+            },
+        });
+        inject(DestroyRef).onDestroy(remove);
     }
 }
 @Directive({
@@ -103,10 +105,11 @@ export class PuiShellRegionDirective {
     host: {
         class: 'pui-shell-toggle',
         '[attr.aria-expanded]': 'core.open(name())',
-        '(click)': 'core.toggle(name(),$event.currentTarget)',
+        '(click)': 'core.toggle(name(), trigger)',
     },
 })
 export class PuiShellToggleDirective {
+    protected readonly trigger = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     readonly core = inject(ShellCore);
     readonly name = input('start', { alias: 'puiShellToggle' });
 }

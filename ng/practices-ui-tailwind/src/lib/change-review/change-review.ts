@@ -32,6 +32,7 @@ export class PuiChangeSetComponent {
                     #check
                     type="checkbox"
                     [checked]="included()"
+                    [disabled]="selectionDisabled()"
                     (change)="included.set(check.checked)"
                     [attr.aria-label]="label('Practices.Review_include', { name: name() }) + ' (' + operation + ')'"
                 />
@@ -71,6 +72,7 @@ export class PuiChangeItemComponent {
     readonly kind = input.required<PuiDraft<unknown>['kind']>();
     readonly changes = input<readonly PuiDiff[]>([]);
     readonly included = model<boolean>();
+    readonly selectionDisabled = input(false);
     readonly expanded = model(false);
     readonly action = input<{ label: string; icon?: PuiIconName }>();
     readonly activate = output<void>();

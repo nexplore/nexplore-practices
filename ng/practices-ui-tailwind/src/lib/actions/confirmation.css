@@ -1,0 +1,15 @@
+@layer components {
+    .pui-action-confirm .pui-sheet-content {
+        display: grid;
+        gap: var(--space-stack-gap);
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        overflow-wrap: anywhere;
+    }
+    .pui-action-confirm pre {
+        white-space: pre-wrap;
+        padding: var(--space-control-padding-x);
+        background: var(--muted);
+        border-radius: var(--radius-size-surface-md);
+    }
+}
