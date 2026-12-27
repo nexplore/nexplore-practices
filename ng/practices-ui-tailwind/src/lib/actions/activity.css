@@ -1,0 +1,40 @@
+@layer components {
+    .pui-agent-activity ol {
+        display: grid;
+        gap: var(--space-stack-gap);
+        max-block-size: 24rem;
+        overflow: auto;
+    }
+    .pui-agent-activity li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-action-gap);
+        padding: var(--space-control-inset);
+        font-size: var(--text-size-sm);
+        overflow-wrap: anywhere;
+    }
+    .pui-agent-activity li strong {
+        margin-inline-end: auto;
+    }
+    .pui-agent-activity [data-status='failed'] {
+        color: var(--destructive);
+    }
+    .pui-agent-origin[data-agent-label],
+    [data-origin='agent'] {
+        border-inline-start: --spacing(1) solid var(--primary);
+        padding-inline-start: var(--space-control-inset);
+        background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+    }
+    .pui-agent-origin[data-agent-label]::after {
+        content: attr(data-agent-label);
+        display: inline-block;
+        margin-inline-start: var(--space-control-inset);
+        padding-inline: var(--space-control-inset);
+        border-radius: var(--button-radius);
+        font-size: var(--text-size-xs);
+        font-weight: 600;
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+}

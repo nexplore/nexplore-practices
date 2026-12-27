@@ -7,24 +7,15 @@ import {
     effect,
     ElementRef,
     inject,
-    Injectable,
     model,
     signal,
     viewChild,
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { PuiShortcutService } from '../shortcuts/shortcuts';
+import { PuiActionRegistry } from '../actions/registry';
+import { PuiAction, actionOn } from '../actions/action';
 import { PuiSheetComponent } from '../sheet/sheet';
 import { injectLabel } from '../labels/labels';
-export interface PaletteCommand {
-    id: string;
-    label: string;
-    group?: string;
-    shortcut?: string;
-    run?: () => void;
-    children?: readonly PaletteCommand[];
-}
-export type CommandSearch = (query: string, abort: AbortSignal) => Promise<readonly PaletteCommand[]>;
 export function fuzzyMatch(name: string, query: string) {
     const text = name.toLowerCase();
     let index = 0;
@@ -34,25 +25,6 @@ export function fuzzyMatch(name: string, query: string) {
         index++;
     }
     return true;
-}
-@Injectable({ providedIn: 'root' })
-export class PuiCommandRegistry {
-    readonly commands = signal<readonly PaletteCommand[]>([]);
-    readonly providers = signal<CommandSearch[]>([]);
-    readonly recent = signal<string[]>([]);
-    register(command: PaletteCommand) {
-        if (this.commands().some((item) => item.id === command.id)) throw new Error(`Duplicate command ${command.id}`);
-        this.commands.update((items) => [...items, command]);
-        return () => this.commands.update((items) => items.filter((item) => item !== command));
-    }
-    searchWith(provider: CommandSearch) {
-        this.providers.update((items) => [...items, provider]);
-        return () => this.providers.update((items) => items.filter((item) => item !== provider));
-    }
-    execute(command: PaletteCommand) {
-        this.recent.update((ids) => [command.id, ...ids.filter((id) => id !== command.id)].slice(0, 5));
-        command.run?.();
-    }
 }
 let paletteId = 0;
 @Component({
@@ -95,7 +67,7 @@ let paletteId = 0;
                     [attr.aria-selected]="index === active()"
                     (click)="choose(item)"
                 >
-                    {{ label(item.label) }}<kbd>{{ item.shortcut }}</kbd>
+                    {{ label(item.title) }}<kbd>{{ item.shortcut }}</kbd>
                 </button>
             } @empty {
                 <span>{{ label('Practices.Blocks_empty') }}</span>
@@ -104,7 +76,7 @@ let paletteId = 0;
     >`,
 })
 export class PuiCommandPaletteComponent {
-    readonly registry = inject(PuiCommandRegistry);
+    readonly registry = inject(PuiActionRegistry);
     readonly label = injectLabel();
     readonly id = `pui-palette-${++paletteId}`;
     readonly open = model(false);
@@ -112,22 +84,26 @@ export class PuiCommandPaletteComponent {
     readonly field = form(this.query);
     readonly active = signal(0);
     readonly searchFailed = signal(false);
-    readonly path = signal<PaletteCommand[]>([]);
-    private readonly remote = signal<readonly PaletteCommand[]>([]);
+    readonly path = signal<PuiAction[]>([]);
+    private readonly remote = signal<readonly PuiAction[]>([]);
     private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
-    group(item: PaletteCommand) {
+    group(item: PuiAction) {
         return !this.query() && this.registry.recent().includes(item.id)
             ? 'Practices.Blocks_recent'
             : (item.group ?? 'Practices.Blocks_commands');
     }
     readonly results = computed(() => {
         const path = this.path();
-        const local = path[path.length - 1]?.children ?? this.registry.commands();
+        if (path.some((parent) => !actionOn(parent, 'palette'))) return [];
+        const local = path[path.length - 1]?.children ?? this.registry.forSurface('palette');
         const items = new Map(
-            local.filter((item) => fuzzyMatch(this.label(item.label), this.query())).map((item) => [item.id, item])
+            local
+                .filter((item) => actionOn(item, 'palette') && fuzzyMatch(this.label(item.title), this.query()))
+                .map((item) => [item.id, item])
         );
-        for (const item of this.remote()) if (!items.has(item.id)) items.set(item.id, item);
-        const order = (item: PaletteCommand) =>
+        for (const item of this.remote())
+            if (actionOn(item, 'palette') && !items.has(item.id)) items.set(item.id, item);
+        const order = (item: PuiAction) =>
             this.group(item) === 'Practices.Blocks_recent' ? this.registry.recent().indexOf(item.id) : 10;
         return [...items.values()].sort(
             (left, right) => order(left) - order(right) || this.group(left).localeCompare(this.group(right))
@@ -135,9 +111,12 @@ export class PuiCommandPaletteComponent {
     });
     constructor() {
         inject(DestroyRef).onDestroy(
-            inject(PuiShortcutService).register({
-                keys: 'mod+k',
-                label: 'Practices.Blocks_commands',
+            this.registry.register({
+                id: 'pui.palette',
+                surfaces: ['shortcut'],
+                annotations: { readOnlyHint: true },
+                shortcut: 'mod+k',
+                title: 'Practices.Blocks_commands',
                 allowInput: true,
                 run: () => this.open.update((value) => !value),
             })
@@ -178,13 +157,13 @@ export class PuiCommandPaletteComponent {
         this.path.update((items) => items.slice(0, -1));
         this.query.set('');
     }
-    choose(item: PaletteCommand) {
+    choose(item: PuiAction) {
         if (item.children) {
             this.path.update((items) => [...items, item]);
             this.query.set('');
         } else {
             this.open.set(false);
-            this.registry.execute(item);
+            this.registry.trigger(item, 'palette');
         }
     }
     key(event: KeyboardEvent) {

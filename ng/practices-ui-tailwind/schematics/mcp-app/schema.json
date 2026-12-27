@@ -1,0 +1,13 @@
+{
+    "$schema": "http://json-schema.org/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "project": { "type": "string", "description": "Application that owns the tool views." },
+        "baseHref": {
+            "type": "string",
+            "default": "http://localhost:3001/mcp-assets/",
+            "description": "Absolute origin and path for hosted chunks."
+        }
+    }
+}

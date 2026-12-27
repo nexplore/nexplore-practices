@@ -62,6 +62,25 @@ export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, 
     readonly commandInput = input<CommandInput<TAction, any> | null>(null, { alias: 'command' });
     readonly command = command.fromInputSignal(this.commandInput);
 
+    /** Bind each button to its own argument type once. The click itself takes no arguments. */
+    protected readonly buttons = computed(() => {
+        const fallback = this.command();
+        return runInInjectionContext(this._injector, () =>
+            this.actions().map((action: TAction) => {
+                const status = { silent: this.isActionSilent(action) };
+                const invoke = action.command
+                    ? command.fromInput<TDialogData, unknown, void>(action.command, {
+                          status,
+                          mapArguments: () => this.data,
+                      })
+                    : fallback
+                      ? command.fromInput<TAction, unknown, void>(fallback, { status, mapArguments: () => action })
+                      : null;
+                return { action, invoke };
+            })
+        );
+    });
+
     /** The dialog command and all action commands. */
     readonly allCommands = computed(() =>
         [this.command(), ...this.actions().map((a) => a.command)].filter((c): c is Command<any, any> => isCommand(c))

@@ -2,6 +2,10 @@
 
 This directory contains the Angular schematics that ship with `@nexplore/practices-ui-tailwind`.
 
+## MCP app target
+
+Run `ng g @nexplore/practices-ui-tailwind:mcp-app --project my-app` to add a dedicated tool-view entry point and build target without changing the main application. Install the added optional dependencies, then use `ng run my-app:mcp-app`. Set `--base-href` to an absolute asset URL ending in a slash. Repeating the command preserves your view files. See [Actions and tool views](../docs/agent/actions.md).
+
 ## Overview
 
 The schematics provide automation for installing and synchronizing UI component source code from the library's internal snapshot into a host Angular application. They:

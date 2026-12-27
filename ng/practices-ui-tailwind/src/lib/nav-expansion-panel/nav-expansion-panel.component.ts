@@ -67,7 +67,7 @@ export class PuiNavExpansionPanelComponent {
         this.setActive(-1);
     }
 
-    protected onHeadingClick(index: number, event: MouseEvent) {
+    protected onHeadingClick(index: number, event: Event) {
         event.preventDefault();
         this.setActive(index);
         this.headingClicked.emit(index);

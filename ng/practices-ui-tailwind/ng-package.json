@@ -2,6 +2,7 @@
     "$schema": "../node_modules/ng-packagr/ng-package.schema.json",
     "dest": "../dist/practices-ui-tailwind",
     "assets": [
+        { "glob": "**/*", "input": "mcp-app/sandbox", "output": "mcp-app/sandbox" },
         {
             "glob": "*.css",
             "input": "src",

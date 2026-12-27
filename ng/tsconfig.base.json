@@ -27,6 +27,9 @@
             "@nexplore/practices-ui": ["./practices-ui/src/index.ts"],
             "@nexplore/practices-ui-clarity": ["./practices-ui-clarity/src/index.ts"],
             "@nexplore/practices-ui-ktbe": ["./practices-ui-ktbe/src/index.ts"],
+            "@nexplore/practices-ui-tailwind/agent": ["./practices-ui-tailwind/agent/src/index.ts"],
+            "@nexplore/practices-ui-tailwind/agent/webmcp": ["./practices-ui-tailwind/agent/webmcp/src/index.ts"],
+            "@nexplore/practices-ui-tailwind/mcp-app": ["./practices-ui-tailwind/mcp-app/src/index.ts"],
             "@nexplore/practices-ui-tailwind/status": ["./practices-ui-tailwind/status/src/index.ts"],
             "@nexplore/practices-ui-tailwind": ["./practices-ui-tailwind/src/index.ts"],
             "@nexplore/practices-ui-tailwind/feedback-logging": [

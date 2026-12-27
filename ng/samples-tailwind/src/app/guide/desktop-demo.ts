@@ -1,5 +1,5 @@
 import { CdkMenuModule } from '@angular/cdk/menu';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, effect } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -11,7 +11,8 @@ import {
     PuiPaneGroupComponent,
     PuiPaneComponent,
     PuiPaneHandleComponent,
-    PuiShortcutDirective,
+    PuiActionRegistry,
+    PuiActionDirective,
     PuiContextMenuDirective,
     PuiIconComponent,
     PuiSplitButtonComponent,
@@ -36,7 +37,7 @@ import {
         PuiPaneGroupComponent,
         PuiPaneComponent,
         PuiPaneHandleComponent,
-        PuiShortcutDirective,
+        PuiActionDirective,
         PuiContextMenuDirective,
         PuiIconComponent,
         PuiSplitButtonComponent,
@@ -113,9 +114,7 @@ import {
                 >
             }
             @case ('keyboard-shortcuts') {
-                <button puiButton puiShortcut="g d" shortcutLabel="Documents" (click)="result.set('Documents opened')">
-                    Documents · G D
-                </button>
+                <button puiButton puiAction="demo.documents">Documents · G D</button>
             }
             @case ('context-menu') {
                 <button
@@ -225,6 +224,21 @@ export class DesktopDemo {
         return this.preview() ?? this._route.snapshot.routeConfig?.path;
     }
     readonly result = signal('');
+    constructor() {
+        const registry = inject(PuiActionRegistry);
+        effect((cleanup) => {
+            if (this.path !== 'keyboard-shortcuts') return;
+            cleanup(
+                registry.register({
+                    id: 'demo.documents',
+                    title: 'Practices.Blocks_documents',
+                    shortcut: 'g d',
+                    annotations: { readOnlyHint: true },
+                    run: () => this.result.set('Documents opened'),
+                })
+            );
+        });
+    }
     readonly pinned = signal(false);
     readonly copies = signal(0);
     readonly increment = (count: number) => count + 1;

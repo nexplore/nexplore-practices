@@ -7,6 +7,11 @@ module.exports = [
     ...nx.configs['flat/angular-template'],
     ...baseConfig,
     {
+        files: ['**/*.ts'],
+        plugins: { pui: puiPlugin },
+        rules: { 'pui/app-tool-portable': 'error', 'pui/define-app-tool-static': 'error' },
+    },
+    {
         files: ['src/**/*.ts'],
         languageOptions: {
             parserOptions: {

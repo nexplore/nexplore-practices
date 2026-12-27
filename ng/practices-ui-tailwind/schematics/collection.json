@@ -1,6 +1,11 @@
 {
     "$schema": "../../node_modules/@angular-devkit/schematics/collection-schema.json",
     "schematics": {
+        "mcp-app": {
+            "description": "Generate a separate MCP app target for hosted tool views.",
+            "factory": "./mcp-app/index#mcpApp",
+            "schema": "./mcp-app/schema.json"
+        },
         "add-shell": {
             "description": "Generate a standalone application shell.",
             "factory": "./add-shell/index#addShell",

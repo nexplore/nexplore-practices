@@ -19,27 +19,26 @@ interface Manifest {
 
 const MANIFEST_VERSION = '1.0.0';
 
-async function main() {
+async function collectManifest() {
     const root = path.resolve(__dirname, '..', '..');
     const libSrc = path.join(root, 'src', 'lib');
 
     const componentDirs = (await fg(['*/'], { cwd: libSrc, onlyDirectories: true })).map((d) => d.replace(/\/$/, ''));
 
     const project = new Project({ tsConfigFilePath: path.join(root, 'tsconfig.lib.json') });
-    const dryRun = process.argv.includes('--dry-run');
 
     const components: Record<string, ManifestComponentEntry> = {};
 
     // Collect a superset of all external deps to later map to versions
     const allExternalDeps = new Set<string>();
 
-    for (const dir of componentDirs) {
+    for (const dir of componentDirs.sort()) {
         const absDir = path.join(libSrc, dir);
         const filePaths = await fg(['**/*.ts', '**/*.html', '**/*.scss', '**/*.css'], {
             cwd: absDir,
             ignore: snapshotExcludes,
         });
-        const files = filePaths.map((f) => path.join('src/lib', dir, f).replace(/\\/g, '/'));
+        const files = filePaths.sort().map((f) => path.join('src/lib', dir, f).replace(/\\/g, '/'));
 
         const deps = new Set<string>();
         const externalDeps = new Set<string>();
@@ -122,6 +121,15 @@ async function main() {
         externalDependencyVersions[dep] = '?';
     }
     const manifest: Manifest = { version: MANIFEST_VERSION, components, groups, externalDependencyVersions };
+    return { manifest, project, root };
+}
+
+module.exports = { collectManifest };
+
+async function main() {
+    const { manifest, root } = await collectManifest();
+    const { components, groups } = manifest;
+    const dryRun = process.argv.includes('--dry-run');
     const ngRoot = path.join(root, '..');
     const distOutDir = path.join(ngRoot, 'dist', 'practices-ui-tailwind', 'schematics', 'add-component', 'files');
     const outPath = path.join(distOutDir, 'component-manifest.json');
@@ -141,7 +149,8 @@ async function main() {
     console.log('Manifest written to', outPath);
 }
 
-main().catch((e) => {
-    console.error(e);
-    process.exit(1);
-});
+if (require.main === module)
+    main().catch((e) => {
+        console.error(e);
+        process.exit(1);
+    });

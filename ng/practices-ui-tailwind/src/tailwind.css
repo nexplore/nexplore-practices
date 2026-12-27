@@ -10,6 +10,7 @@
 @import './lib/toc/toc.css';
 @import './lib/wizard-shell/wizard-shell.css';
 @import './lib/change-review/change-review.css';
+@import './lib/change-review/batch-review.css';
 @import './lib/toaster/toaster.css';
 @import './lib/mobile-shell/mobile-shell.css';
 @import './lib/bottom-nav/bottom-nav.css';
@@ -19,6 +20,8 @@
 @import './lib/virtual-list/virtual-list.css';
 @import './lib/panes/panes.css';
 @import './lib/workspace-shell/workspace-shell.css';
+@import './lib/actions/activity.css';
+@import './lib/actions/confirmation.css';
 @import './lib/shortcuts/shortcuts.css';
 @import './lib/command-palette/command-palette.css';
 @import './lib/desktop-menu/desktop-menu.css';

@@ -192,6 +192,10 @@ export const catalog = [
         ['Signal Forms', 'Bind controls to fields in a signal model.', '/form-elements'],
         ['Form validation', 'Show errors after a field is touched.', '/form-with-hide-invalid'],
     ]),
+    ...section('Agents', [
+        ['Agent actions', 'Run a tool, inspect its origin and review changes before applying them.', '/agent-actions'],
+        ['MCP app', 'Preview the isolated inventory views used by an MCP host.', '/mcp-app'],
+    ]),
     ...section('Data', [['Bulk review', 'Edit proposed changes and choose which ones to apply.']], 'controls'),
     ...section('Data', [
         ['Grid table', 'Span rows and columns to fit live controls beside their guidance.', '/grid-table'],

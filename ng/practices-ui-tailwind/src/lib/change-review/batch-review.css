@@ -1,0 +1,29 @@
+@layer components {
+    .pui-batch-review {
+        display: block;
+        min-inline-size: 0;
+    }
+    .pui-batch-review [slot='summary'] {
+        color: var(--muted-foreground);
+        font-size: var(--text-size-sm);
+    }
+    .pui-batch-review [slot='action']:not(:empty) {
+        display: grid;
+        padding-inline: var(--space-control-inset);
+        align-items: center;
+        min-block-size: var(--size-touch-min);
+        font-size: var(--text-size-sm);
+    }
+    .pui-batch-review [data-status='failed'] {
+        color: var(--destructive);
+    }
+    .pui-batch-review [data-status='applied'] {
+        color: var(--success);
+    }
+    .pui-batch-review .pui-change-set > footer {
+        position: sticky;
+        inset-block-end: 0;
+        background: var(--surface);
+        border-block-start: 1px solid var(--border);
+    }
+}

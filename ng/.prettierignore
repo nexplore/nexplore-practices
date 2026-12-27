@@ -8,3 +8,4 @@ node_modules/*
 .angular
 
 .nx/self-healing
+samples-tailwind/src/app/agent/generated

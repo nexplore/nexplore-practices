@@ -432,8 +432,110 @@ const noLegacyPrefixRule = {
     },
 };
 
+function isToolCall(node) {
+    return (
+        node.type === 'CallExpression' &&
+        (node.callee.name === 'defineAppTool' || node.callee.property?.name === 'defineAppTool')
+    );
+}
+
+const staticTool = {
+    meta: { type: 'problem', schema: [] },
+    create(context) {
+        return {
+            CallExpression(node) {
+                if (!isToolCall(node)) return;
+                const definition = node.arguments[0];
+                const declaration = node.parent;
+                const literal = (value) =>
+                    value &&
+                    (value.type === 'Literal' ||
+                        (value.type === 'ObjectExpression' &&
+                            value.properties.every(
+                                (item) => !item.computed && getPropertyKeyName(item) && literal(item.value)
+                            )) ||
+                        (value.type === 'ArrayExpression' && value.elements.every(literal)));
+                const properties = definition?.type === 'ObjectExpression' ? definition.properties : [];
+                const fields = new Map(properties.map((item) => [getPropertyKeyName(item), item.value]));
+                if (
+                    node.arguments.length !== 1 ||
+                    declaration.type !== 'VariableDeclarator' ||
+                    declaration.id.type !== 'Identifier' ||
+                    declaration.parent.kind !== 'const' ||
+                    declaration.parent.parent.type !== 'ExportNamedDeclaration' ||
+                    properties.some((item) => item.computed || !getPropertyKeyName(item)) ||
+                    fields.size !== properties.length ||
+                    !['name', 'input', 'description', 'run', 'annotations'].every((key) => fields.has(key)) ||
+                    !getStaticStringValue(fields.get('name')) ||
+                    !getStaticStringValue(fields.get('description')) ||
+                    ['title', 'group', 'shortcut', 'annotations', 'view', 'surfaces'].some(
+                        (key) => fields.has(key) && !literal(fields.get(key))
+                    )
+                ) {
+                    context.report({
+                        node,
+                        message: 'Export a named const initialized by defineAppTool with literal metadata.',
+                    });
+                }
+            },
+        };
+    },
+};
+
+const portableTool = {
+    meta: { type: 'problem', schema: [] },
+    create(context) {
+        const source = context.sourceCode;
+        const forbidden = new Set([
+            'inject',
+            'Injector',
+            'window',
+            'document',
+            'navigator',
+            'location',
+            'localStorage',
+            'sessionStorage',
+            'globalThis',
+            'process',
+            'require',
+            'fetch',
+            'XMLHttpRequest',
+        ]);
+        let toolFile = false;
+        const imports = [];
+        return {
+            ImportDeclaration(node) {
+                if (node.importKind === 'type') return;
+                if (/^(@angular\/|node:|@nexplore\/practices-ui-tailwind$)/.test(node.source.value)) imports.push(node);
+                for (const item of node.specifiers)
+                    if (item.imported?.name === 'inject') forbidden.add(item.local.name);
+            },
+            CallExpression(node) {
+                if (isToolCall(node)) toolFile = true;
+            },
+            'Program:exit'() {
+                if (!toolFile) return;
+                const report = (node) =>
+                    context.report({
+                        node,
+                        message: 'Keep app tools headless. Pass data and cancellation through the tool context.',
+                    });
+                imports.forEach(report);
+                for (const scope of source.scopeManager.scopes) {
+                    for (const ref of scope.references) {
+                        if (ref.isValueReference === false) continue;
+                        if (forbidden.has(ref.identifier.name) && ref.isRead()) report(ref.identifier);
+                    }
+                }
+            },
+        };
+    },
+};
+
 module.exports = {
     rules: {
+        'app-tool-portable': portableTool,
+        'define-app-tool-static': staticTool,
         'container-layout': {
             meta: { type: 'problem', schema: [] },
             create(context) {

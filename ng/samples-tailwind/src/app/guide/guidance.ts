@@ -209,6 +209,18 @@ export const guidance: Guidance = {
             'Keep selected rows visible or easy to review. Add filtering and bulk actions when repeated clicks dominate.',
         related: ['Checkbox group', 'Bulk selection', 'Multiselect combobox', 'Grid table'],
     },
+    'Agent actions': {
+        use: 'Make a task available from the toolbar, command palette and an optional browser assistant.',
+        avoid: 'Do not offer tools that cannot validate their arguments or show an exact proposal.',
+        caution: 'Check the affected rows before approving. A failed row can be retried independently.',
+        related: ['Bulk review', 'Keyboard shortcuts', 'Command palette', 'MCP app'],
+    },
+    'MCP app': {
+        use: 'Show a focused view of a tool result inside a host.',
+        avoid: 'Keep account sign-in and tokens outside the view.',
+        caution: 'This preview uses local fixtures. Use the local host to test the actual sandbox and bridge.',
+        related: ['Agent actions', 'Bulk review'],
+    },
     'Bulk review': {
         use: 'Check proposed edits, additions and removals together before committing them.',
         avoid: 'For a single change that can be reviewed directly in its form.',

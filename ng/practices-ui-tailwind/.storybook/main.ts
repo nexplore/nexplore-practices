@@ -6,8 +6,8 @@ const config: StorybookConfig = {
     stories: [
         '../src/**/*.mdx',
         '../src/**/*.stories.@(js|jsx|ts|tsx)',
-        '../status/src/**/*.stories.@(js|jsx|ts|tsx)',
-        '../portal/src/**/*.stories.@(js|jsx|ts|tsx)',
+        '../*/src/**/*.stories.@(js|jsx|ts|tsx)',
+        '../*/*/src/**/*.stories.@(js|jsx|ts|tsx)',
     ],
 };
 export default config;

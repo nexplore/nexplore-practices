@@ -1,14 +1,7 @@
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localeEnCH from '@angular/common/locales/en-CH';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    inject,
-    LOCALE_ID,
-    provideAppInitializer,
-    provideZonelessChangeDetection,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, provideAppInitializer } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet, withViewTransitions } from '@angular/router';
 import { provideConsoleLogging } from '@nexplore/practices-ng-logging';
@@ -18,12 +11,14 @@ import {
     feedbackHttpInterceptor,
     provideIcons,
     providePracticesTailwind,
+    PuiActionConfirmComponent,
     PuiFeedbackComponent,
     PuiFeedbackController,
     PuiFeedbackPartDirective,
 } from '@nexplore/practices-ui-tailwind';
 import { sampleFeedback } from './app/feedback';
-import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
+import { providePuiWebMcp } from '@nexplore/practices-ui-tailwind/agent/webmcp';
+import { viewProviders, webMcpEnabled } from './app/agent/shared';
 import { provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
@@ -43,8 +38,14 @@ try {
 @Component({
     selector: 'app-root',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterOutlet, PuiGlobalDirtyGuardDirective, PuiFeedbackComponent, PuiFeedbackPartDirective],
-    template: `<router-outlet puiGlobalDirtyGuard />
+    imports: [
+        RouterOutlet,
+        PuiActionConfirmComponent,
+        PuiGlobalDirtyGuardDirective,
+        PuiFeedbackComponent,
+        PuiFeedbackPartDirective,
+    ],
+    template: `<router-outlet puiGlobalDirtyGuard /><pui-action-confirm />
         @defer (when feedback && feedback.phase() !== 'idle') {
             <pui-feedback><ng-template puiFeedbackPart="trigger" /></pui-feedback>
         }`,
@@ -55,11 +56,11 @@ class SampleRootComponent {
 
 bootstrapApplication(SampleRootComponent, {
     providers: [
-        provideZonelessChangeDetection(),
+        ...viewProviders(),
+        providePuiWebMcp({ enabled: webMcpEnabled }),
         provideAppInitializer(() => {
             inject(Appearance);
         }),
-        { provide: LOCALE_ID, useValue: 'en-CH' },
         provideAppInitializer(() => inject(TranslateService).use('en-us')),
         provideConsoleLogging(),
         provideHttpClient(withInterceptors([feedbackHttpInterceptor])),
@@ -95,7 +96,6 @@ bootstrapApplication(SampleRootComponent, {
             },
         }),
         providePracticesTailwind({
-            icons: provideLucideIcons(),
             selection: {
                 defaultSelectionComparisonKey: (item: unknown) =>
                     item != null && typeof item === 'object' && 'id' in item ? (item as { id: unknown }).id : item,

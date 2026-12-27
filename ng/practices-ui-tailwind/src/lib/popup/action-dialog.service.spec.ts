@@ -55,6 +55,20 @@ describe('PuiActionDialogService', () => {
         expect(document.querySelector('pui-action-dialog')).toBeNull();
     });
 
+    it('passes dialog data to a specific command and keeps default actions independent', async () => {
+        const { service, injector, render } = setup();
+        const result = runInInjectionContext(injector, () =>
+            service.showAsync(
+                PUI_DIALOG_PRESETS.confirmDelete((data: { id: string }) => data.id),
+                { data: { id: 'draft-42' } }
+            )
+        );
+        const el = render();
+        el.querySelector<HTMLButtonElement>('button[puibutton]')?.click();
+        await flush();
+        await expect(result).resolves.toBe('draft-42');
+    });
+
     it('resolves with the result of an action command from an action map', async () => {
         const { service, injector, render } = setup();
         const result = runInInjectionContext(injector, () =>

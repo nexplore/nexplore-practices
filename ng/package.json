@@ -17,7 +17,12 @@
         "format-check": "nx format:check --all",
         "storybook-ktbe": "nx run practices-ui-ktbe:storybook",
         "build-storybook-ktbe": "nx run practices-ui-ktbe:build-storybook",
-        "start-tw": "nx serve samples-tailwind"
+        "start-tw": "nx serve samples-tailwind",
+        "gen:agent": "node samples-tailwind/mcp/generate.mjs",
+        "gen:registry": "node practices-ui-tailwind/schematics/tools/generate-registry.cjs",
+        "start:agent": "node samples-tailwind/mcp/local.mjs",
+        "test:agent": "node --test --test-concurrency=1 samples-tailwind/mcp/*.test.mjs",
+        "agent:stdio": "node samples-tailwind/mcp/stdio.mjs"
     },
     "private": true,
     "engines": {
@@ -61,6 +66,10 @@
         "@compodoc/compodoc": "^2.0.0",
         "@eslint/js": "^10.0.1",
         "@jest/globals": "^30.0.0",
+        "@modelcontextprotocol/client": "2.4.0",
+        "@modelcontextprotocol/core": "2.4.0",
+        "@modelcontextprotocol/ext-apps": "2.1.0",
+        "@modelcontextprotocol/server": "2.4.0",
         "@ngx-translate/core": "^17.0.0",
         "@nx/angular": "24.1.1",
         "@nx/eslint-plugin": "24.1.1",
@@ -87,6 +96,7 @@
         "@webcomponents/webcomponentsjs": "^2.8.0",
         "angular-eslint": "22.8.0",
         "autoprefixer": "^10.4.20",
+        "esbuild": "0.28.2",
         "eslint": "^10.0.1",
         "eslint-config-prettier": "^10.0.0",
         "eslint-plugin-rxjs-x": "^1.0.6",
@@ -115,7 +125,8 @@
         "ts-morph": "^27.0.0",
         "ts-node": "^10.9.1",
         "typescript": "6.0.3",
-        "typescript-eslint": "^8.75.0"
+        "typescript-eslint": "^8.75.0",
+        "zod": "4.6.7"
     },
     "imports": {
         "#base-styles": "./practices-ui-ktbe/src/styles.css"

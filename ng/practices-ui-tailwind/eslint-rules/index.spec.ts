@@ -132,3 +132,30 @@ describe('pui/no-legacy-prefix', () => {
         expect(templateMessages).toHaveLength(0);
     });
 });
+
+describe('portable app tool definitions', () => {
+    const rules = { 'pui/define-app-tool-static': 'error', 'pui/app-tool-portable': 'error' } as const;
+    const valid =
+        "export const list = defineAppTool({name:'list', description:'List', input: schema, annotations:{readOnlyHint:true}, async run(input,ctx){return read(input,ctx.signal)}})";
+    it('allows named literal exports with a portable handler', () => {
+        expect(lintScript(valid, rules)).toHaveLength(0);
+    });
+    it('rejects computed and incomplete metadata, spread and local definitions', () => {
+        for (const invalid of [
+            valid.replace("'list'", 'name'),
+            valid.replace('input: schema,', '...data,'),
+            valid.replace('export ', ''),
+            'defineAppTool(config)',
+            valid.replace('true', 'readOnly'),
+        ])
+            expect(lintScript(invalid, rules)).toHaveLength(1);
+    });
+    it('rejects DI aliases, browser globals and server-only dependencies, including in helpers', () => {
+        const code =
+            "import {inject as get} from '@angular/core'; const read=()=>get(Token) + document.title; " + valid;
+        expect(lintScript(code, rules).map((message) => message.ruleId)).toEqual(
+            Array(3).fill('pui/app-tool-portable')
+        );
+        expect(lintScript("import fs from 'node:fs'; " + valid, rules)).toHaveLength(1);
+    });
+});

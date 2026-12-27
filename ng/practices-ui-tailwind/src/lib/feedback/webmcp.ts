@@ -1,31 +1,21 @@
 import { DestroyRef, effect, inject, makeEnvironmentProviders, provideAppInitializer, Signal } from '@angular/core';
 import { PuiFeedbackController } from './controller';
 import { injectLabel } from '../labels/labels';
+import { PuiWebMcpContext, PuiWebMcpTool, registerWebMcpTool } from '../actions/webmcp';
 
-interface FeedbackTool {
-    name: string;
-    title: string;
-    description: string;
-    inputSchema: Record<string, unknown>;
-    annotations: Record<string, boolean>;
-    execute(input: Record<string, unknown>, client?: { signal?: AbortSignal }): Promise<string>;
-}
-interface FeedbackModelContext {
-    registerTool(tool: FeedbackTool, options: { signal: AbortSignal }): void;
-}
-export function feedbackModelContext(): FeedbackModelContext | undefined {
+export function feedbackModelContext(): PuiWebMcpContext | undefined {
     if (typeof document === 'undefined' || !globalThis.isSecureContext) return undefined;
-    const current = (document as Document & { modelContext?: FeedbackModelContext }).modelContext;
-    return current ?? (navigator as Navigator & { modelContext?: FeedbackModelContext }).modelContext;
+    const current = (document as Document & { modelContext?: PuiWebMcpContext }).modelContext;
+    return current ?? (navigator as Navigator & { modelContext?: PuiWebMcpContext }).modelContext;
 }
 export function registerFeedbackTools(
-    context: FeedbackModelContext,
+    context: PuiWebMcpContext,
     controller: PuiFeedbackController,
     label: (key: string) => string
 ) {
     const abort = new AbortController();
     const empty = { type: 'object', properties: {}, additionalProperties: false };
-    const tools: FeedbackTool[] = [
+    const tools: PuiWebMcpTool[] = [
         {
             name: 'feedback_get_context',
             title: label('Practices.Feedback_include'),
@@ -49,13 +39,13 @@ export function registerFeedbackTools(
             },
             annotations: { untrustedContentHint: true },
             async execute(input) {
-                if (controller.phase() !== 'idle' || typeof input?.message !== 'string' || abort.signal.aborted)
+                if (controller.phase() !== 'idle' || typeof input?.['message'] !== 'string' || abort.signal.aborted)
                     return 'cancelled';
-                const fields = input.fields;
+                const fields = input['fields'];
                 if (fields !== undefined && (!fields || typeof fields !== 'object' || Array.isArray(fields)))
                     return 'cancelled';
                 controller.open(undefined, {
-                    message: input.message,
+                    message: input['message'],
                     fields: (fields ?? {}) as Record<string, unknown>,
                 });
                 return 'drafted';
@@ -79,11 +69,7 @@ export function registerFeedbackTools(
             },
         },
     ];
-    try {
-        for (const tool of tools) context.registerTool(tool, { signal: abort.signal });
-    } catch {
-        abort.abort();
-    }
+    for (const tool of tools) registerWebMcpTool(context, tool, abort);
     return () => abort.abort();
 }
 export function provideFeedbackWebMcp(enabled?: Signal<boolean>) {
