@@ -9,6 +9,7 @@
         "postbuild": "npm run build:schematics"
     },
     "peerDependencies": {
+        "streaming-markdown": "^0.2.15",
         "@modelcontextprotocol/ext-apps": "^2.1.0",
         "@modelcontextprotocol/client": "^2.0.0",
         "zod": "^4.2.0",
@@ -21,7 +22,6 @@
         "@angular/common": ">=22.0.0 <23.0.0",
         "@angular/core": ">=22.0.0 <23.0.0",
         "@angular/forms": ">=22.0.0 <23.0.0",
-        "@angular/platform-browser": ">=22.0.0 <23.0.0",
         "@angular/router": ">=22.0.0 <23.0.0",
         "@schematics/angular": ">=22.0.0 <23.0.0",
         "date-fns": ">=4.0.0 <5.0.0",
@@ -36,6 +36,7 @@
         "tailwindcss": ">=4 <5"
     },
     "peerDependenciesMeta": {
+        "streaming-markdown": { "optional": true },
         "@modelcontextprotocol/ext-apps": { "optional": true },
         "@modelcontextprotocol/client": { "optional": true },
         "zod": { "optional": true },
@@ -73,6 +74,14 @@
         "./tailwind.css": {
             "style": "./tailwind.css",
             "default": "./tailwind.css"
+        },
+        "./chat-markdown.css": {
+            "style": "./chat-markdown/chat-markdown.css",
+            "default": "./chat-markdown/chat-markdown.css"
+        },
+        "./mcp-app-host.css": {
+            "style": "./mcp-app-host/mcp-app-host.css",
+            "default": "./mcp-app-host/mcp-app-host.css"
         },
         "./portal.css": {
             "style": "./portal/portal.css",

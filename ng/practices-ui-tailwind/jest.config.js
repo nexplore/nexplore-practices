@@ -10,7 +10,9 @@ module.exports = {
             },
         ],
     },
-    transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+    // This ESM-only peer exposes no require condition. Run its published implementation in the Angular transformer.
+    moduleNameMapper: { '^streaming-markdown$': '<rootDir>/../node_modules/streaming-markdown/smd.js' },
+    transformIgnorePatterns: ['node_modules/(?!streaming-markdown/|.*\\.mjs$)'],
     testPathIgnorePatterns: ['[/\\\\]practices-ui-tailwind[/\\\\]schematics[/\\\\]'],
     reporters: [
         'default',

@@ -3,6 +3,15 @@
  * (or import styles.css, which does all three). Component styles live next to their components.
  */
 @import './base.css';
+@import './lib/chat/message.css';
+@import './lib/chat/reasoning.css';
+@import './lib/chat/sources.css';
+@import './lib/chat/suggestions.css';
+@import './lib/chat/tool-call.css';
+@import './lib/chat/approval.css';
+@import './lib/chat/prompt.css';
+@import './lib/chat/viewport.css';
+@import './lib/chat/status.css';
 @import './lib/feedback/feedback.css';
 @import './utilities.css';
 @import './shells.css';

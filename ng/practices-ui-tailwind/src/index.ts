@@ -4,6 +4,13 @@
 export * from './lib/navigation-core/navigation-core';
 export * from './lib/change-review/change-set-dto';
 export * from './lib/change-review/batch-review';
+export * from './lib/chat/contracts';
+export * from './lib/chat/controller';
+export { snapshotPuiToolInput } from './lib/chat/transcript';
+export * from './lib/chat/sources';
+export * from './lib/chat/parts';
+export * from './lib/chat/prompt';
+export * from './lib/chat/viewport';
 export * from './lib/change-review/drafts';
 export * from './lib/change-review/diff';
 export * from './lib/change-review/change-review';

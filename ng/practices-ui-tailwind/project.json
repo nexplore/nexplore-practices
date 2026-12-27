@@ -86,7 +86,7 @@
         "lint-css": {
             "executor": "nx:run-commands",
             "options": {
-                "command": "node --test stylelint-rules/container-layout.check.mjs && npx stylelint \"src/**/*.css\" \"portal/src/**/*.css\" --config stylelint.config.cjs",
+                "command": "node --test stylelint-rules/container-layout.check.mjs && npx stylelint \"src/**/*.css\" \"portal/src/**/*.css\" \"{chat-markdown,mcp-app-host}/src/**/*.css\" --config stylelint.config.cjs",
                 "cwd": "{projectRoot}"
             }
         },

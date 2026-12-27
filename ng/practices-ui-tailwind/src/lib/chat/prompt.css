@@ -1,0 +1,38 @@
+@layer components {
+    .pui-chat-prompt-input {
+        display: block;
+    }
+    .pui-chat-composer {
+        display: flex;
+        align-items: end;
+        gap: var(--space-stack-gap);
+        background: var(--input-background);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-size-surface-lg);
+        padding: var(--space-stack-gap);
+        box-shadow: var(--elevation-panel);
+    }
+    .pui-chat-composer:focus-within {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+    .pui-chat-composer > textarea {
+        field-sizing: content;
+        flex: 1;
+        min-inline-size: 0;
+        max-block-size: 12rem;
+        padding: var(--space-control-inset);
+        color: var(--surface-foreground);
+        resize: none;
+        background: none;
+        border: 0;
+        outline: none;
+        font: inherit;
+    }
+    .pui-chat-composer > textarea::placeholder {
+        color: var(--input-placeholder);
+    }
+    .pui-chat-composer > .pui-button {
+        border-radius: var(--radius-size-surface-md);
+    }
+}

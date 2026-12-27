@@ -1,0 +1,12 @@
+@layer components {
+    .pui-chat-sources {
+        display: block;
+        color: var(--muted-foreground);
+        font-size: var(--text-size-sm);
+    }
+    .pui-chat-sources ol {
+        list-style: decimal;
+        padding-inline-start: var(--space-section-gap);
+        margin-block: var(--space-stack-gap);
+    }
+}

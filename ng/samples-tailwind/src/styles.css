@@ -8,6 +8,8 @@
 @import '../../practices-ui-tailwind/src/theme.css';
 @import '../../practices-ui-tailwind/src/tailwind.css';
 @import '../../practices-ui-tailwind/portal/src/portal.css';
+@import '../../practices-ui-tailwind/chat-markdown/src/chat-markdown.css';
+@import '../../practices-ui-tailwind/mcp-app-host/src/mcp-app-host.css';
 @import '@angular/cdk/overlay-prebuilt.css' layer(utilities);
 
 /* Source scanning: sample app + library (so utilities used only in library templates are preserved) */

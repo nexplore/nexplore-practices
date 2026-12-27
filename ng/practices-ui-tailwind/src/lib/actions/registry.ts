@@ -3,7 +3,7 @@ import { isPuiChangeSet } from '../change-review/change-set-dto';
 import { PuiBatchReview } from '../change-review/batch-review';
 import { actionOn, isReadOnlyAction, PuiAction, PuiActionOrigin, PuiActionSearch, PuiActionSurface } from './action';
 import { PuiAgentActivity } from './activity';
-import { PuiActionConfirm } from './confirmation';
+import { presentAction, PuiActionConfirm, PuiActionPresenter } from './confirmation';
 
 export function shortcutKey(event: KeyboardEvent) {
     return [
@@ -90,7 +90,13 @@ export class PuiActionRegistry {
     }
     readonly lastError = signal<{ id: string; error: unknown } | undefined>(undefined);
 
-    async execute(action: PuiAction, origin: PuiActionOrigin = 'user', args?: unknown, abort?: AbortSignal) {
+    async execute(
+        action: PuiAction,
+        origin: PuiActionOrigin = 'user',
+        args?: unknown,
+        abort?: AbortSignal,
+        present?: PuiActionPresenter
+    ) {
         const lifetime = this.lifetimes.get(action)?.signal;
         const signals = [lifetime, abort].filter((item): item is AbortSignal => !!item);
         const signal = AbortSignal.any(signals);
@@ -121,6 +127,12 @@ export class PuiActionRegistry {
         const status = this.activity.start(action, origin);
         const context = { signal, origin };
         const request = { title: action.title, description: action.description, input, origin };
+        const ask = (batch?: PuiBatchReview) => {
+            const details = { ...request, proposal: batch?.proposal };
+            return present
+                ? presentAction(present, details, signal, batch)
+                : this.confirm.request(details, signal, batch);
+        };
         try {
             let result: unknown;
             if (action.commit) {
@@ -133,14 +145,14 @@ export class PuiActionRegistry {
                     return commit(input, ids, { origin, signal: AbortSignal.any([stop, signal]) });
                 });
                 status('review');
-                if (!(await this.confirm.request({ ...request, proposal }, signal, batch))) throw cancel();
+                if (!(await ask(batch))) throw cancel();
                 signal.throwIfAborted();
                 result = batch.results();
                 status(batch.failed() ? 'failed' : 'applied');
             } else {
                 if (!isReadOnlyAction(action.annotations)) {
                     status('review');
-                    if (!(await this.confirm.request(request, signal))) throw cancel();
+                    if (!(await ask())) throw cancel();
                     check();
                     status('running');
                 }

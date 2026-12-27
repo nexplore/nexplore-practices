@@ -1,0 +1,207 @@
+<section class="workshop" aria-labelledby="inventory-heading">
+    <header>
+        <div>
+            <h2 id="inventory-heading">Inventory assistant</h2>
+            <p>Browse 24 products and review a publication. Changes apply to a temporary copy.</p>
+        </div>
+        <span class="connection" [attr.data-connected]="mcp.connected()" role="status">
+            {{ mcp.connected() ? 'Local server connected' : connecting() ? 'Connecting…' : 'In-tab only' }}
+        </span>
+    </header>
+    <div class="settings">
+        <pui-form-field>
+            <label puiLabel>Model</label>
+            <select puiInput [formField]="picker">
+                <option value="scripted">Scripted · Ready</option>
+                <option value="chrome">Chrome AI · {{ chrome.availability() }}</option>
+                <option value="lfm">
+                    LFM2.5-350M ·
+                    {{
+                        webGpu() === undefined
+                            ? 'checking'
+                            : webGpu()
+                              ? lfm.state() === 'idle'
+                                  ? 'download'
+                                  : lfm.state()
+                              : 'unavailable'
+                    }}
+                </option>
+            </select>
+        </pui-form-field>
+        <div class="help">
+            @switch (choice()) {
+                @case ('chrome') {
+                    @if (chrome.availability() === 'unavailable') {
+                        <p>Chrome AI is unavailable in this browser. Choose Scripted to try the tools.</p>
+                    } @else if (chrome.availability() === 'checking') {
+                        <p>Checking for Chrome AI…</p>
+                    } @else {
+                        <p>
+                            {{
+                                chrome.capabilities.tools
+                                    ? 'Native tools available.'
+                                    : 'Plain chat only. Tools need native tool-use support in this browser.'
+                            }}
+                        </p>
+                        @if (chrome.availability() !== 'available') {
+                            <p>Sending a message starts the browser’s model download.</p>
+                        }
+                    }
+                }
+                @case ('lfm') {
+                    @if (webGpu() === false) {
+                        <p>LFM requires WebGPU with shader-f16. This browser or device does not offer it.</p>
+                    } @else if (webGpu() === undefined) {
+                        <p>Checking WebGPU…</p>
+                    } @else if (lfm.state() === 'loading') {
+                        <label
+                            >Preparing LFM2.5-350M
+                            <progress max="100" [attr.value]="lfm.progress() ?? null"></progress>
+                            {{ lfm.progress() === undefined ? '' : lfm.progress() + '%' }}
+                        </label>
+                        <button puiButton size="small" (click)="lfm.dispose()">Cancel download</button>
+                    } @else if (lfm.state() === 'ready') {
+                        <p>Running locally with Transformers.js on WebGPU. Native inventory tools available.</p>
+                        <button puiButton size="small" [disabled]="chat.busy()" (click)="lfm.dispose()">
+                            Unload model
+                        </button>
+                    } @else {
+                        <p>
+                            Download about 260 MB from Liquid AI on Hugging Face. The model runs in this browser with
+                            Transformers.js.
+                        </p>
+                        <p>
+                            Check the
+                            <a [href]="licence" target="_blank" rel="noopener noreferrer">LFM Open License v1.0</a>
+                            before use. Commercial use has a US$10 million annual revenue threshold.
+                        </p>
+                        @if (lfm.state() === 'error') {
+                            <p role="alert">Could not load or run the model. Check WebGPU, storage and the network.</p>
+                        }
+                        <button puiButton size="small" (click)="download()">Download and load LFM2.5-350M</button>
+                    }
+                }
+                @default {
+                    <p>Scripted replies use the tools below. No model download.</p>
+                }
+            }
+            @if (choice() !== 'scripted' && available()) {
+                <p>Model replies can be inaccurate. Check the table and review for actual results.</p>
+            }
+        </div>
+    </div>
+    @if (!connecting() && !mcp.connected()) {
+        <div class="notice">
+            <p>
+                For inventory views, run <code>npm run start:agent</code> in <code>ng</code> and open
+                <a href="http://localhost:3001/agent-chat">the local chat</a>.
+            </p>
+            @if (local) {
+                <button puiButton size="small" (click)="connect()">Retry connection</button>
+            }
+        </div>
+    }
+    @if (pin(); as product) {
+        <div class="notice" [puiAgentOrigin]="product.origin">
+            <pui-icon name="pin" size="s" /><strong>Pinned here</strong> {{ product.name }}
+            <button puiButton size="small" (click)="pin.set(undefined)">Unpin</button>
+        </div>
+    }
+    <pui-chat-viewport>
+        @for (message of chat.messages(); track message.id) {
+            <pui-chat-message [chat]="chat" [message]="message">
+                <ng-template puiChatPart="text" let-part>
+                    @if (message.role === 'assistant') {
+                        <pui-chat-markdown [text]="part.text" [status]="$last ? chat.status() : 'idle'" />
+                    } @else {
+                        <p class="prompt-text">{{ part.text }}</p>
+                    }
+                </ng-template>
+                <ng-template puiChatPart="tool-call" let-part>
+                    <pui-chat-tool-call [part]="part" [chat]="chat">
+                        @if (view(part.result?.view); as app) {
+                            @if (app.tool === 'inventory_publish') {
+                                <div class="notice" puiAgentOrigin="agent-mcp">
+                                    <strong>Publication proposal</strong>
+                                    Check the review below for the outcome. Only your approval can change the temporary
+                                    copy.
+                                </div>
+                            }
+                            <pui-mcp-app-frame [view]="app" (draft)="offer($event)" />
+                        }
+                    </pui-chat-tool-call>
+                </ng-template>
+                <div slot="footer" class="actions">
+                    @if (!chat.busy() && available()) {
+                        @if (message.role === 'user') {
+                            @if (editing() === message.id) {
+                                <form (submit)="edit($event)">
+                                    <textarea aria-label="Edit message" rows="2" [formField]="editor"></textarea>
+                                    <button puiButton type="button" size="small" (click)="editing.set('')">
+                                        Cancel
+                                    </button>
+                                    <button
+                                        puiButton
+                                        variant="primary"
+                                        type="submit"
+                                        size="small"
+                                        [disabled]="!editText().trim()"
+                                    >
+                                        Send as new branch
+                                    </button>
+                                </form>
+                            } @else {
+                                <button class="text-action" (click)="beginEdit(message)">Edit</button>
+                            }
+                        } @else if ($last) {
+                            <button class="text-action" (click)="chat.regenerate()">Regenerate</button>
+                        }
+                    }
+                    @let variants = chat.branches(message.id);
+                    @if (variants.length > 1 && !chat.busy()) {
+                        @for (branch of variants; track branch.id) {
+                            <button
+                                class="text-action"
+                                [attr.aria-pressed]="message.id === branch.id"
+                                (click)="select(branch.id)"
+                            >
+                                Branch {{ $index + 1 }}
+                            </button>
+                        }
+                    }
+                </div>
+            </pui-chat-message>
+        } @empty {
+            <div class="empty">
+                <pui-icon name="file" size="l" />
+                <h3>What would you like to check?</h3>
+                <p>Try “Find Ink” or pin a product to this page.</p>
+            </div>
+        }
+    </pui-chat-viewport>
+
+    <footer>
+        @if (!chat.busy() && available() && model().capabilities.tools) {
+            <pui-chat-suggestions [suggestions]="suggestions()" (choose)="chat.send($event)" />
+        }
+        <pui-chat-status [chat]="chat" />
+        @if (suggestion(); as offered) {
+            <div puiAgentOrigin="agent-mcp" class="notice" role="status">
+                Draft from an embedded view. Check it before sending.
+                @if (offered !== draft()) {
+                    <q dir="auto">{{ offered }}</q>
+                    <button puiButton size="small" (click)="draft.set(offered)">Replace my draft</button>
+                }
+                <button puiButton size="small" (click)="suggestion.set('')">Dismiss notice</button>
+            </div>
+        }
+        @if (available() || chat.busy()) {
+            <pui-chat-prompt-input [chat]="chat" [draft]="draft()" (draftChange)="updateDraft($event)" />
+            <small>Enter to send · Shift + Enter for a new line · Esc to stop</small>
+        }
+    </footer>
+</section>
+<details class="history">
+    <summary>In-tab activity</summary>
+    <pui-agent-activity />
+</details>

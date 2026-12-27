@@ -1,0 +1,37 @@
+@layer components {
+    .pui-chat-viewport {
+        display: grid;
+        position: relative;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        min-block-size: 0;
+    }
+    .pui-chat-log {
+        min-block-size: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        padding: var(--space-control-inset);
+        overflow-anchor: none;
+    }
+    .pui-chat-log > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-action-gap);
+    }
+    .pui-chat-viewport > .pui-button {
+        position: absolute;
+        inset-block-end: var(--space-stack-gap);
+        justify-self: center;
+        background: var(--surface);
+        box-shadow: var(--elevation-panel);
+        border-radius: var(--radius-size-surface-lg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pui-chat-log {
+            scroll-behavior: auto;
+        }
+        .pui-chat-viewport .pui-button {
+            transition: none;
+        }
+    }
+}

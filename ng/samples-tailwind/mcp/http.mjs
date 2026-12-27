@@ -9,6 +9,7 @@ import { basicHost, basicSandbox, fixtureAccess, inventoryServer, origin, sandbo
 const types = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.json': 'application/json',
     '.ico': 'image/x-icon',
@@ -106,7 +107,12 @@ export function localServers() {
             const path = req.url.split('?')[0];
             const asset = path.startsWith('/mcp-assets/');
             const handler = handlers.get(path);
-            const allowed = asset ? [sandbox, basicSandbox, origin] : handler ? [basicHost, origin] : [origin];
+            // Only the emitted, public view assets can be read from the opaque inner frame.
+            const allowed = assets.has(path)
+                ? [sandbox, basicSandbox, origin, 'null']
+                : handler
+                  ? [basicHost, origin]
+                  : [origin];
             if (!allowedRequest(req, origin, allowed)) return res.writeHead(403).end();
             res.setHeader('X-Content-Type-Options', 'nosniff');
             res.setHeader('Cache-Control', 'no-store');

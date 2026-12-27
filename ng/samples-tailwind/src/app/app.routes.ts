@@ -43,6 +43,11 @@ const examples: PuiMetaRoute[] = [
         demo ? [{ path: route.slice(1), title: name, loadComponent: demos[demo] }] : []
     ),
     {
+        path: 'agent-chat',
+        title: 'Agent chat',
+        loadComponent: () => import('./agent-chat/agent-chat').then((m) => m.AgentChat),
+    },
+    {
         path: 'agent-actions',
         title: 'Agent actions',
         loadComponent: () => import('./agent/agent-actions').then((m) => m.AgentActions),

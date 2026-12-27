@@ -185,8 +185,15 @@ it('limits bytes and entries, and restores console methods', () => {
 });
 it('does not read input values or opted-out descendants', () => {
     const area = document.createElement('section');
-    area.innerHTML =
-        '<span>public</span><input value="secret"><textarea>private</textarea><span puiFeedbackRedact>hidden</span>';
+    const redacted = document.createElement('span');
+    redacted.setAttribute('puiFeedbackRedact', '');
+    redacted.textContent = 'hidden';
+    area.append(
+        Object.assign(document.createElement('span'), { textContent: 'public' }),
+        Object.assign(document.createElement('input'), { value: 'secret' }),
+        Object.assign(document.createElement('textarea'), { textContent: 'private' }),
+        redacted
+    );
     expect(describeFeedbackElement(area).text).toBe('public');
     expect(JSON.stringify(describeFeedbackElement(area.children[1]))).not.toContain('secret');
 });

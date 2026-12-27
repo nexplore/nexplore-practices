@@ -20,6 +20,19 @@ type Rating =
     | { readiness: 'deprecated'; replacement: FeatureName };
 
 export const componentIndex = {
+    PuiChatApprovalComponent: 'Agent chat',
+    PuiChatMessageComponent: 'Agent chat',
+    PuiChatPromptInputComponent: 'Agent chat',
+    PuiChatReasoningComponent: 'Agent chat',
+    PuiChatSourcesComponent: 'Agent chat',
+    PuiChatStatusComponent: 'Agent chat',
+    PuiChatSuggestionsComponent: 'Agent chat',
+    PuiChatToolCallComponent: 'Agent chat',
+    PuiChatViewportComponent: 'Agent chat',
+    PuiChatComposerDirective: 'Agent chat',
+    PuiChatPartDirective: 'Agent chat',
+    PuiChatStopDirective: 'Agent chat',
+    PuiChatViewportDirective: 'Agent chat',
     PuiBatchReviewComponent: 'Agent actions',
     PuiAgentActivityComponent: 'Agent actions',
     PuiActionConfirmComponent: 'Agent actions',

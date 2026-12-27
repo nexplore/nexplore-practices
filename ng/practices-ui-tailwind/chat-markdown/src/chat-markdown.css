@@ -1,0 +1,47 @@
+@layer components {
+    .pui-chat-markdown {
+        display: block;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+    .pui-chat-markdown > * + * {
+        margin-block-start: var(--space-stack-gap);
+    }
+    .pui-chat-markdown :is(h1, h2, h3, h4, h5, h6) {
+        font-weight: 600;
+        font-size: var(--text-size-base);
+    }
+    .pui-chat-markdown a[href] {
+        color: var(--primary);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .pui-chat-markdown :is(ol, ul) {
+        padding-inline-start: var(--space-card-padding);
+        list-style: revert;
+    }
+    .pui-chat-markdown pre {
+        padding: var(--space-action-gap);
+        white-space: pre;
+        overflow: auto;
+    }
+    .pui-chat-markdown :is(code, pre) {
+        font-size: var(--text-size-sm);
+        background: var(--muted);
+        border-radius: var(--field-radius);
+    }
+    .pui-chat-markdown blockquote {
+        padding-inline-start: var(--space-action-gap);
+        border-inline-start: 2px solid var(--border);
+    }
+    .pui-chat-markdown table {
+        display: block;
+        overflow: auto;
+    }
+    .pui-chat-markdown :is(th, td) {
+        border: 1px solid var(--border);
+        padding: var(--space-control-inset);
+        text-align: start;
+    }
+}

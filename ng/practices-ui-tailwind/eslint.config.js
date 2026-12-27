@@ -120,7 +120,11 @@ module.exports = [
     {
         files: ['**/*.ts'],
         plugins: { pui: puiPlugin },
-        rules: { 'pui/app-tool-portable': 'error', 'pui/define-app-tool-static': 'error' },
+        rules: {
+            'pui/no-unsafe-html': 'error',
+            'pui/app-tool-portable': 'error',
+            'pui/define-app-tool-static': 'error',
+        },
     },
     // after the base config, which configures the same rule for all projects
     {
@@ -156,6 +160,8 @@ module.exports = [
             'status/src/**/*.ts',
             'agent/**/*.ts',
             'mcp-app/src/**/*.ts',
+            'chat-*/src/**/*.ts',
+            'mcp-app-host/src/**/*.ts',
             'translate/src/**/*.ts',
         ],
         plugins: { pui: puiPlugin },
@@ -203,6 +209,8 @@ module.exports = [
             'status/src/lib/**/*.ts',
             'agent/**/src/**/*.ts',
             'mcp-app/src/**/*.ts',
+            'chat-*/src/**/*.ts',
+            'mcp-app-host/src/**/*.ts',
         ],
         ignores: ['**/*.spec.ts', '**/*.stories.ts', '**/*.stories.with-entrance-animation.ts'],
         plugins: { pui: puiPlugin },
@@ -255,6 +263,8 @@ module.exports = [
             'status/src/**/*.spec.ts',
             'agent/**/*.spec.ts',
             'mcp-app/src/**/*.spec.ts',
+            'chat-*/src/**/*.spec.ts',
+            'mcp-app-host/src/**/*.spec.ts',
         ],
         rules: {
             'no-restricted-imports': [
@@ -299,6 +309,8 @@ module.exports = [
             'status/src/**/*.spec.ts',
             'agent/**/*.spec.ts',
             'mcp-app/src/**/*.spec.ts',
+            'chat-*/src/**/*.spec.ts',
+            'mcp-app-host/src/**/*.spec.ts',
             'translate/src/**/*.spec.ts',
         ],
         rules: {
@@ -316,10 +328,13 @@ module.exports = [
             'status/src/**/*.html',
             'agent/**/*.html',
             'mcp-app/src/**/*.html',
+            'chat-*/src/**/*.html',
+            'mcp-app-host/src/**/*.html',
         ],
         plugins: { pui: puiPlugin },
         rules: {
             'pui/no-tailwind-raw-values': 'error',
+            'pui/no-unsafe-html': 'error',
             'pui/no-host-class-binding-override': 'error',
             'pui/table-templates-microsyntax': 'error',
             'pui/no-inline-svg-or-icon-url': 'error',

@@ -141,6 +141,7 @@ export {
     type PuiSvgIconDefinition,
     type PuiUrlIconDefinition,
 } from './lib/icons/icon-registry';
+export { PuiButtonDirective } from './lib/button/button.directive';
 export { PuiIconComponent } from './lib/icons/icon.component';
 export * from './lib/feedback/contracts';
 export * from './lib/feedback/controller';
@@ -162,6 +163,13 @@ export * from './lib/gestures/gestures';
 export * from './lib/virtual-list/virtual-list';
 export * from './lib/panes/panes';
 export * from './lib/workspace-shell/workspace-shell';
+export * from './lib/chat/contracts';
+export * from './lib/chat/controller';
+export { snapshotPuiToolInput } from './lib/chat/transcript';
+export * from './lib/chat/sources';
+export * from './lib/chat/parts';
+export * from './lib/chat/prompt';
+export * from './lib/chat/viewport';
 export * from './lib/change-review/drafts';
 export * from './lib/change-review/diff';
 export * from './lib/change-review/change-review';

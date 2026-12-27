@@ -21,6 +21,14 @@ import { applyMcpTheme } from './theme';
 
 export * from './theme';
 
+/** A host refusal is distinct from a server or transport error. */
+export class PuiMcpToolDeclined extends Error {
+    static readonly metadata = 'practices-ui/approval';
+    constructor() {
+        super('Host declined the tool request');
+    }
+}
+
 export interface PuiMcpAppOptions {
     readonly name: string;
     readonly version: string;
@@ -64,7 +72,7 @@ export class PuiMcpAppBridge {
             const { App } = await import('@modelcontextprotocol/ext-apps');
             if (this.destroy.destroyed || this.app) return;
             const { name, version } = this.config;
-            const app = (this.app = new App({ name, version }, {}, { webMcpBridge: false }));
+            const app = (this.app = new App({ name, version }, {}, { webMcpBridge: false, autoResize: true }));
             app.ontoolinput = ({ arguments: args }) => {
                 const parsed = toolArguments.safeParse(args ?? {});
                 this.result.set(undefined);
@@ -100,6 +108,8 @@ export class PuiMcpAppBridge {
                 signal: signal ? AbortSignal.any([signal, this.stop.signal]) : this.stop.signal,
             }
         );
+        if (result.isError && result._meta?.[PuiMcpToolDeclined.metadata] === 'declined')
+            throw new PuiMcpToolDeclined();
         if (result.isError) throw new Error('Host tool failed');
         return result;
     }
