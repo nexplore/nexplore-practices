@@ -93,11 +93,18 @@ describe('PuiRadioButtonGroupComponent', () => {
 
     it('shows the required error once nothing is selected', async () => {
         const fixture = await render();
+        const choices = radioInputs(fixture);
+        expect(choices.some((input) => input.hasAttribute('aria-invalid'))).toBe(false);
 
         fixture.componentInstance.model.set({ food: null });
         await settle(fixture);
 
         expect((fixture.nativeElement as HTMLElement).textContent).toContain('This field is required.');
+        expect(choices.map((input) => input.getAttribute('aria-invalid'))).toEqual(['true', 'true']);
+
+        choices[0].click();
+        await settle(fixture);
+        expect(choices.some((input) => input.hasAttribute('aria-invalid'))).toBe(false);
     });
 
     it('shows the label of the selected radio button when readonly', async () => {
