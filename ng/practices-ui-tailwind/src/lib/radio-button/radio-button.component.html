@@ -16,6 +16,7 @@
             (change)="select()"
             (blur)="group.markAsTouched()"
             [attr.aria-describedby]="group.groupName() + '-error'"
+            [attr.aria-invalid]="group.displayAsInvalid() || null"
         />
         <div
             class="pointer-events-none relative box-border inline-block size-choice rounded-full peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring peer-checked:[&_.check-target]:opacity-100"

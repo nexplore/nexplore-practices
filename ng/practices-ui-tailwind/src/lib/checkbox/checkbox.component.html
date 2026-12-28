@@ -28,6 +28,7 @@
                 (change)="onInputChange(input.checked)"
                 (blur)="!group && markAsTouched()"
                 [attr.aria-describedby]="ariaDescribedBy()"
+                [attr.aria-invalid]="displayAsInvalid() || null"
                 [attr.aria-label]="title() || null"
                 [attr.tabindex]="tabIndex() ?? null"
             />
