@@ -18,6 +18,20 @@ describe('@nexplore/practices-ui-tailwind/translate', () => {
         );
     });
 
+    it.each([
+        ['en', 'Entries loaded (1)'],
+        ['de', 'Geladene Einträge (1)'],
+    ])('announces a single loaded row in %s without a plural noun after the number', (lang, expected) => {
+        TestBed.configureTestingModule({
+            providers: [
+                provideTranslateService({ lang, loader: provideTranslateLoader(PracticesTailwindTranslateLoader) }),
+                provideTranslateLabels(),
+            ],
+        });
+        const resolve = TestBed.inject(PUI_LABELS)();
+        expect(resolve('Practices.Labels_Table_NumberOfEntries', { count: 1 })).toBe(expected);
+    });
+
     it('bridges TranslateService to PUI_LABELS and PUI_LOCALE reactively', () => {
         TestBed.configureTestingModule({
             providers: [
