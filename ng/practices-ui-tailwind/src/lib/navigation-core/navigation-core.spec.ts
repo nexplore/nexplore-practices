@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { PuiNavLinkDirective } from '../nav-link/nav-link';
 import { NavigationCore } from './navigation-core';
 
 setupZonelessTestEnv();
@@ -42,5 +43,25 @@ describe('NavigationCore', () => {
         const nav = new NavigationCore([node]);
         nav.select(node);
         expect(nav.active(node)).toBe(true);
+    });
+
+    it('activates a link once for Space and leaves modified keystrokes to the browser', () => {
+        @Component({
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [PuiNavLinkDirective],
+            template: '<a [puiNavLink]="node" [core]="nav">{{ node.label }}</a>',
+        })
+        class LinkHost {
+            count = 0;
+            readonly node = { id: 'messages', label: 'Messages', action: () => this.count++ };
+            readonly nav = new NavigationCore([this.node]);
+        }
+        const fixture = TestBed.createComponent(LinkHost);
+        fixture.detectChanges();
+        const link = fixture.nativeElement.querySelector('a');
+        for (const init of [{ key: 'Enter' }, { key: ' ', ctrlKey: true }, { key: ' ', repeat: true }, { key: ' ' }]) {
+            link.dispatchEvent(new KeyboardEvent('keydown', { ...init, cancelable: true }));
+        }
+        expect(fixture.componentInstance.count).toBe(1);
     });
 });
