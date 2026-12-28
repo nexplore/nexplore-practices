@@ -1,7 +1,7 @@
 /* Separator: horizontal and vertical dividers. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-separator {
-        @apply bg-border block shrink-0;
+        @apply block shrink-0 bg-border;
     }
     .pui-separator[data-orientation='horizontal'] {
         @apply h-px w-full;

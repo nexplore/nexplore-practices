@@ -1,21 +1,21 @@
 /* Badge: host and variant styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-badge {
-        @apply bg-primary text-primary-foreground text-xs inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2.5 py-0.5 font-medium transition-colors;
+        @apply inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-transparent bg-primary px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-primary-foreground transition-colors;
     }
     .pui-badge[data-variant='secondary'] {
-        @apply bg-secondary text-secondary-foreground border-transparent;
+        @apply border-transparent bg-secondary text-secondary-foreground;
     }
     .pui-badge[data-variant='outline'] {
         @apply border-border bg-surface text-foreground;
     }
     .pui-badge[data-variant='destructive'] {
-        @apply bg-destructive text-destructive-foreground border-transparent;
+        @apply border-transparent bg-destructive text-destructive-foreground;
     }
     .pui-badge[data-variant='success'] {
-        @apply bg-success text-success-foreground border-transparent;
+        @apply border-transparent bg-success text-success-foreground;
     }
     .pui-badge[data-size='sm'] {
-        @apply text-2xs px-2 py-0;
+        @apply px-2 py-0 text-2xs;
     }
 }

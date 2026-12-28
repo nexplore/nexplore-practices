@@ -3,7 +3,7 @@
     .pui-shell-collapse,
     .pui-workspace-shell > button,
     .pui-menubar button {
-        @apply min-h-touch-min min-w-touch-min rounded-button text-sm hover:bg-muted inline-flex items-center justify-center px-3 font-medium;
+        @apply inline-flex min-h-touch-min min-w-touch-min items-center justify-center rounded-button px-3 text-sm font-medium hover:bg-muted;
     }
     .pui-shell-responsive {
         display: block;

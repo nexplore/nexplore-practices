@@ -28,7 +28,7 @@
                 @if (displayAsInvalid()) {
                     <div [class]="iconClassName">
                         <ng-content select="[slot='error-icon']"
-                            ><pui-icon name="error" class="text-destructive h-full w-full"
+                            ><pui-icon name="error" class="h-full w-full text-destructive"
                         /></ng-content>
                     </div>
                 }
@@ -44,7 +44,7 @@
                         type="button"
                         [attr.title]="'Practices.Labels_FormField_Clear_Title' | puiLabel"
                         [attr.aria-label]="'Practices.Labels_FormField_Clear_AriaLabel' | puiLabel"
-                        class="w-control pointer-events-auto flex h-full cursor-pointer items-center justify-center"
+                        class="pointer-events-auto flex h-full w-control cursor-pointer items-center justify-center"
                         (click)="onClear()"
                     >
                         <ng-content select="[slot='clear-icon']"><pui-icon name="close" size="xs" /></ng-content>
@@ -77,7 +77,7 @@
         <ng-content select="[slot='below-input']" />
         <div
             [attr.id]="id() + '-error'"
-            class="text-destructive text-xs min-h-5 pt-1 font-medium"
+            class="min-h-5 pt-1 text-xs font-medium text-destructive"
             [attr.aria-live]="dirty() ? 'assertive' : 'off'"
             aria-atomic="true"
         >
