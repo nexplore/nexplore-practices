@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DecimalPipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { PuibeFileInputDirective } from '../file-input/file-input.directive';
 import { FormFieldService } from './form-field.service';
 import { PuibeLabelDirective } from './label.directive';
@@ -137,7 +137,7 @@ class TestFileInputHostComponent {
 
 describe('PuibeLabelDirective with a file input', () => {
     beforeEach(() => {
-        TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
     });
 
     function setup() {
