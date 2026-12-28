@@ -1,6 +1,6 @@
 import { Rule, SchematicsException } from '@angular-devkit/schematics';
 import { resolveApplication } from '../_utils/project';
-import { readHashDb } from '../_utils/hash-db';
+import { isSameContent, readHashDb } from '../_utils/hash-db';
 import { addStylesheetImports, findGlobalStylesEntry } from '../_utils/styles-entry';
 export function addShell(options: { project?: string; shell: 'sidebar' | 'topnav' }): Rule {
     return (tree) => {
@@ -23,7 +23,7 @@ export function addShell(options: { project?: string; shell: 'sidebar' | 'topnav
             : '<pui-menubar [core]="nav" [vertical]="shell.core.compact()" />';
         const source = `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { NavigationCore, fromRouterConfig, ${parts} } from '@nexplore/practices-ui-tailwind';
+import { NavigationCore, ${parts} } from '@nexplore/practices-ui-tailwind';
 
 @Component({
     selector: 'app-shell',
@@ -32,10 +32,11 @@ import { NavigationCore, fromRouterConfig, ${parts} } from '@nexplore/practices-
     template: \`<pui-${options.shell}-shell${sidebar ? '' : ' #shell'}>${nav}<router-outlet /></pui-${options.shell}-shell>\`,
 })
 export class AppShell {
-    readonly nav = new NavigationCore(fromRouterConfig(inject(Router).config));
+    readonly nav = NavigationCore.fromRouter(inject(Router));
 }
 `;
         if (!tree.exists(file)) tree.create(file, source);
-        else if (tree.readText(file) !== source) throw new SchematicsException(`Refusing to replace ${file}`);
+        else if (!isSameContent(tree.readText(file), source))
+            throw new SchematicsException(`Refusing to replace ${file}`);
     };
 }

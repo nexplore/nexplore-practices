@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { formGroup as reactiveFormGroup } from '@nexplore/practices-ng-forms';
-import { formGroup as signalFormGroup } from '../src/index';
+import { formGroup as signalFormGroup, SignalFormBuilder } from '../src/index';
 import { recordParity } from './parity-report';
 
 const build = (formGroup: any) =>
@@ -95,6 +95,39 @@ async function drive(fixture: ComponentFixture<ReactiveHostComponent | SignalHos
 }
 
 describe('template binding parity ([formControl] vs [formField])', () => {
+    it('binds required and blur rules of a group inserted after form creation', async () => {
+        @Component({
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [FormField],
+            template: `<input [formField]="name.field" />`,
+        })
+        class DynamicHost {
+            readonly builder = new SignalFormBuilder();
+            readonly item = this.builder.group({
+                name: this.builder.control('', { updateOn: 'blur', validators: Validators.required }),
+            });
+            readonly form = signalFormGroup.withBuilder(({ array }) => ({ people: array<typeof this.item>([]) }));
+            constructor() {
+                this.form.controls.people.insert(0, this.item);
+            }
+            get name() {
+                return this.form.controls.people.at(0)!.controls.name;
+            }
+        }
+        const fixture = TestBed.createComponent(DynamicHost);
+        fixture.detectChanges();
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+        expect(input.required).toBe(true);
+        input.value = 'Alice';
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        expect(fixture.componentInstance.name.value).toBe('');
+        input.dispatchEvent(new Event('blur'));
+        await fixture.whenStable();
+        expect(fixture.componentInstance.name.value).toBe('Alice');
+        expect(fixture.componentInstance.form.valid).toBe(true);
+    });
+
     it('input -> model, model -> view, touched on blur, disabled, number input', async () => {
         TestBed.configureTestingModule({});
         const reactive = await drive(TestBed.createComponent(ReactiveHostComponent));

@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, Params, Router } from '@angular/router';
 
 import { PuiMetaRoute } from './meta-route';
-import { compareUrlWithWildcards, trimChars } from '../util/utils';
+import { compareUrlWithWildcards, trimChars } from './utils';
 
 export function getActivatedRouteSnapshotJoinedPath(snapshot: ActivatedRouteSnapshot): string {
     return snapshot.url.map((s) => s.path).join('/');

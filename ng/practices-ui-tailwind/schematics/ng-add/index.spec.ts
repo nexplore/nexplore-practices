@@ -119,8 +119,15 @@ describe('ng-add schematic', () => {
             shell === 'sidebar' ? '<pui-sidebar-shell>' : '<pui-topnav-shell #shell>'
         );
         if (shell === 'topnav') expect(direct.readText(file)).toContain('[vertical]="shell.core.compact()"');
+        expect(direct.readText(file)).toContain('NavigationCore.fromRouter(inject(Router))');
         expect(viaSetup.readText(file)).toEqual(direct.readText(file));
+        const formatted = viaSetup
+            .readText(file)
+            .replace("from '@angular/core';", 'from "@angular/core";')
+            .replace('<router-outlet />', '<router-outlet\n  />');
+        viaSetup.overwrite(file, formatted);
         const rerun = await runner.runSchematic('add-shell', { shell }, viaSetup);
+        expect(rerun.readText(file)).toBe(formatted);
         expect(rerun.readText('/src/styles.css').match(/@nexplore\/practices-ui-tailwind\/shells\.css/g)).toHaveLength(
             1
         );
@@ -222,6 +229,16 @@ describe('ng-add schematic', () => {
             expect(styles).toContain("@import './practices-ui-tailwind/base.css';");
         });
 
+        it('fills missing imports in order even when a comment contains the same import', async () => {
+            const partial = '/* @import "tailwindcss"; */\n@import "./practices-ui-tailwind/theme.css";\n';
+            const tree = await runner.runSchematic('ng-add', {}, seed({ styleFiles: { '/src/styles.css': partial } }));
+            const styles = tree.readContent('/src/styles.css');
+            expect(styles).toContain("@import 'tailwindcss';");
+            expect(styles.indexOf("'tailwindcss'")).toBeLessThan(styles.indexOf('theme.css'));
+            expect(styles.indexOf('theme.css')).toBeLessThan(styles.indexOf('base.css'));
+            expect(styles.indexOf('base.css')).toBeLessThan(styles.indexOf('animations.css'));
+        });
+
         it('uses the requested theme', async () => {
             const tree = await runner.runSchematic('ng-add', { theme: 'theme-nexplore.css' }, seed());
 
@@ -232,6 +249,24 @@ describe('ng-add schematic', () => {
             // A theme variant only overrides tokens; it imports the default theme
             expect(tree.exists('/src/practices-ui-tailwind/theme.css')).toBe(true);
             expect(tree.readContent('/src/styles.css')).not.toContain("@import './practices-ui-tailwind/theme.css';");
+            const first = tree.readContent('/src/styles.css');
+            const repeated = await runner.runSchematic('ng-add', {}, tree);
+            expect(repeated.readContent('/src/styles.css')).toBe(first);
+        });
+
+        it('keeps CSS imports before source directives in a Tailwind starter app', async () => {
+            const starter =
+                '@charset "UTF-8";\n/* @import "old.css"; */\n@import "tailwindcss" source(none);\n@import "./site.css";\n@source "./app";\nbody { margin: 0; }';
+            const tree = await runner.runSchematic('ng-add', {}, seed({ styleFiles: { '/src/styles.css': starter } }));
+            const styles = tree.readContent('/src/styles.css');
+            expect(styles.startsWith('@charset "UTF-8";')).toBe(true);
+            expect(styles.match(/@import .tailwindcss./g)).toHaveLength(1);
+            expect(styles.indexOf('source(none)')).toBeLessThan(styles.indexOf('theme.css'));
+            expect(styles.indexOf('site.css')).toBeLessThan(styles.indexOf('theme.css'));
+            expect(styles.lastIndexOf('@import')).toBeLessThan(styles.indexOf('@source'));
+            expect(styles).toContain('@source "./app";');
+            expect(styles).toContain("@source './practices-ui-tailwind';");
+            expect(styles).toContain('body { margin: 0; }');
         });
     });
 
@@ -360,14 +395,16 @@ describe('ng-add schematic', () => {
             expect(second.readContent('/src/app/app.config.ts').match(/providePracticesTailwind\(/g)).toHaveLength(1);
         });
 
-        it('adds providePractices() without forcing @ngx-translate/core', async () => {
+        it('preserves the Angular title strategy in an app without translation providers', async () => {
             const tree = await runner.runSchematic('ng-add', {}, seed());
             const config = tree.readContent('/src/app/app.config.ts');
 
             expect(config).not.toContain('provideTranslateService');
             expect(config).not.toContain('@ngx-translate/core');
-            expect(config).toContain('providePractices()');
-            expect(config).toContain("from '@nexplore/practices-ui'");
+            // providePractices replaces TitleStrategy with a service that requires TranslateService.
+            expect(config).not.toContain('providePractices(');
+            expect(config).not.toContain("from '@nexplore/practices-ui'");
+            expect(config).toContain('providePracticesTailwind()');
         });
 
         it('keeps an existing providePractices() setup of the app and adds nothing twice', async () => {

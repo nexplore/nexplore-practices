@@ -225,13 +225,17 @@ export type PuiLabelParams = Record<string, unknown>;
 /** Resolves a label key (with optional interpolation params) to a display string. */
 export type PuiLabelResolver = (key: PuiLabelKey, params?: PuiLabelParams) => string;
 
+function ownValue<T>(map: Record<string, T> | undefined, key: string): T | undefined {
+    return map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+}
+
 /** Replaces `{{key}}` placeholders in `template` using values from `params`. */
 export function interpolateLabel(template: string, params?: PuiLabelParams): string {
     if (!params) {
         return template;
     }
     return template.replace(/\{\{\s*([^}\s]+)\s*\}\}/g, (match, key: string) => {
-        const value = params[key];
+        const value = ownValue(params, key);
         return value === undefined || value === null ? match : String(value);
     });
 }
@@ -239,7 +243,7 @@ export function interpolateLabel(template: string, params?: PuiLabelParams): str
 /** Creates a label resolver backed by a static map, falling back to `PUI_DEFAULT_LABELS` and then the raw key. */
 export function createMapLabelResolver(overrides?: PuiLabelsMap): PuiLabelResolver {
     return (key: PuiLabelKey, params?: PuiLabelParams) => {
-        const raw = overrides?.[key] ?? (PUI_DEFAULT_LABELS as Record<string, string>)[key] ?? key;
+        const raw = ownValue(overrides, key) ?? ownValue(PUI_DEFAULT_LABELS, key) ?? key;
         return interpolateLabel(raw, params);
     };
 }
@@ -277,26 +281,17 @@ export function provideLabels(labels: PuiLabelsMap | Signal<PuiLabelsMap> | Sign
             provide: PUI_LABELS,
             useFactory: () => {
                 const parent = inject(PUI_LABELS, { skipSelf: true, optional: true });
-                if (isSignal(labels)) {
-                    return computed<PuiLabelResolver>(() => {
-                        const value = labels();
-                        const fallback = parent?.() ?? createMapLabelResolver();
-                        if (typeof value === 'function') {
-                            return (key, params) => {
-                                const resolved = value(key, params);
-                                return resolved && resolved !== key ? resolved : fallback(key, params);
-                            };
-                        }
-                        return (key, params) => {
-                            const override = value[key];
-                            return override !== undefined ? interpolateLabel(override, params) : fallback(key, params);
-                        };
-                    });
-                }
                 return computed<PuiLabelResolver>(() => {
+                    const value = isSignal(labels) ? labels() : labels;
                     const fallback = parent?.() ?? createMapLabelResolver();
+                    if (typeof value === 'function') {
+                        return (key, params) => {
+                            const resolved = value(key, params);
+                            return resolved && resolved !== key ? resolved : fallback(key, params);
+                        };
+                    }
                     return (key, params) => {
-                        const override = labels[key];
+                        const override = ownValue(value, key);
                         return override !== undefined ? interpolateLabel(override, params) : fallback(key, params);
                     };
                 });

@@ -4,7 +4,7 @@ import * as path from 'path';
 import { readHashDb, writeHashDb } from './hash-db';
 import { readPackagedFile } from './plan';
 import { Application, readWorkspace } from './project';
-import { findGlobalStylesEntry } from './styles-entry';
+import { findGlobalStylesEntry, mergeStylesheet } from './styles-entry';
 
 export const LIB_PKG_NAME = '@nexplore/practices-ui-tailwind';
 
@@ -43,7 +43,6 @@ function writeJson(tree: Tree, file: string, value: unknown) {
     else tree.create(file, text);
 }
 
-/** Copies a stylesheet of the library snapshot (`src/<fileName>`) below `destRoot` unless it is already there. */
 /** Copies a stylesheet of the package to the destination unless it exists. Returns the file and the packaged content. */
 export function copyLibraryStyle(
     tree: Tree,
@@ -141,8 +140,8 @@ function registerGlobalStyle(tree: Tree, app: Application, stylePath: string, pr
     return true;
 }
 
-/** The lines every Tailwind 4 setup needs in its entry stylesheet, with paths relative to `entryPath`. */
-export function buildTailwindStyleLines(
+/** The paths every Tailwind 4 setup needs in its entry stylesheet, with paths relative to `entryPath`. */
+function tailwindStylePaths(
     entryPath: string,
     destRoot: string,
     theme: string
@@ -154,35 +153,9 @@ export function buildTailwindStyleLines(
     };
     const dest = withLeadingSlash(toPosix(destRoot));
     return {
-        imports: [
-            `@import 'tailwindcss';`,
-            `@import '${relativeTo(`${dest}/${theme}`)}';`,
-            ...SHARED_STYLESHEETS.map((file) => `@import '${relativeTo(`${dest}/${file}`)}';`),
-        ],
-        sources: [`@source '${relativeTo(dest)}';`],
+        imports: ['tailwindcss', ...[theme, ...SHARED_STYLESHEETS].map((file) => relativeTo(`${dest}/${file}`))],
+        sources: [relativeTo(dest)],
     };
-}
-
-/** Inserts the lines that are not yet part of the stylesheet; keeps the existing content below them. */
-export function applyTailwindStyleLines(content: string, lines: { imports: string[]; sources: string[] }): string {
-    const has = (line: string) => {
-        const target = line.match(/['"]([^'"]+)['"]/)?.[1];
-        if (!target) return content.includes(line);
-        if (line.startsWith('@import')) {
-            return new RegExp(`@import\\s+(?:url\\()?['"]${escapeRegExp(target)}['"]`).test(content);
-        }
-        return new RegExp(`@source\\s+['"]${escapeRegExp(target)}['"]`).test(content);
-    };
-    // A theme of another run (theme-*.css) must not be added a second time next to the chosen one
-    const imports = lines.imports.filter((l) => !has(l));
-    const sources = lines.sources.filter((l) => !has(l));
-    if (!imports.length && !sources.length) return content;
-    const block = [...imports, ...sources].join('\n') + '\n';
-    return block + content;
-}
-
-function escapeRegExp(text: string): string {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
@@ -231,7 +204,8 @@ export function setupGlobalStyles(
     }
 
     const content = tree.read(entry)?.toString('utf8') ?? '';
-    const updated = applyTailwindStyleLines(content, buildTailwindStyleLines(entry, normalizedDest, theme));
+    const { imports, sources } = tailwindStylePaths(entry, normalizedDest, theme);
+    const { content: updated } = mergeStylesheet(content, imports, sources);
     if (updated !== content) {
         tree.overwrite(entry, updated);
         context.logger.info(`[ng-add] Added the Tailwind CSS setup to ${entry}`);

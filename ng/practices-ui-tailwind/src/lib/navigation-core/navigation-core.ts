@@ -1,5 +1,5 @@
-import { computed, isSignal, signal, Signal } from '@angular/core';
-import type { Routes, Params } from '@angular/router';
+import { computed, isSignal, linkedSignal, signal, Signal } from '@angular/core';
+import type { Routes, Params, Router } from '@angular/router';
 
 export interface NavNode {
     id: string;
@@ -24,6 +24,8 @@ export interface NavGroup {
 }
 export type NavVisibilityHook = (node: NavNode) => boolean | Signal<boolean>;
 export interface NavigationOptions {
+    /** When supplied, the host owns the current location and a click alone cannot change the active item. */
+    currentUrl?: () => string;
     visible?: NavVisibilityHook;
     match?: 'exact' | 'prefix' | ((node: NavNode, url: string) => boolean);
     expanded?: readonly string[];
@@ -50,7 +52,15 @@ export function fromRouterConfig(routes: Routes, parent = ''): NavNode[] {
     });
 }
 export class NavigationCore {
-    readonly url = signal('');
+    /** Track committed route changes, including redirects, history navigation and direct links. */
+    static fromRouter(router: Router): NavigationCore {
+        return new NavigationCore(fromRouterConfig(router.config), {
+            currentUrl: () =>
+                (router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? router.url).split(/[?#]/, 1)[0],
+        });
+    }
+
+    readonly url = linkedSignal(() => this.options.currentUrl?.() ?? '');
     readonly expanded = signal<readonly string[]>([]);
     readonly nodes = computed(() => this.filter(isSignal(this.source) ? this.source() : this.source));
     constructor(
@@ -81,7 +91,7 @@ export class NavigationCore {
     }
     select(node: NavNode) {
         if (node.disabled) return;
-        this.url.set(node.routerLink ?? node.href ?? node.id);
+        if (!this.options.currentUrl) this.url.set(node.routerLink ?? node.href ?? node.id);
         node.action?.();
     }
     badge(node: NavNode) {
