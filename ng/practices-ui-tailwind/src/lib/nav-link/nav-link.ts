@@ -13,7 +13,7 @@ import { injectLabel } from '../labels/labels';
         '[attr.aria-current]': "core().active(node())?'page':null",
         '[attr.aria-disabled]': 'node().disabled||null',
         '(click)': 'activate($event)',
-        '(keydown.space)': 'activate($event)',
+        '(keydown)': 'onKeydown($event)',
     },
 })
 export class PuiNavLinkDirective {
@@ -31,6 +31,9 @@ export class PuiNavLinkDirective {
                     this.router.createUrlTree([node.routerLink], { queryParams: node.queryParams })
                 )
               : (node.href ?? node.routerLink ?? '#');
+    }
+    protected onKeydown(event: KeyboardEvent) {
+        if (event.key === ' ' && !event.repeat && !event.defaultPrevented) this.activate(event);
     }
     activate(event: MouseEvent | KeyboardEvent) {
         const node = this.node();

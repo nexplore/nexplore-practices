@@ -11,6 +11,7 @@ import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
 import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiIconComponent } from '../icons/icon.component';
 import { PuiValidationMessage } from '../form-field/validation-messages';
+import { PUI_CHECKBOX_GROUP } from './checkbox-group.token';
 import { PuiCheckboxComponent } from './checkbox.component';
 
 let nextUniqueId = 0;
@@ -20,6 +21,7 @@ let nextUniqueId = 0;
  */
 @Component({
     selector: 'pui-checkbox-group',
+    providers: [{ provide: PUI_CHECKBOX_GROUP, useExisting: forwardRef(() => PuiCheckboxGroupComponent) }],
     templateUrl: './checkbox-group.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconComponent, PuiLabelPipe],
@@ -48,10 +50,7 @@ export class PuiCheckboxGroupComponent {
 
     readonly hideGroupBorder = input(false);
 
-    private readonly _checkboxes = contentChildren<PuiCheckboxComponent>(
-        forwardRef(() => PuiCheckboxComponent),
-        { descendants: true }
-    );
+    private readonly _checkboxes = contentChildren(PuiCheckboxComponent, { descendants: true });
 
     /** The labels of the checked checkboxes, for the readonly display. */
     protected readonly checkedLabels = computed(() =>

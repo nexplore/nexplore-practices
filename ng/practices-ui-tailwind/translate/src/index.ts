@@ -1,6 +1,7 @@
-import { computed, DestroyRef, inject, Injectable, Provider, signal } from '@angular/core';
+import { computed, inject, Injectable, Provider } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
-    interpolateLabel,
+    createMapLabelResolver,
     PUI_DEFAULT_LABELS,
     PUI_LABELS,
     PUI_LOCALE,
@@ -254,24 +255,19 @@ export function provideTranslateLabels(): Provider[] {
             provide: PUI_LABELS,
             useFactory: () => {
                 const translate = inject(TranslateService);
-                const destroyRef = inject(DestroyRef);
-                const version = signal(0);
-                const sub = merge(
-                    translate.onLangChange,
-                    translate.onTranslationChange,
-                    translate.onDefaultLangChange
-                ).subscribe(() => version.update((n) => n + 1));
-                destroyRef.onDestroy(() => sub.unsubscribe());
+                const fallback = createMapLabelResolver();
+                const changes = toSignal(
+                    merge(translate.onLangChange, translate.onTranslationChange, translate.onFallbackLangChange)
+                );
 
                 return computed<PuiLabelResolver>(() => {
-                    version();
+                    changes();
                     return (key: PuiLabelKey, params?: PuiLabelParams) => {
                         const translated = translate.instant(key, params) as unknown;
                         if (typeof translated === 'string' && translated !== key) {
                             return translated;
                         }
-                        const fallback = (PUI_DEFAULT_LABELS as Record<string, string>)[key] ?? key;
-                        return interpolateLabel(fallback, params);
+                        return fallback(key, params);
                     };
                 });
             },
@@ -280,15 +276,11 @@ export function provideTranslateLabels(): Provider[] {
             provide: PUI_LOCALE,
             useFactory: () => {
                 const translate = inject(TranslateService);
-                const destroyRef = inject(DestroyRef);
-                const locale = signal(translate.currentLang || translate.defaultLang || 'en-US');
-                const sub = translate.onLangChange.subscribe((event) => {
-                    if (event.lang) {
-                        locale.set(event.lang);
-                    }
+                const changes = toSignal(merge(translate.onLangChange, translate.onFallbackLangChange));
+                return computed(() => {
+                    changes();
+                    return translate.getCurrentLang() ?? translate.getFallbackLang() ?? 'en-US';
                 });
-                destroyRef.onDestroy(() => sub.unsubscribe());
-                return locale.asReadonly();
             },
         },
     ];

@@ -27,7 +27,6 @@ type NgAddOptions = JsonObject & {
 };
 
 const PROVIDER = 'providePracticesTailwind';
-const PRACTICES_UI_PKG = '@nexplore/practices-ui';
 const ICON_PACK_PROVIDERS: Record<Exclude<IconPackOption, 'none'>, { fn: string; pkg: string }> = {
     lucide: { fn: 'provideLucideIcons', pkg: `${LIB_PKG_NAME}/icons-lucide` },
     ktbe: { fn: 'provideKtbeIcons', pkg: `${LIB_PKG_NAME}/icons-ktbe` },
@@ -85,16 +84,6 @@ export function ngAdd(options: NgAddOptions): Rule {
             rules.push(
                 addRootProvider(appName, ({ code, external }) => code`${external(PROVIDER, LIB_PKG_NAME)}()`),
                 () => context.logger.info(`[ng-add] Added ${PROVIDER}() to the root providers`)
-            );
-        }
-        // providePractices() provides the TitleService (page titles, breadcrumbs)
-        if (!callsAny(tree, app, ['providePractices'])) {
-            rules.push(
-                addRootProvider(
-                    appName,
-                    ({ code, external }) => code`${external('providePractices', PRACTICES_UI_PKG)}()`
-                ),
-                () => context.logger.info('[ng-add] Added providePractices() to the root providers')
             );
         }
         // Register the selected icon pack unless the user opted out or already wired an icon provider

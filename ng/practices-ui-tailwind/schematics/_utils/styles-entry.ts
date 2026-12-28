@@ -1,5 +1,6 @@
 import { Tree } from '@angular-devkit/schematics';
 import { posix } from 'path';
+import { atRule, type AtRule, parse } from 'postcss';
 import { findResourceReferences } from './plan';
 import { Application } from './project';
 
@@ -43,28 +44,60 @@ export function globalComponentStylesheets(planned: Iterable<string>, read: (rel
 export function addStylesheetImports(tree: Tree, entry: string | undefined, stylesheets: string[]): string[] {
     if (!entry || !entry.endsWith('.css') || !tree.exists(entry) || !stylesheets.length) return [];
     const content = tree.readText(entry);
-    const specifiers = stylesheets
-        .map((file) => {
-            if (file.startsWith('@nexplore/practices-ui-tailwind/')) return file;
-            const rel = posix.relative(posix.dirname(entry), file);
-            return rel.startsWith('.') ? rel : './' + rel;
-        })
-        .filter((spec) => !new RegExp(`@import\\s+(?:url\\()?['"]${escapeRegExp(spec)}['"]`).test(content));
-    if (!specifiers.length) return [];
-
-    const lines = content.split('\n');
-    let lastImport = -1;
-    lines.forEach((line, index) => {
-        if (/^@import\s/.test(line)) lastImport = index;
+    const specifiers = stylesheets.map((file) => {
+        if (file.startsWith('@nexplore/practices-ui-tailwind/')) return file;
+        const rel = posix.relative(posix.dirname(entry), file);
+        return rel.startsWith('.') ? rel : './' + rel;
     });
-    // The shared animations come after the component styles (same order as the library entry tailwind.css)
-    const animations = lines.findIndex((line) => /^@import\s.*animations\.css['"]/.test(line));
-    const at = animations >= 0 ? animations : lastImport + 1;
-    lines.splice(at, 0, ...specifiers.map((spec) => `@import '${spec}';`));
-    tree.overwrite(entry, lines.join('\n'));
-    return specifiers;
+    const updated = mergeStylesheet(content, specifiers);
+    if (updated.added.length) tree.overwrite(entry, updated.content);
+    return updated.added;
 }
 
-function escapeRegExp(text: string): string {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Insert only missing directives. Preserve user imports (including Tailwind options) and the CSS prelude. */
+export function mergeStylesheet(content: string, imports: string[], sources: string[] = []) {
+    const sheet = parse(content);
+    const rules = sheet.nodes.filter((node): node is AtRule => node.type === 'atrule');
+    const target = (rule: AtRule) => rule.params.match(/^(?:url\(\s*)?['"]([^'"]+)['"]/)?.[1];
+    const byPath = new Map<string, AtRule>();
+    for (const rule of rules) {
+        const path = target(rule);
+        if (rule.name === 'import' && path) byPath.set(path, rule);
+    }
+    const scanned = new Set(rules.filter((rule) => rule.name === 'source').map(target));
+    const paths = [...byPath.keys()];
+    const added = imports.filter((spec) => {
+        if (byPath.has(spec)) return false;
+        // A selected variant already imports the default theme. Keep it when ng add runs again with defaults.
+        return !(
+            posix.basename(spec) === 'theme.css' &&
+            paths.some((p) => posix.dirname(p) === posix.dirname(spec) && /^theme-.+\.css$/.test(posix.basename(p)))
+        );
+    });
+    const newSources = sources.filter((spec) => !scanned.has(spec));
+    if (!added.length && !newSources.length) return { content, added };
+
+    const appendToPrelude = (rule: AtRule) => {
+        const last = sheet.nodes
+            .filter((node) => node.type === 'atrule' && ['charset', 'import'].includes(node.name))
+            .pop();
+        if (last) sheet.insertAfter(last, rule);
+        else sheet.prepend(rule);
+    };
+    // Fill gaps before the next known import, leaving app imports and Tailwind modifiers intact.
+    let before = byPath.get(paths.find((p) => posix.basename(p) === 'animations.css'));
+    for (const spec of [...imports].reverse()) {
+        if (byPath.has(spec)) {
+            before = byPath.get(spec);
+            continue;
+        }
+        if (!added.includes(spec)) continue;
+        const rule = atRule({ name: 'import', params: `'${spec}'` });
+        if (before) sheet.insertBefore(before, rule);
+        else appendToPrelude(rule);
+        before = rule;
+    }
+    for (const spec of newSources) appendToPrelude(atRule({ name: 'source', params: `'${spec}'` }));
+    sheet.raws.semicolon = true;
+    return { content: sheet.toString(), added };
 }

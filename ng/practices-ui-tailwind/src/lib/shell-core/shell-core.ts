@@ -103,10 +103,11 @@ export class PuiShellRegionDirective {
     host: {
         class: 'pui-shell-toggle',
         '[attr.aria-expanded]': 'core.open(name())',
-        '(click)': 'core.toggle(name(),$event.currentTarget)',
+        '(click)': 'core.toggle(name(), trigger)',
     },
 })
 export class PuiShellToggleDirective {
+    protected readonly trigger = inject(ElementRef<HTMLElement>).nativeElement;
     readonly core = inject(ShellCore);
     readonly name = input('start', { alias: 'puiShellToggle' });
 }

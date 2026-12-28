@@ -97,6 +97,14 @@ function type(input: HTMLInputElement, text: string) {
 }
 
 describe('PuiFormFieldComponent', () => {
+    it('scopes floating labels to the state of their own field', async () => {
+        const { fixture, host, field, label } = await render({ labelPlacement: 'floating' });
+        host.model.set({ name: 'Alice', nickname: '' });
+        await settle(fixture);
+        expect(label().getAttribute('data-state')).toBe('visible');
+        expect(field('nickname').querySelector('label')?.getAttribute('data-state')).toBe('hidden');
+    });
+
     it('tracks the filled state on edits and model resets', async () => {
         const { fixture, input, host } = await render();
         const control = input.closest('.pui-form-field__control');

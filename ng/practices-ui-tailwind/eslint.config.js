@@ -17,7 +17,7 @@ const RXJS_ALLOWLIST = [
     'src/lib/form-field/form-field.component.ts',
     // Maps BreakpointObserver media-query Observable to signal
     'portal/src/lib/header/header.component.ts',
-    // Merges DialogRef closed/backdropClick Observables and awaits result via firstValueFrom
+    // Races CDK dismissal against sequential action attempts and ignores repeated clicks during a run.
     'src/lib/popup/action-dialog.service.ts',
     // Cancels CDK overlay backdropClick subscription via takeUntil(closed)
     'src/lib/popup/flyout.service.ts',
@@ -124,9 +124,10 @@ module.exports = [
             '@nx/dependency-checks': [
                 'error',
                 {
-                    // The schematics count: they use the devkit, ts-morph and minimatch at runtime
+                    // The CLI runs the schematics. Only the workspace builds the source snapshot and manifest.
                     ignoredFiles: [
                         '{projectRoot}/**/*.spec.ts',
+                        '{projectRoot}/schematics/tools/**',
                         '{projectRoot}/eslint.config.{js,cjs,mjs}',
                         '{projectRoot}/eslint-rules/*.{js,cjs,mjs}',
                         '{projectRoot}/stylelint.config.{js,cjs,mjs}',

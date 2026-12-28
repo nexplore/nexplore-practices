@@ -1,12 +1,18 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
-import { PuiShellResponsiveDirective, PuiSidebarShortcutDirective, ShellCore } from './shell-core';
+import {
+    PuiShellResponsiveDirective,
+    PuiShellToggleDirective,
+    PuiSidebarShortcutDirective,
+    ShellCore,
+} from './shell-core';
 
 setupZonelessTestEnv();
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     hostDirectives: [PuiShellResponsiveDirective, PuiSidebarShortcutDirective],
     template: '<input /><button type="button">{{ label }}</button>',
 })
@@ -35,4 +41,24 @@ it('only toggles the sidebar for unhandled shortcuts outside editors', async () 
     expect(shell.open('start')).toBe(true);
     expect(shortcut('button')).toBe(true);
     expect(shell.open('start')).toBe(false);
+});
+
+it('restores focus to the toggle even when a child of the button was clicked', () => {
+    @Component({
+        changeDetection: ChangeDetectionStrategy.OnPush,
+        imports: [PuiShellToggleDirective],
+        providers: [ShellCore],
+        template: '<button type="button" puiShellToggle="start"><span>{{ label }}</span></button>',
+    })
+    class ToggleHost {
+        readonly label = 'Menu';
+    }
+    const fixture = TestBed.createComponent(ToggleHost);
+    const core = fixture.debugElement.injector.get(ShellCore);
+    core.resize('compact');
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('span').click();
+    expect(core.open('start')).toBe(true);
+    core.collapse('start');
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('button'));
 });

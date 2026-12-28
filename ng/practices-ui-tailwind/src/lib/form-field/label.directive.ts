@@ -10,7 +10,7 @@ import {
     signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { PuiFormFieldComponent } from './form-field.component';
+import { PUI_LABEL_FIELD } from './form-field.token';
 import { FormFieldService } from './form-field.service';
 
 /**
@@ -33,7 +33,7 @@ import { FormFieldService } from './form-field.service';
 export class PuiLabelDirective {
     private readonly _elementRef = inject<ElementRef<HTMLLabelElement>>(ElementRef);
     private readonly _formFieldService = inject(FormFieldService);
-    private readonly _formFieldComponent = inject(PuiFormFieldComponent);
+    private readonly _formFieldComponent = inject(PUI_LABEL_FIELD);
 
     readonly alwaysVisible = input(false, { transform: booleanAttribute });
 

@@ -11,6 +11,7 @@ describe('PUI_LABELS & provideLabels', () => {
     it('interpolates {{param}} placeholders', () => {
         expect(interpolateLabel('Page {{number}} of {{total}}', { number: 2, total: 5 })).toBe('Page 2 of 5');
         expect(interpolateLabel('Hello {{missing}}', {})).toBe('Hello {{missing}}');
+        expect(interpolateLabel('{{constructor}}', {})).toBe('{{constructor}}');
     });
 
     it('falls back to PUI_DEFAULT_LABELS without any provider', () => {
@@ -27,6 +28,25 @@ describe('PUI_LABELS & provideLabels', () => {
         const resolve = TestBed.inject(PUI_LABELS)();
         expect(resolve('Practices.Labels_Cancel')).toBe('Dismiss');
         expect(resolve('Practices.Labels_Save')).toBe('Save');
+    });
+
+    it('uses only declared labels, including custom keys that match object properties', async () => {
+        const overrides = signal<PuiLabelsMap>({});
+        @Component({
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [PuiLabelPipe],
+            providers: [provideLabels(overrides)],
+            template: `{{ 'constructor' | puiLabel: { count: 2 } }} / {{ 'toString' | puiLabel }}`,
+        })
+        class HostComponent {}
+
+        TestBed.configureTestingModule({ providers: [provideLabels({})] });
+        const fixture = TestBed.createComponent(HostComponent);
+        await fixture.whenStable();
+        expect(fixture.nativeElement.textContent).toBe('constructor / toString');
+        overrides.set({ ['constructor']: 'Total {{count}}', ['toString']: 'Text' });
+        await fixture.whenStable();
+        expect(fixture.nativeElement.textContent).toBe('Total 2 / Text');
     });
 
     it('updates templates reactively when a signal label map changes', async () => {
