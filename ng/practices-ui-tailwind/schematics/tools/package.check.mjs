@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 // Resolve package self-references against the built manifest, without the workspace's TypeScript path aliases.
 const root = new URL('../../../dist/practices-ui-tailwind/', import.meta.url);
@@ -58,5 +60,42 @@ test('the Angular CLI can resolve every factory, schema and source listed in the
     assert.ok(components.button.files.length);
     for (const { files: sources } of Object.values(components)) {
         for (const source of sources) fromCollection.resolve(files + source);
+    }
+});
+
+test('published examples import public symbols and use files available to the component copier', () => {
+    const readme = readFileSync(new URL('README.md', root), 'utf8');
+    const examples = new Map();
+    for (const [, block] of readme.matchAll(/```(?:ts|typescript)\r?\n([\s\S]*?)```/g)) {
+        const example = ts.createSourceFile('example.ts', block, ts.ScriptTarget.Latest);
+        const statements = [];
+        for (const node of example.statements) {
+            if (!ts.isImportDeclaration(node)) continue;
+            const path = node.moduleSpecifier.text;
+            if (path.startsWith(pkg.name) || path.startsWith('../practices-ui-tailwind/')) {
+                statements.push(node.getText(example));
+            }
+        }
+        if (!statements.length) continue;
+        // Resolve package self-references at the root, outside the schematics' CommonJS scope.
+        const file = fileURLToPath(new URL('example-' + examples.size + '.ts', root)).replaceAll('\\', '/');
+        examples.set(
+            file,
+            statements.join('\n').replaceAll('../practices-ui-tailwind/', './schematics/add-component/files/src/')
+        );
+    }
+    assert.ok(examples.size, 'Expected library imports in the README');
+    const options = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, types: [] };
+    const host = ts.createCompilerHost(options);
+    const read = host.readFile;
+    host.readFile = (path) => examples.get(path.replaceAll('\\', '/')) ?? read(path);
+    const program = ts.createProgram([...examples.keys()], options, host);
+    for (const file of examples.keys()) {
+        const example = program.getSourceFile(file);
+        assert.ok(example);
+        assert.deepEqual(
+            program.getSemanticDiagnostics(example).map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n')),
+            []
+        );
     }
 });

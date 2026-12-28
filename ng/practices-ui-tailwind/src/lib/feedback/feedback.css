@@ -1,0 +1,114 @@
+@layer components {
+    .pui-feedback {
+        --container-compact: 30rem;
+    }
+    .pui-feedback-floating {
+        @apply fixed end-4 bottom-4 z-50;
+    }
+    .pui-feedback-anchor {
+        @apply pointer-events-none fixed end-4 bottom-4;
+    }
+    .pui-feedback-popover {
+        @apply grid max-h-[calc(100dvh-2rem)] w-sm gap-3 pui-popup-surface p-4;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    .pui-feedback-popover > header {
+        @apply flex items-center justify-between gap-2;
+    }
+    .pui-feedback-popover > header h2 {
+        @apply m-0 text-lg font-semibold;
+    }
+    .pui-feedback-popover > header button {
+        @apply grid size-8 cursor-pointer place-items-center rounded-field text-muted-foreground hover:bg-muted hover:text-foreground;
+    }
+    .pui-feedback-popover > .pui-feedback-body {
+        @apply -m-1 overflow-auto overscroll-contain p-1;
+    }
+    .pui-feedback-notice {
+        @apply fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm pui-popup-surface p-4;
+    }
+    .pui-feedback-actions .pui-button:disabled {
+        @apply border-transparent bg-muted text-muted-foreground shadow-none;
+    }
+    .pui-feedback-body h3 {
+        @apply text-base font-medium;
+    }
+    .pui-feedback-body input[type='checkbox'] {
+        @apply me-1 size-5 align-middle accent-primary;
+    }
+    .pui-feedback-body label {
+        @apply cursor-pointer;
+    }
+    .pui-feedback-body,
+    .pui-feedback-body fieldset,
+    .pui-feedback-context,
+    .pui-feedback-screenshot {
+        @apply grid min-w-0 gap-3;
+        overflow-wrap: anywhere;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .pui-feedback-body fieldset {
+        @apply gap-2;
+    }
+    .pui-feedback-tools {
+        @apply flex flex-wrap items-center gap-x-4;
+    }
+    .pui-feedback-tools small {
+        @apply basis-full;
+    }
+    .pui-feedback-note {
+        @apply rounded-surface-md bg-muted p-4;
+    }
+    .pui-feedback-note:focus-within {
+        @apply ring-1 ring-primary;
+    }
+    .pui-feedback-note textarea {
+        @apply my-2 block field-sizing-content min-h-[3lh] w-full resize-none bg-transparent focus:shadow-none focus:outline-none;
+    }
+    .pui-feedback-body button:not(.pui-button) {
+        @apply inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm text-primary;
+    }
+    .pui-feedback-body summary,
+    .pui-feedback-destination {
+        @apply flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm;
+    }
+    .pui-feedback-body summary::-webkit-details-marker {
+        display: none;
+    }
+    .pui-feedback-body details[open] > summary pui-icon {
+        @apply rotate-180;
+    }
+    .pui-feedback-body small {
+        @apply block text-sm font-normal text-muted-foreground;
+    }
+    .pui-feedback-destination select {
+        @apply min-w-0 cursor-pointer bg-surface text-end text-foreground;
+    }
+    .pui-feedback-context {
+        @apply py-4;
+    }
+    .pui-feedback-body pre {
+        @apply text-sm whitespace-pre-wrap;
+    }
+    .pui-feedback-actions {
+        @apply grid w-full gap-stack-gap;
+    }
+    .pui-feedback-context small {
+        @apply max-h-24 overflow-auto text-muted-foreground;
+    }
+    .pui-feedback-screenshot canvas {
+        @apply h-auto max-h-48 w-auto max-w-full cursor-crosshair touch-none justify-self-start rounded-surface-sm;
+    }
+    .pui-feedback-picker {
+        @apply fixed inset-0 cursor-crosshair touch-none;
+        z-index: var(--z-overlay, 10000);
+    }
+    .pui-feedback-picker > div {
+        @apply pointer-events-none absolute bg-primary/10 ring-2 ring-primary;
+    }
+    .pui-feedback-picker > p {
+        @apply absolute inset-x-4 bottom-4 mx-auto max-w-lg pui-popup-surface p-3;
+        overflow-wrap: anywhere;
+    }
+}

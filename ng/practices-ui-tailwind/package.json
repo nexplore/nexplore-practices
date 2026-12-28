@@ -10,6 +10,8 @@
         "postbuild": "npm run build:schematics"
     },
     "peerDependencies": {
+        "modern-screenshot": "^4.7.0",
+        "@nexplore/practices-ng-logging": "0.0.0-VERSION",
         "@angular-devkit/core": ">=22.0.0 <23.0.0",
         "@angular-devkit/schematics": ">=22.0.0 <23.0.0",
         "@angular/aria": ">=22.3.0 <23.0.0",
@@ -33,6 +35,8 @@
         "typescript": ">=6.0 <6.1"
     },
     "peerDependenciesMeta": {
+        "modern-screenshot": { "optional": true },
+        "@nexplore/practices-ng-logging": { "optional": true },
         "typescript": { "optional": true },
         "@nexplore/practices-ng-status": { "optional": true },
         "@angular-devkit/core": {

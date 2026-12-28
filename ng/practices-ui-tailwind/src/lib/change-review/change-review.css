@@ -1,0 +1,153 @@
+@layer components {
+    .pui-change-set {
+        container-type: inline-size;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: var(--space-control-inset);
+        background: var(--surface);
+        border-radius: var(--radius-size-surface-md);
+        box-shadow: var(--elevation-panel);
+    }
+    .pui-change-set > :is(header, footer) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-stack-gap) var(--space-action-gap);
+        padding-block: var(--space-stack-gap);
+        padding-inline: var(--space-control-padding-x);
+        justify-content: end;
+    }
+    .pui-change-set > header {
+        column-gap: var(--space-stack-gap);
+        justify-content: space-between;
+        font-weight: 550;
+        overflow-wrap: anywhere;
+    }
+    .pui-change-set > footer:empty {
+        display: none;
+    }
+    @container (width < 22rem) {
+        .pui-change-set > footer {
+            padding-inline: var(--space-control-inset);
+        }
+        .pui-change-set > footer > .pui-button {
+            padding-inline: var(--space-control-inset);
+            font-size: var(--text-size-sm);
+        }
+    }
+    .pui-change-item {
+        display: flex;
+        align-items: start;
+        border-block-start: 1px solid var(--border);
+        padding-block: calc(var(--space-stack-gap) / 2);
+    }
+    .pui-change-set > .pui-change-item:not(:has(> label)) {
+        padding-inline-start: var(--space-control-inset);
+    }
+    .pui-change-set:not(:has(> .pui-change-item > details + *)) > .pui-change-item {
+        padding-inline-end: var(--space-control-inset);
+    }
+    .pui-change-set:has(> .pui-change-item > details + *) > .pui-change-item:not(:has(> details + *)) {
+        padding-inline-end: var(--size-touch-min);
+    }
+    .pui-change-item > details {
+        flex: 1;
+        min-inline-size: 0;
+        container-type: inline-size;
+    }
+    .pui-change-item > :is(label, button),
+    .pui-change-item > details > summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: var(--size-touch-min);
+        min-inline-size: var(--size-touch-min);
+        cursor: pointer;
+    }
+    .pui-change-item > details > summary {
+        display: grid;
+        grid-template-columns: auto --spacing(4) minmax(0, 1fr);
+        gap: 0 min(var(--space-stack-gap), 3cqi);
+        list-style: none;
+        overflow-wrap: anywhere;
+    }
+    .pui-change-item > details > summary::-webkit-details-marker {
+        display: none;
+    }
+    .pui-change-item > details[open] > summary > pui-icon {
+        transform: rotate(90deg);
+    }
+    .pui-change-item > details > summary > .operation {
+        text-align: center;
+        font-weight: 600;
+    }
+    .pui-change-item > details > summary > :is(.operation, pui-icon),
+    .pui-change-item > button {
+        color: var(--muted-foreground);
+    }
+    .pui-change-item[data-kind='remove'] > details > summary > .operation {
+        color: var(--destructive);
+    }
+    .pui-change-item[data-kind='add'] > details > summary > .operation {
+        color: var(--success);
+    }
+    .pui-change-item > label > input {
+        accent-color: var(--primary);
+        inline-size: 1rem;
+        block-size: 1rem;
+    }
+    .pui-change-item:has(> details > summary:hover),
+    .pui-change-item > button:hover {
+        background: var(--muted);
+    }
+    .pui-change-item > details > .excerpt {
+        display: grid;
+        gap: calc(var(--space-stack-gap) / 2);
+        padding-block: calc(var(--space-stack-gap) / 2) var(--space-stack-gap);
+    }
+    .pui-change-item > details > summary > small {
+        white-space: nowrap;
+    }
+    @container (width < 14rem) {
+        .pui-change-item > details > summary > small {
+            font-size: var(--text-size-xs);
+        }
+        .pui-change-item > details > .excerpt .pui-diff {
+            font-size: var(--text-size-xs);
+            column-gap: calc(var(--space-stack-gap) / 2);
+        }
+        .pui-change-item .pui-diff[data-kind='status'] :is(del, ins) {
+            padding-inline: 0;
+            background: transparent;
+        }
+    }
+    .pui-diff {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(var(--space-stack-gap) / 4) var(--space-control-inset);
+        overflow-wrap: anywhere;
+        font-size: var(--text-size-sm);
+    }
+    .pui-diff :is(.field, del) {
+        color: var(--muted-foreground);
+    }
+    .pui-diff ins {
+        text-decoration: none;
+        color: var(--success);
+    }
+    .pui-diff[data-kind='remove'] del {
+        color: var(--destructive);
+    }
+    .pui-diff:is([data-kind='status'], [data-kind='move']) del {
+        text-decoration: none;
+    }
+    .pui-diff[data-kind='status'] :is(del, ins) {
+        display: inline-block;
+        padding-inline: calc(var(--space-control-inset) / 2);
+        background: color-mix(in srgb, currentColor 9%, transparent);
+        border-radius: var(--button-radius);
+    }
+    .pui-diff[data-kind='text'] span {
+        white-space: pre-wrap;
+    }
+}

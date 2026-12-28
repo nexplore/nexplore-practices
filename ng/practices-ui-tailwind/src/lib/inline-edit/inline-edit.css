@@ -1,0 +1,14 @@
+@layer components {
+    .pui-inline-edit button {
+        @apply min-h-10 rounded-button px-2 text-primary underline decoration-dotted underline-offset-4 hover:bg-muted;
+    }
+    .pui-inline-edit input {
+        @apply rounded-field border border-border bg-surface p-1;
+    }
+    .pui-inline-edit [role='alert'] {
+        @apply text-destructive;
+    }
+    .pui-inline-edit[aria-busy='true'] {
+        cursor: progress;
+    }
+}

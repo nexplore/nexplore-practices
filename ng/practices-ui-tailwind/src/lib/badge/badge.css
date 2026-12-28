@@ -1,7 +1,7 @@
 /* Badge: host and variant styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-badge {
-        @apply inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-transparent bg-primary px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-primary-foreground transition-colors;
+        @apply inline-flex shrink-0 items-center justify-center gap-1 rounded-surface-sm border border-transparent bg-primary px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-primary-foreground transition-colors;
     }
     .pui-badge[data-variant='secondary'] {
         @apply border-transparent bg-secondary text-secondary-foreground;
