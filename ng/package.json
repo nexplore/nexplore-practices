@@ -1,6 +1,7 @@
 {
     "name": "practices",
     "version": "0.0.0-VERSION",
+    "workspaces": ["samples-tailwind/mcp/spike"],
     "scripts": {
         "ng": "node --max_old_space_size=12000 ./node_modules/@angular/cli/bin/ng",
         "start-clarity": "nx serve samples",
