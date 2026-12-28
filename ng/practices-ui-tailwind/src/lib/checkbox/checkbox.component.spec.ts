@@ -98,18 +98,18 @@ describe('PuiCheckboxComponent', () => {
     it('shows the validation messages of the group once a checkbox of the group was touched', async () => {
         const fixture = await render({ hideInvalidIfUntouched: true });
         const group = (fixture.nativeElement as HTMLElement).querySelector('pui-checkbox-group') as HTMLElement;
-        expect(group.textContent).not.toContain('Messages.Validation_Required');
+        expect(group.textContent).not.toContain('This field is required.');
 
         // Clicking the second checkbox touches all checkboxes of the group
         checkboxInputs(fixture)[2].click();
         await settle(fixture);
 
         expect(fixture.componentInstance.checkboxForm.first().touched()).toBe(true);
-        expect(group.textContent).toContain('Messages.Validation_Required');
+        expect(group.textContent).toContain('This field is required.');
 
         checkboxInputs(fixture)[1].click();
         await settle(fixture);
-        expect(group.textContent).not.toContain('Messages.Validation_Required');
+        expect(group.textContent).not.toContain('This field is required.');
     });
 
     it('shows the labels of the checked checkboxes when readonly', async () => {

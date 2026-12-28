@@ -18,6 +18,8 @@ type PUI_DEFAULT_DIALOG_ACTION = (typeof PUI_DIALOG_ACTIONS)[keyof typeof PUI_DI
 
 type ValueOrGetter<T, TArgs> = T | ((args: TArgs) => T);
 
+let nextDialogId = 0;
+
 @Injectable({ providedIn: 'root' })
 export class PuiActionDialogService {
     private readonly _modalService = inject(PuiModalService);
@@ -134,9 +136,20 @@ export class PuiActionDialogService {
         actionConfig: PuiActionDialogConfig<TAction, TResult, TActionTemplates, TDialogData>,
         dialogConfig?: DialogConfig<TDialogData, TResult>
     ): Promise<TResult | undefined> {
+        const id = dialogConfig?.id ?? `pui-action-dialog-${nextDialogId++}`;
+        const title = actionConfig.title || (actionConfig.titleKey && this._label(actionConfig.titleKey));
+        const content = actionConfig.content || (actionConfig.contentKey && this._label(actionConfig.contentKey));
+        // A template may contain its own structure. Only simple text serves as the default description.
+        const prompt = typeof content === 'string' && content ? id + '-prompt' : null;
+        const name = title ? id + '-title' : prompt;
         const dialogRef = this._modalService.open<TResult, ActionDialogComponent<TAction, TDialogData>, TDialogData>(
             ActionDialogComponent,
-            dialogConfig
+            {
+                ...dialogConfig,
+                id,
+                ariaLabelledBy: dialogConfig?.ariaLabelledBy ?? (dialogConfig?.ariaLabel ? null : name),
+                ariaDescribedBy: dialogConfig?.ariaDescribedBy ?? (title ? prompt : null),
+            }
         );
         const componentRef = dialogRef.componentRef;
         const component = dialogRef.componentInstance;
@@ -165,11 +178,7 @@ export class PuiActionDialogService {
                 componentRef.setInput('actions', built);
             }
 
-            if (actionConfig.title) {
-                componentRef.setInput('title', actionConfig.title);
-            } else if (actionConfig.titleKey) {
-                componentRef.setInput('title', this._label(actionConfig.titleKey));
-            }
+            if (title) componentRef.setInput('title', title);
 
             if (actionConfig.subtitle) {
                 componentRef.setInput('subtitle', actionConfig.subtitle);
@@ -177,11 +186,7 @@ export class PuiActionDialogService {
                 componentRef.setInput('subtitle', this._label(actionConfig.subtitleKey));
             }
 
-            if (actionConfig.content) {
-                componentRef.setInput('content', actionConfig.content);
-            } else if (actionConfig.contentKey) {
-                componentRef.setInput('content', this._label(actionConfig.contentKey));
-            }
+            if (content) componentRef.setInput('content', content);
 
             if (actionConfig.contentInputs) {
                 componentRef.setInput('contentInputs', actionConfig.contentInputs);

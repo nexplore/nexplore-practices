@@ -1,5 +1,6 @@
 import { JsonObject } from '@angular-devkit/core';
 import { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
+import { LIB_PKG_NAME } from '../_utils/config';
 import { unifiedDiff } from '../_utils/diff';
 import { formatLikeApp } from '../_utils/format';
 import {
@@ -13,7 +14,7 @@ import {
 } from '../_utils/hash-db';
 import { ImportResolutionContext, mapOriginalToNew, resolveAndRewriteImport } from '../_utils/import-resolver';
 import { loadManifest, resolveSelectedComponents } from '../_utils/manifest';
-import { expandPlan, readPackagedFile } from '../_utils/plan';
+import { expandPlan, readPackagedFile, rewriteModuleSpecifiers } from '../_utils/plan';
 import { defaultDestination, resolveApplication } from '../_utils/project';
 import {
     addStylesheetImports,
@@ -88,8 +89,7 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
             },
         };
 
-        const IMPORT_RE = /import\s+(?:[^'";]+?from\s+)?['"]([^'";]+)['"];?/g;
-        const pkgName = '@nexplore/practices-ui-tailwind';
+        const pkgName = LIB_PKG_NAME;
         expandPlan(planned, ctxResolve, (rel) => readPackagedFile(tree, rel), pkgName);
         // The plan is complete, rewriting import specifiers below must not add files to it anymore
         ctxResolve.ensureFilePlanned = () => undefined;
@@ -172,10 +172,9 @@ ${diff}`);
             const packagedContentOriginal = packagedBuf.toString('utf8');
             let packagedContent = packagedContentOriginal;
             if (options.rewriteImports && originalRel.endsWith('.ts')) {
-                packagedContent = packagedContentOriginal.replace(IMPORT_RE, (full, spec) => {
-                    const rewritten = resolveAndRewriteImport(originalRel, destPath, spec, ctxResolve, pkgName);
-                    return rewritten ? full.replace(spec, rewritten) : full;
-                });
+                packagedContent = rewriteModuleSpecifiers(packagedContentOriginal, (spec) =>
+                    resolveAndRewriteImport(originalRel, destPath, spec, ctxResolve, pkgName)
+                );
             }
             packagedContent = rewriteGlobalStylesReference(packagedContent, destPath, hashDb.globalStylesEntry);
             await updateFile(destPath, packagedContent, isComponentFile && compName ? compName : 'shared');
@@ -187,7 +186,8 @@ ${diff}`);
             hashDb.globalStylesEntry,
             globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
                 mapOriginalToNew(rel, ctxResolve)
-            )
+            ),
+            destRoot
         );
         if (importedStyles.length) {
             context.logger.info(

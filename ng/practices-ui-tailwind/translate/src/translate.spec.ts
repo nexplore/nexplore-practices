@@ -10,12 +10,26 @@ setupZonelessTestEnv();
 
 describe('@nexplore/practices-ui-tailwind/translate', () => {
     it('serves English and German translation tables with identical keys', () => {
-        expect(Object.keys(PRACTICES_TAILWIND_TRANSLATIONS.en.Practices).sort()).toEqual(
-            Object.keys(PRACTICES_TAILWIND_TRANSLATIONS.de.Practices).sort()
-        );
-        expect(Object.keys(PRACTICES_TAILWIND_TRANSLATIONS.en.Practices).length).toBe(
-            Object.keys(PUI_DEFAULT_LABELS).length
-        );
+        for (const table of Object.values(PRACTICES_TAILWIND_TRANSLATIONS)) {
+            const keys = Object.entries(table).flatMap(([namespace, values]) =>
+                Object.keys(values).map((key) => `${namespace}.${key}`)
+            );
+            expect(keys.sort()).toEqual(Object.keys(PUI_DEFAULT_LABELS).sort());
+        }
+    });
+
+    it.each([
+        ['en', 'Entries loaded (1)'],
+        ['de', 'Geladene Einträge (1)'],
+    ])('announces a single loaded row in %s without a plural noun after the number', (lang, expected) => {
+        TestBed.configureTestingModule({
+            providers: [
+                provideTranslateService({ lang, loader: provideTranslateLoader(PracticesTailwindTranslateLoader) }),
+                provideTranslateLabels(),
+            ],
+        });
+        const resolve = TestBed.inject(PUI_LABELS)();
+        expect(resolve('Practices.Labels_Table_NumberOfEntries', { count: 1 })).toBe(expected);
     });
 
     it('bridges TranslateService to PUI_LABELS and PUI_LOCALE reactively', () => {
@@ -35,10 +49,13 @@ describe('@nexplore/practices-ui-tailwind/translate', () => {
         const locale = TestBed.inject(PUI_LOCALE);
 
         expect(labels()('Practices.Labels_Save')).toBe('Save');
+        expect(labels()('Messages.Validation_Required')).toBe('This field is required.');
         expect(locale()).toBe('en');
 
         void translate.use('de');
         expect(labels()('Practices.Labels_Save')).toBe('Speichern');
+        expect(labels()('Messages.Validation_Required')).toBe('Dieses Feld ist erforderlich.');
+        expect(labels()('Messages.Validation_Max', { max: 12 })).toBe('Der Höchstwert beträgt 12.');
         expect(locale()).toBe('de');
 
         // Untranslated key falls back cleanly to PUI_DEFAULT_LABELS or the raw key

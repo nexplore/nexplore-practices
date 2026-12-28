@@ -1,6 +1,6 @@
 import { JsonObject } from '@angular-devkit/core';
 import { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
-import { getExtractionLayoutConfig } from '../_utils/config';
+import { LIB_PKG_NAME } from '../_utils/config';
 import { contentHash, isSameContent, readHashDb, writeHashDb } from '../_utils/hash-db';
 import { ImportResolutionContext, mapOriginalToNew, resolveAndRewriteImport } from '../_utils/import-resolver';
 import {
@@ -9,7 +9,7 @@ import {
     resolveExternalDependencyVersion,
     resolveSelectedComponents,
 } from '../_utils/manifest';
-import { expandPlan, readPackagedFile } from '../_utils/plan';
+import { expandPlan, readPackagedFile, rewriteModuleSpecifiers } from '../_utils/plan';
 import { defaultDestination, resolveApplication } from '../_utils/project';
 import {
     addStylesheetImports,
@@ -27,8 +27,6 @@ type AddComponentOptions = JsonObject & {
     moduleExports?: string;
     rewriteImports: boolean;
 };
-
-const LIB_PKG_NAME = '@nexplore/practices-ui-tailwind';
 
 export function addComponent(options: AddComponentOptions): Rule {
     return (tree: Tree, context: SchematicContext) => {
@@ -88,7 +86,6 @@ export function addComponent(options: AddComponentOptions): Rule {
         }
 
         // Import resolution context
-        getExtractionLayoutConfig(); // currently returns constants; retained for future extension
         const ctxResolve: ImportResolutionContext = {
             libRoot,
             destRoot: effectiveDest,
@@ -101,7 +98,6 @@ export function addComponent(options: AddComponentOptions): Rule {
         };
 
         // Phase 2: discover shared dependencies (imports) and resources (templates, styles) of every planned file
-        const IMPORT_RE = /import\s+(?:[^'";]+?from\s+)?['"]([^'";]+)['"];?/g;
         const pkgName = LIB_PKG_NAME;
         expandPlan(planned, ctxResolve, (rel) => readPackagedFile(tree, rel), pkgName);
         // The plan is complete, rewriting import specifiers below must not add files to it anymore
@@ -126,14 +122,9 @@ export function addComponent(options: AddComponentOptions): Rule {
             const destPath = newAbs.startsWith('/') ? newAbs : '/' + newAbs;
             let content = buf.toString('utf8');
             if (options.rewriteImports && originalRel.endsWith('.ts')) {
-                // Rewrite import specifiers generically
-                content = content.replace(IMPORT_RE, (full, spec) => {
-                    const rewritten = resolveAndRewriteImport(originalRel, destPath, spec, ctxResolve, pkgName);
-                    if (rewritten) {
-                        return full.replace(spec, rewritten);
-                    }
-                    return full;
-                });
+                content = rewriteModuleSpecifiers(content, (spec) =>
+                    resolveAndRewriteImport(originalRel, destPath, spec, ctxResolve, pkgName)
+                );
             }
             content = rewriteGlobalStylesReference(content, destPath, globalStylesAbs);
             if (tree.exists(destPath)) {
@@ -164,7 +155,7 @@ export function addComponent(options: AddComponentOptions): Rule {
         const stylesheets = globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
             mapOriginalToNew(rel, ctxResolve)
         );
-        const importedStyles = addStylesheetImports(tree, globalStylesAbs, stylesheets);
+        const importedStyles = addStylesheetImports(tree, globalStylesAbs, stylesheets, effectiveDest);
         if (importedStyles.length) {
             context.logger.info(`[add-component] Imported ${importedStyles.join(', ')} in ${globalStylesAbs}`);
         } else if (stylesheets.length && !globalStylesAbs?.endsWith('.css')) {

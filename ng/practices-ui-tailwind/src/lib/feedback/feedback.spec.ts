@@ -44,6 +44,25 @@ const sink: PuiFeedbackSink = {
         return { status: 'sent' };
     },
 };
+it('attaches a single floating host after rendering and removes it with the application', () => {
+    TestBed.configureTestingModule({ providers: [provideFeedback({ enabled: true, sinks: [sink] })] });
+    TestBed.inject(PuiFeedbackController);
+    const hosts = () => document.querySelectorAll('body > pui-feedback');
+    expect(hosts()).toHaveLength(0);
+    TestBed.tick();
+    TestBed.tick();
+    expect(hosts()).toHaveLength(1);
+    expect(hosts()[0].querySelector('button')).not.toBeNull();
+    TestBed.resetTestingModule();
+    expect(hosts()).toHaveLength(0);
+});
+
+it('leaves host rendering to the application in custom mode', () => {
+    setup();
+    TestBed.tick();
+    expect(document.querySelector('body > pui-feedback')).toBeNull();
+});
+
 function setup() {
     const collect = jest.fn(() => 'Bearer private');
     const submit = jest.spyOn(sink, 'submit');

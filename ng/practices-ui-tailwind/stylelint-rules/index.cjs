@@ -225,7 +225,7 @@ function isComponentCssFile(filename) {
 }
 
 function isEntryCssFile(filename) {
-    return /\/(?:tailwind|styles|portal|shells)\.css$/.test(filename);
+    return /\/(?:tailwind|styles|portal|shells)\.css$/.test(filename) || /\/src\/sources\.css$/.test(filename);
 }
 
 function isInsideAtRule(node, predicate) {
