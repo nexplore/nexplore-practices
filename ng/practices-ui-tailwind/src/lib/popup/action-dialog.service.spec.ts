@@ -22,6 +22,12 @@ function setup() {
     return { service, injector, render };
 }
 
+function dialogContainer(element: HTMLElement) {
+    const container = element.closest('[role="dialog"]');
+    if (!container) throw new Error('Expected the action dialog to be mounted inside a dialog container');
+    return container;
+}
+
 async function flush() {
     for (let i = 0; i < 5; i++) {
         await new Promise((resolve) => setTimeout(resolve, 5));
@@ -34,7 +40,7 @@ describe('PuiActionDialogService', () => {
         const { service, render } = setup();
         const result = service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => true));
         const element = render();
-        const dialog = element.closest('[role="dialog"]')!;
+        const dialog = dialogContainer(element);
         const heading = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
         const prompt = document.getElementById(dialog.getAttribute('aria-describedby') ?? '');
         expect(heading?.textContent?.trim()).toBe('Delete');
@@ -54,7 +60,7 @@ describe('PuiActionDialogService', () => {
                 ariaDescribedBy: 'details',
             }
         );
-        const dialog = render().closest('[role="dialog"]')!;
+        const dialog = dialogContainer(render());
         expect(dialog.id).toBe('delete-record');
         expect(dialog.getAttribute('aria-label')).toBe('Delete draft');
         expect(dialog.hasAttribute('aria-labelledby')).toBe(false);
@@ -66,7 +72,7 @@ describe('PuiActionDialogService', () => {
     it('uses a text-only prompt once when no title is provided', async () => {
         const { service, render } = setup();
         const result = service.showAsync({ content: 'Keep editing?', actions: { CANCEL: false } });
-        const dialog = render().closest('[role="dialog"]')!;
+        const dialog = dialogContainer(render());
         const name = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
         expect(name?.textContent?.trim()).toBe('Keep editing?');
         expect(dialog.hasAttribute('aria-describedby')).toBe(false);
