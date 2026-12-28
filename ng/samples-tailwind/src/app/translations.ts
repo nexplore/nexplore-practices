@@ -1,4 +1,25 @@
-import { PRACTICES_TAILWIND_TRANSLATIONS } from '@nexplore/practices-ui-tailwind/translate';
+import { PRACTICES_TAILWIND_TRANSLATIONS, provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
+import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+
+export const guideLanguages = { de: 'de-ch', fr: 'fr-ch', en: 'en-us' };
+
+/** Keep the selected language when a different guide route creates a new shell. */
+export function provideGuideTranslations() {
+    return [
+        provideTranslateService({
+            lang: guideLanguages.en,
+            fallbackLang: guideLanguages.en,
+            loader: provideTranslateLoader(() => ({
+                getTranslation: (lang) =>
+                    of(
+                        lang === guideLanguages.de ? germanTranslations : lang === guideLanguages.en ? translations : {}
+                    ),
+            })),
+        }),
+        provideTranslateLabels(),
+    ];
+}
 
 const testTranslations = {
     Base: {

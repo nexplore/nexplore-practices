@@ -1,25 +1,23 @@
 module.exports = {
-    globals: {
-        passWithNoTests: true,
-    },
+    displayName: 'samples-tailwind',
+    preset: '../jest.preset.js',
     transform: {
-        '^.+\\.tsx?$': [
-            'ts-jest',
+        '^.+\\.(ts|mjs|js|html)$': [
+            'jest-preset-angular',
             {
                 tsconfig: '<rootDir>/tsconfig.spec.json',
-                diagnostics: {
-                    ignoreCodes: [151001],
-                },
+                stringifyContentPathRegex: '\\.(html|svg)$',
             },
         ],
     },
+    transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
     modulePathIgnorePatterns: ['<rootDir>/dist'],
     reporters: [
         'default',
         [
             'jest-junit',
             {
-                outputDirectory: '<rootDir>',
+                outputDirectory: 'build/temp/test-results',
                 outputName: 'samples-tailwind-testresults.xml',
                 suiteName: 'samples-tailwind-tests',
             },

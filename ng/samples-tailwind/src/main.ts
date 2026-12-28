@@ -24,8 +24,7 @@ import {
 } from '@nexplore/practices-ui-tailwind';
 import { sampleFeedback } from './app/feedback';
 import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
-import { provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideGuideTranslations } from './app/translations';
 
 import { APP_ROUTES } from './app/app.routes';
 import { Appearance } from './app/appearance';
@@ -60,7 +59,6 @@ bootstrapApplication(SampleRootComponent, {
             inject(Appearance);
         }),
         { provide: LOCALE_ID, useValue: 'en-CH' },
-        provideAppInitializer(() => inject(TranslateService).use('en-us')),
         provideConsoleLogging(),
         provideHttpClient(withInterceptors([feedbackHttpInterceptor])),
         sampleFeedback,
@@ -73,8 +71,7 @@ bootstrapApplication(SampleRootComponent, {
                 },
             })
         ),
-        provideTranslateService(),
-        provideTranslateLabels(),
+        provideGuideTranslations(),
         provideIcons({
             feedback:
                 '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 3h10a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-1-3V7a4 4 0 0 1 4-4Z"/><path d="M8 9h8M8 13h5"/></svg>',

@@ -1,7 +1,7 @@
 import { PuiStatusHubComponent } from '@nexplore/practices-ui-tailwind/status';
 import { AsyncPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component, Injector, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, inject } from '@angular/core';
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import { GuideComponent } from './guide/guide.component';
 import { Related } from './guide/related';
@@ -28,13 +28,14 @@ import {
     PuiSidenavFooterComponent,
 } from '@nexplore/practices-ui-tailwind/portal';
 import { TranslateService } from '@ngx-translate/core';
-import { debounceTime, map, startWith } from 'rxjs';
+import { debounceTime } from 'rxjs';
 import { registerStatusForNavigation } from './practices-ui-tailwind-samples/status-hub/status.utils';
-import { germanTranslations, translations } from './translations';
+import { guideLanguages } from './translations';
 
 @Component({
     standalone: true,
     selector: 'app-portal-examples',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './app.component.html',
     imports: [
         RouterLink,
@@ -65,15 +66,9 @@ export class AppComponent {
     private _titleService = inject(TitleService);
     private _shellService = inject(PuiShellService);
 
-    private readonly languageKeys = { de: 'de-ch', fr: 'fr-ch', en: 'en-us' };
-    readonly availableLanguages = ['de', 'fr', 'en'];
+    readonly availableLanguages = Object.keys(guideLanguages);
 
     openSideNav: boolean;
-
-    currentLang$ = this._translateService.onLangChange.pipe(
-        map((l) => l.lang),
-        startWith(this._translateService.currentLang)
-    );
 
     // Without the debounce we will get a `ExpressionChangedAfterItHasBeenCheckedError`
     title$ = this._titleService.title$.pipe(debounceTime(1));
@@ -84,11 +79,6 @@ export class AppComponent {
         const router = inject(Router);
         const routerUtil = inject(RouterUtilService);
         const injector = inject(Injector);
-
-        this._translateService.use(this.languageKeys.en).subscribe();
-        this._translateService.setDefaultLang(this.languageKeys.en).subscribe();
-        this._translateService.setTranslation(this.languageKeys.en, translations);
-        this._translateService.setTranslation(this.languageKeys.de, germanTranslations);
 
         router.events.pipe(takeUntilDestroyed()).subscribe((ev) => {
             if (ev instanceof NavigationStart) {
@@ -110,11 +100,11 @@ export class AppComponent {
     }
 
     isLanguageActive(language: string): boolean {
-        return this._translateService.currentLang === this.languageKeys[language.toLowerCase()];
+        return this._translateService.currentLang() === guideLanguages[language.toLowerCase()];
     }
 
     onLanguageChange(language: string) {
-        this._translateService.use(this.languageKeys[language.toLowerCase()]).subscribe();
+        void this._translateService.use(guideLanguages[language.toLowerCase()]);
     }
 
     onClick() {
