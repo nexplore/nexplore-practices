@@ -111,7 +111,9 @@ describe('template binding parity ([formControl] vs [formField])', () => {
                 this.form.controls.people.insert(0, this.item);
             }
             get name() {
-                return this.form.controls.people.at(0)!.controls.name;
+                const person = this.form.controls.people.at(0);
+                if (!person) throw new Error('Expected the inserted group to be available for binding');
+                return person.controls.name;
             }
         }
         const fixture = TestBed.createComponent(DynamicHost);
