@@ -30,6 +30,50 @@ async function flush() {
 }
 
 describe('PuiActionDialogService', () => {
+    it('names a confirmation with its visible heading and describes it with the prompt', async () => {
+        const { service, render } = setup();
+        const result = service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => true));
+        const element = render();
+        const dialog = element.closest('[role="dialog"]')!;
+        const heading = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
+        const prompt = document.getElementById(dialog.getAttribute('aria-describedby') ?? '');
+        expect(heading?.textContent?.trim()).toBe('Delete');
+        expect(prompt?.textContent?.trim()).toBe('This cannot be undone. Delete anyway?');
+        expect(element.querySelectorAll('h1,[role="heading"]')).toHaveLength(1);
+        TestBed.inject(PuiModalService).closeRef();
+        await expect(result).resolves.toBe(false);
+    });
+
+    it('preserves a custom dialog id, name and description', async () => {
+        const { service, render } = setup();
+        const result = service.showAsync(
+            PUI_DIALOG_PRESETS.confirmDelete(() => true),
+            {
+                id: 'delete-record',
+                ariaLabel: 'Delete draft',
+                ariaDescribedBy: 'details',
+            }
+        );
+        const dialog = render().closest('[role="dialog"]')!;
+        expect(dialog.id).toBe('delete-record');
+        expect(dialog.getAttribute('aria-label')).toBe('Delete draft');
+        expect(dialog.hasAttribute('aria-labelledby')).toBe(false);
+        expect(dialog.getAttribute('aria-describedby')).toBe('details');
+        TestBed.inject(PuiModalService).closeRef();
+        await expect(result).resolves.toBe(false);
+    });
+
+    it('uses a text-only prompt once when no title is provided', async () => {
+        const { service, render } = setup();
+        const result = service.showAsync({ content: 'Keep editing?', actions: { CANCEL: false } });
+        const dialog = render().closest('[role="dialog"]')!;
+        const name = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
+        expect(name?.textContent?.trim()).toBe('Keep editing?');
+        expect(dialog.hasAttribute('aria-describedby')).toBe(false);
+        TestBed.inject(PuiModalService).closeRef();
+        await expect(result).resolves.toBe(false);
+    });
+
     it.each(['Save', 'Cancel', 'Dismiss'])(
         'runs the cancel command only once on cancellation or dismissal (%s)',
         async (action) => {
