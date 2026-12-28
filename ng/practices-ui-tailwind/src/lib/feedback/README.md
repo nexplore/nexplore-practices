@@ -14,7 +14,7 @@ const providers = [
 ];
 ```
 
-`enabled` is required. False registers no controller, UI, listeners or tools. No shortcut is installed unless `shortcut` is supplied. The floating trigger is the default. For a custom shell, set `host: 'custom'` and render one `pui-feedback` when enabled. Use Angular `@defer` for a separate application chunk.
+`enabled` is required. False registers no controller, UI, listeners or tools. No shortcut is installed unless `shortcut` is supplied. Register the provider at the application root. By default, the floating trigger mounts after the first browser render and the application destroys it on teardown. For a custom shell, set `host: 'custom'` and render one `pui-feedback` when enabled.
 
 ```html
 <pui-feedback>

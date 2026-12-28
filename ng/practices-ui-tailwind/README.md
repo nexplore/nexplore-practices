@@ -2,7 +2,7 @@
 
 Component library built with Angular and Tailwind CSS.
 
-**Components are added as source to your own app**, like shadcn/ui: `ng add @nexplore/practices-ui-tailwind` sets up Tailwind CSS, the theme and the providers, `ng g @nexplore/practices-ui-tailwind:add-component --names <component>` copies the components you need. See [Installation](#installation).
+Run `ng add @nexplore/practices-ui-tailwind` for the shared theme and providers. Import the shared shell and services from the package. Copy individual controls into your app to customize them. See [Installation](#installation).
 
 See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
@@ -10,7 +10,7 @@ See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
 ## Component readiness
 
-The [component inventory](../samples-tailwind/src/app/guide/component-index.ts) records readiness for each public component and directive. Rate the reliability of the supported behavior, not the number of features.
+The example app lists the readiness of each component and directive based on the reliability of its supported behavior.
 
 - **Experimental** (default): the design, API or behavior may still change.
 - **Preview**: usable in applications, with feedback and edge cases still under review.
@@ -73,7 +73,7 @@ Use `pui-diff` anywhere, or project previews into `pui-change-item` inside a `pu
 
 `new PuiDraftBatch(items)` selects additions and updates by default. Use selection only for independent operations. Treat the supplied records as immutable. `batch.edit(id)` returns a working copy in `session.model` for a Signal Form or an existing editor. Pass a copy function for models that cannot use `structuredClone`. Validate, then call `session.update()` to replace the proposal or `session.cancel()` to discard it. Neither saves to a server. The application owns authorization, revision checks, persistence and error handling.
 
-See the [review story](./src/lib/change-review/change-review.stories.ts) for independent diff previews and the [shortcut editor](../samples-tailwind/src/app/guide/bulk-review-demo.ts) for editing and applying a batch.
+See the [review story](./src/lib/change-review/change-review.stories.ts) for independent diff previews. The shortcut editor in the guide shows how to edit and apply a batch.
 
 ## Workpanes
 
@@ -135,7 +135,11 @@ For a command palette, bind `[side]="{ compact: 'bottom', touch: 'bottom', wide:
 
 - [Timeline](./src/lib/timeline/timeline.component.ts) – Vertical timeline layout with optional left/right alignment, used to visually represent events in chronological order
 
-### Form Components
+### Form controls
+
+- [Signal Forms](#form-components) with [form fields](./src/lib/form-field/form-field.component.ts), [text inputs](./src/lib/input/input.directive.ts) and [select controls](#selects)
+
+### Portal and navigation
 
 - [Teaser](./portal/src/lib/teaser/teaser.component.ts) - Content preview ([Storybook](./portal/src/lib/teaser/teaser.stories.ts))
 - [Two-column navigation](./src/lib/two-column-nav/two-column-nav.component.ts) - Split-view navigation layout ([Storybook](./src/lib/two-column-nav/two-column-nav.stories.ts))
@@ -178,217 +182,163 @@ The library includes a basic set of svg-based icons:
 
 ## Requirements
 
-- Angular 22 (`>=22.0.0 <23.0.0`), Angular CDK and Angular Aria 22.3 or later (`@angular/cdk`, `@angular/aria`), Tailwind CSS 4 (`>=4 <5`), `@ngx-translate/core` 17
-- a browser with customizable select (`appearance: base-select`: Chromium 135+, Safari 27+) for the native select
-- a global **CSS** stylesheet (Tailwind CSS 4 does not process Sass/Less)
+Use Angular 22 with Angular CDK and Angular Aria 22.3 or later in the 22.x line, and Tailwind CSS 4. Use a browser that supports `appearance: base-select` for the customized native select. Apps using Sass or Less need a separate CSS entry for Tailwind.
 
 ## Installation
 
-The library works like [shadcn/ui](https://ui.shadcn.com/docs/cli): `ng add` prepares the app, the components are then
-added one by one **as source code** into your app. The package itself only ships the foundation the copied code
-imports at runtime: `providePracticesTailwind()` and the configuration tokens (`FORM_CONFIG`, `PUIBE_MODAL_CONFIG`).
-No component is imported from the package.
+Run the Angular CLI in the application workspace. The first command sets up the shared foundation. The second copies a button and its dependencies into your application.
 
 ```bash
 ng add @nexplore/practices-ui-tailwind
+ng g @nexplore/practices-ui-tailwind:add-component --names button
 ```
 
-`ng add` copies no component. It
+`ng add` sets up the following pieces.
 
-1. copies the theme (`theme.css`, choose another one with `--theme theme-nexplore.css`) and the base styles
-   (`base.css`, `utilities.css`, `animations.css`) to `src/practices-ui-tailwind/` (change it with `--dest`)
-2. adds the Tailwind CSS setup to your global stylesheet: `@import 'tailwindcss'`, the theme, the base styles and a
-   `@source` for the folder of the copied components. If the app has no global stylesheet, one is created and
-   registered in `angular.json`. For a Sass/Less app a separate CSS entry (`src/practices-ui-tailwind/styles.css`) is
-   added in front of your styles, because Tailwind CSS 4 does not process Sass/Less
-3. adds the `@tailwindcss/postcss` plugin to `.postcssrc.json` (created if needed) and `tailwindcss`,
-   `@tailwindcss/postcss` and `postcss` to the `devDependencies`
-4. adds to the root providers (`app.config.ts`), each only if the app does not call it yet; skip all of them with
-   `--skip-provider`:
-    - `providePracticesTailwind()`
-    - `provideTranslateService(...)` with `PracticesTailwindTranslateLoader`, which serves the English and German
-      default texts of the components (`Practices.*` keys)
-    - `providePractices()` from `@nexplore/practices-ui` (title service used by the side navigation and breadcrumbs)
+- **Styles.** It copies the default theme, base styles, utilities and animations into `src/practices-ui-tailwind/`. Choose a different location with `--dest` or a theme with `--theme theme-ktbe.css`. Variants import the default tokens.
+- **Tailwind.** It installs the PostCSS plugin and adds the imports to the global CSS entry. The package's `sources.css` scans compiled Angular templates. A separate `@source` scans the copied files. For a Sass or Less app the schematic registers a CSS entry ahead of the existing stylesheet.
+- **Providers.** It registers `providePracticesTailwind()` and the Lucide icon pack. Choose `--icon-pack ktbe` or `--icon-pack none` to change icons. Use `--skip-provider` to configure providers yourself. The app retains its title strategy and translation setup.
+- **Shell.** Add `--shell sidebar` or `--shell topnav` to generate an `AppShell` with its own router outlet. [Render it in your root component](#application-shell-setup).
 
-An app with its own translations merges `PRACTICES_TAILWIND_TRANSLATIONS[lang]` (exported by the package) into what its
-loader returns; keys the app translates itself win.
-
-Running `ng add` again changes nothing that is already set up and keeps the destination of the first run.
-
-In a workspace with several applications, pass the application to every schematic with `--project <name>`. Each
-application keeps its own setup and its own record of the copied files (`.practices-ui/<project>.hashdb.json`).
+Rerunning the command reuses the destination and keeps existing setup. In a multi-project workspace, pass `--project <name>` to every schematic. Each app tracks its own copied files in `.practices-ui/<project>.hashdb.json`.
 
 ### Adding components
 
 ```bash
-ng g @nexplore/practices-ui-tailwind:add-component --names button
-ng g @nexplore/practices-ui-tailwind:add-component --names header,footer,side-navigation
+ng g @nexplore/practices-ui-tailwind:add-component --names button,breadcrumb
+ng g @nexplore/practices-ui-tailwind:add-component --names form,form-field,input
 ng g @nexplore/practices-ui-tailwind:add-component --all
 ```
 
-Every selected component is copied with the files it depends on (other components, utilities, templates and
-styles); imports between them become relative paths. The stylesheet of a component (for example
-`lib/button/button.css`) is imported from your global stylesheet, below the existing imports. Missing npm packages the components need are added to the
-`dependencies`. A file that already exists is never overwritten. The copied sources use signal inputs and compile with
-the default `strict` and `strictTemplates` settings of a new Angular app.
+Choose individual names for the components you use. `--all` copies the entire catalog and imports all its global styles. The schematic follows imports, re-exports and external templates, adds missing dependencies and keeps existing files. Each copied global stylesheet appears once. Component-scoped styles stay with their Angular components.
 
-`providePracticesTailwind()` from the package confirms discarding unsaved changes with the browser dialog. Once the
-`popup` component is added, use `providePracticesTailwind()` from the copied `lib/providers` folder instead to get the
-styled confirmation dialog.
+Import copied controls from their local paths. The examples assume a component under `src/app/` and the default destination. Shared configuration, the label pipe, shell components and workflow services come from the package. The [schematics guide](./schematics/README.md) covers the full set of commands.
+
+The default configuration uses browser confirmation for unsaved changes. For a styled dialog, add `--names providers` with `add-component` and import `providePracticesTailwind` from `../practices-ui-tailwind/lib/providers/practices-tailwind.providers`. The schematic includes its popup dependencies.
 
 ### Manual setup
 
 ```bash
-npm install @nexplore/practices-ui-tailwind tailwindcss @tailwindcss/postcss postcss
+npm install @nexplore/practices-ui-tailwind
+npm install --save-dev tailwindcss @tailwindcss/postcss postcss
 ```
 
-`.postcssrc.json`
+Register the plugin in `.postcssrc.json`.
 
 ```json
 { "plugins": { "@tailwindcss/postcss": {} } }
 ```
 
-`src/styles.css`
+For the full set of styles, put this single import in `src/styles.css`. It includes Tailwind, the default theme, all core component styles and the source scan for the installed package.
+
+```css
+@import '@nexplore/practices-ui-tailwind/styles.css';
+```
+
+For a smaller build with copied files, the equivalent setup for a button uses the following imports. Keep the `@source` path relative to the stylesheet. The schematic manages these lines when you add or update components.
 
 ```css
 @import 'tailwindcss';
-@import './practices-ui-tailwind/theme.css'; /* tokens, copied from the package */
+@import '@nexplore/practices-ui-tailwind/sources.css';
+@import './practices-ui-tailwind/theme.css';
 @import './practices-ui-tailwind/base.css';
 @import './practices-ui-tailwind/utilities.css';
-@import './practices-ui-tailwind/lib/button/button.css'; /* one import per copied component stylesheet */
+@import './practices-ui-tailwind/lib/button/button.css';
+@import './practices-ui-tailwind/lib/icons/icons.css';
 @import './practices-ui-tailwind/animations.css';
 @source './practices-ui-tailwind';
 ```
 
-To use the theme and the styles of every component from the package without copying them, import the package's
-complete stylesheet instead of `tailwindcss` (it imports Tailwind CSS itself):
-
-```css
-@import '@nexplore/practices-ui-tailwind/styles.css';
-@source './practices-ui-tailwind';
-```
-
-See [THEMING.md](THEMING.md) for the three-layer design-token system (primitives, semantic tokens, component tokens), dark mode (`.dark` / `data-theme="dark"`), and custom themes via CSS variables.
-
-In the guide, Appearance switches theme, layout and color mode independently. Classic is compact, Nexplore is intermediate and KTBE is spacious. Selecting Sidebar, Top navigation, Workpanes or Touch changes navigation, not the theme. Coarse pointers get larger targets automatically. Storybook’s Touch preset explicitly requests generous spacing with `data-experience="touch"`; Desktop uses the theme defaults.
+See [THEMING.md](THEMING.md) for theme tokens, dark mode and custom themes. In the guide, Appearance controls the theme, layout and color mode independently. Coarse pointers get larger targets automatically.
 
 ### Keeping copied components up to date
 
 ```bash
-ng g @nexplore/practices-ui-tailwind:update-components            # every component that was added before
-ng g @nexplore/practices-ui-tailwind:update-components --names header,footer
-ng g @nexplore/practices-ui-tailwind:update-components --dry-run  # only show what would change
-ng g @nexplore/practices-ui-tailwind:update-components --apply all # replace local changes as well
+ng g @nexplore/practices-ui-tailwind:update-components
+ng g @nexplore/practices-ui-tailwind:update-components --names button,breadcrumb --dry-run
 ```
 
-Files you did not change are updated. Files you changed are kept (`--apply auto`, the default): the schematic prints
-the changes of the library as a diff, so you can merge them by hand. With `--apply all` your changes are replaced, and
-the replaced lines are printed as a diff as well.
+The default `--apply auto` updates unchanged files. For files with local edits, it prints a diff and leaves the edits intact. Use `--apply all` only when you intend to replace those edits with the packaged version.
 
 ## Usage
 
 ### Basic Setup
 
-The examples below import components from `@nexplore/practices-ui-tailwind` for brevity. In an app, import them from the folder they were copied to (e.g. `./practices-ui-tailwind/lib/shell/shell.component`); only `providePracticesTailwind`, `FORM_CONFIG`, `providePuiFormConfig`, `PUIBE_MODAL_CONFIG`, and `SELECTION_CONFIG` come from the package.
-
-Configure the library in your application's bootstrap process:
+Use the providers in `src/app/app.config.ts` with the routes exported by your app.
 
 ```typescript
-// app.config.ts
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
+import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { providePractices } from '@nexplore/practices-ui';
-import { providePracticesTailwind } from './practices-ui-tailwind/lib/providers/practices-tailwind.providers'; // or from the package before `popup` is added
-import { provideTranslateService } from '@ngx-translate/core';
-
-import { APP_ROUTES } from './app.routes';
+import { providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
+import { provideLucideIcons } from '@nexplore/practices-ui-tailwind/icons-lucide';
+import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
     providers: [
-        provideZonelessChangeDetection(),
-        provideRouter(APP_ROUTES),
-        provideTranslateService(),
-        // Configure the core Practices services
-        providePractices({
-            titleServiceConfig: {
-                titleTransformer: (title) => title + ' | My Application',
-                autoSetBreadcrumbTitle: true,
-                localize: true,
-            },
-        }),
-        // Enable the Nexplore Practices Tailwind UI components
-        providePracticesTailwind(),
+        provideRouter(routes),
+        providePracticesTailwind({ forms: { hideInvalidIfUntouched: true } }),
+        provideLucideIcons(),
     ],
 };
 ```
 
-### Application Shell Setup
-
-The library provides a comprehensive shell layout including header, footer, and navigation components:
+The standalone `puiLabel` pipe uses the built-in English labels by default.
 
 ```typescript
-// app.component.ts
-import { Component } from '@angular/core';
-import {
-    PuiShellComponent,
-    PuiHeaderComponent,
-    PuiHeaderDirective,
-    PuiFooterComponent,
-    PuiFooterDirective,
-    PuiStatusHubComponent,
-    // Import other needed components
-} from '@nexplore/practices-ui-tailwind';
-import { PuiGlobalDirtyGuardDirective } from '@nexplore/practices-ng-dirty-guard';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
+import { PuiButtonDirective } from '../practices-ui-tailwind/lib/button/button.directive';
+
+@Component({
+    selector: 'app-save',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PuiButtonDirective, PuiLabelPipe],
+    template: `<button type="button" puiButton>{{ 'Practices.Labels_Save' | puiLabel }}</button>`,
+})
+export class SaveButton {}
+```
+
+For applications using `@ngx-translate/core` 17 or 18, add the following providers after `providePracticesTailwind()`. If the app already configures a translation loader, keep it, merge `PRACTICES_TAILWIND_TRANSLATIONS[lang]` from `/translate` with the app's own messages and add only `provideTranslateLabels()`.
+
+```typescript
+import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
+import { PracticesTailwindTranslateLoader, provideTranslateLabels } from '@nexplore/practices-ui-tailwind/translate';
+
+export const translations = [
+    provideTranslateService({
+        lang: 'en',
+        fallbackLang: 'en',
+        loader: provideTranslateLoader(PracticesTailwindTranslateLoader),
+    }),
+    provideTranslateLabels(),
+];
+```
+
+### Application Shell Setup
+
+Run `ng g @nexplore/practices-ui-tailwind:add-shell --shell sidebar` if you skipped the shell during installation. In `src/app/app.ts`, render the generated shell in place of the root outlet. It builds navigation from the router configuration.
+
+```typescript
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { AppShell } from './app-shell';
 
 @Component({
     selector: 'app-root',
-    standalone: true,
-    imports: [
-        PuiShellComponent,
-        PuiHeaderComponent,
-        PuiHeaderDirective,
-        PuiFooterComponent,
-        PuiFooterDirective,
-        PuiStatusHubComponent,
-        PuiGlobalDirtyGuardDirective,
-        // Add other imports
-    ],
-    template: `
-        <pui-shell [stickyBreadcrumbs]="true">
-            <pui-header puiHeader logoLink="/" logoImage="/assets/logo.svg" logoCaption="My Application">
-                <!-- Header content here -->
-            </pui-header>
-
-            <main>
-                <!-- Add the puiGlobalDirtyGuard directive to protect navigation when forms have unsaved changes -->
-                <router-outlet puiGlobalDirtyGuard></router-outlet>
-            </main>
-
-            <pui-footer puiFooter>
-                <span puiFooterCopyright>© 2025 - My Organization</span>
-                <!-- Footer links -->
-            </pui-footer>
-        </pui-shell>
-
-        <pui-status-hub></pui-status-hub>
-    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [AppShell],
+    template: `<app-shell />`,
 })
-export class AppComponent {
-    // Component logic
-}
+export class App {}
 ```
+
+For the portal layout, import its header, footer, side navigation and in-page search from `@nexplore/practices-ui-tailwind/portal` and add `@import '@nexplore/practices-ui-tailwind/portal.css';` to the global CSS imports.
 
 #### Navigation Protection with Global Dirty Guard
 
-The `puiGlobalDirtyGuard` directive provides built-in protection for forms with unsaved changes. When applied to a router-outlet, it will:
-
-1. Detect forms with unsaved changes (dirty state) in the current route
-2. Prompt users with a confirmation dialog when they attempt to navigate away from a page with unsaved changes
-3. Allow users to either cancel navigation or proceed and discard changes
+Import `PuiGlobalDirtyGuardDirective` from `@nexplore/practices-ng-dirty-guard` into the component that owns the outlet. On each participating Signal Form, enable `enableDirtyFormNavigationGuard` with `puiForm`. When navigation would discard edits, the user can stay on the page or continue.
 
 ```html
-<!-- Apply the directive to your router-outlet -->
-<router-outlet puiGlobalDirtyGuard></router-outlet>
+<router-outlet puiGlobalDirtyGuard />
 ```
 
 ### Form Components
@@ -396,25 +346,24 @@ The `puiGlobalDirtyGuard` directive provides built-in protection for forms with 
 The form controls are native [Signal Forms](https://angular.dev/guide/forms/signals/overview) controls
 (`FormValueControl` / `FormCheckboxControl` of `@angular/forms/signals`). Bind them with the `[formField]` directive;
 the `pui-form-field` around a control reads the state of that field (required marker, validation messages, disabled,
-pending). Import the components you use, there are no bundle modules:
+pending). Copy `button,form,form-field,input` and register `provideHttpClient()` at the root to use this example.
 
 ```typescript
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, submit } from '@angular/forms/signals';
 import { command } from '@nexplore/practices-ng-commands';
-import {
-    PuiButtonDirective,
-    PuiFormDirective,
-    PuiFormFieldComponent,
-    PuiInputDirective,
-    PuiLabelDirective,
-    PuiNoticeDirective,
-} from '@nexplore/practices-ui-tailwind';
 import { firstValueFrom } from 'rxjs';
+import { PuiButtonDirective } from '../practices-ui-tailwind/lib/button/button.directive';
+import { PuiFormDirective } from '../practices-ui-tailwind/lib/form/form.directive';
+import { PuiFormFieldComponent } from '../practices-ui-tailwind/lib/form-field/form-field.component';
+import { PuiLabelDirective } from '../practices-ui-tailwind/lib/form-field/label.directive';
+import { PuiNoticeDirective } from '../practices-ui-tailwind/lib/form-field/notice.directive';
+import { PuiInputDirective } from '../practices-ui-tailwind/lib/input/input.directive';
 
 @Component({
     selector: 'app-example-form',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         FormRoot,
         FormField,
@@ -467,8 +416,8 @@ The form components include:
 
 2. **Form Fields** with `pui-form-field` component
     - Provides consistent field layout and error handling
-    - Supports labels, notices, and validation messaging: an error is shown with its `message`, otherwise with the
-      translation key `Messages.Validation_<Kind>` (e.g. `Messages.Validation_Required`)
+    - Displays the validator's own `message` first. For errors without a message, override the built-in text with
+      `Messages.Validation_<Kind>` (for example, `Messages.Validation_Required`) in your labels or translations.
     - Configure it with `providePracticesTailwind({ forms: { ... } })` or `providePuiFormConfig(...)`, e.g.
       `hideInvalidIfUntouched`
 
@@ -496,7 +445,7 @@ The form components include:
     - Button variants: `variant="primary"`, `variant="secondary"`, `variant="danger"`, `variant="danger-primary"`
     - Button sizes: Standard and `large-round` for round buttons
 
-The controls also work without a form: bind their `value` (or `checked`) model with `[(value)]`.
+For controls that expose models, use `[(value)]` outside forms or `[(checked)]` for the checkbox.
 
 ### Selects
 
@@ -513,13 +462,13 @@ Two select controls, both styled inside a `pui-form-field`:
 
 ```html
 <select puiInput>
-    <option [ngValue]="null"></option>
+    <option value=""></option>
     @for (type of types; track type.value) {
-    <option [ngValue]="type.value">{{ type.label }}</option>
+    <option [value]="type.value">{{ type.label }}</option>
     }
 </select>
 
-<pui-combobox puiInput [items]="foods" bindLabel="name" bindValue="id" [multiple]="true">
+<pui-combobox [items]="foods" bindLabel="name" bindValue="id" [multiple]="true">
     <ng-template puiComboboxOption let-item>{{ item.name }} ({{ item.category }})</ng-template>
 </pui-combobox>
 ```
@@ -545,15 +494,18 @@ on the table (`[(puiSorting)]`, `[(selected)]`, `[(puiColumnSizing)]`, ...). See
 
 ```typescript
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { PUI_TABLE, PuiButtonDirective, TableViewSource } from './practices-ui-tailwind';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { PuiButtonDirective } from '../practices-ui-tailwind/lib/button/button.directive';
+import { PUI_TABLE } from '../practices-ui-tailwind/lib/table';
+
+type Person = { name: string; city: string; created: Date };
 
 @Component({
     selector: 'app-people',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DatePipe, PuiButtonDirective, PUI_TABLE],
     template: `
-        <pui-table [puiTableViewSource]="people" caption="People" puiSelection="multi" [(selected)]="selected">
+        <pui-table [data]="people" caption="People" puiSelection="multi" [(selected)]="selected">
             <pui-table-toolbar><pui-column-visibility-menu /></pui-table-toolbar>
             <pui-selection-column />
             <pui-column name="name" label="Name" size="16rem" sortable resizable />
@@ -567,11 +519,11 @@ import { PUI_TABLE, PuiButtonDirective, TableViewSource } from './practices-ui-t
     `,
 })
 export class PeopleComponent {
-    private readonly _api = inject(PeopleApi);
     readonly selected = signal<readonly Person[]>([]);
-    readonly people = new TableViewSource<Person>({ columns: ['name', 'city', 'created'] }, (params) =>
-        this._api.load(params)
-    );
+    readonly people: Person[] = [
+        { name: 'Alex', city: 'Bern', created: new Date(2026, 0, 8) },
+        { name: 'Sam', city: 'Basel', created: new Date(2026, 1, 17) },
+    ];
 }
 ```
 
@@ -636,13 +588,13 @@ Import the component and use it to wrap `pui-timeline-item` components or any co
 The Status Hub component provides centralized management of application status feedback including loading indicators, error notifications, and success messages. It aggregates multiple concurrent operations and presents their status in a consistent user interface.
 
 ```typescript
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { PuiStatusHubComponent, PuiErrorStatusDirective } from '@nexplore/practices-ui-tailwind';
+import { PuiStatusHubComponent, PuiErrorStatusDirective } from '@nexplore/practices-ui-tailwind/status';
 
 @Component({
     selector: 'app-root',
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RouterOutlet, PuiStatusHubComponent, PuiErrorStatusDirective],
     template: `
         <router-outlet></router-outlet>
@@ -731,80 +683,37 @@ You can provide a custom template for error messages using the `puiIfErrorStatus
 
 #### Working with the Status Hub Service
 
-The Status Hub integrates seamlessly with commands, queries, and list view sources from the Practices libraries. You should not use the StatusHubService's register method directly - instead, use the higher-level abstractions:
+The status hub observes commands, queries and list view sources. For example, a save command can report progress and failures without registering the operation by hand. Configure `provideHttpClient()` at the application root for the HTTP examples.
 
 ```typescript
-import { Component, inject, input, signal } from '@angular/core';
-import { form, submit } from '@angular/forms/signals';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { form, FormField, submit } from '@angular/forms/signals';
 import { command } from '@nexplore/practices-ng-commands';
 import { firstValueFrom } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
-import { tableViewSource } from '@nexplore/practices-ng-list-view-source';
-import { formGroup } from '@nexplore/practices-ng-forms';
+import { PuiButtonDirective } from '../practices-ui-tailwind/lib/button/button.directive';
 
 @Component({
-    // ...
+    selector: 'app-profile',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [FormField, PuiButtonDirective],
+    template: `
+        <label>Name <input [formField]="profile.name" /></label>
+        <button type="button" puiButton [clickCommand]="save">Save</button>
+    `,
 })
-export class MyComponent {
-    private readonly _httpClient = inject(HttpClient);
-
-    // Command patterns that work automatically with Status Hub:
-
-    // 1. Action command - already configured with appropriate status defaults
-    protected readonly saveCommand = command.action(() => this._httpClient.post('/api/data', {/* your data */}));
-
-    // 2. Signal-triggered query - for data that depends on an input
-    public readonly idSignal = input.required<string>({ alias: 'id' });
-    protected readonly itemQuery = command.query.withSignalTrigger(this.idSignal, (id) =>
-        this._httpClient.get(`/api/items/${id}`)
-    );
-
-    // 3. Delete command - automatically uses action-delete status category
-    protected readonly deleteCommand = command.actionDelete((id: string) =>
-        this._httpClient.delete(`/api/items/${id}`)
-    );
-
-    // 4. Form submission - submit() of Signal Forms marks all fields as touched and only runs while the form is valid
-    protected readonly userForm = form(signal({ name: '', email: '' }));
-    protected readonly submitFormCommand = command.action(() =>
-        submit(this.userForm, async () => {
-            await firstValueFrom(this._httpClient.post('/api/users', this.userForm().value()));
-            return undefined;
+export class ProfileComponent {
+    private readonly http = inject(HttpClient);
+    readonly profile = form(signal({ name: '' }));
+    readonly save = command.action(() =>
+        submit(this.profile, async () => {
+            await firstValueFrom(this.http.post('/api/profile', this.profile().value()));
         })
     );
-
-    // 5. Data tables - status handling already configured
-    protected readonly filterForm = formGroup.withBuilder(({ control }) => ({
-        searchTerm: control<string | null>(null),
-    }));
-    protected readonly usersTableSource = tableViewSource.withFilterForm({
-        filterForm: this.filterForm,
-        loadFn: (params) => this._httpClient.get('/api/users', { params }),
-        columns: {
-            name: { columnLabelKey: 'user.name', sortable: true },
-            email: { columnLabelKey: 'user.email', sortable: true },
-        },
-    });
-
-    // You can customize status options when needed (but defaults are usually sufficient)
-    protected readonly customizedCommand = command.action(
-        () => this._httpClient.post('/api/important-data', {/* data */}),
-        {
-            status: {
-                progressMessage: 'Processing critical data...',
-                blocking: true, // Show a blocking overlay during execution
-            },
-        }
-    );
-
-    // Usage in templates:
-    // <button puiButton [clickCommand]="saveCommand">Save</button>
-    // <ng-container *puiAwaitQuery="itemQuery; let item">{{ item.name }}</ng-container>
-    // <pui-table [tableViewSource]="usersTableSource">...</pui-table>
 }
 ```
 
-This approach ensures that status information is properly tracked and displayed in the Status Hub automatically.
+Use `command.query.withSignalTrigger` for loading a record when its ID changes. For a server-paged table, pass a `TableViewSource` to `[puiTableViewSource]`. Both report their operations through the same status hub.
 
 ### Dialogs and Popups
 
@@ -838,35 +747,29 @@ dialogRef.closed.subscribe((result) => {
 </pui-modal>
 ```
 
-For more examples, see the [Popup stories](./src/lib/popup/popups.stories.ts) and [sample implementation](../samples-tailwind/src/app/practices-ui-tailwind-samples/popups/modal.component.ts).
+For more examples, see the [Popup stories](./src/lib/popup/popups.stories.ts).
 
 #### Action Dialogs
 
-Pre-configured dialogs for common actions like confirmations:
+Copy `popup` with `add-component`. A confirmation runs its action only when the user confirms. Cancelling returns `false`. A rejected action leaves the dialog open for another attempt.
 
 ```typescript
-import { Component, inject } from '@angular/core';
-import { PuiActionDialogService, PUIBE_DIALOG_PRESETS } from '@nexplore/practices-ui-tailwind';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { PuiActionDialogService } from '../practices-ui-tailwind/lib/popup/action-dialog.service';
+import { PUI_DIALOG_PRESETS } from '../practices-ui-tailwind/lib/popup/action-dialog.types';
 
 @Component({
-    // ...
+    selector: 'app-delete',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<button type="button" (click)="confirmDeletion()" [disabled]="deleted()">Delete</button>`,
 })
-export class ExampleComponent {
-    private readonly _actionDialog = inject(PuiActionDialogService);
+export class DeleteComponent {
+    private readonly dialog = inject(PuiActionDialogService);
+    readonly deleted = signal(false);
 
-    // Using showAsync with predefined presets
     async confirmDeletion() {
-        const result = await this._actionDialog.showAsync(PUIBE_DIALOG_PRESETS.confirmDelete(() => this.deleteItem()));
-    }
-
-    // Using createShowCommand for template binding
-    protected readonly deleteCommand = this._actionDialog.createShowCommand(
-        PUIBE_DIALOG_PRESETS.confirmDelete((item) => this.deleteItem(item.id))
-    );
-
-    private deleteItem(id?: string) {
-        // Implementation
-        return Promise.resolve(true);
+        const result = await this.dialog.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => Promise.resolve(true)));
+        if (result) this.deleted.set(true);
     }
 }
 ```
@@ -879,19 +782,25 @@ The **Side Overlay Panel** is a reusable, service-driven slide-in panel componen
 
 #### Basic Usage
 
-Using Angular's `inject()` function:
+Inject the service in a component and pass the panel content when opening it.
 
 ```ts
-import { inject } from '@angular/core';
-import { PuiSideOverlayPanelService } from './side-overlay-panel.service';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { PuiSideOverlayPanelService } from '../practices-ui-tailwind/lib/side-overlay-panel/side-overlay-panel.service';
 import { SettingsComponent } from './settings.component';
 
-const sideOverlay = inject(PuiSideOverlayPanelService);
+@Component({
+    selector: 'app-settings-panel',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<button type="button" (click)="show()">Settings</button>`,
+})
+export class SettingsPanel {
+    private readonly sideOverlay = inject(PuiSideOverlayPanelService);
 
-sideOverlay.open({
-    titleKey: 'settings.title',
-    content: SettingsComponent,
-});
+    show() {
+        this.sideOverlay.open({ titleKey: 'settings.title', content: SettingsComponent });
+    }
+}
 ```
 
 ### Additional Features
@@ -950,30 +859,36 @@ Button with drop-down menu:
 Flyouts are context-sensitive panels that appear next to an element:
 
 ```typescript
-import { Component, ElementRef, inject, ViewChild } from '@angular/core';
-import { PuiFlyoutService } from '@nexplore/practices-ui-tailwind';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { PuiFlyoutService } from '../practices-ui-tailwind/lib/popup/flyout.service';
+import { FlyoutContentComponent } from './flyout-content.component';
 
-@Component({...})
+@Component({
+    selector: 'app-flyout-example',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<button type="button" #flyoutButton (click)="openFlyout()">Details</button>`,
+})
 export class ExampleComponent {
-  private readonly _flyoutService = inject(PuiFlyoutService);
+    private readonly _flyoutService = inject(PuiFlyoutService);
 
-  @ViewChild('flyoutButton', { read: ElementRef, static: true })
-  flyoutButtonRef: ElementRef<HTMLElement>;
+    readonly flyoutButtonRef = viewChild.required<ElementRef<HTMLElement>>('flyoutButton');
 
-  openFlyout(): void {
-    this._flyoutService.open(
-      FlyoutContentComponent,
-      {
-        data: { parameter: 'value' },
-        showArrowTips: true, // Arrow pointing to button
-        preferredPosition: {
-          originX: 'start', originY: 'bottom',
-          overlayX: 'start', overlayY: 'top'
-        }
-      },
-      this.flyoutButtonRef.nativeElement
-    );
-  }
+    openFlyout(): void {
+        this._flyoutService.open(
+            FlyoutContentComponent,
+            {
+                data: { parameter: 'value' },
+                showArrowTips: true, // Arrow pointing to button
+                preferredPosition: {
+                    originX: 'start',
+                    originY: 'bottom',
+                    overlayX: 'start',
+                    overlayY: 'top',
+                },
+            },
+            this.flyoutButtonRef().nativeElement
+        );
+    }
 }
 ```
 
