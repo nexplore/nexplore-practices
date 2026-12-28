@@ -1,6 +1,6 @@
 import { JsonObject } from '@angular-devkit/core';
 import { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
-import { getExtractionLayoutConfig } from '../_utils/config';
+import { LIB_PKG_NAME } from '../_utils/config';
 import { contentHash, isSameContent, readHashDb, writeHashDb } from '../_utils/hash-db';
 import { ImportResolutionContext, mapOriginalToNew, resolveAndRewriteImport } from '../_utils/import-resolver';
 import {
@@ -27,8 +27,6 @@ type AddComponentOptions = JsonObject & {
     moduleExports?: string;
     rewriteImports: boolean;
 };
-
-const LIB_PKG_NAME = '@nexplore/practices-ui-tailwind';
 
 export function addComponent(options: AddComponentOptions): Rule {
     return (tree: Tree, context: SchematicContext) => {
@@ -88,7 +86,6 @@ export function addComponent(options: AddComponentOptions): Rule {
         }
 
         // Import resolution context
-        getExtractionLayoutConfig(); // currently returns constants; retained for future extension
         const ctxResolve: ImportResolutionContext = {
             libRoot,
             destRoot: effectiveDest,
@@ -158,7 +155,7 @@ export function addComponent(options: AddComponentOptions): Rule {
         const stylesheets = globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
             mapOriginalToNew(rel, ctxResolve)
         );
-        const importedStyles = addStylesheetImports(tree, globalStylesAbs, stylesheets);
+        const importedStyles = addStylesheetImports(tree, globalStylesAbs, stylesheets, effectiveDest);
         if (importedStyles.length) {
             context.logger.info(`[add-component] Imported ${importedStyles.join(', ')} in ${globalStylesAbs}`);
         } else if (stylesheets.length && !globalStylesAbs?.endsWith('.css')) {

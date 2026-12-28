@@ -1,12 +1,11 @@
 import { SchematicContext, Tree } from '@angular-devkit/schematics';
 import { NodePackageInstallTask } from '@angular-devkit/schematics/tasks';
 import * as path from 'path';
+import { LIB_PKG_NAME } from './config';
 import { readHashDb, writeHashDb } from './hash-db';
 import { readPackagedFile } from './plan';
 import { Application, readWorkspace } from './project';
 import { findGlobalStylesEntry, mergeStylesheet } from './styles-entry';
-
-export const LIB_PKG_NAME = '@nexplore/practices-ui-tailwind';
 
 /** Packages Tailwind CSS 4 needs in an Angular application (https://tailwindcss.com/docs/installation/framework-guides/angular). */
 export const TAILWIND_DEV_DEPENDENCIES: Record<string, string> = {
@@ -153,7 +152,11 @@ function tailwindStylePaths(
     };
     const dest = withLeadingSlash(toPosix(destRoot));
     return {
-        imports: ['tailwindcss', ...[theme, ...SHARED_STYLESHEETS].map((file) => relativeTo(`${dest}/${file}`))],
+        imports: [
+            'tailwindcss',
+            LIB_PKG_NAME + '/sources.css',
+            ...[theme, ...SHARED_STYLESHEETS].map((file) => relativeTo(`${dest}/${file}`)),
+        ],
         sources: [relativeTo(dest)],
     };
 }

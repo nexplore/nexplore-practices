@@ -18,7 +18,9 @@ ng g @nexplore/practices-ui-tailwind:add-component --names button,breadcrumb
 
 ## Copy components
 
-`add-component` follows imports, re-exports, templates and stylesheets in the packaged snapshot. The CLI imports each copied stylesheet in the global CSS file. The `@source` path is relative to that file, so a standard `src/styles.css` contains `@source './practices-ui-tailwind';`. Keep the imports above the source directive.
+`add-component` follows imports, directory re-exports, templates and stylesheets in the packaged snapshot. The CLI imports each copied stylesheet in the global CSS file. When you copy a shell part, its local CSS takes the place of the corresponding packaged styles.
+
+`ng add` imports `@nexplore/practices-ui-tailwind/sources.css` to scan the installed Angular templates and registers the copied source directory relative to the global stylesheet. For a standard `src/styles.css`, keep `@source './practices-ui-tailwind';` below the imports.
 
 Import the copied standalone declarations from their local files. For the default destination, a component in `src/app` can use the button like this.
 
