@@ -3,11 +3,11 @@
     [hideDoubleDividerLine]="!content() || isContentEmpty()"
 >
     @if (title()) {
-        <span puiModalTitle class="flex items-center justify-center">
-            <h1 class="h4 mb-0 ml-1">
+        <h1 puiModalTitle [id]="dialogRef.id + '-title'" class="flex items-center justify-center">
+            <span class="h4 mb-0 ml-1">
                 <pui-dialog-template-content [content]="title()" [contentInputs]="contentInputs() ?? data" />
-            </h1>
-        </span>
+            </span>
+        </h1>
     }
     @if (subtitle()) {
         <div class="mt-1" puiModalSubtitle>
@@ -15,7 +15,12 @@
         </div>
     }
     @if (content()) {
-        <div puiModalContent puiHideIfEmptyText (emptyTextChange)="isContentEmpty.set($event)">
+        <div
+            [id]="dialogRef.id + '-prompt'"
+            puiModalContent
+            puiHideIfEmptyText
+            (emptyTextChange)="isContentEmpty.set($event)"
+        >
             <pui-dialog-template-content [content]="content()" [contentInputs]="contentInputs() ?? data" />
         </div>
     }
