@@ -1,6 +1,7 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from '@jest/globals';
-import { PUI_DEFAULT_LABELS, PUI_LABELS, PUI_LOCALE } from '@nexplore/practices-ui-tailwind';
+import { PUI_DEFAULT_LABELS, PUI_LABELS, PUI_LOCALE, PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
 import { provideTranslateLoader, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { PRACTICES_TAILWIND_TRANSLATIONS, PracticesTailwindTranslateLoader, provideTranslateLabels } from './index';
@@ -42,5 +43,36 @@ describe('@nexplore/practices-ui-tailwind/translate', () => {
 
         // Untranslated key falls back cleanly to PUI_DEFAULT_LABELS or the raw key
         expect(labels()('Custom.UntranslatedKey')).toBe('Custom.UntranslatedKey');
+    });
+
+    it('refreshes a constant pipe input and follows the fallback until a language is selected', async () => {
+        @Component({
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [PuiLabelPipe],
+            template: `{{ 'Practices.Labels_Save' | puiLabel }}`,
+        })
+        class HostComponent {}
+        TestBed.configureTestingModule({
+            providers: [
+                provideTranslateService({ loader: provideTranslateLoader(PracticesTailwindTranslateLoader) }),
+                provideTranslateLabels(),
+            ],
+        });
+        const translate = TestBed.inject(TranslateService);
+        const locale = TestBed.inject(PUI_LOCALE);
+        const fixture = TestBed.createComponent(HostComponent);
+        await fixture.whenStable();
+        expect(locale()).toBe('en-US');
+        expect(fixture.nativeElement.textContent).toBe('Save');
+
+        void translate.setFallbackLang('de');
+        await fixture.whenStable();
+        expect(locale()).toBe('de');
+        expect(fixture.nativeElement.textContent).toBe('Speichern');
+
+        void translate.use('en');
+        await fixture.whenStable();
+        expect(locale()).toBe('en');
+        expect(fixture.nativeElement.textContent).toBe('Save');
     });
 });

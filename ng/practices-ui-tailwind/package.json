@@ -24,7 +24,7 @@
         "@nexplore/practices-ng-forms": "0.0.0-VERSION",
         "@nexplore/practices-ng-status": "0.0.0-VERSION",
         "@nexplore/practices-ui": "0.0.0-VERSION",
-        "@ngx-translate/core": ">=17.0.0 <18.0.0",
+        "@ngx-translate/core": ">=17.0.0 <19.0.0",
         "rxjs": ">=7.0.0 <8.0.0",
         "tailwindcss": ">=4 <5"
     },
