@@ -14,6 +14,12 @@ test('the package handed to the application linker contains a partially compiled
     assert.ok(existsSync(new URL(pkg.exports['.'].types, root)));
 });
 
+test('strict consumers can reset a nullable signal declared by the package', () => {
+    const declarations = readFileSync(new URL(pkg.exports['.'].types, root), 'utf8');
+    const drawer = declarations.split('\n').find((line) => line.includes('readonly drawer:'));
+    assert.match(drawer, /WritableSignal<string \| null>/);
+});
+
 test('consumers can resolve the global, theme and per-component CSS imports', () => {
     for (const file of ['styles.css', 'theme-ktbe.css', 'shells.css', 'lib/button/button.css']) {
         assert.ok(existsSync(fromPackage.resolve(`${pkg.name}/${file}`)), file);
