@@ -23,7 +23,10 @@ async function main() {
     const root = path.resolve(__dirname, '..', '..');
     const libSrc = path.join(root, 'src', 'lib');
 
-    const componentDirs = (await fg(['*/'], { cwd: libSrc, onlyDirectories: true })).map((d) => d.replace(/\/$/, ''));
+    // The schematics copy files in manifest order. Directory reads may finish in any order.
+    const componentDirs = (await fg(['*/'], { cwd: libSrc, onlyDirectories: true }))
+        .map((d) => d.replace(/\/$/, ''))
+        .sort();
 
     const project = new Project({ tsConfigFilePath: path.join(root, 'tsconfig.lib.json') });
     const dryRun = process.argv.includes('--dry-run');
@@ -39,7 +42,7 @@ async function main() {
             cwd: absDir,
             ignore: snapshotExcludes,
         });
-        const files = filePaths.map((f) => path.join('src/lib', dir, f).replace(/\\/g, '/'));
+        const files = filePaths.map((f) => path.join('src/lib', dir, f).replace(/\\/g, '/')).sort();
 
         const deps = new Set<string>();
         const externalDeps = new Set<string>();
@@ -80,7 +83,7 @@ async function main() {
 
     const groups: Record<string, string[]> = {};
     const moduleFiles = await fg(['**/*.module.ts'], { cwd: libSrc });
-    for (const mf of moduleFiles) {
+    for (const mf of moduleFiles.sort()) {
         const abs = path.join(libSrc, mf);
         const sf = project.addSourceFileAtPathIfExists(abs);
         if (!sf) continue;
@@ -117,7 +120,7 @@ async function main() {
     }
 
     const externalDependencyVersions: Record<string, string> = {};
-    for (const dep of allExternalDeps) {
+    for (const dep of Array.from(allExternalDeps).sort()) {
         // just add ?, as we will add the version at runtime
         externalDependencyVersions[dep] = '?';
     }
