@@ -1,6 +1,7 @@
 import { Tree } from '@angular-devkit/schematics';
 import * as fs from 'fs';
 import * as path from 'path';
+import { preProcessFile } from 'typescript';
 import { ImportResolutionContext, resolveAndRewriteImport } from './import-resolver';
 import { isExcluded } from './whitelist';
 
@@ -24,6 +25,19 @@ export function readPackagedFile(tree: Tree, originalRel: string): Buffer | null
 
 function stripComments(source: string): string {
     return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
+}
+
+/** Scan real module specifiers, including re-exports. Offsets refer to the original source, so edit from the end. */
+export function rewriteModuleSpecifiers(source: string, resolve: (specifier: string) => string | null): string {
+    const { importedFiles } = preProcessFile(source);
+    for (const { fileName, pos, end } of importedFiles.reverse()) {
+        const replacement = resolve(fileName);
+        if (replacement && replacement !== fileName) {
+            // TypeScript starts the reference at its opening quote, with the length of the module name.
+            source = source.slice(0, pos + 1) + replacement + source.slice(end + 1);
+        }
+    }
+    return source;
 }
 
 /** Relative resources (`templateUrl`, `styleUrl`, `styleUrls`) referenced by an Angular component source. */
@@ -63,16 +77,12 @@ export function expandPlan(
 
         const buf = readOriginal(rel);
         if (!buf) continue;
-        // Commented out imports must not pull in (non existing) files
-        const content = stripComments(buf.toString('utf8'));
-
-        const importRe = /import\s+(?:[^'";]+?from\s+)?['"]([^'";]+)['"];?/g;
-        let match: RegExpExecArray | null;
-        while ((match = importRe.exec(content))) {
-            resolveAndRewriteImport(rel, '', match[1], ctx, pkgName);
+        const content = buf.toString('utf8');
+        for (const { fileName } of preProcessFile(content).importedFiles) {
+            resolveAndRewriteImport(rel, '', fileName, ctx, pkgName);
         }
 
-        for (const ref of findResourceReferences(content)) {
+        for (const ref of findResourceReferences(stripComments(content))) {
             const target = path.posix.normalize(path.posix.join(path.posix.dirname(rel), ref));
             if (!isExcluded(target)) planned.add(target);
         }

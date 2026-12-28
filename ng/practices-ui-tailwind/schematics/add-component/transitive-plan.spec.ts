@@ -93,6 +93,30 @@ describe('add-component planning', () => {
         expect(messages.filter((m) => m.includes('Missing planned file'))).toEqual([]);
     });
 
+    it('follows re-exports and points shared tokens to the package on add and update', async () => {
+        const host = seed();
+        const original = '/schematics/add-component/files/src/lib/card/card.component.ts';
+        const target = '/src/app/ui/lib/card/card.component.ts';
+        const content = [
+            "export { SELECTION_CONFIG, type SelectionConfig } from '../selection/selection.config';",
+            "export * from '../util/helper';",
+            "// export * from '../selection/selection.config';",
+            'export const example = "export * from \'../selection/selection.config\'";',
+        ].join('\n');
+        host.overwrite(original, content);
+        let tree = await runner.runSchematic('add-component', { names: 'card', dest: 'src/app/ui' }, host);
+        expect(tree.exists('/src/app/ui/lib/selection/selection.config.ts')).toBe(false);
+        expect(tree.exists('/src/app/ui/lib/util/helper.ts')).toBe(true);
+        expect(tree.readText(target)).toBe(
+            content.replace('../selection/selection.config', '@nexplore/practices-ui-tailwind')
+        );
+        tree.overwrite(original, content.replace('SELECTION_CONFIG, ', ''));
+        tree = await runner.runSchematic('update-components', { names: 'card' }, tree);
+        expect(tree.readText(target)).toContain(
+            "export { type SelectionConfig } from '@nexplore/practices-ui-tailwind'"
+        );
+    });
+
     it('never copies stories, specs and test fixtures, even if an old manifest lists them', async () => {
         const tree = await runner.runSchematic(
             'add-component',
