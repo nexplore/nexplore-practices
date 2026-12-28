@@ -3,17 +3,16 @@ import { PuiScriptedChatModel } from '@nexplore/practices-ui-tailwind/chat-testi
 
 export const prompts = ['List inventory', 'Review publication', 'Pin Notebook here'] as const;
 
+function actionSummary(name: string, failed: boolean) {
+    if (name === 'pin_product') return failed ? 'I didn’t pin this product.' : 'Pinned above this conversation.';
+    if (failed) return 'The request didn’t finish. You can try another action.';
+    return name === 'inventory_publish' ? 'Changes stay in this demo.' : 'Use the search box to narrow the list.';
+}
+
 function* step(request: PuiChatRequest, index: number): Iterable<PuiChatEvent> {
     const last = request.messages[request.messages.length - 1];
     if (last?.role === 'tool') {
-        const result = last.isError
-            ? 'The request didn’t finish. You can try another action.'
-            : last.name === 'pin_product'
-              ? 'Pinned above this conversation.'
-              : last.name === 'inventory_publish'
-                ? 'Changes stay in this demo.'
-                : 'Use the search box to narrow the list.';
-        yield { type: 'text', text: result };
+        yield { type: 'text', text: actionSummary(last.name, last.isError) };
         return;
     }
     const prompt =

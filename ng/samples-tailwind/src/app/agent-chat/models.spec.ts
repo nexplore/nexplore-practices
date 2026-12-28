@@ -262,3 +262,27 @@ it('maps the three scripted examples to the available tools and never calls a mi
     }
     expect(await collect(model.stream({ ...request(), tools: [] }))).toMatchObject([{ type: 'text' }]);
 });
+
+it('explains a declined pin without suggesting a retry or trusting text from the tool', async () => {
+    const model = scriptedInventory();
+    const reply = (isError: boolean, text: string) =>
+        collect(
+            model.stream({
+                ...request(),
+                messages: [
+                    {
+                        role: 'tool',
+                        name: 'pin_product',
+                        callId: 'pin-1',
+                        trust: 'untrusted-data',
+                        truncated: false,
+                        isError,
+                        text,
+                    },
+                ],
+            })
+        );
+    expect(await reply(true, 'Declined')).toEqual([{ type: 'text', text: 'I didn’t pin this product.' }]);
+    expect(await reply(true, 'Pinned')).toEqual(await reply(true, 'Declined'));
+    expect(await reply(false, 'Declined')).toEqual([{ type: 'text', text: 'Pinned above this conversation.' }]);
+});

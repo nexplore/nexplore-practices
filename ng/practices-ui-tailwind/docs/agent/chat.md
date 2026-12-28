@@ -79,7 +79,9 @@ Use a `signal<PuiChatLayout>` for `mode` and a numeric signal for the preferred 
 
 The workspace exposes `canPin()` and `displayMode()`. When 45% of the available area is narrower than 22 rem, a requested sidebar floats temporarily. A wider container restores the preferred width without remounting the chat.
 
-The sample offers pinning from 64 rem and a flyout from 48 rem. Smaller screens use a full page with a back link. Only the pin, minimized state and preferred width go to browser storage. **Escape** in the sidebar returns focus to the page. In a flyout it minimizes chat. A nested editor or dialog handles Escape first.
+The sample offers pinning from 64 rem and a flyout from 48 rem. Smaller screens open chat at full size. Only the pin, minimized state and preferred width go to browser storage. **Escape** in the sidebar returns focus to the page. In a flyout it minimizes chat. A nested editor or dialog handles Escape first.
+
+**Full page** uses `?chat=full` on the current route. The workspace hides the page while keeping its router outlet mounted, so unsaved fields stay intact. **Back to page**, Escape and browser Back return to the same work. Use `/agent-chat` for a standalone conversation.
 
 For a custom shell use `[puiChatLayout]` and its `sizes()` and `resize()` with the pane group. Use `--pui-chat-height` and `--pui-chat-top` for a persistent header, and `--pui-chat-clearance` to keep the flyout clear of page controls. See the _Floating and Pinned_ story for the default workspace and _Custom Sidebar_ for a layout built directly with the directive.
 

@@ -1,10 +1,21 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, forwardRef, inject, signal } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    forwardRef,
+    inject,
+    Injector,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { PuiScriptedChatModel } from '@nexplore/practices-ui-tailwind/chat-testing';
 import { Meta, StoryObj } from '@storybook/angular';
 import { PuiActionRegistry } from '../actions/registry';
 import { PuiAgentActivity, PuiAgentActivityComponent } from '../actions/activity';
 import { PuiButtonDirective } from '../button/button.directive';
+import { PuiIconComponent } from '../icons/icon.component';
 import { PuiPaneGroupComponent, PuiPaneHandleComponent, PuiPaneComponent } from '../panes/panes';
 import { PuiSheetComponent } from '../sheet/sheet';
 import { PuiChatController } from './controller';
@@ -26,7 +37,7 @@ import {
 import { PuiChatComposerDirective, PuiChatPromptInputComponent, PuiChatStopDirective } from './prompt';
 import { puiChatActions } from './sources';
 import { PuiChatViewportComponent, PuiChatViewportDirective } from './viewport';
-import { PuiChatLayout, PuiChatLayoutDirective, PuiChatWorkspaceComponent } from './workspace';
+import { PuiChatLayoutDirective, PuiChatPlacement, PuiChatWorkspaceComponent } from './workspace';
 
 export default { title: 'PUI/Chat/Conversation' } satisfies Meta;
 
@@ -282,98 +293,142 @@ export const MinimizeAndResume: StoryObj = {
     imports: [
         FormField,
         PuiButtonDirective,
+        PuiIconComponent,
         PuiChatWorkspaceComponent,
         PuiChatMessageComponent,
         PuiChatPromptInputComponent,
         PuiChatViewportComponent,
     ],
     template: `
+        @let fullPage = view() === 'page';
+        @let minimized = view() === 'minimized';
         <pui-chat-workspace
             #workspace
-            [mode]="mode()"
+            [mode]="view() ?? placement()"
             [(sidebarWidth)]="width"
             style="--pui-chat-height:min(36rem, 70dvh)"
         >
-            <main class="gap-action-gap p-action-gap grid max-w-xl content-start">
-                <h2 class="text-xl font-semibold m-0">Order notes</h2>
+            <main [hidden]="fullPage" class="gap-action-gap p-action-gap grid max-w-xl content-start">
+                <div class="gap-stack-gap flex min-h-12 flex-wrap items-center justify-between">
+                    <h2 class="text-xl font-semibold m-0">Order notes</h2>
+                    @if (minimized) {
+                        <button type="button" puiButton size="small" aria-controls="workspace-chat" (click)="resume()">
+                            Open chat
+                        </button>
+                    }
+                </div>
                 <label class="gap-stack-gap grid">
                     Note for the warehouse
                     <textarea
+                        #noteBox
                         [formField]="note"
                         rows="4"
                         class="p-action-gap border-border rounded-surface-md border"
                     ></textarea>
                 </label>
-                <div>
-                    <button
-                        type="button"
-                        puiButton
-                        aria-controls="workspace-chat"
-                        [attr.aria-expanded]="mode() !== 'minimized'"
-                        (click)="mode.set(mode() === 'minimized' ? 'flyout' : 'minimized')"
-                    >
-                        {{ mode() === 'minimized' ? 'Open chat' : 'Minimize chat' }}
-                    </button>
-                </div>
             </main>
-            <aside
+            <section
                 slot="chat"
+                [attr.role]="fullPage ? 'main' : 'complementary'"
                 [attr.data-side]="side()"
-                [hidden]="mode() === 'minimized'"
+                [hidden]="minimized"
                 aria-label="Stock chat"
                 id="workspace-chat"
             >
                 <div class="gap-stack-gap p-action-gap flex h-full min-h-0 flex-col">
-                    <header class="gap-stack-gap flex flex-wrap items-center">
+                    <header class="border-border flex flex-wrap items-center gap-1 border-b pb-2">
                         <strong class="me-auto">Stock chat</strong>
-                        @if (workspace.canPin()) {
+                        @if (!fullPage && workspace.canPin()) {
                             <button
                                 type="button"
                                 puiButton
                                 size="small"
-                                (click)="mode.set(mode() === 'sidebar' ? 'flyout' : 'sidebar')"
+                                class="bg-muted border-0 px-3 shadow-none"
+                                (click)="placement.set(placement() === 'sidebar' ? 'flyout' : 'sidebar')"
                             >
-                                {{ mode() === 'sidebar' ? 'Float chat' : 'Pin to side' }}
+                                {{ placement() === 'sidebar' ? 'Float chat' : 'Pin to side' }}
                             </button>
-                            @if (mode() === 'flyout') {
-                                <button
-                                    type="button"
-                                    puiButton
-                                    size="small"
-                                    (click)="side.set(side() === 'start' ? 'end' : 'start')"
-                                >
-                                    Move
-                                </button>
-                            }
                         }
-                        <button type="button" puiButton size="small" (click)="mode.set('minimized')">Minimize</button>
+                        @if (workspace.displayMode() === 'flyout') {
+                            @let moveLeft = side() === 'end';
+                            <button
+                                type="button"
+                                puiButton
+                                size="small-round"
+                                class="hidden border-0 shadow-none sm:inline-flex"
+                                [attr.aria-label]="moveLeft ? 'Move chat left' : 'Move chat right'"
+                                [title]="moveLeft ? 'Move chat left' : 'Move chat right'"
+                                (click)="side.set(moveLeft ? 'start' : 'end')"
+                            >
+                                <pui-icon [name]="moveLeft ? 'arrow-left' : 'arrow-right'" size="s" />
+                            </button>
+                        }
+                        <button
+                            type="button"
+                            puiButton
+                            [size]="fullPage ? 'small' : 'small-round'"
+                            class="border-0 shadow-none"
+                            [attr.aria-label]="fullPage ? 'Back to order' : 'Full page'"
+                            [title]="fullPage ? 'Back to order' : 'Full page'"
+                            (click)="view.set(fullPage ? undefined : 'page')"
+                        >
+                            @if (fullPage) {
+                                <pui-icon name="arrow-left" size="s" />Back to order
+                            } @else {
+                                <pui-icon name="expand" size="s" />
+                            }
+                        </button>
+                        @if (!fullPage) {
+                            <button
+                                type="button"
+                                puiButton
+                                size="small-round"
+                                class="border-0 shadow-none"
+                                aria-label="Minimize chat"
+                                title="Minimize chat"
+                                (click)="view.set('minimized'); noteBox.focus()"
+                            >
+                                <pui-icon name="minus" size="s" />
+                            </button>
+                        }
                     </header>
                     <pui-chat-viewport class="flex-1">
                         @for (message of chat.messages(); track message.id) {
                             <pui-chat-message [chat]="chat" [message]="message" />
                         } @empty {
-                            <p>Ask about stock while you edit your note.</p>
-                            @if (workspace.displayMode() === 'sidebar') {
+                            @if (fullPage) {
+                                <p>Return to the order to continue editing your note.</p>
+                            } @else if (workspace.displayMode() === 'sidebar') {
                                 <p>Drag the divider or use the arrow keys to resize chat.</p>
                             } @else if (workspace.canPin()) {
                                 <p>Pin chat to keep both areas in view.</p>
+                            } @else {
+                                <p>Ask about stock while you edit your note.</p>
                             }
                         }
                     </pui-chat-viewport>
                     <pui-chat-prompt-input [chat]="chat" placeholder="How many pens are left?" />
                 </div>
-            </aside>
+            </section>
         </pui-chat-workspace>
     `,
 })
 class WorkspaceExample {
-    readonly mode = signal<PuiChatLayout>('flyout');
+    private readonly injector = inject(Injector);
+    private readonly composer = viewChild.required(PuiChatPromptInputComponent);
+    readonly placement = signal<PuiChatPlacement>('flyout');
+    readonly view = signal<'page' | 'minimized' | undefined>(undefined);
     readonly side = signal<'start' | 'end'>('end');
     readonly note = form(signal(''));
     readonly width = signal(28);
     readonly chat = new PuiChatController({
         model: new PuiScriptedChatModel(() => [{ type: 'text', text: 'We have 12 pens and 5 notebooks in stock.' }]),
     });
+
+    resume() {
+        this.view.set(undefined);
+        afterNextRender(() => this.composer().focus(), { injector: this.injector });
+    }
 }
 
 export const FloatingAndPinned: StoryObj = {

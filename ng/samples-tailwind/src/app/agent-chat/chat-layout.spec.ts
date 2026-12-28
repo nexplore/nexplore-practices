@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, DestroyRef } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { beforeEach, expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { MediaMatcher } from '@angular/cdk/layout';
-import { provideRouter, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, provideRouter, Router, RouterOutlet } from '@angular/router';
 import { PuiChatController, providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
 import { PuiFakeChatTools, PuiScriptedChatModel } from '@nexplore/practices-ui-tailwind/chat-testing';
+import { filter, firstValueFrom } from 'rxjs';
 import { Related } from '../guide/related';
 import { ChatLayout } from './chat-layout';
 import { ChatLauncher } from './chat-launcher';
@@ -31,6 +34,13 @@ jest.mock('./agent-chat', () => {
 })
 class Shell {}
 
+@Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ChatLauncher],
+    template: '<app-chat-launcher /><input aria-label="Order note" />',
+})
+class OrderPage {}
+
 beforeEach(() => localStorage.removeItem('guide-chat-layout'));
 
 function setup(wide = true) {
@@ -42,9 +52,11 @@ function setup(wide = true) {
             provideRouter([
                 { path: '', pathMatch: 'full', component: ChatLauncher },
                 { path: 'buttons', component: ChatLauncher },
+                { path: 'orders', component: OrderPage },
                 { path: 'portal-shell', component: ChatLauncher },
                 { path: 'agent-chat', children: [] },
             ]),
+            provideLocationMocks(),
             providePracticesTailwind(),
             {
                 provide: MediaMatcher,
@@ -63,6 +75,7 @@ function setup(wide = true) {
         ],
     }).overrideComponent(Related, { set: { imports: [], template: '' } });
     const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
     const layout = TestBed.inject(ChatLayout);
     const resize = (matches: boolean, canFloat = matches) => {
         floating.matches = canFloat;
@@ -72,6 +85,98 @@ function setup(wide = true) {
     };
     return { layout, router, resize };
 }
+
+function nextNavigation(router: Router) {
+    return firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+}
+
+it('keeps unsaved work and the current scroll position when expanding and returning to a pinned chat', async () => {
+    const { layout, router } = setup();
+    const url = '/orders?filter=ink#stock';
+    await router.navigateByUrl(url);
+    const shell = TestBed.createComponent(Shell);
+    const host: HTMLElement = shell.nativeElement;
+    await layout.show('sidebar');
+    await shell.whenStable();
+    const note = host.querySelector<HTMLInputElement>('[aria-label="Order note"]');
+    const draft = host.querySelector<HTMLTextAreaElement>('textarea');
+    const expand = host.querySelector<HTMLButtonElement>('[aria-label="Full page"]');
+    if (!note || !draft || !expand) throw new Error('Expected the order and chat side by side');
+    note.value = 'Hold for pickup';
+    draft.value = 'How many are left?';
+    note.focus();
+    expand.focus();
+    document.documentElement.scrollTop = 380;
+    const opened = nextNavigation(router);
+    expand.click();
+    await opened;
+    await shell.whenStable();
+    expect(router.url).toBe('/orders?filter=ink&chat=full#stock');
+    expect(layout.mode()).toBe('page');
+    expect(note.isConnected).toBe(true);
+    expect(note.closest('[hidden]')).not.toBeNull();
+    expect(host.querySelector('[role="main"] textarea')).toBe(draft);
+    expect(document.documentElement.scrollTop).toBe(0);
+    const restored = nextNavigation(router);
+    draft.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await restored;
+    await shell.whenStable();
+    expect(router.url).toBe(url);
+    expect(layout.mode()).toBe('sidebar');
+    expect(host.querySelector('input')).toBe(note);
+    expect(note.value).toBe('Hold for pickup');
+    expect(note.closest('[hidden]')).toBeNull();
+    expect(host.querySelector('textarea')).toBe(draft);
+    expect(draft.value).toBe('How many are left?');
+    expect(document.activeElement).toBe(note);
+    expect(document.documentElement.scrollTop).toBe(380);
+    document.documentElement.scrollTop = 0;
+});
+
+it('keeps the current page on phones with both the back button and browser navigation', async () => {
+    const { layout, router } = setup(false);
+    await router.navigateByUrl('/orders');
+    const shell = TestBed.createComponent(Shell);
+    const host: HTMLElement = shell.nativeElement;
+    await shell.whenStable();
+    const note = host.querySelector<HTMLInputElement>('input');
+    const launcher = host.querySelector<HTMLButtonElement>('#agent-chat-launcher');
+    if (!note || !launcher) throw new Error('Missing order or launcher');
+    note.value = 'Leave at reception';
+    for (const browser of [false, true]) {
+        const opening = nextNavigation(router);
+        launcher.click();
+        await opening;
+        await shell.whenStable();
+        expect(layout.mode()).toBe('page');
+        const back = host.querySelector<HTMLButtonElement>('button.back');
+        if (!back) throw new Error('Missing back button');
+        expect(back.textContent).toContain('Back to page');
+        const returning = nextNavigation(router);
+        if (browser) TestBed.inject(Location).back();
+        else back.click();
+        await returning;
+        await shell.whenStable();
+        expect(router.url).toBe('/orders');
+        expect(layout.mode()).toBe('minimized');
+        expect(document.activeElement).toBe(launcher);
+        expect(host.querySelector('input')).toBe(note);
+        expect(note.value).toBe('Leave at reception');
+    }
+});
+
+it('leaves a direct expanded link on its own route without backing out of the app', async () => {
+    const { layout, router } = setup();
+    await router.navigateByUrl('/orders?filter=blue&chat=full#stock');
+    const back = jest.spyOn(TestBed.inject(Location), 'back');
+    expect(layout.mode()).toBe('page');
+    const returning = nextNavigation(router);
+    layout.restore();
+    await returning;
+    expect(back).not.toHaveBeenCalled();
+    expect(router.url).toBe('/orders?filter=blue#stock');
+    expect(layout.mode()).toBe('minimized');
+});
 
 it('mounts the chat once on first use and keeps the same DOM when minimized or moving between pages', async () => {
     const { layout, router } = setup();
@@ -262,7 +367,7 @@ it('returns to the same page on a phone and keeps the active package for the lif
     await router.navigateByUrl(layout.returnUrl());
     expect(layout.mode()).toBe('minimized');
     expect(layout.compactPage()).toBe(false);
-    expect(layout.packageQuery()).toEqual({ package: 'single' });
+    expect(layout.single()).toBe(true);
     const launcher = TestBed.createComponent(ChatLauncher);
     await launcher.whenStable();
     const button: HTMLButtonElement = launcher.nativeElement.querySelector('button');
@@ -270,7 +375,8 @@ it('returns to the same page on a phone and keeps the active package for the lif
     expect(button.hasAttribute('aria-expanded')).toBe(false);
     button.click();
     await launcher.whenStable();
-    expect(router.url).toBe('/agent-chat?package=single');
+    expect(router.url).toBe('/buttons?example=1&chat=full#actions');
+    expect(layout.single()).toBe(true);
     expect(layout.mode()).toBe('page');
     expect(model.requests).toHaveLength(1);
 });

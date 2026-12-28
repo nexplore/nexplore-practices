@@ -8,7 +8,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
     provideIcons,
     PuiChatLayout,
@@ -23,7 +22,7 @@ import { ChatLayout } from './chat-layout';
     selector: 'app-chat-workspace',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'chat-workspace', '[attr.data-chat]': 'layout.mode()' },
-    imports: [PuiChatWorkspaceComponent, AgentChat, PuiIconComponent, RouterLink, Related],
+    imports: [PuiChatWorkspaceComponent, AgentChat, PuiIconComponent, Related],
     providers: [
         provideIcons({
             'chat-float':
@@ -44,10 +43,18 @@ export class ChatWorkspace {
 
     constructor() {
         let previous: PuiChatLayout | undefined;
+        let wasMaximized = false;
         afterRenderEffect(() => {
             const mode = this.layout.mode();
             const before = previous;
             previous = mode;
+            const restoring = wasMaximized && !this.layout.maximized();
+            wasMaximized = this.layout.maximized();
+            if (restoring) {
+                this.layout.restoreReadingPosition();
+                this.returnToPage();
+                return;
+            }
             if (mode === 'minimized') return;
             const opener = this.doc.activeElement;
             // Opening the panel is a focus change. Resizing and restoring a preference aren't.
@@ -86,11 +93,13 @@ export class ChatWorkspace {
     }
 
     onEscape(event: KeyboardEvent, mode: PuiChatLayout) {
-        if (mode === 'page' || event.defaultPrevented || event.isComposing) return;
+        if (this.layout.page() || event.defaultPrevented || event.isComposing) return;
         if (event.target instanceof Element && event.target.closest('dialog[open][aria-modal=true]')) return;
         event.preventDefault();
         event.stopPropagation();
-        if (mode === 'sidebar') {
+        if (this.layout.maximized()) {
+            this.layout.restore();
+        } else if (mode === 'sidebar') {
             this.returnToPage();
         } else {
             this.minimize();

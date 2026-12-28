@@ -1,4 +1,5 @@
 import { MediaMatcher } from '@angular/cdk/layout';
+import { Location } from '@angular/common';
 import { computed, DestroyRef, DOCUMENT, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
 import type { PuiChatController, PuiChatLayout, PuiChatPlacement } from '@nexplore/practices-ui-tailwind';
@@ -37,14 +38,22 @@ function isChat(url?: UrlTree) {
 @Injectable({ providedIn: 'root' })
 export class ChatLayout {
     private readonly router = inject(Router);
-    private readonly host = inject(DOCUMENT).defaultView;
+    private readonly location = inject(Location);
+    private readonly document = inject(DOCUMENT);
+    private readonly host = this.document.defaultView;
+    private readingPosition?: { url: string; top: number };
     private readonly initial = readPreferences(this.host);
     private readonly placement = signal<PuiChatPlacement>(this.initial.pinned ? 'sidebar' : 'flyout');
     private readonly width = signal(this.initial.width);
+    readonly pinned = computed(() => this.placement() === 'sidebar');
     readonly sidebarWidth = this.width.asReadonly();
     readonly canFloat = viewport('(min-width: 48rem)');
     readonly canDock = viewport('(min-width: 64rem)');
     readonly page = computed(() => isChat(this.router.lastSuccessfulNavigation()?.finalUrl));
+    // Expanding from a page keeps its route and outlet alive. /agent-chat is still a standalone destination.
+    readonly maximized = computed(
+        () => !this.page() && this.router.lastSuccessfulNavigation()?.finalUrl?.queryParamMap.get('chat') === 'full'
+    );
     readonly compactPage = computed(() => this.page() && !this.canFloat());
     readonly returnUrl = computed(() => {
         const previous = this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl;
@@ -57,7 +66,7 @@ export class ChatLayout {
     });
     readonly mode = computed<PuiChatLayout>(() => {
         const expanded = this.expanded();
-        if (this.page()) return 'page';
+        if (this.page() || this.maximized()) return 'page';
         if (!this.canFloat() || !expanded) return 'minimized';
         return this.canDock() ? this.placement() : 'flyout';
     });
@@ -70,7 +79,6 @@ export class ChatLayout {
             this.session()?.single ??
             this.router.lastSuccessfulNavigation()?.finalUrl?.queryParams?.package === 'single'
     );
-    readonly packageQuery = computed(() => (this.single() ? { package: 'single' } : null));
 
     attach(chat: PuiChatController, destroy: DestroyRef) {
         this.session.set({ chat, single: this.single() });
@@ -79,7 +87,7 @@ export class ChatLayout {
 
     toggle() {
         if (!this.canFloat()) {
-            void this.router.navigate(['/agent-chat'], { queryParams: this.packageQuery() });
+            void this.maximize();
         } else if (this.visible()) {
             this.minimize();
         } else {
@@ -87,11 +95,42 @@ export class ChatLayout {
         }
     }
 
+    maximize() {
+        this.readingPosition = { url: this.router.url, top: this.document.documentElement.scrollTop };
+        return this.router.navigate([], {
+            queryParams: { chat: 'full' },
+            queryParamsHandling: 'merge',
+            preserveFragment: true,
+        });
+    }
+
+    restore() {
+        const target = this.router.createUrlTree([], {
+            queryParams: { chat: null },
+            queryParamsHandling: 'merge',
+            preserveFragment: true,
+        });
+        // A shared link may have no matching page in the browser's history.
+        if (this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl?.toString() === target.toString()) {
+            this.location.back();
+        } else {
+            void this.router.navigateByUrl(target, { replaceUrl: true });
+        }
+    }
+
+    restoreReadingPosition() {
+        if (this.readingPosition?.url === this.router.url) {
+            this.document.documentElement.scrollTop = this.readingPosition.top;
+        }
+        this.readingPosition = undefined;
+    }
+
     async show(placement: PuiChatPlacement) {
         this.placement.set(placement);
         this.expanded.set(true);
         this.save();
-        if (this.page()) await this.router.navigateByUrl(this.returnUrl());
+        if (this.maximized()) this.restore();
+        else if (this.page()) await this.router.navigateByUrl(this.returnUrl());
     }
 
     resize(width: number) {
@@ -107,12 +146,11 @@ export class ChatLayout {
 
     private save() {
         // Store only display preferences. The controller and any pending decisions stay in memory.
-        const pinned = this.placement() === 'sidebar';
         try {
             this.host?.localStorage.setItem(
                 preferenceKey,
                 JSON.stringify({
-                    pinned,
+                    pinned: this.pinned(),
                     minimized: !this.expanded(),
                     width: this.width(),
                 })

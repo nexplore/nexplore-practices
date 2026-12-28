@@ -4,7 +4,7 @@
     [sidebarWidth]="layout.sidebarWidth()"
     (sidebarWidthChange)="layout.resize($event)"
 >
-    <ng-content />
+    <div [hidden]="layout.maximized()"><ng-content /></div>
     <section
         #conversation
         slot="chat"
@@ -13,7 +13,7 @@
         tabindex="-1"
         class="conversation"
         [hidden]="!layout.visible()"
-        [attr.role]="layout.page() ? 'main' : 'complementary'"
+        [attr.role]="layout.mode() === 'page' ? 'main' : 'complementary'"
         aria-labelledby="chat-title"
         (focusin)="rememberPageControl($event)"
         (keydown.escape)="onEscape($event, workspace.displayMode())"
@@ -32,9 +32,16 @@
                         </button>
                     }
                 } @else {
-                    <h2 id="chat-title"><pui-icon name="agent-chat" size="s" />Chat</h2>
+                    @if (layout.maximized()) {
+                        <button type="button" class="back" (click)="layout.restore()">
+                            <pui-icon name="arrow-left" size="s" />Back to page
+                        </button>
+                        <h1 id="chat-title">Chat</h1>
+                    } @else {
+                        <h2 id="chat-title"><pui-icon name="agent-chat" size="s" />Chat</h2>
+                    }
                     @if (canPin) {
-                        @let pinned = workspace.displayMode() === 'sidebar';
+                        @let pinned = layout.pinned();
                         <button
                             type="button"
                             class="placement"
@@ -59,17 +66,19 @@
                             }
                         </button>
                     }
-                    <a
-                        routerLink="/agent-chat"
-                        [queryParams]="layout.packageQuery()"
-                        aria-label="Full page"
-                        title="Full page"
-                    >
-                        <pui-icon name="expand" size="xs" />
-                    </a>
-                    <button type="button" aria-label="Minimize agent chat" title="Minimize chat" (click)="minimize()">
-                        <pui-icon name="minus" size="s" />
-                    </button>
+                    @if (!layout.maximized()) {
+                        <button type="button" (click)="layout.maximize()" aria-label="Full page" title="Full page">
+                            <pui-icon name="expand" size="xs" />
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Minimize agent chat"
+                            title="Minimize chat"
+                            (click)="minimize()"
+                        >
+                            <pui-icon name="minus" size="s" />
+                        </button>
+                    }
                 }
             </header>
         }

@@ -40,7 +40,7 @@ Open **Chat** in the guide or portal. You can type in the main page, navigate or
 
 - **Float over page** keeps the page at its current width. Use the left or right arrow in the chat header to uncover a control.
 - **Pin to side** makes room for chat beside the page. Drag the divider or focus it and press the arrow keys. Enter or a double-click resets the width. **Float chat** unpins it.
-- **Full page** gives the conversation more room. On phones, **Back to page** returns to your work. Reopen chat to continue.
+- **Full page** gives the conversation more room without closing the page you were using. Choose **Back to page**, press Escape or use the browser’s Back button to return to your form, filters and scroll position. On phones, **Chat** opens this view directly.
 - Escape inside a flyout minimizes it. In a pinned sidebar, Escape returns focus to the page. Use the minus button to minimize either layout.
 
 Try filtering the main inventory to Ink while drafting a message. Switch layouts, then start a publication review and deselect Notebook. Navigate to another page and reopen chat. Your draft and the same review stay available. If you left during a host confirmation, **Resume review** reopens the request for your decision.
