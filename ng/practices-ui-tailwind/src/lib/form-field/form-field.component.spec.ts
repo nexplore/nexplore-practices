@@ -10,6 +10,7 @@ import { PuiInputDirective } from '../input/input.directive';
 import { PuiComboboxComponent } from '../combobox/combobox.component';
 import { PuiFormFieldComponent } from './form-field.component';
 import { PuiLabelDirective } from './label.directive';
+import { PuiNoticeDirective } from './notice.directive';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
@@ -36,16 +37,25 @@ it('places the combobox between its label and validation messages', async () => 
 });
 
 @Component({
-    imports: [PuiFormFieldComponent, PuiLabelDirective, PuiInputDirective, FormField, PuiReadonlyDirective],
+    imports: [
+        PuiFormFieldComponent,
+        PuiLabelDirective,
+        PuiInputDirective,
+        PuiNoticeDirective,
+        FormField,
+        PuiReadonlyDirective,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `<div [puiReadonly]="readonly()">
         <pui-form-field id="name" [labelPlacement]="labelPlacement()" [showOptionalBadge]="showOptionalBadge()">
             <label puiLabel>{{ label() }}</label>
             <input puiInput [formField]="personForm.name" />
         </pui-form-field>
+        <span id="profile-help">Public profile</span>
         <pui-form-field id="nickname" [labelPlacement]="labelPlacement()" [showOptionalBadge]="showOptionalBadge()">
             <label puiLabel>Nickname</label>
-            <input puiInput [formField]="personForm.nickname" />
+            <input puiInput aria-describedby="profile-help" [formField]="personForm.nickname" />
+            <p puiNotice>{{ notice() }}</p>
         </pui-form-field>
     </div>`,
 })
@@ -53,6 +63,7 @@ class HostComponent {
     readonly readonly = signal(false);
     readonly locked = signal(false);
     readonly label = signal('Name');
+    readonly notice = signal('Use a short name.');
     readonly labelPlacement = signal<PuiFormFieldLabelPlacement | undefined>(undefined);
     readonly showOptionalBadge = signal<boolean | undefined>(undefined);
     readonly model = signal({ name: '', nickname: '' });
@@ -97,6 +108,21 @@ function type(input: HTMLInputElement, text: string) {
 }
 
 describe('PuiFormFieldComponent', () => {
+    it('describes the control with the visible notice, caller help and validation messages', async () => {
+        const { fixture, host, field } = await render();
+        const nickname = field('nickname').querySelector('input') as HTMLInputElement;
+        const ids = nickname.getAttribute('aria-describedby')?.split(' ') ?? [];
+        expect(ids).toEqual(['profile-help', `${nickname.id}-error`, `${nickname.id}-description`]);
+        const description = document.getElementById(ids[2]);
+        expect(description?.querySelector('.pui-notice')).toBe(field('nickname').querySelector('.pui-notice'));
+        expect(description?.textContent).toContain('Use a short name.');
+        host.notice.set('This name is shown on your profile.');
+        type(nickname, 'bob');
+        await settle(fixture);
+        expect(description?.textContent).toContain('This name is shown on your profile.');
+        expect(document.getElementById(ids[1])?.textContent).toContain('Bob is taken');
+    });
+
     it('scopes floating labels to the state of their own field', async () => {
         const { fixture, host, field, label } = await render({ labelPlacement: 'floating' });
         host.model.set({ name: 'Alice', nickname: '' });
@@ -196,6 +222,7 @@ describe('PuiFormFieldComponent', () => {
         await settle(fixture);
         expect(errors()).toBe('');
         expect(input.getAttribute('data-invalid')).toBeNull();
+        expect(input.getAttribute('aria-invalid')).toBeNull();
     });
 
     it('refreshes a visible error when the application supplies a translated label', async () => {
@@ -224,12 +251,14 @@ describe('PuiFormFieldComponent', () => {
         const { fixture, input, errors } = await render({ hideInvalidIfUntouched: true });
         expect(errors()).toBe('');
         expect(input.getAttribute('data-invalid')).toBeNull();
+        expect(input.getAttribute('aria-invalid')).toBeNull();
 
         input.dispatchEvent(new Event('blur'));
         await settle(fixture);
 
         expect(errors()).toContain('This field is required.');
         expect(input.getAttribute('data-invalid')).toBe('true');
+        expect(input.getAttribute('aria-invalid')).toBe('true');
     });
 
     it('follows the disabled state of the field', async () => {
