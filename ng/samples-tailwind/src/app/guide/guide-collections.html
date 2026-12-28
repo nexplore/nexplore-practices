@@ -1,0 +1,47 @@
+<pui-toolbar titleKey="Collections">
+    @for (section of sections(); track section.category) { @let category = section.category;
+    <pui-toolbar-action
+        [label]="category === 'Saved' ? category + ' · ' + section.items.length : category"
+        [checked]="
+                (example()?.group ?? selected()) === category
+            "
+        (triggered)="selectedChange.emit(category)"
+    />
+    }
+</pui-toolbar>
+@if (layout() === 'desktop') { @for (section of sections(); track section.category) { @let category = section.category;
+@let open = expanded() === category;
+<div class="branch">
+    <div class="branch-heading">
+        <button
+            type="button"
+            [attr.aria-pressed]="!example() && selected() === category"
+            (click)="selectedChange.emit(category)"
+        >
+            <pui-icon [name]="section.icon" />
+            {{ category }} @if (category === 'All' || category === 'Saved') {
+            <span class="total">{{ section.items.length }}</span>
+            }
+        </button>
+        @if (category !== 'All' && section.items.length) {
+        <button
+            type="button"
+            class="disclosure"
+            [attr.aria-label]="category + ' pages'"
+            [attr.aria-expanded]="open"
+            (click)="expanded.set(open ? '' : category)"
+        >
+            <pui-icon [name]="open ? 'chevron-down' : 'chevron-right'" />
+        </button>
+        }
+    </div>
+    @if (category !== 'All' && open) { @for (item of section.items; track item.route) { @if (item.family && item.family
+    !== section.items[$index - 1]?.family) {
+    <small>{{ item.family }}</small>
+    }
+    <a [routerLink]="item.route" [attr.aria-current]="example()?.route === item.route ? 'page' : null"
+        >{{ item.name }}</a
+    >
+    } }
+</div>
+} }

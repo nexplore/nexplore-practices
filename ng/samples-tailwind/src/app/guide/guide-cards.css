@@ -35,7 +35,6 @@
     }
     button,
     .actions a,
-    nav a,
     .extras a,
     footer a {
         min-height: var(--size-touch-min);

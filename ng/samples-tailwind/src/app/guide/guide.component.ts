@@ -46,6 +46,7 @@ import {
 import { Appearance } from '../appearance';
 import { readinessLabels } from './component-index';
 import { Feature, features, matchesFeature } from './features';
+import { GuideCollections } from './guide-collections';
 import { GuideNavigationComponent } from './guide-navigation';
 import { Related } from './related';
 import { ComparisonPreview } from './comparison-preview';
@@ -87,6 +88,7 @@ class GuideSession {
     styleUrls: ['./guide-cards.css', './guide.component.css', './guide-compact.css', './guide-workpanes.css'],
     imports: [
         GuideNavigationComponent,
+        GuideCollections,
         ComparisonPreview,
         Related,
         PuiBadgeComponent,
@@ -217,6 +219,7 @@ export class GuideComponent {
     readonly sidebar = computed(() =>
         this.groups.map((category) => ({
             category,
+            icon: this.groupIcons[category],
             items:
                 category === 'Saved'
                     ? this.saved()
@@ -224,7 +227,6 @@ export class GuideComponent {
         }))
     );
     readonly expanded = linkedSignal(() => this.example()?.group ?? this.group());
-    readonly counts = computed(() => new Map(this.sidebar().map(({ category, items }) => [category, items.length])));
     readonly sections = computed(() =>
         this.groups
             .slice(1, -1)
