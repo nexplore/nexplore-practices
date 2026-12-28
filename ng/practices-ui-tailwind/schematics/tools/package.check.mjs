@@ -36,6 +36,18 @@ test('Tailwind scans the compiled templates relative to the package', () => {
     assert.match(pkg.exports['.'].default, /^\.\/fesm2022\/[^/]+\.mjs$/);
 });
 
+test('the manifest has a stable copy order independent of directory traversal', () => {
+    const fromCollection = createRequire(new URL(pkg.schematics, root));
+    const manifest = fromCollection('./add-component/files/component-manifest.json');
+    for (const entries of [manifest.components, manifest.externalDependencyVersions]) {
+        const keys = Object.keys(entries);
+        assert.deepEqual(keys, [...keys].sort());
+    }
+    for (const [name, { files }] of Object.entries(manifest.components)) {
+        assert.deepEqual(files, [...files].sort(), name);
+    }
+});
+
 test('the Angular CLI can resolve every factory, schema and source listed in the package', () => {
     const fromCollection = createRequire(new URL(pkg.schematics, root));
     const collection = fromPackage(pkg.schematics);
