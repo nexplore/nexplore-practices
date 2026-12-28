@@ -2,18 +2,18 @@
 @layer components {
     .pui-card {
         box-shadow: var(--elevation-panel);
-        @apply bg-surface text-surface-foreground border-border rounded-surface-md p-card-padding flex flex-col gap-4 border;
+        @apply flex flex-col gap-4 rounded-surface-md border border-border bg-surface p-card-padding text-surface-foreground;
     }
     .pui-card[data-variant='subtle'] {
-        @apply bg-surface-subtle border-border-subtle;
+        @apply border-border-subtle bg-surface-subtle;
     }
     .pui-card[data-variant='outline'] {
         box-shadow: none;
-        @apply bg-background border-border;
+        @apply border-border bg-background;
     }
     .pui-card[data-variant='interactive'] {
         background: var(--card-background, var(--surface));
-        @apply focus-within:outline-ring transition-colors focus-within:outline-2;
+        @apply transition-colors focus-within:outline-2 focus-within:outline-ring;
     }
     .pui-card[data-variant='interactive']:hover {
         background: var(--card-hover, var(--surface-subtle));
@@ -25,10 +25,10 @@
         grid-template-columns: minmax(0, 1fr) auto;
     }
     .pui-card-title {
-        @apply text-lead m-0 font-medium leading-tight;
+        @apply m-0 text-lead leading-tight font-medium;
     }
     .pui-card-description {
-        @apply text-muted-foreground text-sm m-0;
+        @apply m-0 text-sm text-muted-foreground;
     }
     .pui-card-action {
         @apply col-start-2 row-span-2 row-start-1 self-start justify-self-end;
@@ -37,6 +37,6 @@
         @apply flex flex-col gap-2;
     }
     .pui-card-footer {
-        @apply border-border-subtle gap-x-action-gap flex flex-wrap items-center gap-y-2 border-t pt-4;
+        @apply flex flex-wrap items-center gap-x-action-gap gap-y-2 border-t border-border-subtle pt-4;
     }
 }

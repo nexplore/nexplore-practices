@@ -5,7 +5,7 @@
         min-inline-size: 0;
     }
     .pui-mobile-frame > header {
-        @apply bg-surface font-semibold text-lead border-border border-b px-5 py-4;
+        @apply border-b border-border bg-surface px-5 py-4 text-lead font-semibold;
     }
     .pui-mobile-frame {
         display: grid;

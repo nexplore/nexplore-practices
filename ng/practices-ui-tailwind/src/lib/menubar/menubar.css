@@ -9,7 +9,7 @@
         position: relative;
     }
     .pui-menubar > [role='menubar'] > .pui-nav-link[aria-current='page'] .pui-nav-caption::after {
-        @apply bg-primary absolute inset-x-0 top-full rounded-full;
+        @apply absolute inset-x-0 top-full rounded-full bg-primary;
         content: '';
         block-size: var(--selection-width);
     }
@@ -20,7 +20,7 @@
         @apply justify-start;
     }
     .pui-menubar-popup {
-        @apply pui-popup-surface flex flex-col p-2;
+        @apply flex flex-col pui-popup-surface p-2;
     }
     .pui-menubar-popup button {
         @apply p-2 text-start;

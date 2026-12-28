@@ -1,7 +1,7 @@
 /* Icons: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-icon {
-        @apply fill-current inline-flex shrink-0 items-center justify-center;
+        @apply inline-flex shrink-0 items-center justify-center fill-current;
     }
     .pui-icon:not([data-size]) {
         @apply h-4 w-4;
@@ -58,7 +58,7 @@
         @apply h-16 w-16;
     }
     .pui-icon-enumeration {
-        @apply bg-accent text-accent-foreground inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium;
+        @apply inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-medium text-accent-foreground;
     }
     .pui-icon-enumeration[data-size='none'],
     .pui-icon-enumeration:not([data-size]) {
