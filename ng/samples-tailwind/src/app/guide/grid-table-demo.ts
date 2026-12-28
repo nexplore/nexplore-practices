@@ -27,7 +27,7 @@ const choices: FeatureName[] = ['Select', 'Radio button group', 'Combobox'];
     `,
     template: `
         <h2 class="text-lg font-medium">Choosing a single value</h2>
-        <div class="text-sm text-muted-foreground flex flex-wrap items-center justify-between gap-2 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm text-muted-foreground">
             <span aria-live="polite">{{ descriptions[grid.lineCount()] }}</span>
             <label class="width-control flex items-center gap-2">
                 Table width
@@ -67,18 +67,18 @@ const choices: FeatureName[] = ['Select', 'Radio button group', 'Combobox'];
                     <a
                         *puiCell="let item of rows"
                         [routerLink]="item.route"
-                        class="text-primary font-medium hover:underline"
+                        class="font-medium text-primary hover:underline"
                         >{{ item.name }}</a
                     >
                 </pui-column>
                 <pui-column name="use" label="Best fit">
                     <div *puiCell="let item of rows" class="text-sm">
-                        <span class="text-muted-foreground block">Best fit</span>{{ item.use }}
+                        <span class="block text-muted-foreground">Best fit</span>{{ item.use }}
                     </div>
                 </pui-column>
                 <pui-column name="avoid" label="Avoid">
                     <div *puiCell="let item of rows" class="text-sm">
-                        <span class="text-muted-foreground block">Avoid</span>{{ item.avoid }}
+                        <span class="block text-muted-foreground">Avoid</span>{{ item.avoid }}
                     </div>
                 </pui-column>
                 <pui-column name="example" label="Example">

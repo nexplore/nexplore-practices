@@ -1,6 +1,6 @@
 <pui-skip-link href="#main">Skip to content</pui-skip-link>
 <header class="mast" #mast tabindex="-1">
-    <p class="bg-accent text-sm text-accent-foreground m-0 px-2 py-2 text-center">
+    <p class="m-0 bg-accent px-2 py-2 text-center text-sm text-accent-foreground">
         Early preview · Not ready for production
     </p>
     <div class="frame">
@@ -139,7 +139,7 @@
                     <div class="example-heading">
                         <a
                             routerLink="/"
-                            class="min-h-touch-min gap-stack-gap text-sm inline-flex items-center no-underline hover:underline"
+                            class="inline-flex min-h-touch-min items-center gap-stack-gap text-sm no-underline hover:underline"
                         >
                             <pui-icon name="arrow-left" size="s" />
                             {{
@@ -154,7 +154,7 @@
                                           : group()
                             }}
                         </a>
-                        <div class="gap-stack-gap flex flex-wrap items-center">
+                        <div class="flex flex-wrap items-center gap-stack-gap">
                             <h1 #exampleTitle class="example-title outline-hidden" tabindex="-1">{{ current.name }}</h1>
                             @if (current.readiness; as readiness) {
                                 <pui-badge variant="outline" size="sm" [attr.data-readiness]="readiness">

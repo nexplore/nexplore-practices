@@ -53,7 +53,7 @@ import {
     template: `
         @switch (path) {
             @case ('workspace') {
-                <div class="gap-x-action-gap flex flex-wrap items-center gap-y-2">
+                <div class="flex flex-wrap items-center gap-x-action-gap gap-y-2">
                     <strong class="me-auto">Workshop invitation</strong>
                     @for (title of closed(); track title) {
                         <button puiButton (click)="reopen(title)">Open {{ title }}</button>
@@ -79,12 +79,12 @@ import {
                                 <label class="grid gap-2 font-medium">
                                     {{ tab.title }} text
                                     <textarea
-                                        class="rounded-field border-input bg-surface min-h-24 w-full min-w-0 resize-none border p-2 font-normal [field-sizing:content]"
+                                        class="[field-sizing:content] min-h-24 w-full min-w-0 resize-none rounded-field border border-input bg-surface p-2 font-normal"
                                         [formField]="tab.id === 'Agenda' ? fields.Agenda : fields.Welcome"
                                     ></textarea>
                                 </label>
                                 @if (tab.dirty) {
-                                    <div class="gap-x-action-gap flex flex-wrap items-center gap-y-2">
+                                    <div class="flex flex-wrap items-center gap-x-action-gap gap-y-2">
                                         <button puiButton variant="primary" (click)="apply(tab.id)">
                                             Keep changes
                                         </button>
@@ -102,7 +102,7 @@ import {
             @case ('pane-group') {
                 <pui-pane-group [collapsible]="true" class="h-72"
                     ><pui-pane titleKey="Documents">
-                        <div class="gap-stack-gap grid p-2">
+                        <div class="grid gap-stack-gap p-2">
                             @for (name of names; track name) {
                                 <button puiButton (click)="document.set(name)">{{ name }}</button>
                             }
@@ -119,14 +119,14 @@ import {
             }
             @case ('context-menu') {
                 <button
-                    class="rounded-surface-md bg-muted p-control-padding-x hover:bg-surface-hover flex w-full max-w-lg items-center gap-3 text-start"
+                    class="flex w-full max-w-lg items-center gap-3 rounded-surface-md bg-muted p-control-padding-x text-start hover:bg-surface-hover"
                     [puiContextMenu]="menu"
                     #trigger="puiContextMenu"
                     (click)="trigger.open()"
                 >
                     <pui-icon name="file" class="text-primary" />
                     <span class="flex-1"
-                        >Component guide<span class="text-sm text-muted-foreground block"
+                        >Component guide<span class="block text-sm text-muted-foreground"
                             >Document actions · Shift + F10</span
                         ></span
                     >
@@ -170,7 +170,7 @@ import {
                 </pui-split-button>
             }
             @case ('toolbar') {
-                <div class="w-full min-w-0 max-w-80 overflow-auto" [class.resize-x]="!preview()">
+                <div class="w-full max-w-80 min-w-0 overflow-auto" [class.resize-x]="!preview()">
                     <pui-toolbar>
                         <pui-toolbar-action label="New" (triggered)="result.set('New')" />
                         <pui-toolbar-group label="File">
@@ -191,7 +191,7 @@ import {
                 >
                     @for (name of names; track name) {
                         <div
-                            class="rounded-field aria-selected:bg-accent cursor-pointer p-3"
+                            class="cursor-pointer rounded-field p-3 aria-selected:bg-accent"
                             role="option"
                             [attr.aria-selected]="list.selectedItems().includes(name)"
                             [puiRangeItem]="name"
@@ -206,7 +206,7 @@ import {
                 <div puiEditableCell>Document title <pui-inline-edit value="Workspace guide" /></div>
             }
             @case ('notification-center') {
-                <div class="gap-y-stack-gap gap-x-action-gap flex items-center">
+                <div class="flex items-center gap-x-action-gap gap-y-stack-gap">
                     <button puiButton (click)="center.service.show('Guide saved', { group: 'Documents' })">
                         Save guide</button
                     ><pui-notification-center #center />

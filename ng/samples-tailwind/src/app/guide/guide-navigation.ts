@@ -73,7 +73,7 @@ import { Feature, features, matchesFeature } from './features';
                                 <span
                                     >{{ item.name }}
                                     @if (item.parts?.length) {
-                                        <small class="text-xs block">{{ item.parts.join(' · ') }}</small>
+                                        <small class="block text-xs">{{ item.parts.join(' · ') }}</small>
                                     }
                                 </span>
                             </button>

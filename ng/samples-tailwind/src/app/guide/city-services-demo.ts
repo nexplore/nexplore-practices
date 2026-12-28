@@ -81,12 +81,12 @@ const sections = [
     host: { class: 'block min-w-0 overflow-clip rounded-surface-md bg-surface shadow-sm' },
     template: `
         <ng-template #content>
-            <div class="bg-surface-subtle min-h-96 p-5">
+            <div class="min-h-96 bg-surface-subtle p-5">
                 <div class="mb-4 flex items-center gap-3">
                     <strong class="text-2xl">{{ current().label }}</strong>
                     <pui-badge>{{ current().entries.length }}</pui-badge>
                 </div>
-                <div class="divide-border rounded-surface-md bg-surface divide-y">
+                <div class="divide-y divide-border rounded-surface-md bg-surface">
                     @for (entry of current().entries; track entry[0]) {
                         <details
                             class="group"
@@ -94,9 +94,9 @@ const sections = [
                             [open]="expanded.has(entry)"
                             (toggle)="detail.open ? expanded.add(entry) : expanded.delete(entry)"
                         >
-                            <summary class="hover:bg-muted flex cursor-pointer items-center gap-3 p-4">
+                            <summary class="flex cursor-pointer items-center gap-3 p-4 hover:bg-muted">
                                 <span
-                                    class="rounded-surface-md bg-accent text-primary grid size-10 shrink-0 place-items-center"
+                                    class="grid size-10 shrink-0 place-items-center rounded-surface-md bg-accent text-primary"
                                 >
                                     <pui-icon [name]="current().icon" />
                                 </span>
@@ -130,7 +130,7 @@ const sections = [
             }
             @case ('top') {
                 <pui-topnav-shell #shell>
-                    <strong puiTopBar class="text-lg text-primary me-auto whitespace-nowrap p-4">City services</strong>
+                    <strong puiTopBar class="me-auto p-4 text-lg whitespace-nowrap text-primary">City services</strong>
                     <pui-menubar [core]="nav" [vertical]="shell.core.compact()" />
                     <ng-container [ngTemplateOutlet]="content" />
                 </pui-topnav-shell>

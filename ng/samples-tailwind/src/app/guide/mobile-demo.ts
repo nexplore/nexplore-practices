@@ -43,7 +43,7 @@ import { CityServicesDemo } from './city-services-demo';
                         [leading]="saveAction()"
                         [trailing]="archiveAction()"
                         [fullSwipe]="true"
-                        class="gap-stack-gap rounded-surface-md bg-muted p-control-padding-x flex items-center justify-between"
+                        class="flex items-center justify-between gap-stack-gap rounded-surface-md bg-muted p-control-padding-x"
                     >
                         <div class="flex min-w-0 items-center gap-3">
                             <pui-icon class="text-primary" name="file" />
@@ -56,14 +56,14 @@ import { CityServicesDemo } from './city-services-demo';
                         </div>
                         <pui-swipe-action />
                     </div>
-                    <div class="text-sm text-muted-foreground flex justify-between gap-2">
+                    <div class="flex justify-between gap-2 text-sm text-muted-foreground">
                         <span>← {{ archiveAction()[0].label }}</span
                         ><span>{{ saveAction()[0].label }} →</span>
                     </div>
                 </div>
             }
             @case ('pull-to-refresh') {
-                <div class="gap-control-padding-x grid max-h-64 overflow-auto" (puiPullToRefresh)="refresh()">
+                <div class="grid max-h-64 gap-control-padding-x overflow-auto" (puiPullToRefresh)="refresh()">
                     <pui-refresh-indicator />
                     <p role="status">
                         {{ refreshes() ? 'Refreshed ' + refreshes() + ' times' : 'Pull down to refresh' }}
@@ -105,7 +105,7 @@ import { CityServicesDemo } from './city-services-demo';
             }
             @case ('master-and-detail') {
                 <pui-split-shell #split
-                    ><div puiSplitMaster class="gap-stack-gap grid">
+                    ><div puiSplitMaster class="grid gap-stack-gap">
                         @for (item of destinations; track item.label) {
                             <button puiButton (click)="item.action(); split.detail.set(true)">{{ item.label }}</button>
                         }

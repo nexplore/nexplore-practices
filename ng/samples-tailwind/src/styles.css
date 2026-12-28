@@ -1,9 +1,4 @@
-/* Tailwind v4 CSS-only configuration for samples-tailwind
-   1. Import library tokens first
-   2. Import Tailwind framework
-   3. Import library utilities/base (tailwind.css) that reference tokens
-   4. Register sources for class scanning
-*/
+/* Load the library theme and utilities after Tailwind so the guide shares its tokens. */
 @import 'tailwindcss';
 @import '../../practices-ui-tailwind/src/theme.css';
 @import '../../practices-ui-tailwind/src/tailwind.css';

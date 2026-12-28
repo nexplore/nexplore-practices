@@ -44,7 +44,7 @@ import {
     template: `
         @switch (path) {
             @case ('badge') {
-                <div class="gap-stack-gap flex flex-wrap">
+                <div class="flex flex-wrap gap-stack-gap">
                     <pui-badge>New</pui-badge><pui-badge variant="success">Saved</pui-badge
                     ><pui-badge variant="outline">Draft</pui-badge>
                 </div>
@@ -56,12 +56,12 @@ import {
                 >
             }
             @case ('separator') {
-                <div class="gap-control-padding-x grid">Navigation<pui-separator />Form controls</div>
+                <div class="grid gap-control-padding-x">Navigation<pui-separator />Form controls</div>
             }
             @case ('icons') {
-                <div class="gap-control-padding-x flex flex-wrap">
+                <div class="flex flex-wrap gap-control-padding-x">
                     @for (name of icons; track name) {
-                        <span class="gap-stack-gap grid justify-items-center"
+                        <span class="grid justify-items-center gap-stack-gap"
                             ><pui-icon [name]="name" />{{ name }}</span
                         >
                     }
@@ -75,17 +75,17 @@ import {
                 <pui-two-column
                     horizontalDistribution="50/50"
                     mobileOrder="left first"
-                    class="text-sm max-w-md"
+                    class="max-w-md text-sm"
                     style="--two-column-min: 6.25rem; --two-column-gap: var(--space-stack-gap)"
                 >
                     <div left-column role="group" aria-label="Canton" class="grid gap-1 py-2">
-                        <span class="text-muted-foreground px-2">Canton</span>
+                        <span class="px-2 text-muted-foreground">Canton</span>
                         @for (item of cantons; track item.name) {
                             <button
                                 type="button"
                                 [attr.aria-pressed]="canton() === item"
                                 (click)="canton.set(item)"
-                                class="min-h-touch-min rounded-button hover:bg-muted aria-pressed:bg-accent aria-pressed:text-primary px-2 text-start"
+                                class="min-h-touch-min rounded-button px-2 text-start hover:bg-muted aria-pressed:bg-accent aria-pressed:text-primary"
                             >
                                 {{ item.name }}
                             </button>
@@ -93,13 +93,13 @@ import {
                     </div>
                     <div
                         right-column
-                        class="bg-muted rounded-surface-md grid h-full content-start gap-1 p-2"
+                        class="grid h-full content-start gap-1 rounded-surface-md bg-muted p-2"
                         aria-live="polite"
                         aria-atomic="true"
                     >
                         <span class="text-muted-foreground">In {{ canton().name }}</span>
                         @for (city of canton().cities; track city) {
-                            <span class="min-h-touch-min flex items-center">{{ city }}</span>
+                            <span class="flex min-h-touch-min items-center">{{ city }}</span>
                         }
                     </div>
                 </pui-two-column>

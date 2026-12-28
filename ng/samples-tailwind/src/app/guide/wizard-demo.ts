@@ -34,7 +34,7 @@ import {
     host: { class: 'block max-w-2xl' },
     template: `
         @if (done() && !host()) {
-            <div class="gap-control-padding-x grid justify-items-start">
+            <div class="grid justify-items-start gap-control-padding-x">
                 <p role="status">Workspace ready · {{ settings().layout }} · {{ settings().density }}</p>
                 <button puiButton (click)="done.set(false)">Edit workspace</button>
             </div>
@@ -44,7 +44,7 @@ import {
             }
         }
         @if (routeParam()) {
-            <div class="text-sm mt-4 flex flex-wrap items-center gap-x-4">
+            <div class="mt-4 flex flex-wrap items-center gap-x-4 text-sm">
                 <span class="text-muted-foreground">Continue in</span>
                 <button type="button" class="min-h-touch-min text-primary underline" (click)="place('dialog')">
                     Dialog
@@ -95,7 +95,7 @@ import {
                     <fieldset>
                         <legend>{{ layout ? 'Where should navigation go?' : 'How much space between rows?' }}</legend>
                         @if (!layout) {
-                            <p class="text-sm text-muted-foreground mb-3">Optional. Skip to use relaxed spacing.</p>
+                            <p class="mb-3 text-sm text-muted-foreground">Optional. Skip to use relaxed spacing.</p>
                         }
                         <div class="choices">
                             @for (choice of layout ? layouts : densities; track choice.name) {
@@ -127,7 +127,7 @@ import {
                     @for (value of [settings().layout, settings().density]; track $index) {
                         <div class="flex flex-wrap items-center justify-between gap-2 py-2">
                             <div>
-                                <span class="text-sm text-muted-foreground block">{{
+                                <span class="block text-sm text-muted-foreground">{{
                                     steps.steps[$index].label
                                 }}</span>{{ value }}
                             </div>

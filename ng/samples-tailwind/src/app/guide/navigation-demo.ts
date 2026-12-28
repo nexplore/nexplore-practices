@@ -116,12 +116,12 @@ import { CityServicesDemo } from './city-services-demo';
                 <app-wizard-demo [routeParam]="preview() ? undefined : 'step'" />
             }
             @case ('adaptive-sheet') {
-                <div class="gap-control-padding-x grid max-w-xl">
+                <div class="grid max-w-xl gap-control-padding-x">
                     <button puiButton class="justify-self-start" (click)="draft.set(note()); editor.open.set(true)">
                         Edit note
                     </button>
                     @if (note()) {
-                        <p class="whitespace-pre-wrap break-words">{{ note() }}</p>
+                        <p class="break-words whitespace-pre-wrap">{{ note() }}</p>
                     }
                     @if (!preview()) {
                         <p class="text-sm text-muted-foreground">
@@ -138,7 +138,7 @@ import { CityServicesDemo } from './city-services-demo';
                     class="[--sheet-drawer-width:28rem]"
                 >
                     <h2 slot="title" class="m-0">Edit note</h2>
-                    <div class="gap-control-padding-x grid">
+                    <div class="grid gap-control-padding-x">
                         <p class="text-sm text-muted-foreground">
                             {{ editor.resolvedSide() === 'bottom' ? 'Bottom sheet' : 'Side drawer' }} · Opened with
                             {{ editor.interaction() }}
@@ -164,7 +164,7 @@ import { CityServicesDemo } from './city-services-demo';
                 </pui-sheet>
             }
             @case ('sheet') {
-                <div class="gap-y-stack-gap gap-x-action-gap flex flex-wrap">
+                <div class="flex flex-wrap gap-x-action-gap gap-y-stack-gap">
                     @for (edge of edges; track edge) {
                         <button puiButton (click)="sheet.open.set(true)">Open from {{ edge }}</button>
                         <pui-sheet #sheet [side]="edge" titleKey="Examples"
