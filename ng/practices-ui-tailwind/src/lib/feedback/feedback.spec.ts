@@ -233,6 +233,11 @@ it('registers abortable tools, drafts without submitting and waits for human con
         (key) => key
     );
     expect(tools.size).toBe(3);
+    const draft = tools.get('feedback_draft');
+    expect(await draft?.execute({ message: false })).toBe('cancelled');
+    expect(await draft?.execute({ message: 'Test', fields: [] })).toBe('cancelled');
+    expect(await draft?.execute({ message: 'Test' }, { signal: AbortSignal.abort() })).toBe('cancelled');
+    expect(controller.phase()).toBe('idle');
     await tools.get('feedback_draft')?.execute({ message: 'Test' });
     expect(controller.origin()).toBe('agent');
     const result = tools.get('feedback_submit')?.execute({});
