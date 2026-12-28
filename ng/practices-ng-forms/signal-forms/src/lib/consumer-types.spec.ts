@@ -7,7 +7,7 @@ import { signal, Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
 import { formGroup, createFormGroup, createFormGroupWithResetFromSignal, createFormGroupWithType } from '../index';
-import type { SignalFormArray, SignalFormControl, SignalFormGroup } from '../index';
+import type { ControlsValues, NodeValue, SignalFormArray, SignalFormControl, SignalFormGroup } from '../index';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const assertType = <T extends true>(): T | void => undefined;
@@ -33,6 +33,8 @@ describe('consumer types of the signal forms factories', () => {
             }));
 
             assertType<Equal<typeof built.value.name, string | null>>();
+            assertType<Equal<NodeValue<typeof built.controls.name>, string | null>>();
+            assertType<Equal<ControlsValues<typeof built.controls>, typeof built.value>>();
             assertType<Equal<typeof built.value.strict, string>>();
             assertType<Equal<typeof built.value.age, number | null>>();
             assertType<Equal<typeof built.value.address, { street: string | null; zip: number | null }>>();
