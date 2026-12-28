@@ -53,6 +53,17 @@ function checkboxInputs(fixture: ComponentFixture<HostComponent>) {
 }
 
 describe('PuiCheckboxComponent', () => {
+    it('links grouped checkboxes to their shared error description and keeps standalone errors separate', async () => {
+        const fixture = await render();
+        const [single, first, second] = checkboxInputs(fixture);
+        const group: HTMLElement = fixture.nativeElement.querySelector('pui-checkbox-group');
+        const error = group.querySelector('[id$="-error"]');
+        expect(error?.id).toBeTruthy();
+        expect(first.getAttribute('aria-describedby')).toBe(error?.id);
+        expect(second.getAttribute('aria-describedby')).toBe(error?.id);
+        expect(single.getAttribute('aria-describedby')).not.toBe(error?.id);
+    });
+
     it('shows the values of the fields and follows changes of them', async () => {
         const fixture = await render();
         expect(checkboxInputs(fixture).map((input) => input.checked)).toEqual([true, false, true]);

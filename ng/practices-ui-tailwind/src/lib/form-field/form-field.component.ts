@@ -9,6 +9,7 @@ import { PuiIconComponent } from '../icons/icon.component';
 import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
 import { FormFieldIconConfig, FormFieldService } from './form-field.service';
+import { PUI_LABEL_FIELD } from './form-field.token';
 import { PuiLabelDirective } from './label.directive';
 import { toValidationMessages } from './validation-messages';
 
@@ -46,6 +47,7 @@ const overlayTextEmptyClassName = 'text-muted-foreground';
     imports: [PuiIconComponent, PuiReadonlyLabelValueComponent, PuiLabelPipe, NgComponentOutlet],
     hostDirectives: [PuiFormFieldDirective],
     selector: 'pui-form-field',
+    providers: [{ provide: PUI_LABEL_FIELD, useExisting: forwardRef(() => PuiFormFieldComponent) }],
     templateUrl: './form-field.component.html',
     host: {
         class: 'pui-form-field',
@@ -76,7 +78,7 @@ export class PuiFormFieldComponent {
 
     readonly readonlyEmptyValuePlaceholder = input<string>();
 
-    readonly label = contentChild<PuiLabelDirective>(forwardRef(() => PuiLabelDirective));
+    readonly label = contentChild(PuiLabelDirective);
 
     /** Resolved label placement after combining per-field input, global `FORM_CONFIG`, and default `'stacked'`. */
     readonly effectiveLabelPlacement = computed<PuiFormFieldLabelPlacement>(

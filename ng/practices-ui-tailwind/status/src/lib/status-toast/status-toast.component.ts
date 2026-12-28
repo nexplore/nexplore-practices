@@ -2,10 +2,12 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, input, output } from '@angular/core';
 import { PuiFormularInvalidError } from '@nexplore/practices-ng-forms';
 import { StatusError, StatusEventExt } from '@nexplore/practices-ng-status';
-import { PuiLabelPipe } from '@nexplore/practices-ui-tailwind';
-import { injectLabel } from '@nexplore/practices-ui-tailwind';
-import { PuiExpansionPanelComponent } from '@nexplore/practices-ui-tailwind';
-import { PuiToastComponent } from '@nexplore/practices-ui-tailwind';
+import {
+    injectLabel,
+    PuiExpansionPanelComponent,
+    PuiLabelPipe,
+    PuiToastComponent,
+} from '@nexplore/practices-ui-tailwind';
 
 export type StatusTemplateContext<TError = StatusError> = {
     $implicit: StatusEventExt<TError>;

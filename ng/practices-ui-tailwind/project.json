@@ -13,13 +13,17 @@
         "build": {
             "executor": "@nx/angular:package",
             "dependsOn": ["^build"],
+            "defaultConfiguration": "production",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
             "options": {
-                "tsConfig": "practices-ui-tailwind/tsconfig.lib.json",
                 "project": "practices-ui-tailwind/ng-package.json"
             },
             "configurations": {
                 "production": {
                     "tsConfig": "practices-ui-tailwind/tsconfig.lib.prod.json"
+                },
+                "development": {
+                    "tsConfig": "practices-ui-tailwind/tsconfig.lib.json"
                 }
             }
         },

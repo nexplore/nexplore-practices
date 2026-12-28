@@ -18,6 +18,7 @@
             "@nexplore/practices-ng-common-util": ["../dist/practices-ng-common-util"],
             "@nexplore/practices-ng-dirty-guard": ["../dist/practices-ng-dirty-guard"],
             "@nexplore/practices-ng-forms": ["../dist/practices-ng-forms"],
+            "@nexplore/practices-ng-forms/signal-forms": ["../dist/practices-ng-forms/signal-forms"],
             "@nexplore/practices-ng-list-view-source": ["../dist/practices-ng-list-view-source"],
             "@nexplore/practices-ng-logging": ["../dist/practices-ng-logging"],
             "@nexplore/practices-ng-signals": ["../dist/practices-ng-signals"],

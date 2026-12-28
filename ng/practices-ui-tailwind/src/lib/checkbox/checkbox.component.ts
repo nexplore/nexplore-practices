@@ -15,7 +15,7 @@ import { PuiLabelPipe } from '../labels/label.pipe';
 import { connectFormField, FormFieldService } from '../form-field/form-field.service';
 import { toValidationMessages } from '../form-field/validation-messages';
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
-import { PuiCheckboxGroupComponent } from './checkbox-group.component';
+import { PUI_CHECKBOX_GROUP } from './checkbox-group.token';
 import { PuiIconComponent } from '../icons/icon.component';
 
 let nextUniqueId = 0;
@@ -43,7 +43,7 @@ export class PuiCheckboxComponent implements FormCheckboxControl {
     private readonly _readonlyDirective = inject(PuiReadonlyDirective, { optional: true });
 
     /** The group the checkbox is in, if any. */
-    protected readonly group = inject(PuiCheckboxGroupComponent, { optional: true });
+    protected readonly group = inject(PUI_CHECKBOX_GROUP, { optional: true });
 
     readonly id = 'pui-checkbox-' + nextUniqueId++;
 

@@ -7,6 +7,7 @@ import {
     inject,
     Injector,
     input,
+    output,
     runInInjectionContext,
     signal,
 } from '@angular/core';
@@ -15,7 +16,7 @@ import { PuiLabelPipe } from '../labels/label.pipe';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
 import { PuiHideIfEmptyTextDirective } from '../util/hide-if-empty-text.directive';
-import { DialogAction, DialogContent, PuiDialogActionTemplate } from './action-dialog.types';
+import { DialogContent, PuiDialogActionTemplate } from './action-dialog.types';
 import { DialogTemplateContentComponent } from './dialog-template-content.component';
 import { PuiModalContentDirective } from './modal-content.directive';
 import { PuiModalFooterActionDirective } from './modal-footer-action.directive';
@@ -54,9 +55,11 @@ export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, 
     readonly dialogRef = inject(DialogRef);
 
     /** The dialog actions. Action command inputs get normalized to commands when set. */
-    readonly actions = input<DialogAction<TAction>[], TAction[]>([], {
+    readonly actions = input<TAction[], TAction[]>([], {
         transform: (value: TAction[]) => this._normalizeActions(value),
     });
+
+    readonly selected = output<TAction>();
 
     /** The command that gets triggered with the action, for actions without an own command. */
     readonly commandInput = input<CommandInput<TAction, any> | null>(null, { alias: 'command' });
@@ -72,22 +75,15 @@ export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, 
 
     protected readonly isContentEmpty = signal(false);
 
-    isActionSilent(action: TAction) {
-        if (isCommand(action.command)) {
-            return !action.command.options?.status?.blocking && !action.command.options?.status?.progressMessage;
-        } else {
-            return true;
-        }
+    protected isRunning(action: TAction): boolean {
+        return isCommand(action.command) ? action.command.busySignal() : !!this.command()?.busySignal();
     }
 
-    private _normalizeActions(value: TAction[] | null | undefined): DialogAction<TAction>[] {
-        return runInInjectionContext(this._injector, () => {
-            (value ?? []).forEach((action) => {
-                if (action.command) {
-                    action.command = command.fromInput(action.command);
-                }
-            });
-            return (value ?? []) as DialogAction<TAction>[];
-        });
+    private _normalizeActions(value: TAction[] | null | undefined): TAction[] {
+        return runInInjectionContext(this._injector, () =>
+            (value ?? []).map((action) =>
+                action.command ? { ...action, command: command.fromInput(action.command) } : action
+            )
+        );
     }
 }

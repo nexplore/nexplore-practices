@@ -100,8 +100,7 @@ export class RuleRegistry {
         this._async.update((map) => new Map(map).set(pattern, list));
     }
 
-    clear(pattern: string): void {
+    clearSync(pattern: string): void {
         this._sync.update((map) => new Map(map).set(pattern, []));
-        this._async.update((map) => new Map(map).set(pattern, []));
     }
 }

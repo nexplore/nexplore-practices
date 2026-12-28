@@ -48,14 +48,16 @@ export function registerFeedbackTools(
                 required: ['message'],
             },
             annotations: { untrustedContentHint: true },
-            async execute(input) {
-                if (controller.phase() !== 'idle' || typeof input?.message !== 'string' || abort.signal.aborted)
+            async execute(input, client) {
+                if (controller.phase() !== 'idle' || abort.signal.aborted || client?.signal?.aborted)
                     return 'cancelled';
-                const fields = input.fields;
+                const message = input?.['message'];
+                if (typeof message !== 'string') return 'cancelled';
+                const fields = input['fields'];
                 if (fields !== undefined && (!fields || typeof fields !== 'object' || Array.isArray(fields)))
                     return 'cancelled';
                 controller.open(undefined, {
-                    message: input.message,
+                    message,
                     fields: (fields ?? {}) as Record<string, unknown>,
                 });
                 return 'drafted';

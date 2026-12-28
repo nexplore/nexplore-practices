@@ -26,7 +26,7 @@ export class PuiNavExpansionPanelComponent {
 
     private readonly _movingBar = viewChild.required<ElementRef<HTMLDivElement>>('movingBar');
 
-    private readonly _navHeadings = viewChildren<ElementRef<HTMLAnchorElement>>('navHeading');
+    private readonly _navHeadings = viewChildren<ElementRef<HTMLButtonElement>>('navHeading');
 
     readonly navigationHeadings = input<string[]>();
 
@@ -67,8 +67,7 @@ export class PuiNavExpansionPanelComponent {
         this.setActive(-1);
     }
 
-    protected onHeadingClick(index: number, event: MouseEvent) {
-        event.preventDefault();
+    protected onHeadingClick(index: number) {
         this.setActive(index);
         this.headingClicked.emit(index);
     }

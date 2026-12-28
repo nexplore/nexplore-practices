@@ -1,8 +1,9 @@
 import { DialogConfig } from '@angular/cdk/dialog';
 import { inject, Injectable, Injector, runInInjectionContext } from '@angular/core';
-import { Command, command, CommandOptions, isCommand } from '@nexplore/practices-ng-commands';
+import { outputToObservable } from '@angular/core/rxjs-interop';
+import { Command, command, CommandOptions, isCommand, isTriggerAborted } from '@nexplore/practices-ng-commands';
 import { injectLabel } from '../labels/labels';
-import { firstValueFrom, map, merge, Observable } from 'rxjs';
+import { exhaustMap, filter, firstValueFrom, map, merge } from 'rxjs';
 import { ActionDialogComponent } from './action-dialog.component';
 import {
     PuiActionDialogConfig,
@@ -132,7 +133,7 @@ export class PuiActionDialogService {
     >(
         actionConfig: PuiActionDialogConfig<TAction, TResult, TActionTemplates, TDialogData>,
         dialogConfig?: DialogConfig<TDialogData, TResult>
-    ): Promise<TResult> {
+    ): Promise<TResult | undefined> {
         const dialogRef = this._modalService.open<TResult, ActionDialogComponent<TAction, TDialogData>, TDialogData>(
             ActionDialogComponent,
             dialogConfig
@@ -187,46 +188,51 @@ export class PuiActionDialogService {
             }
         }
 
-        const allCommands: Command<any, any>[] = component?.allCommands() ?? [];
-
-        const closeAction = component?.actions().find((a) => a.representsDialogClose);
-        if (closeAction) {
-            dialogRef.closed.subscribe(() => {
-                // Cancel all running commands
-                allCommands.forEach((cmd) => {
-                    if (closeAction.command && cmd !== closeAction.command && cmd.busy) {
-                        cmd.cancel();
-                    }
-                });
-
-                // Trigger the cancel command
-                if (isCommand(closeAction.command)) {
-                    closeAction.command.trigger();
-                } else {
-                    component?.command()?.trigger(closeAction);
-                }
-            });
-        } else {
-            dialogRef.disableClose = true;
+        const fallback = component?.command();
+        if (!component || !fallback) {
+            dialogRef.close();
+            throw new Error('Action dialog could not initialize its commands');
         }
+        const closeAction = component.actions().find((action) => action.representsDialogClose);
+        if (!closeAction) dialogRef.disableClose = true;
 
-        // Resolve with the first result of any command, or reject with the first error if `errorClosesDialog` is set
-        const errors$ = actionConfig.errorClosesDialog
-            ? allCommands.map((cmd) =>
-                  cmd.error$.pipe(
-                      map((err: unknown) => {
-                          throw err;
-                      })
-                  )
-              )
-            : [];
+        const trigger = (action: TAction, abortSignal?: AbortSignal): Promise<TResult | undefined> =>
+            isCommand<TDialogData, TResult>(action.command)
+                ? action.command.triggerAsync(component.data, { abortSignal })
+                : fallback.triggerAsync(action, { abortSignal });
 
-        const result = await firstValueFrom(
-            merge(...allCommands.map((cmd) => cmd.result$ as Observable<TResult>), ...errors$)
+        // Follow only the run started by this dialog. A shared command may also be run elsewhere.
+        const controller = new AbortController();
+        let cancelling: Promise<TResult | undefined> | undefined;
+        const attempts = outputToObservable(component.selected).pipe(
+            exhaustMap(async (action) => {
+                const run = trigger(action, controller.signal);
+                if (action === closeAction) cancelling = run;
+                try {
+                    const result = await run;
+                    return isTriggerAborted(run) ? null : { result };
+                } catch (error) {
+                    // The command reports its error through its status and error stream. Allow another attempt.
+                    return actionConfig.errorClosesDialog ? { error } : null;
+                } finally {
+                    cancelling = undefined;
+                }
+            }),
+            filter((outcome) => outcome !== null)
         );
-
-        dialogRef.close(result);
-
-        return result;
+        const dismissed = dialogRef.closed.pipe(map((value) => ({ dismissed: value, cancelling })));
+        const outcome = await firstValueFrom(merge(attempts, dismissed));
+        if ('dismissed' in outcome) {
+            if (outcome.cancelling) return outcome.cancelling;
+            controller.abort();
+            return closeAction ? trigger(closeAction) : outcome.dismissed;
+        }
+        // firstValueFrom unsubscribed from closed before this programmatic close.
+        if ('error' in outcome) {
+            dialogRef.close();
+            throw outcome.error;
+        }
+        dialogRef.close(outcome.result);
+        return outcome.result;
     }
 }
