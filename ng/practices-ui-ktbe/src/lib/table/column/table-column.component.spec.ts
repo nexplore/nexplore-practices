@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { OrderDirection } from '@nexplore/practices-ui';
-import { TranslateModule } from '@ngx-translate/core';
-import { firstValueFrom, of } from 'rxjs';
+import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom, Observable, of, Subject } from 'rxjs';
 
 import { TableColumnItem, TableViewSource } from '../table-view-source';
 import { PuibeTableComponent } from '../table.component';
@@ -39,7 +39,7 @@ function render(
         readonly viewSource = withViewSource ? createViewSource(columns ?? (column ? [column] : [])) : undefined;
     }
 
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
 
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
@@ -85,6 +85,18 @@ describe('PuibeTableColumnComponent', () => {
                 <puibe-table-column translate [translateParams]="{ count: 2 }" [field]="column()" />
             </puibe-table>`,
             { column: { fieldName: 'name', columnLabelKey: 'Labels.Name' } }
+        );
+
+        expect(fixture.componentInstance.viewSource!.columnsArray).toEqual([
+            { fieldName: 'name', columnLabelKey: 'Labels.Name', columnLabelKeyParams: { count: 2 } },
+        ]);
+    });
+
+    it('applies columnLabelKey and columnLabelKeyParams set before [field] to the bound column', () => {
+        const { fixture } = render(
+            `<puibe-table [tableViewSource]="viewSource">
+                <puibe-table-column columnLabelKey="Labels.Name" [columnLabelKeyParams]="{ count: 2 }" [field]="column()" />
+            </puibe-table>`
         );
 
         expect(fixture.componentInstance.viewSource!.columnsArray).toEqual([
@@ -206,5 +218,57 @@ describe('PuibeTableColumnComponent', () => {
 
             expect(fixture.componentInstance.viewSource!.columnsArray[0].sortDir).toBeUndefined();
         });
+    });
+});
+
+class DelayedTranslateLoader implements TranslateLoader {
+    readonly translations = new Subject<Record<string, string>>();
+
+    getTranslation(): Observable<Record<string, string>> {
+        return this.translations;
+    }
+}
+
+@Component({
+    imports: [PuibeTableComponent, PuibeTableColumnComponent],
+    template: `
+        <puibe-table>
+            <puibe-table-column columnLabelKey="Labels.Name" />
+            <puibe-table-column columnLabelKey="Labels.Count" [columnLabelKeyParams]="{ count: 3 }" />
+        </puibe-table>
+    `,
+})
+class TranslatedColumnsHostComponent {}
+
+describe('PuibeTableColumnComponent with columnLabelKey', () => {
+    function setup() {
+        const loader = new DelayedTranslateLoader();
+        TestBed.configureTestingModule({
+            providers: [provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } })],
+        });
+        const translate = TestBed.inject(TranslateService);
+        const fixture = TestBed.createComponent(TranslatedColumnsHostComponent);
+        const labels = () =>
+            Array.from(fixture.nativeElement.querySelectorAll('puibe-table-column') as NodeListOf<HTMLElement>).map(
+                (column) => column.textContent?.trim()
+            );
+        return { loader, translate, fixture, labels };
+    }
+
+    it('should show the columnLabelKey translation once it is loaded and follow language changes', () => {
+        const { loader, translate, fixture, labels } = setup();
+
+        void translate.use('de');
+        fixture.detectChanges();
+        loader.translations.next({ 'Labels.Name': 'Name', 'Labels.Count': '{{count}} Stück' });
+        fixture.detectChanges();
+
+        expect(labels()).toEqual(['Name', '3 Stück']);
+
+        void translate.use('fr');
+        loader.translations.next({ 'Labels.Name': 'Nom', 'Labels.Count': '{{count}} pièces' });
+        fixture.detectChanges();
+
+        expect(labels()).toEqual(['Nom', '3 pièces']);
     });
 });

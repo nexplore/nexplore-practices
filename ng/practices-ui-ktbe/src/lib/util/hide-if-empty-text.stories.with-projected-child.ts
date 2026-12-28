@@ -24,7 +24,7 @@ export class ComponentWrapper {
     template: ` <div
         puibeHideIfEmptyText
         (emptyTextChange)="emptyTextChange.emit($event)"
-        class="h3 flex min-h-52 min-w-52 items-center justify-center rounded-3xl bg-cappuchino shadow-inner"
+        class="h3 flex min-h-52 min-w-52 items-center justify-center rounded-3xl bg-cappuchino inset-shadow-sm"
     >
         @if (showDelayed()) {
             I am here

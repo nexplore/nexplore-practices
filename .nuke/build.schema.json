@@ -24,20 +24,15 @@
     "ExecutableTarget": {
       "type": "string",
       "enum": [
-        "AnalyzeDotNet",
         "AnalyzeNg",
-        "BuildDotNet",
         "BuildKtBeStorybook",
         "BuildNg",
         "BuildPackAll",
         "Clean",
-        "PackDotNet",
         "PackKtBeStorybook",
         "PackNg",
         "PublishAll",
         "PublishNpm",
-        "PublishNuGet",
-        "TestDotNet",
         "TestNg"
       ]
     },
@@ -119,14 +114,6 @@
         "NpmPublicReleaseRegistry": {
           "type": "string",
           "description": "Public release NPM registry"
-        },
-        "NuGetPreReleaseSource": {
-          "type": "string",
-          "description": "Pre-release NuGet source"
-        },
-        "NuGetPublicReleaseSource": {
-          "type": "string",
-          "description": "Public release NuGet source"
         },
         "PublishArtifactsDirectory": {
           "type": "string",
