@@ -17,7 +17,10 @@ import { firstValueFrom, take, toArray } from 'rxjs';
 
 const createForm = () =>
     formGroup
-        .withBuilder(({ control }) => ({ name: control('', { nonNullable: true }), other: control('o') }))
+        .withBuilder(({ control }) => ({
+            name: control('', { nonNullable: true }),
+            other: control('o', { nonNullable: true }),
+        }))
         .withValidation({ name: [PuiValidators.minLength(2), Validators.required] });
 
 @Component({
@@ -71,6 +74,20 @@ describe('signal forms form field directives', () => {
         expect(service().stateSignal()).toBe(host.form.controls.name.fieldState);
         expect(service().statusSignal()).toBe('INVALID');
         expect(service().requiredSignal()).toBe(true);
+    });
+
+    it('resets the native text binding to its initial string in both the field and the input', async () => {
+        const other: HTMLInputElement = fixture.nativeElement.querySelector('#other');
+        other.value = 'edited';
+        other.dispatchEvent(new Event('input'));
+        await settle();
+        expect(host.form.controls.other.value).toBe('edited');
+
+        host.form.controls.other.reset();
+        await settle();
+        const value: string = host.form.controls.other.field().value();
+        expect(value).toBe('o');
+        expect(other.value).toBe(value);
     });
 
     it('exposes value, status, dirty, touched, errors and required as signals and observables', async () => {
