@@ -20,8 +20,9 @@ it('keeps the current page distinct from collection selection and lets users col
     await fixture.whenStable();
 
     const nav = fixture.nativeElement as HTMLElement;
-    const category = nav.querySelector<HTMLButtonElement>('.branch-heading button')!;
-    const toggle = nav.querySelector<HTMLButtonElement>('button[aria-label="Data pages"]')!;
+    const category = nav.querySelector<HTMLButtonElement>('.branch-heading button');
+    const toggle = nav.querySelector<HTMLButtonElement>('button[aria-label="Data pages"]');
+    if (!category || !toggle) throw new Error('Expected separate controls to select Data and expand its pages');
     expect(category.getAttribute('aria-pressed')).toBe('false');
     expect(nav.querySelector('a[aria-current="page"]')?.textContent?.trim()).toBe('Table');
     toggle.click();
