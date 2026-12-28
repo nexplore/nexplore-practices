@@ -1,13 +1,16 @@
 import {
+    afterNextRender,
     ApplicationRef,
     createComponent,
     DestroyRef,
+    DOCUMENT,
     EnvironmentInjector,
     inject,
     makeEnvironmentProviders,
     provideAppInitializer,
 } from '@angular/core';
 import { PuiFeedbackController } from './controller';
+import { PuiFeedbackComponent } from './flow';
 import { PUI_FEEDBACK_HTTP } from './sources';
 import {
     PUI_FEEDBACK_SINKS,
@@ -33,6 +36,7 @@ export function provideFeedback(options: PuiFeedbackOptions) {
         { provide: PUI_FEEDBACK_SOURCES, useValue: options.sources ?? [] },
         provideAppInitializer(() => {
             if (typeof document === 'undefined') return;
+            const doc = inject(DOCUMENT);
             const controller = inject(PuiFeedbackController);
             const destroy = inject(DestroyRef);
             if (options.shortcut) {
@@ -42,17 +46,16 @@ export function provideFeedback(options: PuiFeedbackOptions) {
                         controller.open();
                     }
                 };
-                document.addEventListener('keydown', key, true);
-                destroy.onDestroy(() => document.removeEventListener('keydown', key, true));
+                doc.addEventListener('keydown', key, true);
+                destroy.onDestroy(() => doc.removeEventListener('keydown', key, true));
             }
             if (options.host === 'custom') return;
             const environmentInjector = inject(EnvironmentInjector);
             const app = inject(ApplicationRef);
-            void import('./flow').then(({ PuiFeedbackComponent }) => {
-                if (destroy.destroyed) return;
+            afterNextRender(() => {
                 const ref = createComponent(PuiFeedbackComponent, { environmentInjector });
                 const element = ref.location.nativeElement as HTMLElement;
-                document.body.append(element);
+                doc.body.append(element);
                 app.attachView(ref.hostView);
                 ref.changeDetectorRef.detectChanges();
                 destroy.onDestroy(() => {
