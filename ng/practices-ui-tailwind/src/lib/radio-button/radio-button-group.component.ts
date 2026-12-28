@@ -18,6 +18,7 @@ import { toValidationMessages } from '../form-field/validation-messages';
 import { PuiIconComponent } from '../icons/icon.component';
 
 import { PuiReadonlyLabelValueComponent } from '../readonly-label-value/readonly-label-value.component';
+import { PUI_RADIO_BUTTON_GROUP } from './radio-button-group.token';
 import { PuiRadioButtonComponent } from './radio-button.component';
 
 let nextUniqueId = 0;
@@ -35,6 +36,7 @@ let nextUniqueId = 0;
  */
 @Component({
     selector: 'pui-radio-button-group',
+    providers: [{ provide: PUI_RADIO_BUTTON_GROUP, useExisting: forwardRef(() => PuiRadioButtonGroupComponent) }],
     templateUrl: './radio-button-group.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PuiIconComponent, PuiLabelPipe, PuiReadonlyLabelValueComponent],
@@ -77,10 +79,7 @@ export class PuiRadioButtonGroupComponent implements FormValueControl<unknown> {
     /** Emits when the user selected a radio button, which marks the field as touched. */
     readonly touch = output<void>();
 
-    private readonly _radioButtons = contentChildren<PuiRadioButtonComponent>(
-        forwardRef(() => PuiRadioButtonComponent),
-        { descendants: true }
-    );
+    private readonly _radioButtons = contentChildren(PuiRadioButtonComponent, { descendants: true });
 
     private readonly _generatedName = `pui-radio-button-group-${nextUniqueId++}`;
     private readonly _status = this._formFieldService.statusSignal;

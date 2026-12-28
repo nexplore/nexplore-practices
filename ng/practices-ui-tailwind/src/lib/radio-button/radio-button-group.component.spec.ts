@@ -47,6 +47,17 @@ function radioInputs(fixture: ComponentFixture<HostComponent>) {
 }
 
 describe('PuiRadioButtonGroupComponent', () => {
+    it('shares the group name and accessible error description across projected choices', async () => {
+        const fixture = await render();
+        const [first, second] = radioInputs(fixture);
+        expect(first.name).toBeTruthy();
+        expect(second.name).toBe(first.name);
+        const error: HTMLElement = fixture.nativeElement.querySelector('pui-radio-button-group [id$="-error"]');
+        expect(error.id).toBe(first.name + '-error');
+        expect(first.getAttribute('aria-describedby')).toBe(error.id);
+        expect(second.getAttribute('aria-describedby')).toBe(error.id);
+    });
+
     it('checks the radio button of the field value (compared by value) and follows changes', async () => {
         const fixture = await render();
         const [first, second] = radioInputs(fixture);

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { PuiTooltipButtonComponent } from '../tooltip/tooltip.component';
-import { PuiRadioButtonGroupComponent } from './radio-button-group.component';
+import { PUI_RADIO_BUTTON_GROUP } from './radio-button-group.token';
 
 let nextUniqueId = 0;
 
@@ -15,7 +15,7 @@ let nextUniqueId = 0;
     host: { class: 'pui-radio-button' },
 })
 export class PuiRadioButtonComponent {
-    protected readonly group = inject(PuiRadioButtonGroupComponent);
+    protected readonly group = inject(PUI_RADIO_BUTTON_GROUP);
 
     /** The value of the form control when this radio button is selected. */
     readonly value = input<unknown>();

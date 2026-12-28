@@ -14,19 +14,16 @@
         <ul class="list-none">
             @for (navHeading of navigationHeadings(); track navHeading; let i = $index) {
                 <li>
-                    <a
+                    <button
                         #navHeading
-                        role="button"
-                        tabindex="0"
+                        type="button"
                         class="pui-nav-expansion-panel__link"
                         [attr.data-active]="activeIndex() === i ? 'true' : null"
                         [attr.aria-current]="activeIndex() === i ? 'location' : null"
-                        (click)="onHeadingClick(i, $event)"
-                        (keydown.enter)="onHeadingClick(i, $event)"
-                        (keydown.space)="$event.preventDefault(); onHeadingClick(i, $event)"
+                        (click)="onHeadingClick(i)"
                     >
-                        <span class="inline-block select-none transition-colors">{{ navHeading }}</span>
-                    </a>
+                        <span class="inline-block transition-colors select-none">{{ navHeading }}</span>
+                    </button>
                 </li>
             }
         </ul>
