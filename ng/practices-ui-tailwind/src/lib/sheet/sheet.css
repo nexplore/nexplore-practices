@@ -5,15 +5,15 @@
         margin-inline: auto;
     }
     .pui-sheet > dialog > .pui-snap {
-        @apply z-1 bg-surface sticky top-0 grid h-12 w-full cursor-grab touch-none place-items-center active:cursor-grabbing;
+        @apply sticky top-0 z-1 grid h-12 w-full cursor-grab touch-none place-items-center bg-surface active:cursor-grabbing;
         outline: none;
     }
     .pui-sheet > dialog > .pui-snap::before {
-        @apply bg-muted-foreground h-1.5 w-10 rounded-full;
+        @apply h-1.5 w-10 rounded-full bg-muted-foreground;
         content: '';
     }
     .pui-sheet > dialog > .pui-snap:focus-visible::before {
-        @apply outline-ring outline-2 outline-offset-4;
+        @apply outline-2 outline-offset-4 outline-ring;
     }
     .pui-sheet > dialog[data-dragging] {
         user-select: none;
@@ -36,10 +36,10 @@
         background: var(--scrim);
     }
     .pui-sheet[data-inline='false'] > dialog > button:not(.pui-snap):first-of-type {
-        @apply rounded-button bg-muted hover:bg-surface-hover mb-2 ms-auto grid size-10 place-items-center;
+        @apply ms-auto mb-2 grid size-10 place-items-center rounded-button bg-muted hover:bg-surface-hover;
     }
     .pui-sheet > dialog > .pui-snap + button {
-        @apply z-1 rounded-button hover:bg-muted sticky top-0 -me-3 -mt-12 ms-auto grid size-12 place-items-center;
+        @apply sticky top-0 z-1 ms-auto -me-3 -mt-12 grid size-12 place-items-center rounded-button hover:bg-muted;
     }
     .pui-sheet-content {
         display: contents;

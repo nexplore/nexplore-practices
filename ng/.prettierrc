@@ -5,5 +5,11 @@
     "endOfLine": "auto",
     "trailingComma": "es5",
     "plugins": ["prettier-plugin-tailwindcss"],
-    "tailwindStylesheet": "./samples-ktbe/src/styles.css"
+    "tailwindStylesheet": "./samples-ktbe/src/styles.css",
+    "overrides": [
+        {
+            "files": "practices-ui-tailwind/**/*",
+            "options": { "tailwindStylesheet": "./practices-ui-tailwind/src/styles.css" }
+        }
+    ]
 }

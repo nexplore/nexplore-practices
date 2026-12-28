@@ -71,7 +71,7 @@ const automatic: PuiAdaptivePattern<PuiSheetSide> = { compact: 'bottom', touch: 
         <div class="pui-sheet-title">
             <ng-content select="[slot='title']">
                 @if (!inline()) {
-                    <h2 class="text-lg font-semibold m-0">{{ label(titleKey()) }}</h2>
+                    <h2 class="m-0 text-lg font-semibold">{{ label(titleKey()) }}</h2>
                 }
             </ng-content>
         </div>

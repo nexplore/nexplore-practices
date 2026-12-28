@@ -1,10 +1,10 @@
 /* Layout primitives (container, detail page, two column): host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-container {
-        @apply max-w-container-max container mx-auto;
+        @apply container mx-auto max-w-container-max;
     }
     .pui-detail-page {
-        @apply gap-section-gap flex min-w-0 flex-col;
+        @apply flex min-w-0 flex-col gap-section-gap;
     }
     .pui-two-column {
         @apply block min-w-0;
