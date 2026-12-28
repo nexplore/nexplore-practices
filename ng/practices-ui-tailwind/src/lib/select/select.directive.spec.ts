@@ -54,6 +54,6 @@ describe('PuiSelectDirective', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         expect(select.value).toBe('');
-        expect(fixture.nativeElement.textContent).toContain('Messages.Validation_Required');
+        expect(fixture.nativeElement.textContent).toContain('This field is required.');
     });
 });

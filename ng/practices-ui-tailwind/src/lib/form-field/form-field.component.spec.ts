@@ -185,17 +185,29 @@ describe('PuiFormFieldComponent', () => {
         const { fixture, input, label, errors } = await render();
         expect(input.getAttribute('data-invalid')).toBe('true');
         expect(label().getAttribute('data-invalid')).toBe('true');
-        expect(errors()).toContain('Messages.Validation_Required');
+        expect(errors()).toContain('This field is required.');
 
         type(input, 'Al');
         await settle(fixture);
-        expect(errors()).toContain('Messages.Validation_Minlength');
-        expect(errors()).not.toContain('Messages.Validation_Required');
+        expect(errors()).toContain('Enter at least 3 characters.');
+        expect(errors()).not.toContain('This field is required.');
 
         type(input, 'Alan');
         await settle(fixture);
         expect(errors()).toBe('');
         expect(input.getAttribute('data-invalid')).toBeNull();
+    });
+
+    it('refreshes a visible error when the application supplies a translated label', async () => {
+        const labels = signal<Record<string, string>>({});
+        TestBed.configureTestingModule({ providers: [providePracticesTailwind({ labels })] });
+        const fixture = TestBed.createComponent(HostComponent);
+        await settle(fixture);
+        const error = fixture.nativeElement.querySelector('#name [id$="-error"]') as HTMLElement;
+        expect(error.textContent).toContain('This field is required.');
+        labels.set({ 'Messages.Validation_Required': 'Please enter a name.' });
+        await settle(fixture);
+        expect(error.textContent?.trim()).toBe('Please enter a name.');
     });
 
     it('shows the message of an error that has one', async () => {
@@ -216,7 +228,7 @@ describe('PuiFormFieldComponent', () => {
         input.dispatchEvent(new Event('blur'));
         await settle(fixture);
 
-        expect(errors()).toContain('Messages.Validation_Required');
+        expect(errors()).toContain('This field is required.');
         expect(input.getAttribute('data-invalid')).toBe('true');
     });
 

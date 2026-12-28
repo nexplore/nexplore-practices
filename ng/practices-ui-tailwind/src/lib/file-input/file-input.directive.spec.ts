@@ -99,7 +99,7 @@ describe('PuiFileInputDirective', () => {
         await settle(fixture);
 
         expect(overlayText()).toBe(defaultPlaceholder);
-        expect(errors()).toContain('Messages.Validation_Required');
+        expect(errors()).toContain('This field is required.');
     });
 
     it('shows the placeholder for an empty string', async () => {

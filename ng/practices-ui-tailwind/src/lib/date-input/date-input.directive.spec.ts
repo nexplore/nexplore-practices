@@ -110,10 +110,9 @@ describe('PuiDateInputDirective', () => {
 
         expect(host.model().date).toBeNull();
         expect(host.dateForm.date().invalid()).toBe(true);
-        expect(errors()).toContain('Messages.Validation_InvalidDatePattern');
+        expect(errors()).toContain('Use the date format DD.MM.YYYY.');
         // The format is a parameter of the message
         const [error] = host.dateForm.date().errors() as Array<{ kind: string; format?: string }>;
-        // Without translations the format is the translation key of the placeholder
         expect([error.kind, error.format]).toEqual(['invalidDatePattern', 'DD.MM.YYYY']);
         expect(input().value).toBe('24.12.');
 
@@ -132,7 +131,7 @@ describe('PuiDateInputDirective', () => {
         await settle(fixture);
 
         expect(host.model().date).toEqual(new Date(2019, 11, 31));
-        expect(errors()).toContain('Messages.Validation_MinDate');
+        expect(errors()).toContain('Enter a date on or after 01.01.2020.');
     });
 
     it('shows the required error when the text is removed', async () => {
@@ -142,7 +141,7 @@ describe('PuiDateInputDirective', () => {
         await settle(fixture);
 
         expect(host.model().date).toBeNull();
-        expect(errors()).toContain('Messages.Validation_Required');
+        expect(errors()).toContain('This field is required.');
     });
 
     it('follows the disabled state of the field', async () => {

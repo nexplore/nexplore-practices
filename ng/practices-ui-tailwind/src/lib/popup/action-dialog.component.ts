@@ -82,7 +82,9 @@ export class ActionDialogComponent<TAction extends PuiDialogActionTemplate<any, 
     private _normalizeActions(value: TAction[] | null | undefined): TAction[] {
         return runInInjectionContext(this._injector, () =>
             (value ?? []).map((action) =>
-                action.command ? { ...action, command: command.fromInput(action.command) } : action
+                action.command
+                    ? { ...action, command: command.fromInput(action.command, action.commandOptions) }
+                    : action
             )
         );
     }

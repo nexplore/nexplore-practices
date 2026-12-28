@@ -8,6 +8,16 @@ import { inject, InjectionToken, LOCALE_ID, Provider, Signal, signal, computed, 
  * `provideTranslateLabels()` from `@nexplore/practices-ui-tailwind/translate`.
  */
 export const PUI_DEFAULT_LABELS = {
+    'Messages.Validation_Required': 'This field is required.',
+    'Messages.Validation_Email': 'Enter a valid email address.',
+    'Messages.Validation_Min': 'Enter a value of at least {{min}}.',
+    'Messages.Validation_Max': 'Enter a value of at most {{max}}.',
+    'Messages.Validation_Minlength': 'Enter at least {{requiredLength}} characters.',
+    'Messages.Validation_Maxlength': 'Enter at most {{requiredLength}} characters.',
+    'Messages.Validation_Pattern': 'Use the requested format.',
+    'Messages.Validation_InvalidDatePattern': 'Use the date format {{format}}.',
+    'Messages.Validation_MinDate': 'Enter a date on or after {{min}}.',
+    'Messages.Validation_MaxDate': 'Enter a date on or before {{max}}.',
     'Practices.Review_count': '{{count}} properties changed',
     'Practices.Review_one': '1 property changed',
     'Practices.Review_include': 'Include {{name}}',
