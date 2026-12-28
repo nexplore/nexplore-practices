@@ -1,0 +1,26 @@
+/* Checkbox and checkbox group: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-checkbox {
+        @apply inline-block;
+    }
+    .pui-checkbox-group {
+        @apply inline-block;
+    }
+    .pui-checkbox__mark {
+        @apply absolute grid place-items-center rounded-choice bg-choice-mark text-primary-foreground;
+        inset: var(--checkbox-mark-inset);
+    }
+    .pui-checkbox__mark[data-mixed='true'] {
+        inset-block: calc(var(--checkbox-mark-inset) * 1.5);
+    }
+    .pui-checkbox__mark > .pui-icon {
+        display: var(--checkbox-icon-display);
+    }
+    @media (forced-colors: active) {
+        .pui-checkbox__mark {
+            background: CanvasText;
+            color: Canvas;
+            forced-color-adjust: none;
+        }
+    }
+}

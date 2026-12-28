@@ -1,0 +1,31 @@
+<pui-expansion-panel
+    [heading]="heading() ?? ''"
+    [addItemPadding]="false"
+    [headingLevel]="2"
+    [variant]="'white'"
+    [isExpanded]="true"
+    class="relative overflow-hidden"
+>
+    @if ((navigationHeadings()?.length ?? 0) > 0) {
+        <div role="separator" class="mx-5 mb-5 block h-px bg-border"></div>
+    }
+    <nav class="pb-5" role="navigation" [attr.aria-label]="heading()">
+        <div #movingBar class="absolute left-0 w-1.5 bg-primary transition-all duration-300 ease-bounce"></div>
+        <ul class="list-none">
+            @for (navHeading of navigationHeadings(); track navHeading; let i = $index) {
+                <li>
+                    <button
+                        #navHeading
+                        type="button"
+                        class="pui-nav-expansion-panel__link"
+                        [attr.data-active]="activeIndex() === i ? 'true' : null"
+                        [attr.aria-current]="activeIndex() === i ? 'location' : null"
+                        (click)="onHeadingClick(i)"
+                    >
+                        <span class="inline-block transition-colors select-none">{{ navHeading }}</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    </nav>
+</pui-expansion-panel>

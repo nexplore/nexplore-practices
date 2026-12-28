@@ -1,0 +1,29 @@
+/* Input and textarea: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-input {
+        @apply scrollbar-thin w-full rounded-field border border-solid border-input bg-surface pr-control pl-field-start text-foreground placeholder:text-muted-foreground disabled:bg-muted;
+        --input-border: 1px;
+        --input-edge: max(var(--input-border), var(--field-edge-width));
+        border-bottom-width: var(--input-edge);
+    }
+    input.pui-input {
+        @apply h-control;
+    }
+    textarea.pui-input {
+        @apply field-sizing-content min-h-20 py-control-padding-y;
+        @supports (min-height: calc(attr(rows type(<integer>), 2) * 1lh)) {
+            min-height: max(
+                --spacing(20),
+                attr(rows type(<integer>), 2) * 1lh + 2 * var(--space-control-padding-y) + var(--input-border) +
+                    var(--input-edge)
+            );
+        }
+    }
+    .pui-input[data-invalid='true'] {
+        @apply border-l-control-invalid border-destructive;
+    }
+    .pui-form-field__control[data-filled='false'] > .pui-input:not([data-invalid]) {
+        border-color: var(--field-empty-border);
+        padding-left: var(--field-empty-padding);
+    }
+}

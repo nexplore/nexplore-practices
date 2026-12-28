@@ -1,0 +1,9 @@
+<label [for]="pageSizeOptionsId()"><ng-content /></label>
+<span class="pui-select-trigger">
+    <select [id]="pageSizeOptionsId()" (change)="changePageSize($event)">
+        @for (option of currentPageSizeOptions(); track option) {
+            <option [value]="option" [selected]="option === pagination.pageSize()">{{ option }}</option>
+        }
+    </select>
+    <pui-icon name="chevron-down" />
+</span>

@@ -1,0 +1,23 @@
+<button
+    cdkOverlayOrigin
+    type="button"
+    class="inline-flex h-5 w-5 items-center justify-center rounded-button border border-button-default-border bg-button-default text-sm leading-none font-bold text-button-default-foreground transition-colors hover:bg-surface-hover focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+    (click)="toggle()"
+    [attr.aria-describedby]="tooltipId"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-expanded]="isOpen()"
+>
+    ?
+</button>
+
+<ng-template>
+    <div
+        role="tooltip"
+        [id]="tooltipId"
+        class="z-50 pui-popup-surface p-3 text-sm font-normal"
+        [class]="overlayMaxWidthClass() + ' ' + arrowClass()"
+        aria-live="polite"
+    >
+        <ng-content />
+    </div>
+</ng-template>

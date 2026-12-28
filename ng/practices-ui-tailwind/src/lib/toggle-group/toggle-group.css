@@ -1,0 +1,56 @@
+@layer components {
+    .pui-toggle-group {
+        display: inline-flex;
+        inline-size: fit-content;
+        flex-wrap: wrap;
+        max-inline-size: 100%;
+        gap: var(--toggle-group-spacing, 0.375rem);
+    }
+    .pui-toggle-group > [data-part='option'] {
+        display: flex;
+        border: var(--toggle-group-divider-width, 1px) solid var(--toggle-group-divider, var(--border));
+        border-radius: var(--toggle-group-radius, var(--radius-size-surface-sm));
+        align-items: center;
+        justify-content: center;
+        min-inline-size: var(--size-touch-min);
+        min-block-size: var(--size-touch-min);
+        padding-inline: var(--toggle-group-inset, max(0.65em, var(--space-control-inset)));
+        gap: var(--toggle-group-gap, 0.4em);
+        overflow-wrap: anywhere;
+        cursor: pointer;
+        color: var(--toggle-group-foreground, var(--surface-foreground));
+        background: var(--toggle-group-background, var(--surface));
+    }
+    .pui-toggle-group > [aria-pressed='true'] {
+        border-color: currentColor;
+        background: var(--toggle-group-active, var(--accent));
+        color: var(--toggle-group-active-foreground, var(--primary));
+    }
+    .pui-toggle-group > [data-part='option']:enabled:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .pui-toggle-group > [data-part='option']:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 1px;
+        box-shadow: none;
+    }
+    .pui-toggle-group > [data-part='option']:disabled {
+        cursor: not-allowed;
+        color: var(--muted-foreground);
+    }
+    .pui-toggle-group > [aria-pressed='false'] [data-part='check'] {
+        visibility: hidden;
+    }
+    .pui-toggle-group > [aria-pressed='false'] [data-part='label'] {
+        translate: calc((var(--toggle-check-width, 0.42em) + var(--toggle-group-gap, 0.4em)) / -2) 0;
+    }
+    .pui-toggle-group [data-part='check'] {
+        flex: none;
+        width: var(--toggle-check-width, 0.42em);
+        height: var(--toggle-check-height, 0.75em);
+        border: solid currentColor;
+        border-width: 0 0.13em 0.13em 0;
+        transform: translateY(-0.08em) rotate(45deg);
+    }
+}

@@ -1,0 +1,6 @@
+/* Panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-panel {
+        @apply block;
+    }
+}

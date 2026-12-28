@@ -1,0 +1,53 @@
+/* Combobox and its panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-combobox {
+        @apply flex min-h-control w-full flex-wrap items-center gap-1 rounded-field border border-solid border-input bg-surface pr-control pl-field-start focus-within:outline-1;
+        border-bottom-width: max(1px, var(--field-edge-width));
+    }
+    .pui-form-field__control[data-filled='false'] > .pui-combobox:not([data-invalid]) {
+        padding-left: var(--field-empty-padding);
+    }
+    .pui-combobox > [ngCombobox] {
+        box-shadow: none;
+    }
+    .pui-combobox[data-invalid='true'] {
+        @apply border-l-control-invalid border-destructive;
+    }
+    .pui-combobox[aria-disabled='true'] {
+        @apply bg-muted;
+    }
+    .pui-combobox[data-has-chips='true'] {
+        @apply py-2;
+    }
+    .pui-combobox-panel {
+        @apply max-h-80 overflow-y-auto pui-popup-surface p-0;
+    }
+    .pui-combobox-panel {
+        @apply w-full;
+    }
+    .pui-combobox-option {
+        @apply flex min-h-touch-min cursor-pointer items-center border-l-(length:--field-filled-edge) border-solid border-l-surface bg-surface py-control-padding-y pr-control-padding-x pl-control-padding-x text-surface-foreground;
+    }
+    .pui-combobox-option:hover,
+    .pui-combobox-option[data-active='true'] {
+        @apply border-l-border-strong bg-accent outline-none;
+    }
+    .pui-combobox-option[aria-selected='true'] {
+        @apply border-l-accent-strong bg-accent-strong font-medium;
+    }
+    .pui-combobox-option[aria-selected='true'][data-active='true'] {
+        @apply border-l-border-strong;
+    }
+    .pui-combobox-option[aria-disabled='true'] {
+        @apply cursor-default text-muted-foreground;
+    }
+    .pui-combobox-group-label {
+        @apply px-2 py-1 font-medium text-muted-foreground-subtle select-none;
+    }
+    .pui-combobox-message {
+        @apply px-control-padding-x py-4 text-muted-foreground;
+    }
+    .pui-combobox-panel[aria-busy='true'] .pui-combobox-option {
+        @apply animate-pulse;
+    }
+}

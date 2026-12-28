@@ -1,0 +1,129 @@
+@layer components {
+    .pui-wizard-shell {
+        display: block;
+        min-inline-size: 0;
+        container-type: inline-size;
+    }
+    .pui-wizard-shell > header > :is([data-part='summary'], [data-part='meter']) {
+        display: none;
+    }
+    .pui-wizard-steps {
+        @apply m-0 flex list-none overflow-x-auto px-0 py-1;
+    }
+    .pui-wizard-steps > li {
+        @apply relative flex-1;
+        min-inline-size: 4rem;
+    }
+    .pui-wizard-steps > li:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 1rem;
+        inset-inline-start: calc(var(--wizard-marker-center, 50%) + 1.4rem);
+        inline-size: calc(100% - 2.8rem);
+        block-size: 2px;
+        background: var(--border);
+        pointer-events: none;
+    }
+    .pui-wizard-steps > li.complete::after {
+        background: var(--primary);
+    }
+    .pui-wizard-steps button {
+        @apply grid w-full justify-items-center gap-2 rounded-button px-1 text-sm text-muted-foreground;
+        overflow-wrap: anywhere;
+    }
+    .pui-wizard-steps [data-part='marker'] {
+        @apply grid size-8 place-items-center rounded-full border border-border bg-surface font-medium;
+    }
+    .pui-wizard-steps button:enabled:hover [data-part='marker'],
+    .pui-wizard-steps .complete [data-part='marker'] {
+        @apply border-primary text-primary;
+    }
+    .pui-wizard-steps button[aria-current] {
+        @apply font-semibold text-foreground;
+    }
+    .pui-wizard-steps button[aria-current] [data-part='marker'] {
+        @apply border-primary bg-primary text-primary-foreground ring-4 ring-primary/15;
+    }
+    .pui-wizard-shell > [data-part='panel'] {
+        @apply min-w-0 py-6;
+        outline-offset: -2px;
+    }
+    .pui-wizard-shell > footer {
+        @apply flex flex-wrap items-center gap-x-action-gap gap-y-2 border-t border-border pt-4;
+    }
+    .pui-wizard-shell > footer > button[data-part] {
+        @apply inline-flex min-h-touch-min items-center justify-center gap-2 rounded-button px-control-padding-x font-medium hover:bg-muted disabled:opacity-60;
+    }
+    .pui-wizard-shell > footer > button:is([data-part='next'], [data-part='finish']) {
+        @apply ms-auto bg-primary text-primary-foreground enabled:hover:bg-primary-hover;
+    }
+    .pui-wizard-steps .invalid button [data-part='marker'] {
+        @apply border-destructive bg-destructive text-destructive-foreground ring-destructive/15;
+    }
+    .pui-wizard-shell > [data-part='panel'] > [data-part='error'] {
+        @apply mb-3 flex items-center gap-2 text-sm text-destructive;
+    }
+    .pui-wizard-shell[data-embedded] {
+        @apply grid h-full min-h-0 grid-cols-1;
+        overflow: auto;
+        grid-template-rows: auto minmax(calc(2 * var(--size-touch-min)), 1fr) auto;
+    }
+    .pui-wizard-shell[data-embedded] > [data-part='panel'] {
+        @apply overflow-auto overscroll-contain py-4;
+    }
+    @container (width >= 32rem) and style(--layout-alignment: stretch) {
+        .pui-wizard-steps:has(> li + li) {
+            --wizard-step-width: clamp(6rem, 18cqi, 9rem);
+            --wizard-marker-center: calc(var(--wizard-step-width) / 2);
+        }
+        .pui-wizard-steps > li {
+            flex-basis: var(--wizard-step-width, auto);
+            min-inline-size: var(--wizard-step-width, auto);
+        }
+        .pui-wizard-steps > li:last-child:not(:only-child) {
+            flex-grow: 0;
+        }
+        .pui-wizard-steps button {
+            inline-size: var(--wizard-step-width, 100%);
+        }
+    }
+    @container (width < 32rem) {
+        .pui-wizard-shell > header > [data-part='summary'] {
+            @apply flex min-h-touch-min w-full items-center gap-3 text-sm text-muted-foreground;
+        }
+        .pui-wizard-shell > header > [data-part='summary'] strong {
+            @apply min-w-0 flex-1 truncate text-start font-medium text-foreground;
+        }
+        .pui-wizard-shell > header > [data-part='meter'] {
+            @apply flex gap-1;
+        }
+        .pui-wizard-shell [data-part='meter'] span {
+            @apply h-1 flex-1 rounded-full bg-border;
+        }
+        .pui-wizard-shell [data-part='meter'] .filled {
+            @apply bg-primary;
+        }
+        .pui-wizard-shell [data-part='meter'] .invalid {
+            @apply bg-destructive;
+        }
+        .pui-wizard-steps:not(.expanded) {
+            display: none;
+        }
+        .pui-wizard-steps.expanded {
+            @apply flex-col overflow-auto;
+            max-height: min(calc(3 * var(--size-touch-min)), calc(var(--pui-visible-height, 100dvh) * 0.24));
+        }
+        .pui-wizard-steps > li:not(:last-child)::after {
+            display: none;
+        }
+        .pui-wizard-steps button {
+            @apply flex min-h-touch-min items-center gap-3 text-start;
+        }
+        .pui-wizard-steps [data-part='marker'] {
+            @apply size-6 shrink-0 text-xs;
+        }
+        .pui-wizard-shell > footer > button[data-part] {
+            @apply gap-1 px-2 text-sm;
+        }
+    }
+}

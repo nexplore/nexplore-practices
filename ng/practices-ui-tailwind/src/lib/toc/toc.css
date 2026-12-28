@@ -1,0 +1,17 @@
+@layer components {
+    .pui-scroll-spy :is(h2, h3, h4)[id] {
+        scroll-margin-block-start: calc(var(--size-touch-min) + var(--space-stack-gap));
+    }
+    .pui-toc {
+        @apply sticky top-0 block p-3;
+    }
+    .pui-toc :is(summary, a) {
+        @apply min-h-touch-min cursor-pointer py-1;
+    }
+    .pui-toc a {
+        @apply block;
+    }
+    .pui-toc a[aria-current] {
+        @apply text-primary underline;
+    }
+}

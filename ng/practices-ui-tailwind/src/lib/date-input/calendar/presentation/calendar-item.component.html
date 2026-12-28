@@ -1,0 +1,14 @@
+<div
+    [attr.data-other-period]="isOtherPeriodSignal() ? '' : null"
+    [title]="labelSignal()"
+    role="button"
+    [attr.tabindex]="isFocusable() ? '0' : '-1'"
+    [attr.aria-pressed]="selected()"
+    [attr.aria-current]="today() ? 'date' : null"
+    [ariaLabel]="labelSignal()"
+    [ariaDisabled]="disabled()"
+    [attr.data-selected-date]="selected()"
+    [attr.data-focused-date]="focused()"
+>
+    <span aria-hidden="true">{{ labelShortSignal() }}</span>
+</div>
