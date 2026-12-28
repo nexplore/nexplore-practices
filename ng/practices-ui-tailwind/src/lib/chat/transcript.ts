@@ -23,10 +23,10 @@ export function appendContent(parts: readonly PuiChatPart[], part: PuiChatConten
     return [...parts, part];
 }
 
-export function dataText(value: unknown) {
+export function dataText(value: unknown, indentation?: number) {
     if (typeof value === 'string') return value;
     try {
-        return JSON.stringify(value) ?? '';
+        return JSON.stringify(value, null, indentation) ?? '';
     } catch {
         return '';
     }

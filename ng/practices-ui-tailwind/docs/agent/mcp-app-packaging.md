@@ -6,8 +6,8 @@ The separate Angular app rendered both inventory tools inside the inner frame of
 
 | Package     |     Bytes | Gzip bytes | External assets |
 | ----------- | --------: | ---------: | --------------: |
-| Hosted      | 1,120,589 |    291,268 |               6 |
-| Single HTML | 1,127,965 |    288,544 |               0 |
+| Hosted      | 1,132,946 |    294,242 |               6 |
+| Single HTML | 1,140,077 |    291,463 |               0 |
 
 These are build sizes for the complete reachable HTML, module and stylesheet graph. Gzip is summed per file. The numbers exclude the guide, server, proxy and protocol messages. The hosted app has an absolute base of `http://localhost:3001/mcp-assets/`. It advertises that origin in both `resourceDomains` and `baseUriDomains`. Only the six reachable assets are served. The embedded package has no external asset or base URI.
 

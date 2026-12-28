@@ -1,0 +1,167 @@
+@layer components {
+    :host {
+        --pui-field-error-space: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        container-type: inline-size;
+        gap: var(--space-action-gap);
+        min-inline-size: 0;
+        line-height: 1.5;
+    }
+    .inventory,
+    aside {
+        display: grid;
+        align-self: start;
+        align-content: start;
+        gap: var(--space-action-gap);
+        min-inline-size: 0;
+        padding: clamp(1rem, 3cqi, 1.5rem);
+        border-radius: var(--radius-size-surface-lg);
+        background: var(--surface);
+        border: 1px solid var(--border);
+    }
+    header,
+    .inventory > a,
+    .menu,
+    .matches li {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-stack-gap);
+    }
+    h2,
+    h3,
+    p,
+    ul {
+        margin: 0;
+        padding: 0;
+    }
+    h2 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+    h3 {
+        font-size: var(--text-size-base);
+    }
+    p,
+    .matches li > span:last-child,
+    details {
+        color: var(--muted-foreground);
+        font-size: var(--text-size-sm);
+    }
+    p {
+        text-wrap: pretty;
+    }
+    pui-form-field input {
+        min-block-size: max(2.5rem, var(--size-touch-min));
+        font-weight: 400;
+        border-radius: var(--radius-size-surface-md);
+        padding-inline: 0.75rem;
+    }
+    .menu,
+    .inventory > a {
+        font-size: var(--text-size-sm);
+        font-weight: 550;
+        color: var(--primary);
+        cursor: pointer;
+        justify-self: start;
+        min-block-size: max(2rem, var(--size-touch-min));
+        align-content: center;
+    }
+    .menu:hover,
+    .inventory > a:hover,
+    summary:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+    .tools,
+    pui-toolbar {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+    pui-toolbar {
+        inline-size: 100%;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+    }
+    @container (width < 23rem) {
+        pui-toolbar {
+            --space-action-gap: var(--space-stack-gap);
+            --space-cell-x: calc(1.5 * var(--spacing));
+            font-size: var(--text-size-sm);
+        }
+    }
+    .matches h3,
+    [role='alert'] {
+        overflow-wrap: anywhere;
+    }
+    kbd {
+        padding: 0.125rem 0.25rem;
+        background: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-size-surface-sm);
+        white-space: nowrap;
+    }
+    .matches ul {
+        display: grid;
+        margin-block-start: var(--space-stack-gap);
+        column-gap: var(--space-action-gap);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    }
+    .matches li {
+        border-block-start: 1px solid var(--border);
+        padding-block: 0.5rem;
+        font-size: var(--text-size-sm);
+        font-variant-numeric: tabular-nums;
+    }
+    .inventory > a,
+    .browser {
+        border-block-start: 1px solid var(--border);
+        padding-block-start: var(--space-action-gap);
+        inline-size: 100%;
+    }
+    .inventory > a {
+        justify-content: start;
+    }
+    .inventory > button {
+        justify-self: start;
+    }
+    .browser summary {
+        display: flex;
+        align-items: center;
+        gap: var(--space-stack-gap);
+        cursor: pointer;
+        min-block-size: max(2rem, var(--size-touch-min));
+        font-weight: 550;
+        color: var(--surface-foreground);
+    }
+    .browser summary::-webkit-details-marker {
+        display: none;
+    }
+    .browser summary span {
+        color: var(--success);
+    }
+    .browser pui-icon {
+        margin-inline-start: auto;
+    }
+    .browser[open] pui-icon {
+        transform: rotate(180deg);
+    }
+    .browser p,
+    .browser button,
+    .history pui-agent-activity {
+        margin-block-start: var(--space-stack-gap);
+    }
+    [role='alert'] {
+        color: var(--destructive);
+    }
+    @container (width >= 52rem) {
+        aside {
+            grid-column: 2;
+            inline-size: clamp(18rem, 33cqi, 24rem);
+        }
+    }
+}

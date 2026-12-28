@@ -27,6 +27,8 @@ import { LayoutDemo } from './layout-demo';
 import { MobileDemo } from './mobile-demo';
 import { NavigationDemo } from './navigation-demo';
 import { Feature } from './features';
+import { ChatLayout } from '../agent-chat/chat-layout';
+import { InventoryComparison, StockLookup } from '../agent/inventory-comparison';
 
 @Component({
     selector: 'app-comparison-preview',
@@ -38,6 +40,8 @@ import { Feature } from './features';
         LayoutDemo,
         MobileDemo,
         NavigationDemo,
+        InventoryComparison,
+        StockLookup,
         PUI_TABLE,
         PuiButtonDirective,
         PuiTabsComponent,
@@ -57,6 +61,27 @@ import { Feature } from './features';
     ],
     template: `
         @switch (path()) {
+            @case ('agent-actions') {
+                @defer (on immediate) {
+                    <app-stock-lookup />
+                }
+            }
+            @case ('mcp-app') {
+                @defer (on immediate) {
+                    <app-inventory-comparison />
+                }
+            }
+            @case ('agent-chat') {
+                <button
+                    puiButton
+                    type="button"
+                    aria-controls="agent-conversation"
+                    [attr.aria-expanded]="chat.canFloat() ? chat.visible() : null"
+                    (click)="chat.toggle()"
+                >
+                    {{ chat.visible() ? 'Hide chat' : chat.started() ? 'Resume chat' : 'Open chat' }}
+                </button>
+            }
             @case ('command-palette') {
                 <button puiButton (click)="commands.emit()">Find a command</button>
             }
@@ -157,6 +182,7 @@ export class ComparisonPreview {
     readonly commands = output<void>();
     readonly shortcuts = output<void>();
     readonly path = computed(() => this.item().route.slice(1));
+    protected readonly chat = inject(ChatLayout);
     readonly saved = signal(false);
     readonly tab = signal('cities');
     readonly tabs = [

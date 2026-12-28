@@ -1,0 +1,48 @@
+@layer components {
+    :host {
+        min-inline-size: 0;
+        display: grid;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+        max-block-size: min(var(--inventory-limit, 38rem), 38rem);
+        background: var(--surface);
+        color: var(--surface-foreground);
+        line-height: 1.45;
+        --pui-batch-max-height: none;
+    }
+    pui-batch-review {
+        grid-row: 2;
+        border: 0;
+        border-radius: 0;
+    }
+    p {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 0.75rem 0.875rem;
+        margin: 0;
+        gap: 0.5rem;
+        font-size: var(--text-size-sm);
+    }
+    [puiAgentOrigin][slot] {
+        border: 0;
+        padding: 0;
+        background: transparent;
+    }
+    p:has(+ pui-batch-review) {
+        padding-block: var(--space-stack-gap);
+        font-size: var(--text-size-xs);
+        background: var(--muted);
+    }
+    p > span {
+        flex: 1;
+    }
+    strong {
+        display: block;
+    }
+    p[role='alert'] {
+        color: var(--destructive);
+    }
+    pui-icon[data-icon='success'] {
+        color: var(--success);
+    }
+}

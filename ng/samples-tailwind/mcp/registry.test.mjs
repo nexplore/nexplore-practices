@@ -57,6 +57,19 @@ test('offers a complete, acyclic source graph and a metadata entry for each copy
 
 test('ships each chat part with an example and keeps optional view styles with their source', () => {
     const chat = json('r/chat.json');
+    const workspace = chat.meta.declarations.find((part) => part.selector === 'pui-chat-workspace');
+    assert.ok(
+        workspace.inputs.some((input) => input.name === 'mode' && input.required && input.type === 'PuiChatLayout')
+    );
+    assert.ok(workspace.inputs.some((input) => input.name === 'sidebarWidth' && !input.required));
+    assert.deepEqual(
+        workspace.outputs.map((output) => output.name),
+        ['sidebarWidthChange']
+    );
+    assert.ok(workspace.slots.includes('[slot=chat]'));
+    assert.ok(workspace.examples.some((example) => example.template.includes('[(sidebarWidth)]')));
+    const layout = chat.meta.declarations.find((part) => part.selector === '[puiChatLayout]');
+    assert.ok(layout.examples.some((example) => example.template.includes('layout.resize($event)')));
     for (const part of chat.meta.declarations) {
         assert.ok(part.examples.length, 'missing chat example for ' + part.selector);
     }

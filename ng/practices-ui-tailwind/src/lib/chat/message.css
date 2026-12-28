@@ -16,14 +16,23 @@
         font-size: var(--text-size-xs);
         font-weight: 600;
     }
+    .pui-chat-message[data-role='assistant'] > header {
+        gap: calc(1.5 * var(--spacing));
+        font-size: var(--text-size-sm);
+        color: var(--surface-foreground);
+    }
+    .pui-chat-message[data-role='assistant'] > header > .pui-icon {
+        color: var(--primary);
+    }
     .pui-chat-message > p {
         margin: 0;
         white-space: pre-wrap;
     }
     .pui-chat-message[data-role='user'] {
         justify-self: end;
+        align-self: end;
         inline-size: fit-content;
-        max-inline-size: min(85%, 60ch);
+        max-inline-size: min(92%, 65ch);
         background: color-mix(in srgb, var(--primary) 9%, var(--surface));
         padding: var(--space-stack-gap) var(--space-action-gap);
         border-radius: var(--radius-size-surface-lg);
@@ -34,9 +43,41 @@
         text-underline-offset: 0.2em;
         color: var(--primary);
     }
-    .pui-chat-message summary {
+    .pui-chat-message > .pui-chat-file {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-stack-gap);
+        padding: var(--space-stack-gap) calc(1.5 * var(--space-stack-gap));
+        font-size: var(--text-size-sm);
+        border-radius: var(--radius-size-surface-md);
+        background: var(--muted);
+        justify-self: start;
+    }
+    .pui-chat-message > .pui-chat-file small {
+        color: var(--muted-foreground);
+    }
+    :is(.pui-chat-message, .pui-chat-sources, .pui-chat-reasoning) > details > summary {
+        display: flex;
+        align-items: center;
+        gap: calc(1.5 * var(--spacing));
         cursor: pointer;
+        font-size: var(--text-size-sm);
+        color: var(--muted-foreground);
+        list-style: none;
+        min-block-size: max(2rem, var(--size-touch-min));
         overflow-wrap: anywhere;
+    }
+    :is(.pui-chat-message, .pui-chat-sources, .pui-chat-reasoning) > details[open] > summary > .pui-icon {
+        transform: rotate(90deg);
+    }
+    :is(.pui-chat-message, .pui-chat-sources, .pui-chat-reasoning) > details > summary:hover {
+        color: var(--surface-foreground);
+    }
+    .pui-chat-message > details > pre {
+        background: var(--muted);
+        border-radius: var(--radius-size-surface-sm);
+        padding: var(--space-control-inset);
     }
     .pui-chat-message pre {
         white-space: pre-wrap;

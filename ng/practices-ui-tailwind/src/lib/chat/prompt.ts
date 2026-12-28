@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, Directive, input, model } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    Directive,
+    ElementRef,
+    input,
+    model,
+    viewChild,
+} from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
@@ -54,22 +63,32 @@ export class PuiChatStopDirective {
     imports: [PuiChatComposerDirective, PuiChatStopDirective, PuiButtonDirective, PuiIconComponent, FormField],
     host: { class: 'pui-chat-prompt-input' },
     template: `
-        <form [puiChatComposer]="chat()" [(draft)]="draft" #composer="puiChatComposer" novalidate>
+        <form [puiChatComposer]="chat()" [(draft)]="draft" #composer="puiChatComposer" novalidate (submit)="focus()">
             <ng-content select="[slot=prefix]" />
             <textarea
+                #box
                 rows="1"
+                aria-keyshortcuts="Enter Shift+Enter Escape"
                 [formField]="composer.field"
                 [attr.aria-label]="label('Practices.Chat_prompt')"
-                [placeholder]="label('Practices.Chat_prompt')"
+                [placeholder]="label(placeholder())"
+                dir="auto"
             ></textarea>
             <ng-content select="[slot=actions]" />
             @if (chat().busy()) {
-                <button puiButton [puiChatStop]="chat()">
-                    {{ label('Practices.Chat_stop') }} <pui-icon name="close" size="xs" />
+                <button puiButton [puiChatStop]="chat()" (click)="focus()" aria-keyshortcuts="Escape">
+                    {{ label('Practices.Chat_stop') }}
                 </button>
             } @else {
-                <button puiButton type="submit" variant="primary" [disabled]="!composer.canSend()">
-                    {{ label('Practices.Chat_send') }} <pui-icon name="arrow-right" size="xs" />
+                <button
+                    puiButton
+                    type="submit"
+                    variant="primary"
+                    [disabled]="!composer.canSend()"
+                    [attr.aria-label]="label('Practices.Chat_send')"
+                    [title]="label('Practices.Chat_send')"
+                >
+                    <pui-icon name="arrow-right" direction="up" size="s" />
                 </button>
             }
         </form>
@@ -77,6 +96,12 @@ export class PuiChatStopDirective {
 })
 export class PuiChatPromptInputComponent {
     readonly chat = input.required<PuiChatController>();
+    readonly placeholder = input('Practices.Chat_prompt');
     readonly draft = model('');
     protected readonly label = injectLabel();
+    private readonly box = viewChild.required<ElementRef<HTMLTextAreaElement>>('box');
+
+    focus() {
+        this.box().nativeElement.focus({ preventScroll: true });
+    }
 }

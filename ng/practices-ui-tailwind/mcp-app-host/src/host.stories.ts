@@ -36,13 +36,22 @@ export const ViewRequests: StoryObj = {
         return {
             moduleMetadata: { imports: [PuiChatApprovalComponent, PuiButtonDirective] },
             props: { requests, draft, outcome, suggest, apply },
-            template: `<button puiButton (click)="suggest()">Offer a draft</button>
+            template: `<section class="mx-auto grid max-w-xl gap-action-gap">
+                <div class="flex flex-wrap gap-stack-gap">
+                <button puiButton (click)="suggest()">Offer a draft</button>
                 <button puiButton [disabled]="requests.request()" (click)="apply()">Request selection</button>
+                </div>
                 @if(draft()){<p>Unsent draft · {{draft()}}</p>}
                 @if(requests.request();as request){
-                    <pui-chat-approval [request]="request" (decision)="requests.respond($event)" />
+                    @if(requests.presenting()) {
+                        <button puiButton (click)="requests.setVisible(false)">Hide review</button>
+                        <pui-chat-approval [request]="request" (decision)="requests.respond($event)" />
+                    } @else {
+                        <p role="status">Waiting for your decision</p>
+                        <button puiButton (click)="requests.setVisible(true); requests.resume()">Resume review</button>
+                    }
                 }
-                <p role="status">{{outcome()}}</p>`,
+                <p role="status">{{outcome()}}</p></section>`,
         };
     },
 };

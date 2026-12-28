@@ -43,14 +43,16 @@ function inventory(): InventoryRow[] {
         status: 'Draft',
     }));
 }
-const filter = z.strictObject({ query: z.string().max(40).default('') });
+const filter = z.strictObject({ query: z.string().max(40, 'Enter at most 40 characters.').default('') });
 
-function matching(query: string) {
+export function matching(query: string) {
     return inventory().filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase()));
 }
 
 export const listInventory = defineAppTool({
     name: 'inventory_list',
+    // Chat consumes both inventory tools through the MCP server, including on the actions page.
+    surfaces: ['palette', 'shortcut', 'toolbar', 'menu', 'webmcp', 'mcp'],
     title: 'List inventory',
     description: 'List stock and publication status for products matching a name. An empty query lists all products.',
     shortcut: 'g i',
@@ -67,6 +69,7 @@ export const listInventory = defineAppTool({
 
 export const proposePublication = defineAppTool({
     name: 'inventory_publish',
+    surfaces: ['palette', 'shortcut', 'toolbar', 'menu', 'webmcp', 'mcp'],
     title: 'Review publication',
     description: 'Propose publishing products matching a name. An empty query proposes all products. Nothing is saved.',
     shortcut: 'g p',
@@ -104,7 +107,7 @@ export const proposePublication = defineAppTool({
                 return {
                     id,
                     status: 'failed' as const,
-                    error: 'The pencil was locked during the batch. Retry it separately.',
+                    error: 'Pencil was locked. Retry this row.',
                 };
             row.status = 'Published';
             return { id, status: 'applied' as const };

@@ -3,11 +3,97 @@
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-stack-gap);
+        min-inline-size: 0;
     }
-    .pui-chat-suggestions > .pui-button {
-        border-radius: var(--radius-size-surface-lg);
-        white-space: normal;
+    .pui-chat-suggestions > button {
+        display: flex;
+        align-items: center;
+        justify-content: start;
+        gap: var(--space-stack-gap);
+        min-block-size: max(var(--size-touch-min), 2.25rem);
+        max-inline-size: 100%;
         text-align: start;
-        height: auto;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+        color: var(--surface-foreground);
+        font-size: var(--text-size-sm);
+        font-weight: 550;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-size-surface-lg);
+        padding: var(--space-stack-gap) var(--space-action-gap);
+        cursor: pointer;
+    }
+    .pui-chat-suggestions > button > .pui-icon {
+        flex-shrink: 0;
+        color: var(--primary);
+    }
+    .pui-chat-suggestions[data-layout='cards'] {
+        container-type: inline-size;
+        gap: var(--space-control-padding-x);
+    }
+    .pui-chat-suggestions[data-layout='cards'] > button {
+        flex: 1 1 100%;
+        padding: var(--space-action-gap);
+        border-radius: var(--radius-size-surface-md);
+        box-shadow: var(--elevation-control);
+    }
+    .pui-chat-suggestions > button small {
+        display: block;
+        color: var(--muted-foreground);
+        margin-block-start: 0.2em;
+        font-weight: 400;
+        font-size: var(--text-size-xs);
+    }
+    .pui-chat-suggestions > button > .pui-icon:last-child {
+        margin-inline-start: auto;
+        color: var(--muted-foreground);
+    }
+    @container (width >= 38rem) {
+        .pui-chat-suggestions[data-layout='cards'] > button:where(:not(:only-child)) {
+            display: grid;
+            flex-basis: calc(44 * var(--spacing));
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: var(--space-action-gap);
+            align-content: start;
+        }
+        .pui-chat-suggestions[data-layout='cards'] > button span {
+            grid-column: 1 / -1;
+        }
+        .pui-chat-suggestions[data-layout='cards'] > button > .pui-icon:last-child {
+            grid-area: 1 / 2;
+        }
+    }
+    .pui-chat-suggestions[data-layout='cards'] > button:only-child {
+        max-inline-size: 24rem;
+        margin-inline: auto;
+    }
+    @container (height < 12rem) {
+        .pui-chat-suggestions[data-layout='cards'] {
+            gap: var(--space-stack-gap);
+        }
+        .pui-chat-suggestions[data-layout='cards'] > button {
+            display: flex;
+            flex: 1 1 9rem;
+            justify-content: center;
+            padding: var(--spacing) var(--space-stack-gap);
+        }
+        .pui-chat-suggestions[data-layout='cards'] > button :is(small, .pui-icon:last-child) {
+            display: none;
+        }
+    }
+    .pui-chat-suggestions > button:is(:hover, :focus-visible) {
+        background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    }
+    .pui-chat-suggestions > button:is(:hover, :focus-visible) > .pui-icon {
+        color: var(--primary);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .pui-chat-suggestions > button {
+            transition:
+                background-color var(--duration-fast),
+                border-color var(--duration-fast);
+        }
     }
 }

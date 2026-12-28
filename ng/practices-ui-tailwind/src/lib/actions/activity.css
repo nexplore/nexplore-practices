@@ -1,24 +1,65 @@
 @layer components {
+    .pui-agent-activity {
+        display: block;
+        min-inline-size: 0;
+    }
     .pui-agent-activity ol {
-        display: grid;
-        gap: var(--space-stack-gap);
-        max-block-size: 24rem;
+        margin: 0;
+        padding: 0;
+        max-block-size: min(60dvh, 28rem);
         overflow: auto;
+        scrollbar-width: thin;
     }
     .pui-agent-activity li {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: var(--space-action-gap);
-        padding: var(--space-control-inset);
+        gap: calc(1.5 * var(--space-stack-gap));
+        padding: calc(3.5 * var(--spacing)) var(--spacing);
         font-size: var(--text-size-sm);
+        color: var(--muted-foreground);
+        line-height: 1.45;
         overflow-wrap: anywhere;
     }
-    .pui-agent-activity li strong {
+    .pui-agent-activity li + li {
+        border-block-start: 1px solid var(--border);
+    }
+    .pui-agent-activity li > div {
+        display: grid;
+        justify-items: start;
+        gap: var(--spacing);
         margin-inline-end: auto;
     }
-    .pui-agent-activity [data-status='failed'] {
+    .pui-agent-activity li strong {
+        color: var(--surface-foreground);
+    }
+    .pui-agent-activity li span {
+        font-size: var(--text-size-xs);
+    }
+    .pui-agent-activity li > span {
+        text-align: end;
+        max-inline-size: 40%;
+        font-weight: 550;
+    }
+    .pui-agent-activity li[data-status] > .pui-icon {
+        flex: none;
+        box-sizing: content-box;
+        padding: var(--space-stack-gap);
+        border-radius: 50%;
+        background: color-mix(in srgb, currentColor 10%, var(--surface));
+    }
+    .pui-agent-activity [data-status='applied'] > :is(.pui-icon, span) {
+        color: var(--success);
+    }
+    .pui-agent-activity [data-status='failed'] > :is(.pui-icon, span) {
         color: var(--destructive);
+    }
+    .pui-agent-activity [data-status='review'] > :is(.pui-icon, span) {
+        color: var(--primary);
+    }
+    .pui-agent-activity li .pui-agent-origin[data-agent-label] {
+        border: 0;
+        padding-inline: 0;
+        background: transparent;
     }
     .pui-agent-origin[data-agent-label],
     [data-origin='agent'] {
@@ -29,12 +70,13 @@
     .pui-agent-origin[data-agent-label]::after {
         content: attr(data-agent-label);
         display: inline-block;
-        margin-inline-start: var(--space-control-inset);
-        padding-inline: var(--space-control-inset);
+        margin-inline-start: calc(1.5 * var(--spacing));
+        padding: calc(var(--spacing) / 2) var(--space-stack-gap);
         border-radius: var(--button-radius);
         font-size: var(--text-size-xs);
         font-weight: 600;
-        background: var(--primary);
-        color: var(--primary-foreground);
+        background: color-mix(in srgb, var(--primary) 13%, var(--surface));
+        color: var(--primary);
+        line-height: 1.35;
     }
 }

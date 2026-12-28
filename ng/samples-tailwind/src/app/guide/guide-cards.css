@@ -18,6 +18,30 @@
     :host([data-chat-page]) {
         min-block-size: 0;
     }
+    :host([data-chat-page]) .mast .frame {
+        min-height: 3.75rem;
+    }
+    :host([data-chat-page]) .chat-back {
+        display: grid;
+        place-items: center;
+        inline-size: max(var(--size-touch-min), 2.75rem);
+        block-size: max(var(--size-touch-min), 2.75rem);
+        margin-inline-start: -0.5rem;
+        border-radius: var(--radius-size-surface-md);
+        color: var(--surface-foreground);
+    }
+    :host([data-chat-page]) h1 {
+        margin: 0;
+        margin-inline-end: auto;
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+    }
+    @media (height < 32rem) {
+        :host([data-chat-page]) .mast .frame {
+            min-height: var(--size-touch-min);
+        }
+    }
     .frame {
         width: min(76rem, 100% - 2 * var(--gutter));
         margin-inline: auto;

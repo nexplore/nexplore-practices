@@ -10,7 +10,7 @@ import { PuiDraft } from './drafts';
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-change-set', role: 'group', '[attr.aria-label]': 'heading()' },
     template: `
-        <header>{{ heading() }}<ng-content select="[slot=summary]" /></header>
+        <header>{{ heading() }}<ng-content select="[slot=context]" /><ng-content select="[slot=summary]" /></header>
         <ng-content />
         <footer><ng-content select="[slot=actions]" /></footer>
     `,

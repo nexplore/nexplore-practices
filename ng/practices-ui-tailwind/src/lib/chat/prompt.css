@@ -1,13 +1,14 @@
 @layer components {
     .pui-chat-prompt-input {
         display: block;
+        min-inline-size: 0;
     }
     .pui-chat-composer {
         display: flex;
         align-items: end;
         gap: var(--space-stack-gap);
         background: var(--input-background);
-        border: 1px solid var(--input);
+        border: 1px solid color-mix(in srgb, var(--input) 20%, var(--border));
         border-radius: var(--radius-size-surface-lg);
         padding: var(--space-stack-gap);
         box-shadow: var(--elevation-panel);
@@ -19,20 +20,49 @@
     .pui-chat-composer > textarea {
         field-sizing: content;
         flex: 1;
+        align-self: center;
         min-inline-size: 0;
-        max-block-size: 12rem;
-        padding: var(--space-control-inset);
+        max-block-size: min(12rem, 24dvh);
+        padding: calc(1.5 * var(--spacing)) var(--space-stack-gap);
         color: var(--surface-foreground);
         resize: none;
         background: none;
         border: 0;
         outline: none;
         font: inherit;
+        font-size: max(var(--text-size-base), var(--text-size-touch-input));
+        line-height: 1.45;
     }
     .pui-chat-composer > textarea::placeholder {
         color: var(--input-placeholder);
     }
-    .pui-chat-composer > .pui-button {
-        border-radius: var(--radius-size-surface-md);
+    .pui-chat-prompt-input .pui-chat-composer > .pui-button {
+        flex: none;
+        inline-size: max(2.5rem, var(--size-touch-min));
+        block-size: max(2.5rem, var(--size-touch-min));
+        padding: 0;
+        border-radius: 50%;
+        box-shadow: none;
+    }
+    .pui-chat-prompt-input .pui-chat-composer > .pui-button:disabled {
+        background: var(--muted);
+        color: var(--muted-foreground);
+        border-color: transparent;
+        background-image: none;
+    }
+    .pui-chat-prompt-input .pui-chat-composer > .pui-chat-stop {
+        inline-size: auto;
+        padding-inline: var(--space-action-gap);
+        border-radius: var(--radius-size-surface-lg);
+        font-size: var(--text-size-sm);
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-foreground);
+    }
+    @media (forced-colors: active) {
+        .pui-chat-prompt-input .pui-chat-composer > .pui-button:disabled {
+            color: GrayText;
+            border-color: GrayText;
+        }
     }
 }

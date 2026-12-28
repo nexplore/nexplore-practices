@@ -17,6 +17,9 @@ const denied = (): CallToolResult => ({ isError: true, content: [] });
 export class PuiMcpViewRequests {
     private readonly pending = signal<{ id: string; url: string } | PuiChatApproval | undefined>(undefined);
     readonly request = this.pending.asReadonly();
+    private visible = true;
+    private readonly showing = signal(false);
+    readonly presenting = this.showing.asReadonly();
     private next = 0;
     private decide?: (answer: boolean) => void;
     private applying = false;
@@ -42,8 +45,18 @@ export class PuiMcpViewRequests {
         this.draft(text);
         return {};
     }
+    /** Hiding a view suspends its prompt without answering it. Only a human can reopen it. */
+    setVisible(visible: boolean) {
+        this.visible = visible;
+        if (!visible) this.showing.set(false);
+    }
+
+    resume() {
+        if (this.visible && this.pending()) this.showing.set(true);
+    }
+
     respond({ id, approved }: PuiChatDecision) {
-        if (id === this.request()?.id) this.decide?.(approved);
+        if (this.presenting() && id === this.request()?.id) this.decide?.(approved);
     }
     private async ask(name: string, input: unknown, stop: AbortSignal, url?: string) {
         if (this.pending() || this.applying || stop.aborted) return false;
@@ -52,6 +65,7 @@ export class PuiMcpViewRequests {
             return await presentAction(
                 ({ decide, ...details }) => {
                     this.decide = decide;
+                    this.showing.set(this.visible);
                     this.pending.set(url ? { id, url } : { ...details, id, name, callId: id });
                 },
                 { origin: 'agent-mcp', title: name, input },
@@ -60,6 +74,7 @@ export class PuiMcpViewRequests {
         } finally {
             this.decide = undefined;
             this.pending.set(undefined);
+            this.showing.set(false);
         }
     }
     async link(value: string, abort: AbortSignal) {

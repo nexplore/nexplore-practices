@@ -14,7 +14,7 @@ import { ChatLayout } from './chat-layout';
             aria-controls="agent-conversation"
             [attr.aria-label]="label()"
             [title]="label()"
-            [attr.aria-expanded]="layout.canDock() ? layout.visible() : null"
+            [attr.aria-expanded]="layout.canFloat() ? layout.visible() : null"
             [attr.data-status]="layout.status()"
             (click)="layout.toggle()"
         >

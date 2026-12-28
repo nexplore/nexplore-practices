@@ -21,22 +21,31 @@ It checks the tool manifest, generates the source registry, builds the productio
 | `http://localhost:3002/sandbox.html`                   | Isolated sandbox proxy for the example host                                                                                          |
 | [Coding registry](http://localhost:3001/registry.json) | Copyable Angular sources, [component metadata](http://localhost:3001/components.json) and [llms.txt](http://localhost:3001/llms.txt) |
 
-In Agent actions, leave the filter empty and press G then I outside the field. Press G then P to review publication, or find the actions with Ctrl/⌘+K. Open a row to read its diff. Approve all 24 rows to see Pencil fail once in the batch. Retry that row, then choose Done. Reopening the list shows the original draft products. The server creates a fresh in-memory copy for every request. It makes no outbound data calls and stores no changes.
+In Agent actions, type a product name and press Enter to list matches. Editing the filter clears the previous result. If nothing matches, **Show all products** clears the filter and lists the inventory. The **Shortcuts** menu lists both actions. To try keyboard shortcuts, leave the filter empty and press G then I outside the field. Press G then P to review publication, or find the actions with Ctrl/⌘+K. Open a row to read its diff. Approve all 24 rows to see Pencil fail once in the batch. Retry that row, then choose Done. Reopening the list shows the original draft products. The server creates a fresh in-memory copy for every request. It makes no outbound data calls and stores no changes.
 
-WebMCP starts disabled. On a browser that exposes `document.modelContext`, enable it on the actions page. The registered tools go away when disabled or when leaving the page.
+WebMCP starts disabled. On a browser that exposes `document.modelContext`, open **Browser assistant** on the actions page and choose **Allow browser access**. The registered tools go away when disabled or when leaving the page.
 
 ## Try the chat
 
-Use the same `npm run start:agent` command. Open [Agent chat](http://localhost:3001/agent-chat) for hosted chunks or [single-file chat](http://localhost:3001/agent-chat?package=single) for embedded HTML. Both use the isolated proxy on port 3002. Choose **Scripted** to follow these steps without downloading a model.
+Use the same `npm run start:agent` command. Open [Agent chat](http://localhost:3001/agent-chat) for hosted chunks or [single-file chat](http://localhost:3001/agent-chat?package=single) for embedded HTML. Both use the isolated proxy on port 3002. Choose **Scripted demo** to follow these steps without downloading a model.
 
-1. Choose **List inventory**. Type Ink in the embedded filter, or send **Find Ink** in the composer to prefill it.
-2. Choose **Review publication** and allow the proposal. Open Notebook to compare the values. Clear its checkbox and approve the selection. The host shows the exact app-only request in a separate sheet. Check it before allowing it. Retry Pencil and confirm that only its ID is sent. The review shows 23 applied rows and one skipped row.
-3. Choose **Pin Notebook here**. Decline or approve, then check the agent label and **In-tab activity**. Edit a prompt to start another branch or regenerate a reply.
+1. Choose **List inventory**. Type Ink in the embedded filter, or send **Find Ink** in the composer to prefill it. **Expand tool view** gives the table more room and keeps the same filter when closed.
+2. Open **Quick actions** beside the composer. Choose **Review publication** and then **Choose products**. Open Notebook to compare the values. Clear its checkbox and approve the selection. The host lists the selected products in a separate sheet. Open **Request details** to check the exact request before choosing **Publish selection**. Retry Pencil and confirm that only its ID is sent. The review shows 23 applied rows and one skipped row.
+3. Open **Quick actions** and choose **Pin Notebook here**. Decline or approve, then check the agent label and **Activity in this tab**. Edit a message or choose **Ask again** to create a new version. Use the arrows to switch versions.
 4. For a model-generated reply, check the picker. Chrome AI uses native tools where supported and otherwise offers plain text when available. LFM2.5-350M requires WebGPU with shader-f16. Check the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-350M-ONNX/blob/d11593fd9eb408e322667926656598896c2d5ff9/LICENSE) before choosing to download about 260 MB. The browser loads the weights at runtime. Model replies can be wrong. Check the review for actual row status.
 
 ### Continue while browsing
 
-Open **Chat** from the guide header or the portal example. On a wide screen, use **Full page** and **Dock chat** to switch layouts. On a phone, use **Back to page** to return to the previous route. Start a publication review, deselect Notebook, then leave the page and reopen chat. The selection, your draft and any pending decision stay with the same conversation.
+Open **Chat** in the guide or portal. You can type in the main page, navigate or scroll while the conversation stays open.
+
+- **Float over page** keeps the page at its current width. Use the left or right arrow in the chat header to uncover a control.
+- **Pin to side** makes room for chat beside the page. Drag the divider or focus it and press the arrow keys. Enter or a double-click resets the width. **Float chat** unpins it.
+- **Full page** gives the conversation more room. On phones, **Back to page** returns to your work. Reopen chat to continue.
+- Escape inside a flyout minimizes it. In a pinned sidebar, Escape returns focus to the page. Use the minus button to minimize either layout.
+
+Try filtering the main inventory to Ink while drafting a message. Switch layouts, then start a publication review and deselect Notebook. Navigate to another page and reopen chat. Your draft and the same review stay available. If you left during a host confirmation, **Resume review** reopens the request for your decision.
+
+The sample saves only the pin, minimized state and preferred width on this device. A reload restores a pinned sidebar with a new conversation. With browser storage disabled your layout lasts until reload.
 
 Minimizing leaves the current turn running. Choose **Stop** to cancel it. The first open selects the hosted or single-file package for this tab's conversation. Reload to start over or switch packages. No transcript is saved to browser storage.
 

@@ -90,6 +90,9 @@ export const KTBE_ICON_LOGOUT =
 export const KTBE_ICON_EXTERNAL_LINK =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M11 2h7v7h-1.5V4.56L9.03 12.03l-1.06-1.06L15.44 3.5H11V2ZM3 5h5v1.5H4.5v9h9V12H15v5H3V5Z"/></svg>';
 
+export const KTBE_ICON_EXPAND =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg>';
+
 export const KTBE_ICON_RESIZE_HANDLE =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.2"/><circle cx="6" cy="8" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="10" cy="4" r="1.2"/><circle cx="10" cy="8" r="1.2"/><circle cx="10" cy="12" r="1.2"/></svg>';
 
@@ -146,6 +149,7 @@ export const KTBE_ICONS: Readonly<Record<PuiBuiltInIconName, string>> = {
     login: KTBE_ICON_LOGIN,
     logout: KTBE_ICON_LOGOUT,
     'external-link': KTBE_ICON_EXTERNAL_LINK,
+    expand: KTBE_ICON_EXPAND,
     'resize-handle': KTBE_ICON_RESIZE_HANDLE,
     spinner: KTBE_ICON_SPINNER,
     info: KTBE_ICON_INFO,

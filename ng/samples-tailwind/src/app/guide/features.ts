@@ -195,11 +195,11 @@ export const catalog = [
     ...section('Agents', [
         [
             'Agent chat',
-            'Keep the conversation open while you browse, filter inventory and review a proposal.',
+            'Float chat over a page or pin it beside your work. Browse stock and review changes together.',
             '/agent-chat',
         ],
-        ['Agent actions', 'Run a tool, inspect its origin and review changes before applying them.', '/agent-actions'],
-        ['MCP app', 'Preview the isolated inventory views used by an MCP host.', '/mcp-app'],
+        ['Agent actions', 'Check stock, choose changes and see who requested them.', '/agent-actions'],
+        ['MCP app', 'Preview the product list and review form that open inside chat.', '/mcp-app'],
     ]),
     ...section('Data', [['Bulk review', 'Edit proposed changes and choose which ones to apply.']], 'controls'),
     ...section('Data', [

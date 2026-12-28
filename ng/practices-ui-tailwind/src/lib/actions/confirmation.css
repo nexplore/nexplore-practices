@@ -1,10 +1,46 @@
 @layer components {
-    .pui-action-confirm .pui-sheet-content {
+    .pui-action-review {
         display: grid;
-        gap: var(--space-stack-gap);
+        gap: var(--space-action-gap);
         grid-template-columns: minmax(0, 1fr);
-        align-content: start;
+        grid-template-rows: auto minmax(calc(3.5 * var(--size-touch-min)), 1fr);
+        max-block-size: 100%;
         overflow-wrap: anywhere;
+        --pui-batch-max-height: none;
+    }
+    .pui-action-review:not(:has(.pui-batch-review)) {
+        display: block;
+    }
+    .pui-action-review > header {
+        display: grid;
+        justify-items: start;
+        gap: var(--space-stack-gap);
+        font-size: var(--text-size-sm);
+        color: var(--muted-foreground);
+        line-height: 1.5;
+    }
+    .pui-action-review > header > span {
+        padding: var(--spacing) var(--space-control-inset);
+        border-radius: var(--radius-size-surface-sm);
+        background: var(--muted);
+        font-size: var(--text-size-xs);
+        font-weight: 550;
+    }
+    .pui-action-review > header > p {
+        margin: 0;
+    }
+    @media (height < 32rem) {
+        .pui-action-review {
+            gap: var(--space-stack-gap);
+        }
+        .pui-action-review > header {
+            display: flex;
+            align-items: start;
+            font-size: var(--text-size-xs);
+        }
+        .pui-action-review > header > span {
+            flex-shrink: 0;
+        }
     }
     .pui-action-confirm pre {
         white-space: pre-wrap;

@@ -5,7 +5,10 @@
         font-size: var(--text-size-sm);
     }
     .pui-chat-reasoning > details > p {
-        margin-block: var(--space-stack-gap);
+        margin-block: var(--spacing) var(--space-stack-gap);
+        margin-inline-start: var(--space-stack-gap);
+        line-height: 1.6;
+        overflow-wrap: anywhere;
         padding-inline-start: var(--space-action-gap);
         border-inline-start: 1px solid var(--border);
         white-space: pre-wrap;

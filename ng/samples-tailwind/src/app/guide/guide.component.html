@@ -4,16 +4,23 @@
         Early preview · Not ready for production
     </p>
     <div class="frame">
-        <app-guide-navigation
-            [saved]="saved()"
-            (home)="showCollection('All')"
-            (bookmark)="toggle($event)"
-            (chosen)="openFeature($event)"
-        />
-        <a class="brand" routerLink="/" (click)="group.set('All'); query.set(''); touchWorkspace.set(false)"
-            ><pui-icon name="guide" /><span class="brand-name">Practices UI</span
-            ><span class="compact-title" role="heading" aria-level="1">Components</span></a
-        >
+        @if (chat.compactPage()) {
+            <a class="chat-back" [routerLink]="chat.returnUrl()" aria-label="Back to page" title="Back to page">
+                <pui-icon name="arrow-left" size="s" />
+            </a>
+            <h1 id="chat-title">Agent chat</h1>
+        } @else {
+            <app-guide-navigation
+                [saved]="saved()"
+                (home)="showCollection('All')"
+                (bookmark)="toggle($event)"
+                (chosen)="openFeature($event)"
+            />
+            <a class="brand" routerLink="/" (click)="group.set('All'); query.set(''); touchWorkspace.set(false)"
+                ><pui-icon name="guide" /><span class="brand-name">Practices UI</span
+                ><span class="compact-title" role="heading" aria-level="1">Components</span></a
+            >
+        }
         <div class="extras">
             @if (touch()) {
                 <button (click)="help.open.set(true)" aria-label="Keyboard shortcuts"><pui-icon name="info" /></button>

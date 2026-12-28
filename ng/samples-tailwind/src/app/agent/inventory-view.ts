@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { form, FormField, validateStandardSchema } from '@angular/forms/signals';
 import {
     PuiAgentOriginDirective,
-    PuiInputDirective,
     PuiFormFieldComponent,
-    PuiLabelDirective,
+    PuiInputDirective,
+    PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { PuiMcpAppBridge, PuiToolPrefillDirective } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { listInventory } from './inventory.tool';
@@ -16,51 +16,61 @@ import { listInventory } from './inventory.tool';
         FormField,
         PuiToolPrefillDirective,
         PuiAgentOriginDirective,
-        PuiInputDirective,
         PuiFormFieldComponent,
-        PuiLabelDirective,
+        PuiInputDirective,
+        PuiIconComponent,
     ],
-    host: { class: 'grid min-w-0 gap-3' },
+    host: { class: 'inventory-view' },
+    styleUrl: './inventory-view.css',
     template: `
-        <header puiAgentOrigin="agent-mcp"><h2>Inventory</h2></header>
-        <pui-form-field
-            ><label puiLabel>Filter these products</label
-            ><input puiInput [formField]="fields.query" puiToolPrefill="query"
-        /></pui-form-field>
-        @if (fields.query().invalid()) {
-            <p role="alert">Enter at most 40 characters.</p>
-        }
+        <header>
+            <div>
+                <h2 puiAgentOrigin="agent-mcp">Inventory</h2>
+                @if (rows(); as items) {
+                    <span role="status">{{ items.length }} {{ items.length === 1 ? 'product' : 'products' }}</span>
+                }
+            </div>
+            <div class="search">
+                <pui-form-field [hideOptional]="true">
+                    <input
+                        type="search"
+                        aria-label="Filter these products"
+                        placeholder="Filter these products"
+                        puiInput
+                        [formField]="fields.query"
+                        puiToolPrefill="query"
+                    />
+                </pui-form-field>
+                <pui-icon name="search" size="xs" />
+            </div>
+        </header>
         @if (rows(); as items) {
-            <table class="text-sm w-full text-start">
-                <caption class="py-2 text-start">
-                    {{
-                        items.length
-                    }}
-                    {{
-                        items.length === 1 ? 'product' : 'products'
-                    }}
-                </caption>
-                <thead>
-                    <tr>
-                        <th scope="col" class="text-start">Product</th>
-                        <th scope="col" class="text-end">Stock</th>
-                        <th scope="col" class="text-end">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (row of items; track row.id) {
-                        <tr class="border-border border-t">
-                            <th scope="row" class="py-2 text-start font-medium">{{ row.name }}</th>
-                            <td class="text-end tabular-nums">{{ row.stock }}</td>
-                            <td class="text-end">{{ row.status }}</td>
-                        </tr>
-                    } @empty {
+            <div class="products">
+                <table aria-label="Inventory">
+                    <thead>
                         <tr>
-                            <td colspan="3">No matches.</td>
+                            <th scope="col">Product</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">Status</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @for (row of items; track row.id) {
+                            <tr>
+                                <th scope="row">{{ row.name }}</th>
+                                <td>{{ row.stock }}</td>
+                                <td>
+                                    <span [attr.data-status]="row.status">{{ row.status }}</span>
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td colspan="3">No matches. Try a different product name.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         } @else if (bridge.toolResult()) {
             <p role="alert">The inventory response is invalid.</p>
         }

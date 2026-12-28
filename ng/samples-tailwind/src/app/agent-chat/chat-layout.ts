@@ -1,7 +1,33 @@
 import { MediaMatcher } from '@angular/cdk/layout';
-import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { computed, DestroyRef, DOCUMENT, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
-import type { PuiChatController } from '@nexplore/practices-ui-tailwind';
+import type { PuiChatController, PuiChatLayout, PuiChatPlacement } from '@nexplore/practices-ui-tailwind';
+
+const preferenceKey = 'guide-chat-layout';
+
+function viewport(query: string) {
+    const media = inject(MediaMatcher).matchMedia(query);
+    const matches = signal(media.matches);
+    const resize = () => matches.set(media.matches);
+    media.addEventListener('change', resize);
+    inject(DestroyRef).onDestroy(() => media.removeEventListener('change', resize));
+    return matches.asReadonly();
+}
+
+function readPreferences(host: Window | null) {
+    try {
+        const value: unknown = JSON.parse(host?.localStorage.getItem(preferenceKey) ?? 'null');
+        if (value && typeof value === 'object') {
+            const pinned = 'pinned' in value && value.pinned === true;
+            const width =
+                'width' in value && typeof value.width === 'number' && Number.isFinite(value.width) ? value.width : 28;
+            return { pinned, width, open: pinned && !('minimized' in value && value.minimized === true) };
+        }
+    } catch {
+        // Layout still works when storage is unavailable.
+    }
+    return { pinned: false, width: 28, open: false };
+}
 
 function isChat(url?: UrlTree) {
     return url?.root.children.primary?.segments[0]?.path === 'agent-chat';
@@ -11,22 +37,29 @@ function isChat(url?: UrlTree) {
 @Injectable({ providedIn: 'root' })
 export class ChatLayout {
     private readonly router = inject(Router);
-    private readonly screen = inject(MediaMatcher).matchMedia('(min-width: 64rem)');
-    private readonly wide = signal(this.screen.matches);
-    readonly canDock = this.wide.asReadonly();
+    private readonly host = inject(DOCUMENT).defaultView;
+    private readonly initial = readPreferences(this.host);
+    private readonly placement = signal<PuiChatPlacement>(this.initial.pinned ? 'sidebar' : 'flyout');
+    private readonly width = signal(this.initial.width);
+    readonly sidebarWidth = this.width.asReadonly();
+    readonly canFloat = viewport('(min-width: 48rem)');
+    readonly canDock = viewport('(min-width: 64rem)');
     readonly page = computed(() => isChat(this.router.lastSuccessfulNavigation()?.finalUrl));
+    readonly compactPage = computed(() => this.page() && !this.canFloat());
     readonly returnUrl = computed(() => {
         const previous = this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl;
         return previous && !isChat(previous) ? previous : this.router.parseUrl('/');
     });
-    // A visit to the full page opens the dock on wide screens. Other routes keep the user's choice.
+    // Page navigation must never unpin a sidebar or reopen a deliberately minimized chat.
     private readonly expanded = linkedSignal<boolean, boolean>({
         source: this.page,
-        computation: (page, previous) => (page ? this.canDock() : (previous?.value ?? false)),
+        computation: (page, previous) => (page && this.canFloat()) || (previous?.value ?? this.initial.open),
     });
-    readonly mode = computed(() => {
+    readonly mode = computed<PuiChatLayout>(() => {
         const expanded = this.expanded();
-        return this.page() ? 'page' : this.canDock() && expanded ? 'panel' : 'minimized';
+        if (this.page()) return 'page';
+        if (!this.canFloat() || !expanded) return 'minimized';
+        return this.canDock() ? this.placement() : 'flyout';
     });
     readonly visible = computed(() => this.mode() !== 'minimized');
     private readonly session = signal<{ chat: PuiChatController; single: boolean } | undefined>(undefined);
@@ -39,26 +72,53 @@ export class ChatLayout {
     );
     readonly packageQuery = computed(() => (this.single() ? { package: 'single' } : null));
 
-    constructor() {
-        const resize = () => this.wide.set(this.screen.matches);
-        this.screen.addEventListener('change', resize);
-        inject(DestroyRef).onDestroy(() => this.screen.removeEventListener('change', resize));
-    }
-
     attach(chat: PuiChatController, destroy: DestroyRef) {
         this.session.set({ chat, single: this.single() });
         destroy.onDestroy(() => this.session.set(undefined));
     }
 
     toggle() {
-        if (!this.canDock()) {
+        if (!this.canFloat()) {
             void this.router.navigate(['/agent-chat'], { queryParams: this.packageQuery() });
+        } else if (this.visible()) {
+            this.minimize();
         } else {
-            this.expanded.update((open) => !open);
+            void this.show(this.placement());
         }
+    }
+
+    async show(placement: PuiChatPlacement) {
+        this.placement.set(placement);
+        this.expanded.set(true);
+        this.save();
+        if (this.page()) await this.router.navigateByUrl(this.returnUrl());
+    }
+
+    resize(width: number) {
+        if (!Number.isFinite(width) || width === this.width()) return;
+        this.width.set(width);
+        this.save();
     }
 
     minimize() {
         this.expanded.set(false);
+        this.save();
+    }
+
+    private save() {
+        // Store only display preferences. The controller and any pending decisions stay in memory.
+        const pinned = this.placement() === 'sidebar';
+        try {
+            this.host?.localStorage.setItem(
+                preferenceKey,
+                JSON.stringify({
+                    pinned,
+                    minimized: !this.expanded(),
+                    width: this.width(),
+                })
+            );
+        } catch {
+            // Browsing with storage blocked still supports every layout.
+        }
     }
 }

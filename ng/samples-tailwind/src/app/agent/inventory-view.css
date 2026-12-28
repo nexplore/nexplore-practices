@@ -1,0 +1,153 @@
+@layer components {
+    :host {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+        min-inline-size: 0;
+        max-block-size: min(var(--inventory-limit, 38rem), 38rem);
+        background: var(--surface);
+        color: var(--surface-foreground);
+        font-size: var(--text-size-sm);
+        line-height: 1.45;
+        container-type: inline-size;
+        --gutter: 0.875rem;
+        --pui-field-error-space: 0;
+    }
+    header,
+    header > div:first-child,
+    header .search,
+    header h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    header {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 0.625rem var(--gutter);
+    }
+    header > div:first-child {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+    }
+    header h2 {
+        color: var(--surface-foreground);
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: none;
+        font-weight: 600;
+        font-size: var(--text-size-sm);
+    }
+    header .search {
+        position: relative;
+        min-inline-size: 0;
+        inline-size: min(18rem, 100%);
+        color: var(--muted-foreground);
+    }
+    .search pui-form-field {
+        inline-size: 100%;
+    }
+    header .search pui-icon {
+        position: absolute;
+        inset-inline-start: 0.75rem;
+        inset-block-start: 0.625rem;
+        pointer-events: none;
+    }
+    header .search input.pui-input {
+        padding-inline: 2.25rem 0.75rem;
+        border-radius: var(--radius-size-surface-md);
+        border: 1px solid var(--border);
+        inline-size: 100%;
+        min-block-size: 2.25rem;
+        font-size: var(--text-size-sm);
+    }
+    header input[data-origin='agent']:not(:placeholder-shown) {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+    }
+    header input:placeholder-shown {
+        background: var(--surface);
+    }
+    .products {
+        min-block-size: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+    }
+    table {
+        inline-size: 100%;
+        border-spacing: 0;
+        border-collapse: separate;
+    }
+    th,
+    td {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+        padding: 0.5rem var(--gutter);
+        border-block-end: 1px solid var(--border);
+        overflow-wrap: anywhere;
+    }
+    th:first-child {
+        text-align: start;
+        inline-size: 55%;
+    }
+    thead th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--muted);
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+        font-weight: 550;
+    }
+    tbody th {
+        font-weight: 500;
+    }
+    tbody tr:hover {
+        background: var(--surface-subtle);
+    }
+    [data-status] {
+        display: inline-block;
+        padding: 0.125rem 0.5rem;
+        border-radius: var(--radius-size-surface-md);
+        background: var(--muted);
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+        font-weight: 500;
+    }
+    [data-status='Published'] {
+        color: var(--success);
+        background: color-mix(in srgb, var(--success) 10%, var(--surface));
+    }
+    [colspan] {
+        padding-block: 1.5rem;
+        text-align: center;
+        color: var(--muted-foreground);
+    }
+    [role='alert'] {
+        margin: 0;
+        color: var(--destructive);
+    }
+    @container (width < 34rem) {
+        header > div:first-child,
+        header .search {
+            inline-size: 100%;
+        }
+        th,
+        td {
+            padding-inline: 0.625rem;
+        }
+        th:first-child {
+            inline-size: auto;
+        }
+    }
+    @media (pointer: coarse) {
+        header .search pui-icon {
+            inset-block-start: 0.875rem;
+        }
+        header .search input.pui-input {
+            min-block-size: 2.75rem;
+            font-size: 1rem;
+        }
+    }
+}

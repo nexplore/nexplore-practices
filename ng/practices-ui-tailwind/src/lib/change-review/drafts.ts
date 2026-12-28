@@ -33,6 +33,11 @@ export class PuiDraftBatch<T> {
         this._included.set(next);
     }
 
+    /** An explicit bulk selection leaves the initial opt-in for removals intact. */
+    includeAll(included: boolean): void {
+        this._included.set(new Set(included ? this.items().map((item) => item.id) : []));
+    }
+
     edit(id: string, copy: (value: T) => T = (value) => structuredClone(value)) {
         const current = this.items().find((item) => item.id === id);
         if (!current || current.kind === 'remove') throw new Error('No editable draft');

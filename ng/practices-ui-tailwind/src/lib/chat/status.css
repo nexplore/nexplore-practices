@@ -1,14 +1,13 @@
 @layer components {
     .pui-chat-status {
         display: block;
-        min-block-size: 1.5em;
         font-size: var(--text-size-sm);
         color: var(--muted-foreground);
     }
     .pui-chat-status [role='alert'] {
         color: var(--destructive);
     }
-    .pui-chat-status[data-status='idle'] > [role='status'] {
+    .pui-chat-status:is([data-status='idle'], [data-status='approval']) {
         @apply sr-only;
     }
 }

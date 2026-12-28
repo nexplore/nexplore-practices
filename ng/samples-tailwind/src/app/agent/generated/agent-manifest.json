@@ -11,6 +11,14 @@
                 "readOnlyHint": true,
                 "openWorldHint": false
             },
+            "surfaces": [
+                "palette",
+                "shortcut",
+                "toolbar",
+                "menu",
+                "webmcp",
+                "mcp"
+            ],
             "view": {
                 "module": "./inventory-view",
                 "component": "InventoryView"
@@ -85,6 +93,14 @@
                 "consequentialHint": true,
                 "openWorldHint": false
             },
+            "surfaces": [
+                "palette",
+                "shortcut",
+                "toolbar",
+                "menu",
+                "webmcp",
+                "mcp"
+            ],
             "view": {
                 "module": "./publication-view",
                 "component": "PublicationView"

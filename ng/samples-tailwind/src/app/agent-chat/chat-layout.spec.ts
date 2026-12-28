@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
-import { expect, it, jest } from '@jest/globals';
+import { beforeEach, expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { MediaMatcher } from '@angular/cdk/layout';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
@@ -31,7 +31,10 @@ jest.mock('./agent-chat', () => {
 })
 class Shell {}
 
+beforeEach(() => localStorage.removeItem('guide-chat-layout'));
+
 function setup(wide = true) {
+    const floating = Object.assign(new EventTarget(), { matches: wide });
     const screen = Object.assign(new EventTarget(), { matches: wide });
     TestBed.configureTestingModule({
         deferBlockBehavior: DeferBlockBehavior.Playthrough,
@@ -49,7 +52,11 @@ function setup(wide = true) {
                     const media = new MediaMatcher();
                     return {
                         matchMedia: (query: string) =>
-                            query === '(min-width: 64rem)' ? screen : media.matchMedia(query),
+                            query === '(min-width: 64rem)'
+                                ? screen
+                                : query === '(min-width: 48rem)'
+                                  ? floating
+                                  : media.matchMedia(query),
                     };
                 },
             },
@@ -57,7 +64,9 @@ function setup(wide = true) {
     }).overrideComponent(Related, { set: { imports: [], template: '' } });
     const router = TestBed.inject(Router);
     const layout = TestBed.inject(ChatLayout);
-    const resize = (matches: boolean) => {
+    const resize = (matches: boolean, canFloat = matches) => {
+        floating.matches = canFloat;
+        floating.dispatchEvent(new Event('change'));
         screen.matches = matches;
         screen.dispatchEvent(new Event('change'));
     };
@@ -79,6 +88,19 @@ it('mounts the chat once on first use and keeps the same DOM when minimized or m
     const field = host.querySelector<HTMLTextAreaElement>('app-agent-chat textarea');
     if (!field) throw new Error('Opening chat should mount the draft field');
     field.value = 'Keep this draft';
+    expect(layout.mode()).toBe('flyout');
+    layout.show('sidebar');
+    await shell.whenStable();
+    expect(host.querySelector('pui-pane-handle')).not.toBeNull();
+    expect(host.querySelector('app-agent-chat textarea')).toBe(field);
+    field.focus();
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement).toBe(button);
+    expect(layout.mode()).toBe('sidebar');
+    layout.show('flyout');
+    await shell.whenStable();
+    expect(host.querySelector('pui-pane-handle')).toBeNull();
+    expect(host.querySelector('app-agent-chat textarea')).toBe(field);
     field.focus();
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await shell.whenStable();
@@ -99,25 +121,130 @@ it('mounts the chat once on first use and keeps the same DOM when minimized or m
     expect(host.querySelectorAll('app-agent-chat')).toHaveLength(1);
 });
 
+it('can move over the other side of a page and returns focus to a live page control without resetting the chat', async () => {
+    const { layout, router } = setup();
+    await router.navigateByUrl('/buttons');
+    const shell = TestBed.createComponent(Shell);
+    await shell.whenStable();
+    const host: HTMLElement = shell.nativeElement;
+    const launcher = host.querySelector<HTMLButtonElement>('#agent-chat-launcher');
+    if (!launcher) throw new Error('Missing launcher');
+    launcher.click();
+    await shell.whenStable();
+    const draft = host.querySelector<HTMLTextAreaElement>('textarea');
+    const move = host.querySelector<HTMLButtonElement>('[aria-label="Move chat left"]');
+    if (!draft || !move) throw new Error('Missing chat controls');
+    draft.value = 'Keep this';
+    move.click();
+    await shell.whenStable();
+    expect(host.querySelector('[slot=chat]')?.getAttribute('data-side')).toBe('start');
+    expect(host.querySelector('textarea')).toBe(draft);
+    expect(draft.value).toBe('Keep this');
+    launcher.focus();
+    draft.focus();
+    draft.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await shell.whenStable();
+    expect(layout.mode()).toBe('minimized');
+    expect(document.activeElement).toBe(launcher);
+});
+
 it('keeps the dock available across routes, width changes and explicit minimization', async () => {
     const { layout, router, resize } = setup();
     await router.navigateByUrl('/buttons');
     expect(layout.mode()).toBe('minimized');
     layout.toggle();
-    expect(layout.mode()).toBe('panel');
+    expect(layout.mode()).toBe('flyout');
     await router.navigateByUrl('/portal-shell');
-    expect(layout.mode()).toBe('panel');
+    expect(layout.mode()).toBe('flyout');
     resize(false);
     expect(layout.mode()).toBe('minimized');
     resize(true);
-    expect(layout.mode()).toBe('panel');
+    expect(layout.mode()).toBe('flyout');
     layout.minimize();
     await router.navigateByUrl('/');
     expect(layout.mode()).toBe('minimized');
     await router.navigateByUrl('/agent-chat');
     expect(layout.mode()).toBe('page');
     await router.navigateByUrl('/buttons');
-    expect(layout.mode()).toBe('panel');
+    expect(layout.mode()).toBe('flyout');
+});
+
+it('keeps a pinned chat beside each page, adapts to the available width and returns to the original route', async () => {
+    const { layout, router, resize } = setup();
+    await router.navigateByUrl('/buttons?example=1#actions');
+    layout.show('sidebar');
+    layout.resize(34);
+    expect(layout.mode()).toBe('sidebar');
+    resize(false, true);
+    expect(layout.mode()).toBe('flyout');
+    resize(false);
+    expect(layout.mode()).toBe('minimized');
+    resize(true);
+    expect(layout.mode()).toBe('sidebar');
+    expect(layout.sidebarWidth()).toBe(34);
+    await router.navigateByUrl('/agent-chat');
+    expect(layout.mode()).toBe('page');
+    await layout.show('flyout');
+    expect(router.url).toBe('/buttons?example=1#actions');
+    expect(layout.mode()).toBe('flyout');
+    layout.show('sidebar');
+    await router.navigateByUrl('/portal-shell');
+    expect(layout.mode()).toBe('sidebar');
+    layout.minimize();
+    await router.navigateByUrl('/');
+    expect(layout.mode()).toBe('minimized');
+    layout.toggle();
+    expect(layout.mode()).toBe('sidebar');
+});
+
+it('restores only an explicit pin and width until unpinned, with a fresh conversation', () => {
+    const { layout } = setup();
+    layout.toggle();
+    expect(layout.mode()).toBe('flyout');
+    layout.show('sidebar');
+    layout.resize(32);
+    expect(JSON.parse(localStorage.getItem('guide-chat-layout') ?? '{}')).toEqual({
+        pinned: true,
+        minimized: false,
+        width: 32,
+    });
+    TestBed.resetTestingModule();
+    const restored = setup().layout;
+    expect(restored.mode()).toBe('sidebar');
+    expect(restored.sidebarWidth()).toBe(32);
+    expect(restored.started()).toBe(false);
+    restored.minimize();
+    TestBed.resetTestingModule();
+    const hidden = setup().layout;
+    expect(hidden.mode()).toBe('minimized');
+    hidden.toggle();
+    expect(hidden.mode()).toBe('sidebar');
+    hidden.show('flyout');
+    TestBed.resetTestingModule();
+    expect(setup().layout.mode()).toBe('minimized');
+});
+
+it('remains usable when browser storage is malformed or unavailable', () => {
+    localStorage.setItem('guide-chat-layout', 'not a preference');
+    expect(setup().layout.mode()).toBe('minimized');
+    TestBed.resetTestingModule();
+    const blocked = () => {
+        throw new DOMException('Storage blocked', 'SecurityError');
+    };
+    const read = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    const write = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    try {
+        const { layout } = setup();
+        layout.show('sidebar');
+        layout.resize(38);
+        layout.minimize();
+        layout.toggle();
+        expect(layout.mode()).toBe('sidebar');
+        expect(layout.sidebarWidth()).toBe(38);
+    } finally {
+        read.mockRestore();
+        write.mockRestore();
+    }
 });
 
 it('returns to the same page on a phone and keeps the active package for the lifetime of the chat', async () => {
@@ -127,12 +254,14 @@ it('returns to the same page on a phone and keeps the active package for the lif
     await router.navigateByUrl('/agent-chat?package=single');
     expect(layout.mode()).toBe('page');
     expect(layout.returnUrl().toString()).toBe(back);
+    expect(layout.compactPage()).toBe(true);
     const model = new PuiScriptedChatModel(() => [{ type: 'text', text: 'Ready' }]);
     const chat = new PuiChatController({ model });
     layout.attach(chat, TestBed.inject(DestroyRef));
     await chat.send('Hello');
     await router.navigateByUrl(layout.returnUrl());
     expect(layout.mode()).toBe('minimized');
+    expect(layout.compactPage()).toBe(false);
     expect(layout.packageQuery()).toEqual({ package: 'single' });
     const launcher = TestBed.createComponent(ChatLauncher);
     await launcher.whenStable();

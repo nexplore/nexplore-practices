@@ -84,19 +84,23 @@ export class PuiActionConfirm {
     template: `
         @for (request of active(); track request) {
             <pui-sheet side="auto" [open]="true" (openChange)="!$event && dismiss(request)" [titleKey]="request.title">
-                <p [puiAgentOrigin]="request.origin">{{ label('Practices.Agent_' + request.origin) }}</p>
-                @if (request.description) {
-                    <p>{{ label(request.description) }}</p>
-                }
-                @if (request.batch; as batch) {
-                    <pui-batch-review
-                        [review]="batch"
-                        (done)="request.decide(true)"
-                        (cancelled)="request.decide(false)"
-                    />
-                } @else if (request.input !== undefined) {
-                    <pre>{{ details() }}</pre>
-                }
+                <div class="pui-action-review">
+                    <header>
+                        <span [puiAgentOrigin]="request.origin">{{ label('Practices.Agent_' + request.origin) }}</span>
+                        @if (request.description) {
+                            <p>{{ label(request.description) }}</p>
+                        }
+                    </header>
+                    @if (request.batch; as batch) {
+                        <pui-batch-review
+                            [review]="batch"
+                            (done)="request.decide(true)"
+                            (cancelled)="request.decide(false)"
+                        />
+                    } @else if (request.input !== undefined) {
+                        <pre>{{ details() }}</pre>
+                    }
+                </div>
                 <ng-container slot="actions">
                     @if (!request.batch) {
                         <button puiButton (click)="request.decide(false)">{{ label('Practices.Agent_cancel') }}</button>

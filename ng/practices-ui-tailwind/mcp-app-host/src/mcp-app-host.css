@@ -1,31 +1,83 @@
 @layer components {
     .pui-mcp-app-frame {
         display: block;
+        position: relative;
         min-inline-size: 0;
         container-type: inline-size;
+    }
+    .pui-mcp-app-frame[data-expanded] {
+        min-block-size: var(--pui-mcp-view-height, min(31rem, 50dvh));
+    }
+    .pui-mcp-surface[data-inline='false'] > dialog {
+        --pui-mcp-view-height: clamp(10rem, var(--pui-visible-height, 100dvh) - 6rem, 45rem);
+        --sheet-padding: var(--space-action-gap);
+        margin-inline: auto;
+        max-inline-size: 64rem;
     }
     .pui-mcp-app-frame iframe {
         display: block;
         inline-size: 100%;
-        max-block-size: min(31rem, 50dvh);
-        min-block-size: 10rem;
+        max-block-size: var(--pui-mcp-view-height, min(31rem, 50dvh));
         border: 0;
     }
     .pui-mcp-app-frame iframe:not([height]) {
-        block-size: min(28rem, 50dvh);
+        block-size: var(--pui-mcp-view-height, min(28rem, 50dvh));
     }
     .pui-mcp-app-frame > p,
     .pui-mcp-view-request {
-        padding: var(--space-action-gap);
+        flex: 1 1 100%;
         font-size: var(--text-size-sm);
         overflow-wrap: anywhere;
+    }
+    .pui-mcp-app-frame > p {
+        padding: var(--space-action-gap);
+    }
+    .pui-mcp-surface [role='group'][inert] {
+        /* Keep the live view measurable while its suspended prompt occupies the card. */
+        position: absolute;
+        inset-inline: 0;
+        visibility: hidden;
+    }
+    .pui-mcp-surface [role='group']:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+    }
+    .pui-mcp-resume {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-stack-gap);
+        background: var(--muted);
+        padding: var(--space-control-inset) var(--space-action-gap);
+        font-size: var(--text-size-sm);
     }
     .pui-mcp-view-request {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-action-gap);
     }
+    .pui-mcp-view-request > .pui-chat-approval {
+        padding: 0;
+    }
+    .pui-mcp-view-request > .pui-agent-origin {
+        justify-self: start;
+        border-radius: var(--radius-size-surface-sm);
+        padding-block: var(--spacing);
+        padding-inline: var(--space-stack-gap);
+    }
+    .pui-mcp-view-request > footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-stack-gap);
+        justify-content: end;
+    }
     .pui-mcp-view-request > p {
+        margin: 0;
+        line-height: 1.5;
+        background: var(--muted);
+        padding: calc(1.5 * var(--space-stack-gap));
+        border-radius: var(--radius-size-surface-md);
         unicode-bidi: isolate;
         direction: ltr;
     }

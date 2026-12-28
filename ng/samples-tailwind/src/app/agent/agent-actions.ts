@@ -1,5 +1,14 @@
 import { CdkMenuModule } from '@angular/cdk/menu';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inject, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    DOCUMENT,
+    inject,
+    linkedSignal,
+    signal,
+} from '@angular/core';
 import { form, FormField, validateStandardSchema } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import {
@@ -8,9 +17,10 @@ import {
     PuiAgentActivityComponent,
     PuiAgentOriginDirective,
     PuiButtonDirective,
-    PuiInputDirective,
     PuiFormFieldComponent,
     PuiLabelDirective,
+    PuiIconComponent,
+    PuiInputDirective,
     PuiToolbarActionComponent,
     PuiToolbarComponent,
     injectLabel,
@@ -20,6 +30,10 @@ import { webMcpContext } from '@nexplore/practices-ui-tailwind/agent/webmcp';
 import { browserTools } from './generated/browser-tools';
 import { InventoryRow, listInventory } from './inventory.tool';
 import { webMcpEnabled } from './shared';
+
+type InventoryOutcome =
+    | { query: string; origin: PuiActionOrigin; items: InventoryRow[] }
+    | { query: string; origin: PuiActionOrigin; error: string };
 
 @Component({
     selector: 'app-agent-actions',
@@ -31,102 +45,124 @@ import { webMcpEnabled } from './shared';
         PuiAgentActivityComponent,
         PuiAgentOriginDirective,
         PuiButtonDirective,
-        PuiInputDirective,
         PuiFormFieldComponent,
         PuiLabelDirective,
+        PuiIconComponent,
+        PuiInputDirective,
         PuiToolbarActionComponent,
         PuiToolbarComponent,
     ],
-    host: { class: 'grid min-w-0 gap-5' },
+    host: { class: 'agent-actions' },
+    styleUrl: './agent-actions.css',
     template: `
-        <section class="grid gap-3">
-            <h2>Inventory workshop</h2>
-            <p>
-                The list and publication tools share one filter. Try <kbd>G I</kbd> or <kbd>G P</kbd> outside the field,
-                or search for “inventory” in the command palette. Publication affects a temporary copy only.
-            </p>
-            <pui-form-field
-                ><label puiLabel>Product name</label
-                ><input puiInput [formField]="fields.query" placeholder="All products"
-            /></pui-form-field>
-            @if (fields.query().invalid()) {
-                <p role="alert">Enter at most 40 characters.</p>
-            }
-            <div class="flex flex-wrap items-center gap-2">
+        <section class="inventory">
+            <header>
+                <h2>Inventory</h2>
+                <button type="button" class="menu" [cdkMenuTriggerFor]="menu">
+                    <pui-icon name="keyboard" size="xs" /> Shortcuts <pui-icon name="chevron-down" size="xs" />
+                </button>
+            </header>
+            <p>Check stock or choose products to publish. Changes stay in this demo.</p>
+            <form role="search" (submit)="list($event)">
+                <pui-form-field [hideOptional]="true">
+                    <label puiLabel>Product name</label>
+                    <input puiInput type="search" [formField]="fields.query" placeholder="All products" />
+                </pui-form-field>
+            </form>
+            <div class="tools">
                 <pui-toolbar titleKey="Inventory">
                     @for (action of toolbar(); track action.id) {
                         <pui-toolbar-action
                             [label]="action.title"
+                            [primary]="action.id === listId"
                             [disabled]="fields().invalid()"
                             (triggered)="registry.trigger(action)"
                         />
                     }
                 </pui-toolbar>
-                <button puiButton [cdkMenuTriggerFor]="menu">Inventory menu</button>
+
                 <ng-template #menu>
-                    <div cdkMenu class="pui-split-menu">
+                    <div cdkMenu class="pui-split-menu" aria-label="Inventory shortcuts">
                         @for (action of menuEntries(); track action.id) {
                             <button
                                 cdkMenuItem
                                 [cdkMenuItemDisabled]="fields().invalid()"
                                 (cdkMenuItemTriggered)="registry.trigger(action)"
                             >
-                                {{ label(action.title) }} · {{ action.shortcut }}
+                                {{ label(action.title) }} <kbd>{{ action.shortcut?.toUpperCase() }}</kbd>
                             </button>
                         }
                     </div>
                 </ng-template>
             </div>
-            @if (error()) {
-                <p role="alert">{{ error() }}</p>
-            }
-            @if (result(); as data) {
-                @let rows = data.items;
-                <section [puiAgentOrigin]="data.origin" class="grid gap-2">
-                    <h3>{{ rows.length }} matching {{ rows.length === 1 ? 'product' : 'products' }}</h3>
-                    <ul class="grid gap-2 sm:grid-cols-2">
-                        @for (row of rows; track row.id) {
-                            <li class="border-border flex justify-between gap-2 border-b py-1">
-                                <span>{{ row.name }}</span><span class="text-muted-foreground"
-                                    >{{ row.stock }} in stock</span
-                                >
-                            </li>
+            @if (outcome(); as data) {
+                @if ('error' in data) {
+                    <p role="alert" [puiAgentOrigin]="data.origin">{{ data.error }}</p>
+                } @else {
+                    @let rows = data.items;
+                    <section class="matches">
+                        <h3 role="status" [puiAgentOrigin]="data.origin">
+                            {{ rows.length }} matching {{ rows.length === 1 ? 'product' : 'products' }}
+                            @if (data.query) {
+                                for “<bdi>{{ data.query }}</bdi
+                                >”
+                            }
+                        </h3>
+                        @if (rows.length) {
+                            <ul>
+                                @for (row of rows; track row.id) {
+                                    <li>
+                                        <span>{{ row.name }}</span><span>{{ row.stock }} in stock</span>
+                                    </li>
+                                }
+                            </ul>
+                        } @else {
+                            <p>Try a shorter name.</p>
                         }
-                    </ul>
-                </section>
+                    </section>
+                }
+                @if ('error' in data || (data.query && !data.items.length)) {
+                    <button type="button" puiButton size="small" (click)="showAll()">Show all products</button>
+                }
             }
+            <a routerLink="/mcp-app">Preview both views <pui-icon name="arrow-right" size="xs" /></a>
         </section>
-        <section class="border-border rounded-surface-md grid gap-3 border p-4">
-            <h2>Browser assistant</h2>
-            <p>Only these inventory tools are offered while this page is open. You choose which rows to approve.</p>
-            @if (!available) {
-                <p role="status">This browser does not expose document.modelContext. The toolbar still works.</p>
-            }
-            <button
-                puiButton
-                class="justify-self-start"
-                [disabled]="!available"
-                [attr.aria-pressed]="enabled()"
-                (click)="toggle()"
-            >
-                {{ enabled() ? 'Disable WebMCP' : 'Enable WebMCP' }}
-            </button>
-            <a routerLink="/mcp-app" class="underline">Preview the MCP app views</a>
-        </section>
-        <section class="grid gap-2">
-            <h2>Action history</h2>
-            <pui-agent-activity />
-        </section>
+        <aside>
+            <section class="history">
+                <h2>Recent activity</h2>
+                <pui-agent-activity />
+            </section>
+            <details class="browser">
+                <summary>
+                    Browser assistant
+                    @if (enabled()) {
+                        <span>On</span>
+                    }
+                    <pui-icon name="chevron-down" size="xs" />
+                </summary>
+                @if (available) {
+                    <p>Let your browser’s assistant use inventory actions on this page. You still approve changes.</p>
+                    <button puiButton type="button" [attr.aria-pressed]="enabled()" (click)="toggle()">
+                        {{ enabled() ? 'Turn off browser access' : 'Allow browser access' }}
+                    </button>
+                } @else {
+                    <p role="status">Your browser doesn’t support WebMCP. You can use the inventory actions here.</p>
+                }
+            </details>
+        </aside>
     `,
 })
 export class AgentActions {
+    readonly listId = listInventory.name;
     readonly available = !!webMcpContext(inject(DOCUMENT));
     readonly enabled = webMcpEnabled;
     readonly registry = inject(PuiActionRegistry);
     readonly label = injectLabel();
     readonly fields = form(signal({ query: '' }), (path) => validateStandardSchema(path, listInventory.input));
-    readonly result = signal<{ items: InventoryRow[]; origin: PuiActionOrigin } | undefined>(undefined);
-    readonly error = signal('');
+    readonly outcome = linkedSignal<string, InventoryOutcome | undefined>({
+        source: () => this.fields.query().value(),
+        computation: () => undefined,
+    });
     readonly toolbar = computed(() => this.registry.forSurface('toolbar').filter((item) => item.group === 'Inventory'));
     readonly menuEntries = computed(() =>
         this.registry.forSurface('menu').filter((item) => item.group === 'Inventory')
@@ -141,25 +177,38 @@ export class AgentActions {
                 this.registry.register({
                     ...action,
                     run: async (input, context) => {
-                        this.error.set('');
+                        const filter = this.fields.query().value();
+                        const query = listInventory.input.parse(input).query.trim();
+                        const origin = context.origin;
+                        this.outcome.set(undefined);
                         try {
                             const result = await action.run(input, context);
                             context.signal.throwIfAborted();
-                            if (tool === listInventory)
-                                this.result.set({
-                                    items: (result as { items: InventoryRow[] }).items,
-                                    origin: context.origin,
-                                });
+                            if (tool === listInventory && filter === this.fields.query().value())
+                                this.outcome.set({ items: (result as { items: InventoryRow[] }).items, origin, query });
                             return result;
                         } catch (error) {
-                            if (!context.signal.aborted)
-                                this.error.set('No matching inventory. Clear the filter and try again.');
+                            if (!context.signal.aborted && filter === this.fields.query().value())
+                                this.outcome.set({
+                                    origin,
+                                    query,
+                                    error: 'No products match that name. Clear the filter or try a shorter name.',
+                                });
                             throw error;
                         }
                     },
                 })
             );
         }
+    }
+    showAll() {
+        this.fields.query().value.set('');
+        this.list();
+    }
+    list(event?: Event) {
+        event?.preventDefault();
+        const action = this.toolbar().find((item) => item.id === this.listId);
+        if (action && !this.fields().invalid()) this.registry.trigger(action);
     }
     toggle() {
         if (this.available) this.enabled.update((value) => !value);

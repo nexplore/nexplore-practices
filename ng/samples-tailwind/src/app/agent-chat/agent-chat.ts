@@ -1,6 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inject, signal } from '@angular/core';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import {
+    afterRenderEffect,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    DOCUMENT,
+    ElementRef,
+    inject,
+    linkedSignal,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import {
+    PUI_CHAT_TOOL_SUMMARY,
     PuiActionOrigin,
     PuiActionRegistry,
     PuiAgentActivityComponent,
@@ -15,30 +29,36 @@ import {
     PuiChatSuggestionsComponent,
     PuiChatToolCallComponent,
     PuiChatViewportComponent,
-    PuiFormFieldComponent,
+    PuiChatSuggestion,
     PuiIconComponent,
-    PuiLabelDirective,
-    PuiSelectDirective,
+    PuiSheetComponent,
+    provideIcons,
     puiChatActions,
 } from '@nexplore/practices-ui-tailwind';
 import { PuiChatMarkdownComponent } from '@nexplore/practices-ui-tailwind/chat-markdown';
 import { PuiMcpChatSource, puiMcpView } from '@nexplore/practices-ui-tailwind/chat-mcp';
 import { PUI_MCP_SANDBOX_URL, PuiMcpAppFrameComponent } from '@nexplore/practices-ui-tailwind/mcp-app-host';
-import { z } from 'zod';
 import { ChromeChatModel } from './chrome';
 import { ChatLayout } from './chat-layout';
 import { LfmChatModel, webGpuAvailable } from './lfm';
 import { lfmId, lfmRevision } from './lfm-format';
-import { inventoryTools } from './inventory';
+import { inventorySummary, inventoryTools, pinInput } from './inventory';
 import { prompts, scriptedInventory } from './scripted';
 
-const pinInput = z.strictObject({ name: z.string().trim().min(1).max(40) });
 const server = 'http://localhost:3001';
+const starters: readonly PuiChatSuggestion[] = [
+    { label: prompts[0], description: 'Check what’s in stock', icon: 'search' },
+    { label: prompts[1], description: 'Pick products to publish', icon: 'file' },
+    { label: prompts[2], description: 'Keep it above this chat', icon: 'pin' },
+];
 
 @Component({
     selector: 'app-agent-chat',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         FormField,
         PuiAgentActivityComponent,
         PuiAgentOriginDirective,
@@ -51,14 +71,30 @@ const server = 'http://localhost:3001';
         PuiChatToolCallComponent,
         PuiChatViewportComponent,
         PuiChatMarkdownComponent,
-        PuiFormFieldComponent,
-        PuiLabelDirective,
-        PuiSelectDirective,
+        PuiSheetComponent,
         PuiIconComponent,
         PuiMcpAppFrameComponent,
     ],
-    providers: [{ provide: PUI_MCP_SANDBOX_URL, useValue: 'http://localhost:3002/sandbox.html' }],
-    host: { class: 'agent-chat', '[attr.data-layout]': 'layout.mode()' },
+    providers: [
+        { provide: PUI_CHAT_TOOL_SUMMARY, useValue: inventorySummary },
+        { provide: PUI_MCP_SANDBOX_URL, useValue: 'http://localhost:3002/sandbox.html' },
+        provideIcons({
+            'inventory-package':
+                '<svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 10 16 4l12 6v13l-12 6-12-6Z" fill="currentColor" fill-opacity=".08"/><path d="m4 10 12 6 12-6M16 16v13M10 7l12 6v5"/><path d="m8 20 4 2"/></svg>',
+            'chat-history':
+                '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>',
+            'chat-commands':
+                '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></svg>',
+            'chat-retry':
+                '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 4v6h6M3 10a9 9 0 0 1 16-4M21 20v-6h-6m6 0a9 9 0 0 1-16 4"/></svg>',
+        }),
+    ],
+    host: {
+        class: 'agent-chat',
+        role: 'region',
+        'aria-label': 'Inventory assistant',
+        '[attr.data-layout]': 'layout.mode()',
+    },
     templateUrl: './agent-chat.component.html',
     styleUrl: './agent-chat.css',
 })
@@ -72,6 +108,12 @@ export class AgentChat {
     readonly lfm = new LfmChatModel();
     readonly licence = 'https://huggingface.co/' + lfmId + '/blob/' + lfmRevision + '/LICENSE';
     readonly webGpu = signal<boolean | undefined>(undefined);
+    readonly lfmStatus = computed(() => {
+        const gpu = this.webGpu();
+        if (gpu === undefined) return 'checking';
+        if (!gpu) return 'unavailable';
+        return this.lfm.state() === 'idle' ? 'download' : this.lfm.state();
+    });
     readonly local = this.doc.location.origin === server;
     readonly mcp = new PuiMcpChatSource({
         url: new URL(this.layout.single() ? '/mcp-single' : '/mcp', server),
@@ -102,17 +144,33 @@ export class AgentChat {
                 return true;
         }
     });
-    readonly suggestions = computed(() => (this.mcp.connected() ? prompts : [prompts[2]]));
+    readonly suggestions = computed(() => (this.mcp.connected() ? starters : [starters[2]]));
+    readonly showTools = computed(() => this.available() && this.model().capabilities.tools);
+    readonly activityOpen = linkedSignal({ source: this.layout.visible, computation: () => false });
+    private readonly viewport = viewChild(PuiChatViewportComponent);
+    private readonly prompt = viewChild(PuiChatPromptInputComponent);
+    private readonly turn = computed(() => this.chat.messages().at(-1)?.id);
+    private readonly editBox = viewChild<ElementRef<HTMLTextAreaElement>>('editBox');
     readonly draft = signal('');
     readonly suggestion = signal('');
     readonly pin = signal<{ name: string; origin: PuiActionOrigin } | undefined>(undefined);
     readonly editText = signal('');
     readonly editor = form(this.editText);
-    readonly editing = signal('');
+    readonly editing = linkedSignal({
+        source: () => this.available() && !this.chat.busy(),
+        computation: () => '',
+    });
     readonly view = puiMcpView;
 
     constructor() {
         this.layout.attach(this.chat, this.destroy);
+        afterRenderEffect(() => this.editBox()?.nativeElement.focus());
+        afterRenderEffect(() => {
+            const viewport = this.viewport();
+            if (!this.turn() || !viewport) return;
+            viewport.toBottom();
+            if (this.doc.activeElement === this.doc.body) viewport.focus();
+        });
         this.destroy.onDestroy(
             this.registry.register({
                 id: 'pin_product',
@@ -158,6 +216,12 @@ export class AgentChat {
         const text = message.parts.find((part) => part.type === 'text');
         this.editText.set(text?.type === 'text' ? text.text : '');
         this.editing.set(message.id);
+    }
+    cancelEdit(event?: Event) {
+        if (event instanceof KeyboardEvent && event.isComposing) return;
+        event?.preventDefault();
+        this.editing.set('');
+        this.prompt()?.focus();
     }
     edit(event: Event) {
         event.preventDefault();

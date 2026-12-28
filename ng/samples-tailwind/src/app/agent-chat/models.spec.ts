@@ -231,6 +231,27 @@ it('keeps text-only Chrome sessions free of tools and detects missing or rejecte
     expect(partial.capabilities.tools).toBe(false);
 });
 
+it('recognizes simple stock requests and only prepares publication on a direct request', async () => {
+    const model = scriptedInventory();
+    const send = async (text: string) =>
+        (
+            await collect(
+                model.stream({
+                    ...request(),
+                    messages: [{ role: 'user', parts: [{ type: 'text', text }] }],
+                })
+            )
+        )[0];
+    expect(await send('Please show me Ink.')).toMatchObject({ name: 'inventory_list', input: { query: 'Ink' } });
+    expect(await send('Check stock for Pencil case?')).toMatchObject({
+        name: 'inventory_list',
+        input: { query: 'Pencil case' },
+    });
+    expect(await send('Publish Planner')).toMatchObject({ name: 'inventory_publish', input: { query: 'Planner' } });
+    expect(await send('Don’t publish anything')).toMatchObject({ type: 'text' });
+    expect(await send('What does review publication mean?')).toMatchObject({ type: 'text' });
+});
+
 it('maps the three scripted examples to the available tools and never calls a missing server', async () => {
     const model = scriptedInventory();
     for (const [index, text] of prompts.entries()) {

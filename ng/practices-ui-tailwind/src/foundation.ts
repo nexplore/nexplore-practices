@@ -170,6 +170,7 @@ export * from './lib/chat/sources';
 export * from './lib/chat/parts';
 export * from './lib/chat/prompt';
 export * from './lib/chat/viewport';
+export * from './lib/chat/workspace';
 export * from './lib/change-review/drafts';
 export * from './lib/change-review/diff';
 export * from './lib/change-review/change-review';

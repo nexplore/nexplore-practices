@@ -41,6 +41,7 @@ export const LUCIDE_ICON_FILE = `${SVG_OPEN}<path d="M15 2H6a2 2 0 0 0-2 2v16a2 
 export const LUCIDE_ICON_LOGIN = `${SVG_OPEN}<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>${SVG_CLOSE}`;
 export const LUCIDE_ICON_LOGOUT = `${SVG_OPEN}<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>${SVG_CLOSE}`;
 export const LUCIDE_ICON_EXTERNAL_LINK = `${SVG_OPEN}<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>${SVG_CLOSE}`;
+export const LUCIDE_ICON_EXPAND = `${SVG_OPEN}<path d="M9 3H3v6M15 3h6v6M3 15v6h6m6 0h6v-6"/>${SVG_CLOSE}`;
 export const LUCIDE_ICON_RESIZE_HANDLE = `${SVG_OPEN}<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>${SVG_CLOSE}`;
 
 export const LUCIDE_ICON_PIN = `${SVG_OPEN}<path d="m15 3 6 6-2 1-4 5v4L5 9h4l5-4zM10 14l-7 7"/>${SVG_CLOSE}`;
@@ -81,6 +82,7 @@ export const LUCIDE_ICONS: Readonly<Record<PuiBuiltInIconName, string>> = {
     login: LUCIDE_ICON_LOGIN,
     logout: LUCIDE_ICON_LOGOUT,
     'external-link': LUCIDE_ICON_EXTERNAL_LINK,
+    expand: LUCIDE_ICON_EXPAND,
     'resize-handle': LUCIDE_ICON_RESIZE_HANDLE,
     spinner: LUCIDE_ICON_SPINNER,
     info: LUCIDE_ICON_INFO,

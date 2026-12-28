@@ -1,5 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+    afterRenderEffect,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    ElementRef,
+    input,
+    output,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { PuiButtonDirective } from '../button/button.directive';
+import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
 import { PuiChangeItemComponent, PuiChangeSetComponent } from './change-review';
 import { isPuiChangeSet, PuiChangeResult, PuiChangeRow, PuiChangeSetDto } from './change-set-dto';
@@ -87,79 +98,104 @@ export class PuiBatchReview {
     selector: 'pui-batch-review',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-batch-review' },
-    imports: [PuiChangeSetComponent, PuiChangeItemComponent, PuiButtonDirective],
+    imports: [PuiChangeSetComponent, PuiChangeItemComponent, PuiButtonDirective, PuiIconComponent],
     template: `
         @let state = review();
         <pui-change-set [heading]="state.proposal.summary">
-            <span slot="summary" role="status">
-                @if (state.aborted()) {
-                    {{ label('Practices.Agent_cancelled') }}
-                } @else if (state.approved()) {
-                    {{
-                        label('Practices.Agent_result', {
-                            count: state.results().length - state.failed(),
-                            failed: state.failed(),
-                        })
-                    }}
-                } @else {
-                    {{
-                        label('Practices.Agent_selected', {
-                            count: state.selected().length,
-                            total: state.proposal.rows.length,
-                        })
-                    }}
-                }
-            </span>
-            @for (row of state.proposal.rows; track row.id) {
-                <pui-change-item
-                    [name]="row.name"
-                    [kind]="row.kind"
-                    [changes]="row.changes"
-                    [included]="state.approved() || state.aborted() ? undefined : state.batch.includes(row.id)"
-                    [selectionDisabled]="state.busy()"
-                    (includedChange)="state.batch.include(row.id, !!$event)"
-                >
-                    @if (state.error(row.id); as reason) {
-                        <p role="alert">{{ reason }}</p>
+            <ng-container slot="context"><ng-content select="[slot=context]" /></ng-container>
+            <div slot="summary">
+                <span role="status" aria-atomic="true">
+                    @if (state.aborted()) {
+                        {{ label('Practices.Agent_cancelled') }}
+                    } @else if (state.approved()) {
+                        {{
+                            label('Practices.Agent_result', {
+                                count: state.results().length - state.failed(),
+                                failed: state.failed(),
+                            })
+                        }}
+                    } @else {
+                        {{
+                            label('Practices.Agent_selected', {
+                                count: state.selected().length,
+                                total: state.proposal.rows.length,
+                            })
+                        }}
                     }
-                    <span slot="action" [attr.data-status]="state.status(row.id)">
-                        @if (state.status(row.id); as status) {
-                            {{ label('Practices.Agent_' + status) }}
-                            @if (status === 'failed' && !state.aborted()) {
-                                <button
-                                    puiButton
-                                    size="small"
-                                    [disabled]="state.busy()"
-                                    [attr.aria-label]="label('Practices.Agent_retryRow', { name: row.name })"
-                                    (click)="state.retry(row.id)"
-                                >
-                                    {{ label('Practices.Agent_retry') }}
-                                </button>
-                            }
+                </span>
+                @if (!state.approved() && !state.aborted() && state.proposal.rows.length > 1) {
+                    <button type="button" [disabled]="state.busy()" (click)="state.batch.includeAll(!allSelected())">
+                        {{ label(allSelected() ? 'Practices.Agent_clearAll' : 'Practices.Agent_selectAll') }}
+                    </button>
+                }
+            </div>
+            <div class="pui-batch-rows" #list>
+                @for (row of rows(); track row.id) {
+                    <pui-change-item
+                        [name]="row.name"
+                        [kind]="row.kind"
+                        [changes]="row.changes"
+                        [included]="state.approved() || state.aborted() ? undefined : state.batch.includes(row.id)"
+                        [selectionDisabled]="state.busy()"
+                        [expanded]="state.status(row.id) === 'failed'"
+                        (includedChange)="state.batch.include(row.id, !!$event)"
+                    >
+                        @if (state.error(row.id); as reason) {
+                            <p role="alert">{{ reason }}</p>
                         }
-                    </span>
-                </pui-change-item>
-            }
+                        <span slot="action" [attr.data-status]="state.status(row.id)">
+                            @if (state.status(row.id); as status) {
+                                <span>
+                                    @if (status === 'applied') {
+                                        <pui-icon name="check" size="xs" />
+                                    } @else if (status === 'failed') {
+                                        <pui-icon name="error" size="xs" />
+                                    }
+                                    {{ label('Practices.Agent_' + status) }}
+                                </span>
+                                @if (status === 'failed' && !state.aborted()) {
+                                    <button
+                                        puiButton
+                                        type="button"
+                                        size="small"
+                                        [disabled]="state.busy()"
+                                        [attr.aria-label]="label('Practices.Agent_retryRow', { name: row.name })"
+                                        (click)="state.retry(row.id)"
+                                    >
+                                        {{ label('Practices.Agent_retry') }}
+                                    </button>
+                                }
+                            }
+                        </span>
+                    </pui-change-item>
+                }
+            </div>
             <ng-container slot="actions">
                 @if (!state.aborted()) {
                     @if (state.approved() && !state.busy()) {
-                        <button puiButton (click)="done.emit(state.results())">
+                        <button puiButton variant="primary" type="button" (click)="done.emit(state.results())">
                             {{ label('Practices.Agent_done') }}
                         </button>
                     } @else {
-                        <button puiButton (click)="state.abort(); cancelled.emit()">
+                        <button puiButton type="button" (click)="state.abort(); cancelled.emit()">
                             {{ label('Practices.Agent_cancel') }}
-                        </button>
-                        <button puiButton [disabled]="state.busy()" (click)="state.approve(true)">
-                            {{ label('Practices.Agent_approveAll') }}
                         </button>
                         <button
                             puiButton
+                            type="button"
                             variant="primary"
                             [disabled]="state.busy() || !state.selected().length"
                             (click)="state.approve()"
                         >
-                            {{ label('Practices.Agent_approveSelected') }}
+                            @if (state.busy()) {
+                                {{ label('Practices.Agent_applying') }}
+                            } @else {
+                                {{
+                                    label(
+                                        allSelected() ? 'Practices.Agent_approveAll' : 'Practices.Agent_approveSelected'
+                                    )
+                                }}
+                            }
                         </button>
                     }
                 }
@@ -172,4 +208,27 @@ export class PuiBatchReviewComponent {
     readonly done = output<readonly PuiChangeResult[]>();
     readonly cancelled = output<void>();
     protected readonly label = injectLabel();
+    protected readonly allSelected = computed(
+        () => this.review().selected().length === this.review().proposal.rows.length
+    );
+    protected readonly rows = computed(() => {
+        const state = this.review();
+        const failed = new Set(
+            state
+                .results()
+                .filter((result) => result.status === 'failed')
+                .map((result) => result.id)
+        );
+        const rows = state.proposal.rows;
+        if (!failed.size) return rows;
+        return [...rows.filter((row) => failed.has(row.id)), ...rows.filter((row) => !failed.has(row.id))];
+    });
+    private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+
+    constructor() {
+        afterRenderEffect(() => {
+            // A decision may have been made at the end of a long list. Show the failed rows first.
+            if (this.review().approved()) this.list().nativeElement.scrollTop = 0;
+        });
+    }
 }

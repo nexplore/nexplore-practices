@@ -1,29 +1,158 @@
 @layer components {
     .pui-batch-review {
-        display: block;
+        display: grid;
         min-inline-size: 0;
+        min-block-size: 0;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        max-block-size: var(--pui-batch-max-height, min(38rem, 65dvh));
+        line-height: 1.45;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-size-surface-md);
+    }
+    .pui-batch-review > .pui-change-set {
+        min-block-size: 0;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        padding: 0;
+        border-radius: inherit;
+        box-shadow: none;
+    }
+    .pui-batch-review .pui-change-set > header {
+        padding: var(--space-control-inset) calc(3.5 * var(--spacing));
+        row-gap: calc(var(--spacing) / 2);
+        border-block-end: 1px solid var(--border);
+        font-size: var(--text-size-sm);
+    }
+    .pui-batch-review [slot='context'] {
+        margin-inline-end: auto;
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+        font-weight: 400;
     }
     .pui-batch-review [slot='summary'] {
-        color: var(--muted-foreground);
-        font-size: var(--text-size-sm);
-    }
-    .pui-batch-review [slot='action']:not(:empty) {
-        display: grid;
-        padding-inline: var(--space-control-inset);
+        display: flex;
         align-items: center;
-        min-block-size: var(--size-touch-min);
+        gap: var(--space-stack-gap);
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+    }
+    .pui-batch-review [slot='summary'] button {
+        color: var(--primary);
+        cursor: pointer;
+        padding-inline: var(--spacing);
+        font-weight: 550;
+        min-block-size: 2rem;
+    }
+    .pui-batch-review [slot='summary'] button:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .pui-batch-rows {
+        /* Keep the absolute, screen-reader-only operation names inside this scrollport. */
+        position: relative;
+        min-block-size: 0;
+        overflow: auto;
+        scroll-padding-block: var(--space-stack-gap);
+        scrollbar-width: thin;
+    }
+    .pui-batch-rows > .pui-change-item {
+        --size-touch-min: max(2.375rem, var(--pui-batch-row-size, 0rem));
+        padding: calc(var(--spacing) / 4) var(--space-control-inset) calc(var(--spacing) / 4) var(--spacing);
         font-size: var(--text-size-sm);
     }
-    .pui-batch-review [data-status='failed'] {
+    .pui-batch-rows > .pui-change-item:first-child {
+        border: none;
+    }
+    .pui-batch-rows > .pui-change-item > details > summary {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        padding-inline: calc(1.5 * var(--spacing));
+    }
+    .pui-batch-rows > .pui-change-item > details > summary > pui-icon {
+        order: 2;
+    }
+    .pui-batch-rows > .pui-change-item > details > summary > .operation {
+        order: 1;
+    }
+    .pui-batch-rows > .pui-change-item[data-kind='update'] > details > summary > .operation {
+        @apply sr-only;
+    }
+    .pui-batch-rows > .pui-change-item:has(details[open]) {
+        background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+    }
+    .pui-batch-rows > .pui-change-item > details[open] > summary {
+        font-weight: 600;
+    }
+    .pui-batch-rows > .pui-change-item > details > .excerpt {
+        padding-inline: calc(1.5 * var(--spacing));
+        padding-block: 0 calc(1.5 * var(--space-stack-gap));
+    }
+    .pui-batch-rows > .pui-change-item > details [role='alert'] {
+        margin: 0;
         color: var(--destructive);
     }
-    .pui-batch-review [data-status='applied'] {
+    .pui-batch-review [slot='action']:not(:empty),
+    .pui-batch-review [slot='action'] > span {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing);
+        text-wrap: balance;
+    }
+    .pui-batch-review [slot='action']:not(:empty) {
+        color: var(--muted-foreground);
+        flex-wrap: wrap;
+        justify-content: end;
+        gap: var(--space-stack-gap);
+        min-block-size: var(--size-touch-min);
+        max-inline-size: 50%;
+        font-size: var(--text-size-xs);
+    }
+    .pui-batch-review [data-status='failed'] > span {
+        color: var(--destructive);
+    }
+    .pui-batch-review [data-status='applied'] > span {
         color: var(--success);
     }
     .pui-batch-review .pui-change-set > footer {
-        position: sticky;
-        inset-block-end: 0;
-        background: var(--surface);
         border-block-start: 1px solid var(--border);
+        padding: var(--space-control-inset) calc(3.5 * var(--spacing));
+        gap: var(--space-stack-gap);
+    }
+    .pui-batch-review .pui-button {
+        border-radius: var(--radius-size-surface-md);
+        box-shadow: none;
+        font-size: var(--text-size-sm);
+        min-block-size: 2.25rem;
+        padding-inline: calc(3.5 * var(--spacing));
+    }
+    .pui-batch-review .pui-button:not([data-variant='primary']) {
+        border-color: var(--border);
+    }
+    .pui-batch-review .pui-button:not([data-variant='primary']):hover {
+        background: var(--muted);
+    }
+    @container (width < 25rem) {
+        .pui-batch-review .pui-change-set > header {
+            padding-block: calc(1.5 * var(--spacing));
+        }
+        .pui-batch-review [slot='context'] {
+            margin-inline-end: 0;
+        }
+        .pui-batch-review [slot='summary'] {
+            flex: 1 1 100%;
+            justify-content: space-between;
+        }
+        .pui-batch-review .pui-change-set > footer > .pui-button {
+            flex: 1 1 auto;
+            padding-inline: var(--space-stack-gap);
+        }
+    }
+    @media (pointer: coarse) {
+        .pui-batch-review {
+            --pui-batch-row-size: 2.75rem;
+        }
+        .pui-batch-review .pui-button {
+            min-block-size: 2.75rem;
+        }
     }
 }

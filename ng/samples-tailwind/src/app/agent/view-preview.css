@@ -1,0 +1,46 @@
+@layer components {
+    :host {
+        display: grid;
+        min-inline-size: 0;
+        gap: var(--space-action-gap);
+    }
+    p {
+        font-size: var(--text-size-sm);
+        color: var(--muted-foreground);
+        margin: 0;
+    }
+    [role='group'] {
+        display: flex;
+        flex-wrap: wrap;
+        justify-self: start;
+        gap: 0.25rem;
+        background: var(--muted);
+        padding: 0.25rem;
+        border-radius: var(--radius-size-surface-md);
+    }
+    button {
+        flex: 1 1 auto;
+        min-block-size: max(2.5rem, var(--size-touch-min));
+        padding-inline: clamp(0.625rem, 2vw, var(--space-action-gap));
+        border-radius: inherit;
+        font-size: var(--text-size-sm);
+        font-weight: 550;
+        color: var(--muted-foreground);
+        cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+        background: var(--surface);
+        color: var(--surface-foreground);
+        box-shadow: var(--elevation-control);
+    }
+    button:hover {
+        color: var(--primary);
+    }
+    section {
+        min-inline-size: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-size-surface-md);
+        overflow: clip;
+        box-shadow: var(--elevation-panel);
+    }
+}

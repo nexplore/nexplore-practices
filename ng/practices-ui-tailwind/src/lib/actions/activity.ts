@@ -8,6 +8,7 @@ import {
     input,
     signal,
 } from '@angular/core';
+import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
 import { PuiActionOrigin } from './action';
 
@@ -53,23 +54,33 @@ export class PuiAgentOriginDirective {
 @Component({
     selector: 'pui-agent-activity',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiAgentOriginDirective],
+    imports: [PuiAgentOriginDirective, PuiIconComponent],
     host: { class: 'pui-agent-activity' },
     template: `
         <ol role="log" [attr.aria-label]="label('Practices.Agent_activity')">
             @for (entry of activity.entries(); track entry.key) {
-                <li [puiAgentOrigin]="entry.origin" [attr.data-status]="entry.status">
-                    <strong>{{ label(entry.title) }}</strong>
-                    <span>{{ label('Practices.Agent_' + entry.origin) }}</span>
+                <li [attr.data-status]="entry.status">
+                    <pui-icon [name]="icons[entry.status]" size="xs" />
+                    <div>
+                        <strong>{{ label(entry.title) }}</strong>
+                        <span [puiAgentOrigin]="entry.origin">{{ label('Practices.Agent_' + entry.origin) }}</span>
+                    </div>
                     <span>{{ label('Practices.Agent_' + entry.status) }}</span>
                 </li>
             } @empty {
-                <li>{{ label('Practices.Agent_empty') }}</li>
+                <li><pui-icon name="info" size="xs" />{{ label('Practices.Agent_empty') }}</li>
             }
         </ol>
     `,
 })
 export class PuiAgentActivityComponent {
+    protected readonly icons = {
+        review: 'info',
+        running: 'spinner',
+        applied: 'check',
+        failed: 'error',
+        cancelled: 'minus',
+    } as const;
     protected readonly activity = inject(PuiAgentActivity);
     protected readonly label = injectLabel();
 }

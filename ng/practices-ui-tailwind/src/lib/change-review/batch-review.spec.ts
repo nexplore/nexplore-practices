@@ -99,3 +99,64 @@ it('aborts the request and ignores late acknowledgements', async () => {
     expect(signal?.aborted).toBe(true);
     expect(state.results()).toEqual([]);
 });
+
+it('uses one approval target for the current selection, including explicit bulk selection of removals', async () => {
+    const sent: (readonly string[])[] = [];
+    const review = new PuiBatchReview(proposal, async (ids) => {
+        sent.push(ids);
+        return ids.map((id) => ({ id, status: 'applied' }));
+    });
+    const fixture = TestBed.createComponent(PuiBatchReviewComponent);
+    fixture.componentRef.setInput('review', review);
+    await fixture.whenStable();
+    const host = fixture.nativeElement;
+    const toggle = host.querySelector('header button');
+    const approve = host.querySelector('footer button:last-child');
+    expect(host.querySelectorAll('footer button')).toHaveLength(2);
+    expect(approve.textContent).toContain('Approve selection');
+    toggle.click();
+    await fixture.whenStable();
+    expect(review.selected()).toEqual(['a', 'b', 'c']);
+    expect(approve.textContent).toContain('Approve all');
+    expect(toggle.textContent).toContain('Clear all');
+    toggle.click();
+    await fixture.whenStable();
+    expect(approve.disabled).toBe(true);
+    host.querySelectorAll('pui-change-item input')[1].click();
+    await fixture.whenStable();
+    expect(approve.textContent).toContain('Approve selection');
+    approve.click();
+    await fixture.whenStable();
+    expect(sent).toEqual([['b']]);
+});
+
+it('opens failed rows first, retains the original order in the proposal, and retries just that row', async () => {
+    const sent: (readonly string[])[] = [];
+    const review = new PuiBatchReview(proposal, async (ids) => {
+        sent.push(ids);
+        return ids.map((id) =>
+            id === 'b' && sent.length === 1 ? { id, status: 'failed', error: 'Locked' } : { id, status: 'applied' }
+        );
+    });
+    const fixture = TestBed.createComponent(PuiBatchReviewComponent);
+    fixture.componentRef.setInput('review', review);
+    await fixture.whenStable();
+    const host = fixture.nativeElement;
+    const rows = host.querySelector('.pui-batch-rows');
+    rows.scrollTop = 100;
+    await review.approve();
+    await fixture.whenStable();
+    const first = rows.querySelector('pui-change-item');
+    expect(first.querySelector('details').open).toBe(true);
+    expect(first.querySelector('summary').textContent).toContain('Pen');
+    expect(first.querySelector('[role=alert]').textContent).toBe('Locked');
+    expect(rows.scrollTop).toBe(0);
+    expect(proposal.rows[0].name).toBe('Ink');
+    const retry = first.querySelector('button');
+    expect(retry.getAttribute('aria-label')).toBe('Retry Pen');
+    retry.click();
+    await fixture.whenStable();
+    expect(sent).toEqual([['a', 'b'], ['b']]);
+    expect(review.failed()).toBe(0);
+    expect(host.querySelector('[role=status]').textContent).toContain('2 applied');
+});

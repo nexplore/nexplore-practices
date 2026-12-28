@@ -1,28 +1,83 @@
 @layer components {
     .pui-chat-approval {
         display: grid;
+        container-type: inline-size;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-stack-gap);
-        border-block-start: 1px solid var(--border);
-        padding: var(--space-action-gap);
+        gap: calc(1.5 * var(--space-stack-gap));
+        padding: clamp(calc(3.5 * var(--spacing)), 3cqi, calc(5.5 * var(--spacing)));
         font-size: var(--text-size-sm);
+        line-height: 1.5;
         overflow-wrap: anywhere;
     }
-    .pui-chat-approval > pre {
-        white-space: pre-wrap;
-        max-block-size: 12rem;
-        overflow: auto;
-        padding: var(--space-stack-gap);
+    .pui-chat-approval > header {
+        display: flex;
+        gap: var(--space-stack-gap);
+        align-items: center;
+        font-size: max(var(--text-size-caption), var(--text-size-base));
+    }
+    .pui-chat-approval > header > .pui-icon {
+        color: var(--primary);
+        flex: none;
+    }
+    .pui-chat-approval > details {
+        border-radius: var(--radius-size-surface-md);
         background: var(--muted);
-        border-radius: var(--field-radius);
+    }
+    .pui-chat-approval > details > summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(1.5 * var(--spacing));
+        align-items: center;
+        padding: var(--space-control-inset) calc(1.5 * var(--space-stack-gap));
+        min-block-size: max(2.25rem, var(--size-touch-min));
+        font-size: var(--text-size-sm);
+        color: var(--muted-foreground);
+        cursor: pointer;
+        list-style: none;
+    }
+    .pui-chat-approval > details > summary > code {
+        font-size: var(--text-size-xs);
+        margin-inline-start: auto;
+        max-inline-size: 100%;
+        color: var(--surface-foreground);
+    }
+    .pui-chat-approval > details[data-described]:not([open]) > summary > code {
+        display: none;
+    }
+    .pui-chat-approval > details[open] > summary > .pui-icon {
+        transform: rotate(90deg);
+    }
+    .pui-chat-approval > details > pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-block-size: min(12rem, 30dvh);
+        overflow: auto;
+        font-size: var(--text-size-xs);
+        margin: 0;
+        padding: calc(var(--spacing) / 2) calc(3.5 * var(--spacing)) calc(3.5 * var(--spacing));
     }
     .pui-chat-approval > footer {
         display: flex;
         flex-wrap: wrap;
         justify-content: end;
         gap: var(--space-stack-gap);
+        padding-block-start: var(--spacing);
+    }
+    .pui-chat-approval > footer > .pui-button {
+        min-block-size: max(2.5rem, var(--size-touch-min));
+        padding-inline: var(--space-action-gap);
+    }
+    .pui-chat-approval > footer > .pui-button:not([data-variant='primary']) {
+        border-color: var(--border);
+    }
+    @container (width < 22rem) {
+        .pui-chat-approval > footer > .pui-button {
+            flex: 1 1 auto;
+            white-space: normal;
+        }
     }
     .pui-chat-approval > p {
+        white-space: pre-line;
         margin: 0;
     }
 }

@@ -3,6 +3,7 @@ import { expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 
 import type { PuiMcpAppView } from '@nexplore/practices-ui-tailwind/chat-mcp';
+import { availableHeight, viewHeight } from './dimensions';
 import { PUI_MCP_SANDBOX_URL, PuiMcpAppFrameComponent, PuiMcpViewRequests } from './index';
 import { sandboxAddress, SandboxTransport } from './transport';
 
@@ -118,5 +119,60 @@ it('allows only explicit, once-approved tool requests and releases a pending req
     lifetime.abort();
     expect((await pending).isError).toBe(true);
     expect(call).toHaveBeenCalledTimes(1);
+    expect(requests.request()).toBeUndefined();
+});
+
+it('negotiates the available area independently of a previous resize or a short result', () => {
+    const frame = document.createElement('iframe');
+    document.body.appendChild(frame);
+    try {
+        frame.style.maxHeight = '318.6px';
+        frame.height = String(viewHeight(113.4));
+        expect(frame.height).toBe('114');
+        expect(viewHeight(0)).toBe(48);
+        expect(availableHeight(frame)).toBe(318);
+        frame.height = String(viewHeight(241.1));
+        expect(frame.height).toBe('242');
+        expect(availableHeight(frame)).toBe(318);
+        frame.style.maxHeight = 'none';
+        expect(availableHeight(frame)).toBe(720);
+        frame.style.maxHeight = '90%';
+        expect(availableHeight(frame)).toBe(720);
+        expect(viewHeight(8000)).toBe(720);
+    } finally {
+        frame.remove();
+    }
+});
+
+it('suspends a hidden decision and resumes it on request without executing or losing the selection', async () => {
+    const { requests, stop, call } = setup();
+    const pending = requests.call('products.commit', { ids: ['a'] }, stop.signal);
+    const request = requests.request();
+    if (!request) throw new Error('Expected a decision');
+    expect(requests.presenting()).toBe(true);
+    requests.setVisible(false);
+    requests.resume();
+    expect(requests.presenting()).toBe(false);
+    requests.setVisible(true);
+    expect(requests.request()).toBe(request);
+    expect(requests.presenting()).toBe(false);
+    requests.respond({ id: request.id, approved: true });
+    await Promise.resolve();
+    expect(requests.request()).toBe(request);
+    requests.resume();
+    expect(requests.presenting()).toBe(true);
+    expect(call).not.toHaveBeenCalled();
+    requests.respond({ id: request.id, approved: true });
+    await pending;
+    expect(call).toHaveBeenCalledTimes(1);
+    expect(requests.presenting()).toBe(false);
+    requests.setVisible(false);
+    const link = requests.link('https://example.org/view', stop.signal);
+    requests.setVisible(true);
+    expect(requests.presenting()).toBe(false);
+    stop.abort();
+    await link;
+    requests.resume();
+    expect(requests.presenting()).toBe(false);
     expect(requests.request()).toBeUndefined();
 });

@@ -6,7 +6,18 @@
     }
     .pui-chat-sources ol {
         list-style: decimal;
+        display: grid;
+        gap: var(--space-stack-gap);
+        overflow-wrap: anywhere;
         padding-inline-start: var(--space-section-gap);
         margin-block: var(--space-stack-gap);
+    }
+    .pui-chat-sources a {
+        color: var(--primary);
+        text-underline-offset: 0.2em;
+        text-decoration: underline;
+    }
+    .pui-chat-sources a > .pui-icon {
+        vertical-align: text-bottom;
     }
 }

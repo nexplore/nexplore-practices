@@ -1,6 +1,6 @@
 # Chat with tools
 
-Run `npm run start:agent` in `ng` and open [Agent chat](http://localhost:3001/agent-chat). Start with **Scripted**. It uses the real local tools and needs no model download. See the [sample README](../../../samples-tailwind/README.md) for the two package modes and the approval flow.
+Run `npm run start:agent` in `ng` and open [Agent chat](http://localhost:3001/agent-chat). Start with **Scripted demo**. It uses the real local tools and needs no model download. See the [sample README](../../../samples-tailwind/README.md) for the two package modes and the approval flow.
 
 ## One controller per conversation
 
@@ -51,30 +51,66 @@ Call `createChat()` in an injection context, such as a component field initializ
 
 ## Keep a conversation across pages
 
-The sample mounts the conversation beside the router outlet. Choose **Chat** in the guide to open a side panel on wide screens. **Full page** and **Dock chat** change its layout. On a phone, the same button opens the full page and **Back to page** returns to the previous route. The guide and portal share one conversation.
+The [sample workspace](../../../samples-tailwind/src/app/agent-chat/chat-workspace.component.html) gives the router outlet and chat separate slots. **Chat** opens a non-modal flyout. Move it to the opposite edge with the arrow, or use **Pin to side** to resize the page and keep both areas visible. The guide and portal share one conversation.
 
-Use a shell that stays mounted for the whole visit. Angular loads the deferred block on first open. Hiding its container keeps the composer, selected model, active requests and embedded tool views alive.
+### Floating and pinned layouts
+
+Import `PuiChatWorkspaceComponent` from the main entry. Keep the shell around the router outlet. Project one element with `slot="chat"`, give it an accessible name and put the deferred conversation inside it. The same DOM stays mounted when the placement changes.
 
 ```html
-<router-outlet />
-<section aria-label="Chat" [hidden]="!visible()">
-    @defer (when visible()) {
-    <app-agent-chat />
-    }
-</section>
+<pui-chat-workspace [mode]="mode()" [(sidebarWidth)]="width">
+    <router-outlet />
+    <aside slot="chat" aria-label="Chat" [hidden]="mode() === 'minimized'">
+        @defer (when mode() !== 'minimized') {
+        <app-agent-chat />
+        }
+    </aside>
+</pui-chat-workspace>
 ```
 
-Minimizing leaves approvals pending. Use **Stop** to cancel a turn. Dispose the controller, transport and worker when the conversation ends. A reload starts a fresh conversation. The sample keeps no transcript in storage and never replays tool calls to rebuild a view.
+Use a `signal<PuiChatLayout>` for `mode` and a numeric signal for the preferred width in rem. The initial width is 28 rem. The workspace supports four layouts.
+
+| Mode        | Behavior                                                                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flyout`    | Floats above the page without a backdrop or focus trap. Set `data-side="start"` on the chat slot to switch edges.                                                    |
+| `sidebar`   | Reserves a column with a draggable separator. The main area keeps at least 55% of the available width. Arrow keys resize, Shift increases the step and Enter resets. |
+| `page`      | Places chat below the host header. Render just the navigation in the page slot and use a main landmark for chat.                                                     |
+| `minimized` | Hides the slot while the controller, draft and embedded views remain live.                                                                                           |
+
+The workspace exposes `canPin()` and `displayMode()`. When 45% of the available area is narrower than 22 rem, a requested sidebar floats temporarily. A wider container restores the preferred width without remounting the chat.
+
+The sample offers pinning from 64 rem and a flyout from 48 rem. Smaller screens use a full page with a back link. Only the pin, minimized state and preferred width go to browser storage. **Escape** in the sidebar returns focus to the page. In a flyout it minimizes chat. A nested editor or dialog handles Escape first.
+
+For a custom shell use `[puiChatLayout]` and its `sizes()` and `resize()` with the pane group. Use `--pui-chat-height` and `--pui-chat-top` for a persistent header, and `--pui-chat-clearance` to keep the flyout clear of page controls. See the _Floating and Pinned_ story for the default workspace and _Custom Sidebar_ for a layout built directly with the directive.
+
+Minimizing leaves approvals pending. If you navigate away during an embedded confirmation, choose **Resume review** on the tool card when you return. The previous page stays interactive and the selection stays intact. Use **Stop** to cancel a turn. Dispose the controller, transport and worker when the conversation ends. A reload starts a fresh conversation. The sample keeps no transcript in storage and never replays tool calls to rebuild a view.
 
 ## Replace the presentation
 
-The main entry renders text with interpolation. `pui-chat-message` groups sources, collapses reasoning and displays files as links or labels. It accepts actions and footer slots. Use a typed `ng-template puiChatPart="text" let-part` or `puiChatPart="tool-call"` to replace one part. Keep `pui-chat-tool-call` around custom tool views for details, status, errors and `pui-chat-approval`. In-tab proposals reuse [batch review](./actions.md#review-and-apply).
+The main entry renders text with interpolation. `pui-chat-message` groups sources, collapses reasoning and displays files as links or labels. It accepts `avatar`, `actions` and `footer` slots. Use a typed `ng-template puiChatPart="text" let-part` or `puiChatPart="tool-call"` to replace one part. Keep `pui-chat-tool-call` around custom tool views for details, status, errors and `pui-chat-approval`. In-tab proposals reuse [batch review](./actions.md#review-and-apply).
 
-`pui-chat-reasoning`, `pui-chat-sources` and `pui-chat-suggestions` work independently. Wire `(choose)` to `chat.send($event)`. Offer a draft through `[(draft)]` on the prompt. For custom controls use `form[puiChatComposer]`, bind the textarea's `[formField]` to the directive's `field` and attach `[puiChatStop]` to a button. Enter submits, Shift+Enter makes a new line and Escape stops generation in the textarea.
+`pui-chat-reasoning`, `pui-chat-sources` and `pui-chat-suggestions` work independently. For a short reply use strings. For a starter card give `pui-chat-suggestions` a `PuiChatSuggestion` with a label, a description and an optional icon. The prompt can differ from the label.
 
-The viewport uses `[puiChatViewport]` for the scrollable log. Scrolling up pauses following. The latest-message button returns to the bottom. Keep `pui-chat-status` outside the log so assistive technology hears state transitions without announcing every token. The default parts use label keys, icon slots, theme tokens and reduced-motion styles.
+```html
+<pui-chat-suggestions
+    [suggestions]="[{ label: 'Find ink', prompt: 'Find Ink', icon: 'search', description: 'Check stock' }]"
+    (choose)="chat.send($event)"
+/>
+```
+
+Offer a draft through `[(draft)]` on the prompt. For custom controls use `form[puiChatComposer]`, bind the textarea's `[formField]` to the directive's `field` and attach `[puiChatStop]` to a button. Enter submits, Shift+Enter makes a new line and Escape stops generation in the textarea.
+
+The viewport uses `[puiChatViewport]` for the scrollable log. Scrolling up pauses following. Opening a disclosure keeps its summary in view. The latest-message button returns to the bottom and focuses the log. A custom action can call `toBottom()` and `focus()` separately. `pui-chat-prompt-input` accepts a `placeholder` label key, `prefix` and `actions` slots, and exposes `focus()` for returning from an editor. Keep `pui-chat-status` outside the log so assistive technology hears state transitions without announcing every token. The default parts use label keys, icon slots, theme tokens and reduced-motion styles.
+
+### Explain the decision
+
+Provide `PUI_CHAT_TOOL_SUMMARY` with a function that maps a known tool name and its captured input to a `PuiChatToolSummary` with a title and description. Set its optional `approveLabel` to describe the immediate effect of one click. For example, use **Choose products** to prepare a review and **Publish selection** to apply it. Validate the input and identify the affected records using data the host trusts. Return `undefined` for unknown tools or arguments. The approval shows the tool identifier and keeps the full arguments open by default in that case. For a recognized request, **Request details** opens the exact tool name and arguments. Without a custom label the button reads **Allow once**.
+
+A result with a view is labelled **Interactive**. The disclosure opens the arguments and output. The separate **Expand tool view** button gives the view more space. A projected custom component can provide itself as `PUI_CHAT_TOOL_VIEW` and implement `PuiChatToolView` with a `canExpand` signal and an `expand()` method. Supply `slot="actions"` on `pui-chat-tool-call` to replace the default action. See the _Expandable Tool View_ and _Review Tool Arguments_ stories.
 
 ## Models and tool sources
+
+Give each tool name one source in a conversation. The example registers inventory actions for the toolbar, menu, shortcuts, palette, WebMCP and MCP. Chat uses the server for inventory views and the in-tab registry for pinning a product. This keeps both tools available while the actions page is open. The controller excludes ambiguous names and exposes them through `conflicts()`.
 
 A `PuiChatModel` has an `id`, `capabilities` and `stream(request)`. Each invocation returns an async iterable for one model step. Emit `text`, `reasoning`, `source`, `file`, `data`, `usage`, complete `tool-call` events or a terminal `tool-error`. A malformed call cancels that step's queued calls. Text is never executed. Honor the request's abort signal.
 
@@ -138,6 +174,8 @@ Provide `PUI_MCP_SANDBOX_URL` from `/mcp-app-host` with an absolute URL such as 
     </pui-chat-tool-call>
 </ng-template>
 ```
+
+The frame expands in a sheet with the same sandbox, form and selection. Closing it returns to the inline result. Each size change tells the view how much space it can use, independently of its previous height. Set `--pui-mcp-view-height` on the frame to limit the inline height. A custom host using `PuiMcpViewRequests` can call `setVisible(false)` when hidden, bind its dialog to `presenting()` and offer `resume()` after becoming visible again. Resuming never authorizes the operation.
 
 Serve the package's `mcp-app/sandbox/sandbox.html` and `proxy.js` alone on a different, cookieless origin. Restrict `frame-ancestors` to the host. Use the [sample server](../../../samples-tailwind/mcp/http.mjs) as a reference for asset, base URI and script restrictions. The inner frame has an opaque origin. Allow anonymous asset requests only for public build files. Keep API endpoints and credentials out of that allow-list.
 

@@ -2,10 +2,12 @@
     :host {
         display: block;
         min-inline-size: 0;
+        --page-width: min(60rem, 100% - 2 * clamp(0.75rem, 4vw, 4rem));
     }
-    .pages,
-    .conversation {
-        min-inline-size: 0;
+    @media (height >= 32rem) {
+        :host {
+            --pui-chat-clearance: min(8.25rem, 20dvh);
+        }
     }
     .conversation {
         --text-size-h2: clamp(1.25rem, 2.5cqi, 1.5rem);
@@ -13,66 +15,103 @@
         --line-height-h2: 1.25;
         --line-height-h3: 1.35;
         --heading-gap: var(--space-stack-gap);
+        display: flex;
+        flex-direction: column;
+    }
+    .conversation[hidden] {
+        display: none;
     }
     header,
-    h2 {
+    header :is(h1, h2, a, button) {
         display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-stack-gap);
         align-items: center;
+        gap: var(--space-stack-gap);
     }
     header {
-        padding-block: var(--space-action-gap);
+        flex: none;
+        flex-wrap: wrap;
+        padding-block: var(--space-stack-gap);
     }
     h1,
     h2 {
         margin: 0;
         margin-inline-end: auto;
         font-size: var(--text-size-h2);
+        font-weight: 600;
+        letter-spacing: -0.025em;
+    }
+    header :is(h1, h2) pui-icon {
+        color: var(--primary);
+    }
+    header :is(a, button) {
+        min-block-size: max(2.375rem, var(--size-touch-min));
+        min-inline-size: max(2.375rem, var(--size-touch-min));
+        justify-content: center;
+        color: var(--muted-foreground);
+        font-size: var(--text-size-sm);
+        font-weight: 550;
+        text-decoration: none;
+        cursor: pointer;
+        border-radius: var(--radius-size-surface-md);
+    }
+    .placement {
+        padding-inline: 0.75rem;
+        background: var(--muted);
+        color: var(--surface-foreground);
+    }
+    header .placement:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+    header :is(a, button):hover {
+        color: var(--surface-foreground);
+        background: var(--muted);
     }
     .conversation:focus {
         outline: none;
     }
     .conversation:focus-visible :is(h1, h2) {
-        outline: 2px solid var(--ring);
-        outline-offset: 0.125rem;
+        text-decoration: underline var(--ring) 2px;
+        text-underline-offset: 0.25em;
     }
-    :host([data-chat='page']) {
-        min-block-size: 100dvh;
-        background: var(--surface-subtle);
-    }
-    :host([data-chat='page']) .conversation {
-        width: min(64rem, 100% - 2 * clamp(1rem, 4vw, 4rem));
-        margin-inline: auto;
-        padding-block-end: max(var(--space-action-gap), env(safe-area-inset-bottom));
-    }
-    :host([data-chat='panel']) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) clamp(26rem, 33vw, 35rem);
-        align-items: start;
-    }
-    :host([data-chat='panel']) .conversation {
-        display: flex;
-        flex-direction: column;
-        position: sticky;
-        inset-block-start: 0;
-        block-size: 100dvh;
-        overflow: auto;
-        overscroll-behavior: contain;
-        border-inline-start: 1px solid var(--border);
-        background: var(--surface);
-        padding-inline: var(--space-action-gap);
-    }
-    :host([data-chat='panel']) header {
-        flex: none;
-        border-block-end: 1px solid var(--border);
-    }
-    :host([data-chat='panel']) h2 {
-        font-size: var(--text-size-lg);
-        font-weight: 600;
-    }
-    :host([data-chat='panel']) app-agent-chat {
+    app-agent-chat {
         flex: 1;
         min-block-size: 0;
+    }
+    :host([data-chat='page']) {
+        background: var(--surface-subtle);
+    }
+    :host([data-chat='page']) .conversation,
+    app-related {
+        inline-size: var(--page-width);
+        margin-inline: auto;
+    }
+    :host([data-chat='page']) .conversation {
+        min-block-size: 0;
+        padding-block-end: max(var(--space-action-gap), env(safe-area-inset-bottom));
+    }
+    app-related {
+        display: block;
+        padding-block: var(--space-section-gap);
+    }
+    :host(:not([data-chat='page'])) header {
+        gap: var(--spacing);
+        padding-inline: var(--space-action-gap) var(--space-stack-gap);
+        border-block-end: 1px solid var(--border);
+    }
+    h2 {
+        font-size: var(--text-size-lg);
+    }
+    @media (width < 40rem), (height < 32rem) {
+        :host([data-chat='page']) .conversation {
+            inline-size: 100%;
+            background: var(--surface);
+            padding-block-end: env(safe-area-inset-bottom);
+        }
+    }
+    @media (height < 32rem) {
+        header {
+            padding-block: 0;
+        }
     }
 }

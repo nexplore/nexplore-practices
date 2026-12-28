@@ -4,6 +4,7 @@ import {
     PuiBatchReview,
     PuiBatchReviewComponent,
     PuiAgentOriginDirective,
+    PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { PuiMcpAppBridge, PuiMcpToolDeclined } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { z } from 'zod';
@@ -16,21 +17,35 @@ const response = z.object({
 @Component({
     selector: 'app-publication-view',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiBatchReviewComponent, PuiAgentOriginDirective],
-    host: { class: 'grid min-w-0 gap-3' },
+    imports: [PuiBatchReviewComponent, PuiAgentOriginDirective, PuiIconComponent],
+    host: { class: 'publication-view' },
+    styleUrl: './publication-view.css',
     template: `
-        <p puiAgentOrigin="agent-mcp">Review the proposed publication. This example changes only a temporary copy.</p>
         @if (state(); as review) {
             @if (finished()) {
-                <p role="status">
-                    Review complete. {{ review.results().length - review.failed() }} applied,
-                    {{ review.failed() }} failed.
+                @let skipped = review.proposal.rows.length - review.results().length;
+                <p puiAgentOrigin="agent-mcp" role="status">
+                    <pui-icon [name]="review.failed() ? 'warning' : 'success'" size="s" />
+                    <span>
+                        <strong>{{ review.failed() ? 'Review closed' : 'Review complete' }}</strong>
+                        {{ review.results().length - review.failed() }} applied
+                        @if (review.failed()) {
+                            · {{ review.failed() }} failed
+                        }
+                        @if (skipped) {
+                            · {{ skipped }} skipped
+                        }
+                    </span>
                 </p>
+            } @else if (review.aborted()) {
+                <p role="status"><pui-icon name="minus" size="s" />Review cancelled.</p>
             } @else {
                 @if (declined()) {
-                    <p role="status">Request declined. No changes were sent. You can review the selection again.</p>
+                    <p role="status">Request declined. Review the selection to try again.</p>
                 }
-                <pui-batch-review [review]="review" (done)="finished.set(true)" />
+                <pui-batch-review [review]="review" (done)="finished.set(true)">
+                    <span slot="context" puiAgentOrigin="agent-mcp">Demo copy</span>
+                </pui-batch-review>
             }
         } @else if (bridge.toolResult()) {
             <p role="alert">This proposal cannot be reviewed.</p>

@@ -3,15 +3,20 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    contentChild,
     contentChildren,
     Directive,
+    ElementRef,
     inject,
+    InjectionToken,
     input,
     output,
+    Signal,
     TemplateRef,
 } from '@angular/core';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiBatchReviewComponent } from '../change-review/batch-review';
+import type { PuiIconName } from '../icons/icon-names';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
 import type {
@@ -52,8 +57,9 @@ export class PuiChatPartDirective<T extends PuiChatPart['type']> {
     selector: 'pui-chat-reasoning',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-chat-reasoning' },
+    imports: [PuiIconComponent],
     template: `<details>
-        <summary>{{ label('Practices.Chat_reasoning') }}</summary>
+        <summary><pui-icon name="chevron-right" size="xs" />{{ label('Practices.Chat_reasoning') }}</summary>
         <p>{{ text() }}</p>
     </details>`,
 })
@@ -69,7 +75,11 @@ export class PuiChatReasoningComponent {
     imports: [PuiIconComponent],
     template: `
         <details>
-            <summary>{{ label('Practices.Chat_sources') }} ({{ sources().length }})</summary>
+            <summary>
+                <pui-icon name="chevron-right" size="xs" />{{ label('Practices.Chat_sources') }} ({{
+                    sources().length
+                }})
+            </summary>
             <ol>
                 @for (source of sources(); track $index) {
                     <li>
@@ -92,42 +102,110 @@ export class PuiChatSourcesComponent {
     protected readonly link = puiChatLink;
 }
 
+/** Labels can be localized independently of the prompt sent to the model. */
+export interface PuiChatSuggestion {
+    readonly label: string;
+    readonly prompt?: string;
+    readonly description?: string;
+    readonly icon?: PuiIconName;
+}
+
 @Component({
     selector: 'pui-chat-suggestions',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiButtonDirective],
-    host: { class: 'pui-chat-suggestions', role: 'group', '[attr.aria-label]': "label('Practices.Chat_suggestions')" },
+    imports: [PuiIconComponent],
+    host: {
+        class: 'pui-chat-suggestions',
+        role: 'group',
+        '[attr.aria-label]': "label('Practices.Chat_suggestions')",
+        '[attr.data-layout]': "detailed() ? 'cards' : 'inline'",
+    },
     template: `
-        @for (suggestion of suggestions(); track $index) {
-            <button puiButton size="small" (click)="choose.emit(suggestion)">{{ label(suggestion) }}</button>
+        @for (item of items(); track $index) {
+            <button
+                type="button"
+                [attr.aria-label]="label(item.label)"
+                [attr.aria-description]="item.description ? label(item.description) : null"
+                (click)="choose.emit(item.prompt ?? item.label)"
+            >
+                @if (item.icon; as icon) {
+                    <pui-icon [name]="icon" size="s" />
+                }
+                <span>
+                    {{ label(item.label) }}
+                    @if (item.description; as description) {
+                        <small>{{ label(description) }}</small>
+                    }
+                </span>
+                @if (detailed()) {
+                    <pui-icon name="arrow-right" size="xs" />
+                }
+            </button>
         }
     `,
 })
 export class PuiChatSuggestionsComponent {
-    readonly suggestions = input.required<readonly string[]>();
+    readonly suggestions = input.required<readonly (string | PuiChatSuggestion)[]>();
     readonly choose = output<string>();
     protected readonly label = injectLabel();
+    protected readonly items = computed(() =>
+        this.suggestions().map((s): PuiChatSuggestion => (typeof s === 'string' ? { label: s } : s))
+    );
+    protected readonly detailed = computed(() => this.items().some((item) => !!item.description));
 }
+
+/** A projected tool view owns its expanded presentation and the lifetime of its content. */
+export interface PuiChatToolView {
+    readonly canExpand: Signal<boolean>;
+    expand(): void;
+}
+export const PUI_CHAT_TOOL_VIEW = new InjectionToken<PuiChatToolView>('PUI_CHAT_TOOL_VIEW');
+
+/** Optional host copy. It never replaces the tool identifier or the captured arguments. */
+export interface PuiChatToolSummary {
+    readonly title: string;
+    readonly description: string;
+    /** Name the action taken by this one click, for example "Review products". */
+    readonly approveLabel?: string;
+}
+
+export const PUI_CHAT_TOOL_SUMMARY = new InjectionToken<
+    (name: string, input: unknown) => PuiChatToolSummary | undefined
+>('PUI_CHAT_TOOL_SUMMARY');
 
 @Component({
     selector: 'pui-chat-approval',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'pui-chat-approval' },
-    imports: [PuiButtonDirective, PuiBatchReviewComponent],
+    imports: [PuiButtonDirective, PuiBatchReviewComponent, PuiIconComponent],
     template: `
-        <strong role="alert">{{ label('Practices.Chat_confirm', { name: label(request().title) }) }}</strong>
+        <header>
+            <pui-icon name="info" size="s" />
+            <strong role="alert">{{
+                label('Practices.Chat_confirm', { name: label(summary()?.title ?? request().title) })
+            }}</strong>
+        </header>
         @if (request().batch; as batch) {
             <pui-batch-review [review]="batch" (done)="respond(true)" (cancelled)="respond(false)" />
         } @else {
-            @if (request().description; as description) {
-                <p>{{ label(description) }}</p>
+            @if (summary()?.description ?? request().description; as description) {
+                <p dir="auto">{{ label(description) }}</p>
             }
             @if (request().input !== undefined) {
-                <pre>{{ args() }}</pre>
+                <details [open]="!summary()" [attr.data-described]="summary() ? '' : null">
+                    <summary>
+                        <pui-icon name="chevron-right" size="xs" />
+                        {{ label('Practices.Chat_requestDetails') }}
+                        <code dir="ltr">{{ request().name }}</code>
+                    </summary>
+                    <pre dir="ltr">{{ args() }}</pre>
+                </details>
             }
             <footer>
-                <button puiButton (click)="respond(false)">{{ label('Practices.Chat_deny') }}</button>
-                <button puiButton variant="primary" (click)="respond(true)">{{ label('Practices.Chat_allow') }}</button>
+                <button puiButton type="button" (click)="respond(false)">{{ label('Practices.Chat_deny') }}</button>
+                <button puiButton variant="primary" type="button" (click)="respond(true)">
+                    {{ label(summary()?.approveLabel ?? 'Practices.Chat_allow') }}
+                </button>
             </footer>
         }
     `,
@@ -136,7 +214,9 @@ export class PuiChatApprovalComponent {
     readonly request = input.required<PuiChatApproval>();
     readonly decision = output<PuiChatDecision>();
     protected readonly label = injectLabel();
-    protected readonly args = computed(() => dataText(this.request().input));
+    private readonly describe = inject(PUI_CHAT_TOOL_SUMMARY, { optional: true });
+    protected readonly summary = computed(() => this.describe?.(this.request().name, this.request().input));
+    protected readonly args = computed(() => dataText(this.request().input, 2));
     protected respond(approved: boolean) {
         this.decision.emit({ id: this.request().id, approved });
     }
@@ -145,26 +225,57 @@ export class PuiChatApprovalComponent {
 @Component({
     selector: 'pui-chat-tool-call',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'pui-chat-tool-call', '[attr.data-state]': 'part().state' },
-    imports: [PuiChatApprovalComponent],
+    host: {
+        class: 'pui-chat-tool-call',
+        role: 'group',
+        tabindex: '-1',
+        '[attr.aria-label]': 'label(summary()?.title ?? part().name)',
+        '[attr.data-state]': 'part().state',
+        '[attr.data-view]': 'part().result?.view ? "" : null',
+    },
+    imports: [PuiChatApprovalComponent, PuiIconComponent],
     template: `
-        <details>
-            <summary>
-                <code>{{ part().name }}</code>
-                <span>{{ label('Practices.Chat_' + (part().state === 'error' ? 'toolError' : part().state)) }}</span>
-            </summary>
-            <strong>{{ label('Practices.Chat_input') }}</strong>
-            <pre>{{ args() }}</pre>
-            @if (part().result) {
-                <strong>{{ label('Practices.Chat_output') }}</strong>
-                <pre>{{ result() }}</pre>
-            }
-        </details>
-        @if (part().state === 'error') {
-            <p role="alert">{{ result() }}</p>
-        }
         @if (approval(); as request) {
-            <pui-chat-approval [request]="request" (decision)="chat().respond($event)" />
+            <pui-chat-approval [request]="request" (decision)="respond($event)" />
+        } @else {
+            <details>
+                <summary>
+                    <pui-icon [name]="icon()" size="xs" />
+                    @if (summary(); as display) {
+                        <strong>{{ label(display.title) }}</strong>
+                    } @else {
+                        <code dir="ltr">{{ part().name }}</code>
+                    }
+                    <span>{{ label(stateLabel()) }}</span>
+                    <pui-icon name="chevron-down" size="xs" />
+                </summary>
+                @if (summary()) {
+                    <code dir="ltr">{{ part().name }}</code>
+                }
+                <strong>{{ label('Practices.Chat_input') }}</strong>
+                <pre dir="ltr">{{ args() }}</pre>
+                @if (part().result) {
+                    <strong>{{ label('Practices.Chat_output') }}</strong>
+                    <pre dir="auto">{{ result() }}</pre>
+                }
+            </details>
+        }
+        <ng-content select="[slot=actions]">
+            @if (toolView()?.canExpand()) {
+                <button
+                    type="button"
+                    slot="actions"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="label('Practices.Chat_expandView')"
+                    [title]="label('Practices.Chat_expandView')"
+                    (click)="toolView()?.expand()"
+                >
+                    <pui-icon name="expand" size="xs" />
+                </button>
+            }
+        </ng-content>
+        @if (part().state === 'error') {
+            <p role="alert" dir="auto">{{ result() }}</p>
         }
         <ng-content />
     `,
@@ -172,7 +283,36 @@ export class PuiChatApprovalComponent {
 export class PuiChatToolCallComponent {
     readonly chat = input.required<PuiChatController>();
     readonly part = input.required<PuiChatToolPart>();
+    protected readonly toolView = contentChild(PUI_CHAT_TOOL_VIEW);
+    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+    protected respond(decision: PuiChatDecision) {
+        this.element.focus({ preventScroll: true });
+        this.chat().respond(decision);
+    }
     protected readonly label = injectLabel();
+    private readonly describe = inject(PUI_CHAT_TOOL_SUMMARY, { optional: true });
+    protected readonly summary = computed(() => this.describe?.(this.part().name, this.part().input));
+    protected readonly stateLabel = computed(() => {
+        const part = this.part();
+        if (part.state === 'complete' && part.result?.view) return 'Practices.Chat_interactive';
+        return 'Practices.Chat_' + (part.state === 'error' ? 'toolError' : part.state);
+    });
+    protected readonly icon = computed(() => {
+        switch (this.part().state) {
+            case 'error':
+                return 'error';
+            case 'complete':
+                return this.part().result?.view ? 'file' : 'check';
+            case 'declined':
+            case 'cancelled':
+                return 'minus';
+            case 'running':
+                return 'spinner';
+            default:
+                return 'info';
+        }
+    });
     protected readonly approval = computed(() =>
         this.part().state === 'approval'
             ? this.chat()
@@ -180,8 +320,8 @@ export class PuiChatToolCallComponent {
                   .find((a) => a.callId === this.part().callId)
             : undefined
     );
-    protected readonly args = computed(() => dataText(this.part().input));
-    protected readonly result = computed(() => dataText(this.part().result?.data));
+    protected readonly args = computed(() => dataText(this.part().input, 2));
+    protected readonly result = computed(() => dataText(this.part().result?.data, 2));
 }
 
 @Component({
@@ -201,14 +341,14 @@ export class PuiChatToolCallComponent {
         PuiIconComponent,
     ],
     template: `
-        <header>{{ author() }}<ng-content select="[slot=actions]" /></header>
+        <header><ng-content select="[slot=avatar]" />{{ author() }}<ng-content select="[slot=actions]" /></header>
         @for (part of message().parts; track $index) {
             @if (template(part.type); as custom) {
                 <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{ $implicit: part }" />
             } @else {
                 @switch (part.type) {
                     @case ('text') {
-                        <p>{{ part.text }}</p>
+                        <p dir="auto">{{ part.text }}</p>
                     }
                     @case ('reasoning') {
                         <pui-chat-reasoning [text]="part.text" />
@@ -217,7 +357,7 @@ export class PuiChatToolCallComponent {
                         <pui-chat-tool-call [part]="part" [chat]="chat()" />
                     }
                     @case ('file') {
-                        <span
+                        <span class="pui-chat-file"
                             ><pui-icon name="file" size="xs" />
                             @if (link(part.url); as url) {
                                 <a [href]="url" rel="noopener noreferrer" target="_blank">{{ part.name }}</a>
@@ -229,7 +369,7 @@ export class PuiChatToolCallComponent {
                     }
                     @case ('data') {
                         <details>
-                            <summary>{{ part.name }}</summary>
+                            <summary><pui-icon name="chevron-right" size="xs" />{{ part.name }}</summary>
                             <pre>{{ data(part.data) }}</pre>
                         </details>
                     }
@@ -251,7 +391,7 @@ export class PuiChatMessageComponent {
     protected readonly sources = computed(() =>
         this.message().parts.filter((p): p is PuiChatSource => p.type === 'source')
     );
-    protected readonly data = dataText;
+    protected readonly data = (value: unknown) => dataText(value, 2);
     protected readonly link = puiChatLink;
     protected template(type: PuiChatPart['type']) {
         return this.templates().find((t) => t.type() === type)?.template;

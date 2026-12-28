@@ -7,6 +7,7 @@ import {
     ElementRef,
     inject,
     signal,
+    viewChild,
 } from '@angular/core';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
@@ -29,12 +30,14 @@ export class PuiChatViewportDirective {
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly destroy = inject(DestroyRef);
     private readonly following = signal(true);
+    private lastTop = 0;
     readonly atBottom = this.following.asReadonly();
     protected readonly label = injectLabel();
     constructor() {
         afterNextRender(() => {
             const follow = () => {
                 if (this.following()) this.toBottom();
+                else this.measure();
             };
             const size = new ResizeObserver(follow);
             const observe = () => {
@@ -43,8 +46,19 @@ export class PuiChatViewportDirective {
                 for (const child of Array.from(this.element.children)) size.observe(child);
                 follow();
             };
-            const children = new MutationObserver(observe);
-            children.observe(this.element, { childList: true });
+            const children = new MutationObserver((mutations) => {
+                // A reader opening details wants to keep the summary in view, even at the tail.
+                if (
+                    mutations.some(
+                        (change) => change.type === 'attributes' && change.target instanceof HTMLDetailsElement
+                    )
+                ) {
+                    this.measure(true);
+                }
+                if (mutations.some((change) => change.type === 'childList' && change.target === this.element))
+                    observe();
+            });
+            children.observe(this.element, { childList: true, subtree: true, attributeFilter: ['open'] });
             observe();
             this.destroy.onDestroy(() => {
                 size.disconnect();
@@ -52,13 +66,22 @@ export class PuiChatViewportDirective {
             });
         });
     }
-    measure() {
+    measure(disclosure = false) {
         const { scrollHeight, clientHeight, scrollTop } = this.element;
-        this.following.set(scrollHeight - clientHeight - scrollTop <= 4);
+        if (!clientHeight) return;
+        // A scroll event can arrive after more output has been painted. Only a move
+        // away from the tail (or inspecting details) should release automatic following.
+        if (scrollHeight - clientHeight - scrollTop <= 4) this.following.set(true);
+        else if (disclosure || scrollTop < this.lastTop) this.following.set(false);
+        this.lastTop = scrollTop;
     }
     toBottom() {
         this.element.scrollTop = this.element.scrollHeight;
+        this.lastTop = this.element.scrollTop;
         this.following.set(true);
+    }
+    focus() {
+        this.element.focus({ preventScroll: true });
     }
 }
 
@@ -72,7 +95,7 @@ export class PuiChatViewportDirective {
             <div><ng-content /></div>
         </div>
         @if (!log.atBottom()) {
-            <button puiButton size="small" (click)="log.toBottom()">
+            <button puiButton size="small" type="button" (click)="log.toBottom(); log.focus()">
                 <pui-icon name="chevron-down" size="xs" />{{ label('Practices.Chat_latest') }}
             </button>
         }
@@ -80,4 +103,12 @@ export class PuiChatViewportDirective {
 })
 export class PuiChatViewportComponent {
     protected readonly label = injectLabel();
+    private readonly log = viewChild.required(PuiChatViewportDirective);
+
+    toBottom() {
+        this.log().toBottom();
+    }
+    focus() {
+        this.log().focus();
+    }
 }

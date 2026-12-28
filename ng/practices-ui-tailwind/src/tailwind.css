@@ -11,6 +11,7 @@
 @import './lib/chat/approval.css';
 @import './lib/chat/prompt.css';
 @import './lib/chat/viewport.css';
+@import './lib/chat/workspace.css';
 @import './lib/chat/status.css';
 @import './lib/feedback/feedback.css';
 @import './utilities.css';

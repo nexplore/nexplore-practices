@@ -1,41 +1,107 @@
 @layer components {
     .pui-chat-tool-call {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
+        container-type: inline-size;
+        grid-template-columns: minmax(0, 1fr) auto;
         border: 1px solid var(--border);
         border-radius: var(--radius-size-surface-md);
         background: var(--surface);
         overflow-wrap: anywhere;
-    }
-    .pui-chat-tool-call > details {
-        padding: var(--space-control-inset) var(--space-action-gap);
         font-size: var(--text-size-sm);
     }
-    .pui-chat-tool-call > details > summary {
+    .pui-chat-tool-call[data-state='approval'] {
+        border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+        box-shadow: var(--elevation-control);
+    }
+    .pui-chat-tool-call > :not(details, [slot='actions']) {
+        grid-column: 1 / -1;
+    }
+    .pui-chat-tool-call > [slot='actions'] {
+        grid-area: 1 / 2;
+        align-self: start;
+    }
+    .pui-chat-tool-call > button[slot='actions'] {
+        min-inline-size: max(2.75rem, var(--size-touch-min));
+        min-block-size: max(2.75rem, var(--size-touch-min));
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius-size-surface-md);
         cursor: pointer;
+        color: var(--muted-foreground);
+    }
+    .pui-chat-tool-call > button[slot='actions']:hover {
+        color: var(--surface-foreground);
+        background: var(--muted);
+    }
+    @container (width < 24rem) {
+        .pui-chat-tool-call:has([slot='actions']) > details > summary > span {
+            @apply sr-only;
+        }
+        .pui-chat-tool-call > details > summary > .pui-icon:last-child {
+            margin-inline-start: auto;
+        }
+    }
+    .pui-chat-tool-call > details {
+        padding-inline: calc(3.5 * var(--spacing));
+    }
+    .pui-chat-tool-call > details > summary {
+        display: flex;
+        gap: var(--space-stack-gap);
+        align-items: center;
+        list-style: none;
+        cursor: pointer;
+        padding-block: var(--space-control-inset);
+        min-block-size: max(2.75rem, var(--size-touch-min));
     }
     .pui-chat-tool-call > details > summary > span {
+        margin-inline-start: auto;
+        text-align: end;
+        font-size: var(--text-size-xs);
+        color: var(--muted-foreground);
+    }
+    .pui-chat-tool-call > details > summary > .pui-icon:last-child {
+        color: var(--muted-foreground);
+    }
+    .pui-chat-tool-call > details[open] > summary > .pui-icon:last-child {
+        transform: rotate(180deg);
+    }
+    .pui-chat-tool-call > details > summary:hover > :is(code, strong) {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .pui-chat-tool-call > details > code {
         color: var(--muted-foreground);
         font-size: var(--text-size-xs);
-        margin-inline-start: var(--space-stack-gap);
     }
     .pui-chat-tool-call > details > strong {
         display: block;
-        margin-block-start: var(--space-stack-gap);
+        font-size: var(--text-size-xs);
+        margin-block: calc(1.5 * var(--space-stack-gap)) calc(1.5 * var(--spacing));
     }
     .pui-chat-tool-call > details > pre {
-        max-block-size: 16rem;
-        overflow: auto;
+        background: var(--muted);
+        border-radius: var(--radius-size-surface-sm);
         white-space: pre-wrap;
+        font-size: var(--text-size-xs);
+        padding: calc(1.5 * var(--space-stack-gap));
+        margin: 0 0 calc(3.5 * var(--spacing));
+        overflow: auto;
+        max-block-size: 16rem;
     }
-    .pui-chat-tool-call[data-state='complete'] > details > summary > span {
+    .pui-chat-tool-call[data-state='complete']:not([data-view]) > details > summary > :is(span, .pui-icon:first-child) {
         color: var(--success);
     }
+    .pui-chat-tool-call[data-state='error'] > details > summary > :is(span, .pui-icon:first-child),
     .pui-chat-tool-call > [role='alert'] {
         color: var(--destructive);
-        margin: var(--space-stack-gap) var(--space-action-gap);
+    }
+    .pui-chat-tool-call > [role='alert'] {
+        margin: 0 calc(3.5 * var(--spacing)) calc(1.5 * var(--space-stack-gap));
     }
     .pui-chat-tool-call > .pui-mcp-app-frame {
         border-block-start: 1px solid var(--border);
+        border-end-start-radius: inherit;
+        border-end-end-radius: inherit;
+        overflow: clip;
     }
 }

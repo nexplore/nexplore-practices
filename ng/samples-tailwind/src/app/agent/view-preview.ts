@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, signal, Type } from '@angular/core';
-import { PuiButtonDirective } from '@nexplore/practices-ui-tailwind';
 import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { NgComponentOutlet } from '@angular/common';
 import { toolRoutes } from './generated/tool-routes';
@@ -21,16 +20,17 @@ class FixtureBridge {
 @Component({
     selector: 'app-view-preview',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [PuiButtonDirective, NgComponentOutlet],
+    imports: [NgComponentOutlet],
     providers: [FixtureBridge, { provide: PuiMcpAppBridge, useExisting: FixtureBridge }],
-    host: { class: 'grid min-w-0 gap-4' },
+    host: { class: 'agent-preview' },
+    styleUrl: './view-preview.css',
     template: `
-        <p>Local view preview. The separate MCP build uses the same components in a sandbox.</p>
-        <div class="flex flex-wrap gap-2">
-            <button puiButton [attr.aria-pressed]="!publication()" (click)="show(false)">Inventory table</button>
-            <button puiButton [attr.aria-pressed]="publication()" (click)="show(true)">Publication review</button>
+        <p>Browse the products or review which ones to publish. Changes stay in this preview.</p>
+        <div role="group" aria-label="Preview">
+            <button type="button" [attr.aria-pressed]="!publication()" (click)="show(false)">Products</button>
+            <button type="button" [attr.aria-pressed]="publication()" (click)="show(true)">Review publication</button>
         </div>
-        <ng-container [ngComponentOutlet]="view()" />
+        <section><ng-container [ngComponentOutlet]="view()" /></section>
     `,
 })
 export class ViewPreview {
@@ -43,6 +43,7 @@ export class ViewPreview {
     }
     async show(publish: boolean) {
         const request = ++this.request;
+        if (this.view() && this.publication() === publish) return;
         const tool = publish ? proposePublication : listInventory;
         const result = await tool.run(this.bridge.toolInput(), {
             signal: new AbortController().signal,

@@ -1,26 +1,42 @@
 @layer components {
     .pui-chat-viewport {
         display: grid;
-        position: relative;
-        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
         min-block-size: 0;
     }
     .pui-chat-log {
         min-block-size: 0;
         overflow: auto;
         overscroll-behavior: contain;
-        scrollbar-gutter: stable;
-        padding: var(--space-control-inset);
+        scrollbar-width: thin;
+        scrollbar-gutter: stable both-edges;
+        padding: var(--space-action-gap) var(--pui-chat-gutter, var(--space-stack-gap));
         overflow-anchor: none;
     }
+    @media (width < 40rem) {
+        .pui-chat-log {
+            scrollbar-gutter: auto;
+        }
+    }
+    @media (height < 32rem) {
+        .pui-chat-log {
+            padding-block: var(--space-stack-gap);
+        }
+    }
     .pui-chat-log > div {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
+        display: flex;
+        flex-direction: column;
+        min-block-size: 100%;
         gap: var(--space-action-gap);
     }
+    .pui-chat-log > div > * {
+        flex-shrink: 0;
+    }
     .pui-chat-viewport > .pui-button {
-        position: absolute;
-        inset-block-end: var(--space-stack-gap);
+        margin-block-start: var(--space-stack-gap);
+        min-block-size: max(2.25rem, var(--size-touch-min));
+        border-color: var(--border);
+        padding-inline: calc(3.5 * var(--spacing));
         justify-self: center;
         background: var(--surface);
         box-shadow: var(--elevation-panel);

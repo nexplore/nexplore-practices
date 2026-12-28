@@ -1,49 +1,87 @@
-<div class="pages"><ng-content /></div>
-<section
-    #conversation
-    [id]="layout.page() ? 'main' : 'agent-conversation'"
-    tabindex="-1"
-    class="conversation"
-    [hidden]="!layout.visible()"
-    [attr.role]="layout.page() ? 'main' : 'complementary'"
-    aria-labelledby="chat-title"
-    (keydown.escape)="onEscape($event)"
+<pui-chat-workspace
+    #workspace
+    [mode]="layout.mode()"
+    [sidebarWidth]="layout.sidebarWidth()"
+    (sidebarWidthChange)="layout.resize($event)"
 >
-    @if (layout.page()) {
-        <header>
-            <h1 id="chat-title">Agent chat</h1>
-            <a puiButton size="small" [routerLink]="layout.returnUrl()">
-                <pui-icon name="arrow-left" size="s" />
-                {{ layout.canDock() ? 'Dock chat' : 'Back to page' }}
-            </a>
-        </header>
-    } @else {
-        <header>
-            <h2 id="chat-title"><pui-icon name="agent-chat" size="s" />Agent chat</h2>
-            <a puiButton size="small" routerLink="/agent-chat" [queryParams]="layout.packageQuery()">
-                Full page
-                <pui-icon name="external-link" size="xs" />
-            </a>
-            <button
-                puiButton
-                size="small"
-                type="button"
-                aria-label="Minimize agent chat"
-                title="Minimize chat"
-                (click)="minimize()"
-            >
-                <pui-icon name="minus" size="s" />
-            </button>
-        </header>
-    }
-    @defer (when layout.visible()) {
-        <app-agent-chat />
-    } @loading {
-        <p role="status">Opening chat…</p>
-    } @error {
-        <p role="alert">Could not load chat. Reload this page to try again.</p>
-    }
-    @if (layout.page()) {
-        <app-related route="/agent-chat" />
-    }
-</section>
+    <ng-content />
+    <section
+        #conversation
+        slot="chat"
+        [attr.data-side]="flyoutSide()"
+        [id]="layout.page() ? 'main' : 'agent-conversation'"
+        tabindex="-1"
+        class="conversation"
+        [hidden]="!layout.visible()"
+        [attr.role]="layout.page() ? 'main' : 'complementary'"
+        aria-labelledby="chat-title"
+        (focusin)="rememberPageControl($event)"
+        (keydown.escape)="onEscape($event, workspace.displayMode())"
+    >
+        @if (!layout.compactPage()) {
+            @let canPin = layout.canDock() && workspace.canPin();
+            <header>
+                @if (layout.page()) {
+                    <h1 id="chat-title"><pui-icon name="agent-chat" size="s" />Agent chat</h1>
+                    <button type="button" class="placement" (click)="layout.show('flyout')">
+                        <pui-icon name="chat-float" size="s" />Float over page
+                    </button>
+                    @if (canPin) {
+                        <button type="button" class="placement" (click)="layout.show('sidebar')">
+                            <pui-icon name="chat-dock" size="s" />Pin to side
+                        </button>
+                    }
+                } @else {
+                    <h2 id="chat-title"><pui-icon name="agent-chat" size="s" />Chat</h2>
+                    @if (canPin) {
+                        @let pinned = workspace.displayMode() === 'sidebar';
+                        <button
+                            type="button"
+                            class="placement"
+                            [title]="pinned ? 'Float chat over the page' : 'Keep chat beside the page'"
+                            (click)="layout.show(pinned ? 'flyout' : 'sidebar')"
+                        >
+                            <pui-icon [name]="pinned ? 'chat-float' : 'chat-dock'" size="xs" />
+                            {{ pinned ? 'Float chat' : 'Pin to side' }}
+                        </button>
+                    }
+                    @if (workspace.displayMode() === 'flyout') {
+                        @let moveLeft = flyoutSide() === 'end';
+                        <button
+                            type="button"
+                            [attr.aria-label]="moveLeft ? 'Move chat left' : 'Move chat right'"
+                            [title]="moveLeft ? 'Move chat left' : 'Move chat right'"
+                            (click)="flyoutSide.set(moveLeft ? 'start' : 'end')"
+                        >
+                            <pui-icon [name]="moveLeft ? 'arrow-left' : 'arrow-right'" size="xs" />
+                            @if (!canPin) {
+                                {{ moveLeft ? 'Move left' : 'Move right' }}
+                            }
+                        </button>
+                    }
+                    <a
+                        routerLink="/agent-chat"
+                        [queryParams]="layout.packageQuery()"
+                        aria-label="Full page"
+                        title="Full page"
+                    >
+                        <pui-icon name="expand" size="xs" />
+                    </a>
+                    <button type="button" aria-label="Minimize agent chat" title="Minimize chat" (click)="minimize()">
+                        <pui-icon name="minus" size="s" />
+                    </button>
+                }
+            </header>
+        }
+        @defer (when layout.visible()) {
+            <app-agent-chat />
+        } @loading {
+            <p role="status">Opening chat…</p>
+        } @error {
+            <p role="alert">Could not load chat. Reload this page to try again.</p>
+        }
+    </section>
+</pui-chat-workspace>
+@if (layout.page()) {
+    <app-related route="/agent-chat" />
+}

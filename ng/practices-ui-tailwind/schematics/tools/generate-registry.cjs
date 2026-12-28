@@ -30,6 +30,58 @@ function storyTemplates(project) {
     return stories;
 }
 
+function signalBindings(type) {
+    const inputs = [];
+    const outputs = [];
+    for (const member of type.getProperties()) {
+        const init = member.getInitializer();
+        const expression = init?.getExpression?.()?.getText();
+        if (!expression || !/^(input|output|model)(\.required)?$/.test(expression)) continue;
+        const alias = string(prop(init.getArguments().at(-1), 'alias')) ?? member.getName();
+        const kind = expression.split('.')[0];
+        const binding = {
+            name: alias,
+            property: member.getName(),
+            type: (
+                init.getTypeArguments()[0]?.getText() ??
+                init.getType().getTypeArguments()[0]?.getText(member) ??
+                'unknown'
+            ).replace(/import\([^)]+\)\./g, ''),
+        };
+        if (kind !== 'output') inputs.push({ ...binding, required: expression.endsWith('.required') });
+        if (kind !== 'input') outputs.push({ ...binding, name: kind === 'model' ? alias + 'Change' : alias });
+    }
+    return { inputs, outputs };
+}
+
+function publicBindings(type, metadata) {
+    const bindings = signalBindings(type);
+    // A component may expose just a subset of a host directive's bindings, under different names.
+    for (const config of prop(metadata, 'hostDirectives')?.getElements?.() ?? []) {
+        const reference = prop(config, 'directive');
+        if (!reference) continue;
+        const target = reference
+            .getType()
+            .getSymbol()
+            ?.getDeclarations()
+            .find((node) => node.isKind(SyntaxKind.ClassDeclaration));
+        if (!target) continue;
+        const source = signalBindings(target);
+        for (const direction of ['inputs', 'outputs']) {
+            for (const item of prop(config, direction)?.getElements?.() ?? []) {
+                const [original, alias] =
+                    string(item)
+                        ?.split(':')
+                        .map((name) => name.trim()) ?? [];
+                const binding = source[direction].find((item) => item.name === original);
+                if (binding)
+                    bindings[direction].push({ ...binding, name: alias ?? original, hostDirective: target.getName() });
+            }
+        }
+    }
+    return bindings;
+}
+
 function parts(source, entryPoint, styles, stories, tokens) {
     const result = [];
     for (const type of source.getClasses()) {
@@ -45,26 +97,7 @@ function parts(source, entryPoint, styles, stories, tokens) {
             : (string(prop(metadata, 'template')) ?? '');
         const slots = matches(template, /<ng-content\b[^>]*?\bselect=(?:"([^"]*)"|'([^']*)')/g);
         if (/<ng-content\s*\/?>/.test(template)) slots.push('*');
-        const inputs = [];
-        const outputs = [];
-        for (const member of type.getProperties()) {
-            const init = member.getInitializer();
-            const expression = init?.getExpression?.()?.getText();
-            if (!expression || !/^(input|output|model)(\.required)?$/.test(expression)) continue;
-            const alias = string(prop(init.getArguments().at(-1), 'alias')) ?? member.getName();
-            const kind = expression.split('.')[0];
-            const binding = {
-                name: alias,
-                property: member.getName(),
-                type: (
-                    init.getTypeArguments()[0]?.getText() ??
-                    init.getType().getTypeArguments()[0]?.getText(member) ??
-                    'unknown'
-                ).replace(/import\([^)]+\)\./g, ''),
-            };
-            if (kind !== 'output') inputs.push({ ...binding, required: expression.endsWith('.required') });
-            if (kind !== 'input') outputs.push({ ...binding, name: kind === 'model' ? alias + 'Change' : alias });
-        }
+        const { inputs, outputs } = publicBindings(type, metadata);
         const variants = unique([
             ...matches(styles, /\[((?:data|aria)-[\w-]+(?:=[^\]]+)?)\]/g),
             ...matches(host?.getText() ?? '', /attr\.((?:data|aria)-[\w-]+)/g),

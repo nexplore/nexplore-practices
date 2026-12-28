@@ -4,6 +4,14 @@
         @apply block;
     }
 
+    .pui-form-field__errors {
+        min-block-size: var(--pui-field-error-space, calc(5 * var(--spacing)));
+    }
+
+    .pui-form-field__errors:not(:empty) {
+        padding-block-start: var(--spacing);
+    }
+
     .pui-form-field__wrapper {
         @apply relative;
     }

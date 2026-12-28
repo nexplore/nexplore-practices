@@ -1,27 +1,18 @@
 @layer components {
     :host {
-        display: block;
         container-type: inline-size;
-    }
-    .workshop {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-action-gap);
+        --gutter: clamp(0.75rem, 3cqi, 1.75rem);
+        display: flex;
+        flex-direction: column;
+        min-block-size: 0;
         background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-size-surface-lg);
-        padding: var(--space-card-padding);
+        color: var(--surface-foreground);
+        line-height: 1.45;
     }
-    .workshop h2,
-    .workshop h3,
-    .workshop p {
+    :is(h2, p) {
         margin: 0;
     }
-    .workshop h2 {
-        font-size: var(--text-size-h3);
-        font-weight: 600;
-    }
-    .workshop > header,
+    .toolbar,
     .notice,
     .actions {
         display: flex;
@@ -29,163 +20,306 @@
         align-items: center;
         gap: var(--space-stack-gap);
     }
-    .workshop > header {
-        justify-content: space-between;
-    }
-    .workshop > header p,
-    .settings .help,
-    .empty p,
-    footer small,
-    .history,
-    .text-action {
+    .toolbar {
+        flex-wrap: nowrap;
+        flex: none;
+        padding: var(--space-stack-gap) var(--gutter);
+        border-block-end: 1px solid var(--border);
         color: var(--muted-foreground);
         font-size: var(--text-size-sm);
     }
-    .connection {
-        font-weight: 500;
-        color: var(--muted-foreground);
+    .model select {
+        field-sizing: content;
+        appearance: none;
+        font-size: var(--text-size-sm);
+        font-weight: 550;
+        min-height: max(2.25rem, var(--size-touch-min));
+        max-inline-size: 100%;
+        border-radius: var(--radius-size-surface-md);
+        cursor: pointer;
+        padding-inline: 0.75rem 2.125rem;
+        color: var(--surface-foreground);
         background: var(--muted);
-        border-radius: var(--button-radius);
-        padding: var(--space-stack-gap) var(--space-control-inset);
+    }
+    .model select:disabled {
+        cursor: default;
+    }
+    .model select:enabled:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+    .model pui-icon {
+        pointer-events: none;
+        position: absolute;
+        inset-inline-end: 0.625rem;
+    }
+    .connection {
+        display: flex;
+        white-space: nowrap;
+        align-items: center;
+        gap: 0.45rem;
         font-size: var(--text-size-xs);
     }
-    .connection[data-connected='true'] {
+    .connection::before {
+        content: '';
+        display: block;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    .connection[data-connected='true']::before {
         color: var(--success);
-        background: color-mix(in srgb, var(--success) 9%, var(--surface));
+        outline: 3px solid color-mix(in srgb, currentColor 12%, transparent);
     }
-    .settings {
-        display: grid;
-        grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+    .activity,
+    .text-action,
+    .commands {
+        cursor: pointer;
+        display: inline-flex;
         align-items: center;
-        gap: var(--space-action-gap);
-        border-block-end: 1px solid var(--border);
-        padding-block-end: var(--space-action-gap);
+        justify-content: center;
+        gap: 0.375rem;
+        border-radius: var(--radius-size-surface-md);
+        color: var(--muted-foreground);
+        padding-inline: 0.5rem;
+        min-block-size: max(2.25rem, var(--size-touch-min));
+        min-inline-size: max(2.25rem, var(--size-touch-min));
     }
-    .help {
+    .activity {
+        margin-inline-end: -0.5rem;
+    }
+    .text-action {
+        min-block-size: 2rem;
+        font-size: var(--text-size-xs);
+        font-weight: 500;
+    }
+    .commands {
+        font-size: var(--text-size-sm);
+        min-block-size: max(2.5rem, var(--size-touch-min));
+    }
+    :is(.commands, .text-action, .activity):hover {
+        background: var(--muted);
+        color: var(--surface-foreground);
+    }
+    .commands[aria-expanded='true'] {
+        color: var(--accent-foreground);
+        background: var(--accent);
+    }
+    .context {
+        flex: none;
+        max-block-size: min(32dvh, 18rem);
+        overflow: auto;
         display: grid;
         gap: var(--space-stack-gap);
-        justify-items: start;
+        margin: var(--space-stack-gap) var(--gutter) 0;
+        overflow-wrap: anywhere;
     }
-    .workshop a,
-    .text-action:hover,
-    .text-action[aria-pressed='true'] {
+    .help,
+    .notice {
+        font-size: var(--text-size-sm);
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-size-surface-md);
+        background: var(--muted);
+    }
+    .context[data-setup] {
+        flex-shrink: 1;
+        margin: auto;
+        max-inline-size: min(30rem, 95%);
+        max-block-size: none;
+    }
+    .notice summary {
+        cursor: pointer;
+        font-weight: 550;
+    }
+    .help a,
+    .notice a {
         color: var(--primary);
         text-decoration: underline;
         text-underline-offset: 0.2em;
     }
-    .workshop progress {
+    progress {
         display: block;
         max-width: 100%;
     }
     .notice > q {
-        overflow-wrap: anywhere;
         white-space: pre-wrap;
         max-block-size: 8rem;
         overflow: auto;
     }
-    .notice {
-        padding: var(--space-control-inset);
-        border-radius: var(--field-radius);
-        background: var(--muted);
-        font-size: var(--text-size-sm);
+    .welcome,
+    pui-chat-viewport {
+        flex: 1;
+        container: transcript / size;
+        --pui-chat-gutter: var(--gutter);
     }
-    .workshop pui-chat-viewport {
-        max-block-size: min(66dvh, 44rem);
+    .welcome {
+        min-block-size: 0;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        padding-inline: var(--gutter);
+    }
+    pui-mcp-app-frame {
+        --pui-mcp-view-height: clamp(16.5rem, 100cqh - 9.25rem, 35rem);
     }
     .empty {
-        display: grid;
-        justify-items: center;
-        gap: var(--space-stack-gap);
+        inline-size: min(100%, 43rem);
+        margin: auto;
         text-align: center;
-        padding-block: var(--space-section-gap);
+        padding-block: var(--space-action-gap);
+        overflow-wrap: anywhere;
     }
-    .empty pui-icon {
+    .emblem {
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--primary) 9%, var(--surface));
         color: var(--primary);
+        margin: 0 auto var(--space-action-gap);
+        inline-size: 4rem;
+        block-size: 4rem;
+        padding: 0.875rem;
+        border-radius: var(--radius-size-surface-lg);
     }
-    .empty h3 {
-        font-size: var(--text-size-lg);
-        font-weight: 550;
+    .empty h2 {
+        font-size: clamp(1.35rem, 3.6cqi, 2rem);
+        line-height: 1.25;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+    }
+    .empty p {
+        color: var(--muted-foreground);
+        margin: var(--space-stack-gap) auto 0;
+        font-size: var(--text-size-base);
+        text-wrap: balance;
+    }
+    .empty pui-chat-suggestions {
+        margin-block-start: clamp(1.25rem, 6cqh, 2.25rem);
     }
     .prompt-text {
         white-space: pre-wrap;
     }
-    .text-action {
-        background: none;
-        border: 0;
-        cursor: pointer;
-        font-size: var(--text-size-xs);
-        padding-block: var(--space-stack-gap);
-    }
     .actions:empty {
         display: none;
     }
+    .actions {
+        margin-inline-start: -0.5rem;
+        gap: 0.25rem;
+    }
+    .branches .text-action:disabled {
+        cursor: default;
+        opacity: 0.45;
+        background: transparent;
+    }
+    .actions form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-stack-gap);
+        justify-content: end;
+        inline-size: min(30rem, 100%);
+    }
     .actions textarea {
-        width: 100%;
-        display: block;
-        padding: var(--space-control-inset);
+        inline-size: 100%;
+        padding: 0.5rem;
         border: 1px solid var(--input);
         background: var(--input-background);
         border-radius: var(--field-radius);
-        margin-block-end: var(--space-stack-gap);
+        font-size: max(1rem, var(--text-size-base));
     }
-    .workshop footer {
+    footer {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
+        flex: none;
         gap: var(--space-stack-gap);
+        padding: 0.625rem var(--gutter) var(--space-action-gap);
     }
-    .workshop footer small {
-        font-size: var(--text-size-xs);
-    }
-    .history {
-        margin-block: var(--space-action-gap);
-    }
-    .history > summary {
-        cursor: pointer;
-    }
-    :host([data-layout='panel']) {
+    .hint {
         display: flex;
-        flex-direction: column;
-        .workshop {
-            display: flex;
-            flex: 1;
-            flex-direction: column;
-            min-block-size: 0;
-            border: 0;
-            padding: var(--space-action-gap) 0 0;
-            gap: var(--space-stack-gap);
+    }
+    @media (width >= 40rem) and (height >= 32rem) {
+        :host([data-layout='page']) {
+            border-radius: var(--radius-size-surface-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--elevation-panel);
         }
-        .workshop > * {
-            flex: none;
-        }
-        .workshop > header p,
-        .help:empty,
-        footer small {
+    }
+    @container (width < 40rem) {
+        .activity span,
+        .commands span,
+        .hint {
             display: none;
         }
-        .workshop h2 {
+        .model select {
+            text-overflow: ellipsis;
+            padding-inline: 0.625rem 1.75rem;
+            font-size: var(--text-size-xs);
+        }
+        .emblem {
+            inline-size: 3.5rem;
+            block-size: 3.5rem;
+        }
+        .empty {
+            max-inline-size: 23rem;
+        }
+        .empty p {
             font-size: var(--text-size-sm);
         }
-        .settings {
-            padding-block-end: var(--space-stack-gap);
-        }
-        .workshop > pui-chat-viewport {
-            flex: 1;
-            min-block-size: 12rem;
-            max-block-size: none;
-        }
-        .history {
-            flex: none;
-            max-block-size: 35dvh;
-            overflow: auto;
+        footer {
+            padding-block: var(--space-stack-gap) 0.75rem;
         }
     }
-    @container (width < 36rem) {
-        .workshop {
-            padding: var(--space-control-inset);
+    @container (width < 22rem) {
+        .subject {
+            display: none;
         }
-        .settings {
-            grid-template-columns: minmax(0, 1fr);
-            gap: var(--space-stack-gap);
+        .connection > span {
+            text-transform: capitalize;
+        }
+    }
+    @media (height < 43rem) {
+        .toolbar {
+            padding-block: 0.25rem;
+        }
+        footer {
+            padding-block: 0.375rem max(0.375rem, env(safe-area-inset-bottom));
+        }
+        .hint {
+            display: none;
+        }
+    }
+    @media (height < 32rem) {
+        .context {
+            max-block-size: 23dvh;
+        }
+        .toolbar {
+            padding-block: 0;
+        }
+    }
+    @container transcript (height < 28rem) {
+        .emblem {
+            display: none;
+        }
+        .empty {
+            padding-block: 0.25rem;
+        }
+        .empty pui-chat-suggestions {
+            margin-block-start: var(--space-stack-gap);
+        }
+    }
+    @container transcript (height < 21rem) {
+        .empty pui-chat-suggestions {
+            --space-action-gap: var(--space-stack-gap);
+        }
+        .empty:has(pui-chat-suggestions) > p {
+            display: none;
+        }
+    }
+    @container transcript (height < 16rem) {
+        .empty:has(pui-chat-suggestions) > h2 {
+            display: none;
+        }
+        .empty pui-chat-suggestions {
+            margin-block-start: 0;
         }
     }
 }
