@@ -1,0 +1,2 @@
+/* Paths resolve from the installed package, even in workspaces with hoisted dependencies. */
+@source './fesm2022/*.mjs';

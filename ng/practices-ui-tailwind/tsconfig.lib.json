@@ -1,0 +1,21 @@
+{
+    "extends": "../tsconfig.base.json",
+    "compilerOptions": {
+        "outDir": "../dist/out-tsc",
+        "declarationMap": true,
+        "target": "es2020",
+        "declaration": true,
+        "inlineSources": true,
+        "strict": true,
+        "noImplicitOverride": true,
+        "types": [],
+        "lib": ["dom", "es2020"]
+    },
+    "angularCompilerOptions": {
+        "strictInjectionParameters": true,
+        "enableResourceInlining": true,
+        "strictTemplates": true
+    },
+    "exclude": ["src/test.ts", "**/*.spec.ts", "**/*.stories.ts"],
+    "include": ["**/*.ts"]
+}

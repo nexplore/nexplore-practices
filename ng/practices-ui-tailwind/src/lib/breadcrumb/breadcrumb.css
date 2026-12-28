@@ -1,0 +1,32 @@
+/* Breadcrumb: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
+@layer components {
+    .pui-breadcrumb {
+        @apply block;
+    }
+
+    .pui-breadcrumb__list {
+        @apply m-0 flex list-none flex-wrap items-center gap-3 p-0;
+    }
+
+    .pui-breadcrumb-item {
+        @apply flex items-center gap-3 fill-muted-foreground text-sm;
+    }
+
+    .pui-breadcrumb-item__link {
+        @apply flex items-center gap-1 text-sm no-underline hover:fill-surface-foreground;
+    }
+
+    .pui-breadcrumb-item__text {
+        @apply flex items-center gap-1 text-sm text-muted-foreground no-underline;
+    }
+
+    .pui-breadcrumb-item__link[data-active='true'],
+    .pui-breadcrumb-item__link--active,
+    .pui-breadcrumb-item__text[data-active='true'] {
+        @apply font-medium text-foreground hover:cursor-text;
+    }
+
+    .pui-breadcrumb-item:last-of-type .pui-breadcrumb-item__separator {
+        @apply hidden;
+    }
+}

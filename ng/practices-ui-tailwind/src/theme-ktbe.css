@@ -1,0 +1,192 @@
+/* practices-ui-tailwind: KTBE theme overrides (inherits default tokens and @theme inline from theme.css) */
+@import './theme.css';
+
+:root:where(:not([data-experience='touch'])) {
+    --text-size-xs: 0.8125rem;
+    --text-size-sm: 0.875rem;
+    --text-size-caption: 1rem;
+    --text-size-lead: 1.125rem;
+    --text-size-h6: 1.125rem;
+    --text-size-h5: 1.3125rem;
+    --text-size-h4: 1.5rem;
+    --text-size-h3: 1.625rem;
+    --text-size-h2: 1.875rem;
+    --text-size-h1: clamp(1.875rem, 4vw, 2.5rem);
+    --space-section-gap: 1.875rem;
+    --space-action-gap: 1.25rem;
+    --size-touch-min: 2.75rem;
+    --text-size-base: 1rem;
+    --line-height-base: 1.625rem;
+    --button-size-sm: 1.5rem;
+    --space-control-inset: 0.625rem;
+    --space-control-padding-x: 1.375rem;
+    --space-control-padding-y: 1.125rem;
+    --space-cell-x: 0.75rem;
+    --space-cell-y: 0.75rem;
+    --space-card-padding: 1.5rem;
+    --space-stack-gap: 0.75rem;
+    --button-padding-x: 2.5rem;
+    --button-padding-y: 0.75rem;
+    --workspace-action-size: 2rem;
+    --workspace-tab-size: var(--size-touch-min);
+    --workspace-tab-padding: 0.875rem;
+    --workspace-padding: 1.25rem;
+}
+
+@media (pointer: coarse) {
+    :root:where(:not([data-experience='touch'])) {
+        --button-size-sm: var(--size-touch-min);
+        --workspace-action-size: var(--size-touch-min);
+    }
+}
+
+:root,
+:root[data-experience='touch'] {
+    --space-control: 3.75rem;
+}
+
+:root {
+    --layout-alignment: stretch;
+    --nav-item-size: var(--text-size-h6);
+    --nav-item-weight: 300;
+    --nav-item-inset: 1rem;
+    --nav-active-weight: 500;
+    --nav-active-background: var(--secondary-subtle);
+    --nav-active-stripe: 6px;
+    --nav-width: 17.5rem;
+    --surface-subtle: var(--background);
+
+    /* Primitive palette overrides */
+    --primitive-neutral-50: #f8f8f8;
+    --primitive-neutral-100: #f2f2f2;
+    --primitive-neutral-200: #dedede;
+    --primitive-neutral-300: #b6b6b6;
+    --primitive-neutral-400: #8a8a8a;
+    --primitive-neutral-500: #707070;
+    --primitive-neutral-600: #646464;
+    --primitive-neutral-700: #565656;
+    --primitive-neutral-800: #565656;
+    --primitive-neutral-900: #404040;
+    --primitive-neutral-950: #000000;
+
+    --primitive-neutral-alpha-50: rgba(112, 112, 112, 0.5);
+    --primitive-neutral-alpha-68: rgba(112, 112, 112, 0.68);
+    --primitive-neutral-alpha-92: rgba(78, 78, 78, 0.95);
+    --primitive-dark-alpha-84: rgba(18, 18, 18, 0.84);
+
+    --primitive-brand-400: #f24a52;
+    --primitive-brand-500: #d01018;
+    --primitive-brand-600: #b00d14;
+
+    --primitive-secondary-50: #fcf8f3;
+    --primitive-secondary-100: #faf1e3;
+    --primitive-secondary-200: #f7e9d2;
+    --primitive-secondary-300: #f2e0c3;
+    --primitive-secondary-400: #ebd3ae;
+    --primitive-secondary-500: #d9be92;
+
+    --primitive-destructive-400: #f24a52;
+    --primitive-destructive-500: #ea161f;
+    --primitive-destructive-600: #d01018;
+
+    --primitive-success-100: #dcf7d2;
+    --primitive-success-400: #6cb838;
+    --primitive-success-600: #327307;
+    --primitive-success-900: #1b3d04;
+
+    /* Semantic & component overrides */
+    --foreground: var(--primitive-neutral-950);
+    --secondary-hover: var(--primitive-neutral-alpha-50);
+    --secondary-tint: var(--primitive-secondary-100);
+    --card-background: var(--primitive-secondary-200);
+    --card-hover: var(--primitive-secondary-300);
+
+    --radius-size-surface-sm: 0;
+    --choice-size: 1.75rem;
+    --radius-size-surface-md: 0;
+    --radius-size-surface-lg: 0;
+    --font-family-sans: 'Roboto', Arial, sans-serif;
+    --elevation-control: none;
+    --elevation-panel: none;
+    --input: var(--foreground);
+    --choice-border: var(--muted-foreground);
+    --choice-mark: var(--foreground);
+    --checkbox-mark-inset: 28.5714%;
+    --checkbox-icon-display: none;
+    --radio-mark-inset: var(--checkbox-mark-inset);
+    --field-filled-edge: var(--control-invalid-border-width);
+    --field-padding-start: 1.5rem;
+    --field-empty-padding: 1.875rem;
+    --field-empty-border: var(--muted-foreground);
+    --field-focus-offset: -2px;
+    --field-focus-shadow: none;
+    --field-focus-color: var(--foreground);
+
+    --tab-radius: var(--button-radius);
+    --tab-padding: 1.25rem;
+    --tab-gap: 1.25rem;
+    --tab-list-inset: 0.75rem;
+    --tab-size: var(--button-size);
+    --tab-text-size: var(--text-size-base);
+    --tab-color: var(--foreground);
+    --tab-active-background: var(--button-primary);
+    --tab-active-color: var(--button-primary-foreground);
+    --tab-active-weight: 500;
+    --tab-indicator: transparent;
+    --table-heading-background: var(--surface);
+    --table-heading-color: var(--foreground);
+    --table-heading-size: var(--text-size-base);
+    --table-heading-weight: 500;
+    --table-divider: var(--border-muted);
+    --table-hover: var(--secondary-subtle);
+    --table-selected: var(--accent);
+    --button-size: 3rem;
+    --button-size-lg: var(--button-size);
+    --button-primary: var(--surface-inverse-overlay);
+    --button-primary-border: var(--button-primary);
+    --button-default-border: var(--foreground);
+    --button-primary-image: none;
+    --button-primary-hover: var(--button-primary);
+    --button-hover-scale: 1.05;
+    --button-padding-x-lg: var(--button-padding-x);
+    --elevation-overlay: var(--elevation-sidepane);
+    --button-radius: calc(infinity * 1px);
+    --control-button-hover: var(--muted-foreground-subtle);
+    --control-button-inverted: var(--muted-foreground);
+    --control-button-inverted-color: var(--surface);
+    --control-button-inverted-hover: var(--surface-inverse-hover);
+    --control-icon-padding: 1rem;
+}
+
+.dark,
+[data-theme='dark'] {
+    --primitive-neutral-100: #f0eeec;
+    --primitive-neutral-200: #dedbd8;
+    --primitive-neutral-300: #bfbcb9;
+    --primitive-neutral-400: #a6a3a0;
+    --primitive-neutral-600: #62605f;
+    --primitive-neutral-700: #484747;
+    --primitive-neutral-800: #343333;
+    --primitive-neutral-900: #262525;
+    --primitive-neutral-950: #171616;
+    --primitive-brand-400: #ff8985;
+    --primitive-destructive-400: #ffa48c;
+    --primitive-destructive-500: #ffbaa8;
+    --primitive-success-400: #94ce78;
+    --primitive-neutral-alpha-92: rgba(238, 238, 238, 0.92);
+
+    --foreground: var(--primitive-neutral-100);
+    --surface-subtle: var(--background);
+    --input: var(--primitive-neutral-200);
+    --button-default-border: var(--foreground);
+    --secondary-hover: var(--primitive-neutral-700);
+    --secondary-tint: var(--surface-hover);
+    --card-background: var(--surface);
+    --card-hover: var(--surface-hover);
+    --button-primary: var(--surface-inverse-overlay);
+    --button-primary-foreground: var(--primitive-neutral-950);
+    --button-primary-border: var(--button-primary);
+    --table-hover: var(--surface-hover);
+    --table-selected: var(--accent-strong);
+    --field-focus-color: var(--foreground);
+}

@@ -1,0 +1,674 @@
+/* =============================================================================
+   practices-ui-tailwind: Default Theme (3-layer token architecture)
+   Layer 1: Primitives (--primitive-*)  — raw scales, never used by components
+   Layer 2: Semantic (--<role>)         — light default + .dark / [data-theme='dark']
+   Layer 3: Component (--<comp>-*)      — component overrides referencing Layer 2
+   @theme inline maps Layer 2 & 3 only into Tailwind CSS 4 utilities.
+   ============================================================================= */
+
+:root {
+    /* -------------------------------------------------------------------------
+       Layer 1: Primitives (raw scale — never expose in @theme or components)
+       ------------------------------------------------------------------------- */
+    --primitive-neutral-0: #ffffff;
+    --primitive-neutral-50: #f8f8f4;
+    --primitive-neutral-100: #eeefe9;
+    --primitive-neutral-200: #dbded6;
+    --primitive-neutral-300: #c1c9c2;
+    --primitive-neutral-400: #9aa69e;
+    --primitive-neutral-500: #77847d;
+    --primitive-neutral-600: #56635e;
+    --primitive-neutral-700: #24332f;
+    --primitive-neutral-800: #22302d;
+    --primitive-neutral-900: #162420;
+    --primitive-neutral-950: #101a17;
+
+    --primitive-neutral-alpha-50: rgba(91, 104, 113, 0.5);
+    --primitive-neutral-alpha-68: rgba(91, 104, 113, 0.68);
+    --primitive-neutral-alpha-84: rgba(255, 255, 255, 0.84);
+    --primitive-neutral-alpha-92: rgba(23, 30, 34, 0.92);
+    --primitive-dark-alpha-84: rgba(14, 15, 17, 0.84);
+    --primitive-black-alpha-54: rgba(0, 0, 0, 0.54);
+
+    --primitive-brand-400: #90d9bd;
+    --primitive-shadow-panel: 0 1px 2px rgb(27 43 33 / 5%), 0 10px 28px -15px rgb(27 43 33 / 22%);
+    --primitive-shadow-overlay: 0 4px 10px rgb(16 26 23 / 10%), 0 24px 68px -12px rgb(16 26 23 / 30%);
+    --primitive-brand-500: #17604c;
+    --primitive-brand-600: #103f34;
+    --primitive-sky-200: #c4e8ff;
+    --primitive-sky-300: #95d6ff;
+
+    --primitive-secondary-50: #f6faf7;
+    --primitive-secondary-100: #eef6f1;
+    --primitive-secondary-200: #e2f0e9;
+    --primitive-secondary-300: #e1eae3;
+    --primitive-secondary-400: #d0dfd7;
+    --primitive-secondary-500: #b7cdc1;
+
+    --primitive-destructive-400: #e57370;
+    --primitive-destructive-500: #b82940;
+    --primitive-destructive-600: #951b34;
+
+    --primitive-success-100: #daf4dd;
+    --primitive-success-400: #5cb860;
+    --primitive-success-600: #2f7d32;
+    --primitive-success-900: #163b18;
+
+    --primitive-shadow-soft: rgba(0 0 0 / 0.1);
+    --primitive-shadow-medium: rgba(0 0 0 / 0.16);
+    --primitive-shadow-strong: rgba(0 0 0 / 0.5);
+
+    /* -------------------------------------------------------------------------
+       Layer 2: Semantic Tokens (Light Theme)
+       ------------------------------------------------------------------------- */
+    /* Page & surfaces */
+    --background: var(--primitive-neutral-0);
+    --foreground: var(--primitive-neutral-700);
+    --brand-mark: currentColor;
+    --surface: var(--primitive-neutral-0);
+    --surface-foreground: var(--primitive-neutral-950);
+    --surface-subtle: var(--primitive-neutral-50);
+    --card-background: var(--surface);
+    --card-hover: var(--surface-subtle);
+    --surface-hover: var(--primitive-secondary-300);
+    --surface-inverse: var(--primitive-neutral-800);
+    --surface-inverse-foreground: var(--primitive-neutral-0);
+    --surface-inverse-hover: var(--primitive-neutral-900);
+    --surface-inverse-overlay: var(--primitive-neutral-alpha-92);
+    --overlay: var(--primitive-neutral-alpha-84);
+    --scrim: color-mix(in srgb, var(--primitive-neutral-950) 34%, transparent);
+
+    /* Brand, secondary, accent, muted */
+    --primary: var(--primitive-brand-500);
+    --primary-foreground: var(--primitive-neutral-0);
+    --primary-hover: var(--primitive-brand-600);
+
+    --secondary: var(--primitive-secondary-400);
+    --secondary-foreground: var(--primitive-neutral-950);
+    --secondary-hover: var(--primitive-secondary-500);
+    --secondary-subtle: var(--primitive-secondary-50);
+    --secondary-tint: var(--primitive-secondary-200);
+
+    --accent: var(--primitive-secondary-100);
+    --accent-foreground: var(--primitive-neutral-950);
+    --accent-strong: var(--primitive-secondary-200);
+
+    --muted: var(--primitive-neutral-100);
+    --muted-foreground: var(--primitive-neutral-600);
+    --muted-foreground-subtle: var(--primitive-neutral-alpha-50);
+    --muted-foreground-solid: var(--primitive-neutral-300);
+
+    /* Feedback */
+    --destructive: var(--primitive-destructive-500);
+    --destructive-foreground: var(--primitive-neutral-0);
+    --destructive-hover: var(--primitive-destructive-600);
+
+    --success: var(--primitive-success-600);
+    --success-foreground: var(--primitive-neutral-0);
+    --success-subtle: var(--primitive-success-100);
+
+    /* Borders, inputs, focus ring, links, icons */
+    --border: var(--primitive-neutral-200);
+    --border-subtle: var(--primitive-neutral-100);
+    --border-muted: var(--primitive-neutral-alpha-68);
+    --border-strong: var(--primitive-neutral-950);
+
+    --input: var(--primitive-neutral-500);
+    --input-placeholder: var(--muted-foreground);
+    --input-background: var(--primitive-neutral-0);
+    --input-disabled: var(--primitive-neutral-100);
+
+    --ring: var(--primitive-brand-500);
+    --link: var(--primary);
+    --link-hover: var(--primary-hover);
+    --icon-action: var(--foreground);
+
+    /* Typography */
+    --font-family-sans:
+        system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji';
+
+    --text-size-2xs: 0.75rem;
+    --text-size-touch-input: 1rem;
+    --text-size-xs: 0.8125rem;
+    --text-size-sm: 0.875rem;
+    --text-size-caption: 1rem;
+    --text-size-base: 1rem;
+    --text-size-lead: 1.125rem;
+    --text-size-h6: 1.125rem;
+    --text-size-h5: 1.3125rem;
+    --text-size-h4: 1.5rem;
+    --text-size-h3: 1.625rem;
+    --text-size-display-sm: 1.75rem;
+    --text-size-h2: 1.875rem;
+    --text-size-h1: clamp(1.875rem, 4vw, 2.5rem);
+    --text-size-display: 4.0625rem;
+
+    --line-height-2xs: 1.125rem;
+    --line-height-xs: 1.0625rem;
+    --line-height-sm: 1.125rem;
+    --line-height-caption: 1.0625rem;
+    --line-height-base: 1.625rem;
+    --line-height-lead: 1.75rem;
+    --line-height-h6: 1.3125rem;
+    --line-height-h5: 1.5625rem;
+    --line-height-h4: 1.75rem;
+    --line-height-h3: 2rem;
+    --line-height-display-sm: 2.25rem;
+    --line-height-h2: 2.25rem;
+    --line-height-h1: 1.15;
+    --line-height-display: 4.625rem;
+
+    --heading-gap-h1: 1.5rem;
+    --heading-gap: 0.75rem;
+
+    /* Spacing */
+    --space-control: 3rem;
+    --space-control-inset: 0.625rem;
+    --space-control-padding-x: 1.375rem;
+    --space-control-padding-y: 1.125rem;
+    --space-section-gap: 1.875rem;
+    --space-container-max: 1350px;
+    --space-toast-min: 300px;
+    --space-toast-max: 660px;
+    --space-step-box-min: 5.3125rem;
+    --space-step-box-max: 50rem;
+    --space-cell-x: 0.75rem;
+    --space-cell-y: 0.75rem;
+    --space-card-padding: 1.5rem;
+    --layout-alignment: center;
+    --space-stack-gap: 0.5rem;
+    --space-action-gap: 1rem;
+    --size-touch-min: 2.75rem;
+    --workspace-action-size: var(--size-touch-min);
+    --workspace-tab-padding: 0.75rem;
+    --workspace-padding: 1rem;
+    --workspace-tab-size: var(--size-touch-min);
+    --workspace-divider: var(--border);
+
+    /* Radius */
+    --radius-size-surface-sm: 0.25rem;
+    --radius-size-surface-md: 0.75rem;
+    --radius-size-surface-lg: 1rem;
+    --elevation-panel: var(--primitive-shadow-panel);
+    --elevation-overlay: var(--primitive-shadow-overlay);
+    --elevation-control: 0 2px 3px var(--primitive-shadow-soft);
+    --elevation-focus: 0 0 0 2px var(--surface);
+    --selection-width: 3px;
+    --nav-item-radius: var(--radius-size-surface-sm);
+    --nav-item-size: var(--text-size-sm);
+    --nav-item-weight: 500;
+    --nav-item-inset: 0.25rem;
+    --nav-active-weight: 600;
+    --nav-active-background: var(--accent-strong);
+    --nav-active-stripe: var(--selection-width);
+    --nav-width: 13rem;
+    --motion-layout: var(--duration-normal) cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Shadows */
+    --elevation-sidepane: var(--primitive-shadow-medium) 0px 3px 6px;
+    --elevation-sticky-header: 0 6px 24px -20px var(--primitive-shadow-strong);
+    --elevation-flyout: 0 -10px 15px var(--primitive-shadow-soft);
+
+    /* Z-Index */
+    --z-sticky: 10;
+    --z-dropdown: 20;
+    --z-header: 30;
+    --z-overlay: 40;
+    --z-modal: 50;
+    --z-toast: 60;
+
+    /* Motion */
+    --duration-fast: 150ms;
+    --duration-width: 225ms;
+    --duration-normal: 250ms;
+    --duration-slide: 300ms;
+    --duration-slow: 350ms;
+    --duration-slower: 2000ms;
+    --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-ease-bounce: cubic-bezier(0.38, -0.38, 0.5, 1.28);
+    --motion-pop: pop 0.7s linear 1;
+
+    /* -------------------------------------------------------------------------
+       Layer 3: Component Tokens (reference Layer 2 semantic tokens only)
+       ------------------------------------------------------------------------- */
+    --button-primary: var(--primary);
+    --button-primary-hover: var(--primary-hover);
+    --button-hover-scale: none;
+    --button-weight: 500;
+    --button-padding-x-lg: calc(var(--button-padding-x) * 1.25);
+    --button-primary-foreground: var(--primary-foreground);
+    --button-primary-border: var(--primary);
+    --button-primary-image: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--button-primary-foreground) 8%, transparent),
+        transparent
+    );
+    --button-default: var(--surface);
+    --button-default-foreground: var(--foreground);
+    --button-default-border: var(--input);
+    --button-secondary: var(--button-default);
+    --button-secondary-border: var(--button-default-border);
+    --button-secondary-foreground: var(--button-default-foreground);
+    --button-size: var(--space-control);
+    --button-size-lg: calc(var(--space-control) * 1.2);
+    --button-size-sm: calc(var(--space-control) * 0.8);
+    --button-padding-x: 1.125rem;
+    --button-padding-y: 0.5rem;
+    --button-radius: 0.55rem;
+    --field-radius: var(--radius-size-surface-sm);
+    --choice-size: 1.5rem;
+    --choice-radius: var(--field-radius);
+    --choice-border: var(--border-muted);
+    --choice-mark: var(--primary);
+    --checkbox-mark-inset: 0;
+    --checkbox-icon-display: grid;
+    --radio-mark-inset: 25%;
+    --field-edge-width: 0px;
+    --field-focus-offset: 2px;
+    --field-focus-shadow: var(--elevation-focus);
+    --field-focus-color: var(--ring);
+    --field-padding-start: 1rem;
+    --field-empty-padding: var(--field-padding-start);
+    --field-filled-edge: 1px;
+    --field-empty-border: var(--input);
+    --tab-radius: 0;
+    --tab-padding: var(--space-cell-x);
+    --tab-gap: var(--space-stack-gap);
+    --tab-list-inset: 0;
+    --tab-size: var(--size-touch-min);
+    --tab-text-size: var(--text-size-sm);
+    --tab-color: var(--muted-foreground);
+    --tab-active-background: transparent;
+    --tab-active-color: var(--foreground);
+    --tab-active-weight: 600;
+    --tab-indicator: var(--primary);
+    --table-heading-background: var(--surface-subtle);
+    --table-heading-color: var(--muted-foreground);
+    --table-heading-size: var(--text-size-sm);
+    --table-heading-weight: 600;
+    --table-divider: var(--border-subtle);
+    --table-hover: color-mix(in srgb, var(--primary) 6%, var(--surface));
+    --table-selected: color-mix(in srgb, var(--primary) 16%, var(--surface));
+
+    --control-button-hover: var(--surface-hover);
+    --control-button-inverted: var(--secondary);
+    --control-button-inverted-color: var(--secondary-foreground);
+    --control-button-inverted-hover: var(--secondary-hover);
+    --control-invalid-border-width: 6px;
+    --control-icon-padding: 0.5rem;
+    --control-inner-offset: 4px;
+
+    --list-margin-y: 2.25rem;
+    --list-margin-x: 1.25rem;
+    --list-item-indent: 0.75rem;
+
+    --calendar-col-label: 10rem;
+    --calendar-col-label-sm: 12rem;
+
+    --scrollbar-width: 0.8rem;
+    --scrollbar-subtle-width: 6px;
+    --scrollbar-track: var(--muted);
+    --scrollbar-thumb: var(--border-muted);
+    --scrollbar-thumb-hover: var(--muted-foreground);
+    --scrollbar-thumb-transition: 1s ease-in-out;
+    --scrollbar-thumb-border: 2px solid transparent;
+    --scrollbar-thumb-radius: 2px;
+
+    --arrowtip-size: 10px;
+    --arrowtip-offset: 10px;
+    --arrowtip-distance: 20px;
+    --arrowtip-border-offset: 1px;
+    --arrowtip-surface: var(--surface);
+    --arrowtip-border: var(--border);
+}
+
+/* =============================================================================
+   Density Modes (CSS variables only — applies to :root or any subtree)
+   ============================================================================= */
+:root[data-experience='touch'] {
+    --size-touch-min: 3rem;
+    --button-size-sm: 3rem;
+    --space-cell-x: 1rem;
+    --space-cell-y: 1rem;
+    --space-control: 3.5rem;
+    --space-card-padding: 1.75rem;
+    --space-stack-gap: 0.75rem;
+}
+
+:root:where(:not([data-experience='touch'])) {
+    --radius-size-surface-md: 0.25rem;
+    --radius-size-surface-lg: 0.375rem;
+    --button-radius: 0.25rem;
+    --choice-size: 1rem;
+    --field-padding-start: 0.625rem;
+    --workspace-tab-size: 2rem;
+    --selection-width: 2px;
+    --text-size-xs: 0.75rem;
+    --text-size-sm: 0.8125rem;
+    --text-size-caption: 0.8125rem;
+    --text-size-lead: 0.9375rem;
+    --text-size-h6: 0.9375rem;
+    --text-size-h5: 1rem;
+    --text-size-h4: 1.125rem;
+    --text-size-h3: 1.25rem;
+    --text-size-h2: 1.375rem;
+    --text-size-h1: clamp(1.5rem, 3vw, 2rem);
+    --space-section-gap: 1rem;
+    --space-action-gap: 0.75rem;
+    --size-touch-min: 1.625rem;
+    --text-size-base: 0.8125rem;
+    --workspace-action-size: 1.25rem;
+    --workspace-tab-padding: 0.5rem;
+    --workspace-padding: 0.5rem;
+    --line-height-base: 1.4;
+    --space-control: 1.75rem;
+    --space-control-inset: 0.25rem;
+    --space-control-padding-x: 0.625rem;
+    --space-control-padding-y: 0.25rem;
+    --space-cell-x: 0.625rem;
+    --space-cell-y: 0.125rem;
+    --space-card-padding: 0.75rem;
+    --space-stack-gap: 0.25rem;
+    --button-padding-x: 0.75rem;
+    --button-padding-y: 0.125rem;
+    --motion-layout: var(--duration-fast) ease-out;
+}
+
+@media (pointer: coarse) {
+    :root:where(:not([data-experience='touch'])) {
+        --size-touch-min: 2.75rem;
+        --space-control: 2.75rem;
+        --button-size-sm: var(--size-touch-min);
+        --workspace-action-size: var(--size-touch-min);
+        --workspace-tab-size: var(--size-touch-min);
+        --space-cell-y: 0.5rem;
+        --text-size-base: 0.875rem;
+    }
+}
+
+:root[data-density='comfortable'],
+[data-density='comfortable'] {
+    --space-control: 3.75rem;
+    --space-control-padding-x: 1.375rem;
+    --space-control-padding-y: 1.125rem;
+    --space-cell-x: 0.75rem;
+    --space-cell-y: 0.75rem;
+    --space-card-padding: 1.5rem;
+    --space-stack-gap: 0.5rem;
+    --button-padding-x: 1.5rem;
+    --button-padding-y: 0.5rem;
+}
+
+:root[data-density='compact'],
+[data-density='compact'] {
+    --space-control: 2.5rem;
+    --space-control-padding-x: 0.75rem;
+    --space-control-padding-y: 0.5rem;
+    --space-cell-x: 0.5rem;
+    --space-cell-y: 0.375rem;
+    --space-card-padding: 1rem;
+    --space-stack-gap: 0.25rem;
+    --button-padding-x: 0.875rem;
+    --button-padding-y: 0.25rem;
+}
+
+/* =============================================================================
+   Dark Mode (CSS variables only — no component changes needed)
+   ============================================================================= */
+.dark,
+[data-theme='dark'] {
+    --primitive-neutral-100: #e8ecef;
+    --primitive-neutral-200: #d9dfe3;
+    --primitive-neutral-300: #bec7cd;
+    --primitive-neutral-400: #a1acb5;
+    --primitive-neutral-600: #58636e;
+    --primitive-neutral-700: #39434c;
+    --primitive-neutral-800: #2a333b;
+    --primitive-neutral-900: #1e252b;
+    --primitive-neutral-950: #161b20;
+    --primitive-brand-400: #85dbbd;
+    --primitive-destructive-400: #ff9a96;
+    --primitive-destructive-500: #ffb3ae;
+    --primitive-success-400: #87cf91;
+    --primitive-neutral-alpha-92: rgba(238, 238, 238, 0.92);
+
+    --background: var(--primitive-neutral-950);
+    --foreground: var(--primitive-neutral-100);
+    --surface: var(--primitive-neutral-900);
+    --surface-foreground: var(--foreground);
+    --surface-subtle: var(--background);
+    --card-background: var(--surface);
+    --card-hover: var(--surface-subtle);
+    --surface-hover: var(--primitive-neutral-800);
+    --surface-inverse: var(--primitive-neutral-100);
+    --surface-inverse-foreground: var(--primitive-neutral-950);
+    --surface-inverse-hover: var(--primitive-neutral-200);
+    --surface-inverse-overlay: var(--primitive-neutral-alpha-92);
+    --overlay: var(--primitive-dark-alpha-84);
+    --scrim: var(--primitive-black-alpha-54);
+
+    --primary: var(--primitive-brand-400);
+    --primary-foreground: var(--primitive-neutral-950);
+    --primary-hover: var(--primitive-neutral-200);
+
+    --secondary: var(--surface-hover);
+    --secondary-foreground: var(--foreground);
+    --secondary-hover: var(--primitive-neutral-700);
+    --secondary-subtle: var(--surface);
+    --secondary-tint: var(--surface-hover);
+
+    --accent: var(--surface-hover);
+    --accent-foreground: var(--foreground);
+    --accent-strong: var(--primitive-neutral-700);
+
+    --muted: var(--primitive-neutral-800);
+    --muted-foreground: var(--primitive-neutral-300);
+    --muted-foreground-subtle: var(--primitive-neutral-400);
+    --muted-foreground-solid: var(--primitive-neutral-400);
+
+    --destructive: var(--primitive-destructive-400);
+    --destructive-foreground: var(--primitive-neutral-950);
+    --destructive-hover: var(--primitive-destructive-500);
+
+    --success: var(--primitive-success-400);
+    --success-foreground: var(--primitive-neutral-950);
+    --success-subtle: var(--primitive-success-900);
+
+    --border: var(--primitive-neutral-700);
+    --border-subtle: var(--primitive-neutral-800);
+    --border-muted: var(--primitive-neutral-600);
+    --border-strong: var(--primitive-neutral-200);
+
+    --input: var(--primitive-neutral-400);
+    --input-placeholder: var(--primitive-neutral-400);
+    --input-background: var(--primitive-neutral-900);
+    --input-disabled: var(--primitive-neutral-800);
+
+    --ring: var(--primary);
+    --link: var(--primary);
+    --link-hover: var(--primary-hover);
+    --icon-action: var(--foreground);
+
+    --button-primary: var(--primary);
+    --button-primary-foreground: var(--primary-foreground);
+    --button-primary-border: var(--primary);
+    --button-default: var(--surface);
+    --button-default-foreground: var(--foreground);
+    --button-default-border: var(--border);
+}
+
+/* =============================================================================
+   Tailwind CSS 4 Theme Mapping (Layer 2 semantic & Layer 3 component only)
+   Using `@theme inline` so utilities resolve CSS variables dynamically on
+   `.dark` or any `[data-theme]` subtree.
+   ============================================================================= */
+@theme inline {
+    /* Semantic Colors */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
+    --color-surface-foreground: var(--surface-foreground);
+    --color-surface-subtle: var(--surface-subtle);
+    --color-surface-hover: var(--surface-hover);
+    --color-surface-inverse: var(--surface-inverse);
+    --color-surface-inverse-foreground: var(--surface-inverse-foreground);
+    --color-surface-inverse-hover: var(--surface-inverse-hover);
+    --color-surface-inverse-overlay: var(--surface-inverse-overlay);
+    --color-overlay: var(--overlay);
+    --color-scrim: var(--scrim);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary-hover: var(--secondary-hover);
+    --color-secondary-subtle: var(--secondary-subtle);
+    --color-secondary-tint: var(--secondary-tint);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent-strong: var(--accent-strong);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted-foreground-subtle: var(--muted-foreground-subtle);
+    --color-muted-foreground-solid: var(--muted-foreground-solid);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-hover: var(--destructive-hover);
+
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-success-subtle: var(--success-subtle);
+
+    --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
+    --color-border-muted: var(--border-muted);
+    --color-border-strong: var(--border-strong);
+
+    --color-input: var(--input);
+    --color-input-placeholder: var(--input-placeholder);
+    --color-input-background: var(--input-background);
+    --color-input-disabled: var(--input-disabled);
+
+    --color-ring: var(--ring);
+    --color-link: var(--link);
+    --color-link-hover: var(--link-hover);
+    --color-icon-action: var(--icon-action);
+
+    /* Component Colors */
+    --color-button-primary: var(--button-primary);
+    --color-button-primary-foreground: var(--button-primary-foreground);
+    --color-button-primary-border: var(--button-primary-border);
+    --color-button-default: var(--button-default);
+    --color-button-default-foreground: var(--button-default-foreground);
+    --color-button-default-border: var(--button-default-border);
+    --color-control-button-hover: var(--control-button-hover);
+    --color-control-button-inverted: var(--control-button-inverted);
+    --color-control-button-inverted-foreground: var(--control-button-inverted-color);
+    --color-choice-border: var(--choice-border);
+    --color-choice-mark: var(--choice-mark);
+    --color-control-button-inverted-hover: var(--control-button-inverted-hover);
+
+    /* Breakpoints */
+    --breakpoint-xs: 375px;
+    --breakpoint-sm: 600px;
+    --breakpoint-md: 900px;
+    --breakpoint-lg: 1180px;
+    --breakpoint-xl: 1480px;
+
+    /* Container Queries (CSS @container tiers for composable shells) */
+    --container-compact: 37.5rem;
+    --container-medium: 56.25rem;
+    --container-expanded: 75rem;
+
+    /* Typography */
+    --font-sans: var(--font-family-sans);
+
+    --text-2xs: var(--text-size-2xs);
+    --text-xs: var(--text-size-xs);
+    --text-sm: var(--text-size-sm);
+    --text-caption: var(--text-size-caption);
+    --text-base: var(--text-size-base);
+    --text-lead: var(--text-size-lead);
+    --text-h6: var(--text-size-h6);
+    --text-h5: var(--text-size-h5);
+    --text-h4: var(--text-size-h4);
+    --text-h3: var(--text-size-h3);
+    --text-display-sm: var(--text-size-display-sm);
+    --text-h2: var(--text-size-h2);
+    --text-h1: var(--text-size-h1);
+    --text-display: var(--text-size-display);
+
+    --text-h1--line-height: var(--line-height-h1);
+    --text-h2--line-height: var(--line-height-h2);
+    --text-h3--line-height: var(--line-height-h3);
+    --text-h4--line-height: var(--line-height-h4);
+    --text-h5--line-height: var(--line-height-h5);
+    --text-h6--line-height: var(--line-height-h6);
+
+    --leading-2xs: var(--line-height-2xs);
+    --leading-xs: var(--line-height-xs);
+    --leading-sm: var(--line-height-sm);
+    --leading-caption: var(--line-height-caption);
+    --leading-base: var(--line-height-base);
+    --leading-lead: var(--line-height-lead);
+    --leading-h6: var(--line-height-h6);
+    --leading-h5: var(--line-height-h5);
+    --leading-h4: var(--line-height-h4);
+    --leading-h3: var(--line-height-h3);
+    --leading-display-sm: var(--line-height-display-sm);
+    --leading-h2: var(--line-height-h2);
+    --leading-h1: var(--line-height-h1);
+    --leading-display: var(--line-height-display);
+
+    /* Spacing */
+    --spacing-control: var(--space-control);
+    --spacing-field-start: var(--field-padding-start);
+    --spacing-control-inset: var(--space-control-inset);
+    --spacing-control-padding-x: var(--space-control-padding-x);
+    --spacing-control-padding-y: var(--space-control-padding-y);
+    --spacing-section-gap: var(--space-section-gap);
+    --spacing-container-max: var(--space-container-max);
+    --spacing-toast-min: var(--space-toast-min);
+    --spacing-toast-max: var(--space-toast-max);
+    --spacing-step-box-min: var(--space-step-box-min);
+    --spacing-step-box-max: var(--space-step-box-max);
+    --spacing-button-size: var(--button-size);
+    --spacing-button-size-lg: var(--button-size-lg);
+    --spacing-button-size-sm: var(--button-size-sm);
+    --spacing-button-padding-x: var(--button-padding-x);
+    --spacing-button-padding-y: var(--button-padding-y);
+    --spacing-control-icon-padding: var(--control-icon-padding);
+    --spacing-cell-x: var(--space-cell-x);
+    --spacing-cell-y: var(--space-cell-y);
+    --spacing-card-padding: var(--space-card-padding);
+    --spacing-stack-gap: var(--space-stack-gap);
+    --spacing-action-gap: var(--space-action-gap);
+    --spacing-touch-min: var(--size-touch-min);
+
+    /* Radius */
+    --radius-surface-sm: var(--radius-size-surface-sm);
+    --radius-surface-md: var(--radius-size-surface-md);
+    --radius-surface-lg: var(--radius-size-surface-lg);
+    --radius-button: var(--button-radius);
+    --radius-field: var(--field-radius);
+    --radius-choice: var(--choice-radius);
+    --spacing-choice: var(--choice-size);
+
+    /* Shadows */
+    --shadow-sidepane: var(--elevation-sidepane);
+    --shadow-overlay: var(--elevation-overlay);
+    --shadow-panel: var(--elevation-panel);
+    --shadow-control: var(--elevation-control);
+    --shadow-sticky-header: var(--elevation-sticky-header);
+    --shadow-flyout: var(--elevation-flyout);
+
+    /* Motion */
+    --ease-bounce: var(--motion-ease-bounce);
+    --animate-pop: var(--motion-pop);
+}

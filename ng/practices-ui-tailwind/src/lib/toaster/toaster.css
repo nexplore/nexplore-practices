@@ -1,0 +1,8 @@
+@layer components {
+    .pui-toaster {
+        @apply fixed end-4 bottom-4 z-toast flex flex-col gap-2;
+    }
+    .pui-toaster section {
+        @apply flex items-center gap-4 pui-popup-surface p-4;
+    }
+}
