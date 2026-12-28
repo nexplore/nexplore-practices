@@ -26,6 +26,14 @@ test('consumers can resolve the global, theme and per-component CSS imports', ()
     }
 });
 
+test('Tailwind scans the compiled templates relative to the package', () => {
+    const css = readFileSync(fromPackage.resolve(`${pkg.name}/sources.css`), 'utf8');
+    const entry = readFileSync(fromPackage.resolve(`${pkg.name}/tailwind.css`), 'utf8');
+    assert.match(entry, /@import '\.\/sources\.css';/);
+    assert.ok(css.includes("@source './fesm2022/*.mjs';"));
+    assert.match(pkg.exports['.'].default, /^\.\/fesm2022\/[^/]+\.mjs$/);
+});
+
 test('the Angular CLI can resolve every factory, schema and source listed in the package', () => {
     const fromCollection = createRequire(new URL(pkg.schematics, root));
     const collection = fromPackage(pkg.schematics);

@@ -69,6 +69,21 @@ export function expandPlan(
 ): void {
     const scanned = new Set<string>();
     const queue = Array.from(planned);
+    const discovery: ImportResolutionContext = {
+        ...ctx,
+        ensureFilePlanned(file) {
+            if (planned.has(file)) return;
+            // A relative path such as './core' can name core.ts or core/index.ts. Prefer the file, as TypeScript does.
+            if (file.endsWith('.ts') && !readOriginal(file)) {
+                const index = file.slice(0, -3) + '/index.ts';
+                if (planned.has(index) || readOriginal(index)) {
+                    ctx.ensureFilePlanned(index);
+                    return;
+                }
+            }
+            ctx.ensureFilePlanned(file);
+        },
+    };
     while (queue.length) {
         const rel = queue.pop() as string;
         if (scanned.has(rel)) continue;
@@ -79,7 +94,7 @@ export function expandPlan(
         if (!buf) continue;
         const content = buf.toString('utf8');
         for (const { fileName } of preProcessFile(content).importedFiles) {
-            resolveAndRewriteImport(rel, '', fileName, ctx, pkgName);
+            resolveAndRewriteImport(rel, '', fileName, discovery, pkgName);
         }
 
         for (const ref of findResourceReferences(stripComments(content))) {

@@ -18,7 +18,7 @@ describe('PUI_LABELS & provideLabels', () => {
         TestBed.configureTestingModule({});
         const resolve = TestBed.runInInjectionContext(() => injectLabel());
         expect(resolve('Practices.Labels_Optional')).toBe('optional');
-        expect(resolve('Practices.Labels_Table_NumberOfEntries', { count: 4 })).toBe('4 entries loaded.');
+        expect(resolve('Practices.Labels_Table_NumberOfEntries', { count: 4 })).toBe('Entries loaded (4)');
     });
 
     it('merges static partial overrides while keeping parent defaults', () => {
@@ -67,7 +67,7 @@ describe('PUI_LABELS & provideLabels', () => {
         const fixture = TestBed.createComponent(HostComponent);
         await fixture.whenStable();
         expect(fixture.nativeElement.querySelector('#save').textContent).toBe('Save');
-        expect(fixture.nativeElement.querySelector('#count').textContent).toBe('3 entries loaded.');
+        expect(fixture.nativeElement.querySelector('#count').textContent).toBe('Entries loaded (3)');
 
         labels.set({ 'Practices.Labels_Save': 'Speichern' });
         await fixture.whenStable();

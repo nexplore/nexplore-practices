@@ -1,4 +1,2 @@
-// Placeholder for future layout related constants if needed.
-export function getExtractionLayoutConfig() {
-    return {} as const;
-}
+export const LIB_PKG_NAME = '@nexplore/practices-ui-tailwind';
+export const SHELLS = LIB_PKG_NAME + '/shells.css';

@@ -1,5 +1,6 @@
 import { JsonObject } from '@angular-devkit/core';
 import { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
+import { LIB_PKG_NAME } from '../_utils/config';
 import { unifiedDiff } from '../_utils/diff';
 import { formatLikeApp } from '../_utils/format';
 import {
@@ -88,7 +89,7 @@ export function updateComponents(options: UpdateComponentsOptions): Rule {
             },
         };
 
-        const pkgName = '@nexplore/practices-ui-tailwind';
+        const pkgName = LIB_PKG_NAME;
         expandPlan(planned, ctxResolve, (rel) => readPackagedFile(tree, rel), pkgName);
         // The plan is complete, rewriting import specifiers below must not add files to it anymore
         ctxResolve.ensureFilePlanned = () => undefined;
@@ -185,7 +186,8 @@ ${diff}`);
             hashDb.globalStylesEntry,
             globalComponentStylesheets(planned, (rel) => readPackagedFile(tree, rel)).map((rel) =>
                 mapOriginalToNew(rel, ctxResolve)
-            )
+            ),
+            destRoot
         );
         if (importedStyles.length) {
             context.logger.info(
