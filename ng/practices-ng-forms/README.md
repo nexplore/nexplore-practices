@@ -451,19 +451,23 @@ directive and all signal forms features can be used directly.
 
 ### Usage
 
+Native text and email inputs expect a string when bound with `[formField]`. Use `control('', { nonNullable: true })`
+so the type stays `string` and a reset restores the initial text. By default, `control('')` allows `null`.
+
 ```typescript
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { formGroup as signalForm, PuiFormDirective } from '@nexplore/practices-ng-forms/signal-forms';
 import { FormField } from '@angular/forms/signals';
 import { Validators } from '@angular/forms';
 
 @Component({
     imports: [FormField, PuiFormDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <form [formGroup]="form" puiForm>
-            <input [formField]="form.controls.email.field" />
+            <label>Email <input type="email" [formField]="form.controls.email.field" /></label>
             @if (form.controls.email.invalid) {
-                ...
+                <p>Enter a valid email address.</p>
             }
         </form>
     `,
@@ -473,7 +477,7 @@ export class UserFormComponent {
 
     protected readonly form = signalForm
         .withBuilder(({ control, group, array }) => ({
-            email: control(''),
+            email: control('', { nonNullable: true }),
             password: control(''),
             confirm: control(''),
             address: group({ street: control('') }),
