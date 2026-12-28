@@ -2,8 +2,6 @@ import type { AsyncValidatorFn, ValidatorFn } from '@angular/forms';
 import type { AnyDef, ArrayDef, ControlDef, GroupDef, SignalFormBuilder, UpdateOn } from './definition';
 import type { ControlsValues, NodeValue, SignalFormArray, SignalFormControl, SignalFormGroup } from './nodes/nodes';
 
-export type { NodeValue, ControlsValues };
-
 /** Makes all properties in T nullable. */
 export type Nullable<T> = { [P in keyof T]: T[P] | null };
 export type PartialNullable<T> = Partial<Nullable<T>>;

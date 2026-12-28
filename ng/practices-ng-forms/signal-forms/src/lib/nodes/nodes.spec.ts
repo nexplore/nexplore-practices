@@ -1,7 +1,8 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AbstractControl, Validators } from '@angular/forms';
 import { timer, map } from 'rxjs';
+import { SignalFormBuilder } from '../definition';
 import { formGroup } from '../form-group-fluent-builder/api';
 import { PuiValidators } from '../validation/validators';
 import { serverError } from './nodes';
@@ -12,6 +13,45 @@ describe('signal form nodes', () => {
     beforeEach(() => TestBed.configureTestingModule({}));
 
     describe('structure and values', () => {
+        it('accepts empty options for controls, groups and arrays without registering an object as a validator', () =>
+            inContext(() => {
+                const fg = formGroup.withBuilder(({ control, group, array }) => ({
+                    person: group({ name: control('Alice', {}) }, {}),
+                    names: array([control('Bob')], {}),
+                }));
+                expect(fg.valid).toBe(true);
+                expect(fg.value).toEqual({ person: { name: 'Alice' }, names: ['Bob'] });
+            }));
+
+        it('installs descendant rules when the first group is supplied to an initially empty array', () =>
+            inContext(() => {
+                const { control, group, array } = new SignalFormBuilder();
+                const person = group({
+                    name: control('', Validators.required),
+                    address: group({ city: control('', Validators.required) }),
+                    phones: array([control('', Validators.required)]),
+                });
+                const fg = formGroup.withBuilder(() => ({ people: array<typeof person>([]) }));
+                const people = fg.controls.people;
+                expect(fg.valid).toBe(true);
+                people.push(person);
+                const first = people.at(0)!;
+                expect(first.controls.name.field().required()).toBe(true);
+                expect(first.controls.name.errors).toEqual({ required: true });
+                expect(first.controls.address.controls.city.errors).toEqual({ required: true });
+                expect(first.controls.phones.at(0)?.errors).toEqual({ required: true });
+                expect(fg.invalid).toBe(true);
+                first.controls.name.disable();
+                first.controls.address.controls.city.setValue('Bern');
+                first.controls.phones.at(0)!.setValue('123');
+                expect(fg.valid).toBe(true);
+                people.insert(0, { name: '', address: { city: 'Basel' }, phones: ['123'] });
+                expect(people.at(0)?.controls.name.errors).toEqual({ required: true });
+                people.clear();
+                people.push();
+                expect(people.at(0)?.controls.address.controls.city.errors).toEqual({ required: true });
+            }));
+
         it('owns its state in the signal form tree: writes through the field tree are visible in the facade', () =>
             inContext(() => {
                 const fg = formGroup.withBuilder(({ control, group }) => ({
@@ -330,6 +370,26 @@ describe('signal form nodes', () => {
     });
 
     describe('async validation', () => {
+        it('preserves async validators across replacement and clearing of sync validators', async () =>
+            inContext(async () => {
+                const unique = async (c: AbstractControl) => (c.value === 'taken' ? { taken: true } : null);
+                const fg = formGroup.withBuilder(({ control }) => ({
+                    name: control('available', { validators: Validators.required, asyncValidators: unique }),
+                }));
+                const name = fg.controls.name;
+                name.setValidators(Validators.minLength(2));
+                expect(name.hasValidator(Validators.required)).toBe(false);
+                expect(name.hasAsyncValidator(unique)).toBe(true);
+                name.clearValidators();
+                expect(name.hasAsyncValidator(unique)).toBe(true);
+                name.setValue('taken');
+                TestBed.tick();
+                await TestBed.inject(ApplicationRef).whenStable();
+                expect(name.errors).toEqual({ taken: true });
+                name.removeAsyncValidators(unique);
+                expect(name.hasAsyncValidator(unique)).toBe(false);
+            }));
+
         const slowTaken = (ms: number) => (c: AbstractControl) =>
             timer(ms).pipe(map(() => (c.value === 'taken' ? { taken: true } : null)));
         const wait = async (ms: number) => {

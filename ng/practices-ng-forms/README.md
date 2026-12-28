@@ -543,7 +543,8 @@ These are covered by tests that assert both behaviours (see `signal-forms/parity
 - Validators registered with `withValidation` are effective immediately (not after an effect flush).
 - `valueChanges` / `statusChanges` are derived from signals: emissions are coalesced and delivered when effects flush; `statusChanges` only emits real changes.
 - Disabled fields do not contribute to touched/dirty and validity, and report `dirty`/`touched` as `false`.
-- New array items follow the array's schema (validators of the first item definition); `reset(value)` resizes an array.
+- New array items follow the first item definition. For an initially empty array, pass a definition to `push` or `insert` to establish the schema for subsequent values. Nested fields inherit the definition’s validation and blur rules. `reset(value)` resizes the array.
+- `setValidators` and `clearValidators` change synchronous validators. Registered asynchronous validators continue to run until removed with `removeAsyncValidators`.
 - `submit`, `submitting`, server errors and readonly are signal forms features without Reactive Forms counterpart.
 - `disabled: true` in a definition is honored on creation.
 - `updateOn: 'blur'` uses the signal forms blur debounce; `'submit'` behaves like `'change'`.

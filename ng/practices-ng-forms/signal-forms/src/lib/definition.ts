@@ -30,26 +30,14 @@ function toArray<T>(value: T | T[] | null | undefined): T[] {
     return value == null ? [] : Array.isArray(value) ? value : [value];
 }
 
-function isOptionsObject(value: unknown): value is ControlOptions {
-    return (
-        typeof value === 'object' &&
-        value !== null &&
-        !Array.isArray(value) &&
-        ('validators' in value ||
-            'asyncValidators' in value ||
-            'updateOn' in value ||
-            'nonNullable' in value ||
-            'disabled' in value)
-    );
-}
-
 function normalizeOptions(
     validatorOrOpts?: ValidatorFn | ValidatorFn[] | ControlOptions | null,
     asyncValidator?: AsyncValidatorFn | AsyncValidatorFn[] | null
 ): NormalizedOptions {
-    const opts: ControlOptions = isOptionsObject(validatorOrOpts)
-        ? validatorOrOpts
-        : { validators: validatorOrOpts as ValidatorFn | ValidatorFn[] | null | undefined };
+    const opts: ControlOptions =
+        typeof validatorOrOpts === 'function' || Array.isArray(validatorOrOpts)
+            ? { validators: validatorOrOpts }
+            : (validatorOrOpts ?? {});
     return {
         validators: toArray(opts.validators),
         asyncValidators: [...toArray(opts.asyncValidators), ...toArray(asyncValidator)],

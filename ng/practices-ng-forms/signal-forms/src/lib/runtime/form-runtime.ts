@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import type { AsyncValidatorFn, ValidationErrors, ValidatorFn } from '@angular/forms';
 import {
     applyEach,
+    applyWhen,
     debounce,
     disabled,
     form,
@@ -16,6 +17,7 @@ import {
     MIN_NUMBER,
     PATTERN,
     readonly,
+    schema,
     REQUIRED,
     validate,
     validateAsync,
@@ -139,6 +141,22 @@ export class SignalFormRuntime implements FormRuntime {
             }
         } else {
             const template = def.items[0];
+            if (!template) {
+                // The first definition can arrive with push/insert, after Angular has compiled the schema.
+                // A reusable schema follows the actual field tree, even for nested groups and arrays.
+                type DynamicItem = { [key: string]: DynamicItem };
+                const dynamicItem = schema<DynamicItem>((item) => {
+                    this.nodeRules(item);
+                    applyWhen(
+                        item,
+                        (ctx) => this.defAt(ctx.pathKeys())?.options.updateOn === 'blur',
+                        (field) => debounce(field, 'blur')
+                    );
+                    applyEach(item, dynamicItem);
+                });
+                applyEach(path, dynamicItem);
+                return;
+            }
             applyEach(path, (item: any) => {
                 this.nodeRules(item);
                 if (template instanceof ControlDef && template.options.updateOn === 'blur') {

@@ -358,7 +358,7 @@ export abstract class SignalFormNode<TValue = unknown> {
     }
 
     clearValidators(): void {
-        this.runtime.registry.clear(this.registryPattern);
+        this.runtime.registry.clearSync(this.registryPattern);
     }
 
     addAsyncValidators(...validators: AsyncValidatorFn[]): void {
