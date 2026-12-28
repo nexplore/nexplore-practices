@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PUI_TABLE, TableViewSource } from '@nexplore/practices-ui-tailwind';
-import { SampleModel, tableSampleLoadFn } from '../tables/tables.component';
+import { createTableLoader, generateSampleData, SampleModel } from '../tables/table-data';
 
 @Component({
     standalone: true,
@@ -17,7 +17,7 @@ export class TablesInfiniteScrollingComponent {
         {
             columns: ['id', 'name', 'created'],
         },
-        (params) => tableSampleLoadFn(params, 300),
+        createTableLoader(generateSampleData(300)),
         { take: 30 }
     );
 }

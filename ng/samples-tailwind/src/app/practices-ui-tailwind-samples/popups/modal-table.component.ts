@@ -11,7 +11,7 @@ import {
     PuiModalTitleComponent,
     TableViewSource,
 } from '@nexplore/practices-ui-tailwind';
-import { SampleModel, tableSampleLoadFn } from '../tables/tables.component';
+import { createTableLoader, generateSampleData, SampleModel } from '../tables/table-data';
 
 @Component({
     selector: 'app-modal-table',
@@ -71,6 +71,6 @@ export class AppModalTableComponent {
         {
             columns: ['id', 'name', 'created'],
         },
-        (params) => tableSampleLoadFn(params, 100, undefined, 50)
+        createTableLoader(generateSampleData(100), 50)
     );
 }

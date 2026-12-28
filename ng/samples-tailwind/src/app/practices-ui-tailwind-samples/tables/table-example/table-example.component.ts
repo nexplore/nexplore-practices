@@ -13,21 +13,8 @@ import {
     PuiModalService,
     PuiSelectDirective,
 } from '@nexplore/practices-ui-tailwind';
-import { tableSampleLoadFn } from '../tables.component';
+import { createTableLoader, generateListEntries, SampleListEntry, SampleType } from '../table-data';
 import { AppTableDetailModalComponent } from './detail-modal.component';
-
-export enum SampleType {
-    Type1 = 'type1',
-    Type2 = 'type2',
-    Type3 = 'type3',
-}
-
-export interface SampleListEntry {
-    id: string;
-    type: SampleType;
-    name: string;
-    active: boolean;
-}
 
 interface SampleListFilter {
     name?: string | null;
@@ -70,7 +57,7 @@ export class TableExampleComponent {
         { label: 'Active', value: 'true' },
         { label: 'Inactive', value: 'false' },
     ];
-    protected readonly sampleTypes = [SampleType.Type1, SampleType.Type2, SampleType.Type3];
+
     protected readonly sampleTypeFilterItems = [
         { label: 'All types', value: '' },
 
@@ -82,13 +69,7 @@ export class TableExampleComponent {
         .withType<SampleListEntry>()
         .withConfig<SampleListFilter, IListResult<SampleListEntry>>({
             columns: ['type', 'name', 'active'],
-            loadFn: (params) =>
-                tableSampleLoadFn<SampleListEntry>(params, 250, (i) => ({
-                    id: i.toString(),
-                    type: this.sampleTypes[Math.floor(Math.random() * this.sampleTypes.length)],
-                    name: 'Item ' + i,
-                    active: Math.random() > 0.3,
-                })),
+            loadFn: createTableLoader(generateListEntries(250)),
             orderBy: 'name',
         });
 

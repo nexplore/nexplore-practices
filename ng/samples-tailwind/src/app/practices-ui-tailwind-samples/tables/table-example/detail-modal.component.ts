@@ -1,6 +1,6 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import {
     PuiButtonDirective,
@@ -15,11 +15,12 @@ import {
     PuiModalTitleDirective,
     PuiSelectDirective,
 } from '@nexplore/practices-ui-tailwind';
-import { SampleListEntry, SampleType } from './table-example.component';
+import { SampleListEntry, SampleType } from '../table-data';
 
 @Component({
     standalone: true,
     selector: 'app-table-detail-modal',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: 'detail-modal.component.html',
     imports: [
         PuiModalComponent,
