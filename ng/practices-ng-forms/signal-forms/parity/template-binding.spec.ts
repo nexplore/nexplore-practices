@@ -6,10 +6,7 @@ import { formGroup as reactiveFormGroup } from '@nexplore/practices-ng-forms';
 import { formGroup as signalFormGroup, SignalFormBuilder } from '../src/index';
 import { recordParity } from './parity-report';
 
-const build = (formGroup: any) =>
-    formGroup
-        .withBuilder(({ control }: any) => ({ name: control('initial'), age: control(1) }))
-        .withValidation({ name: [Validators.required] });
+const validation = { name: [Validators.required], age: [] };
 
 @Component({
     selector: 'pui-test-reactive-host',
@@ -21,7 +18,9 @@ const build = (formGroup: any) =>
         />`,
 })
 class ReactiveHostComponent {
-    readonly form = build(reactiveFormGroup);
+    readonly form = reactiveFormGroup
+        .withBuilder(({ control }) => ({ name: control('initial', { nonNullable: true }), age: control(1) }))
+        .withValidation(validation);
 }
 
 @Component({
@@ -34,14 +33,17 @@ class ReactiveHostComponent {
         />`,
 })
 class SignalHostComponent {
-    readonly form = build(signalFormGroup);
+    readonly form = signalFormGroup
+        .withBuilder(({ control }) => ({ name: control('initial', { nonNullable: true }), age: control(1) }))
+        .withValidation(validation);
 }
 
 async function drive(fixture: ComponentFixture<ReactiveHostComponent | SignalHostComponent>) {
-    const form = fixture.componentInstance.form as any;
+    const form = fixture.componentInstance.form;
     const el = fixture.nativeElement as HTMLElement;
-    const name = el.querySelector<HTMLInputElement>('#name')!;
-    const age = el.querySelector<HTMLInputElement>('#age')!;
+    const name = el.querySelector<HTMLInputElement>('#name');
+    const age = el.querySelector<HTMLInputElement>('#age');
+    if (!name || !age) throw new Error('Expected both native input bindings');
     const settle = async () => {
         fixture.detectChanges();
         await fixture.whenStable();
@@ -104,7 +106,11 @@ describe('template binding parity ([formControl] vs [formField])', () => {
         class DynamicHost {
             readonly builder = new SignalFormBuilder();
             readonly item = this.builder.group({
-                name: this.builder.control('', { updateOn: 'blur', validators: Validators.required }),
+                name: this.builder.control('', {
+                    nonNullable: true,
+                    updateOn: 'blur',
+                    validators: Validators.required,
+                }),
             });
             readonly form = signalFormGroup.withBuilder(({ array }) => ({ people: array<typeof this.item>([]) }));
             constructor() {
