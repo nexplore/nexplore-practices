@@ -1,3 +1,4 @@
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { firstValueFrom, lastValueFrom, of, Subject } from 'rxjs';
 import type { StatusEvent, StatusHubConfig } from './model';
 import { StatusHubService } from './status-hub.service';
@@ -98,7 +99,9 @@ describe('getLatestStatusEventsList', () => {
 });
 
 describe('StatusHubService', () => {
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
 
     it('Should assign unique ids to events with the same timestamp', async () => {
         jest.spyOn(performance, 'now').mockReturnValue(1000);

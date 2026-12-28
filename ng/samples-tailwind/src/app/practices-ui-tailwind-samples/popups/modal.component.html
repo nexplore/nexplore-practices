@@ -1,0 +1,9 @@
+<pui-modal [hideCloseButton]="false" class="block w-[25rem] max-w-full">
+    <pui-modal-title>Save selection?</pui-modal-title>
+    <pui-modal-subtitle>Selected item: {{ data.name }}</pui-modal-subtitle>
+    <div puiModalContent>This will replace your previous selection.</div>
+    <button puiModalFooterAction [shouldClose]="false" puiButton variant="primary" (click)="dialogRef.close(data)">
+        Save
+    </button>
+    <button puiModalFooterAction puiButton>Cancel</button>
+</pui-modal>

@@ -10,6 +10,10 @@
         {
             "files": "practices-ui-tailwind/**/*",
             "options": { "tailwindStylesheet": "./practices-ui-tailwind/src/styles.css" }
+        },
+        {
+            "files": "samples-tailwind/**/*",
+            "options": { "tailwindStylesheet": "./samples-tailwind/src/styles.css" }
         }
     ]
 }

@@ -1,10 +1,12 @@
 {
     "name": "practices",
     "version": "0.0.0-VERSION",
+    "workspaces": ["samples-tailwind/mcp/spike"],
     "scripts": {
         "ng": "node --max_old_space_size=12000 ./node_modules/@angular/cli/bin/ng",
         "start-clarity": "nx serve samples",
         "start-ktbe": "nx serve samples-ktbe",
+        "start-tw": "nx serve samples-tailwind",
         "build": "nx build",
         "build-all": "nx run-many -t build --configuration production && nx run-many -t build-schematics",
         "test": "nx run-many -t test test-schematics",

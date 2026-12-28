@@ -27,13 +27,13 @@ const providers = [
 
 Other template slots: `picker`, `composer`, `context`, `screenshot`, `review`, `actions`, `result`. Each receives the controller as `$implicit`. Compose `pui-feedback-picker`, `pui-feedback-context`, `pui-feedback-screenshot`, `puiFeedbackPick`, `puiFeedbackContextToggle` and `puiFeedbackSubmit`. The Signal Forms model is `flow.form`; `flow.draft` holds message and application fields. Review collects a snapshot; submit uses that snapshot, not subsequent edits. A custom screenshot editor must apply its masks before calling `review()`.
 
-| Contract                        | Purpose                                                                                                                                                  |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PuiFeedbackReport`             | ID, creation time, message, app fields, consented context, Blob attachments and user or agent origin                                                     |
-| `PuiFeedbackContextSource`      | ID, label key, sensitivity, initial consent, synchronous preview and collection on review                                                                |
-| `PuiFeedbackSink`               | ID, label key, optional preparation and preview, and `submit(report, context)` returning sent, handoff, copied or failed                                 |
-| `PuiFeedbackScreenshotProvider` | `capture(elementOrRect?)` returns a Blob or null. Optional `close()` releases session resources.                                                         |
-| `PuiFeedbackRedactor`           | Text in, redacted text out. Supply a chain through `PUI_FEEDBACK_REDACTORS`, e.g. `[...feedbackRedactors(false), customRedactor]` to omit email masking. |
+| Contract                        | Purpose                                                                                                                                                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PuiFeedbackReport`             | ID, creation time, message, app fields, consented context, Blob attachments and user or agent origin                                                                                                                                       |
+| `PuiFeedbackContextSource`      | ID, label key, sensitivity, initial consent, synchronous preview and collection on review                                                                                                                                                  |
+| `PuiFeedbackSink`               | ID, label key, optional preparation and preview, and `submit(report, context)` returning sent, handoff, copied or failed                                                                                                                   |
+| `PuiFeedbackScreenshotProvider` | `capture(elementOrRect?)` returns a Blob or null. Set `previewOnPick: true` only for local renderers like the DOM provider. Picking shows a preview without granting consent to include it. Optional `close()` releases session resources. |
+| `PuiFeedbackRedactor`           | Text in, redacted text out. Supply a chain through `PUI_FEEDBACK_REDACTORS`, e.g. `[...feedbackRedactors(false), customRedactor]` to omit email masking.                                                                                   |
 
 The default sheet prepares an inline preview as the note changes. Expand Page details to change consent or read the exact report. The destination action is the only confirmation. A successful handoff returns focus to the original trigger. Custom sinks must keep `prepare` local and side-effect free.
 

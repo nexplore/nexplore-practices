@@ -11,10 +11,10 @@ These are local Chromium observations, not a benchmark. Sizes sum the individual
 
 ## Repeat the probe
 
-From the Angular workspace, with its dependencies installed:
+Run these commands in the Angular workspace. The private example is an npm workspace, so the root lockfile covers its development dependencies.
 
 ```sh
-npm install --prefix samples-tailwind/mcp/spike --no-package-lock
+npm ci
 npx nx run samples-tailwind:mcp-spike:hosted
 npx nx run samples-tailwind:mcp-spike:single
 node samples-tailwind/mcp/spike/serve.mjs

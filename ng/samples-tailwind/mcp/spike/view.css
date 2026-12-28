@@ -1,0 +1,7 @@
+@layer components {
+    app-probe output {
+        display: block;
+        padding: 1rem;
+        font-family: var(--font-sans, sans-serif);
+    }
+}
