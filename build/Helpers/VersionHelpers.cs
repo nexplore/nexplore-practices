@@ -5,17 +5,6 @@ namespace Nexplore.Practices.Build.Helpers;
 
 public static class VersionHelpers
 {
-    public static string PracticesAssemblyVersion(this GitVersion gitVersion)
-    {
-        return $"{gitVersion.MajorMinorPatch}.0";
-    }
-
-    public static string PracticesAssemblyFileVersion(this GitVersion gitVersion)
-    {
-        var buildId = EvaluateBuildId();
-        return $"{gitVersion.MajorMinorPatch}.{buildId}";
-    }
-
     public static string PracticesPackageVersion(this GitVersion gitVersion)
     {
         var buildId = EvaluateBuildId();

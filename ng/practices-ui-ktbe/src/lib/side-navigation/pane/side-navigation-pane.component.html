@@ -7,7 +7,7 @@
             <!-- TODO: Set tabindex to positive value, right now there is a problem with cdkTrapFocus: https://github.com/angular/components/issues/5435 -->
             @if (canGoBack) {
                 <button
-                    class="absolute left-10 top-5 lg:hidden"
+                    class="absolute top-5 left-10 lg:hidden"
                     (click)="back()"
                     tabindex="0"
                     [ariaLabel]="'Practices.Labels_Navigation_Back' | translate"
@@ -18,7 +18,7 @@
             <ng-content select="puibe-header-logo, [puibeHeader]"></ng-content>
             @if (canClose) {
                 <button
-                    class="absolute right-5 top-5 max-lg:mr-4 max-lg:block"
+                    class="absolute top-5 right-5 max-lg:mr-4 max-lg:block"
                     [ariaLabel]="'Practices.Labels_Navigation_Close' | translate"
                     (click)="close()"
                     tabindex="0"

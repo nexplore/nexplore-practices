@@ -20,7 +20,11 @@ function playwrightVersion() {
     if (existsSync(installed)) {
         return JSON.parse(readFileSync(installed, 'utf-8')).version;
     }
-    return process.env['VISUAL_PLAYWRIGHT_VERSION'] ?? '1.65.0';
+    // Not installed yet: the version of package.json (the image tag needs an exact version)
+    const declared = JSON.parse(readFileSync(path.join(ngDir, 'package.json'), 'utf-8')).devDependencies[
+        '@playwright/test'
+    ];
+    return process.env['VISUAL_PLAYWRIGHT_VERSION'] ?? declared.replace(/^[^\d]*/, '');
 }
 
 /** Maps a host path inside the ng workspace to the path inside the container. */

@@ -7,11 +7,13 @@
     "generators": {},
     "targets": {
         "build": {
-            "executor": "@angular/build:application",
+            "executor": "@angular-devkit/build-angular:browser",
+            "defaultConfiguration": "",
             "options": {
                 "outputPath": "dist/samples",
                 "index": "samples/src/index.html",
-                "polyfills": ["samples/src/polyfills.ts"],
+                "main": "samples/src/main.ts",
+                "polyfills": "samples/src/polyfills.ts",
                 "tsConfig": "samples/tsconfig.app.json",
                 "assets": ["samples/src/favicon.ico", "samples/src/assets"],
                 "styles": [
@@ -24,11 +26,12 @@
                     "node_modules/@webcomponents/webcomponentsjs/custom-elements-es5-adapter.js",
                     "node_modules/@webcomponents/webcomponentsjs/webcomponents-bundle.js"
                 ],
+                "vendorChunk": true,
                 "extractLicenses": false,
+                "buildOptimizer": false,
                 "sourceMap": true,
                 "optimization": false,
-                "namedChunks": true,
-                "browser": "samples/src/main.ts"
+                "namedChunks": true
             },
             "configurations": {
                 "production": {
@@ -43,6 +46,8 @@
                     "sourceMap": false,
                     "namedChunks": false,
                     "extractLicenses": true,
+                    "vendorChunk": false,
+                    "buildOptimizer": true,
                     "budgets": [
                         {
                             "type": "initial",
@@ -59,7 +64,7 @@
             }
         },
         "serve": {
-            "executor": "@angular/build:dev-server",
+            "executor": "@angular-devkit/build-angular:dev-server",
             "options": {
                 "buildTarget": "samples:build"
             },
@@ -73,7 +78,7 @@
             }
         },
         "extract-i18n": {
-            "executor": "@angular/build:extract-i18n",
+            "executor": "@angular-devkit/build-angular:extract-i18n",
             "options": {
                 "buildTarget": "samples:build"
             }
