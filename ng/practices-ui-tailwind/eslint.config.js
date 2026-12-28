@@ -17,7 +17,7 @@ const RXJS_ALLOWLIST = [
     'src/lib/form-field/form-field.component.ts',
     // Maps BreakpointObserver media-query Observable to signal
     'portal/src/lib/header/header.component.ts',
-    // Merges DialogRef closed/backdropClick Observables and awaits result via firstValueFrom
+    // Races CDK dismissal against sequential action attempts and ignores repeated clicks during a run.
     'src/lib/popup/action-dialog.service.ts',
     // Cancels CDK overlay backdropClick subscription via takeUntil(closed)
     'src/lib/popup/flyout.service.ts',
