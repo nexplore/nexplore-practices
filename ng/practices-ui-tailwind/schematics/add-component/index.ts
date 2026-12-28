@@ -9,7 +9,7 @@ import {
     resolveExternalDependencyVersion,
     resolveSelectedComponents,
 } from '../_utils/manifest';
-import { expandPlan, readPackagedFile } from '../_utils/plan';
+import { expandPlan, readPackagedFile, rewriteModuleSpecifiers } from '../_utils/plan';
 import { defaultDestination, resolveApplication } from '../_utils/project';
 import {
     addStylesheetImports,
@@ -101,7 +101,6 @@ export function addComponent(options: AddComponentOptions): Rule {
         };
 
         // Phase 2: discover shared dependencies (imports) and resources (templates, styles) of every planned file
-        const IMPORT_RE = /import\s+(?:[^'";]+?from\s+)?['"]([^'";]+)['"];?/g;
         const pkgName = LIB_PKG_NAME;
         expandPlan(planned, ctxResolve, (rel) => readPackagedFile(tree, rel), pkgName);
         // The plan is complete, rewriting import specifiers below must not add files to it anymore
@@ -126,14 +125,9 @@ export function addComponent(options: AddComponentOptions): Rule {
             const destPath = newAbs.startsWith('/') ? newAbs : '/' + newAbs;
             let content = buf.toString('utf8');
             if (options.rewriteImports && originalRel.endsWith('.ts')) {
-                // Rewrite import specifiers generically
-                content = content.replace(IMPORT_RE, (full, spec) => {
-                    const rewritten = resolveAndRewriteImport(originalRel, destPath, spec, ctxResolve, pkgName);
-                    if (rewritten) {
-                        return full.replace(spec, rewritten);
-                    }
-                    return full;
-                });
+                content = rewriteModuleSpecifiers(content, (spec) =>
+                    resolveAndRewriteImport(originalRel, destPath, spec, ctxResolve, pkgName)
+                );
             }
             content = rewriteGlobalStylesReference(content, destPath, globalStylesAbs);
             if (tree.exists(destPath)) {

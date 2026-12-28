@@ -22,6 +22,15 @@ describe('isSameContent', () => {
         expect(isSameContent('<div class="a b"></div>', '<div class="ab"></div>')).toBe(false);
     });
 
+    it('keeps structural directives and multiplication when a formatter wraps an expression', () => {
+        const single = '<ng-container *ngTemplateOutlet="item" />';
+        const wrapped = '<ng-container\n    *ngTemplateOutlet="item"\n/>';
+        expect(isSameContent(single, wrapped)).toBe(true);
+        expect(matchesRecordedHash(wrapped, contentHash(single))).toBe(true);
+        expect(isSameContent(wrapped, single.replace('*', ''))).toBe(false);
+        expect(isSameContent('total = x * y', 'total = x\n * y')).toBe(true);
+    });
+
     it('detects a change of a comment', () => {
         expect(isSameContent('// keeps the focus\nconst a = 1;', '// moves the focus\nconst a = 1;')).toBe(false);
         expect(isSameContent('<!-- header -->\n<p></p>', '<!-- footer -->\n<p></p>')).toBe(false);

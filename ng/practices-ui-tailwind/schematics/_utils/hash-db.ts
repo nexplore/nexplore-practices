@@ -73,7 +73,7 @@ export function normalizeForCompare(content: string): string {
     return (
         content
             // The leading * of block comment lines; Prettier (with plugins) may rewrap comments
-            .replace(/\n\s*\*(?!\/)/g, ' ')
+            .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/\n\s*\*(?!\/)/g, ' '))
             .replace(/\s+/g, ' ')
             // Prettier puts a leading `|` / `&` in front of multi-line union and intersection types
             .replace(/([=:<(,])\s*[|&](?![|&])/g, '$1')
