@@ -1,4 +1,4 @@
-import { ApplicationRef, Injector, runInInjectionContext } from '@angular/core';
+import { ApplicationRef, getDebugNode, Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
@@ -124,18 +124,31 @@ describe('PuiActionDialogService', () => {
         expect(document.querySelector('pui-action-dialog')).toBeNull();
     });
 
-    it('resolves with the result of an action command from an action map', async () => {
-        const { service, injector, render } = setup();
-        const result = runInInjectionContext(injector, () =>
-            service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(() => 'deleted', { title: 'Delete it?' }))
-        );
+    it('creates the delete preset in an event handler and applies the delete status only when confirmed', async () => {
+        const { service, render } = setup();
+        const remove = jest.fn(() => 'deleted');
+        const result = service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(remove, { title: 'Delete it?' }));
         const el = render();
         expect(el.textContent).toContain('Delete it?');
+        expect(remove).not.toHaveBeenCalled();
+        expect(getDebugNode(el)?.componentInstance.actions()[0].command.options.status.statusCategory).toBe(
+            'action-delete'
+        );
         const buttons = Array.from(el.querySelectorAll('button')).filter((b) => b.hasAttribute('puibutton'));
         expect(buttons.length).toBe(2);
 
         buttons[0].click();
         await flush();
         await expect(result).resolves.toBe('deleted');
+        expect(remove).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the delete action idle when cancelling a preset created outside dependency injection', async () => {
+        const { service, render } = setup();
+        const remove = jest.fn(() => Promise.resolve(true));
+        const result = service.showAsync(PUI_DIALOG_PRESETS.confirmDelete(remove));
+        render().querySelectorAll<HTMLButtonElement>('button[puibutton]')[1].click();
+        await expect(result).resolves.toBe(false);
+        expect(remove).not.toHaveBeenCalled();
     });
 });

@@ -97,7 +97,7 @@ describe('PuiRadioButtonGroupComponent', () => {
         fixture.componentInstance.model.set({ food: null });
         await settle(fixture);
 
-        expect((fixture.nativeElement as HTMLElement).textContent).toContain('Messages.Validation_Required');
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('This field is required.');
     });
 
     it('shows the label of the selected radio button when readonly', async () => {

@@ -1,5 +1,5 @@
 import { TemplateRef, Type } from '@angular/core';
-import { CommandInput, command } from '@nexplore/practices-ng-commands';
+import type { CommandInput, CommandOptions } from '@nexplore/practices-ng-commands';
 import { Variant } from '../button/button.directive';
 
 export type DialogAction<TAction> = TAction & { command?: CommandInput<void, any> };
@@ -12,6 +12,8 @@ export interface PuiDialogActionTemplate<TResult = any, TArgs = void> {
     primary?: boolean;
     variant?: Variant;
     command?: CommandInput<TArgs, TResult>;
+    /** Applied when the dialog creates the command in its own injection context. */
+    commandOptions?: CommandOptions<TArgs>;
     representsDialogClose?: boolean;
 }
 
@@ -120,15 +122,20 @@ export const PUI_DIALOG_PRESETS = {
             typeof PUI_DIALOG_ACTIONS,
             TArgs
         >
-    > => ({
-        actions: {
-            DELETE: command.fromInput(deleteAction, { status: { statusCategory: 'action-delete' } }),
-            CANCEL: false,
-        },
-        titleKey: 'Practices.Labels_Delete',
-        contentKey: 'Practices.Labels_DeletePrompt',
-        ...overrideConfig,
-    }),
+    > => {
+        const confirm = {
+            ...PUI_DIALOG_ACTIONS.DELETE,
+            command: deleteAction,
+            commandOptions: { status: { statusCategory: 'action-delete' } },
+        } satisfies PuiDialogActionTemplate<TResult, TArgs>;
+        const cancel = { ...PUI_DIALOG_ACTIONS.CANCEL, command: () => false };
+        return {
+            actions: [confirm, cancel],
+            titleKey: 'Practices.Labels_Delete',
+            contentKey: 'Practices.Labels_DeletePrompt',
+            ...overrideConfig,
+        };
+    },
 
     confirmDiscardUnsavedChanges: <TResult, TArgs = void>(
         discardAction: CommandInput<TArgs, TResult> | TResult,

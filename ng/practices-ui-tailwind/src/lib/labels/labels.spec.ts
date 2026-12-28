@@ -21,6 +21,17 @@ describe('PUI_LABELS & provideLabels', () => {
         expect(resolve('Practices.Labels_Table_NumberOfEntries', { count: 4 })).toBe('Entries loaded (4)');
     });
 
+    it('resolves common validation errors without a translation provider and keeps app overrides', () => {
+        TestBed.configureTestingModule({
+            providers: [provideLabels({ 'Messages.Validation_Email': 'Check the email address.' })],
+        });
+        const resolve = TestBed.inject(PUI_LABELS)();
+        expect(resolve('Messages.Validation_Required')).toBe('This field is required.');
+        expect(resolve('Messages.Validation_Minlength', { requiredLength: 3 })).toBe('Enter at least 3 characters.');
+        expect(resolve('Messages.Validation_Min', { min: 0 })).toBe('Enter a value of at least 0.');
+        expect(resolve('Messages.Validation_Email')).toBe('Check the email address.');
+    });
+
     it('merges static partial overrides while keeping parent defaults', () => {
         TestBed.configureTestingModule({
             providers: [provideLabels({ 'Practices.Labels_Cancel': 'Dismiss' })],

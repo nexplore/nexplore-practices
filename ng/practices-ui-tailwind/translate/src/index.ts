@@ -12,9 +12,27 @@ import {
 import { TranslateLoader, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { merge, Observable, of } from 'rxjs';
 
-const ENGLISH_LABELS = Object.fromEntries(
-    Object.entries(PUI_DEFAULT_LABELS).map(([fullKey, value]) => [fullKey.replace(/^Practices\./, ''), value])
-);
+function englishLabels(namespace: string): Record<string, string> {
+    const prefix = namespace + '.';
+    return Object.fromEntries(
+        Object.entries(PUI_DEFAULT_LABELS)
+            .filter(([key]) => key.startsWith(prefix))
+            .map(([key, value]) => [key.slice(prefix.length), value])
+    );
+}
+
+const GERMAN_MESSAGES = {
+    Validation_Required: 'Dieses Feld ist erforderlich.',
+    Validation_Email: 'Geben Sie eine gültige E-Mail-Adresse ein.',
+    Validation_Min: 'Der Mindestwert beträgt {{min}}.',
+    Validation_Max: 'Der Höchstwert beträgt {{max}}.',
+    Validation_Minlength: 'Geben Sie mindestens {{requiredLength}} Zeichen ein.',
+    Validation_Maxlength: 'Geben Sie höchstens {{requiredLength}} Zeichen ein.',
+    Validation_Pattern: 'Verwenden Sie das vorgegebene Format.',
+    Validation_InvalidDatePattern: 'Verwenden Sie das Datumsformat {{format}}.',
+    Validation_MinDate: 'Das Datum darf nicht vor {{min}} liegen.',
+    Validation_MaxDate: 'Das Datum darf nicht nach {{max}} liegen.',
+};
 
 const GERMAN_LABELS: Record<string, string> = {
     Review_count: '{{count}} Eigenschaften geändert',
@@ -226,9 +244,12 @@ const GERMAN_LABELS: Record<string, string> = {
 /**
  * Default English and German translation tables for apps bridging `@ngx-translate/core`.
  */
-export const PRACTICES_TAILWIND_TRANSLATIONS: Record<'en' | 'de', { Practices: Record<string, string> }> = {
-    en: { Practices: ENGLISH_LABELS },
-    de: { Practices: GERMAN_LABELS },
+export const PRACTICES_TAILWIND_TRANSLATIONS: Record<
+    'en' | 'de',
+    Record<'Practices' | 'Messages', Record<string, string>>
+> = {
+    en: { Practices: englishLabels('Practices'), Messages: englishLabels('Messages') },
+    de: { Practices: GERMAN_LABELS, Messages: GERMAN_MESSAGES },
 };
 
 /**
