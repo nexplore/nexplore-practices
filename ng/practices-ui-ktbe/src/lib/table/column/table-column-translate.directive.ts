@@ -13,6 +13,11 @@ import { PuibeTableColumnComponent } from './table-column.component';
  * ```
  *
  * Notice: This directive is a workaround for the fact that the ngx translate directive does not properly work on the slotted content of a component.
+ *
+ * @deprecated Use the `columnLabelKey` (and `columnLabelKeyParams`) input of `puibe-table-column` instead:
+ * `<puibe-table-column columnLabelKey="Labels.xyz" />`. The `translate` attribute collides with the `translate` directive of
+ * ngx-translate: `translate` without a key is deprecated in ngx-translate 18 (removed in 19), and with ngx-translate 18
+ * `translate="Labels.xyz"` replaces the whole content of the column, including the sort button.
  */
 @Directive({
     selector: 'puibe-table-column[translate]',

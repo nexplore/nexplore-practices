@@ -1,12 +1,18 @@
 import { DecimalPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { IQueryParamsWithFilter } from '@nexplore/practices-ui';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslateModule } from '@ngx-translate/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { PuiReadonlyDirective } from '@nexplore/practices-ng-forms';
+import type { IQueryParamsWithFilter } from '@nexplore/practices-ui';
+import { providePractices } from '@nexplore/practices-ui';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { PuibeReadonlyDirective } from '../common/readonly.directive';
 import { FormFieldService } from '../form-field/form-field.service';
+import { PuibeFormFieldComponent } from '../form-field/form-field.component';
+import { PuibeLabelDirective } from '../form-field/label.directive';
 import { SelectViewSource } from './select-view-source';
 import { PuibeSelectViewSourceDirective } from './select-view-source.directive';
 import { PuibeSelectDirective } from './select.directive';
@@ -23,6 +29,105 @@ const items: Item[] = [
 ];
 
 @Component({
+    imports: [
+        ReactiveFormsModule,
+        NgSelectModule,
+        PuibeFormFieldComponent,
+        PuibeLabelDirective,
+        PuibeSelectDirective,
+        PuibeSelectViewSourceDirective,
+        PuibeReadonlyDirective,
+    ],
+    template: `
+        <puibe-form-field [formGroup]="formGroup" [puibeReadonly]="readonly">
+            <label puibeLabel>Food</label>
+            <ng-select
+                puibeInput
+                [puibeSelectViewSource]="itemSource"
+                bindLabel="name"
+                bindValue="id"
+                formControlName="value"
+            ></ng-select>
+        </puibe-form-field>
+    `,
+})
+class HostComponent {
+    readonly = true;
+    itemSource = new SelectViewSource<Item>(null, () => of({ data: items, total: items.length }));
+    formGroup = new FormGroup({ value: new FormControl<number | null>(1) });
+}
+
+@Component({
+    imports: [
+        ReactiveFormsModule,
+        NgSelectModule,
+        PuibeFormFieldComponent,
+        PuibeLabelDirective,
+        PuibeSelectDirective,
+        PuibeSelectViewSourceDirective,
+        PuiReadonlyDirective,
+    ],
+    template: `
+        <puibe-form-field [formGroup]="formGroup" [puiReadonly]="true">
+            <label puibeLabel>Food</label>
+            <ng-select
+                puibeInput
+                [puibeSelectViewSource]="itemSource"
+                bindLabel="name"
+                bindValue="id"
+                formControlName="value"
+            ></ng-select>
+        </puibe-form-field>
+    `,
+})
+class PuiReadonlyHostComponent {
+    itemSource = new SelectViewSource<Item>(null, () => of({ data: items, total: items.length }));
+    formGroup = new FormGroup({ value: new FormControl<number | null>(1) });
+}
+
+describe('PuibeSelectViewSourceDirective', () => {
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [provideTranslateService(), provideNoopAnimations(), providePractices()],
+        });
+    });
+
+    it('shows the label of the selected item in readonly mode once the items are loaded', async () => {
+        const fixture = TestBed.createComponent(HostComponent);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const readonlyValue = fixture.nativeElement.querySelector('puibe-readonly-label-value') as HTMLElement;
+        expect(readonlyValue.textContent).toContain('Pizza');
+    });
+
+    it('shows the label of the selected item with puiReadonly once the items are loaded', async () => {
+        const fixture = TestBed.createComponent(PuiReadonlyHostComponent);
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const readonlyValue = fixture.nativeElement.querySelector('puibe-readonly-label-value') as HTMLElement;
+        expect(readonlyValue.textContent).toContain('Pizza');
+    });
+
+    it('shows the label of the selected item in the editable select once the items are loaded', async () => {
+        const fixture = TestBed.createComponent(HostComponent);
+        fixture.componentInstance.readonly = false;
+
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const selectedLabel = fixture.nativeElement.querySelector('ng-select .ng-value-label') as HTMLElement;
+        expect(selectedLabel?.textContent).toContain('Pizza');
+    });
+});
+
+@Component({
     standalone: true,
     imports: [NgSelectComponent, PuibeSelectDirective, PuibeSelectViewSourceDirective, ReactiveFormsModule],
     providers: [FormFieldService, DecimalPipe],
@@ -36,7 +141,7 @@ const items: Item[] = [
         [clearSearchOnAdd]="clearSearchOnAdd"
     ></ng-select>`,
 })
-class TestHostComponent {
+class SearchHostComponent {
     control = new FormControl<unknown>(null);
     multiple = false;
     editableSearchTerm = false;
@@ -54,15 +159,15 @@ class TestHostComponent {
     );
 }
 
-describe('PuibeSelectViewSourceDirective', () => {
+describe('PuibeSelectViewSourceDirective search', () => {
     beforeEach(() => {
-        TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+        TestBed.configureTestingModule({ providers: [provideTranslateService()] });
     });
 
     afterEach(() => document.querySelector('.cdk-overlay-container')?.remove());
 
-    function setup(change?: (host: TestHostComponent) => void) {
-        const fixture = TestBed.createComponent(TestHostComponent);
+    function setup(change?: (host: SearchHostComponent) => void) {
+        const fixture = TestBed.createComponent(SearchHostComponent);
         change?.(fixture.componentInstance);
         fixture.detectChanges();
         tick(1000);
