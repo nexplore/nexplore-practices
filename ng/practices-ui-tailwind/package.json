@@ -6,6 +6,7 @@
         "prepack:snapshot": "node ./schematics/tools/copy-snapshot.cjs",
         "gen:manifest": "node schematics/tools/generate-manifest.ts",
         "build:schematics": "npm run prepack:snapshot && npm run gen:manifest && tsc -p tsconfig.schematics.json",
+        "postbuild:schematics": "node --test schematics/tools/package.check.mjs",
         "postbuild": "npm run build:schematics"
     },
     "peerDependencies": {
@@ -44,9 +45,7 @@
         }
     },
     "dependencies": {
-        "minimatch": "^9.0.3",
-        "ts-morph": "^27.0.0",
-        "fast-glob": "^3.3.3"
+        "minimatch": "^9.0.3"
     },
     "exports": {
         "./shells.css": {
@@ -85,9 +84,9 @@
             "style": "./theme-*.css",
             "default": "./theme-*.css"
         },
-        "./lib/*/*.css": {
-            "style": "./lib/*/*.css",
-            "default": "./lib/*/*.css"
+        "./lib/*.css": {
+            "style": "./lib/*.css",
+            "default": "./lib/*.css"
         }
     },
     "sideEffects": [

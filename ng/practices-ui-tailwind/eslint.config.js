@@ -124,9 +124,10 @@ module.exports = [
             '@nx/dependency-checks': [
                 'error',
                 {
-                    // The schematics count: they use the devkit, ts-morph and minimatch at runtime
+                    // The CLI runs the schematics. Only the workspace builds the source snapshot and manifest.
                     ignoredFiles: [
                         '{projectRoot}/**/*.spec.ts',
+                        '{projectRoot}/schematics/tools/**',
                         '{projectRoot}/eslint.config.{js,cjs,mjs}',
                         '{projectRoot}/eslint-rules/*.{js,cjs,mjs}',
                         '{projectRoot}/stylelint.config.{js,cjs,mjs}',
