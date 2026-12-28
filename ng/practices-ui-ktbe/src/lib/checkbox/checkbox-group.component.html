@@ -2,7 +2,7 @@
     <div class="relative mt-5">
         <div
             [ngClass]="{
-                'flex justify-between border py-4 pl-7 pr-4': !hideGroupBorder,
+                'flex justify-between border py-4 pr-4 pl-7': !hideGroupBorder,
                 'border-red': !hideGroupBorder && (displayAsInvalid$ | async),
                 'border-dark-gray-50': !hideGroupBorder && !(displayAsInvalid$ | async),
             }"
@@ -34,7 +34,7 @@
                     <ng-content></ng-content>
                 </div>
                 @if (hint) {
-                    <div class="mb-2 mt-4 text-base font-light leading-tight" aria-hidden="true">
+                    <div class="mt-4 mb-2 text-base leading-tight font-light" aria-hidden="true">
                         {{ hint }}
                     </div>
                 }

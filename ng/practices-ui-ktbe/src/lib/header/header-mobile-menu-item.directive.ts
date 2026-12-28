@@ -17,7 +17,8 @@ export class PuibeHeaderMobileMenuItemDirective implements OnInit, OnDestroy {
     ) {}
 
     ngOnInit(): void {
-        wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block', 'mr-6', 'last-of-type:mr-0');
+        // The spacing between the items comes from `gap-x-6` on the surrounding list.
+        wrapHostWithListItemElement(this._elementRef, this._renderer, 'inline-block');
     }
 
     ngOnDestroy(): void {

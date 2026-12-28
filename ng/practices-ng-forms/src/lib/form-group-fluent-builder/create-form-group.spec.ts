@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
 import { describe, expect, it } from '@jest/globals';
 import { formGroup } from './api';
-import { FormGroupDefinitionRecord } from './types';
+import type { FormGroupDefinitionRecord } from './types';
 
 describe('withBuilder', () => {
     it('should create a basic form group', () => {

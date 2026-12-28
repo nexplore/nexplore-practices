@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { firstValueFrom, lastValueFrom, of, Subject } from 'rxjs';
-import { StatusEvent, StatusHubConfig } from './model';
+import type { StatusEvent, StatusHubConfig } from './model';
 import { StatusHubService } from './status-hub.service';
-import { getLatestStatusEventsList$, StatusMap } from './status-hub.util-internal';
+import type { StatusMap } from './status-hub.util-internal';
+import { getLatestStatusEventsList$ } from './status-hub.util-internal';
 
 describe('getLatestStatusEventsList', () => {
     const config: StatusHubConfig = {
