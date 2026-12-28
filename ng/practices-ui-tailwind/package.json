@@ -45,7 +45,8 @@
         }
     },
     "dependencies": {
-        "minimatch": "^9.0.3"
+        "minimatch": "^9.0.3",
+        "postcss": "^8.5.0"
     },
     "exports": {
         "./shells.css": {
