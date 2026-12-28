@@ -40,6 +40,7 @@ describe('PuiSelectDirective', () => {
         expect(select.id).toBeTruthy();
         expect(label.htmlFor).toBe(select.id);
         expect(select.required).toBe(true);
+        expect(select.getAttribute('aria-invalid')).toBeNull();
         expect(select.getAttribute('aria-describedby')).toContain(`${select.id}-error`);
         expect(select.selectedOptions[0].textContent).toBe('Raclette');
 
@@ -54,6 +55,7 @@ describe('PuiSelectDirective', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         expect(select.value).toBe('');
+        expect(select.getAttribute('aria-invalid')).toBe('true');
         expect(fixture.nativeElement.textContent).toContain('This field is required.');
     });
 });

@@ -14,6 +14,7 @@ import { FormFieldService, connectFormField } from '../form-field/form-field.ser
         '[attr.data-invalid]': "_displayAsInvalid() ? 'true' : null",
         '[attr.id]': 'fieldId()',
         '[attr.aria-describedby]': 'describedBy()',
+        '[attr.aria-invalid]': '_displayAsInvalid() || null',
         '[attr.required]': 'required() ? "" : null',
         '[attr.placeholder]': 'fieldPlaceholder()',
         '(blur)': 'onBlur()',

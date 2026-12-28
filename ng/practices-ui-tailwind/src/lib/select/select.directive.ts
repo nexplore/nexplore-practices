@@ -33,6 +33,7 @@ const arrowIconClassName = 'flex flex-col justify-center transition-transform du
         '[attr.data-invalid]': "_displayAsInvalid() ? 'true' : null",
         '[attr.id]': 'fieldId()',
         '[attr.aria-describedby]': 'describedBy()',
+        '[attr.aria-invalid]': '_displayAsInvalid() || null',
         '[attr.required]': 'required() ? "" : null',
         '(blur)': 'onBlur()',
     },
