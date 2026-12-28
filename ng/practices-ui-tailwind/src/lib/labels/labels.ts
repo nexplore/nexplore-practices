@@ -156,7 +156,7 @@ export const PUI_DEFAULT_LABELS = {
     'Practices.Labels_Table_Ascending': 'ascending',
     'Practices.Labels_Table_Descending': 'descending',
     'Practices.Labels_Table_ClickToSort': 'Click to sort {{dir}}',
-    'Practices.Labels_Table_NumberOfEntries': '{{count}} entries loaded.',
+    'Practices.Labels_Table_NumberOfEntries': 'Entries loaded ({{count}})',
     'Practices.Labels_Table_Notification_Sort': 'Sorting the table...',
     'Practices.Labels_Table_Notification_Page': 'Loading page {{number}}...',
     'Practices.Labels_Table_Notification_PageSize': 'Changing the page size to {{number}}...',

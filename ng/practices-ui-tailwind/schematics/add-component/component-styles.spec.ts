@@ -66,6 +66,28 @@ describe('component stylesheets of add-component and update-components', () => {
         return runner.runSchematic('add-component', { names: 'button' }, tree);
     }
 
+    it.each([true, false])(
+        'imports each shell part once with the local stylesheet preferred (shell first: %s)',
+        async (shellFirst) => {
+            let tree = seed();
+            tree.create(
+                SNAPSHOT + 'src/shells.css',
+                "@import './lib/button/button.css';\n@import './lib/sheet/sheet.css';"
+            );
+            tree = await runner.runSchematic('ng-add', { skipProvider: true, dest: 'src/ui' }, tree);
+            if (shellFirst) tree = await runner.runSchematic('add-shell', { shell: 'sidebar' }, tree);
+            tree = await runner.runSchematic('add-component', { names: 'button' }, tree);
+            tree = await runner.runSchematic('add-shell', { shell: 'sidebar' }, tree);
+            const styles = tree.readContent(STYLES);
+            expect(styles).not.toContain('shells.css');
+            expect(styles).toContain("@import './ui/lib/button/button.css';");
+            expect(styles).toContain("@import '@nexplore/practices-ui-tailwind/lib/sheet/sheet.css';");
+            expect(styles.match(/button\.css/g)).toHaveLength(1);
+            tree = await runner.runSchematic('update-components', {}, tree);
+            expect(tree.readContent(STYLES)).toBe(styles);
+        }
+    );
+
     it('copies the stylesheet and imports it below the existing imports of the global stylesheet', async () => {
         const tree = await addButton();
 
@@ -77,6 +99,18 @@ describe('component stylesheets of add-component and update-components', () => {
         // Same cascade order as the library entry: component styles before the shared animations
         expect(importIndex).toBeLessThan(lines.indexOf("@import './practices-ui-tailwind/animations.css';"));
         expect(importIndex).toBeLessThan(lines.indexOf('body { margin: 0; }'));
+    });
+
+    it('keeps a conditional shell import when it adds a local stylesheet', async () => {
+        const host = seed();
+        const manualImport = "@import '@nexplore/practices-ui-tailwind/shells.css' layer(custom) screen;";
+        host.create(SNAPSHOT + 'src/shells.css', "@import './lib/button/button.css';");
+        host.overwrite(STYLES, manualImport + '\n' + host.readContent(STYLES));
+        let tree = await runner.runSchematic('ng-add', { skipProvider: true }, host);
+        tree = await runner.runSchematic('add-component', { names: 'button' }, tree);
+        const styles = tree.readContent(STYLES);
+        expect(styles).toContain(manualImport);
+        expect(styles).toContain("@import './practices-ui-tailwind/lib/button/button.css';");
     });
 
     it('does not import a stylesheet twice when it runs again', async () => {

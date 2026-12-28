@@ -93,6 +93,22 @@ describe('add-component planning', () => {
         expect(messages.filter((m) => m.includes('Missing planned file'))).toEqual([]);
     });
 
+    it('copies the directory index and its dependencies when a barrel re-exports a directory', async () => {
+        const host = seed();
+        const source = '/schematics/add-component/files/src/lib/card/';
+        host.overwrite(source + 'card.component.ts', "export * from './core';");
+        host.create(source + 'core/index.ts', "export { helper } from '../../util/helper';");
+        const messages: string[] = [];
+        runner.logger.subscribe((entry) => messages.push(entry.message));
+        let tree = await runner.runSchematic('add-component', { names: 'card', dest: 'src/ui' }, host);
+        expect(tree.exists('/src/ui/lib/card/core/index.ts')).toBe(true);
+        expect(tree.exists('/src/ui/lib/util/helper.ts')).toBe(true);
+        tree.overwrite(source + 'core/index.ts', "export * from '../../util/helper';");
+        tree = await runner.runSchematic('update-components', { names: 'card' }, tree);
+        expect(tree.readText('/src/ui/lib/card/core/index.ts')).toContain('export *');
+        expect(messages.filter((message) => message.includes('Missing planned file'))).toEqual([]);
+    });
+
     it('follows re-exports and points shared tokens to the package on add and update', async () => {
         const host = seed();
         const original = '/schematics/add-component/files/src/lib/card/card.component.ts';

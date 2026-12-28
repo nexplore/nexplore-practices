@@ -57,6 +57,10 @@
         "postcss": "^8.5.0"
     },
     "exports": {
+        "./sources.css": {
+            "style": "./sources.css",
+            "default": "./sources.css"
+        },
         "./shells.css": {
             "style": "./shells.css",
             "default": "./shells.css"

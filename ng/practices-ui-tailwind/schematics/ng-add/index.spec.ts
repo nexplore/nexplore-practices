@@ -148,6 +148,7 @@ describe('ng-add schematic', () => {
             expect(tree.exists('/src/practices-ui-tailwind/utilities.css')).toBe(true);
             expect(tree.exists('/src/practices-ui-tailwind/animations.css')).toBe(true);
             expect(styles).toContain("@source './practices-ui-tailwind';");
+            expect(styles).toContain("@import '@nexplore/practices-ui-tailwind/sources.css';");
             expect(styles).not.toContain('node_modules');
             // Tailwind first, the app's own styles keep their place below
             expect(styles.indexOf("@import 'tailwindcss'")).toBeLessThan(styles.indexOf('/* global styles */'));

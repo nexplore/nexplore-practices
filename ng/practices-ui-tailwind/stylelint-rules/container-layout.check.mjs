@@ -3,6 +3,18 @@ import { test } from 'node:test';
 import stylelint from 'stylelint';
 import { resolve } from 'node:path';
 
+test('the packaged source entry accepts Tailwind sources and rejects selectors', async () => {
+    const { results } = await stylelint.lint({
+        codeFilename: resolve('src/sources.css'),
+        configFile: resolve('stylelint.config.cjs'),
+        code: "@source './fesm2022/*.mjs';\n.pui-button { display: block; }",
+    });
+    assert.deepEqual(
+        results[0].warnings.map((item) => [item.rule, item.line]),
+        [['pui/no-component-styles-in-entry', 2]]
+    );
+});
+
 test('shell layouts use containers and allow motion preferences', async () => {
     const { results } = await stylelint.lint({
         codeFilename: resolve('src/lib/workspace-shell/workspace-shell.css'),

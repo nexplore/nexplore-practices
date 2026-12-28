@@ -166,7 +166,7 @@ const GERMAN_LABELS: Record<string, string> = {
     Labels_Table_Ascending: 'Aufsteigend',
     Labels_Table_Descending: 'Absteigend',
     Labels_Table_ClickToSort: 'Klicken um {{dir}} zu sortieren',
-    Labels_Table_NumberOfEntries: '{{count}} Einträge wurden geladen.',
+    Labels_Table_NumberOfEntries: 'Geladene Einträge ({{count}})',
     Labels_Table_Notification_Sort: 'Tabelle wird sortiert...',
     Labels_Table_Notification_Page: 'Seite {{number}} wird geladen...',
     Labels_Table_Notification_PageSize: 'Tabellengrösse wird auf {{number}} geändert...',

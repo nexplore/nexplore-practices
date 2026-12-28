@@ -3,6 +3,7 @@ import { chain, noop, Rule, schematic, SchematicContext, Tree } from '@angular-d
 import { addRootProvider } from '@schematics/angular/utility';
 import * as fs from 'fs';
 import * as path from 'path';
+import { LIB_PKG_NAME } from '../_utils/config';
 import { contentHash, isSameContent, readHashDb, STYLES_COMPONENT, writeHashDb } from '../_utils/hash-db';
 import { MANIFEST_RELATIVE_PREFIX } from '../_utils/plan';
 import { Application, defaultDestination, resolveApplication } from '../_utils/project';
@@ -10,7 +11,6 @@ import {
     copyLibraryStyle,
     ensurePostcssConfig,
     ensureTailwindDependencies,
-    LIB_PKG_NAME,
     setupGlobalStyles,
     SHARED_STYLESHEETS,
 } from '../_utils/tailwind-setup';
