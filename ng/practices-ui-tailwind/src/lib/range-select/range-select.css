@@ -1,10 +1,10 @@
 @layer components {
     .pui-range-item {
-        @apply py-cell-y min-h-touch-min border-border-subtle hover:bg-surface-subtle cursor-pointer border-b px-4;
+        @apply min-h-touch-min cursor-pointer border-b border-border-subtle px-4 py-cell-y hover:bg-surface-subtle;
         user-select: none;
     }
     .pui-range-item[aria-selected='true'] {
-        @apply bg-muted text-primary font-medium;
+        @apply bg-muted font-medium text-primary;
         box-shadow: inset var(--selection-width) 0 var(--primary);
     }
 }

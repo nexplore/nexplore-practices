@@ -7,10 +7,10 @@
     class="relative overflow-hidden"
 >
     @if ((navigationHeadings()?.length ?? 0) > 0) {
-        <div role="separator" class="bg-border mx-5 mb-5 block h-px"></div>
+        <div role="separator" class="mx-5 mb-5 block h-px bg-border"></div>
     }
     <nav class="pb-5" role="navigation" [attr.aria-label]="heading()">
-        <div #movingBar class="bg-primary ease-bounce absolute left-0 w-1.5 transition-all duration-300"></div>
+        <div #movingBar class="absolute left-0 w-1.5 bg-primary transition-all duration-300 ease-bounce"></div>
         <ul class="list-none">
             @for (navHeading of navigationHeadings(); track navHeading; let i = $index) {
                 <li>

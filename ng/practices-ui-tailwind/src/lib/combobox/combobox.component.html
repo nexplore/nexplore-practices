@@ -2,7 +2,7 @@
     @for (item of selectedItems(); track keyOf(item)) {
         <span
             data-part="chip"
-            class="bg-accent text-surface-foreground rounded-surface-sm inline-flex max-w-full items-center"
+            class="inline-flex max-w-full items-center rounded-surface-sm bg-accent text-surface-foreground"
         >
             <span class="truncate px-1">
                 @if (chipTemplate(); as custom) {
@@ -15,7 +15,7 @@
                 <button
                     type="button"
                     tabindex="-1"
-                    class="hover:bg-surface-hover inline-grid size-8 shrink-0 place-items-center"
+                    class="inline-grid size-8 shrink-0 place-items-center hover:bg-surface-hover"
                     [attr.aria-label]="('Practices.Labels_Select_Remove' | puiLabel) + ' ' + labelOf(item)"
                     (click)="remove(item, $event)"
                 >
@@ -37,7 +37,7 @@
         #combobox="ngCombobox"
         type="text"
         autocomplete="off"
-        class="text-surface-foreground placeholder:text-muted-foreground flex-1 bg-transparent outline-none"
+        class="flex-1 bg-transparent text-surface-foreground outline-none placeholder:text-muted-foreground"
         [class.min-w-16]="!!inputText()"
         [class.min-w-2]="!inputText()"
         [class.self-stretch]="!multiple() || !selectedItems().length"
@@ -57,7 +57,7 @@
     <div
         ngCombobox
         #combobox="ngCombobox"
-        class="text-surface-foreground flex min-w-16 flex-1 cursor-pointer items-center outline-none"
+        class="flex min-w-16 flex-1 cursor-pointer items-center text-surface-foreground outline-none"
         [class.self-stretch]="!multiple() || !selectedItems().length"
         [class.text-muted-foreground]="!selectedItems().length"
         [attr.id]="inputId()"

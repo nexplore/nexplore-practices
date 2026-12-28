@@ -1,7 +1,7 @@
 /* Combobox and its panel: host and part styles. Consumer utilities (@layer utilities) win over this layer. */
 @layer components {
     .pui-combobox {
-        @apply bg-surface min-h-control pr-control border-input rounded-field pl-field-start flex w-full flex-wrap items-center gap-1 border border-solid focus-within:outline-1;
+        @apply flex min-h-control w-full flex-wrap items-center gap-1 rounded-field border border-solid border-input bg-surface pr-control pl-field-start focus-within:outline-1;
         border-bottom-width: max(1px, var(--field-edge-width));
     }
     .pui-form-field__control[data-filled='false'] > .pui-combobox:not([data-invalid]) {
@@ -11,7 +11,7 @@
         box-shadow: none;
     }
     .pui-combobox[data-invalid='true'] {
-        @apply border-destructive border-l-control-invalid;
+        @apply border-l-control-invalid border-destructive;
     }
     .pui-combobox[aria-disabled='true'] {
         @apply bg-muted;
@@ -20,32 +20,32 @@
         @apply py-2;
     }
     .pui-combobox-panel {
-        @apply pui-popup-surface max-h-80 overflow-y-auto p-0;
+        @apply max-h-80 overflow-y-auto pui-popup-surface p-0;
     }
     .pui-combobox-panel {
         @apply w-full;
     }
     .pui-combobox-option {
-        @apply pl-control-padding-x border-l-(length:--field-filled-edge) border-l-surface bg-surface text-surface-foreground min-h-touch-min py-control-padding-y pr-control-padding-x flex cursor-pointer items-center border-solid;
+        @apply flex min-h-touch-min cursor-pointer items-center border-l-(length:--field-filled-edge) border-solid border-l-surface bg-surface py-control-padding-y pr-control-padding-x pl-control-padding-x text-surface-foreground;
     }
     .pui-combobox-option:hover,
     .pui-combobox-option[data-active='true'] {
-        @apply bg-accent border-l-border-strong outline-none;
+        @apply border-l-border-strong bg-accent outline-none;
     }
     .pui-combobox-option[aria-selected='true'] {
-        @apply bg-accent-strong border-l-accent-strong font-medium;
+        @apply border-l-accent-strong bg-accent-strong font-medium;
     }
     .pui-combobox-option[aria-selected='true'][data-active='true'] {
         @apply border-l-border-strong;
     }
     .pui-combobox-option[aria-disabled='true'] {
-        @apply text-muted-foreground cursor-default;
+        @apply cursor-default text-muted-foreground;
     }
     .pui-combobox-group-label {
-        @apply text-muted-foreground-subtle select-none px-2 py-1 font-medium;
+        @apply px-2 py-1 font-medium text-muted-foreground-subtle select-none;
     }
     .pui-combobox-message {
-        @apply text-muted-foreground px-control-padding-x py-4;
+        @apply px-control-padding-x py-4 text-muted-foreground;
     }
     .pui-combobox-panel[aria-busy='true'] .pui-combobox-option {
         @apply animate-pulse;

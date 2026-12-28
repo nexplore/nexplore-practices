@@ -4,12 +4,12 @@
         variant="error"
         [closeable]="true"
         (dismissed)="onDismiss()"
-        class="md:max-w-toast-max flex min-w-screen max-w-screen overflow-hidden md:min-w-96"
+        class="flex max-w-screen min-w-screen overflow-hidden md:max-w-toast-max md:min-w-96"
         role="status"
     >
         <div
             part="error-content"
-            class="flex min-w-0 flex-col items-stretch gap-2 text-ellipsis whitespace-pre-wrap pl-2"
+            class="flex min-w-0 flex-col items-stretch gap-2 pl-2 text-ellipsis whitespace-pre-wrap"
         >
             @if (isFormularInvalidError(currentStatus.error)) {
                 <p>{{ 'Practices.Labels_FormularInvalid' | puiLabel }}</p>
@@ -20,7 +20,7 @@
                     @if (getErrorStack(currentStatus.error); as stack) {
                         <pui-expansion-panel
                             caption="Details"
-                            class="text-surface-foreground flex-grow-0"
+                            class="flex-grow-0 text-surface-foreground"
                             [enableContentScroll]="true"
                         >
                             <code class="whitespace-pre">{{ stack }}</code>
@@ -36,7 +36,7 @@
         <pui-toast
             variant="success"
             [closeable]="true"
-            class="lg:max-w-toast-max flex min-w-screen max-w-screen overflow-hidden md:min-w-40"
+            class="flex max-w-screen min-w-screen overflow-hidden md:min-w-40 lg:max-w-toast-max"
             role="status"
         >
             {{ successMessage }}

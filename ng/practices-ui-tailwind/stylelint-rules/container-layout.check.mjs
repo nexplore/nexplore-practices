@@ -1,7 +1,19 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
+import { format, resolveConfig, resolveConfigFile } from 'prettier';
 import stylelint from 'stylelint';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+
+test('semantic utility classes sort consistently with the library theme', async () => {
+    const filepath = resolve('src/lib/button/button.css');
+    const config = await resolveConfig(filepath);
+    const tailwindStylesheet = resolve(dirname(await resolveConfigFile(filepath)), config.tailwindStylesheet);
+    const sorted = (classes) => format(`.sample { @apply ${classes}; }`, { ...config, filepath, tailwindStylesheet });
+    assert.equal(
+        await sorted('bg-secondary-subtle border-border-subtle px-5'),
+        await sorted('border-border-subtle bg-secondary-subtle px-5')
+    );
+});
 
 test('the packaged source entry accepts Tailwind sources and rejects selectors', async () => {
     const { results } = await stylelint.lint({
