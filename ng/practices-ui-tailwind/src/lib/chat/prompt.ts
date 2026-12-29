@@ -8,7 +8,7 @@ import {
     model,
     viewChild,
 } from '@angular/core';
-import { form, FormField, required } from '@angular/forms/signals';
+import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { PuiButtonDirective } from '../button/button.directive';
 import { PuiIconComponent } from '../icons/icon.component';
 import { injectLabel } from '../labels/labels';
@@ -22,8 +22,14 @@ import type { PuiChatController } from './controller';
 export class PuiChatComposerDirective {
     readonly chat = input.required<PuiChatController>({ alias: 'puiChatComposer' });
     readonly draft = model('');
-    readonly field = form(this.draft, (path) => required(path));
-    readonly canSend = computed(() => !this.chat().busy() && this.field().valid() && !!this.draft().trim());
+    readonly disabled = input(false);
+    readonly field = form(this.draft, (path) => {
+        required(path);
+        disabled(path, this.disabled);
+    });
+    readonly canSend = computed(
+        () => !this.disabled() && !this.chat().busy() && this.field().valid() && !!this.draft().trim()
+    );
     submit(event?: Event) {
         event?.preventDefault();
         if (!this.canSend()) return;
@@ -63,7 +69,14 @@ export class PuiChatStopDirective {
     imports: [PuiChatComposerDirective, PuiChatStopDirective, PuiButtonDirective, PuiIconComponent, FormField],
     host: { class: 'pui-chat-prompt-input' },
     template: `
-        <form [puiChatComposer]="chat()" [(draft)]="draft" #composer="puiChatComposer" novalidate (submit)="focus()">
+        <form
+            [puiChatComposer]="chat()"
+            [disabled]="disabled()"
+            [(draft)]="draft"
+            #composer="puiChatComposer"
+            novalidate
+            (submit)="focus()"
+        >
             <ng-content select="[slot=prefix]" />
             <textarea
                 #box
@@ -74,10 +87,17 @@ export class PuiChatStopDirective {
                 [placeholder]="label(placeholder())"
                 dir="auto"
             ></textarea>
+            <div class="pui-chat-composer-tools"><ng-content select="[slot=toolbar]" /></div>
             <ng-content select="[slot=actions]" />
             @if (chat().busy()) {
-                <button puiButton [puiChatStop]="chat()" (click)="focus()" aria-keyshortcuts="Escape">
-                    {{ label('Practices.Chat_stop') }}
+                <button
+                    puiButton
+                    [puiChatStop]="chat()"
+                    (click)="focus()"
+                    aria-keyshortcuts="Escape"
+                    [title]="label('Practices.Chat_stop')"
+                >
+                    <pui-icon name="stop" size="xs" /><span class="sr-only">{{ label('Practices.Chat_stop') }}</span>
                 </button>
             } @else {
                 <button
@@ -96,6 +116,7 @@ export class PuiChatStopDirective {
 })
 export class PuiChatPromptInputComponent {
     readonly chat = input.required<PuiChatController>();
+    readonly disabled = input(false);
     readonly placeholder = input('Practices.Chat_prompt');
     readonly draft = model('');
     protected readonly label = injectLabel();

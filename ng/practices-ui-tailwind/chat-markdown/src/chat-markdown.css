@@ -8,9 +8,14 @@
     .pui-chat-markdown > * + * {
         margin-block-start: var(--space-stack-gap);
     }
+    .pui-chat-markdown :is(p, li) {
+        font-size: inherit;
+        line-height: inherit;
+    }
     .pui-chat-markdown :is(h1, h2, h3, h4, h5, h6) {
         font-weight: 600;
-        font-size: var(--text-size-base);
+        font-size: inherit;
+        line-height: 1.35;
     }
     .pui-chat-markdown a[href] {
         color: var(--primary);

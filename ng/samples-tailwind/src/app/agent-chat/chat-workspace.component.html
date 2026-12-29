@@ -19,68 +19,24 @@
         (keydown.escape)="onEscape($event, workspace.displayMode())"
     >
         @if (!layout.compactPage()) {
-            @let canPin = layout.canDock() && workspace.canPin();
-            <header>
-                @if (layout.page()) {
-                    <h1 id="chat-title"><pui-icon name="agent-chat" size="s" />Agent chat</h1>
-                    <button type="button" class="placement" (click)="layout.show('flyout')">
-                        <pui-icon name="chat-float" size="s" />Float over page
+            <pui-chat-header
+                [(side)]="flyoutSide"
+                [placements]="placements()"
+                (place)="layout.show($event)"
+                (expand)="layout.maximize()"
+                (minimize)="minimize()"
+            >
+                @if (layout.maximized()) {
+                    <button slot="leading" type="button" class="back" (click)="layout.restore()">
+                        <pui-icon name="arrow-left" size="xs" />Back to page
                     </button>
-                    @if (canPin) {
-                        <button type="button" class="placement" (click)="layout.show('sidebar')">
-                            <pui-icon name="chat-dock" size="s" />Pin to side
-                        </button>
-                    }
+                    <h1 id="chat-title">Chat</h1>
+                } @else if (layout.page()) {
+                    <h1 id="chat-title"><pui-icon name="agent-chat" size="s" />Agent chat</h1>
                 } @else {
-                    @if (layout.maximized()) {
-                        <button type="button" class="back" (click)="layout.restore()">
-                            <pui-icon name="arrow-left" size="s" />Back to page
-                        </button>
-                        <h1 id="chat-title">Chat</h1>
-                    } @else {
-                        <h2 id="chat-title"><pui-icon name="agent-chat" size="s" />Chat</h2>
-                    }
-                    @if (canPin) {
-                        @let pinned = layout.pinned();
-                        <button
-                            type="button"
-                            class="placement"
-                            [title]="pinned ? 'Float chat over the page' : 'Keep chat beside the page'"
-                            (click)="layout.show(pinned ? 'flyout' : 'sidebar')"
-                        >
-                            <pui-icon [name]="pinned ? 'chat-float' : 'chat-dock'" size="xs" />
-                            {{ pinned ? 'Float chat' : 'Pin to side' }}
-                        </button>
-                    }
-                    @if (workspace.displayMode() === 'flyout') {
-                        @let moveLeft = flyoutSide() === 'end';
-                        <button
-                            type="button"
-                            [attr.aria-label]="moveLeft ? 'Move chat left' : 'Move chat right'"
-                            [title]="moveLeft ? 'Move chat left' : 'Move chat right'"
-                            (click)="flyoutSide.set(moveLeft ? 'start' : 'end')"
-                        >
-                            <pui-icon [name]="moveLeft ? 'arrow-left' : 'arrow-right'" size="xs" />
-                            @if (!canPin) {
-                                {{ moveLeft ? 'Move left' : 'Move right' }}
-                            }
-                        </button>
-                    }
-                    @if (!layout.maximized()) {
-                        <button type="button" (click)="layout.maximize()" aria-label="Full page" title="Full page">
-                            <pui-icon name="expand" size="xs" />
-                        </button>
-                        <button
-                            type="button"
-                            aria-label="Minimize agent chat"
-                            title="Minimize chat"
-                            (click)="minimize()"
-                        >
-                            <pui-icon name="minus" size="s" />
-                        </button>
-                    }
+                    <h2 id="chat-title"><pui-icon name="agent-chat" size="s" />Chat</h2>
                 }
-            </header>
+            </pui-chat-header>
         }
         @defer (when layout.visible()) {
             <app-agent-chat />

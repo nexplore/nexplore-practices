@@ -1,6 +1,17 @@
 import { Provider } from '@angular/core';
 import { provideIcons, PuiBuiltInIconName } from '@nexplore/practices-ui-tailwind';
 
+export const KTBE_ICON_COPY =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg>';
+export const KTBE_ICON_RETRY =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 5v5h5M21 19v-5h-5M3.5 10a9 9 0 0 1 16-3m1 7a9 9 0 0 1-16 3"/></svg>';
+export const KTBE_ICON_PANEL_DOCK =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14 4v16"/></svg>';
+export const KTBE_ICON_PANEL_FLOAT =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 19H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2"/><rect x="9" y="10" width="13" height="11" rx="2"/></svg>';
+export const KTBE_ICON_STOP =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/></svg>';
+
 /**
  * Optional KTBE icon pack for `@nexplore/practices-ui-tailwind`.
  *
@@ -150,6 +161,11 @@ export const KTBE_ICONS: Readonly<Record<PuiBuiltInIconName, string>> = {
     logout: KTBE_ICON_LOGOUT,
     'external-link': KTBE_ICON_EXTERNAL_LINK,
     expand: KTBE_ICON_EXPAND,
+    copy: KTBE_ICON_COPY,
+    retry: KTBE_ICON_RETRY,
+    'panel-dock': KTBE_ICON_PANEL_DOCK,
+    'panel-float': KTBE_ICON_PANEL_FLOAT,
+    stop: KTBE_ICON_STOP,
     'resize-handle': KTBE_ICON_RESIZE_HANDLE,
     spinner: KTBE_ICON_SPINNER,
     info: KTBE_ICON_INFO,

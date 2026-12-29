@@ -36,10 +36,21 @@ const tags: Partial<Record<md.Token, keyof HTMLElementTagNameMap>> = {
     [md.EQUATION_BLOCK]: 'pre',
 };
 
+const literalTokens = new Set<number>([
+    md.CODE_INLINE,
+    md.CODE_BLOCK,
+    md.CODE_FENCE,
+    md.EQUATION_INLINE,
+    md.EQUATION_BLOCK,
+    md.RAW_URL,
+    md.IMAGE,
+]);
+
 /** One instance per text part. Append deltas without replacing settled DOM or an existing text selection. */
 export class PuiChatMarkdownRenderer {
     private readonly parser: md.Parser;
     private complete = false;
+    private trailingUnderscores = '';
 
     constructor(root: HTMLElement) {
         const doc = root.ownerDocument;
@@ -98,10 +109,27 @@ export class PuiChatMarkdownRenderer {
 
     write(chunk: string) {
         if (this.complete) throw new Error('This Markdown part has already ended');
-        md.parser_write(this.parser, chunk);
+        // The streaming parser otherwise starts emphasis in the middle of identifiers.
+        // Only escape separators between word characters, even across a chunk boundary.
+        const text = this.trailingUnderscores + chunk;
+        this.trailingUnderscores = '';
+        let start = 0;
+        for (const match of text.matchAll(/_+/gu)) {
+            const after = match.index + match[0].length;
+            if (after < text.length && !/^[\p{L}\p{N}]/u.test(text.slice(after))) continue;
+            md.parser_write(this.parser, text.slice(start, match.index));
+            start = match.index;
+            if (!/^[\p{L}\p{N}]$/u.test(this.parser.pending) || literalTokens.has(this.parser.token)) continue;
+            if (after === text.length) this.trailingUnderscores = match[0];
+            else md.parser_write(this.parser, '\\_'.repeat(match[0].length));
+            start = after;
+        }
+        md.parser_write(this.parser, text.slice(start));
     }
     end() {
-        if (!this.complete) md.parser_end(this.parser);
+        if (this.complete) return;
+        if (this.trailingUnderscores) md.parser_write(this.parser, this.trailingUnderscores);
+        md.parser_end(this.parser);
         this.complete = true;
     }
 }

@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { expect, it } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { chatPaneSizes, PuiChatLayout, PuiChatLayoutDirective, PuiChatWorkspaceComponent } from './workspace';
+import { PuiChatHeaderComponent } from './header';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
@@ -22,6 +23,55 @@ class Workspace {
     readonly width = signal(30);
     readonly count = signal(0);
 }
+
+it('keeps the focused placement control and delegates expanding, minimizing and side changes', async () => {
+    @Component({
+        changeDetection: ChangeDetectionStrategy.OnPush,
+        imports: [PuiChatHeaderComponent, PuiChatWorkspaceComponent],
+        template: `<pui-chat-workspace [mode]="mode()">
+            <aside slot="chat">
+                <pui-chat-header
+                    [(side)]="side"
+                    (place)="mode.set($event)"
+                    (minimize)="mode.set('minimized')"
+                    (expand)="mode.set('page')"
+                >
+                    <strong>Inventory</strong>
+                </pui-chat-header>
+            </aside>
+        </pui-chat-workspace>`,
+    })
+    class Header {
+        readonly mode = signal<PuiChatLayout>('flyout');
+        readonly side = signal<'start' | 'end'>('end');
+    }
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const button = (name: string) => el.querySelector<HTMLButtonElement>('button[aria-label="' + name + '"]');
+    const pin = button('Pin to side');
+    if (!pin) throw new Error('Missing placement control');
+    pin.focus();
+    pin.click();
+    await fixture.whenStable();
+    expect(button('Float chat')).toBe(pin);
+    expect(document.activeElement).toBe(pin);
+    expect(button('Move chat left')).toBeNull();
+    pin.click();
+    await fixture.whenStable();
+    button('Move chat left')?.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.side()).toBe('start');
+    expect(button('Move chat right')).not.toBeNull();
+    button('Full page')?.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.mode()).toBe('page');
+    expect(button('Full page')).toBeNull();
+    fixture.componentInstance.mode.set('sidebar');
+    await fixture.whenStable();
+    button('Minimize chat')?.click();
+    expect(fixture.componentInstance.mode()).toBe('minimized');
+});
 
 it('keeps both interactive regions mounted when the chat floats, pins, expands and minimizes', async () => {
     const fixture = TestBed.createComponent(Workspace);

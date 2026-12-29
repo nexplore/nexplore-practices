@@ -2,6 +2,7 @@ import {
     afterNextRender,
     ChangeDetectionStrategy,
     Component,
+    computed,
     DestroyRef,
     forwardRef,
     inject,
@@ -9,7 +10,7 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { form, FormField } from '@angular/forms/signals';
+import { disabled, form, FormField } from '@angular/forms/signals';
 import { PuiScriptedChatModel } from '@nexplore/practices-ui-tailwind/chat-testing';
 import { Meta, StoryObj } from '@storybook/angular';
 import { PuiActionRegistry } from '../actions/registry';
@@ -19,6 +20,9 @@ import { PuiIconComponent } from '../icons/icon.component';
 import { PuiPaneGroupComponent, PuiPaneHandleComponent, PuiPaneComponent } from '../panes/panes';
 import { PuiSheetComponent } from '../sheet/sheet';
 import { PuiChatController } from './controller';
+import { PuiChatHeaderComponent } from './header';
+import { PuiChatCopyDirective, PuiChatMessageActionsComponent } from './message-actions';
+import { PuiChatModelPickerComponent } from './model-picker';
 import { PuiChatMessage } from './contracts';
 import {
     PUI_CHAT_TOOL_SUMMARY,
@@ -58,9 +62,17 @@ const answer = () =>
     });
 export const MessageParts: StoryObj = {
     render: () => ({
-        moduleMetadata: { imports: [PuiChatMessageComponent] },
+        moduleMetadata: { imports: [PuiChatMessageComponent, PuiButtonDirective, PuiChatCopyDirective] },
         props: { chat: answer(), message: reference },
-        template: '<pui-chat-message [chat]="chat" [message]="message" />',
+        template: `<pui-chat-message [chat]="chat" [message]="message">
+            <div slot="footer" class="flex items-center gap-action-gap">
+                <button puiButton size="small" [puiChatCopy]="message" #copy="puiChatCopy">Copy answer</button>
+                <span role="status">
+                    @if (copy.state() === 'copied') { Answer copied }
+                    @if (copy.state() === 'failed') { Select the answer and copy it manually. }
+                </span>
+            </div>
+        </pui-chat-message>`,
     }),
 };
 export const ToolWithSources: StoryObj = {
@@ -168,6 +180,71 @@ export const ExpandableToolView: StoryObj = {
     }),
 };
 
+@Component({
+    selector: 'pui-chat-actions-example',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        PuiChatViewportComponent,
+        PuiChatMessageComponent,
+        PuiChatMessageActionsComponent,
+        PuiChatStatusComponent,
+        PuiChatPromptInputComponent,
+        PuiChatModelPickerComponent,
+        FormField,
+    ],
+    template: `
+        <div class="gap-stack-gap mx-auto flex h-[min(38rem,80dvh)] max-w-xl flex-col">
+            <pui-chat-viewport class="flex-1">
+                @for (message of chat.messages(); track message.id) {
+                    <pui-chat-message [chat]="chat" [message]="message">
+                        @if (message.modelId) {
+                            <span slot="author">{{ message.modelId === 'short' ? 'Brief' : 'Detailed' }}</span>
+                        }
+                        <pui-chat-message-actions slot="footer" [chat]="chat" [message]="message" />
+                    </pui-chat-message>
+                } @empty {
+                    <p>Send a message to compare the response styles.</p>
+                }
+            </pui-chat-viewport>
+            <pui-chat-status [chat]="chat" />
+            <pui-chat-prompt-input [chat]="chat" placeholder="Ask about stock">
+                <pui-chat-model-picker
+                    slot="toolbar"
+                    [formField]="picker"
+                    [options]="choices"
+                    [actions]="chat.messages().length ? [{ id: 'reset', label: 'Reset example' }] : []"
+                    (action)="chat.clearHistory()"
+                />
+            </pui-chat-prompt-input>
+        </div>
+    `,
+})
+class MessageActionsExample {
+    private readonly short = new PuiScriptedChatModel(() => [{ type: 'text', text: '12 pens.' }], 'short');
+    private readonly detailed = new PuiScriptedChatModel(
+        () => [{ type: 'text', text: 'There are 12 pens in stock. Five notebooks are also available.' }],
+        'detailed'
+    );
+    readonly choices = [
+        { id: 'short', label: 'Brief', description: 'A short stock count' },
+        { id: 'detailed', label: 'Detailed', description: 'Includes related products' },
+    ];
+    readonly choice = signal('short');
+    readonly chat = new PuiChatController({
+        model: computed(() => (this.choice() === 'short' ? this.short : this.detailed)),
+    });
+    readonly picker = form(this.choice, (field) => disabled(field, () => this.chat.busy()));
+
+    constructor() {
+        void this.chat.send('How many pens are available?');
+        inject(DestroyRef).onDestroy(() => this.chat.stop());
+    }
+}
+
+export const MessageActionsAndModels: StoryObj = {
+    render: () => ({ moduleMetadata: { imports: [MessageActionsExample] }, template: '<pui-chat-actions-example />' }),
+};
+
 export const CustomComposer: StoryObj = {
     render: () => ({
         moduleMetadata: {
@@ -227,8 +304,18 @@ export const CustomComposer: StoryObj = {
 })
 class ReviewExample {
     readonly suggestions: readonly PuiChatSuggestion[] = [
-        { label: 'Review two products', description: 'Choose which drafts to publish', icon: 'file' },
-        { label: 'Check stock', description: 'See a reply with sources', icon: 'search' },
+        {
+            label: 'Review two products',
+            prompt: { text: 'Review two products', allowedTools: ['publish'] },
+            description: 'Choose which drafts to publish',
+            icon: 'file',
+        },
+        {
+            label: 'Check stock',
+            prompt: { text: 'Check stock', allowedTools: [] },
+            description: 'See a reply with sources',
+            icon: 'search',
+        },
     ];
     private readonly registry = inject(PuiActionRegistry);
     readonly chat = new PuiChatController({
@@ -295,6 +382,8 @@ export const MinimizeAndResume: StoryObj = {
         PuiButtonDirective,
         PuiIconComponent,
         PuiChatWorkspaceComponent,
+        PuiChatHeaderComponent,
+        PuiChatMessageActionsComponent,
         PuiChatMessageComponent,
         PuiChatPromptInputComponent,
         PuiChatViewportComponent,
@@ -335,66 +424,26 @@ export const MinimizeAndResume: StoryObj = {
                 aria-label="Stock chat"
                 id="workspace-chat"
             >
-                <div class="gap-stack-gap p-action-gap flex h-full min-h-0 flex-col">
-                    <header class="border-border flex flex-wrap items-center gap-1 border-b pb-2">
-                        <strong class="me-auto">Stock chat</strong>
-                        @if (!fullPage && workspace.canPin()) {
-                            <button
-                                type="button"
-                                puiButton
-                                size="small"
-                                class="bg-muted border-0 px-3 shadow-none"
-                                (click)="placement.set(placement() === 'sidebar' ? 'flyout' : 'sidebar')"
-                            >
-                                {{ placement() === 'sidebar' ? 'Float chat' : 'Pin to side' }}
+                <div class="gap-stack-gap flex h-full min-h-0 flex-col">
+                    <pui-chat-header
+                        [(side)]="side"
+                        [placements]="fullPage ? [] : ['flyout', 'sidebar']"
+                        (place)="placement.set($event)"
+                        (expand)="view.set('page')"
+                        (minimize)="view.set('minimized'); noteBox.focus()"
+                    >
+                        @if (fullPage) {
+                            <button slot="leading" type="button" (click)="view.set(undefined)">
+                                <pui-icon name="arrow-left" size="xs" />Back to order
                             </button>
                         }
-                        @if (workspace.displayMode() === 'flyout') {
-                            @let moveLeft = side() === 'end';
-                            <button
-                                type="button"
-                                puiButton
-                                size="small-round"
-                                class="hidden border-0 shadow-none sm:inline-flex"
-                                [attr.aria-label]="moveLeft ? 'Move chat left' : 'Move chat right'"
-                                [title]="moveLeft ? 'Move chat left' : 'Move chat right'"
-                                (click)="side.set(moveLeft ? 'start' : 'end')"
-                            >
-                                <pui-icon [name]="moveLeft ? 'arrow-left' : 'arrow-right'" size="s" />
-                            </button>
-                        }
-                        <button
-                            type="button"
-                            puiButton
-                            [size]="fullPage ? 'small' : 'small-round'"
-                            class="border-0 shadow-none"
-                            [attr.aria-label]="fullPage ? 'Back to order' : 'Full page'"
-                            [title]="fullPage ? 'Back to order' : 'Full page'"
-                            (click)="view.set(fullPage ? undefined : 'page')"
-                        >
-                            @if (fullPage) {
-                                <pui-icon name="arrow-left" size="s" />Back to order
-                            } @else {
-                                <pui-icon name="expand" size="s" />
-                            }
-                        </button>
-                        @if (!fullPage) {
-                            <button
-                                type="button"
-                                puiButton
-                                size="small-round"
-                                class="border-0 shadow-none"
-                                aria-label="Minimize chat"
-                                title="Minimize chat"
-                                (click)="view.set('minimized'); noteBox.focus()"
-                            >
-                                <pui-icon name="minus" size="s" />
-                            </button>
-                        }
-                    </header>
+                        <strong>Stock chat</strong>
+                    </pui-chat-header>
                     <pui-chat-viewport class="flex-1">
                         @for (message of chat.messages(); track message.id) {
-                            <pui-chat-message [chat]="chat" [message]="message" />
+                            <pui-chat-message [chat]="chat" [message]="message">
+                                <pui-chat-message-actions slot="footer" [chat]="chat" [message]="message" />
+                            </pui-chat-message>
                         } @empty {
                             @if (fullPage) {
                                 <p>Return to the order to continue editing your note.</p>
@@ -407,7 +456,7 @@ export const MinimizeAndResume: StoryObj = {
                             }
                         }
                     </pui-chat-viewport>
-                    <pui-chat-prompt-input [chat]="chat" placeholder="How many pens are left?" />
+                    <pui-chat-prompt-input class="p-stack-gap" [chat]="chat" placeholder="How many pens are left?" />
                 </div>
             </section>
         </pui-chat-workspace>

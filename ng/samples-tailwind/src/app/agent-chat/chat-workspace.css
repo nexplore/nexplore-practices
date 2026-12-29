@@ -21,69 +21,24 @@
     .conversation[hidden] {
         display: none;
     }
-    header,
-    header :is(h1, h2, button) {
-        display: flex;
-        align-items: center;
-        gap: var(--space-stack-gap);
-    }
-    header {
-        flex: none;
-        flex-wrap: wrap;
-        padding-block: var(--space-stack-gap);
-    }
-    h1,
-    h2 {
-        margin: 0;
-        margin-inline-end: auto;
-        font-size: var(--text-size-h2);
-        font-weight: 600;
-        letter-spacing: -0.025em;
-    }
-    header :is(h1, h2) pui-icon {
-        color: var(--primary);
-    }
-    header button {
-        min-block-size: max(2.375rem, var(--size-touch-min));
-        min-inline-size: max(2.375rem, var(--size-touch-min));
-        justify-content: center;
-        color: var(--muted-foreground);
-        font-size: var(--text-size-sm);
-        font-weight: 550;
-        cursor: pointer;
-        border-radius: var(--radius-size-surface-md);
-    }
-    header:has(.back) {
-        display: grid;
-        grid-template-columns: minmax(max-content, 1fr) auto 1fr;
-        column-gap: var(--space-action-gap);
-        padding-block: var(--space-action-gap);
-    }
     .back {
-        justify-self: start;
-        padding-inline: var(--space-stack-gap);
         white-space: nowrap;
     }
-    .back ~ .placement {
-        justify-self: end;
-    }
-    .placement {
-        padding-inline: 0.75rem;
-        background: var(--muted);
-        color: var(--surface-foreground);
-    }
-    header .placement:hover {
-        background: var(--accent);
-        color: var(--accent-foreground);
-    }
-    header button:hover {
-        color: var(--surface-foreground);
-        background: var(--muted);
+    @media (width < 48rem) {
+        pui-chat-header:has(.back) {
+            display: grid;
+            grid-template-columns: minmax(max-content, 1fr) auto 1fr;
+            gap: var(--spacing);
+        }
+        pui-chat-header .back {
+            justify-self: start;
+            padding-inline: var(--spacing);
+        }
     }
     .conversation:focus {
         outline: none;
     }
-    .conversation:focus-visible :is(h1, h2) {
+    .conversation:focus-visible h2 {
         text-decoration: underline var(--ring) 2px;
         text-underline-offset: 0.25em;
     }
@@ -107,33 +62,15 @@
         display: block;
         padding-block: var(--space-section-gap);
     }
-    :host(:not([data-chat='page'])) header {
-        gap: var(--spacing);
-        padding-inline: var(--space-action-gap) var(--space-stack-gap);
-        border-block-end: 1px solid var(--border);
-    }
-    h2 {
-        font-size: var(--text-size-lg);
-    }
     @media (width < 40rem), (height < 32rem) {
         :host([data-chat='page']) .conversation {
             inline-size: 100%;
             background: var(--surface);
             padding-block-end: env(safe-area-inset-bottom);
         }
-        header:has(.back) {
-            padding-block: var(--space-stack-gap);
+        pui-chat-header[data-layout='page'] {
+            padding-inline: var(--space-stack-gap);
             border-block-end: 1px solid var(--border);
-        }
-        header .back {
-            min-block-size: max(2.75rem, var(--size-touch-min));
-            padding-inline: var(--space-stack-gap) 0;
-        }
-    }
-    @media (height < 32rem) {
-        header,
-        header:has(.back) {
-            padding-block: 0;
         }
     }
 }

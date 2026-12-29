@@ -23,6 +23,24 @@ it('preserves committed nodes across chunks and replaces a changed branch', asyn
     expect(fixture.nativeElement.textContent).toBe('New reply');
 });
 
+it('keeps identifiers readable without changing emphasis, literal code or link destinations', () => {
+    const source =
+        'Run inventory_publish on état__2. _Review_ the **result**.\n\n' +
+        '`item_id` [Link](https://example.org/item_id)\n\n```ts\nconst item_id = 1;\n```\n\n_Last_';
+    for (const chunks of [[source], Array.from(source)]) {
+        const root = document.createElement('div');
+        const renderer = new PuiChatMarkdownRenderer(root);
+        for (const chunk of chunks) renderer.write(chunk);
+        renderer.end();
+        expect(root.querySelector('p')?.textContent).toBe('Run inventory_publish on état__2. Review the result.');
+        expect(Array.from(root.querySelectorAll('em'), (node) => node.textContent)).toEqual(['Review', 'Last']);
+        expect(root.querySelector('strong')?.textContent).toBe('result');
+        expect(root.querySelector('p code')?.textContent).toBe('item_id');
+        expect(root.querySelector('pre code')?.textContent).toContain('const item_id = 1;');
+        expect(root.querySelector('a')?.getAttribute('href')).toBe('https://example.org/item_id');
+    }
+});
+
 it('never creates executable nodes or loads images, including split tokens', () => {
     const host = document.createElement('div');
     const renderer = new PuiChatMarkdownRenderer(host);

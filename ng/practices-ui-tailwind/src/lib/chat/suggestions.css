@@ -30,13 +30,31 @@
     }
     .pui-chat-suggestions[data-layout='cards'] {
         container-type: inline-size;
-        gap: var(--space-control-padding-x);
+        gap: var(--space-stack-gap);
     }
     .pui-chat-suggestions[data-layout='cards'] > button {
         flex: 1 1 100%;
-        padding: var(--space-action-gap);
+        gap: calc(3 * var(--spacing));
+        padding: calc(3 * var(--spacing));
+        border-color: transparent;
         border-radius: var(--radius-size-surface-md);
-        box-shadow: var(--elevation-control);
+    }
+    .pui-chat-suggestions[data-layout='cards'] > button > .pui-icon:first-child {
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+        padding: var(--space-stack-gap);
+        border-radius: var(--radius-size-surface-md);
+        background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+    }
+    @container (width < 38rem) {
+        .pui-chat-suggestions[data-layout='cards'] > button {
+            padding-block: var(--space-stack-gap);
+        }
+    }
+    @container (height < 28rem) {
+        .pui-chat-suggestions[data-layout='cards'] > button small {
+            display: none;
+        }
     }
     .pui-chat-suggestions > button small {
         display: block;
@@ -56,6 +74,9 @@
             grid-template-columns: minmax(0, 1fr) auto;
             gap: var(--space-action-gap);
             align-content: start;
+            border-color: var(--border);
+            padding: var(--space-action-gap);
+            border-radius: var(--radius-size-surface-lg);
         }
         .pui-chat-suggestions[data-layout='cards'] > button span {
             grid-column: 1 / -1;
@@ -68,7 +89,7 @@
         max-inline-size: 24rem;
         margin-inline: auto;
     }
-    @container (height < 12rem) {
+    @container (height < 19rem) {
         .pui-chat-suggestions[data-layout='cards'] {
             gap: var(--space-stack-gap);
         }
@@ -78,7 +99,7 @@
             justify-content: center;
             padding: var(--spacing) var(--space-stack-gap);
         }
-        .pui-chat-suggestions[data-layout='cards'] > button :is(small, .pui-icon:last-child) {
+        .pui-chat-suggestions[data-layout='cards'] > button :is(small, .pui-icon) {
             display: none;
         }
     }

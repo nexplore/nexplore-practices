@@ -1,0 +1,81 @@
+@layer components {
+    .pui-chat-header {
+        container: chat-header / inline-size;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        flex: none;
+        gap: calc(0.5 * var(--spacing));
+        padding: var(--space-stack-gap) calc(3 * var(--spacing)) var(--space-stack-gap) var(--space-action-gap);
+        border-block-end: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+    }
+    .pui-chat-header > :is(h1, h2, h3, strong) {
+        display: flex;
+        align-items: center;
+        gap: var(--space-stack-gap);
+        min-inline-size: 0;
+        margin: 0;
+        margin-inline-end: auto;
+        color: var(--surface-foreground);
+        font-size: var(--text-size-base);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+    }
+    .pui-chat-header > :is(h1, h2, h3, strong) > .pui-icon {
+        color: var(--primary);
+    }
+    .pui-chat-header > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: calc(1.5 * var(--spacing));
+        min-block-size: max(2.25rem, var(--size-touch-min));
+        min-inline-size: max(2.25rem, var(--size-touch-min));
+        padding-inline: var(--space-stack-gap);
+        border-radius: var(--radius-size-surface-md);
+        cursor: pointer;
+        font-size: var(--text-size-sm);
+        font-weight: 500;
+        color: var(--muted-foreground);
+    }
+    .pui-chat-header > button:has(> span) {
+        color: var(--surface-foreground);
+        background: color-mix(in srgb, var(--muted) 65%, var(--surface));
+        padding-inline: calc(2.5 * var(--spacing));
+    }
+    .pui-chat-header > button:is(:hover, :focus-visible) {
+        color: var(--surface-foreground);
+        background: var(--muted);
+    }
+    .pui-chat-header > button[slot='leading'] {
+        margin-inline-end: var(--space-stack-gap);
+        min-block-size: max(2.75rem, var(--size-touch-min));
+    }
+    .pui-chat-header[data-layout='page'] {
+        padding-inline: 0;
+        border: 0;
+    }
+    .pui-chat-header[data-layout='page'] > h1 {
+        font-size: var(--text-size-lg);
+    }
+    @container chat-header (width < 19rem) {
+        .pui-chat-header > button:has(> span) {
+            background: transparent;
+            padding-inline: var(--space-stack-gap);
+        }
+        .pui-chat-header > button > span {
+            @apply sr-only;
+        }
+    }
+    @media (width < 32rem) {
+        .pui-chat-header > .pui-chat-move {
+            display: none;
+        }
+    }
+    @media (height < 32rem) {
+        .pui-chat-header {
+            padding-block: 0;
+        }
+    }
+}

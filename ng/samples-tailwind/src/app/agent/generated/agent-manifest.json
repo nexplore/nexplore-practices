@@ -4,7 +4,7 @@
         {
             "name": "inventory_list",
             "title": "List inventory",
-            "description": "List stock and publication status for products matching a name. An empty query lists all products.",
+            "description": "Look up the number of units in stock for a product or list inventory. Returns quantities and publication status.",
             "group": "Inventory",
             "shortcut": "g i",
             "annotations": {

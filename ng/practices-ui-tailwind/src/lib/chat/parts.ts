@@ -10,6 +10,7 @@ import {
     inject,
     InjectionToken,
     input,
+    linkedSignal,
     output,
     Signal,
     TemplateRef,
@@ -24,11 +25,13 @@ import type {
     PuiChatDecision,
     PuiChatMessage,
     PuiChatPart,
+    PuiChatPrompt,
     PuiChatSource,
     PuiChatToolPart,
 } from './contracts';
 import type { PuiChatController } from './controller';
 import { dataText } from './transcript';
+import { PuiChatViewportComponent } from './viewport';
 
 /** Resolve absolute, credential-free web links only. */
 export function puiChatLink(value: string): string | undefined {
@@ -105,7 +108,7 @@ export class PuiChatSourcesComponent {
 /** Labels can be localized independently of the prompt sent to the model. */
 export interface PuiChatSuggestion {
     readonly label: string;
-    readonly prompt?: string;
+    readonly prompt?: PuiChatPrompt;
     readonly description?: string;
     readonly icon?: PuiIconName;
 }
@@ -146,7 +149,7 @@ export interface PuiChatSuggestion {
 })
 export class PuiChatSuggestionsComponent {
     readonly suggestions = input.required<readonly (string | PuiChatSuggestion)[]>();
-    readonly choose = output<string>();
+    readonly choose = output<PuiChatPrompt>();
     protected readonly label = injectLabel();
     protected readonly items = computed(() =>
         this.suggestions().map((s): PuiChatSuggestion => (typeof s === 'string' ? { label: s } : s))
@@ -232,24 +235,45 @@ export class PuiChatApprovalComponent {
         '[attr.aria-label]': 'label(summary()?.title ?? part().name)',
         '[attr.data-state]': 'part().state',
         '[attr.data-view]': 'part().result?.view ? "" : null',
+        '[attr.data-collapsed]': 'collapsed() ? "" : null',
     },
     imports: [PuiChatApprovalComponent, PuiIconComponent],
     template: `
         @if (approval(); as request) {
             <pui-chat-approval [request]="request" (decision)="respond($event)" />
         } @else {
-            <details>
-                <summary>
-                    <pui-icon [name]="icon()" size="xs" />
-                    @if (summary(); as display) {
-                        <strong>{{ label(display.title) }}</strong>
-                    } @else {
-                        <code dir="ltr">{{ part().name }}</code>
-                    }
-                    <span>{{ label(stateLabel()) }}</span>
+            @let interactive = toolView()?.canExpand() || collapsed() || disclosure() !== undefined;
+            @if (interactive) {
+                @let toggle = label(collapsed() ? 'Practices.Chat_showView' : 'Practices.Chat_hideView');
+                <button
+                    class="pui-chat-view-toggle"
+                    type="button"
+                    [attr.aria-expanded]="!collapsed()"
+                    [title]="toggle"
+                    (click)="disclosure.set(!collapsed())"
+                >
                     <pui-icon name="chevron-down" size="xs" />
+                    <strong>{{ label(summary()?.title ?? part().name) }}</strong>
+                    <span class="sr-only">{{ toggle }}</span>
+                </button>
+            }
+            <details [attr.data-info]="interactive ? '' : null">
+                <summary [title]="label('Practices.Chat_requestDetails')">
+                    @if (interactive) {
+                        <pui-icon name="info" size="xs" />
+                        <span class="sr-only">{{ label('Practices.Chat_requestDetails') }}</span>
+                    } @else {
+                        <pui-icon [name]="icon()" size="xs" />
+                        @if (summary(); as display) {
+                            <strong>{{ label(display.title) }}</strong>
+                        } @else {
+                            <code dir="ltr">{{ part().name }}</code>
+                        }
+                        <span>{{ label(stateLabel()) }}</span>
+                        <pui-icon name="chevron-down" size="xs" />
+                    }
                 </summary>
-                @if (summary()) {
+                @if (summary() || interactive) {
                     <code dir="ltr">{{ part().name }}</code>
                 }
                 <strong>{{ label('Practices.Chat_input') }}</strong>
@@ -261,7 +285,7 @@ export class PuiChatApprovalComponent {
             </details>
         }
         <ng-content select="[slot=actions]">
-            @if (toolView()?.canExpand()) {
+            @if (!collapsed() && toolView()?.canExpand()) {
                 <button
                     type="button"
                     slot="actions"
@@ -277,13 +301,25 @@ export class PuiChatApprovalComponent {
         @if (part().state === 'error') {
             <p role="alert" dir="auto">{{ result() }}</p>
         }
-        <ng-content />
+        <div class="pui-chat-result" [hidden]="collapsed()"><ng-content /></div>
     `,
 })
 export class PuiChatToolCallComponent {
     readonly chat = input.required<PuiChatController>();
     readonly part = input.required<PuiChatToolPart>();
+    private readonly viewport = inject(PuiChatViewportComponent, { optional: true });
+    // A deliberate choice survives rotation. A new call uses the available space again.
+    protected readonly disclosure = linkedSignal({
+        source: () => this.part().callId,
+        computation: (): boolean | undefined => undefined,
+    });
     protected readonly toolView = contentChild(PUI_CHAT_TOOL_VIEW);
+    protected readonly collapsed = computed(
+        () =>
+            !!this.toolView() &&
+            this.part().state === 'complete' &&
+            (this.disclosure() ?? this.viewport?.compact() ?? false)
+    );
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     protected respond(decision: PuiChatDecision) {
@@ -341,44 +377,53 @@ export class PuiChatToolCallComponent {
         PuiIconComponent,
     ],
     template: `
-        <header><ng-content select="[slot=avatar]" />{{ author() }}<ng-content select="[slot=actions]" /></header>
-        @for (part of message().parts; track $index) {
-            @if (template(part.type); as custom) {
-                <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{ $implicit: part }" />
-            } @else {
-                @switch (part.type) {
-                    @case ('text') {
-                        <p dir="auto">{{ part.text }}</p>
-                    }
-                    @case ('reasoning') {
-                        <pui-chat-reasoning [text]="part.text" />
-                    }
-                    @case ('tool-call') {
-                        <pui-chat-tool-call [part]="part" [chat]="chat()" />
-                    }
-                    @case ('file') {
-                        <span class="pui-chat-file"
-                            ><pui-icon name="file" size="xs" />
-                            @if (link(part.url); as url) {
-                                <a [href]="url" rel="noopener noreferrer" target="_blank">{{ part.name }}</a>
-                            } @else {
-                                {{ part.name }}
-                            }
-                            <small>{{ part.mediaType }}</small></span
-                        >
-                    }
-                    @case ('data') {
-                        <details>
-                            <summary><pui-icon name="chevron-right" size="xs" />{{ part.name }}</summary>
-                            <pre>{{ data(part.data) }}</pre>
-                        </details>
+        <header>
+            <ng-content select="[slot=avatar]" />
+            <ng-content select="[slot=author]" />
+            <ng-content select="[slot=actions]" />
+        </header>
+        <div class="pui-chat-message-body">
+            @for (part of message().parts; track $index) {
+                @if (template(part.type); as custom) {
+                    <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{ $implicit: part }" />
+                } @else {
+                    @switch (part.type) {
+                        @case ('text') {
+                            <p dir="auto">{{ part.text }}</p>
+                        }
+                        @case ('reasoning') {
+                            <pui-chat-reasoning [text]="part.text" />
+                        }
+                        @case ('tool-call') {
+                            <pui-chat-tool-call [part]="part" [chat]="chat()" />
+                        }
+                        @case ('file') {
+                            <span class="pui-chat-file"
+                                ><pui-icon name="file" size="xs" />
+                                @if (link(part.url); as url) {
+                                    <a [href]="url" rel="noopener noreferrer" target="_blank">{{ part.name }}</a>
+                                } @else {
+                                    {{ part.name }}
+                                }
+                                <small>{{ part.mediaType }}</small></span
+                            >
+                        }
+                        @case ('data') {
+                            <details>
+                                <summary><pui-icon name="chevron-right" size="xs" />{{ part.name }}</summary>
+                                <pre>{{ data(part.data) }}</pre>
+                            </details>
+                        }
                     }
                 }
             }
-        }
-        @if (sources().length && !template('source')) {
-            <pui-chat-sources [sources]="sources()" />
-        }
+            @if (sources().length && !template('source')) {
+                <pui-chat-sources [sources]="sources()" />
+            }
+            @if (waiting()) {
+                <span class="pui-chat-waiting" aria-hidden="true"><i></i><i></i><i></i></span>
+            }
+        </div>
         <ng-content select="[slot=footer]" />
     `,
 })
@@ -388,6 +433,13 @@ export class PuiChatMessageComponent {
     private readonly templates = contentChildren(PuiChatPartDirective);
     private readonly label = injectLabel();
     protected readonly author = computed(() => this.label('Practices.Chat_' + this.message().role));
+    protected readonly waiting = computed(() => {
+        const message = this.message();
+        if (message.role !== 'assistant' || this.chat().status() !== 'streaming') return false;
+        if (message.parts.length && message.parts[message.parts.length - 1].type !== 'tool-call') return false;
+        const turns = this.chat().messages();
+        return turns[turns.length - 1]?.id === message.id;
+    });
     protected readonly sources = computed(() =>
         this.message().parts.filter((p): p is PuiChatSource => p.type === 'source')
     );

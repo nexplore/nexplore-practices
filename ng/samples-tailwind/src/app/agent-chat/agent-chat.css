@@ -1,138 +1,275 @@
 @layer components {
     :host {
-        container-type: inline-size;
-        --gutter: clamp(0.75rem, 3cqi, 1.75rem);
+        container: assistant / size;
+        --pui-chat-measure: 46rem;
+        --gutter: clamp(0.875rem, 3.75cqi, 2rem);
         display: flex;
         flex-direction: column;
         min-block-size: 0;
         background: var(--surface);
         color: var(--surface-foreground);
-        line-height: 1.45;
+        line-height: 1.5;
+        overflow: auto;
+        overscroll-behavior: contain;
     }
     :is(h2, p) {
         margin: 0;
     }
-    .toolbar,
-    .notice,
-    .actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-stack-gap);
-    }
-    .toolbar {
-        flex-wrap: nowrap;
+    .welcome,
+    .starters,
+    footer,
+    .context {
+        inline-size: min(var(--pui-chat-measure), 100% - 2 * var(--gutter));
+        margin-inline: auto;
         flex: none;
-        padding: var(--space-stack-gap) var(--gutter);
-        border-block-end: 1px solid var(--border);
+    }
+    .welcome {
+        text-align: center;
+        padding-block: clamp(1rem, 5cqh, 2.5rem) clamp(1rem, 3.5cqh, 2rem);
+        margin-block-start: auto;
+        text-wrap: balance;
+    }
+    .emblem {
+        display: grid;
+        place-items: center;
+        margin: 0 auto 1.125rem;
+        inline-size: 3.5rem;
+        block-size: 3.5rem;
+        padding: 0.75rem;
+        color: var(--primary);
+        background: linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--primary) 12%, var(--surface)),
+            color-mix(in srgb, var(--primary) 3%, var(--surface))
+        );
+        border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
+        border-radius: 35%;
+    }
+    .welcome h2,
+    .setup h2 {
+        font-size: clamp(1.375rem, 4cqi, 2rem);
+        line-height: 1.2;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+    }
+    .welcome p {
+        margin-block-start: 0.625rem;
         color: var(--muted-foreground);
-        font-size: var(--text-size-sm);
+        font-size: max(0.9375rem, var(--text-size-base));
+        line-height: 1.55;
     }
-    .model select {
-        field-sizing: content;
-        appearance: none;
-        font-size: var(--text-size-sm);
-        font-weight: 550;
-        min-height: max(2.25rem, var(--size-touch-min));
-        max-inline-size: 100%;
-        border-radius: var(--radius-size-surface-md);
-        cursor: pointer;
-        padding-inline: 0.75rem 2.125rem;
-        color: var(--surface-foreground);
-        background: var(--muted);
+    .starters {
+        margin-block-end: auto;
+        padding-block: 0.5rem clamp(1rem, 9cqh, 6rem);
     }
-    .model select:disabled {
-        cursor: default;
+    pui-chat-viewport {
+        flex: 1;
+        container: transcript / size;
+        --pui-chat-gutter: max(0.625rem, var(--gutter) - 0.5rem);
     }
-    .model select:enabled:hover {
-        background: var(--accent);
-        color: var(--accent-foreground);
-    }
-    .model pui-icon {
-        pointer-events: none;
+    /* Keep the live region for assistive technology. Progress also appears in the active message. */
+    pui-chat-viewport ~ footer pui-chat-status:is([data-status='streaming'], [data-status='running']) {
         position: absolute;
-        inset-inline-end: 0.625rem;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
-    .connection {
-        display: flex;
-        white-space: nowrap;
-        align-items: center;
-        gap: 0.45rem;
+    .prompt-text {
+        font-size: inherit;
+        line-height: inherit;
+        white-space: pre-wrap;
+    }
+    .reply-model,
+    .lookup-note {
+        color: var(--muted-foreground);
         font-size: var(--text-size-xs);
     }
-    .connection::before {
-        content: '';
-        display: block;
-        inline-size: 0.5rem;
-        block-size: 0.5rem;
-        border-radius: 50%;
-        background: currentColor;
+    .lookup-note {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-stack-gap);
+        margin-inline-start: var(--space-stack-gap);
     }
-    .connection[data-connected='true']::before {
-        color: var(--success);
-        outline: 3px solid color-mix(in srgb, currentColor 12%, transparent);
+    pui-mcp-app-frame {
+        /* Leave space for the question, result heading and both rows of actions. */
+        --pui-mcp-view-height: clamp(12rem, 100cqh - 7.5rem - 3 * max(2.25rem, var(--size-touch-min)), 32rem);
+    }
+    footer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-stack-gap);
+        padding-block: var(--space-stack-gap) max(var(--gutter), env(safe-area-inset-bottom));
+    }
+    .welcome + footer {
+        padding-block: 0.25rem 0.75rem;
     }
     .activity,
     .text-action,
     .commands {
-        cursor: pointer;
         display: inline-flex;
+        flex: none;
         align-items: center;
         justify-content: center;
-        gap: 0.375rem;
+        gap: var(--space-stack-gap);
         border-radius: var(--radius-size-surface-md);
         color: var(--muted-foreground);
-        padding-inline: 0.5rem;
+        font-size: var(--text-size-sm);
+        font-weight: 500;
+        padding-inline: var(--space-stack-gap);
         min-block-size: max(2.25rem, var(--size-touch-min));
         min-inline-size: max(2.25rem, var(--size-touch-min));
+        cursor: pointer;
     }
     .activity {
-        margin-inline-end: -0.5rem;
-    }
-    .text-action {
-        min-block-size: 2rem;
+        margin-inline-start: auto;
+        position: relative;
         font-size: var(--text-size-xs);
-        font-weight: 500;
+    }
+    .pui-split-menu > button {
+        cursor: pointer;
+        min-block-size: max(2.5rem, var(--size-touch-min));
+        padding-inline: 0.875rem;
+    }
+    .pui-split-menu > button > pui-icon {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+    }
+    .activity[data-connected='true']::after {
+        content: '';
+        display: block;
+        inline-size: 0.425rem;
+        block-size: 0.425rem;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 0 calc(0.5 * var(--spacing)) var(--input-background);
     }
     .commands {
-        font-size: var(--text-size-sm);
-        min-block-size: max(2.5rem, var(--size-touch-min));
+        border-radius: 50%;
+        color: var(--surface-foreground);
+        padding: 0;
     }
-    :is(.commands, .text-action, .activity):hover {
+    .commands span {
+        display: none;
+    }
+    @container assistant (width >= 40rem) and (height >= 24rem) {
+        .commands {
+            border-radius: var(--radius-size-surface-md);
+            padding-inline: var(--space-stack-gap);
+        }
+        .commands span {
+            display: inline;
+        }
+    }
+    .commands:disabled {
+        cursor: default;
+        opacity: 0.5;
+    }
+    :is(.commands, .text-action, .activity):enabled:is(:hover, :focus-visible, [aria-expanded='true']) {
         background: var(--muted);
         color: var(--surface-foreground);
     }
-    .commands[aria-expanded='true'] {
-        color: var(--accent-foreground);
-        background: var(--accent);
-    }
     .context {
-        flex: none;
-        max-block-size: min(32dvh, 18rem);
+        max-block-size: min(32cqh, 18rem);
         overflow: auto;
         display: grid;
         gap: var(--space-stack-gap);
-        margin: var(--space-stack-gap) var(--gutter) 0;
+        margin-block-start: var(--space-stack-gap);
         overflow-wrap: anywhere;
     }
-    .help,
     .notice {
         font-size: var(--text-size-sm);
         padding: 0.625rem 0.875rem;
         border-radius: var(--radius-size-surface-md);
         background: var(--muted);
     }
-    .context[data-setup] {
-        flex-shrink: 1;
-        margin: auto;
-        max-inline-size: min(30rem, 95%);
-        max-block-size: none;
+    .notice {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-stack-gap);
+    }
+    .notice .text-action {
+        margin-inline-start: auto;
+    }
+    .notice[data-origin] {
+        padding-block: 0.25rem;
+        font-size: var(--text-size-sm);
+    }
+    footer[data-setup] {
+        margin-block: auto;
+        max-inline-size: 30rem;
+    }
+    .setup {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-action-gap);
+        text-wrap: pretty;
+        font-size: max(var(--text-size-base), 1rem);
+        line-height: 1.55;
+    }
+    .setup .emblem {
+        margin-block-end: 0.375rem;
+    }
+    .setup:has(.emblem) {
+        text-align: center;
+    }
+    .setup h2:focus {
+        outline: none;
+    }
+    .setup small {
+        color: var(--muted-foreground);
+        font-size: var(--text-size-sm);
+    }
+    .setup [role='alert'] {
+        color: var(--destructive);
+    }
+    .setup-controls {
+        display: flex;
+        flex-wrap: wrap-reverse;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-stack-gap);
+        padding-block-start: var(--space-action-gap);
+        border-block-start: 1px solid var(--border);
+    }
+    .setup-controls > button {
+        min-block-size: max(2.5rem, var(--size-touch-min));
+        padding-inline: var(--space-action-gap);
+        border-radius: var(--radius-size-surface-md);
+    }
+    pui-chat-viewport ~ footer[data-setup] {
+        max-inline-size: var(--pui-chat-measure);
+        max-block-size: max(16rem, 65cqh);
+        overflow: auto;
+    }
+    pui-chat-viewport ~ footer .setup {
+        background: var(--surface-subtle);
+        border-radius: var(--radius-size-surface-lg);
+        border: 1px solid var(--border);
+        padding: var(--space-action-gap);
+        text-align: start;
+        font-size: var(--text-size-sm);
+        gap: var(--space-stack-gap);
+    }
+    pui-chat-viewport ~ footer .setup h2 {
+        font-size: var(--text-size-base);
+        letter-spacing: -0.01em;
+    }
+    .setup label {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        font-size: var(--text-size-sm);
+        font-variant-numeric: tabular-nums;
+        gap: var(--space-stack-gap);
     }
     .notice summary {
         cursor: pointer;
         font-weight: 550;
     }
-    .help a,
+    .setup a,
     .notice a {
         color: var(--primary);
         text-decoration: underline;
@@ -140,186 +277,82 @@
     }
     progress {
         display: block;
-        max-width: 100%;
+        inline-size: 100%;
+        accent-color: var(--primary);
     }
     .notice > q {
         white-space: pre-wrap;
         max-block-size: 8rem;
         overflow: auto;
     }
-    .welcome,
-    pui-chat-viewport {
-        flex: 1;
-        container: transcript / size;
-        --pui-chat-gutter: var(--gutter);
-    }
-    .welcome {
-        min-block-size: 0;
-        overflow: auto;
-        display: flex;
-        flex-direction: column;
-        padding-inline: var(--gutter);
-    }
-    pui-mcp-app-frame {
-        --pui-mcp-view-height: clamp(16.5rem, 100cqh - 9.25rem, 35rem);
-    }
-    .empty {
-        inline-size: min(100%, 43rem);
-        margin: auto;
-        text-align: center;
-        padding-block: var(--space-action-gap);
-        overflow-wrap: anywhere;
-    }
-    .emblem {
-        display: grid;
-        place-items: center;
-        background: color-mix(in srgb, var(--primary) 9%, var(--surface));
-        color: var(--primary);
-        margin: 0 auto var(--space-action-gap);
-        inline-size: 4rem;
-        block-size: 4rem;
-        padding: 0.875rem;
-        border-radius: var(--radius-size-surface-lg);
-    }
-    .empty h2 {
-        font-size: clamp(1.35rem, 3.6cqi, 2rem);
-        line-height: 1.25;
-        letter-spacing: -0.04em;
-        font-weight: 600;
-    }
-    .empty p {
-        color: var(--muted-foreground);
-        margin: var(--space-stack-gap) auto 0;
-        font-size: var(--text-size-base);
-        text-wrap: balance;
-    }
-    .empty pui-chat-suggestions {
-        margin-block-start: clamp(1.25rem, 6cqh, 2.25rem);
-    }
-    .prompt-text {
-        white-space: pre-wrap;
-    }
-    .actions:empty {
-        display: none;
-    }
-    .actions {
-        margin-inline-start: -0.5rem;
-        gap: 0.25rem;
-    }
-    .branches .text-action:disabled {
-        cursor: default;
-        opacity: 0.45;
-        background: transparent;
-    }
-    .actions form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-stack-gap);
-        justify-content: end;
-        inline-size: min(30rem, 100%);
-    }
-    .actions textarea {
-        inline-size: 100%;
-        padding: 0.5rem;
-        border: 1px solid var(--input);
-        background: var(--input-background);
-        border-radius: var(--field-radius);
-        font-size: max(1rem, var(--text-size-base));
-    }
-    footer {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        flex: none;
-        gap: var(--space-stack-gap);
-        padding: 0.625rem var(--gutter) var(--space-action-gap);
-    }
-    .hint {
-        display: flex;
-    }
     @media (width >= 40rem) and (height >= 32rem) {
         :host([data-layout='page']) {
             border-radius: var(--radius-size-surface-lg);
             border: 1px solid var(--border);
-            box-shadow: var(--elevation-panel);
         }
     }
-    @container (width < 40rem) {
-        .activity span,
-        .commands span,
-        .hint {
+    @container assistant (width < 33rem) or (height < 20rem) {
+        .activity span {
             display: none;
         }
-        .model select {
-            text-overflow: ellipsis;
-            padding-inline: 0.625rem 1.75rem;
-            font-size: var(--text-size-xs);
+        .activity[data-connected='true']::after {
+            position: absolute;
+            inset-inline-end: 0.375rem;
+            inset-block-start: 0.4375rem;
         }
+        .welcome p {
+            font-size: max(0.875rem, var(--text-size-sm));
+        }
+        .starters {
+            padding-inline: 0.25rem;
+        }
+    }
+    @container assistant (width < 23rem) {
+        .setup-controls > button {
+            flex: 1 0 100%;
+        }
+        .setup-controls pui-chat-model-picker {
+            margin-inline: auto;
+        }
+    }
+    @container assistant (height < 32rem) {
         .emblem {
-            inline-size: 3.5rem;
-            block-size: 3.5rem;
+            display: none;
         }
-        .empty {
-            max-inline-size: 23rem;
+        .welcome {
+            padding-block: 0.875rem;
         }
-        .empty p {
+        footer,
+        .starters {
+            padding-block: 0.375rem max(0.5rem, env(safe-area-inset-bottom));
+        }
+    }
+    @container assistant (height < 25rem) {
+        .setup {
+            gap: var(--space-stack-gap);
+        }
+        .setup h2 {
+            font-size: var(--text-size-base);
+        }
+        .setup-controls {
+            padding-block-start: var(--space-stack-gap);
+        }
+        .welcome:has(~ .starters pui-chat-suggestions) p {
+            display: none;
+        }
+        .context {
+            max-block-size: 24cqh;
+        }
+    }
+    @container assistant (height < 19rem) {
+        .setup {
             font-size: var(--text-size-sm);
         }
-        footer {
-            padding-block: var(--space-stack-gap) 0.75rem;
+        .welcome {
+            padding-block: 0.5rem;
         }
-    }
-    @container (width < 22rem) {
-        .subject {
-            display: none;
-        }
-        .connection > span {
-            text-transform: capitalize;
-        }
-    }
-    @media (height < 43rem) {
-        .toolbar {
-            padding-block: 0.25rem;
-        }
-        footer {
-            padding-block: 0.375rem max(0.375rem, env(safe-area-inset-bottom));
-        }
-        .hint {
-            display: none;
-        }
-    }
-    @media (height < 32rem) {
-        .context {
-            max-block-size: 23dvh;
-        }
-        .toolbar {
-            padding-block: 0;
-        }
-    }
-    @container transcript (height < 28rem) {
-        .emblem {
-            display: none;
-        }
-        .empty {
-            padding-block: 0.25rem;
-        }
-        .empty pui-chat-suggestions {
-            margin-block-start: var(--space-stack-gap);
-        }
-    }
-    @container transcript (height < 21rem) {
-        .empty pui-chat-suggestions {
-            --space-action-gap: var(--space-stack-gap);
-        }
-        .empty:has(pui-chat-suggestions) > p {
-            display: none;
-        }
-    }
-    @container transcript (height < 16rem) {
-        .empty:has(pui-chat-suggestions) > h2 {
-            display: none;
-        }
-        .empty pui-chat-suggestions {
-            margin-block-start: 0;
+        .welcome h2 {
+            font-size: var(--text-size-base);
         }
     }
 }

@@ -90,6 +90,18 @@ function nextNavigation(router: Router) {
     return firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
 }
 
+it('only preselects the local model for an explicit chat link', async () => {
+    const { layout, router } = setup();
+    await router.navigateByUrl('/orders?model=lfm');
+    expect(layout.initialModel()).toBe('scripted');
+    await router.navigateByUrl('/agent-chat?model=unknown');
+    expect(layout.initialModel()).toBe('scripted');
+    await router.navigateByUrl('/agent-chat?model=lfm&package=single');
+    expect(layout.initialModel()).toBe('lfm');
+    expect(layout.single()).toBe(true);
+    expect(layout.started()).toBe(false);
+});
+
 it('keeps unsaved work and the current scroll position when expanding and returning to a pinned chat', async () => {
     const { layout, router } = setup();
     const url = '/orders?filter=ink#stock';

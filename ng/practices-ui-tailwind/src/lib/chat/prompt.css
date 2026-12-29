@@ -2,20 +2,45 @@
     .pui-chat-prompt-input {
         display: block;
         min-inline-size: 0;
+        container: chat-composer / inline-size;
     }
     .pui-chat-composer {
         display: flex;
         align-items: end;
         gap: var(--space-stack-gap);
         background: var(--input-background);
-        border: 1px solid color-mix(in srgb, var(--input) 20%, var(--border));
+        border: 1px solid color-mix(in srgb, var(--input) 18%, var(--border));
         border-radius: var(--radius-size-surface-lg);
         padding: var(--space-stack-gap);
         box-shadow: var(--elevation-panel);
     }
-    .pui-chat-composer:focus-within {
-        outline: 2px solid var(--ring);
-        outline-offset: 2px;
+    .pui-chat-composer:has(> textarea:focus) {
+        border-color: var(--field-focus-color);
+        box-shadow:
+            0 0 0 calc(0.5 * var(--spacing)) color-mix(in srgb, var(--field-focus-color) 24%, transparent),
+            var(--elevation-panel);
+    }
+    .pui-chat-composer-tools {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing);
+        min-inline-size: 0;
+        /* Reserve at least one tool when wrapping after the full-width text area. */
+        flex: 1 1 max(2.5rem, var(--size-touch-min));
+    }
+    .pui-chat-composer-tools:empty {
+        display: none;
+    }
+    .pui-chat-composer:has(> .pui-chat-composer-tools:not(:empty)) {
+        flex-wrap: wrap;
+        align-items: center;
+        row-gap: var(--spacing);
+    }
+    .pui-chat-composer:has(> .pui-chat-composer-tools:not(:empty)) > textarea {
+        order: -1;
+        flex: 1 0 100%;
+        padding: var(--space-stack-gap) calc(2.5 * var(--spacing));
+        inline-size: 100%;
     }
     .pui-chat-composer > textarea {
         field-sizing: content;
@@ -30,7 +55,7 @@
         border: 0;
         outline: none;
         font: inherit;
-        font-size: max(var(--text-size-base), var(--text-size-touch-input));
+        font-size: max(var(--text-size-base), var(--text-size-touch-input), calc(4 * var(--spacing)));
         line-height: 1.45;
     }
     .pui-chat-composer > textarea::placeholder {
@@ -51,15 +76,45 @@
         background-image: none;
     }
     .pui-chat-prompt-input .pui-chat-composer > .pui-chat-stop {
-        inline-size: auto;
-        padding-inline: var(--space-action-gap);
-        border-radius: var(--radius-size-surface-lg);
-        font-size: var(--text-size-sm);
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--accent-foreground);
+        background: var(--surface-foreground);
+        border-color: transparent;
+        color: var(--surface);
+    }
+    @container chat-composer (width < 20rem) {
+        .pui-chat-composer:has(> .pui-chat-composer-tools:not(:empty)) {
+            column-gap: var(--spacing);
+            padding-inline: var(--spacing);
+        }
+        .pui-chat-composer-tools {
+            gap: 0;
+        }
+    }
+    /* Keep a full line for the conversation when a phone is turned sideways. */
+    @media (height < 28rem) {
+        @container chat-composer (width >= 32rem) {
+            .pui-chat-composer:has(> .pui-chat-composer-tools:not(:empty)) {
+                flex-wrap: nowrap;
+            }
+            .pui-chat-composer:has(> .pui-chat-composer-tools:not(:empty)) > textarea {
+                flex: 1;
+            }
+            .pui-chat-composer > .pui-chat-composer-tools {
+                flex: 0 1 auto;
+                max-inline-size: 48%;
+            }
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .pui-chat-composer {
+            transition:
+                box-shadow var(--duration-fast),
+                border-color var(--duration-fast);
+        }
     }
     @media (forced-colors: active) {
+        .pui-chat-composer:has(> textarea:focus) {
+            outline: 2px solid Highlight;
+        }
         .pui-chat-prompt-input .pui-chat-composer > .pui-button:disabled {
             color: GrayText;
             border-color: GrayText;

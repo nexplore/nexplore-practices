@@ -7,7 +7,7 @@ import {
     PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
 import { PuiMcpAppBridge, PuiToolPrefillDirective } from '@nexplore/practices-ui-tailwind/mcp-app';
-import { listInventory } from './inventory.tool';
+import { filterStock, listInventory, stockSummary } from './inventory.tool';
 
 @Component({
     selector: 'app-inventory-view',
@@ -26,8 +26,11 @@ import { listInventory } from './inventory.tool';
         <header>
             <div>
                 <h2 puiAgentOrigin="agent-mcp">Inventory</h2>
-                @if (rows(); as items) {
-                    <span role="status">{{ items.length }} {{ items.length === 1 ? 'product' : 'products' }}</span>
+                @if (summary(); as totals) {
+                    <span role="status">
+                        <span>{{ totals.products }} {{ totals.products === 1 ? 'product' : 'products' }}</span>
+                        · {{ totals.units }} {{ totals.units === 1 ? 'unit' : 'units' }}
+                    </span>
                 }
             </div>
             <div class="search">
@@ -82,7 +85,10 @@ export class InventoryView {
     protected readonly rows = computed(() => {
         const parsed = listInventory.output?.['~standard'].validate(this.bridge.toolResult()?.structuredContent);
         if (!parsed || parsed instanceof Promise || parsed.issues) return undefined;
-        const query = this.fields.query().value().trim().toLowerCase();
-        return parsed.value.items.filter((item) => item.name.toLowerCase().includes(query));
+        return filterStock(parsed.value.items, this.fields.query().value());
+    });
+    protected readonly summary = computed(() => {
+        const rows = this.rows();
+        return rows && stockSummary(rows);
     });
 }

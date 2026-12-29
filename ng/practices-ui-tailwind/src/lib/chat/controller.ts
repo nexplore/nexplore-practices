@@ -5,15 +5,17 @@ import type {
     PuiChatApproval,
     PuiChatDecision,
     PuiChatFile,
+    PuiChatModel,
     PuiChatOptions,
     PuiChatPart,
+    PuiChatPrompt,
     PuiChatStatus,
     PuiChatTool,
     PuiChatToolPart,
     PuiChatToolResult,
     PuiChatTurn,
 } from './contracts';
-import { ChatHistory } from './history';
+import { ChatHistory, ChatHistoryEntry } from './history';
 import { RegistryChatTool } from './registry-tool';
 import { addUsage, appendContent, assistantTurns, snapshotPuiToolInput } from './transcript';
 
@@ -68,25 +70,37 @@ export class PuiChatController {
         this.maxChars = positive(options.maxResultChars ?? 8192);
         this.context.set(options.context ?? '');
     }
-    async send(text: string, files: readonly PuiChatFile[] = []) {
+    async send(prompt: PuiChatPrompt, files: readonly PuiChatFile[] = []) {
+        const text = typeof prompt === 'string' ? prompt : prompt.text;
         if (this.run || (!text.trim() && !files.length)) return;
         if (files.length && !this.model().capabilities.files) throw new Error('Model does not support files');
         const parent = this.history.last()?.message.id;
-        await this.start(this.history.addUser([{ type: 'text', text }, ...files], parent));
+        const allowed = typeof prompt === 'string' ? undefined : new Set(prompt.allowedTools);
+        await this.start(this.history.addUser([{ type: 'text', text }, ...files], parent, allowed));
     }
     async edit(id: string, text: string) {
         const entry = this.history.path().find((e) => e.message.id === id);
         if (this.run || entry?.message.role !== 'user' || !text.trim()) return;
         const files = entry.message.parts.filter((p): p is PuiChatFile => p.type === 'file');
-        await this.start(this.history.addUser([{ type: 'text', text }, ...files], entry.parent));
+        await this.start(this.history.addUser([{ type: 'text', text }, ...files], entry.parent, entry.allowedTools));
     }
     async regenerate(id = this.history.last()?.message.id) {
-        const entry = this.history.path().find((e) => e.message.id === id);
-        if (this.run || entry?.message.role !== 'assistant' || !entry.parent) return;
-        await this.start(entry.parent);
+        const path = this.history.path();
+        const answer = path.find((entry) => entry.message.id === id);
+        if (this.run || answer?.message.role !== 'assistant') return;
+        const question = path.find((entry) => entry.message.id === answer.parent);
+        if (question) await this.start(question);
     }
     branches(id: string) {
         return this.history.branches(id);
+    }
+    /** Clear every branch between turns. A request or pending decision must first finish or be stopped. */
+    clearHistory(): boolean {
+        if (this.run) return false;
+        this.history.clear();
+        this.failure.set(undefined);
+        this.state.set('idle');
+        return true;
     }
     selectBranch(id: string) {
         if (this.run) return;
@@ -126,16 +140,17 @@ export class PuiChatController {
         this.run = undefined;
     }
 
-    private async start(parent: string) {
+    private async start(question: ChatHistoryEntry) {
         this.failure.set(undefined);
-        const id = this.history.addAssistant(parent);
+        const model = this.model();
+        const { id } = this.history.addAssistant(question.message.id, model.id).message;
         let finish!: () => void;
         const stopped = new Promise<void>((resolve) => (finish = resolve));
         const active: ConversationRun = { id, abort: new AbortController(), finish };
         this.run = active;
         try {
             // A slow adapter may take time to unwind. Its late events cannot mutate a stopped conversation.
-            await Promise.race([this.generate(active), stopped]);
+            await Promise.race([this.generate(active, model, question), stopped]);
             if (this.run === active) this.state.set('idle');
         } catch (error) {
             if (this.run === active) {
@@ -148,17 +163,24 @@ export class PuiChatController {
         }
     }
 
-    private async generate({ abort: { signal }, id }: ConversationRun) {
-        const model = this.model();
+    private async generate(
+        { abort: { signal }, id }: ConversationRun,
+        model: PuiChatModel,
+        question: ChatHistoryEntry
+    ) {
         const context = this.context();
-        const previous = this.history.path().flatMap((entry) => entry.turns);
+        const allowed = question.allowedTools;
+        // A self-contained action needs no examples or untrusted results from earlier tools.
+        // Keep the complete branch available for the next conversational follow-up.
+        const previous = allowed ? question.turns : this.history.path().flatMap((entry) => entry.turns);
         let parts: readonly PuiChatPart[] = [];
         let turns: PuiChatTurn[] = [];
         let usage = addUsage();
         for (let step = 0; step < this.maxSteps; step++) {
             signal.throwIfAborted();
             this.state.set('streaming');
-            const available = model.capabilities.tools ? this.tools() : [];
+            const candidates = model.capabilities.tools ? this.tools() : [];
+            const available = allowed ? candidates.filter((tool) => allowed.has(tool.name)) : candidates;
             const tools = available.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }));
             const stream = model.stream({ messages: [...previous, ...turns], context, tools, signal });
             const start = parts.length;

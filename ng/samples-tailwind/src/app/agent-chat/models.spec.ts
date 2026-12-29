@@ -5,7 +5,8 @@ import { ChromeApi, ChromeChatModel } from './chrome';
 import { LfmOutput, lfmPrompt } from './lfm-format';
 import { LfmChatModel, webGpuAvailable } from './lfm';
 import { LfmCommand, LfmReply } from './lfm-protocol';
-import { prompts, scriptedInventory } from './scripted';
+import { starters } from './inventory';
+import { scriptedInventory } from './scripted';
 
 const tools = ['inventory_list', 'inventory_publish', 'pin_product'].map((name) => ({
     name,
@@ -254,11 +255,17 @@ it('recognizes simple stock requests and only prepares publication on a direct r
 
 it('maps the three scripted examples to the available tools and never calls a missing server', async () => {
     const model = scriptedInventory();
-    for (const [index, text] of prompts.entries()) {
+    for (const [index, { prompt }] of starters.entries()) {
+        expect(prompt.allowedTools).toEqual([tools[index].name]);
         const events = await collect(
-            model.stream({ ...request(), messages: [{ role: 'user', parts: [{ type: 'text', text }] }] })
+            model.stream({
+                ...request(),
+                tools: [tools[index]],
+                messages: [{ role: 'user', parts: [{ type: 'text', text: prompt.text }] }],
+            })
         );
         expect(events[0]).toMatchObject({ type: 'tool-call', name: tools[index].name });
+        expect(events[0]).toMatchObject({ input: index === 2 ? { name: 'Notebook' } : { query: '' } });
     }
     expect(await collect(model.stream({ ...request(), tools: [] }))).toMatchObject([{ type: 'text' }]);
 });

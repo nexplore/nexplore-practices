@@ -6,9 +6,26 @@ import { providePracticesTailwind, PuiActionRegistry } from '@nexplore/practices
 import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { InventoryView } from './inventory-view';
 import { InventoryComparison, StockLookup } from './inventory-comparison';
-import { listInventory } from './inventory.tool';
+import { listInventory, matching } from './inventory.tool';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
+
+it('finds quantities by plural product names without broadening a publication request', async () => {
+    const ctx = { signal: new AbortController().signal, origin: 'agent-mcp' as const };
+    for (const [query, name] of [
+        [' PENCILS ', 'Pencil'],
+        ['notebooks', 'Notebook'],
+        ['brushes', 'Brush'],
+        ['storage boxes', 'Storage box'],
+        ['pens', 'Fountain pen'],
+    ]) {
+        const { items } = await listInventory.run({ query }, ctx);
+        expect(items.map((item) => item.name)).toEqual([name]);
+        expect(matching(query)).toEqual([]);
+    }
+    expect((await listInventory.run({ query: 'Clips' }, ctx)).items).toHaveLength(1);
+    expect((await listInventory.run({ query: 'Clipss' }, ctx)).items).toHaveLength(0);
+});
 
 it('keeps the filter attached to its Signal Form and shows one validation message in the embedded inventory', async () => {
     const inventory = await listInventory.run(
@@ -28,6 +45,7 @@ it('keeps the filter attached to its Signal Form and shows one validation messag
     expect(box.dataset['origin']).toBe('agent');
     expect(host.querySelector('tbody').textContent).toContain('Ink');
     expect(host.querySelector('[role=status]').textContent).toContain('1 product');
+    expect(host.querySelector('[role=status]').textContent).toContain('33 units');
     const filter = async (value: string) => {
         box.value = value;
         box.dispatchEvent(new Event('input', { bubbles: true }));
@@ -44,6 +62,17 @@ it('keeps the filter attached to its Signal Form and shows one validation messag
     expect(host.textContent.match(/Enter at most 40 characters\./g)).toHaveLength(1);
     await filter('');
     expect(host.querySelectorAll('tbody tr')).toHaveLength(24);
+    expect(host.querySelector('[role=status]').textContent).toContain('653 units');
+    await filter('Pencil');
+    expect(host.querySelector('[role=status]').textContent).toContain('2 products');
+    expect(host.querySelector('[role=status]').textContent).toContain('59 units');
+    await filter('pencils');
+    expect(host.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(host.querySelector('[role=status]').textContent).toContain('27 units');
+    await filter('Envelope');
+    expect(host.querySelector('[role=status]').textContent).toMatch(/\b1 unit\b/);
+    await filter('No matches');
+    expect(host.querySelector('[role=status]').textContent).toContain('0 units');
     toolResult.set({ structuredContent: {} });
     await fixture.whenStable();
     expect(host.querySelector('[role=alert]').textContent).toContain('invalid');

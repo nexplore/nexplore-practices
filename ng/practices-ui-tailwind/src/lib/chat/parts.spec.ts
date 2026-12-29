@@ -26,6 +26,34 @@ setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: t
 const createChat = () =>
     new PuiChatController({ model: new PuiScriptedChatModel(() => [{ type: 'text', text: 'Hello' }]) });
 
+it('shows a quiet waiting indicator only on the current reply and removes it on stop', async () => {
+    const chat = new PuiChatController({
+        model: new PuiScriptedChatModel(async function* ({ signal }, index) {
+            if (index === 0) {
+                yield { type: 'text', text: 'First answer' };
+                return;
+            }
+            if (!signal.aborted)
+                await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }));
+        }),
+    });
+    await chat.send('First');
+    const sending = chat.send('Second');
+    const fixture = TestBed.createComponent(PuiChatMessageComponent);
+    fixture.componentRef.setInput('chat', chat);
+    fixture.componentRef.setInput('message', chat.messages()[1]);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.pui-chat-waiting')).toBeNull();
+    fixture.componentRef.setInput('message', chat.messages()[3]);
+    await fixture.whenStable();
+    expect(el.querySelector('.pui-chat-waiting')?.getAttribute('aria-hidden')).toBe('true');
+    chat.stop();
+    await sending;
+    await fixture.whenStable();
+    expect(el.querySelector('.pui-chat-waiting')).toBeNull();
+});
+
 it('shows text as text, keeps reasoning collapsed, and limits links and file rendering', async () => {
     const fixture = TestBed.createComponent(PuiChatMessageComponent);
     fixture.componentRef.setInput('message', {
@@ -120,6 +148,7 @@ it('announces status without enabling live token announcements and stops followi
         Object.defineProperties(log, { scrollHeight: { get: () => contentHeight }, clientHeight: { value: 100 } });
         resize();
         expect(log.scrollTop).toBe(360);
+        expect(fixture.componentInstance.compact()).toBe(true);
         // An embedded view grew after our scroll write but before its scroll event.
         contentHeight = 620;
         log.dispatchEvent(new Event('scroll'));
@@ -143,6 +172,14 @@ it('announces status without enabling live token announcements and stops followi
         expect(log.scrollTop).toBe(620);
         expect(viewport.atBottom()).toBe(false);
         fixture.componentInstance.toBottom();
+        expect(log.scrollTop).toBe(900);
+        const actions = document.createElement('div');
+        log.firstElementChild?.append(actions);
+        contentHeight = 1100;
+        actions.setAttribute('data-editing', '');
+        await fixture.whenStable();
+        resize();
+        expect(viewport.atBottom()).toBe(false);
         expect(log.scrollTop).toBe(900);
         fixture.destroy();
         expect(disconnect).toHaveBeenCalled();
@@ -239,6 +276,7 @@ it('keeps the prompt separate from the suggestion label and description', async 
     fixture.componentRef.setInput('suggestions', [
         { label: 'Browse', description: 'Find stock', icon: 'search', prompt: 'List inventory' },
         'Try again',
+        { label: 'Stock only', prompt: { text: 'Check stock', allowedTools: ['read'] } },
     ]);
     const choose = jest.fn();
     fixture.componentInstance.choose.subscribe(choose);
@@ -249,7 +287,12 @@ it('keeps the prompt separate from the suggestion label and description', async 
     expect(buttons[0].type).toBe('button');
     buttons[0].click();
     buttons[1].click();
-    expect(choose.mock.calls).toEqual([['List inventory'], ['Try again']]);
+    buttons[2].click();
+    expect(choose.mock.calls).toEqual([
+        ['List inventory'],
+        ['Try again'],
+        [{ text: 'Check stock', allowedTools: ['read'] }],
+    ]);
 });
 
 it('offers trusted host copy while retaining the exact tool identity, arguments and human decision', async () => {
@@ -368,7 +411,79 @@ it('offers an independent expand button only when the projected view can open it
     expand.click();
     expect(view.expand).toHaveBeenCalledTimes(1);
     expect(el.querySelector('details').open).toBe(false);
+    const projection = el.querySelector('test-tool-view');
+    const disclosure = el.querySelector('button[aria-expanded]');
+    expect(disclosure.getAttribute('aria-expanded')).toBe('true');
+    disclosure.click();
+    await fixture.whenStable();
+    expect(disclosure.getAttribute('aria-expanded')).toBe('false');
+    expect(projection.closest('[hidden]')).not.toBeNull();
+    expect(el.querySelector('[aria-haspopup=dialog]')).toBeNull();
+    view.canExpand.set(false);
+    await fixture.whenStable();
+    disclosure.click();
+    view.canExpand.set(true);
+    await fixture.whenStable();
+    expect(el.querySelector('test-tool-view')).toBe(projection);
+    expect(projection.closest('[hidden]')).toBeNull();
     el.querySelector('summary').click();
     expect(el.querySelector('details').open).toBe(true);
     expect(view.expand).toHaveBeenCalledTimes(1);
+});
+
+it('fits embedded results to a short log until the reader chooses how to display them', async () => {
+    const compact = signal(true);
+    const expandable = signal(true);
+    @Component({
+        selector: 'test-tall-view',
+        changeDetection: ChangeDetectionStrategy.OnPush,
+        providers: [{ provide: PUI_CHAT_TOOL_VIEW, useValue: { canExpand: expandable, expand: jest.fn() } }],
+        template: 'Inventory',
+    })
+    class View {}
+    @Component({
+        changeDetection: ChangeDetectionStrategy.OnPush,
+        imports: [PuiChatToolCallComponent, View],
+        providers: [{ provide: PuiChatViewportComponent, useValue: { compact } }],
+        template: `<pui-chat-tool-call [part]="part()" [chat]="chat"><test-tall-view /></pui-chat-tool-call>`,
+    })
+    class ShortConversation {
+        readonly chat = createChat();
+        readonly part = signal({
+            type: 'tool-call' as const,
+            callId: 'one',
+            name: 'list',
+            input: {},
+            state: 'complete' as const,
+            result: { data: 'products', view: {} },
+        });
+    }
+    const fixture = TestBed.createComponent(ShortConversation);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const toggle = () => el.querySelector<HTMLButtonElement>('button[aria-expanded]');
+    const view = el.querySelector('test-tall-view');
+    expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
+    expect(view?.closest('[hidden]')).not.toBeNull();
+    compact.set(false);
+    await fixture.whenStable();
+    expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
+    compact.set(true);
+    expandable.set(false);
+    await fixture.whenStable();
+    const before = toggle();
+    before?.click();
+    await fixture.whenStable();
+    expect(toggle()).toBe(before);
+    expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
+    expandable.set(true);
+    compact.set(false);
+    await fixture.whenStable();
+    compact.set(true);
+    await fixture.whenStable();
+    expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelector('test-tall-view')).toBe(view);
+    fixture.componentInstance.part.update((part) => ({ ...part, callId: 'two' }));
+    await fixture.whenStable();
+    expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
 });

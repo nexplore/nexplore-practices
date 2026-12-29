@@ -8,6 +8,10 @@
     .pui-mcp-app-frame[data-expanded] {
         min-block-size: var(--pui-mcp-view-height, min(31rem, 50dvh));
     }
+    .pui-mcp-surface[data-inline='true'] > dialog {
+        /* The surrounding result owns the edge when the view is inline. */
+        border-radius: 0;
+    }
     .pui-mcp-surface[data-inline='false'] > dialog {
         --pui-mcp-view-height: clamp(10rem, var(--pui-visible-height, 100dvh) - 6rem, 45rem);
         --sheet-padding: var(--space-action-gap);

@@ -39,6 +39,11 @@ export const PUI_ICON_NAMES = [
     'logout',
     'external-link',
     'expand',
+    'copy',
+    'retry',
+    'panel-dock',
+    'panel-float',
+    'stop',
     'resize-handle',
 
     // Status & feedback

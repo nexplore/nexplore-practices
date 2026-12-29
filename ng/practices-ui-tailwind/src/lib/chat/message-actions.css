@@ -1,0 +1,117 @@
+@layer components {
+    .pui-chat-message-actions,
+    .pui-chat-message-actions > [role='group'] {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: calc(0.5 * var(--spacing));
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+        font-variant-numeric: tabular-nums;
+    }
+    .pui-chat-message-actions {
+        position: relative;
+        justify-self: start;
+        max-inline-size: 100%;
+    }
+    .pui-chat-message[data-role='user'] > .pui-chat-message-actions {
+        justify-self: end;
+        justify-content: end;
+    }
+    .pui-chat-message-actions:is(:empty, [hidden]) {
+        display: none;
+    }
+    .pui-chat-message-actions > button,
+    .pui-chat-message-actions > [role='group'] > button {
+        display: inline-grid;
+        place-items: center;
+        cursor: pointer;
+        min-block-size: max(var(--size-touch-min), 2rem);
+        min-inline-size: max(var(--size-touch-min), 2rem);
+        color: inherit;
+        border-radius: var(--radius-size-surface-sm);
+    }
+    .pui-chat-message-actions button:disabled {
+        cursor: default;
+        opacity: 0.45;
+    }
+    .pui-chat-message-actions button:enabled:not(.pui-button):is(:hover, :focus-visible) {
+        color: var(--surface-foreground);
+        background: var(--muted);
+    }
+    .pui-chat-message-actions [data-feedback] {
+        order: 1;
+    }
+    .pui-chat-message-actions [data-feedback='idle'],
+    .pui-chat-message[data-role='user'] .pui-chat-message-actions [data-feedback='copied'] {
+        @apply sr-only;
+    }
+    .pui-chat-message-actions [data-feedback='failed'] {
+        color: var(--destructive);
+        flex-basis: 100%;
+    }
+    .pui-chat-message-actions :is([data-state='copied'], [data-feedback='copied']) {
+        color: var(--success);
+    }
+    .pui-chat-message-actions[data-editing] {
+        inline-size: 100%;
+    }
+    .pui-chat-message-actions > form {
+        display: flex;
+        scroll-margin-block: var(--space-stack-gap)
+            calc(max(2.25rem, var(--size-touch-min)) + 2 * var(--space-stack-gap));
+        flex-wrap: wrap;
+        justify-content: end;
+        inline-size: 100%;
+        gap: var(--space-stack-gap);
+        padding: calc(3 * var(--spacing));
+        border-radius: var(--radius-size-surface-lg);
+        background: var(--surface);
+        border: 1px solid var(--input);
+        box-shadow: var(--elevation-control);
+    }
+    .pui-chat-message-actions > form > textarea {
+        inline-size: 100%;
+        min-block-size: 3lh;
+        field-sizing: content;
+        resize: vertical;
+        max-block-size: min(12rem, 25dvh);
+        padding: var(--spacing);
+        color: var(--surface-foreground);
+        font-size: max(var(--text-size-base), var(--text-size-touch-input));
+        line-height: 1.5;
+    }
+    .pui-chat-message-actions > form:has(textarea:focus-visible) {
+        border-color: var(--field-focus-color);
+        box-shadow: 0 0 0 calc(0.5 * var(--spacing)) color-mix(in srgb, var(--field-focus-color) 24%, transparent);
+    }
+    .pui-chat-message-actions > form > textarea:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+    .pui-chat-message-actions > form > .pui-button {
+        padding-inline: calc(3 * var(--spacing));
+        min-block-size: max(2.25rem, var(--size-touch-min));
+        border-radius: var(--radius-size-surface-lg);
+    }
+    @media (forced-colors: active) {
+        .pui-chat-message-actions > form:has(textarea:focus-visible) {
+            outline: 2px solid Highlight;
+        }
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .pui-chat-message:not(:hover, :focus-within)
+            > .pui-chat-message-actions:not(
+                [data-current],
+                [data-editing],
+                :has([role='group'], [role='note'], [data-feedback]:not([data-feedback='idle']))
+            ) {
+            opacity: 0;
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .pui-chat-message-actions {
+            transition: opacity var(--duration-fast);
+        }
+    }
+}

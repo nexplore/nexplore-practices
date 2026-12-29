@@ -40,6 +40,9 @@
         font-weight: 600;
         font-size: var(--text-size-sm);
     }
+    header [role='status'] {
+        font-variant-numeric: tabular-nums;
+    }
     header .search {
         position: relative;
         min-inline-size: 0;
@@ -139,6 +142,14 @@
         }
         th:first-child {
             inline-size: auto;
+        }
+    }
+    @container (width < 20rem) {
+        header {
+            padding-inline: 0.625rem;
+        }
+        header > div:first-child {
+            gap: 0.25rem;
         }
     }
     @media (pointer: coarse) {

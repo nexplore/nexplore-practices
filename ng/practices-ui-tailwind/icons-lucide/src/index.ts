@@ -12,6 +12,12 @@ const SVG_OPEN =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
 const SVG_CLOSE = '</svg>';
 
+export const LUCIDE_ICON_COPY = `${SVG_OPEN}<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>${SVG_CLOSE}`;
+export const LUCIDE_ICON_RETRY = `${SVG_OPEN}<path d="M3 5v5h5M21 19v-5h-5M3.5 10a9 9 0 0 1 16-3m1 7a9 9 0 0 1-16 3"/>${SVG_CLOSE}`;
+export const LUCIDE_ICON_PANEL_DOCK = `${SVG_OPEN}<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14 4v16"/>${SVG_CLOSE}`;
+export const LUCIDE_ICON_PANEL_FLOAT = `${SVG_OPEN}<path d="M6 19H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2"/><rect x="9" y="10" width="13" height="11" rx="2"/>${SVG_CLOSE}`;
+export const LUCIDE_ICON_STOP = `${SVG_OPEN}<rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/>${SVG_CLOSE}`;
+
 export const LUCIDE_ICON_CHEVRON_DOWN = `${SVG_OPEN}<path d="m6 9 6 6 6-6"/>${SVG_CLOSE}`;
 export const LUCIDE_ICON_CHEVRON_RIGHT = `${SVG_OPEN}<path d="m9 18 6-6-6-6"/>${SVG_CLOSE}`;
 export const LUCIDE_ICON_CHEVRON_LEFT = `${SVG_OPEN}<path d="m15 18-6-6 6-6"/>${SVG_CLOSE}`;
@@ -83,6 +89,11 @@ export const LUCIDE_ICONS: Readonly<Record<PuiBuiltInIconName, string>> = {
     logout: LUCIDE_ICON_LOGOUT,
     'external-link': LUCIDE_ICON_EXTERNAL_LINK,
     expand: LUCIDE_ICON_EXPAND,
+    copy: LUCIDE_ICON_COPY,
+    retry: LUCIDE_ICON_RETRY,
+    'panel-dock': LUCIDE_ICON_PANEL_DOCK,
+    'panel-float': LUCIDE_ICON_PANEL_FLOAT,
+    stop: LUCIDE_ICON_STOP,
     'resize-handle': LUCIDE_ICON_RESIZE_HANDLE,
     spinner: LUCIDE_ICON_SPINNER,
     info: LUCIDE_ICON_INFO,

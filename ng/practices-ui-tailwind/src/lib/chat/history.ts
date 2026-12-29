@@ -2,20 +2,21 @@ import { computed, signal } from '@angular/core';
 import type { PuiChatMessage, PuiChatPart, PuiChatTurn, PuiChatUsage } from './contracts';
 import { addUsage } from './transcript';
 
-interface Entry {
+export interface ChatHistoryEntry {
     readonly parent?: string;
     readonly message: PuiChatMessage;
     readonly turns: readonly PuiChatTurn[];
+    readonly allowedTools?: ReadonlySet<string>;
 }
 
 /** A branch keeps its own model transcript. Browsing it never replays a tool. */
 export class ChatHistory {
-    private readonly entries = signal<readonly Entry[]>([]);
+    private readonly entries = signal<readonly ChatHistoryEntry[]>([]);
     private readonly leaf = signal<string | undefined>(undefined);
     private serial = 0;
     readonly path = computed(() => {
         const map = new Map(this.entries().map((entry) => [entry.message.id, entry]));
-        const path: Entry[] = [];
+        const path: ChatHistoryEntry[] = [];
         for (let id = this.leaf(); id;) {
             const entry = map.get(id);
             if (!entry) break;
@@ -24,21 +25,37 @@ export class ChatHistory {
         }
         return path.reverse();
     });
-    readonly last = computed(() => this.path()[this.path().length - 1] as Entry | undefined);
+    readonly last = computed(() => this.path()[this.path().length - 1] as ChatHistoryEntry | undefined);
     readonly messages = computed(() => this.path().map((entry) => entry.message));
     readonly usage = computed(() => this.messages().reduce((sum, m) => addUsage(sum, m.usage), addUsage()));
 
-    addUser(parts: Extract<PuiChatTurn, { role: 'user' }>['parts'], parent: string | undefined) {
-        return this.append({ role: 'user', parts }, parent, [{ role: 'user', parts }]);
+    clear() {
+        // Never reuse message IDs. An old selection must not point at a new branch.
+        this.leaf.set(undefined);
+        this.entries.set([]);
     }
-    addAssistant(parent: string) {
-        return this.append({ role: 'assistant', parts: [] }, parent, []);
+
+    addUser(
+        parts: Extract<PuiChatTurn, { role: 'user' }>['parts'],
+        parent: string | undefined,
+        allowedTools?: ReadonlySet<string>
+    ) {
+        return this.append({ role: 'user', parts }, parent, [{ role: 'user', parts }], allowedTools);
     }
-    private append(message: Omit<PuiChatMessage, 'id'>, parent: string | undefined, turns: readonly PuiChatTurn[]) {
+    addAssistant(parent: string, modelId: string) {
+        return this.append({ role: 'assistant', modelId, parts: [] }, parent, []);
+    }
+    private append(
+        message: Omit<PuiChatMessage, 'id'>,
+        parent: string | undefined,
+        turns: readonly PuiChatTurn[],
+        allowedTools?: ReadonlySet<string>
+    ): ChatHistoryEntry {
         const id = String(++this.serial);
-        this.entries.update((entries) => [...entries, { message: { ...message, id }, parent, turns }]);
+        const entry = { message: { ...message, id }, parent, turns, allowedTools };
+        this.entries.update((entries) => [...entries, entry]);
         this.leaf.set(id);
-        return id;
+        return entry;
     }
     update(id: string, parts: readonly PuiChatPart[], usage: PuiChatUsage, turns: readonly PuiChatTurn[]) {
         this.entries.update((entries) =>

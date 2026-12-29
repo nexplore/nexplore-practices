@@ -1,0 +1,68 @@
+@layer components {
+    .pui-chat-model-picker {
+        display: block;
+        min-inline-size: 0;
+    }
+    .pui-chat-model-picker > button {
+        display: inline-flex;
+        gap: var(--spacing);
+        align-items: center;
+        cursor: pointer;
+        padding-inline: var(--space-stack-gap);
+        max-inline-size: 100%;
+        min-block-size: max(2.25rem, var(--size-touch-min));
+        font-size: var(--text-size-sm);
+        border-radius: var(--radius-size-surface-md);
+        font-weight: 500;
+        color: var(--muted-foreground);
+    }
+    .pui-chat-model-picker > button:disabled {
+        cursor: default;
+    }
+    @container chat-composer (width < 20rem) {
+        .pui-chat-model-picker > button {
+            padding-inline: var(--spacing);
+        }
+    }
+    .pui-chat-model-picker > button:enabled:is(:hover, :focus-visible, [aria-expanded='true']) {
+        color: var(--surface-foreground);
+        background: var(--muted);
+    }
+    .pui-chat-model-picker > button > span:not(.sr-only) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .pui-chat-model-menu.pui-split-menu {
+        inline-size: min(19rem, 92vw);
+        border-radius: var(--radius-size-surface-lg);
+        padding: var(--space-stack-gap);
+        gap: var(--spacing);
+    }
+    .pui-chat-model-menu.pui-split-menu > button {
+        cursor: pointer;
+        min-block-size: max(2.5rem, var(--size-touch-min));
+        border-radius: var(--radius-size-surface-md);
+        padding-block: var(--space-stack-gap);
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+    .pui-chat-model-menu > button[aria-checked='true'] {
+        background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+    }
+    .pui-chat-model-menu.pui-split-menu > button[aria-disabled='true'] {
+        cursor: default;
+        color: var(--muted-foreground);
+    }
+    .pui-chat-model-menu > button > .pui-icon {
+        margin-inline-start: auto;
+        color: var(--primary);
+    }
+    .pui-chat-model-menu small {
+        display: block;
+        font-size: var(--text-size-xs);
+        font-weight: 400;
+        margin-block-start: calc(0.5 * var(--spacing));
+        color: var(--muted-foreground);
+    }
+}

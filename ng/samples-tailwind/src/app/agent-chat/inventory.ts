@@ -1,10 +1,52 @@
 import { computed } from '@angular/core';
-import { isPuiChangeSet, PuiChatTool, PuiChatToolSource, PuiChatToolSummary } from '@nexplore/practices-ui-tailwind';
+import {
+    isPuiChangeSet,
+    PuiChatMessage,
+    PuiChatSuggestion,
+    PuiChatTool,
+    PuiChatToolSource,
+    PuiChatToolSummary,
+} from '@nexplore/practices-ui-tailwind';
 
 import { z } from 'zod';
-import { listInventory, matching, proposePublication } from '../agent/inventory.tool';
+import { InventoryRow, listInventory, matching, proposePublication, stockSummary } from '../agent/inventory.tool';
 
 export const pinInput = z.strictObject({ name: z.string().trim().min(1).max(40) });
+
+export const checkStock = {
+    label: 'Check stock',
+    prompt: { text: 'How many units are in stock across all products?', allowedTools: [listInventory.name] },
+    description: 'Browse all products',
+    icon: 'search',
+} as const satisfies PuiChatSuggestion;
+
+/** Starter cards, quick actions and inline checks share the same tool limits. */
+export const starters = [
+    checkStock,
+    {
+        label: 'Review drafts',
+        prompt: { text: 'Propose publishing products.', allowedTools: [proposePublication.name] },
+        description: 'Choose what to publish',
+        icon: 'file',
+    },
+    {
+        label: 'Pin Notebook',
+        prompt: { text: 'Pin Notebook here', allowedTools: ['pin_product'] },
+        description: 'Keep it in view',
+        icon: 'pin',
+    },
+] as const satisfies readonly PuiChatSuggestion[];
+
+/** A fluent answer can come from the model alone. Use the actual turn, never keywords in its text. */
+export function answeredWithoutLookup(message: PuiChatMessage | undefined) {
+    return (
+        message?.role === 'assistant' &&
+        message.modelId !== 'scripted' &&
+        message.parts.some((part) => part.type === 'text' && part.text.trim()) &&
+        !message.parts.some((part) => part.type === 'tool-call')
+    );
+}
+
 const commit = z.strictObject({
     input: proposePublication.input,
     ids: z.array(z.string()).min(1),
@@ -22,8 +64,10 @@ export function inventorySummary(name: string, input: unknown): PuiChatToolSumma
         };
     }
     if (name === listInventory.name) {
-        if (!listInventory.input.safeParse(input).success) return;
-        return { title: listInventory.title ?? listInventory.name, description: listInventory.description };
+        const filter = listInventory.input.safeParse(input);
+        if (!filter.success) return;
+        const query = filter.data.query.trim();
+        return { title: query ? 'Stock for “' + query + '”' : 'Stock check', description: listInventory.description };
     }
     if (name === proposePublication.name) {
         const filter = proposePublication.input.safeParse(input);
@@ -49,24 +93,45 @@ export function inventorySummary(name: string, input: unknown): PuiChatToolSumma
     };
 }
 
-/** The view receives all diffs. The model only needs the outcome of the proposal step. */
+/** A single match has just one quantity. A count of matching products is useful only for a list. */
+function stockResult(items: readonly InventoryRow[]) {
+    if (!items.length) return { products: [] };
+    if (items.length === 1) {
+        const { name, stock, status } = items[0];
+        return { product: name, unitsInStock: stock, publicationStatus: status };
+    }
+    const outOfStock = items.filter((item) => item.stock === 0).map((item) => item.name);
+    return {
+        products: items.map(({ name, stock, status }) => ({ name, unitsInStock: stock, status })),
+        stockSummary: stockSummary(items),
+        ...(outOfStock.length ? { outOfStock } : {}),
+    };
+}
+
+/** The view keeps the original response. Give the model explicit units and keep review details in the view. */
 export function inventoryTools(source: PuiChatToolSource): PuiChatToolSource {
     const tools = computed(() =>
         source.tools().map((tool): PuiChatTool => {
-            if (tool.name !== 'inventory_publish') return tool;
+            if (tool.name !== listInventory.name && tool.name !== proposePublication.name) return tool;
             return {
                 ...tool,
                 async execute(input, signal) {
                     const result = await tool.execute(input, signal);
                     if (result.isError) return result;
+                    if (tool.name === listInventory.name) {
+                        const parsed = await listInventory.output?.['~standard'].validate(result.data);
+                        if (!parsed || parsed.issues) return { isError: true, data: 'Invalid inventory response.' };
+                        return { view: result.view, data: stockResult(parsed.value.items) };
+                    }
                     if (!isPuiChangeSet(result.data))
                         return { isError: true, data: 'No publication proposal available.' };
                     return {
                         view: result.view,
-                        data:
-                            result.data.rows.length +
-                            (result.data.rows.length === 1 ? ' draft product' : ' draft products') +
-                            ' proposed for review. Nothing has been published or saved.',
+                        data: {
+                            draftProducts: result.data.rows.length,
+                            status: 'Proposed for review',
+                            published: false,
+                        },
                     };
                 },
             };

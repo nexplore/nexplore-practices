@@ -50,9 +50,13 @@ export interface PuiChatToolPart extends PuiChatCall {
 }
 export type PuiChatContent = PuiChatText | PuiChatReasoning | PuiChatSource | PuiChatFile | PuiChatData;
 export type PuiChatPart = PuiChatContent | PuiChatToolPart;
+/** Strings continue the conversation. An object starts a self-contained task with just its named tools. */
+export type PuiChatPrompt = string | { readonly text: string; readonly allowedTools: readonly string[] };
 export interface PuiChatMessage {
     readonly id: string;
     readonly role: 'user' | 'assistant';
+    /** The model that produced this reply, even after the user switches models. */
+    readonly modelId?: string;
     readonly parts: readonly PuiChatPart[];
     readonly usage?: PuiChatUsage;
 }

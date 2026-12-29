@@ -80,6 +80,12 @@ export class ChatLayout {
             this.router.lastSuccessfulNavigation()?.finalUrl?.queryParams?.package === 'single'
     );
 
+    /** Read once when the chat opens. Navigation must not change a live conversation's model. */
+    initialModel() {
+        const url = this.router.lastSuccessfulNavigation()?.finalUrl;
+        return isChat(url) && url?.queryParamMap.get('model') === 'lfm' ? 'lfm' : 'scripted';
+    }
+
     attach(chat: PuiChatController, destroy: DestroyRef) {
         this.session.set({ chat, single: this.single() });
         destroy.onDestroy(() => this.session.set(undefined));

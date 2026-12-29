@@ -1,94 +1,21 @@
-<header class="toolbar">
-    <label class="model relative me-auto inline-flex min-w-0 items-center">
-        <select aria-label="Model" [formField]="picker">
-            <option value="scripted">Scripted demo{{ choice() === 'scripted' ? '' : ' · Ready' }}</option>
-            <option value="chrome">Chrome AI{{ choice() === 'chrome' ? '' : ' · ' + chrome.availability() }}</option>
-            <option value="lfm">LFM2.5-350M{{ choice() === 'lfm' ? '' : ' · ' + lfmStatus() }}</option>
-        </select>
-
-        <pui-icon name="chevron-down" size="xs" />
-    </label>
-    @if (showTools()) {
-        <span class="connection" [attr.data-connected]="mcp.connected()" role="status">
-            <span
-                ><span class="subject">Inventory </span
-                >{{ mcp.connected() ? 'ready' : connecting() ? 'connecting…' : 'offline' }}</span
-            >
-        </span>
-    }
-    <button
-        type="button"
-        class="activity"
-        (click)="activityOpen.set(true)"
-        aria-label="Activity in this tab"
-        title="Activity in this tab"
-    >
-        <pui-icon name="chat-history" size="s" /><span>Activity</span>
-    </button>
-</header>
 <pui-sheet titleKey="Activity in this tab" side="auto" [(open)]="activityOpen">
     <pui-agent-activity />
 </pui-sheet>
-@if (choice() !== 'scripted' || (!connecting() && !mcp.connected()) || pin()) {
-    <div class="context" [attr.data-setup]="!available() && !chat.messages().length ? '' : null">
-        @if (choice() !== 'scripted') {
-            <div class="help gap-stack-gap grid justify-items-start">
-                @switch (choice()) {
-                    @case ('chrome') {
-                        @if (chrome.availability() === 'unavailable') {
-                            <p>Chrome AI isn’t available in this browser.</p>
-                        } @else if (chrome.availability() === 'checking') {
-                            <p>Checking for Chrome AI…</p>
-                        } @else {
-                            <p>
-                                {{
-                                    chrome.capabilities.tools
-                                        ? 'Chrome AI can use the actions in this chat.'
-                                        : 'Chat only. This browser needs native tool support to use inventory actions.'
-                                }}
-                            </p>
-                            @if (chrome.availability() !== 'available') {
-                                <p>Your browser will download the model when you send your first message.</p>
-                            }
-                        }
+@if (chromeHint() || (showTools() && !connecting() && !mcp.connected()) || pin()) {
+    <div class="context">
+        @if (chromeHint()) {
+            <div class="notice">
+                @if (chrome.availability() === 'unavailable') {
+                    <p>Chrome AI isn’t available in this browser. Choose another model.</p>
+                } @else if (chrome.availability() === 'checking') {
+                    <p>Checking for Chrome AI…</p>
+                } @else {
+                    @if (!chrome.capabilities.tools) {
+                        <p>Chat only. Inventory actions need native tool support in this browser.</p>
                     }
-                    @case ('lfm') {
-                        @if (webGpu() === false) {
-                            <p>This device can’t run this model. It needs WebGPU with shader-f16.</p>
-                        } @else if (webGpu() === undefined) {
-                            <p>Checking WebGPU…</p>
-                        } @else if (lfm.state() === 'loading') {
-                            <label
-                                >Preparing LFM2.5-350M
-                                <progress max="100" [attr.value]="lfm.progress() ?? null"></progress>
-                                {{ lfm.progress() === undefined ? '' : lfm.progress() + '%' }}
-                            </label>
-                            <button puiButton size="small" (click)="lfm.dispose()">Cancel download</button>
-                        } @else if (lfm.state() === 'ready') {
-                            <p>Running on this device. Inventory actions are supported.</p>
-                            <button puiButton size="small" [disabled]="chat.busy()" (click)="lfm.dispose()">
-                                Unload model
-                            </button>
-                        } @else {
-                            <p>Run this model in your browser with a 260 MB download from Liquid AI on Hugging Face.</p>
-                            <p>
-                                Check the
-                                <a [href]="licence" target="_blank" rel="noopener noreferrer">LFM Open License v1.0</a>
-                                before use. Commercial use has a US$10 million annual revenue threshold.
-                            </p>
-                            @if (lfm.state() === 'error') {
-                                <p role="alert">
-                                    Could not load or run the model. Check WebGPU, storage and the network.
-                                </p>
-                            }
-                            <button puiButton size="small" (click)="download()">Download model</button>
-                        }
+                    @if (chrome.availability() !== 'available') {
+                        <p>Your browser will download the model when you send your first message.</p>
                     }
-                }
-                @if (!available() && !chat.busy() && lfm.state() !== 'loading') {
-                    <button puiButton size="small" type="button" (click)="choice.set('scripted')">
-                        Use scripted demo
-                    </button>
                 }
             </div>
         }
@@ -122,18 +49,14 @@
     <pui-chat-viewport>
         @for (message of chat.messages(); track message.id) {
             <pui-chat-message [chat]="chat" [message]="message">
-                <ng-container slot="avatar">
-                    @if (message.role === 'assistant') {
-                        <pui-icon name="agent-chat" size="xs" />
-                    }
-                </ng-container>
+                @if (message.modelId && message.modelId !== choice()) {
+                    <span slot="author" class="reply-model">{{ modelLabels().get(message.modelId) }}</span>
+                }
                 <ng-template puiChatPart="text" let-part>
                     @if (message.role === 'assistant') {
                         <pui-chat-markdown [text]="part.text" [status]="$last ? chat.status() : 'idle'" />
                     } @else {
-                        @if (editing() !== message.id) {
-                            <p class="prompt-text" dir="auto">{{ part.text }}</p>
-                        }
+                        <p class="prompt-text" dir="auto">{{ part.text }}</p>
                     }
                 </ng-template>
                 <ng-template puiChatPart="tool-call" let-part>
@@ -143,91 +66,42 @@
                         }
                     </pui-chat-tool-call>
                 </ng-template>
-                <div slot="footer" class="actions">
-                    @if (!chat.busy() && available()) {
-                        @if (message.role === 'user') {
-                            @if (editing() === message.id) {
-                                <form (submit)="edit($event)">
-                                    <textarea
-                                        #editBox
-                                        aria-label="Edit message"
-                                        rows="2"
-                                        dir="auto"
-                                        [formField]="editor"
-                                        (keydown.escape)="cancelEdit($event)"
-                                    ></textarea>
-                                    <button puiButton type="button" size="small" (click)="cancelEdit()">Cancel</button>
-                                    <button
-                                        puiButton
-                                        variant="primary"
-                                        type="submit"
-                                        size="small"
-                                        [disabled]="!editText().trim()"
-                                    >
-                                        Send edit
-                                    </button>
-                                </form>
-                            } @else {
-                                <button class="text-action" (click)="beginEdit(message)">
-                                    <pui-icon name="edit" size="xs" /> Edit
-                                </button>
+                <ng-container slot="footer">
+                    @if (available()) {
+                        <pui-chat-message-actions [chat]="chat" [message]="message">
+                            @if ((!$last || chat.status() === 'idle') && noLookup(message)) {
+                                <span class="lookup-note">
+                                    <span role="note">Stock wasn’t checked</span>
+                                    @if ($last && showTools() && mcp.connected()) {
+                                        <button
+                                            type="button"
+                                            puiButton
+                                            size="small"
+                                            (click)="chat.send(checkStock.prompt)"
+                                        >
+                                            {{ checkStock.label }}
+                                        </button>
+                                    }
+                                </span>
                             }
-                        } @else if ($last) {
-                            <button class="text-action" (click)="chat.regenerate()">
-                                <pui-icon name="chat-retry" size="xs" /> Ask again
-                            </button>
-                        }
+                        </pui-chat-message-actions>
                     }
-                    @let variants = chat.branches(message.id);
-                    @if (variants.length > 1 && !chat.busy()) {
-                        @let index = variants.indexOf(message);
-                        <div
-                            role="group"
-                            aria-label="Message versions"
-                            class="branches text-xs text-muted-foreground flex items-center tabular-nums"
-                        >
-                            <button
-                                type="button"
-                                class="text-action"
-                                aria-label="Previous version"
-                                [disabled]="index === 0"
-                                (click)="select(variants[index - 1].id)"
-                            >
-                                <pui-icon name="chevron-left" size="xs" />
-                            </button>
-                            <span>Version {{ index + 1 }} of {{ variants.length }}</span>
-                            <button
-                                type="button"
-                                class="text-action"
-                                aria-label="Next version"
-                                [disabled]="index + 1 === variants.length"
-                                (click)="select(variants[index + 1].id)"
-                            >
-                                <pui-icon name="chevron-right" size="xs" />
-                            </button>
-                        </div>
-                    }
-                </div>
+                </ng-container>
             </pui-chat-message>
         }
     </pui-chat-viewport>
 } @else if (available()) {
     <div class="welcome">
-        <div class="empty">
-            <div class="emblem"><pui-icon name="inventory-package" size="fit" /></div>
-            <h2>Inventory assistant</h2>
-            @if (showTools() && mcp.connected()) {
-                <p>Explore 24 products. Changes stay in this demo.</p>
-            } @else if (!showTools()) {
-                <p>Ask a question to start a conversation.</p>
-            }
-            @if (showTools() && !connecting()) {
-                <pui-chat-suggestions [suggestions]="suggestions()" (choose)="chat.send($event)" />
-            }
-        </div>
+        <div class="emblem"><pui-icon name="inventory-package" size="fit" /></div>
+        <h2>{{ showTools() ? 'Inventory assistant' : 'How can I help?' }}</h2>
+        @if (showTools() && mcp.connected()) {
+            <p>Explore 24 sample products. Changes stay in this demo.</p>
+        } @else if (!showTools()) {
+            <p>Start a conversation on this device.</p>
+        }
     </div>
 }
-<footer>
+<footer [attr.data-setup]="!available() && choice() === 'lfm' ? '' : null">
     <pui-chat-status [chat]="chat" />
     @if (suggestion(); as offered) {
         <div puiAgentOrigin="agent-mcp" class="notice" role="status">
@@ -239,50 +113,123 @@
             <button puiButton size="small" (click)="suggestion.set('')">Dismiss</button>
         </div>
     }
-    @if (available() || chat.busy()) {
+    @if (!available() && choice() === 'lfm') {
+        <section class="setup" aria-labelledby="setup-heading">
+            @if (!chat.messages().length) {
+                <div class="emblem"><pui-icon name="inventory-package" size="fit" /></div>
+            }
+            <h2 #setupHeading tabindex="-1" id="setup-heading">Chat on this device</h2>
+            @if (webGpu() === false) {
+                <p>This device can’t run LFM2.5-350M. Choose a different model below.</p>
+                <small>This model needs WebGPU with shader-f16.</small>
+            } @else if (webGpu() === undefined) {
+                <p role="status">Checking whether this device can run LFM2.5-350M…</p>
+            } @else if (lfm.state() === 'loading') {
+                <label>
+                    <span>Preparing LFM2.5-350M</span>
+                    <span>{{ lfm.progress() === undefined ? '' : lfm.progress() + '%' }}</span>
+                    <progress max="100" [attr.value]="lfm.progress() ?? null"></progress>
+                </label>
+            } @else {
+                <p>
+                    LFM2.5-350M runs in your browser. The first download is about 260 MB from Liquid AI on Hugging Face.
+                </p>
+                <small>
+                    Check the
+                    <a [href]="licence" target="_blank" rel="noopener noreferrer">LFM Open License v1.0</a>
+                    before use. Commercial use has a US$10 million annual revenue threshold.
+                </small>
+                @if (lfm.state() === 'error') {
+                    <p role="alert">
+                        Couldn’t start the model. Check the connection and free space on this device, or choose another
+                        model.
+                    </p>
+                }
+            }
+            <div class="setup-controls">
+                <pui-chat-model-picker [formField]="picker" [options]="models()" />
+                @if (lfm.state() === 'loading') {
+                    <button puiButton type="button" (click)="lfm.dispose()">Cancel download</button>
+                } @else if (webGpu()) {
+                    <button puiButton variant="primary" type="button" (click)="download()">Download model</button>
+                }
+            </div>
+        </section>
+    } @else {
         <pui-chat-prompt-input
             [chat]="chat"
+            [disabled]="!available()"
             [draft]="draft()"
             (draftChange)="updateDraft($event)"
             [placeholder]="
-                choice() === 'scripted'
-                    ? mcp.connected()
-                        ? 'Try “Find Ink”'
-                        : 'Try “Pin Notebook”'
-                    : 'Write a message…'
+                !available()
+                    ? 'Choose a ready model to chat'
+                    : choice() === 'scripted'
+                      ? mcp.connected()
+                          ? 'Try “Find Ink”'
+                          : 'Try “Pin Notebook”'
+                      : showTools()
+                        ? 'Ask about inventory…'
+                        : 'Write a message…'
             "
         >
-            <ng-container slot="prefix">
-                @if (chat.messages().length && showTools() && !chat.busy()) {
+            <ng-container slot="toolbar">
+                @if (chat.messages().length) {
                     <button
                         type="button"
                         class="commands"
                         [cdkMenuTriggerFor]="examples"
+                        [disabled]="chat.busy()"
                         aria-label="Quick actions"
                         title="Quick actions"
                     >
-                        <pui-icon name="chat-commands" size="s" /><span>Actions</span>
+                        <pui-icon name="chat-commands" size="s" /><span>Quick actions</span>
                     </button>
                 }
+                <pui-chat-model-picker
+                    [formField]="picker"
+                    [options]="models()"
+                    [actions]="lfm.state() === 'ready' ? [{ id: 'unload', label: 'Unload LFM2.5-350M' }] : []"
+                    (action)="modelAction($event)"
+                />
+                <button
+                    type="button"
+                    class="activity"
+                    (click)="activityOpen.set(true)"
+                    aria-label="Activity in this tab"
+                    [title]="connection() ? connection() + ' · View activity' : 'View activity'"
+                    [attr.data-connected]="connection() ? mcp.connected() : null"
+                >
+                    <pui-icon name="chat-history" size="xs" />
+                    <span>{{ connection() || 'Activity' }}</span>
+                </button>
             </ng-container>
         </pui-chat-prompt-input>
-        <div class="hint gap-stack-gap px-stack-gap text-xs text-muted-foreground flex-wrap justify-between">
-            <span>{{
-                choice() === 'scripted' ? 'Demo replies · No download' : 'Check replies against the inventory.'
-            }}</span>
-            <span>Enter to send · Shift + Enter for a new line</span>
-        </div>
     }
+    <span class="sr-only" role="status">{{ connection() }}</span>
 </footer>
+@if (!chat.messages().length && available()) {
+    <div class="starters">
+        @if (showTools() && !connecting()) {
+            <pui-chat-suggestions [suggestions]="suggestions()" (choose)="chat.send($event)" />
+        }
+    </div>
+}
 <ng-template #examples>
     <div class="pui-split-menu" cdkMenu aria-label="Quick actions">
-        @for (item of suggestions(); track item.label) {
-            <button cdkMenuItem (cdkMenuItemTriggered)="chat.send(item.prompt ?? item.label)">
-                @if (item.icon; as icon) {
-                    <pui-icon [name]="icon" size="s" />
-                }
-                {{ item.label }}
-            </button>
+        @if (showTools()) {
+            @for (item of suggestions(); track item.label) {
+                <button type="button" cdkMenuItem (cdkMenuItemTriggered)="chat.send(item.prompt)">
+                    @if (item.icon; as icon) {
+                        <pui-icon [name]="icon" size="s" />
+                    }
+                    {{ item.label }}
+                </button>
+            }
+            <div role="separator"></div>
         }
+        <button type="button" cdkMenuItem (cdkMenuItemTriggered)="newChat()">
+            <pui-icon name="edit" size="xs" />New chat
+        </button>
     </div>
 </ng-template>

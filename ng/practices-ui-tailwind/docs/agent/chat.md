@@ -37,7 +37,9 @@ Call `createChat()` in an injection context, such as a component field initializ
 ```html
 <pui-chat-viewport>
     @for (message of chat.messages(); track message.id) {
-    <pui-chat-message [message]="message" [chat]="chat" />
+    <pui-chat-message [message]="message" [chat]="chat">
+        <pui-chat-message-actions slot="footer" [message]="message" [chat]="chat" />
+    </pui-chat-message>
     }
 </pui-chat-viewport>
 <pui-chat-status [chat]="chat" />
@@ -45,8 +47,11 @@ Call `createChat()` in an injection context, such as a component field initializ
 ```
 
 - Read `messages`, `status`, `busy`, `error`, `usage`, `pendingApprovals`, `tools` and `conflicts` as signals. Update the writable `context` between turns.
-- `send(text, files)` appends a turn. `stop()` aborts the active request, pending decision and tool. Already completed actions keep their effects.
+- `send(prompt, files)` appends a turn. A plain string continues the current branch with all available tools.
+- For a self-contained action, send a `PuiChatPrompt` object with `text` and `allowedTools`. The model receives the system context, this question and its own steps, with only the named tools. An empty list disables tools. Edits and retries keep these limits. Human confirmation still applies. The result stays in the conversation for later follow-ups.
+- `stop()` aborts the active request, pending decision and tool. Already completed actions keep their effects.
 - `edit(userId, text)` and `regenerate(assistantId)` start branches. `branches(id)` lists siblings. `selectBranch(id)` restores history without reissuing calls. A new generation can request tools again.
+- `clearHistory()` removes every branch, error and usage count. It returns `false` during a turn or an approval. Confirm with the person before clearing. The controller keeps the model, tools and context. Clear any application-specific state separately.
 - `respond({ id, approved })` answers only the pending decision with that ID. With a batch, the person first selects and applies rows in the review. A bare approval cannot skip that step.
 
 ## Keep a conversation across pages
@@ -77,6 +82,8 @@ Use a `signal<PuiChatLayout>` for `mode` and a numeric signal for the preferred 
 | `page`      | Places chat below the host header. Render just the navigation in the page slot and use a main landmark for chat.                                                     |
 | `minimized` | Hides the slot while the controller, draft and embedded views remain live.                                                                                           |
 
+Use `pui-chat-header` in the chat slot for the placement controls. Set `[placements]` to the layouts your app supports. Bind `[(side)]` to the same signal as the slot's `[attr.data-side]`. Handle `(place)`, `(expand)` and `(minimize)` in the shell so it can manage routing and focus. Project a heading and optional `leading` and `actions` slots. See the _Floating and Pinned_ story.
+
 The workspace exposes `canPin()` and `displayMode()`. When 45% of the available area is narrower than 22 rem, a requested sidebar floats temporarily. A wider container restores the preferred width without remounting the chat.
 
 The sample offers pinning from 64 rem and a flyout from 48 rem. Smaller screens open chat at full size. Only the pin, minimized state and preferred width go to browser storage. **Escape** in the sidebar returns focus to the page. In a flyout it minimizes chat. A nested editor or dialog handles Escape first.
@@ -89,18 +96,32 @@ Minimizing leaves approvals pending. If you navigate away during an embedded con
 
 ## Replace the presentation
 
-The main entry renders text with interpolation. `pui-chat-message` groups sources, collapses reasoning and displays files as links or labels. It accepts `avatar`, `actions` and `footer` slots. Use a typed `ng-template puiChatPart="text" let-part` or `puiChatPart="tool-call"` to replace one part. Keep `pui-chat-tool-call` around custom tool views for details, status, errors and `pui-chat-approval`. In-tab proposals reuse [batch review](./actions.md#review-and-apply).
+The main entry renders text with interpolation. `pui-chat-message` groups sources, collapses reasoning and displays files as links or labels. It accepts `avatar`, `author`, `actions` and `footer` slots. Use a typed `ng-template puiChatPart="text" let-part` or `puiChatPart="tool-call"` to replace one part. Keep `pui-chat-tool-call` around custom tool views for details, status, errors and `pui-chat-approval`. In-tab proposals reuse [batch review](./actions.md#review-and-apply).
 
 `pui-chat-reasoning`, `pui-chat-sources` and `pui-chat-suggestions` work independently. For a short reply use strings. For a starter card give `pui-chat-suggestions` a `PuiChatSuggestion` with a label, a description and an optional icon. The prompt can differ from the label.
 
 ```html
 <pui-chat-suggestions
-    [suggestions]="[{ label: 'Find ink', prompt: 'Find Ink', icon: 'search', description: 'Check stock' }]"
+    [suggestions]="[{ label: 'Find ink', prompt: { text: 'Find Ink', allowedTools: ['inventory_list'] }, icon: 'search', description: 'Check stock' }]"
     (choose)="chat.send($event)"
 />
 ```
 
-Offer a draft through `[(draft)]` on the prompt. For custom controls use `form[puiChatComposer]`, bind the textarea's `[formField]` to the directive's `field` and attach `[puiChatStop]` to a button. Enter submits, Shift+Enter makes a new line and Escape stops generation in the textarea.
+### Message actions and model choice
+
+Each assistant message records the `modelId` that generated it. Project a label into `slot="author"` when answers from different models share a conversation. Switching models or returning to an older version preserves the original attribution. The ID stays out of the model transcript.
+
+Project `pui-chat-message-actions` into the message footer as shown above. Edit a question with Enter to create a version or press Escape to cancel. **Ask again** generates another answer to the latest question. The version arrows restore a branch without calling tools. Copy includes only the text of the selected message. For a custom copy control, use `<button [puiChatCopy]="message" #copy="puiChatCopy">Copy</button>` and report `copy.state()` in a status region.
+
+Use the `toolbar` slot for a second row below the text area. The model picker binds a model ID to a Signal Form. Set `options` to a list of `PuiChoice` values with labels, availability descriptions and optional disabled states. The application owns the model instances and decides when switching is allowed. Use `[actions]` for optional commands such as unloading a model. These are also `PuiChoice` values. Their IDs arrive through `(action)` without changing the selected ID. Arrow keys and Home and End include the commands in menu order. See the _Message Actions and Models_ story.
+
+```html
+<pui-chat-prompt-input [chat]="chat" [(draft)]="draft" [disabled]="!available()">
+    <pui-chat-model-picker slot="toolbar" [formField]="picker" [options]="models()" />
+</pui-chat-prompt-input>
+```
+
+Disabling the composer keeps the draft intact and leaves the model picker available. Offer a draft through `[(draft)]` on the prompt. For custom controls use `form[puiChatComposer]`, bind the textarea's `[formField]` to the directive's `field` and attach `[puiChatStop]` to a button. Enter submits, Shift+Enter makes a new line and Escape stops generation in the textarea.
 
 The viewport uses `[puiChatViewport]` for the scrollable log. Scrolling up pauses following. Opening a disclosure keeps its summary in view. The latest-message button returns to the bottom and focuses the log. A custom action can call `toBottom()` and `focus()` separately. `pui-chat-prompt-input` accepts a `placeholder` label key, `prefix` and `actions` slots, and exposes `focus()` for returning from an editor. Keep `pui-chat-status` outside the log so assistive technology hears state transitions without announcing every token. The default parts use label keys, icon slots, theme tokens and reduced-motion styles.
 
@@ -108,7 +129,7 @@ The viewport uses `[puiChatViewport]` for the scrollable log. Scrolling up pause
 
 Provide `PUI_CHAT_TOOL_SUMMARY` with a function that maps a known tool name and its captured input to a `PuiChatToolSummary` with a title and description. Set its optional `approveLabel` to describe the immediate effect of one click. For example, use **Choose products** to prepare a review and **Publish selection** to apply it. Validate the input and identify the affected records using data the host trusts. Return `undefined` for unknown tools or arguments. The approval shows the tool identifier and keeps the full arguments open by default in that case. For a recognized request, **Request details** opens the exact tool name and arguments. Without a custom label the button reads **Allow once**.
 
-A result with a view is labelled **Interactive**. The disclosure opens the arguments and output. The separate **Expand tool view** button gives the view more space. A projected custom component can provide itself as `PUI_CHAT_TOOL_VIEW` and implement `PuiChatToolView` with a `canExpand` signal and an `expand()` method. Supply `slot="actions"` on `pui-chat-tool-call` to replace the default action. See the _Expandable Tool View_ and _Review Tool Arguments_ stories.
+Select the title of an expandable result to hide or show the view. It stays mounted so filters and selections survive. When the message log has less than 18 rem of height, a result with a view starts folded. An explicit choice survives resizing. The information button opens the arguments and output. The separate **Expand tool view** button gives the view more space. A projected custom component can provide itself as `PUI_CHAT_TOOL_VIEW` and implement `PuiChatToolView` with a `canExpand` signal and an `expand()` method. Supply `slot="actions"` on `pui-chat-tool-call` to replace the default action. See the _Expandable Tool View_ and _Review Tool Arguments_ stories.
 
 ## Models and tool sources
 
@@ -185,7 +206,7 @@ The host checks the proxy window and origin before accepting messages. The proxy
 
 ## Browser models in the sample
 
-The model picker and both browser adapters live in the sample. The library has no browser model runtime dependency.
+Open [the local model](http://localhost:3001/agent-chat?model=lfm) to preselect LFM2.5-350M on first open. The link never starts a download or changes the model during navigation. The model picker comes from the main entry. Both browser adapters live in the sample. The library has no browser model runtime dependency.
 
 - **Chrome AI** probes the [Prompt API](https://webmachinelearning.github.io/prompt-api/) and native tool support. A browser with text support alone offers plain chat. The browser may need to download its model.
 - **LFM2.5-350M** uses a lazy worker, Transformers.js and WebGPU with `shader-f16`. A deliberate download loads the q4f16 revision from Liquid AI. The [tokenizer template](https://huggingface.co/LiquidAI/LFM2.5-350M-ONNX/blob/d11593fd9eb408e322667926656598896c2d5ff9/chat_template.jinja) supplies tool definitions and the tool role. Only the model's native call lists for three inventory actions are accepted. Invalid lists produce a tool error. Use **Unload model** to release the worker. The browser may cache downloaded files.

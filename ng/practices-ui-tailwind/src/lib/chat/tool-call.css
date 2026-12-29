@@ -1,10 +1,12 @@
 @layer components {
     .pui-chat-tool-call {
+        --pui-chat-tool-button: max(2.5rem, var(--size-touch-min));
+        position: relative;
         display: grid;
         container-type: inline-size;
         grid-template-columns: minmax(0, 1fr) auto;
         border: 1px solid var(--border);
-        border-radius: var(--radius-size-surface-md);
+        border-radius: var(--radius-size-surface-lg);
         background: var(--surface);
         overflow-wrap: anywhere;
         font-size: var(--text-size-sm);
@@ -16,13 +18,64 @@
     .pui-chat-tool-call > :not(details, [slot='actions']) {
         grid-column: 1 / -1;
     }
+    .pui-chat-tool-call > .pui-chat-result:is([hidden], :empty) {
+        display: none;
+    }
+    .pui-chat-tool-call > .pui-chat-view-toggle {
+        grid-column: 1;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        padding-inline-start: calc(3 * var(--spacing));
+        padding-inline-end: var(--pui-chat-tool-button);
+        min-block-size: var(--pui-chat-tool-button);
+        gap: var(--space-stack-gap);
+        border-radius: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+    .pui-chat-tool-call > .pui-chat-view-toggle .pui-icon {
+        color: var(--muted-foreground);
+    }
+    .pui-chat-tool-call > .pui-chat-view-toggle[aria-expanded='false'] .pui-icon {
+        transform: rotate(-90deg);
+    }
+    .pui-chat-tool-call > .pui-chat-view-toggle:hover strong {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .pui-chat-tool-call > details[data-info] {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .pui-chat-tool-call > details[data-info] > summary {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: var(--pui-chat-tool-button);
+        min-block-size: var(--pui-chat-tool-button);
+        inline-size: var(--pui-chat-tool-button);
+        justify-content: center;
+        border-radius: var(--radius-size-surface-md);
+        color: var(--muted-foreground);
+    }
+    .pui-chat-tool-call > details[data-info] > summary .pui-icon {
+        margin: 0;
+    }
+    .pui-chat-tool-call[data-collapsed] > details[data-info] > summary {
+        inset-inline-end: var(--spacing);
+    }
+    .pui-chat-tool-call > details[data-info][open] > summary,
+    .pui-chat-tool-call > details[data-info] > summary:hover {
+        color: var(--surface-foreground);
+        background: var(--muted);
+    }
     .pui-chat-tool-call > [slot='actions'] {
         grid-area: 1 / 2;
         align-self: start;
     }
     .pui-chat-tool-call > button[slot='actions'] {
-        min-inline-size: max(2.75rem, var(--size-touch-min));
-        min-block-size: max(2.75rem, var(--size-touch-min));
+        min-inline-size: var(--pui-chat-tool-button);
+        min-block-size: var(--pui-chat-tool-button);
         display: grid;
         place-items: center;
         border-radius: var(--radius-size-surface-md);
@@ -51,7 +104,7 @@
         list-style: none;
         cursor: pointer;
         padding-block: var(--space-control-inset);
-        min-block-size: max(2.75rem, var(--size-touch-min));
+        min-block-size: var(--pui-chat-tool-button);
     }
     .pui-chat-tool-call > details > summary > span {
         margin-inline-start: auto;
@@ -98,7 +151,7 @@
     .pui-chat-tool-call > [role='alert'] {
         margin: 0 calc(3.5 * var(--spacing)) calc(1.5 * var(--space-stack-gap));
     }
-    .pui-chat-tool-call > .pui-mcp-app-frame {
+    .pui-chat-tool-call > .pui-chat-result:has(> .pui-mcp-app-frame) {
         border-block-start: 1px solid var(--border);
         border-end-start-radius: inherit;
         border-end-end-radius: inherit;

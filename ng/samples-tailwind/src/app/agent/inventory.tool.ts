@@ -35,6 +35,10 @@ export const inventoryRow = z.strictObject({
     status: z.enum(['Draft', 'Published']),
 });
 export type InventoryRow = z.infer<typeof inventoryRow>;
+export function stockSummary(rows: readonly InventoryRow[]) {
+    return { products: rows.length, units: rows.reduce((sum, row) => sum + row.stock, 0) };
+}
+
 function inventory(): InventoryRow[] {
     return products.map((name, index) => ({
         id: 'item-' + String(index + 1).padStart(2, '0'),
@@ -49,12 +53,26 @@ export function matching(query: string) {
     return inventory().filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase()));
 }
 
+/** Recognize the sample catalogue's regular English plurals only in stock searches.
+ * Publication proposals and commits keep the same literal name filter. */
+export function filterStock(rows: readonly InventoryRow[], query: string) {
+    const term = query.trim().toLowerCase();
+    return rows.filter(({ name }) => {
+        const label = name.toLowerCase();
+        if (label.includes(term)) return true;
+        if (label.endsWith('s')) return false;
+        const plural = label + (/(?:sh|ch|x|z)$/.test(label) ? 'es' : 's');
+        return plural === term || plural.endsWith(' ' + term);
+    });
+}
+
 export const listInventory = defineAppTool({
     name: 'inventory_list',
     // Chat consumes both inventory tools through the MCP server, including on the actions page.
     surfaces: ['palette', 'shortcut', 'toolbar', 'menu', 'webmcp', 'mcp'],
     title: 'List inventory',
-    description: 'List stock and publication status for products matching a name. An empty query lists all products.',
+    description:
+        'Look up the number of units in stock for a product or list inventory. Returns quantities and publication status.',
     shortcut: 'g i',
     group: 'Inventory',
     input: filter,
@@ -63,7 +81,7 @@ export const listInventory = defineAppTool({
     annotations: { readOnlyHint: true, openWorldHint: false },
     async run({ query }, ctx) {
         ctx.signal.throwIfAborted();
-        return { items: matching(query) };
+        return { items: filterStock(inventory(), query) };
     },
 });
 

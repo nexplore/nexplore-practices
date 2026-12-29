@@ -1,10 +1,12 @@
 @layer components {
     .pui-chat-viewport {
         display: grid;
-        grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+        position: relative;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
         min-block-size: 0;
     }
     .pui-chat-log {
+        position: relative;
         min-block-size: 0;
         overflow: auto;
         overscroll-behavior: contain;
@@ -12,6 +14,9 @@
         scrollbar-gutter: stable both-edges;
         padding: var(--space-action-gap) var(--pui-chat-gutter, var(--space-stack-gap));
         overflow-anchor: none;
+    }
+    .pui-chat-log:focus-visible {
+        outline-offset: calc(-1 * var(--spacing));
     }
     @media (width < 40rem) {
         .pui-chat-log {
@@ -27,20 +32,32 @@
         display: flex;
         flex-direction: column;
         min-block-size: 100%;
-        gap: var(--space-action-gap);
+        max-inline-size: var(--pui-chat-measure, 46rem);
+        margin-inline: auto;
+        gap: calc(4 * var(--spacing));
     }
     .pui-chat-log > div > * {
         flex-shrink: 0;
     }
+    /* Touch actions already take up a row between messages. */
+    @media (hover: none), (pointer: coarse) {
+        .pui-chat-log > div:has(> .pui-chat-message > .pui-chat-message-actions) {
+            gap: var(--space-stack-gap);
+        }
+    }
     .pui-chat-viewport > .pui-button {
-        margin-block-start: var(--space-stack-gap);
+        position: absolute;
+        inset-block-end: var(--space-stack-gap);
         min-block-size: max(2.25rem, var(--size-touch-min));
+        inline-size: max(2.25rem, var(--size-touch-min));
+        block-size: max(2.25rem, var(--size-touch-min));
         border-color: var(--border);
-        padding-inline: calc(3.5 * var(--spacing));
+        padding: 0;
         justify-self: center;
+        color: var(--surface-foreground);
         background: var(--surface);
         box-shadow: var(--elevation-panel);
-        border-radius: var(--radius-size-surface-lg);
+        border-radius: 50%;
     }
     @media (prefers-reduced-motion: reduce) {
         .pui-chat-log {

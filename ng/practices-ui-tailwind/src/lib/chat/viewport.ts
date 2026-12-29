@@ -2,6 +2,7 @@ import {
     afterNextRender,
     ChangeDetectionStrategy,
     Component,
+    computed,
     DestroyRef,
     Directive,
     ElementRef,
@@ -30,12 +31,22 @@ export class PuiChatViewportDirective {
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly destroy = inject(DestroyRef);
     private readonly following = signal(true);
+    private readonly height = signal(0);
     private lastTop = 0;
     readonly atBottom = this.following.asReadonly();
+    /** Less than a usable embedded view plus its controls and follow-up text. */
+    readonly compact = computed(() => {
+        const height = this.height();
+        if (!height) return false;
+        const root = this.element.ownerDocument.documentElement;
+        return height < 18 * (Number.parseFloat(getComputedStyle(root).fontSize) || 16);
+    });
     protected readonly label = injectLabel();
     constructor() {
         afterNextRender(() => {
             const follow = () => {
+                const height = this.element.clientHeight;
+                if (height) this.height.set(height);
                 if (this.following()) this.toBottom();
                 else this.measure();
             };
@@ -47,10 +58,14 @@ export class PuiChatViewportDirective {
                 follow();
             };
             const children = new MutationObserver((mutations) => {
-                // A reader opening details wants to keep the summary in view, even at the tail.
+                // Opening a disclosure or editor should keep that control in view, even at the tail.
                 if (
                     mutations.some(
-                        (change) => change.type === 'attributes' && change.target instanceof HTMLDetailsElement
+                        (change) =>
+                            change.type === 'attributes' &&
+                            (change.target instanceof HTMLDetailsElement ||
+                                change.attributeName === 'data-collapsed' ||
+                                change.attributeName === 'data-editing')
                     )
                 ) {
                     this.measure(true);
@@ -58,7 +73,11 @@ export class PuiChatViewportDirective {
                 if (mutations.some((change) => change.type === 'childList' && change.target === this.element))
                     observe();
             });
-            children.observe(this.element, { childList: true, subtree: true, attributeFilter: ['open'] });
+            children.observe(this.element, {
+                childList: true,
+                subtree: true,
+                attributeFilter: ['open', 'data-collapsed', 'data-editing'],
+            });
             observe();
             this.destroy.onDestroy(() => {
                 size.disconnect();
@@ -95,20 +114,29 @@ export class PuiChatViewportDirective {
             <div><ng-content /></div>
         </div>
         @if (!log.atBottom()) {
-            <button puiButton size="small" type="button" (click)="log.toBottom(); log.focus()">
-                <pui-icon name="chevron-down" size="xs" />{{ label('Practices.Chat_latest') }}
+            <button
+                puiButton
+                size="small"
+                type="button"
+                [title]="label('Practices.Chat_latest')"
+                (click)="log.toBottom(); log.focus()"
+            >
+                <pui-icon name="arrow-right" direction="down" size="xs" /><span class="sr-only">{{
+                    label('Practices.Chat_latest')
+                }}</span>
             </button>
         }
     `,
 })
 export class PuiChatViewportComponent {
     protected readonly label = injectLabel();
-    private readonly log = viewChild.required(PuiChatViewportDirective);
+    private readonly log = viewChild(PuiChatViewportDirective);
+    readonly compact = computed(() => this.log()?.compact() ?? false);
 
     toBottom() {
-        this.log().toBottom();
+        this.log()?.toBottom();
     }
     focus() {
-        this.log().focus();
+        this.log()?.focus();
     }
 }

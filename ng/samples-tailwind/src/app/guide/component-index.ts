@@ -21,7 +21,10 @@ type Rating =
 
 export const componentIndex = {
     PuiChatApprovalComponent: 'Agent chat',
+    PuiChatHeaderComponent: 'Agent chat',
+    PuiChatMessageActionsComponent: 'Agent chat',
     PuiChatMessageComponent: 'Agent chat',
+    PuiChatModelPickerComponent: 'Agent chat',
     PuiChatPromptInputComponent: 'Agent chat',
     PuiChatReasoningComponent: 'Agent chat',
     PuiChatSourcesComponent: 'Agent chat',
@@ -31,6 +34,7 @@ export const componentIndex = {
     PuiChatViewportComponent: 'Agent chat',
     PuiChatWorkspaceComponent: 'Agent chat',
     PuiChatComposerDirective: 'Agent chat',
+    PuiChatCopyDirective: 'Agent chat',
     PuiChatLayoutDirective: 'Agent chat',
     PuiChatPartDirective: 'Agent chat',
     PuiChatStopDirective: 'Agent chat',

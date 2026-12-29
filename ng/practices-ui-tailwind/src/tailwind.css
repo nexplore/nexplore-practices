@@ -4,6 +4,9 @@
  */
 @import './base.css';
 @import './lib/chat/message.css';
+@import './lib/chat/message-actions.css';
+@import './lib/chat/header.css';
+@import './lib/chat/model-picker.css';
 @import './lib/chat/reasoning.css';
 @import './lib/chat/sources.css';
 @import './lib/chat/suggestions.css';
