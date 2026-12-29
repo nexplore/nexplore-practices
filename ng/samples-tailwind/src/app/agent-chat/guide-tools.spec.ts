@@ -298,6 +298,33 @@ it('opens the requested section and shows exact setup steps without generating r
     });
 });
 
+it('shows the authored comparison without a second, potentially contradictory recommendation', async () => {
+    const model = new PuiScriptedChatModel(() => [
+        { type: 'tool-call', name: 'search_components', callId: 'compare', input: { query: 'Select vs Combobox' } },
+    ]);
+    const chat = new PuiChatController({
+        model: guideAssistant(model),
+        sources: [guideTools(new PuiFakeChatTools(), new PuiAgentActivity())],
+    });
+    await chat.send('Compare Select and Combobox.');
+    expect(model.requests).toHaveLength(1);
+    expect(chat.messages().at(-1)?.parts).toMatchObject([
+        {
+            state: 'complete',
+            result: {
+                view: {
+                    content: {
+                        items: [
+                            { name: 'Select', avoid: guidance.Select.avoid },
+                            { name: 'Combobox', avoid: guidance.Combobox.avoid },
+                        ],
+                    },
+                },
+            },
+        },
+    ]);
+});
+
 it('uses one lazily loaded public index for the app without the MCP server', async () => {
     const requests: string[] = [];
     const index = new LocalGuideIndex('https://example.org/guide/', async (url, init) => {
