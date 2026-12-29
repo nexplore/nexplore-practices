@@ -22,28 +22,21 @@ Ordinary actions stay on human surfaces unless explicitly exposed. A tool defini
 
 ## Portable tools and Signal Forms
 
-Install Zod 4.2 or later in the application to use the example schemas. The main library has no schema runtime dependency. Import `defineAppTool` from `@nexplore/practices-ui-tailwind/agent`. Export each definition as a named constant in a headless feature module.
+Start with a named export, an input schema and a `read` function. TypeScript infers the argument from the schema and the result from the function. This example uses Zod 4.2 or later. The main library has no schema runtime dependency.
 
 ```ts
 import { defineAppTool } from '@nexplore/practices-ui-tailwind/agent';
 import { z } from 'zod';
 
-export const productFilter = z.strictObject({ query: z.string().max(40).default('') });
-export const productResult = z.strictObject({ matches: z.array(z.string()) });
-
 export const findProduct = defineAppTool({
     name: 'product_find',
     description: 'Find products by name.',
-    input: productFilter,
-    output: productResult,
-    view: () => import('./product-view').then((m) => m.ProductView),
-    annotations: { readOnlyHint: true, openWorldHint: false },
-    async run({ query }, context) {
-        context.signal.throwIfAborted();
-        return { matches: ['Ink', 'Pen'].filter((name) => name.includes(query)) };
-    },
+    input: z.strictObject({ query: z.string().max(40).default('') }),
+    read: ({ query }) => ({ matches: ['Ink', 'Pen'].filter((name) => name.includes(query)) }),
 });
 ```
+
+Use a plain function or return a promise. The library checks cancellation before each handler starts and exposes an asynchronous `run` to the registry and server. For longer work, accept the second argument and pass its `signal` on to the operation. `read` declares read-only access explicitly. The library and generator derive the approval hints from the handlers. Optional metadata such as `annotations: { openWorldHint: false }` describes a tool confined to local data.
 
 The input implements Standard Schema v1 and the Standard JSON Schema input converter. `toolInputSchema` describes it and `validateToolValue` validates unknown data. In the browser, pass the same schema to Signal Forms and register it with `appToolAction`.
 
@@ -57,14 +50,28 @@ Forms, the registry and the server share the input schema. Keep service injectio
 
 ## Typed views
 
-Use a relative import and select the exported component directly. TypeScript checks the module, export, handler result and the component's `tool` property at the definition. A read tool with a view requires an output schema. A headless read tool can omit both `view` and `output`.
+To show the result in an app view, share the input and output schemas with the component. The [working example](../../agent/src/stories/product.tool.ts) uses the same shorthand. TypeScript checks the relative import, named export, handler result and component's `tool` property together.
+
+```ts
+export const input = z.strictObject({ query: z.string().max(40).default('') });
+export const output = z.strictObject({ matches: z.array(z.string()) });
+
+export const findProduct = defineAppTool({
+    name: 'product_find',
+    description: 'Find products by name.',
+    input,
+    output,
+    read: ({ query }) => ({ matches: ['Ink', 'Pen'].filter((name) => name.includes(query)) }),
+    view: () => import('./product-view').then((m) => m.ProductView),
+});
+```
 
 In `product-view.ts`, bind the same schemas to the incoming host messages. The component can read the pair only after both values have passed validation.
 
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { injectPuiToolView } from '@nexplore/practices-ui-tailwind/mcp-app';
-import { productFilter, productResult } from './product.tool';
+import { input, output } from './product.tool';
 
 @Component({
     selector: 'app-product-view',
@@ -78,11 +85,11 @@ import { productFilter, productResult } from './product.tool';
     `,
 })
 export class ProductView {
-    readonly tool = injectPuiToolView(productFilter, productResult);
+    readonly tool = injectPuiToolView(input, output);
 }
 ```
 
-For a proposal, use `injectPuiToolView(productFilter, isPuiChangeSet)` to validate the versioned change set. A new request clears the previous pair and supersedes pending validation. The generated routes use the original loaders. The server build excludes their browser modules.
+For a proposal, use `injectPuiToolView(input, isPuiChangeSet)` to validate the versioned change set. A new request clears the previous pair and supersedes pending validation. The generated routes use the original loaders. The server build excludes their browser modules.
 
 ## WebMCP and provenance
 
@@ -92,7 +99,20 @@ The registry validates input before recording activity. `PuiAgentActivity` keeps
 
 ## Review and apply
 
-A consequential tool has `consequentialHint: true`, a `view`, a read-only proposal function `run` and a separate `commit(input, ids, context)`. Return a `PuiChangeSetDto` as structured content, including for one change. Version 1 contains a summary and rows with unique IDs, a name, an operation and `PuiDiff` changes. Validate with `isPuiChangeSet` or use `PUI_CHANGE_SET_SCHEMA`. Treat values and error messages as display data.
+For a change, supply `propose`, a review `view` and a separate `commit`. A proposal always uses the versioned change-set schema. Only `commit(input, ids, context)` applies the rows the human selected. The [publication example](../../../samples-tailwind/src/app/agent/inventory.tool.ts) demonstrates both steps.
+
+```ts
+export const publish = defineAppTool({
+    name: 'publish',
+    description: 'Review products for publication.',
+    input,
+    propose: previewPublication,
+    view: () => import('./publication-view').then((m) => m.PublicationView),
+    commit: publishSelected,
+});
+```
+
+Return a `PuiChangeSetDto` from `propose`, including for one change. Version 1 contains a summary and rows with unique IDs, a name, an operation and `PuiDiff` changes. Validate with `isPuiChangeSet` or use `PUI_CHANGE_SET_SCHEMA`. Treat values and error messages as display data.
 
 `PuiBatchReview` owns a `PuiDraftBatch` and an abortable apply callback. `pui-batch-review` composes the existing change set, change item and diff parts. Open a row for details. Removals start unselected. **Select all** explicitly includes every row, including removals. **Clear all** disables approval until you select a row. The primary button shows **Approve selection** or **Approve all** to match the current selection. Use `slot="context"` for a short note beside the summary and `--pui-batch-max-height` to fit the review to its container. Only the rows scroll. Each requested ID needs a unique acknowledgement. A missing or ambiguous acknowledgement is a failure. Failed rows move to the top and open their diffs. Retry submits just that row. Cancel aborts in-flight work. An application can use the diff renderer on its own, or edit drafts with ordinary forms, without registering a tool.
 

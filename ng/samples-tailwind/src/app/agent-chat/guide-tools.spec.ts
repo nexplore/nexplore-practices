@@ -364,13 +364,54 @@ it('does not cache a cancelled or malformed guide request', async () => {
     const index = new LocalGuideIndex('https://example.org/', async () => {
         attempts++;
         if (attempts === 1) controller.abort();
-        return { ok: true, json: async () => (attempts === 2 ? {} : { components: [], references: [], demos: {} }) };
+        if (attempts === 2) return { ok: true, json: async () => ({}) };
+        return {
+            ok: true,
+            json: async () => ({
+                components: attempts === 3 ? [{ name: 'buttons', declarations: [{ symbol: 42 }] }] : [],
+                references: [],
+                demos: {},
+            }),
+        };
     });
     await expect(index.load(controller.signal)).rejects.toThrow();
     const { signal } = new AbortController();
     await expect(index.load(signal)).rejects.toThrow('Invalid guide index');
-    await expect(index.load(signal)).resolves.toMatchObject({ components: [] });
-    expect(attempts).toBe(3);
+    await expect(index.load(signal)).rejects.toThrow('Invalid guide index');
+    await expect(index.load(signal)).resolves.toMatchObject({ declarations: new Map() });
+    expect(attempts).toBe(4);
+});
+
+it('projects only the public fields of a declaration, bindings and story before indexing it', async () => {
+    const declaration = {
+        symbol: 'PuiButtonDirective',
+        selector: 'button[puiButton]',
+        entryPoint: '@nexplore/practices-ui-tailwind',
+        hostClass: 'pui-button',
+        variants: [],
+        tokens: [],
+        slots: [],
+        inputs: [{ name: 'busy', type: 'boolean', required: false, property: 'implementation' }],
+        outputs: [{ name: 'click', type: 'void', hostDirective: 'implementation' }],
+        examples: [{ story: 'Basic', template: '<button puiButton>Save</button>', source: 'implementation' }],
+        addComponent: 'untrusted',
+        source: 'implementation',
+    };
+    const index = new LocalGuideIndex('https://example.org/', async () => ({
+        ok: true,
+        json: async () => ({
+            components: [{ name: 'button', declarations: [declaration] }],
+            references: [],
+            demos: {},
+        }),
+    }));
+    const registry = await index.load(new AbortController().signal);
+    const part = registry.declarations.get(declaration.symbol);
+    expect(part?.addComponent).toBe('ng g @nexplore/practices-ui-tailwind:add-component --names button');
+    expect(part?.inputs).toEqual([{ name: 'busy', type: 'boolean', required: false }]);
+    expect(part?.outputs).toEqual([{ name: 'click', type: 'void' }]);
+    expect(part?.example).toEqual({ story: 'Basic', template: '<button puiButton>Save</button>' });
+    expect(part).not.toHaveProperty('source');
 });
 
 it('checks the embedded output and gives the model limited facts without the presentation', async () => {

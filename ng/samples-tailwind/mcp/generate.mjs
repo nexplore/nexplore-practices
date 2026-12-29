@@ -1,10 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { globSync } from 'node:fs';
 import ts from 'typescript';
 import { z } from 'zod';
 
+const { toolAnnotations } = createRequire(import.meta.url)('../../practices-ui-tailwind/agent/src/tool-annotations.ts');
 const app = fileURLToPath(new URL('../src/app/', import.meta.url));
 const destination = join(app, 'agent/generated');
 const check = process.argv.includes('--check');
@@ -14,6 +16,7 @@ const fields = (object) => {
     if (!ts.isObjectLiteralExpression(object)) throw new Error('Expected an object literal');
     return Object.fromEntries(
         object.properties.map((property) => {
+            if (ts.isShorthandPropertyAssignment(property)) return [property.name.text, property.name];
             if (ts.isMethodDeclaration(property)) return [property.name.getText(), property];
             if (!ts.isPropertyAssignment(property) || ts.isComputedPropertyName(property.name))
                 throw new Error('Tool properties must have static names');
@@ -106,29 +109,23 @@ for (const path of globSync('**/*.ts', { cwd: app }).sort()) {
             throw new Error('Expected a named const export in ' + path);
         const properties = fields(call.arguments[0]);
         const meta = Object.fromEntries(
-            ['name', 'title', 'description', 'group', 'shortcut', 'annotations', 'surfaces']
+            ['name', 'title', 'description', 'group', 'shortcut']
                 .filter((key) => properties[key])
                 .map((key) => [key, literal(properties[key])])
         );
+        meta.annotations = toolAnnotations(properties, literal(properties.annotations));
+        if (properties.surfaces) meta.surfaces = literal(properties.surfaces);
         if (properties.view) meta.view = toolView(properties.view, file);
         const { name, view, annotations } = meta;
         if (
+            !name ||
             !/^[\w-][\w.-]{0,119}$/.test(name) ||
             name.endsWith('.commit') ||
             !meta.description ||
-            !properties.run ||
             tools.some((tool) => tool.manifest.name === name)
         )
             throw new Error('Invalid or duplicate tool ' + name);
-        const write =
-            annotations?.readOnlyHint !== true || annotations?.consequentialHint || annotations?.destructiveHint;
-        if (
-            write
-                ? !view || !properties.commit || !annotations?.consequentialHint || annotations?.readOnlyHint
-                : properties.commit
-        )
-            throw new Error('Expected separate proposal and commit for ' + name);
-        if (view && !write && !properties.output) throw new Error('Missing view output schema for ' + name);
+        const write = annotations.consequentialHint === true;
         const input = schema(properties.input, constants);
         const inputSchema = input['~standard'].jsonSchema.input({ target: 'draft-2020-12' });
         if (inputSchema.type !== 'object') throw new Error('Expected object input for ' + name);

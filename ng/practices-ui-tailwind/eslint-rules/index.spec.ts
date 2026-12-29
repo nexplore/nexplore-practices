@@ -156,14 +156,31 @@ describe('pui/no-legacy-prefix', () => {
 
 describe('portable app tool definitions', () => {
     const rules = { 'pui/define-app-tool-static': 'error', 'pui/app-tool-portable': 'error' } as const;
-    const valid =
-        "export const list = defineAppTool({name:'list', description:'List', input: schema, annotations:{readOnlyHint:true}, async run(input,ctx){return read(input,ctx.signal)}})";
+    const valid = "export const list = defineAppTool({name:'list', description:'List', input, read})";
+    const view = "view: () => import('./list-view').then(m => m.ListView)";
     it('allows named literal exports with a portable handler', () => {
         expect(lintScript(valid, rules)).toHaveLength(0);
+        expect(
+            lintScript(valid.replace('read}', 'read(input, ctx){return lookup(input, ctx.signal)}}'), rules)
+        ).toHaveLength(0);
+        expect(lintScript(valid.replace('read}', `propose, commit, ${view}}`), rules)).toHaveLength(0);
+    });
+    it('requires explicit read or review operations and a schema for each read view', () => {
+        for (const operation of [
+            'run',
+            'read, annotations: {readOnlyHint: true}',
+            'read, annotations: {destructiveHint: true}',
+            'read, commit',
+            'read, propose',
+            'propose, commit',
+            `propose, ${view}`,
+            `read, ${view}`,
+            `propose, commit, output, ${view}`,
+        ])
+            expect(lintScript(valid.replace('read}', operation + '}'), rules)).toHaveLength(1);
     });
     it('requires a lazy import with a static path and a direct export reference', () => {
-        const check = (view: string) =>
-            lintScript(valid.replace('input: schema,', `input: schema, output: result, view: ${view},`), rules);
+        const check = (loader: string) => lintScript(valid.replace('input,', `input, output, view: ${loader},`), rules);
         expect(check("() => import('./list-view').then(m => m.ListView)")).toHaveLength(0);
         for (const invalid of [
             "{ module: './list-view', component: 'ListView' }",
@@ -178,10 +195,10 @@ describe('portable app tool definitions', () => {
     it('rejects computed and incomplete metadata, spread and local definitions', () => {
         for (const invalid of [
             valid.replace("'list'", 'name'),
-            valid.replace('input: schema,', '...data,'),
+            valid.replace('input,', '...data,'),
             valid.replace('export ', ''),
             'defineAppTool(config)',
-            valid.replace('true', 'readOnly'),
+            valid.replace('input,', 'input, annotations:{openWorldHint: open},'),
         ])
             expect(lintScript(invalid, rules)).toHaveLength(1);
     });

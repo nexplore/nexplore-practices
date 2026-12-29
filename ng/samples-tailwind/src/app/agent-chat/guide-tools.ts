@@ -7,14 +7,16 @@ import {
     PuiChatTool,
     PuiChatToolSource,
     PuiChatTurn,
+    isReadOnlyAction,
 } from '@nexplore/practices-ui-tailwind';
 import { toolInputSchema } from '@nexplore/practices-ui-tailwind/agent';
 import {
     guideChatQuery,
     GuideEntry,
+    GuideQuery,
     GuideRegistry,
+    guideRegistry,
     GuideResult,
-    guideResult,
     identifiers,
     requestedSection,
     searchComponents,
@@ -173,12 +175,12 @@ export class LocalGuideIndex {
             signal,
         });
         if (!response.ok) throw new Error('Guide index unavailable');
-        const index: GuideRegistry = await response.json();
+        const data: unknown = await response.json();
         signal.throwIfAborted();
-        if (!Array.isArray(index?.components) || !Array.isArray(index.references) || !index.demos)
-            throw new Error('Invalid guide index');
-        this.registry = index;
-        return index;
+        const index = guideRegistry.safeParse(data);
+        if (!index.success) throw new Error('Invalid guide index');
+        this.registry = index.data;
+        return index.data;
     }
 }
 
@@ -228,33 +230,25 @@ export function guideTools(
                 return { isError: true, data: 'Enter a component name or topic.' };
             const query = guideQuery(args.data.query, options.subject?.());
             const section = requestedSection(options.question?.() ?? '');
-            const params: Parameters<typeof searchComponents.run>[0] = section ? { query, section } : { query };
+            const params: GuideQuery = section ? { query, section } : { query };
             const remote = source.tools().find((tool) => tool.name === searchComponents.name);
             const status = activity.start(
                 { id: searchComponents.name, title: 'Search components' },
                 remote ? 'agent-mcp' : 'agent-chat'
             );
             try {
-                if (
-                    remote &&
-                    (!remote.annotations?.readOnlyHint ||
-                        remote.annotations.consequentialHint ||
-                        remote.annotations.destructiveHint)
-                ) {
+                if (remote && !isReadOnlyAction(remote.annotations)) {
                     throw new Error('Component search must be read-only');
                 }
                 const response = remote ? await remote.execute(params, signal) : undefined;
-                let content: GuideResult;
-                if (remote) {
-                    content = guideResult.parse(response?.data);
-                } else {
-                    const context = {
-                        signal,
-                        origin: 'agent-chat' as const,
-                        registry: await options.index?.load(signal),
-                    };
-                    content = guideResult.parse(await searchComponents.run(params, context));
-                }
+                const context = {
+                    signal,
+                    origin: 'agent-chat' as const,
+                    registry: remote ? undefined : await options.index?.load(signal),
+                };
+                const content = searchComponents.output.parse(
+                    remote ? response?.data : await searchComponents.run(params, context)
+                );
                 signal.throwIfAborted();
                 const ref = content.reference;
                 const expected = ref ? [] : searchGuide(query);

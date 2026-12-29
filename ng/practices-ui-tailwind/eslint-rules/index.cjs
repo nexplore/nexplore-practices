@@ -1,5 +1,7 @@
 'use strict';
 
+const { toolAnnotations } = require('../agent/src/tool-annotations.ts');
+
 const PUI_HOST_CLASS_PATTERN = /^pui-[a-z0-9-]+$/;
 
 const TW3_OPACITY_RE = /\b(?:bg|text|border|divide|placeholder|ring)-opacity-\d+\b/;
@@ -488,7 +490,7 @@ const staticTool = {
                     declaration.parent.parent.type !== 'ExportNamedDeclaration' ||
                     properties.some((item) => item.computed || !getPropertyKeyName(item)) ||
                     fields.size !== properties.length ||
-                    !['name', 'input', 'description', 'run', 'annotations'].every((key) => fields.has(key)) ||
+                    !fields.has('input') ||
                     !getStaticStringValue(fields.get('name')) ||
                     !getStaticStringValue(fields.get('description')) ||
                     ['title', 'group', 'shortcut', 'annotations', 'surfaces'].some(
@@ -499,7 +501,19 @@ const staticTool = {
                         node,
                         message: 'Export a named const initialized by defineAppTool with literal metadata.',
                     });
-                } else if (fields.has('view') && !isLazyToolView(fields.get('view'))) {
+                    return;
+                }
+                const hints = fields.get('annotations')?.properties ?? [];
+                try {
+                    toolAnnotations(
+                        Object.fromEntries(fields),
+                        Object.fromEntries(hints.map((hint) => [getPropertyKeyName(hint), hint.value.value]))
+                    );
+                } catch (error) {
+                    context.report({ node, message: error.message });
+                    return;
+                }
+                if (fields.has('view') && !isLazyToolView(fields.get('view'))) {
                     context.report({
                         node: fields.get('view'),
                         message: "Load the typed view with () => import('./view').then(m => m.View).",

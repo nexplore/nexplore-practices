@@ -10,7 +10,7 @@ See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
 ## Actions and tool views
 
-Use `PuiActionRegistry` for palette commands, shortcuts, menus and toolbar actions. A feature can expose a portable `defineAppTool` through `/agent`. Browser registration is opt-in through `/agent/webmcp`. A [typed lazy import](./docs/agent/actions.md#typed-views) connects the tool to its Angular view. Use `injectPuiToolView` from `/mcp-app` to validate incoming data with the same schemas. Consequential tools produce a proposal for human review.
+Use `PuiActionRegistry` for palette commands, shortcuts, menus and toolbar actions. [Define a lookup](./docs/agent/actions.md#portable-tools-and-signal-forms) with `defineAppTool` from `/agent`. It needs a name, description, input schema and `read` function. For changes, pair `propose` with a review `view` and a separate `commit`. Browser registration is opt-in through `/agent/webmcp`. A [typed lazy import](./docs/agent/actions.md#typed-views) connects the tool to its Angular view. Use `injectPuiToolView` from `/mcp-app` to validate incoming data with the same schemas.
 
 [Actions, proposals and generated sources](./docs/agent/actions.md) covers the contracts and optional packages. [Run the local example](../samples-tailwind/README.md) to try the shared actions and the two MCP packages.
 

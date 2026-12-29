@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 import { PuiIconComponent, PuiTabsComponent } from '@nexplore/practices-ui-tailwind';
 import { injectPuiToolView } from '@nexplore/practices-ui-tailwind/mcp-app';
-import { guideInput, guideResult, type GuideResult } from './guide.tool';
+import * as guide from './guide.tool';
 
 let nextPanel = 0;
 
@@ -15,7 +15,7 @@ let nextPanel = 0;
     styleUrl: './guide-reference.css',
 })
 export class GuideReference {
-    readonly result = input.required<GuideResult>();
+    readonly result = input.required<guide.GuideResult>();
     protected readonly panel = 'guide-reference-' + ++nextPanel;
     protected readonly tabs = computed(() => {
         const api = this.result().items.flatMap((item) => item.api);
@@ -57,5 +57,5 @@ export class GuideReference {
     `,
 })
 export class GuideView {
-    readonly tool = injectPuiToolView(guideInput, guideResult);
+    readonly tool = injectPuiToolView(guide.input, guide.output);
 }

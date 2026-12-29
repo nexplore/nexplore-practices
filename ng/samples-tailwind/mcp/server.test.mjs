@@ -81,6 +81,9 @@ for (const mode of ['hosted', 'single']) {
             const { resources } = await client.listResources();
             for (const definition of definitions) {
                 const tool = tools.find((item) => item.name === definition.name);
+                assert.equal(tool.annotations.readOnlyHint, definition.annotations.readOnlyHint);
+                assert.equal(tool.annotations.openWorldHint, definition.annotations.openWorldHint);
+                assert.equal(Boolean(definition.registration.commit), !tool.annotations.readOnlyHint);
                 assert.equal(
                     tool.inputSchema.properties.query.maxLength,
                     definition.inputSchema.properties.query.maxLength
@@ -158,7 +161,10 @@ test('serves real selectors, imports, bindings and examples from the generated l
         assert.equal(controller.reference.name, 'PuiChatController');
         assert.ok(controller.reference.properties.includes('messages'));
         assert.deepEqual(controller.items, []);
-        assert.equal((await lookup('defineAppTool')).reference.entryPoint, '@nexplore/practices-ui-tailwind/agent');
+        const { reference: toolApi } = await lookup('defineAppTool');
+        assert.equal(toolApi.entryPoint, '@nexplore/practices-ui-tailwind/agent');
+        assert.match(toolApi.description, /name, description, input and read/);
+        assert.ok((await lookup('PuiAppTool')).reference.properties.includes('input'));
         const { library } = await lookup('What is Practices UI?');
         assert.equal(library.name, '@nexplore/practices-ui-tailwind');
         assert.ok(library.requirements.some(({ name }) => name === '@angular/core'));

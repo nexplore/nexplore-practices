@@ -12,9 +12,11 @@ export const basicHost = 'http://localhost:' + basicPort;
 export const basicSandbox = 'http://localhost:8081';
 const dist = new URL('../../dist/mcp-app/', import.meta.url);
 
-const { registerTools } = await import(new URL('tools.mjs', dist));
+const { registerTools, guideRegistry } = await import(new URL('tools.mjs', dist));
 // The guide and the downloadable registry share one generated snapshot of the public Angular API.
-const registry = JSON.parse(readFileSync(new URL('../agent-registry/components.json', dist), 'utf8'));
+const registry = guideRegistry.parse(
+    JSON.parse(readFileSync(new URL('../agent-registry/components.json', dist), 'utf8'))
+);
 const { PUI_CHANGE_SET_SCHEMA, isPuiChangeSet } = await import(new URL('change-set.mjs', dist));
 const proposalSchema = z.fromJSONSchema(PUI_CHANGE_SET_SCHEMA);
 const packages = {

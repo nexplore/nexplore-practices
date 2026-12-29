@@ -5,19 +5,19 @@ import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import type { PuiChangeSetDto } from '@nexplore/practices-ui-tailwind';
 import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { appToolAction, type defineAppTool, type PuiToolViewData } from './index';
-import { findProduct, productFilter, productResult } from './stories/product.tool';
+import { findProduct, input, output } from './stories/product.tool';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
 it('infers both sides of a lazy view from its schemas', async () => {
     const component = await findProduct.view();
-    const input = { query: 'pen' };
-    const result = await findProduct.run(input, { signal: new AbortController().signal, origin: 'user' });
+    const query = { query: 'pen' };
+    const result = await findProduct.run(query, { signal: new AbortController().signal, origin: 'user' });
     TestBed.configureTestingModule({
         providers: [
             {
                 provide: PuiMcpAppBridge,
-                useValue: { toolInput: signal(input), toolResult: signal({ structuredContent: result }) },
+                useValue: { toolInput: signal(query), toolResult: signal({ structuredContent: result }) },
             },
         ],
     });
@@ -32,10 +32,9 @@ export async function checkToolTypes(define: typeof defineAppTool) {
     const read = {
         name: 'search',
         description: 'Search records',
-        input: productFilter,
-        output: productResult,
-        annotations: { readOnlyHint: true } as const,
-        run: findProduct.run,
+        input,
+        output,
+        read: findProduct.run,
     };
     class WrongInput {
         declare readonly tool: PuiToolViewData<{ query: number }, { matches: string[] }>;
@@ -50,6 +49,13 @@ export async function checkToolTypes(define: typeof defineAppTool) {
         declare readonly tool: PuiToolViewData<{ query: string }, PuiChangeSetDto>;
     }
     const tool = define({ ...read, view: () => import('./stories/product-view').then((m) => m.ProductView) });
+    const simple = define({ name: 'length', description: 'Count letters', input, read: ({ query }) => query.length });
+    const length = await simple.run({ query: 'ink' }, { signal: new AbortController().signal, origin: 'user' });
+    length.toFixed();
+    // @ts-expect-error A synchronous read's inferred result stays numeric.
+    length.toUpperCase();
+    // @ts-expect-error A headless read must also satisfy its declared output.
+    define({ ...read, read: () => ({ matches: [1] }) });
     const action = appToolAction(tool, () => ({ query: 'pencil' }));
     // @ts-expect-error The default input must match the tool's input schema.
     appToolAction(tool, () => ({ query: 42 }));
@@ -72,16 +78,15 @@ export async function checkToolTypes(define: typeof defineAppTool) {
     // @ts-expect-error A read view requires a result schema for the host boundary.
     define({ ...read, output: undefined, view: tool.view });
     // @ts-expect-error The handler and result schema must agree.
-    define({ ...read, run: async () => ({ matches: [1] }), view: tool.view });
+    define({ ...read, read: async () => ({ matches: [1] }), view: tool.view });
     const narrowRun = async (input: { query: 'fixed' }) => ({ matches: [input.query] });
     // @ts-expect-error The schema accepts any query, including values other than "fixed".
-    define({ ...read, run: narrowRun, view: tool.view });
+    define({ ...read, read: narrowRun, view: tool.view });
     const proposal = {
         name: 'edit',
         description: 'Review changes',
-        input: productFilter,
-        annotations: { consequentialHint: true } as const,
-        run: async () => ({ version: 1 as const, summary: 'Edit', rows: [] }),
+        input,
+        propose: async () => ({ version: 1 as const, summary: 'Edit', rows: [] }),
         view: async () => ProposalView,
         commit: async () => [],
     };
@@ -91,4 +96,18 @@ export async function checkToolTypes(define: typeof defineAppTool) {
     define({ ...proposal, commit: narrowCommit });
     // @ts-expect-error A proposal view must handle a change set.
     define({ ...proposal, view: tool.view });
+    // @ts-expect-error A proposal requires a commit handler.
+    define({ ...proposal, commit: undefined });
+    // @ts-expect-error A proposal requires a review view.
+    define({ ...proposal, view: undefined });
+    // @ts-expect-error The proposal result is always a versioned change set.
+    define({ ...proposal, propose: () => ({ matches: [] }) });
+    // @ts-expect-error Tool authors cannot override the approval policy.
+    define({ ...proposal, annotations: { readOnlyHint: true } });
+    // @ts-expect-error A read must never have a commit handler.
+    define({ ...read, commit: proposal.commit });
+    // @ts-expect-error A read cannot be destructive.
+    define({ ...read, annotations: { destructiveHint: true } });
+    // @ts-expect-error Read-only access must be explicit.
+    define({ name: 'empty', description: 'Empty', input });
 }

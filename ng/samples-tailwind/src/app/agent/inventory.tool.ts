@@ -1,5 +1,4 @@
 import { defineAppTool } from '@nexplore/practices-ui-tailwind/agent';
-import type { PuiChangeSetDto } from '@nexplore/practices-ui-tailwind';
 import { z } from 'zod';
 
 const products = [
@@ -81,11 +80,8 @@ export const listInventory = defineAppTool({
     input: inventoryFilter,
     output: inventoryResult,
     view: () => import('./inventory-view').then((m) => m.InventoryView),
-    annotations: { readOnlyHint: true, openWorldHint: false },
-    async run({ query }, ctx) {
-        ctx.signal.throwIfAborted();
-        return { items: filterStock(inventory(), query) };
-    },
+    annotations: { openWorldHint: false },
+    read: ({ query }) => ({ items: filterStock(inventory(), query) }),
 });
 
 export const proposePublication = defineAppTool({
@@ -97,9 +93,8 @@ export const proposePublication = defineAppTool({
     group: 'Inventory',
     input: inventoryFilter,
     view: () => import('./publication-view').then((m) => m.PublicationView),
-    annotations: { readOnlyHint: false, consequentialHint: true, openWorldHint: false },
-    async run({ query }, ctx): Promise<PuiChangeSetDto> {
-        ctx.signal.throwIfAborted();
+    annotations: { openWorldHint: false },
+    propose({ query }) {
         const items = matching(query);
         if (!items.length) throw new Error('No matching products');
         return {
@@ -113,8 +108,7 @@ export const proposePublication = defineAppTool({
             })),
         };
     },
-    async commit({ query }, ids, ctx) {
-        ctx.signal.throwIfAborted();
+    commit({ query }, ids) {
         const records = new Map(matching(query).map((row) => [row.id, row]));
         if (!ids.length || new Set(ids).size !== ids.length) throw new Error('Invalid selection');
         const selected = ids.map((id) => {

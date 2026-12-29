@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { injectPuiToolView } from '@nexplore/practices-ui-tailwind/mcp-app';
-import { productFilter, productResult } from './product.tool';
+import { input, output } from './product.tool';
 
 @Component({
     selector: 'pui-product-view',
@@ -15,5 +15,5 @@ import { productFilter, productResult } from './product.tool';
     `,
 })
 export class ProductView {
-    readonly tool = injectPuiToolView(productFilter, productResult);
+    readonly tool = injectPuiToolView(input, output);
 }

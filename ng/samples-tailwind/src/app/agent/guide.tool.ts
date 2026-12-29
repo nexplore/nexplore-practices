@@ -5,32 +5,9 @@ import { catalog } from '../guide/features';
 import { guidance } from '../guide/guidance';
 import { library } from './generated/library';
 
-/** Project only the public API, never source files or executable markup, from the generated component registry. */
-interface Declaration {
-    readonly symbol: string;
-    readonly component?: string;
-    readonly entryPoint: string;
-    readonly selector: string;
-    readonly hostClass: string | null;
-    readonly variants: readonly string[];
-    readonly tokens: readonly string[];
-    readonly inputs: readonly { name: string; type: string; required: boolean }[];
-    readonly outputs: readonly { name: string; type: string }[];
-    readonly slots: readonly string[];
-    readonly examples: readonly { story: string; template: string }[];
-}
-
-export interface GuideRegistry {
-    readonly components: readonly { name: string; declarations: readonly Declaration[] }[];
-    readonly references: readonly PublicReference[];
-    readonly demos: Readonly<Record<string, string>>;
-}
-
-interface GuideContext extends PuiToolContext {
-    readonly registry?: GuideRegistry;
-}
-
 const binding = z.strictObject({ name: z.string(), type: z.string() });
+const inputBinding = z.strictObject({ name: z.string(), type: z.string(), required: z.boolean() });
+const story = z.strictObject({ story: z.string(), template: z.string() });
 const api = z.strictObject({
     addComponent: z.string().optional(),
     symbol: z.string(),
@@ -39,11 +16,20 @@ const api = z.strictObject({
     hostClass: z.string().nullable(),
     variants: z.array(z.string()),
     tokens: z.array(z.string()),
-    inputs: z.array(z.strictObject({ name: z.string(), type: z.string(), required: z.boolean() })),
+    inputs: z.array(inputBinding),
     outputs: z.array(binding),
     slots: z.array(z.string()),
-    example: z.strictObject({ story: z.string(), template: z.string() }).optional(),
+    example: story.optional(),
 });
+
+// Project only public fields. Registry entries and their bindings carry additional source metadata.
+const declaration = z.object({
+    ...api.omit({ addComponent: true, example: true }).shape,
+    inputs: z.array(z.object(inputBinding.shape)),
+    outputs: z.array(z.object(binding.shape)),
+    examples: z.array(z.object(story.shape)),
+});
+
 const reference = z.strictObject({
     demo: z.string().optional(),
     name: z.string(),
@@ -68,19 +54,39 @@ const publicReference = z.strictObject({
     signatures: z.array(z.string()),
     properties: z.array(z.string()),
 });
-type PublicReference = z.infer<typeof publicReference>;
+export const guideRegistry = z
+    .object({
+        components: z.array(z.object({ name: z.string(), declarations: z.array(declaration) })),
+        references: z.array(publicReference),
+        demos: z.record(z.string(), z.string()),
+    })
+    .transform(({ components, references, demos }) => ({
+        declarations: new Map(
+            components.flatMap(({ name, declarations }) =>
+                declarations.map((part) => [part.symbol, publicApi(name, part)] as const)
+            )
+        ),
+        references,
+        demos,
+    }));
+export type GuideRegistry = z.infer<typeof guideRegistry>;
+
+interface GuideContext extends PuiToolContext {
+    readonly registry?: GuideRegistry;
+}
 
 export function identifiers(query: string): string[] {
     return query.match(/[A-Za-z_$][\w$]*/g) ?? [];
 }
-export const guideInput = z.strictObject({
+export const input = z.strictObject({
     query: z.string().min(1).max(240).describe('Component or topic, for example Combobox or Select vs Combobox'),
     section: referenceSection.optional(),
 });
 /** Selecting a tab belongs to the host. The model only has to supply a search query. */
-export const guideChatQuery = guideInput.pick({ query: true });
+export const guideChatQuery = input.pick({ query: true });
+export type GuideQuery = z.infer<typeof input>;
 
-export const guideResult = z.strictObject({
+export const output = z.strictObject({
     total: z.number().int().min(0),
     items: z.array(reference).max(6),
     section: referenceSection.optional(),
@@ -96,26 +102,30 @@ export const guideResult = z.strictObject({
         })
         .optional(),
 });
-export type GuideResult = z.infer<typeof guideResult>;
+export type GuideResult = z.infer<typeof output>;
 export type GuideEntry = GuideResult['items'][number];
 
-function publicApi(declaration: Declaration) {
-    const { symbol, selector, entryPoint, inputs, outputs, slots, examples, hostClass, variants, tokens } = declaration;
+export const searchComponents = defineAppTool({
+    name: 'search_components',
+    title: 'Component guide',
+    description:
+        'Find Practices UI setup instructions, compare components or look up public exports, selectors, inputs, outputs, CSS tokens and examples.',
+    surfaces: ['mcp'],
+    annotations: { openWorldHint: false },
+    input,
+    output,
+    read,
+    view: () => import('./guide-view').then((m) => m.GuideView),
+});
+
+function publicApi(component: string, { examples, ...fields }: z.infer<typeof declaration>) {
     const example = examples.find(({ template }) => template.length <= 2200);
     return {
-        ...(entryPoint === library.name && declaration.component && /^[a-z0-9-]+$/.test(declaration.component)
-            ? { addComponent: 'ng g ' + library.name + ':add-component --names ' + declaration.component }
+        ...fields,
+        ...(fields.entryPoint === library.name && /^[a-z0-9-]+$/.test(component)
+            ? { addComponent: 'ng g ' + library.name + ':add-component --names ' + component }
             : {}),
-        symbol,
-        selector,
-        entryPoint,
-        hostClass,
-        variants: [...variants],
-        tokens: [...tokens],
-        inputs: inputs.map(({ name, type, required }) => ({ name, type, required })),
-        outputs: outputs.map(({ name, type }) => ({ name, type })),
-        slots: [...slots],
-        ...(example ? { example: { story: example.story, template: example.template } } : {}),
+        ...(example ? { example } : {}),
     };
 }
 
@@ -134,11 +144,7 @@ export function requestedSection(query: string) {
     return undefined;
 }
 
-export function guideEntry(
-    feature: GuideFeature,
-    query = '',
-    declarations?: ReadonlyMap<string, Declaration>
-): GuideEntry {
+function guideEntry(feature: GuideFeature, query: string, registry?: GuideRegistry): GuideEntry {
     const { name, group, description, readiness } = feature;
     const { use, avoid, caution, related } = guidance[name];
     const target = identifier(query);
@@ -153,56 +159,47 @@ export function guideEntry(
     };
     symbols.sort((a, b) => rank(b) - rank(a));
     const api = symbols.flatMap((symbol) => {
-        const part = declarations?.get(symbol);
-        return part ? [publicApi(part)] : [];
+        const part = registry?.declarations.get(symbol);
+        return part ? [part] : [];
     });
-    return { name, group, description, readiness, use, avoid, caution, related: [...related], symbols, api };
+    return {
+        name,
+        group,
+        description,
+        readiness,
+        use,
+        avoid,
+        caution,
+        related: [...related],
+        symbols,
+        api,
+        demo: registry?.demos[feature.route],
+    };
 }
 
-export const searchComponents = defineAppTool({
-    name: 'search_components',
-    title: 'Component guide',
-    description:
-        'Find Practices UI setup instructions, compare components or look up public exports, selectors, inputs, outputs, CSS tokens and examples.',
-    surfaces: ['mcp'],
-    input: guideInput,
-    output: guideResult,
-    view: () => import('./guide-view').then((m) => m.GuideView),
-    annotations: { readOnlyHint: true, openWorldHint: false },
-    async run({ query, section }, ctx: GuideContext): Promise<GuideResult> {
-        ctx.signal.throwIfAborted();
-        const registry = ctx.registry;
-        if (registry) {
-            // Entries shared by multiple packages are sorted by the shortest public import first.
-            for (const name of identifiers(query)) {
-                const reference = registry.references.find((item) => item.name === name);
-                if (reference) return { total: 0, items: [], reference };
-            }
+function read({ query, section }: GuideQuery, { registry }: GuideContext): GuideResult {
+    if (registry) {
+        // Entries shared by multiple packages are sorted by the shortest public import first.
+        for (const name of identifiers(query)) {
+            const reference = registry.references.find((item) => item.name === name);
+            if (reference) return { total: 0, items: [], reference };
         }
-        if (libraryQuestion(query)) {
-            return {
-                total: 0,
-                items: [],
-                library: {
-                    ...library,
-                    examples: catalog.length,
-                    groups: [...new Set(catalog.map((item) => item.group))],
-                },
-            };
-        }
-        const matches = searchGuide(query);
-        const declarations = new Map(
-            registry?.components.flatMap(({ name, declarations }) =>
-                declarations.map((part) => [part.symbol, { ...part, component: name }] as const)
-            )
-        );
+    }
+    if (libraryQuestion(query)) {
         return {
-            total: matches.length,
-            section: section ?? (matches.length === 1 ? requestedSection(query) : undefined),
-            items: matches.slice(0, 6).map((feature) => ({
-                ...guideEntry(feature, query, declarations),
-                demo: registry?.demos[feature.route],
-            })),
+            total: 0,
+            items: [],
+            library: {
+                ...library,
+                examples: catalog.length,
+                groups: [...new Set(catalog.map((item) => item.group))],
+            },
         };
-    },
-});
+    }
+    const matches = searchGuide(query);
+    return {
+        total: matches.length,
+        section: section ?? (matches.length === 1 ? requestedSection(query) : undefined),
+        items: matches.slice(0, 6).map((feature) => guideEntry(feature, query, registry)),
+    };
+}

@@ -64,7 +64,7 @@ const views = tools.filter((tool) => tool.view).map((tool) => tool.view.module);
 const server = buildSync({
     absWorkingDir: fileURLToPath(agent),
     entryPoints: {
-        tools: fileURLToPath(new URL('generated/server-tools.ts', agent)),
+        tools: fileURLToPath(new URL('./tools.ts', import.meta.url)),
         'change-set': fileURLToPath(
             new URL('../../practices-ui-tailwind/src/lib/change-review/change-set-dto.ts', import.meta.url)
         ),
