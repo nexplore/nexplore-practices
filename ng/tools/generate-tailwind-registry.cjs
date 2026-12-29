@@ -2,9 +2,9 @@ const { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlinkS
 const { join, dirname, relative } = require('node:path');
 const { SyntaxKind } = require('ts-morph');
 const fg = require('fast-glob');
-const { collectManifest } = require('./generate-manifest.ts');
-const { PUI_CHANGE_SET_SCHEMA } = require('../../src/lib/change-review/change-set-dto.ts');
-const excludes = require('./snapshot-excludes.cjs');
+const { collectManifest } = require('../practices-ui-tailwind/schematics/tools/generate-manifest.ts');
+const { PUI_CHANGE_SET_SCHEMA } = require('../practices-ui-tailwind/src/lib/change-review/change-set-dto.ts');
+const excludes = require('../practices-ui-tailwind/schematics/tools/snapshot-excludes.cjs');
 
 const home = 'http://localhost:3001';
 const packageName = '@nexplore/practices-ui-tailwind';
@@ -15,7 +15,23 @@ const matches = (text, pattern) => unique([...text.matchAll(pattern)].map((match
 const string = (node) => node?.getLiteralText?.();
 const prop = (node, key) => node?.getProperty?.(key)?.getInitializer?.();
 
-function storyTemplates(project) {
+async function storyExamples(project) {
+    const { createCssSelectorFromNode, CssSelector, parseTemplate, SelectorMatcher, TmplAstRecursiveVisitor } =
+        await import('@angular/compiler');
+
+    // Angular matches a selector on a single node, including its element type, static values and bindings.
+    class StoryElements extends TmplAstRecursiveVisitor {
+        selectors = [];
+        visitElement(node) {
+            this.selectors.push(createCssSelectorFromNode(node));
+            super.visitElement(node);
+        }
+        visitTemplate(node) {
+            this.selectors.push(createCssSelectorFromNode(node));
+            super.visitTemplate(node);
+        }
+    }
+
     const stories = [];
     for (const source of project.getSourceFiles().filter((source) => source.getBaseName().endsWith('.stories.ts'))) {
         for (const node of source.getDescendants()) {
@@ -24,10 +40,22 @@ function storyTemplates(project) {
             const template = string(node)?.trim().replaceAll('\r\n', '\n');
             if (!template || !template.includes('<') || !/pui[-A-Z]/.test(template)) continue;
             const story = node.getFirstAncestorByKind(SyntaxKind.VariableDeclaration);
-            stories.push({ story: story?.getName() ?? source.getBaseName(), template });
+            const parsed = parseTemplate(template, source.getBaseName());
+            if (parsed.errors?.length) continue;
+            const elements = new StoryElements();
+            for (const root of parsed.nodes) root.visit(elements);
+            stories.push({ story: story?.getName() ?? source.getBaseName(), template, selectors: elements.selectors });
         }
     }
-    return stories;
+    return (selector) => {
+        const matcher = new SelectorMatcher();
+        matcher.addSelectables(CssSelector.parse(selector));
+        return stories
+            .filter(({ selectors }) => selectors.some((node) => matcher.match(node, null)))
+            .sort((a, b) => a.template.length - b.template.length)
+            .slice(0, 5)
+            .map(({ story, template }) => ({ story, template }));
+    };
 }
 
 function signalBindings(type) {
@@ -82,7 +110,7 @@ function publicBindings(type, metadata) {
     return bindings;
 }
 
-function parts(source, entryPoint, styles, stories, tokens) {
+function parts(source, entryPoint, styles, examplesFor, tokens) {
     const result = [];
     for (const type of source.getClasses()) {
         const decorator = type.getDecorator('Component') ?? type.getDecorator('Directive');
@@ -102,13 +130,7 @@ function parts(source, entryPoint, styles, stories, tokens) {
             ...matches(styles, /\[((?:data|aria)-[\w-]+(?:=[^\]]+)?)\]/g),
             ...matches(host?.getText() ?? '', /attr\.((?:data|aria)-[\w-]+)/g),
         ]);
-        const publicNames = matches(selector, /(pui[-\w]+)/g);
-        const examples = stories
-            .filter(({ template }) =>
-                publicNames.some((name) => new RegExp('(?:<|\\s|\\[)' + name + '(?=[\\s\\]=>/])').test(template))
-            )
-            .sort((a, b) => a.template.length - b.template.length)
-            .slice(0, 5);
+        const examples = examplesFor(selector);
         result.push({
             symbol: type.getName(),
             selector,
@@ -125,6 +147,85 @@ function parts(source, entryPoint, styles, stories, tokens) {
     return result;
 }
 
+// The package entry files decide what consumers may import. File-level exports also include
+// implementation details, so they are not a suitable index for a question about a public type.
+function publicReferences(project, root, markers, declarations) {
+    const kinds = new Map([
+        [SyntaxKind.ClassDeclaration, 'class'],
+        [SyntaxKind.FunctionDeclaration, 'function'],
+        [SyntaxKind.TypeAliasDeclaration, 'type'],
+        [SyntaxKind.InterfaceDeclaration, 'interface'],
+        [SyntaxKind.EnumDeclaration, 'enum'],
+        [SyntaxKind.VariableDeclaration, 'constant'],
+    ]);
+    const typeText = (node) => {
+        const text = node?.getText().replace(/\s+/g, ' ');
+        return text && text.length <= 180 && !text.includes('/*') ? text : undefined;
+    };
+    const references = [];
+    for (const marker of markers) {
+        const dir = dirname(marker);
+        const entryPoint = dir === '.' ? packageName : packageName + '/' + dir.replaceAll('\\', '/');
+        const { lib } = JSON.parse(read(join(root, marker)));
+        const source = project.getSourceFileOrThrow(join(root, dir, lib.entryFile));
+        for (const [name, nodes] of source.getExportedDeclarations()) {
+            const api = nodes[0];
+            const kind = kinds.get(api.getKind());
+            if (!kind || declarations.has(name)) continue;
+            const owner = kind === 'constant' ? (api.getFirstAncestorByKind(SyntaxKind.VariableStatement) ?? api) : api;
+            const description = owner
+                .getJsDocs?.()[0]
+                ?.getDescription()
+                .trim()
+                .split(/\n\s*\n/)[0]
+                .trim()
+                .replace(/\s+/g, ' ');
+            const signatures = [];
+            const properties = [];
+            const members =
+                kind === 'function'
+                    ? nodes.length > 1
+                        ? nodes.filter((node) => !node.getBody?.())
+                        : nodes
+                    : (api.getMembers?.() ?? api.getTypeNode?.()?.getMembers?.() ?? []);
+            for (const member of members) {
+                const label = member.getKind() === SyntaxKind.Constructor ? 'constructor' : member.getName?.();
+                if (
+                    !label ||
+                    label.startsWith('#') ||
+                    member.getScope?.() === 'private' ||
+                    member.getScope?.() === 'protected'
+                )
+                    continue;
+                if (member.getParameters && member.getKind() !== SyntaxKind.GetAccessor) {
+                    const parameters = member.getParameters().map((param) => {
+                        const type = typeText(param.getTypeNode());
+                        return (
+                            (param.isRestParameter() ? '...' : '') +
+                            param.getName() +
+                            (param.isOptional() && !param.isRestParameter() ? '?' : '') +
+                            (type ? ': ' + type : '')
+                        );
+                    });
+                    const returns = typeText(member.getReturnTypeNode?.());
+                    signatures.push(label + '(' + parameters.join(', ') + ')' + (returns ? ': ' + returns : ''));
+                } else properties.push(label);
+            }
+            const definition = kind === 'type' && properties.length === 0 ? typeText(api.getTypeNode()) : undefined;
+            references.push({
+                name,
+                kind,
+                entryPoint,
+                description: description || undefined,
+                definition,
+                signatures: unique(signatures),
+                properties: unique(properties),
+            });
+        }
+    }
+    return references.sort((a, b) => a.name.localeCompare(b.name, 'en') || a.entryPoint.length - b.entryPoint.length);
+}
+
 async function registry() {
     const { project, manifest, root } = await collectManifest();
     const dist = join(root, '..', 'dist', 'agent-registry');
@@ -133,7 +234,7 @@ async function registry() {
     project.addSourceFilesAtPaths(
         fg.sync('**/*.stories.ts', { cwd: root, absolute: true, ignore: ['**/node_modules/**', '**/schematics/**'] })
     );
-    const stories = storyTemplates(project);
+    const examplesFor = await storyExamples(project);
     const items = [];
     const full = [];
     const overview = [];
@@ -192,7 +293,7 @@ async function registry() {
                     .map((symbol) => symbol.getName())
                     .filter((name) => name !== '__export')
             );
-            declarations.push(...parts(source, entryPoint, styles, stories, tokens));
+            declarations.push(...parts(source, entryPoint, styles, examplesFor, tokens));
         }
         if (name === 'providers') packages.add(packageName);
         const meta = { entryPoint, symbols: unique(symbols), declarations, tokens };
@@ -241,7 +342,18 @@ async function registry() {
             items,
         })
     );
-    output.set('components.json', json({ version: manifest.version, components: overview, tools: tools.tools }));
+    const references = publicReferences(
+        project,
+        root,
+        secondary,
+        new Set(overview.flatMap((item) => item.declarations.map((part) => part.symbol)))
+    );
+    const { guideExamples } = await import('../samples-tailwind/mcp/guide-examples.mjs');
+    const demos = await guideExamples();
+    output.set(
+        'components.json',
+        json({ version: manifest.version, components: overview, references, demos, tools: tools.tools })
+    );
     output.set('agent-manifest.json', json(tools));
     output.set('change-set.schema.json', json(PUI_CHANGE_SET_SCHEMA));
     output.set(
@@ -270,7 +382,19 @@ async function registry() {
     );
     output.set(
         'llms-full.txt',
-        [...head, '## App tools', '', json(tools), '## Change set', '', json(PUI_CHANGE_SET_SCHEMA), ...full].join('\n')
+        [
+            ...head,
+            '## App tools',
+            '',
+            json(tools),
+            '## Change set',
+            '',
+            json(PUI_CHANGE_SET_SCHEMA),
+            '## Public API',
+            '',
+            json(references),
+            ...full,
+        ].join('\n')
     );
     return { dist, output };
 }
@@ -303,7 +427,7 @@ module.exports = { registry, writeRegistry };
 if (require.main === module) {
     const check = process.argv.includes('--check');
     const { execFileSync } = require('node:child_process');
-    execFileSync(process.execPath, [join(__dirname, '../../../samples-tailwind/mcp/generate.mjs'), '--check'], {
+    execFileSync(process.execPath, [join(__dirname, '../samples-tailwind/mcp/generate.mjs'), '--check'], {
         stdio: 'inherit',
     });
     registry().then((data) => writeRegistry(data, check));

@@ -45,15 +45,27 @@ import { PuiChatLayoutDirective, PuiChatPlacement, PuiChatWorkspaceComponent } f
 
 export default { title: 'PUI/Chat/Conversation' } satisfies Meta;
 
+const advice = 'Use Select for a short list of familiar values. Use Combobox when typing is faster than scrolling.';
+const examples = ['Select', 'Combobox'];
+const source = {
+    type: 'source',
+    title: 'Combobox keyboard interaction',
+    url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/',
+} as const;
 const reference: PuiChatMessage = {
     id: 'answer',
     role: 'assistant',
     parts: [
-        { type: 'reasoning', text: 'Compared the stock of the two selected products.' },
-        { type: 'text', text: 'There are 5 notebooks and 12 pens in stock.' },
-        { type: 'file', name: 'Inventory', mediaType: 'text/csv', url: 'https://example.org/inventory.csv' },
-        { type: 'source', title: 'Product catalog', url: 'https://example.org/catalog' },
-        { type: 'data', name: 'Counts', data: { notebooks: 5, pens: 12 } },
+        { type: 'reasoning', text: 'Compared how people find an option in each control.' },
+        { type: 'text', text: advice },
+        {
+            type: 'file',
+            name: 'Local component registry',
+            mediaType: 'application/json',
+            url: 'http://localhost:3001/components.json',
+        },
+        source,
+        { type: 'data', name: 'Controls', data: examples },
     ],
 };
 const answer = () =>
@@ -82,17 +94,17 @@ export const ToolWithSources: StoryObj = {
             chat: answer(),
             part: {
                 type: 'tool-call',
-                name: 'stock',
+                name: 'search_components',
                 callId: '1',
                 state: 'complete',
-                input: { query: 'notebook' },
-                result: { data: { stock: 5 } },
+                input: { query: 'Combobox' },
+                result: { data: { selector: 'pui-combobox' } },
             },
-            sources: [{ type: 'source', title: 'Product catalog', url: 'https://example.org/catalog' }],
+            sources: [source],
         },
-        template: `<pui-chat-reasoning text="Checked the product catalog for available stock." />
+        template: `<pui-chat-reasoning text="Checked how the Combobox handles keyboard input." />
             <pui-chat-tool-call [chat]="chat" [part]="part">
-                <p>5 notebooks are available.</p>
+                <p>Type to find an option in <code>pui-combobox</code>.</p>
             </pui-chat-tool-call>
             <pui-chat-sources [sources]="sources" />`,
     }),
@@ -102,11 +114,11 @@ export const ReviewToolArguments: StoryObj = {
     render: () => {
         const answer = signal('');
         const describe = (name: string) =>
-            name === 'draft.pin'
+            name === 'open_example'
                 ? {
-                      title: 'Pin the current draft',
-                      description: 'Keep the Notebook draft at the top of this workspace.',
-                      approveLabel: 'Pin draft',
+                      title: 'Open Combobox',
+                      description: 'Open the Combobox example beside this conversation.',
+                      approveLabel: 'Open example',
                   }
                 : undefined;
         return {
@@ -117,11 +129,11 @@ export const ReviewToolArguments: StoryObj = {
             props: {
                 answer,
                 request: {
-                    id: 'pin-1',
-                    callId: 'pin-1',
-                    name: 'draft.pin',
-                    title: 'draft.pin',
-                    input: { id: 'notebook', scope: 'workspace' },
+                    id: 'open-1',
+                    callId: 'open-1',
+                    name: 'open_example',
+                    title: 'open_example',
+                    input: { name: 'Combobox' },
                     origin: 'agent-chat',
                 },
             },
@@ -130,7 +142,7 @@ export const ReviewToolArguments: StoryObj = {
                     <p role="status">{{answer()}}</p>
                     <button puiButton (click)="answer.set('')">Review again</button>
                 } @else {
-                    <pui-chat-approval [request]="request" (decision)="answer.set($event.approved ? 'Pin approved.' : 'Draft left in place.')" />
+                    <pui-chat-approval [request]="request" (decision)="answer.set($event.approved ? 'Navigation approved.' : 'Navigation declined.')" />
                 }
             </div>`,
         };
@@ -138,21 +150,21 @@ export const ReviewToolArguments: StoryObj = {
 };
 
 @Component({
-    selector: 'pui-stock-view-example',
+    selector: 'pui-guide-view-example',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    providers: [{ provide: PUI_CHAT_TOOL_VIEW, useExisting: forwardRef(() => StockViewExample) }],
+    providers: [{ provide: PUI_CHAT_TOOL_VIEW, useExisting: forwardRef(() => GuideViewExample) }],
     imports: [PuiSheetComponent],
-    template: `<p class="px-action-gap pb-action-gap m-0">17 items in stock across two products.</p>
-        <pui-sheet titleKey="Stock by product" side="auto" [(open)]="open">
+    template: `<p class="px-action-gap pb-action-gap m-0">Two ways to choose one option.</p>
+        <pui-sheet titleKey="Select or Combobox?" side="auto" [(open)]="open">
             <dl class="gap-stack-gap grid grid-cols-2">
-                <dt>Notebooks</dt>
-                <dd class="text-end">5</dd>
-                <dt>Pens</dt>
-                <dd class="text-end">12</dd>
+                <dt>Select</dt>
+                <dd class="m-0">A short list of familiar choices</dd>
+                <dt>Combobox</dt>
+                <dd class="m-0">Type to narrow a long list</dd>
             </dl>
         </pui-sheet>`,
 })
-class StockViewExample implements PuiChatToolView {
+class GuideViewExample implements PuiChatToolView {
     readonly canExpand = signal(true);
     readonly open = signal(false);
     expand() {
@@ -162,20 +174,20 @@ class StockViewExample implements PuiChatToolView {
 
 export const ExpandableToolView: StoryObj = {
     render: () => ({
-        moduleMetadata: { imports: [PuiChatToolCallComponent, StockViewExample] },
+        moduleMetadata: { imports: [PuiChatToolCallComponent, GuideViewExample] },
         props: {
             chat: answer(),
             part: {
                 type: 'tool-call',
-                callId: 'stock',
-                name: 'stock',
+                callId: 'search_components',
+                name: 'search_components',
                 state: 'complete',
-                input: { location: 'warehouse' },
-                result: { data: { notebooks: 5, pens: 12 }, view: {} },
+                input: { query: 'Select vs Combobox' },
+                result: { data: examples, view: {} },
             },
         },
         template: `<pui-chat-tool-call [part]="part" [chat]="chat" class="mx-auto max-w-xl">
-            <pui-stock-view-example />
+            <pui-guide-view-example />
         </pui-chat-tool-call>`,
     }),
 };
@@ -207,7 +219,7 @@ export const ExpandableToolView: StoryObj = {
                 }
             </pui-chat-viewport>
             <pui-chat-status [chat]="chat" />
-            <pui-chat-prompt-input [chat]="chat" placeholder="Ask about stock">
+            <pui-chat-prompt-input [chat]="chat" placeholder="Ask about a component">
                 <pui-chat-model-picker
                     slot="toolbar"
                     [formField]="picker"
@@ -220,14 +232,11 @@ export const ExpandableToolView: StoryObj = {
     `,
 })
 class MessageActionsExample {
-    private readonly short = new PuiScriptedChatModel(() => [{ type: 'text', text: '12 pens.' }], 'short');
-    private readonly detailed = new PuiScriptedChatModel(
-        () => [{ type: 'text', text: 'There are 12 pens in stock. Five notebooks are also available.' }],
-        'detailed'
-    );
+    private readonly short = new PuiScriptedChatModel(() => [{ type: 'text', text: 'Try Combobox.' }], 'short');
+    private readonly detailed = new PuiScriptedChatModel(() => [{ type: 'text', text: advice }], 'detailed');
     readonly choices = [
-        { id: 'short', label: 'Brief', description: 'A short stock count' },
-        { id: 'detailed', label: 'Detailed', description: 'Includes related products' },
+        { id: 'short', label: 'Brief', description: 'One suggestion' },
+        { id: 'detailed', label: 'Detailed', description: 'Includes alternatives' },
     ];
     readonly choice = signal('short');
     readonly chat = new PuiChatController({
@@ -236,7 +245,7 @@ class MessageActionsExample {
     readonly picker = form(this.choice, (field) => disabled(field, () => this.chat.busy()));
 
     constructor() {
-        void this.chat.send('How many pens are available?');
+        void this.chat.send('Which control should I use for a long list of cities?');
         inject(DestroyRef).onDestroy(() => this.chat.stop());
     }
 }
@@ -269,7 +278,7 @@ export const CustomComposer: StoryObj = {
         </div>
         <pui-chat-status [chat]="chat" />
         <form [puiChatComposer]="chat" #prompt="puiChatComposer">
-            <textarea [formField]="prompt.field" placeholder="Check the inventory" aria-label="Product question"></textarea>
+            <textarea [formField]="prompt.field" placeholder="Compare two components" aria-label="Component question"></textarea>
             <button puiButton type="submit" [disabled]="!prompt.canSend()">Ask</button>
             <button puiButton [puiChatStop]="chat">Stop</button>
         </form>`,
@@ -288,7 +297,7 @@ export const CustomComposer: StoryObj = {
         PuiChatStatusComponent,
         PuiChatPromptInputComponent,
     ],
-    template: `<section class="gap-action-gap mx-auto grid max-w-2xl" aria-label="Inventory assistant">
+    template: `<section class="gap-action-gap mx-auto grid max-w-2xl" aria-label="Component guide">
         <pui-chat-viewport class="max-h-96">
             @for (message of chat.messages(); track message.id) {
                 <pui-chat-message [chat]="chat" [message]="message" />
@@ -298,21 +307,25 @@ export const CustomComposer: StoryObj = {
             <pui-chat-suggestions [suggestions]="suggestions" (choose)="chat.send($event)" />
         }
         <pui-chat-status [chat]="chat" />
-        <pui-chat-prompt-input [chat]="chat" placeholder="Ask about a product…" />
+        <pui-chat-prompt-input [chat]="chat" placeholder="Ask about an example…" />
+        @if (saved().length) {
+            <p role="status">Saved in this story · {{ saved().join(' · ') }}</p>
+        }
         <pui-agent-activity />
     </section>`,
 })
 class ReviewExample {
+    readonly saved = signal<string[]>([]);
     readonly suggestions: readonly PuiChatSuggestion[] = [
         {
-            label: 'Review two products',
-            prompt: { text: 'Review two products', allowedTools: ['publish'] },
-            description: 'Choose which drafts to publish',
+            label: 'Save examples',
+            prompt: { text: 'Save examples', allowedTools: ['save_components'] },
+            description: 'Choose the examples to keep',
             icon: 'file',
         },
         {
-            label: 'Check stock',
-            prompt: { text: 'Check stock', allowedTools: [] },
+            label: 'Compare controls',
+            prompt: { text: 'Compare controls', allowedTools: [] },
             description: 'See a reply with sources',
             icon: 'search',
         },
@@ -324,8 +337,8 @@ class ReviewExample {
             const last = messages[messages.length - 1];
             if (last.role === 'tool')
                 return [{ type: 'text', text: last.isError ? 'Review cancelled.' : 'Review finished.' }];
-            if (last.role === 'user' && last.parts.some((p) => p.type === 'text' && p.text.startsWith('Review')))
-                return [{ type: 'tool-call', name: 'publish', callId: String(step), input: {} }];
+            if (last.role === 'user' && last.parts.some((p) => p.type === 'text' && p.text.startsWith('Save')))
+                return [{ type: 'tool-call', name: 'save_components', callId: String(step), input: {} }];
             return reference.parts.filter((part) => part.type !== 'tool-call');
         }),
     });
@@ -333,21 +346,25 @@ class ReviewExample {
         const destroy = inject(DestroyRef);
         destroy.onDestroy(
             this.registry.register({
-                id: 'publish',
-                title: 'Publish products',
+                id: 'save_components',
+                title: 'Save examples',
                 surfaces: ['chat'],
                 annotations: { consequentialHint: true },
                 run: () => ({
                     version: 1,
-                    summary: 'Publish inventory',
-                    rows: ['Notebook', 'Pen'].map((name) => ({
+                    summary: 'Save examples for this visit',
+                    rows: examples.map((name) => ({
                         id: name,
                         name,
-                        kind: 'update',
-                        changes: [{ kind: 'status', label: 'Visibility', from: 'Draft', to: 'Published' }],
+                        kind: 'add',
+                        changes: [{ kind: 'add', label: 'Form controls', text: name }],
                     })),
                 }),
-                commit: async (_, ids) => ids.map((id) => ({ id, status: 'applied' })),
+                commit: async (_, ids) => {
+                    const selected = examples.filter((name) => ids.includes(name));
+                    this.saved.update((items) => [...new Set([...items, ...selected])]);
+                    return selected.map((id) => ({ id, status: 'applied' as const }));
+                },
             })
         );
         destroy.onDestroy(() => this.chat.stop());
@@ -366,7 +383,7 @@ export const MinimizeAndResume: StoryObj = {
             <button puiButton aria-controls="conversation" [attr.aria-expanded]="open()" (click)="open.set(!open())">
                 {{ open() ? 'Minimize chat' : 'Resume chat' }}
             </button>
-            <section id="conversation" aria-label="Inventory chat" [hidden]="!open()">
+            <section id="conversation" aria-label="Guide chat" [hidden]="!open()">
                 @defer (when open()) {
                     <pui-chat-review-example />
                 }
@@ -399,7 +416,7 @@ export const MinimizeAndResume: StoryObj = {
         >
             <main [hidden]="fullPage" class="gap-action-gap p-action-gap grid max-w-xl content-start">
                 <div class="gap-stack-gap flex min-h-12 flex-wrap items-center justify-between">
-                    <h2 class="text-xl font-semibold m-0">Order notes</h2>
+                    <h2 class="text-xl font-semibold m-0">Design notes</h2>
                     @if (minimized) {
                         <button type="button" puiButton size="small" aria-controls="workspace-chat" (click)="resume()">
                             Open chat
@@ -407,7 +424,7 @@ export const MinimizeAndResume: StoryObj = {
                     }
                 </div>
                 <label class="gap-stack-gap grid">
-                    Note for the warehouse
+                    Which control fits this form?
                     <textarea
                         #noteBox
                         [formField]="note"
@@ -421,7 +438,7 @@ export const MinimizeAndResume: StoryObj = {
                 [attr.role]="fullPage ? 'main' : 'complementary'"
                 [attr.data-side]="side()"
                 [hidden]="minimized"
-                aria-label="Stock chat"
+                aria-label="Guide chat"
                 id="workspace-chat"
             >
                 <div class="gap-stack-gap flex h-full min-h-0 flex-col">
@@ -434,10 +451,10 @@ export const MinimizeAndResume: StoryObj = {
                     >
                         @if (fullPage) {
                             <button slot="leading" type="button" (click)="view.set(undefined)">
-                                <pui-icon name="arrow-left" size="xs" />Back to order
+                                <pui-icon name="arrow-left" size="xs" />Back to notes
                             </button>
                         }
-                        <strong>Stock chat</strong>
+                        <strong>Guide chat</strong>
                     </pui-chat-header>
                     <pui-chat-viewport class="flex-1">
                         @for (message of chat.messages(); track message.id) {
@@ -446,17 +463,17 @@ export const MinimizeAndResume: StoryObj = {
                             </pui-chat-message>
                         } @empty {
                             @if (fullPage) {
-                                <p>Return to the order to continue editing your note.</p>
+                                <p>Return to the page to finish your note.</p>
                             } @else if (workspace.displayMode() === 'sidebar') {
                                 <p>Drag the divider or use the arrow keys to resize chat.</p>
                             } @else if (workspace.canPin()) {
                                 <p>Pin chat to keep both areas in view.</p>
                             } @else {
-                                <p>Ask about stock while you edit your note.</p>
+                                <p>Ask about a component while you edit your note.</p>
                             }
                         }
                     </pui-chat-viewport>
-                    <pui-chat-prompt-input class="p-stack-gap" [chat]="chat" placeholder="How many pens are left?" />
+                    <pui-chat-prompt-input class="p-stack-gap" [chat]="chat" placeholder="Select or Combobox?" />
                 </div>
             </section>
         </pui-chat-workspace>
@@ -471,7 +488,7 @@ class WorkspaceExample {
     readonly note = form(signal(''));
     readonly width = signal(28);
     readonly chat = new PuiChatController({
-        model: new PuiScriptedChatModel(() => [{ type: 'text', text: 'We have 12 pens and 5 notebooks in stock.' }]),
+        model: new PuiScriptedChatModel(() => [{ type: 'text', text: advice }]),
     });
 
     resume() {
@@ -509,19 +526,19 @@ export const CustomSidebar: StoryObj = {
                 [minimum]="wide ? sizes.minimum : 0.25" [maximum]="wide ? sizes.maximum : 0.55"
                 [resetRatio]="wide ? sizes.reset : 0.4" [ratio]="wide ? sizes.ratio : split()"
                 (ratioChange)="wide ? layout.resize($event) : split.set($event)">
-                <pui-pane titleKey="Packing list" class="p-action-gap">
-                    <h2 class="m-0 text-xl font-semibold">Packing list</h2>
-                    <ul class="my-stack-gap"><li>3 pens</li><li>2 notebooks</li></ul>
+                <pui-pane titleKey="Form controls" class="p-action-gap">
+                    <h2 class="m-0 text-xl font-semibold">Form controls</h2>
+                    <ul class="my-stack-gap"><li>Select</li><li>Combobox</li></ul>
                     <p class="m-0 text-sm">Drag the divider or use the arrow keys. Enter resets the split.</p>
                 </pui-pane>
                 <pui-pane-handle class="aria-[orientation=vertical]:w-(--pui-chat-handle)" />
-                <pui-pane titleKey="Stock chat">
+                <pui-pane titleKey="Guide chat">
                     <div class="flex h-full min-h-0 flex-col p-action-gap">
-                        <strong>Stock chat</strong>
+                        <strong>Guide chat</strong>
                         <pui-chat-viewport class="flex-1">
                             @for(message of chat.messages(); track message.id) {
                                 <pui-chat-message [chat]="chat" [message]="message" />
-                            } @empty { <p>Ask how many pens are in stock.</p> }
+                            } @empty { <p>Ask when to use Combobox.</p> }
                         </pui-chat-viewport>
                         <pui-chat-prompt-input [chat]="chat" />
                     </div>

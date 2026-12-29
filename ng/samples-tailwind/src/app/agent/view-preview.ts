@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal, Type } from '@angul
 import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { NgComponentOutlet } from '@angular/common';
 import { toolRoutes } from './generated/tool-routes';
+import { searchComponents } from './guide.tool';
 import { listInventory, proposePublication } from './inventory.tool';
 
 /** Preview the same views without opening a transport or copying the host application into a frame. */
@@ -25,27 +26,35 @@ class FixtureBridge {
     host: { class: 'agent-preview' },
     styleUrl: './view-preview.css',
     template: `
-        <p>Browse the products or review which ones to publish. Changes stay in this preview.</p>
+        <p>Inspect the guide view used in chat or try the separate inventory examples.</p>
         <div role="group" aria-label="Preview">
-            <button type="button" [attr.aria-pressed]="!publication()" (click)="show(false)">Products</button>
-            <button type="button" [attr.aria-pressed]="publication()" (click)="show(true)">Review publication</button>
+            @for (preview of previews; track preview.tool.name) {
+                <button type="button" [attr.aria-pressed]="selected() === preview.tool.name" (click)="show(preview)">
+                    {{ preview.label }}
+                </button>
+            }
         </div>
         <section><ng-container [ngComponentOutlet]="view()" /></section>
     `,
 })
 export class ViewPreview {
     private readonly bridge = inject(FixtureBridge);
-    readonly publication = signal(false);
+    readonly previews = [
+        { tool: searchComponents, label: 'Component guide', query: 'Select vs Combobox' },
+        { tool: listInventory, label: 'Products', query: '' },
+        { tool: proposePublication, label: 'Review publication', query: '' },
+    ];
+    readonly selected = signal('');
     readonly view = signal<Type<unknown> | null>(null);
     private request = 0;
     constructor() {
-        void this.show(false);
+        void this.show(this.previews[0]);
     }
-    async show(publish: boolean) {
+    async show({ tool, query }: (typeof this.previews)[number]) {
         const request = ++this.request;
-        if (this.view() && this.publication() === publish) return;
-        const tool = publish ? proposePublication : listInventory;
-        const result = await tool.run(this.bridge.toolInput(), {
+        if (this.view() && this.selected() === tool.name) return;
+        const input = { query };
+        const result = await tool.run(input, {
             signal: new AbortController().signal,
             origin: 'agent-mcp',
         });
@@ -55,6 +64,7 @@ export class ViewPreview {
         if (request !== this.request) return;
         this.view.set('default' in view ? view.default : view);
         this.bridge.toolResult.set({ structuredContent: result });
-        this.publication.set(publish);
+        this.selected.set(tool.name);
+        this.bridge.toolInput.set(input);
     }
 }

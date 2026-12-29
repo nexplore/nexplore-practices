@@ -19,7 +19,7 @@
         "build-storybook-ktbe": "nx run practices-ui-ktbe:build-storybook",
         "start-tw": "nx serve samples-tailwind",
         "gen:agent": "node samples-tailwind/mcp/generate.mjs",
-        "gen:registry": "node practices-ui-tailwind/schematics/tools/generate-registry.cjs",
+        "gen:registry": "node tools/generate-tailwind-registry.cjs",
         "start:agent": "node samples-tailwind/mcp/local.mjs",
         "test:agent": "node --test --test-concurrency=1 samples-tailwind/mcp/*.test.mjs",
         "agent:stdio": "node samples-tailwind/mcp/stdio.mjs"

@@ -80,7 +80,8 @@
                         <button
                             cdkMenuItemRadio
                             [cdkMenuItemChecked]="appearance.mode() === mode"
-                            (cdkMenuItemTriggered)="appearance.mode.set(mode)"
+                            [puiAgentOrigin]="appearance.mode() === mode ? appearance.modeOrigin() : undefined"
+                            (cdkMenuItemTriggered)="appearance.setMode(mode)"
                         >
                             {{ mode }}
                             @if (appearance.mode() === mode) {
@@ -411,7 +412,7 @@
                                 @for (item of section.items; track item.name) {
                                     <article [attr.data-readiness]="item.readiness">
                                         <a class="feature" [routerLink]="item.route">
-                                            <strong>
+                                            <strong [puiAgentOrigin]="savedOrigins().get(item)">
                                                 {{ item.name }}
                                                 @if (item.readiness && item.readiness !== 'experimental') {
                                                     <pui-badge variant="outline" size="sm">{{

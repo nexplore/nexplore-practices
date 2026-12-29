@@ -1,10 +1,18 @@
 import type * as Ui from '@nexplore/practices-ui-tailwind';
+import type * as ChatMarkdown from '@nexplore/practices-ui-tailwind/chat-markdown';
+import type * as McpView from '@nexplore/practices-ui-tailwind/mcp-app';
+import type * as McpHost from '@nexplore/practices-ui-tailwind/mcp-app-host';
 import type * as Portal from '@nexplore/practices-ui-tailwind/portal';
 import type * as Status from '@nexplore/practices-ui-tailwind/status';
 import type { FeatureName } from './features';
 
 type PublicPart = Extract<
-    keyof typeof Ui | keyof typeof Portal | keyof typeof Status,
+    | keyof typeof Ui
+    | keyof typeof Portal
+    | keyof typeof Status
+    | keyof typeof ChatMarkdown
+    | keyof typeof McpView
+    | keyof typeof McpHost,
     `${string}Component` | `${string}Directive`
 >;
 
@@ -20,6 +28,9 @@ type Rating =
     | { readiness: 'deprecated'; replacement: FeatureName };
 
 export const componentIndex = {
+    PuiChatMarkdownComponent: 'Agent chat',
+    PuiMcpAppFrameComponent: 'MCP app',
+    PuiToolPrefillDirective: 'MCP app',
     PuiChatApprovalComponent: 'Agent chat',
     PuiChatHeaderComponent: 'Agent chat',
     PuiChatMessageActionsComponent: 'Agent chat',
@@ -274,7 +285,7 @@ for (const { key, name, ...rating } of componentInventory) {
     searchAliases.set(name, aliases);
 }
 
-const variants = {
+export const variants = {
     'Text area': 'Text input',
     'Number input': 'Text input',
     'Multiselect combobox': 'Combobox',

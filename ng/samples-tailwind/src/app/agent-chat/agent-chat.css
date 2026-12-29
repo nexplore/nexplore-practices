@@ -66,6 +66,9 @@
         flex: 1;
         container: transcript / size;
         --pui-chat-gutter: max(0.625rem, var(--gutter) - 0.5rem);
+        /* Leave the question, selected count and confirmation controls in view while the rows scroll. */
+        --pui-batch-max-height: clamp(15rem, 100cqh - 13rem, 32rem);
+        --tool-view-limit: clamp(12rem, 100cqh - 14rem, 32rem);
     }
     /* Keep the live region for assistive technology. Progress also appears in the active message. */
     pui-chat-viewport ~ footer pui-chat-status:is([data-status='streaming'], [data-status='running']) {
@@ -106,7 +109,6 @@
         padding-block: 0.25rem 0.75rem;
     }
     .activity,
-    .text-action,
     .commands {
         display: inline-flex;
         flex: none;
@@ -166,7 +168,7 @@
         cursor: default;
         opacity: 0.5;
     }
-    :is(.commands, .text-action, .activity):enabled:is(:hover, :focus-visible, [aria-expanded='true']) {
+    :is(.commands, .activity):enabled:is(:hover, :focus-visible, [aria-expanded='true']) {
         background: var(--muted);
         color: var(--surface-foreground);
     }
@@ -183,15 +185,10 @@
         padding: 0.625rem 0.875rem;
         border-radius: var(--radius-size-surface-md);
         background: var(--muted);
-    }
-    .notice {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-stack-gap);
-    }
-    .notice .text-action {
-        margin-inline-start: auto;
     }
     .notice[data-origin] {
         padding-block: 0.25rem;
@@ -265,12 +262,7 @@
         font-variant-numeric: tabular-nums;
         gap: var(--space-stack-gap);
     }
-    .notice summary {
-        cursor: pointer;
-        font-weight: 550;
-    }
-    .setup a,
-    .notice a {
+    .setup a {
         color: var(--primary);
         text-decoration: underline;
         text-underline-offset: 0.2em;

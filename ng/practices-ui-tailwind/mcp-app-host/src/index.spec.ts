@@ -3,7 +3,7 @@ import { expect, it, jest } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 
 import type { PuiMcpAppView } from '@nexplore/practices-ui-tailwind/chat-mcp';
-import { availableHeight, viewHeight } from './dimensions';
+import { availableHeight, requestedDisplayMode, viewHeight } from './dimensions';
 import { PUI_MCP_SANDBOX_URL, PuiMcpAppFrameComponent, PuiMcpViewRequests } from './index';
 import { sandboxAddress, SandboxTransport } from './transport';
 
@@ -120,6 +120,13 @@ it('allows only explicit, once-approved tool requests and releases a pending req
     expect((await pending).isError).toBe(true);
     expect(call).toHaveBeenCalledTimes(1);
     expect(requests.request()).toBeUndefined();
+});
+
+it('only lets a view return to the transcript while no approval is pending', () => {
+    expect(requestedDisplayMode('fullscreen', false, false)).toBe('inline');
+    expect(requestedDisplayMode('inline', true, false)).toBe('inline');
+    expect(requestedDisplayMode('inline', true, true)).toBe('fullscreen');
+    expect(requestedDisplayMode('pip', true, false)).toBe('fullscreen');
 });
 
 it('negotiates the available area independently of a previous resize or a short result', () => {

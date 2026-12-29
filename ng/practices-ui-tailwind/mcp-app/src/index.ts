@@ -100,6 +100,23 @@ export class PuiMcpAppBridge {
         }
     }
 
+    /** Key events stay inside the sandbox. Ask the host to return an enlarged view to the conversation. */
+    async requestInline(): Promise<boolean> {
+        if (
+            !this.app ||
+            !this.connected() ||
+            this.displayMode() !== 'fullscreen' ||
+            !this.hostContext().availableDisplayModes?.includes('inline')
+        )
+            return false;
+        try {
+            const result = await this.app.requestDisplayMode({ mode: 'inline' }, { signal: this.stop.signal });
+            return result.mode === 'inline';
+        } catch {
+            return false;
+        }
+    }
+
     async callTool(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<CallToolResult> {
         if (!this.app || !this.connected()) throw new Error('MCP host is disconnected');
         const result = await this.app.callServerTool(

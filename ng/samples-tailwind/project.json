@@ -6,6 +6,17 @@
     "prefix": "app",
     "generators": {},
     "targets": {
+        "guide-index": {
+            "executor": "nx:run-commands",
+            "options": { "command": "node tools/generate-tailwind-registry.cjs" },
+            "inputs": [
+                "production",
+                "{workspaceRoot}/tools/generate-tailwind-registry.cjs",
+                "{workspaceRoot}/practices-ui-tailwind/**/*"
+            ],
+            "outputs": ["{workspaceRoot}/dist/agent-registry"],
+            "cache": true
+        },
         "mcp-app": {
             "executor": "@angular/build:application",
             "options": {
@@ -26,7 +37,7 @@
         },
         "mcp-app-single": {
             "executor": "nx:run-commands",
-            "dependsOn": ["mcp-app"],
+            "dependsOn": ["mcp-app", "guide-index"],
             "options": { "command": "node samples-tailwind/mcp/package.mjs" }
         },
         "mcp-spike": {
@@ -54,6 +65,8 @@
         },
         "build": {
             "executor": "@angular/build:application",
+            "dependsOn": ["^build", "guide-index"],
+            "inputs": ["production", "^production", { "dependentTasksOutputFiles": "**/components.json" }],
             "options": {
                 "outputPath": "dist/samples-tailwind",
                 "index": "samples-tailwind/src/index.html",
@@ -62,6 +75,11 @@
                 "assets": [
                     "samples-tailwind/src/favicon.ico",
                     "samples-tailwind/src/assets",
+                    {
+                        "glob": "components.json",
+                        "input": "dist/agent-registry",
+                        "output": "assets/guide"
+                    },
                     {
                         "glob": "ort-wasm-simd-threaded.asyncify.{wasm,mjs}",
                         "input": "node_modules/onnxruntime-web/dist",
@@ -115,6 +133,7 @@
         },
         "serve": {
             "executor": "@angular/build:dev-server",
+            "dependsOn": ["guide-index"],
             "options": {
                 "buildTarget": "samples-tailwind:build"
             },

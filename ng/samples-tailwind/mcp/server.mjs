@@ -13,19 +13,21 @@ export const basicSandbox = 'http://localhost:8081';
 const dist = new URL('../../dist/mcp-app/', import.meta.url);
 
 const { registerTools } = await import(new URL('tools.mjs', dist));
+// The guide and the downloadable registry share one generated snapshot of the public Angular API.
+const registry = JSON.parse(readFileSync(new URL('../agent-registry/components.json', dist), 'utf8'));
 const { PUI_CHANGE_SET_SCHEMA, isPuiChangeSet } = await import(new URL('change-set.mjs', dist));
 const proposalSchema = z.fromJSONSchema(PUI_CHANGE_SET_SCHEMA);
 const packages = {
     hosted: readFileSync(new URL('hosted/browser/index.html', dist), 'utf8'),
     single: readFileSync(new URL('single.html', dist), 'utf8'),
 };
-export const fixtureAccess = Object.freeze({ read: true, simulate: true });
+export const localAccess = Object.freeze({ read: true, simulate: true });
 
 /** The transport selects the principal. A tool argument or visibility hint can never grant access. */
-export function inventoryServer(mode, access) {
+export function practicesServer(mode, access) {
     const html = packages[mode];
-    if (!html || !access?.read) throw new Error('Inventory unavailable');
-    const server = new McpServer({ name: 'Inventory ' + mode, version: '1.0.0' });
+    if (!html || !access?.read) throw new Error('Guide unavailable');
+    const server = new McpServer({ name: 'Practices UI ' + mode, version: '1.0.0' });
     const csp = mode === 'hosted' ? { resourceDomains: [origin], baseUriDomains: [origin] } : {};
     registerTools((tool, { resourceUri, commit }) => {
         if (tool.when && !tool.when()) return;
@@ -42,7 +44,7 @@ export function inventoryServer(mode, access) {
                 _meta: { ui },
             },
             async (input, { mcpReq: { signal } }) => {
-                const proposal = await tool.run(input, { signal, origin: 'agent-mcp' });
+                const proposal = await tool.run(input, { signal, origin: 'agent-mcp', registry });
                 if (commit && !isPuiChangeSet(proposal)) throw new Error('Invalid proposal');
                 return {
                     content: [{ type: 'text', text: JSON.stringify(proposal) }],

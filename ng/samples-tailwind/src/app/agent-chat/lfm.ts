@@ -66,6 +66,15 @@ export class LfmChatModel implements PuiChatModel {
     async *stream({ signal, ...request }: PuiChatRequest) {
         signal.throwIfAborted();
         if (!this.worker || this.state() !== 'ready' || this.active) throw new Error('Model unavailable');
+        // Keep the active question, its calls and their native results together. Old page
+        // snapshots can become stale after navigation. The guide supplies the current topic.
+        let first = request.messages.length - 1;
+        while (first > 0 && request.messages[first].role !== 'user') first--;
+        const step = {
+            ...request,
+            messages: request.messages.slice(Math.max(0, first)),
+            tools: request.messages.at(-1)?.role === 'tool' ? [] : request.tools,
+        };
         const id = ++this.serial;
         const events = new ReadableStream<PuiChatEvent>({
             start: (stream) => {
@@ -81,7 +90,7 @@ export class LfmChatModel implements PuiChatModel {
         };
         signal.addEventListener('abort', stop, { once: true });
         try {
-            this.worker.postMessage({ type: 'generate', id, request } satisfies LfmCommand);
+            this.worker.postMessage({ type: 'generate', id, request: step } satisfies LfmCommand);
             while (true) {
                 const { value, done } = await reader.read();
                 signal.throwIfAborted();

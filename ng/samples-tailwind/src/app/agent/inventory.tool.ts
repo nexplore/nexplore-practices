@@ -68,7 +68,7 @@ export function filterStock(rows: readonly InventoryRow[], query: string) {
 
 export const listInventory = defineAppTool({
     name: 'inventory_list',
-    // Chat consumes both inventory tools through the MCP server, including on the actions page.
+    // The standalone actions example is separate from the chat tool catalog.
     surfaces: ['palette', 'shortcut', 'toolbar', 'menu', 'webmcp', 'mcp'],
     title: 'List inventory',
     description:

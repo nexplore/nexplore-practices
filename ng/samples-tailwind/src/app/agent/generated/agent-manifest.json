@@ -79,7 +79,7 @@
                 "additionalProperties": false
             },
             "registration": {
-                "resourceUri": "ui://inventory/inventory_list.html"
+                "resourceUri": "ui://practices-ui/inventory_list.html"
             }
         },
         {
@@ -121,7 +121,7 @@
                 "$ref": "change-set.schema.json"
             },
             "registration": {
-                "resourceUri": "ui://inventory/inventory_publish.html",
+                "resourceUri": "ui://practices-ui/inventory_publish.html",
                 "commit": {
                     "name": "inventory_publish.commit",
                     "_meta": {
@@ -132,6 +132,345 @@
                         }
                     }
                 }
+            }
+        },
+        {
+            "name": "search_components",
+            "title": "Component guide",
+            "description": "Find Practices UI setup instructions, compare components or look up public exports, selectors, inputs, outputs, CSS tokens and examples.",
+            "annotations": {
+                "readOnlyHint": true,
+                "openWorldHint": false
+            },
+            "surfaces": [
+                "mcp"
+            ],
+            "view": {
+                "module": "./guide-view",
+                "component": "GuideView"
+            },
+            "inputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240,
+                        "description": "Component or topic, for example Combobox or Select vs Combobox"
+                    },
+                    "section": {
+                        "type": "string",
+                        "enum": [
+                            "api",
+                            "code",
+                            "styles"
+                        ]
+                    }
+                },
+                "required": [
+                    "query"
+                ],
+                "additionalProperties": false
+            },
+            "outputSchema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                    },
+                    "items": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "demo": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "group": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "readiness": {
+                                    "type": "string"
+                                },
+                                "use": {
+                                    "type": "string"
+                                },
+                                "avoid": {
+                                    "type": "string"
+                                },
+                                "caution": {
+                                    "type": "string"
+                                },
+                                "related": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "symbols": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "api": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "addComponent": {
+                                                "type": "string"
+                                            },
+                                            "symbol": {
+                                                "type": "string"
+                                            },
+                                            "entryPoint": {
+                                                "type": "string"
+                                            },
+                                            "selector": {
+                                                "type": "string"
+                                            },
+                                            "hostClass": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "variants": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "tokens": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "inputs": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": {
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "type",
+                                                        "required"
+                                                    ],
+                                                    "additionalProperties": false
+                                                }
+                                            },
+                                            "outputs": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "type"
+                                                    ],
+                                                    "additionalProperties": false
+                                                }
+                                            },
+                                            "slots": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "example": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "story": {
+                                                        "type": "string"
+                                                    },
+                                                    "template": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "story",
+                                                    "template"
+                                                ],
+                                                "additionalProperties": false
+                                            }
+                                        },
+                                        "required": [
+                                            "symbol",
+                                            "entryPoint",
+                                            "selector",
+                                            "hostClass",
+                                            "variants",
+                                            "tokens",
+                                            "inputs",
+                                            "outputs",
+                                            "slots"
+                                        ],
+                                        "additionalProperties": false
+                                    }
+                                }
+                            },
+                            "required": [
+                                "name",
+                                "group",
+                                "description",
+                                "use",
+                                "avoid",
+                                "caution",
+                                "related",
+                                "symbols",
+                                "api"
+                            ],
+                            "additionalProperties": false
+                        }
+                    },
+                    "section": {
+                        "type": "string",
+                        "enum": [
+                            "api",
+                            "code",
+                            "styles"
+                        ]
+                    },
+                    "reference": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "class",
+                                    "interface",
+                                    "type",
+                                    "function",
+                                    "constant",
+                                    "enum"
+                                ]
+                            },
+                            "entryPoint": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "definition": {
+                                "type": "string"
+                            },
+                            "signatures": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "properties": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "kind",
+                            "entryPoint",
+                            "signatures",
+                            "properties"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "library": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "setup": {
+                                "type": "string"
+                            },
+                            "example": {
+                                "type": "string"
+                            },
+                            "requirements": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "range": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "range"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "examples": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "groups": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "setup",
+                            "example",
+                            "requirements",
+                            "examples",
+                            "groups"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "required": [
+                    "total",
+                    "items"
+                ],
+                "additionalProperties": false
+            },
+            "registration": {
+                "resourceUri": "ui://practices-ui/search_components.html"
             }
         }
     ]

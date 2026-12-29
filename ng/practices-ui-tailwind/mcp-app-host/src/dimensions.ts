@@ -2,6 +2,12 @@
 const minHeight = 48;
 const maxHeight = 720;
 
+/** Only the host can enlarge a view. A sandbox may ask to return to the transcript
+ * when doing so won't conceal a pending decision. */
+export function requestedDisplayMode(requested: string, expanded: boolean, blocked: boolean) {
+    return expanded && (requested !== 'inline' || blocked) ? 'fullscreen' : 'inline';
+}
+
 export function viewHeight(height: number) {
     return Math.max(minHeight, Math.min(maxHeight, Math.ceil(height)));
 }

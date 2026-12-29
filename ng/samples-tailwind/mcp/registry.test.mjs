@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { writeRegistry } = require('../../practices-ui-tailwind/schematics/tools/generate-registry.cjs');
+const { writeRegistry } = require('../../tools/generate-tailwind-registry.cjs');
 const text = (name) => readFileSync(new URL('../../dist/agent-registry/' + name, import.meta.url), 'utf8');
 const json = (name) => JSON.parse(text(name));
 
@@ -53,6 +53,42 @@ test('offers a complete, acyclic source graph and a metadata entry for each copy
     assert.equal(json('change-set.schema.json').properties.version.const, 1);
     assert.match(text('llms.txt'), /^# Practices UI Tailwind\s+> /);
     assert.ok(text('llms-full.txt').includes('class PuiActionRegistry'));
+});
+
+test('uses package entry points and includes only public members in API lookups', () => {
+    const { references } = json('components.json');
+    const find = (name) => references.find((item) => item.name === name);
+    const control = find('PuiChatController');
+    assert.equal(control.kind, 'class');
+    assert.equal(control.entryPoint, '@nexplore/practices-ui-tailwind');
+    assert.ok(control.properties.includes('messages'));
+    assert.ok(control.signatures.some((method) => method.startsWith('send(prompt: PuiChatPrompt')));
+    assert.ok(!control.properties.includes('history'));
+    assert.equal(find('ChatHistory'), undefined);
+    assert.equal(find('PuiChatModel').kind, 'interface');
+    assert.equal(find('defineAppTool').entryPoint, '@nexplore/practices-ui-tailwind/agent');
+    assert.equal(find('PUI_LABELS').kind, 'constant');
+    assert.equal(find('PuiToolContext').entryPoint, control.entryPoint);
+});
+
+test('matches the whole Angular selector on one element when extracting story examples', () => {
+    const declarations = json('components.json').components.flatMap((item) => item.declarations);
+    const examples = (symbol) => declarations.find((item) => item.symbol === symbol).examples;
+    const native = examples('PuiSelectDirective');
+    assert.ok(native.some(({ story }) => story === 'NativeSelect'));
+    for (const example of native) assert.match(example.template, /<select\s[^>]*\bpuiInput\b/);
+    for (const type of ['Date', 'Month', 'Year', 'File']) {
+        for (const { template } of examples('Pui' + type + 'InputDirective')) {
+            assert.ok(
+                [...template.matchAll(/<input\s[^>]*>/g)].some(
+                    ([tag]) => tag.includes('puiInput') && tag.includes('type="' + type.toLowerCase() + '"')
+                ),
+                'wrong input for ' + type
+            );
+        }
+    }
+    assert.ok(examples('PuiDateInputDirective').length);
+    assert.ok(examples('PuiChatPartDirective').some(({ template }) => template.includes('<ng-template puiChatPart')));
 });
 
 test('ships each chat part with an example and keeps optional view styles with their source', () => {

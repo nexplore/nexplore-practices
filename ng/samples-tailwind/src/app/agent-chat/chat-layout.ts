@@ -83,7 +83,7 @@ export class ChatLayout {
     /** Read once when the chat opens. Navigation must not change a live conversation's model. */
     initialModel() {
         const url = this.router.lastSuccessfulNavigation()?.finalUrl;
-        return isChat(url) && url?.queryParamMap.get('model') === 'lfm' ? 'lfm' : 'scripted';
+        return isChat(url) && url?.queryParamMap.get('model') === 'lfm' ? 'lfm' : 'guide';
     }
 
     attach(chat: PuiChatController, destroy: DestroyRef) {

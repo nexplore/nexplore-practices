@@ -10,7 +10,6 @@ import {
     computed,
     effect,
     inject,
-    Injectable,
     linkedSignal,
     VERSION,
     signal,
@@ -19,6 +18,7 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import {
+    PuiAgentOriginDirective,
     PuiBadgeComponent,
     PuiBreadcrumbComponent,
     PuiBreadcrumbItemComponent,
@@ -40,7 +40,6 @@ import {
     PuiToolbarComponent,
     PuiToolbarGroupComponent,
     PuiWorkspaceShellComponent,
-    WorkspaceLayout,
     tabStacks,
     updateLayout,
 } from '@nexplore/practices-ui-tailwind';
@@ -53,35 +52,9 @@ import { GuideNavigationComponent } from './guide-navigation';
 import { Related } from './related';
 import { ComparisonPreview } from './comparison-preview';
 import { guidance } from './guidance';
+import { GuideSession } from './guide-session';
 
 type Experience = 'touch' | 'desktop' | 'top' | 'workpanes';
-
-function initialWorkspace(): WorkspaceLayout {
-    const tab = (title: string) => ({ id: title, title });
-    return {
-        kind: 'split',
-        id: 'comparison',
-        orientation: 'horizontal',
-        ratio: 0.5,
-        first: { kind: 'tabs', id: 'reading', active: 'Select', tabs: [tab('Select'), tab('Radio buttons')] },
-        second: {
-            kind: 'tabs',
-            id: 'alternative',
-            active: 'Combobox',
-            tabs: [tab('Combobox'), tab('Multiselect combobox')],
-        },
-    };
-}
-
-@Injectable({ providedIn: 'root' })
-class GuideSession {
-    readonly cards = signal(inject(DOCUMENT).documentElement.dataset.layout === 'touch');
-    readonly saved = signal<Feature[]>([]);
-    readonly notes = signal<Record<string, string>>({});
-    readonly workspace = signal(initialWorkspace());
-    readonly query = signal('');
-    readonly group = signal('All');
-}
 
 @Component({
     selector: 'app-guide',
@@ -93,6 +66,7 @@ class GuideSession {
         ChatLauncher,
         ComparisonPreview,
         Related,
+        PuiAgentOriginDirective,
         PuiBadgeComponent,
         PuiBreadcrumbComponent,
         PuiBreadcrumbItemComponent,
@@ -201,6 +175,7 @@ export class GuideComponent {
         Saved: 'bookmark',
     };
     readonly saved = this.session.saved;
+    readonly savedOrigins = this.session.savedOrigins;
     readonly selected = signal<Feature | null>(null);
     readonly visible = computed(() => {
         const group = this.workpanes() ? 'All' : this.group();
@@ -328,8 +303,7 @@ export class GuideComponent {
     }
 
     toggle(item: Feature) {
-        const removing = this.saved().includes(item);
-        this.saved.update((items) => (removing ? items.filter((feature) => feature !== item) : [...items, item]));
+        this.session.toggle(item);
     }
 
     openDocument(name: string) {

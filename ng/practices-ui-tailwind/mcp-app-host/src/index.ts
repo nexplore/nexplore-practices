@@ -25,7 +25,7 @@ import {
 } from '@nexplore/practices-ui-tailwind';
 import type { PuiMcpAppView } from '@nexplore/practices-ui-tailwind/chat-mcp';
 import { mcpHostVariables } from '@nexplore/practices-ui-tailwind/mcp-app';
-import { availableHeight, viewHeight } from './dimensions';
+import { availableHeight, requestedDisplayMode, viewHeight } from './dimensions';
 import { PuiMcpViewRequests } from './requests';
 import { SandboxTransport, sandboxAddress } from './transport';
 
@@ -33,16 +33,16 @@ export { PuiMcpViewRequests } from './requests';
 
 export const PUI_MCP_SANDBOX_URL = new InjectionToken<string>('PUI_MCP_SANDBOX_URL');
 
-function hostContext(el: HTMLElement, frame: HTMLIFrameElement): McpUiHostContext {
+function hostContext(el: HTMLElement, frame: HTMLIFrameElement, expanded: boolean): McpUiHostContext {
     const style = getComputedStyle(el);
     const root = el.ownerDocument.documentElement;
     const dark = root.dataset['theme'] === 'dark' || style.colorScheme === 'dark';
     return {
         theme: dark ? 'dark' : 'light',
         locale: root.lang || navigator.language,
-        displayMode: 'inline',
+        displayMode: expanded ? 'fullscreen' : 'inline',
         containerDimensions: { width: el.clientWidth, maxHeight: availableHeight(frame) },
-        availableDisplayModes: ['inline'],
+        availableDisplayModes: expanded ? ['inline', 'fullscreen'] : ['inline'],
         styles: { variables: mcpHostVariables(style) },
     };
 }
@@ -136,6 +136,7 @@ export class PuiMcpAppFrameComponent implements PuiChatToolView {
     readonly view = input.required<PuiMcpAppView>();
     readonly draft = output<string>();
     private readonly doc = inject(DOCUMENT);
+    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly sandbox = sandboxAddress(this.doc.location.href, inject(PUI_MCP_SANDBOX_URL));
     private readonly mount = viewChild.required<ElementRef<HTMLElement>>('mount');
     protected readonly label = injectLabel();
@@ -230,7 +231,7 @@ export class PuiMcpAppFrameComponent implements PuiChatToolView {
             null,
             { name: 'Chat host', version: '1.0.0' },
             { openLinks: {}, message: { text: {} }, serverTools: {}, sandbox: { csp } },
-            { hostContext: hostContext(container, frame) }
+            { hostContext: hostContext(container, frame, this.expanded()) }
         );
         const update = () => {
             if (signal.aborted) return;
@@ -239,13 +240,14 @@ export class PuiMcpAppFrameComponent implements PuiChatToolView {
             const visible = container.clientWidth > 0;
             this.visible.set(visible);
             requests.setVisible(visible);
-            if (visible) bridge.setHostContext(hostContext(container, frame));
+            if (visible) bridge.setHostContext(hostContext(container, frame, this.expanded()));
             else this.enlarged.set(false);
         };
         const size = new ResizeObserver(update);
         size.observe(container);
         host.addEventListener('resize', update, { signal });
         const theme = new MutationObserver(update);
+        theme.observe(this.element.nativeElement, { attributes: true, attributeFilter: ['data-expanded'] });
         theme.observe(this.doc.documentElement, {
             attributes: true,
             attributeFilter: ['class', 'style', 'data-theme', 'lang'],
@@ -278,6 +280,12 @@ export class PuiMcpAppFrameComponent implements PuiChatToolView {
         };
         bridge.onsizechange = ({ height }) => {
             if (typeof height === 'number' && Number.isFinite(height)) frame.height = String(viewHeight(height));
+        };
+        bridge.onrequestdisplaymode = async ({ mode }) => {
+            const blocked = signal.aborted || !this.visible() || !!requests.request();
+            const accepted = requestedDisplayMode(mode, this.expanded(), blocked);
+            if (!blocked && accepted === 'inline') this.enlarged.set(false);
+            return { mode: accepted };
         };
         bridge.onopenlink = ({ url }, { mcpReq }) => requests.link(url, mcpReq.signal);
         bridge.onmessage = (message) => Promise.resolve(requests.suggest(message));

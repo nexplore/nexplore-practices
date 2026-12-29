@@ -123,9 +123,13 @@ export class ChromeChatModel implements PuiChatModel {
                 const native = await factory.availability(
                     options([
                         {
-                            name: 'inventory_list',
-                            description: 'List inventory',
-                            inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+                            name: 'search_components',
+                            description: 'Search the component guide',
+                            inputSchema: {
+                                type: 'object',
+                                properties: { query: { type: 'string' } },
+                                required: ['query'],
+                            },
                         },
                     ])
                 );

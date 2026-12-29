@@ -17,7 +17,6 @@ function run(...args) {
     if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-run('practices-ui-tailwind/schematics/tools/generate-registry.cjs');
 run(nx, 'run', 'samples-tailwind:build:production', '--parallel=1');
 run(nx, 'run', 'samples-tailwind:mcp-app-single', '--parallel=1');
 const { listen } = await import('./http.mjs');

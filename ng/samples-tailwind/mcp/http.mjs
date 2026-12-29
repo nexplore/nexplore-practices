@@ -4,7 +4,7 @@ import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import { createMcpHandler } from '@modelcontextprotocol/server';
-import { basicHost, basicSandbox, fixtureAccess, inventoryServer, origin, sandbox } from './server.mjs';
+import { basicHost, basicSandbox, localAccess, practicesServer, origin, sandbox } from './server.mjs';
 
 const types = {
     '.html': 'text/html; charset=utf-8',
@@ -98,7 +98,7 @@ export function localServers() {
     const handlers = new Map(
         ['hosted', 'single'].map((mode) => [
             mode === 'hosted' ? '/mcp' : '/mcp-single',
-            createMcpHandler(() => inventoryServer(mode, fixtureAccess)),
+            createMcpHandler(() => practicesServer(mode, localAccess)),
         ])
     );
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
-import { fixtureAccess, inventoryServer } from './server.mjs';
+import { localAccess, practicesServer } from './server.mjs';
 
-serveStdio(() => inventoryServer(process.argv.includes('--single') ? 'single' : 'hosted', fixtureAccess));
+serveStdio(() => practicesServer(process.argv.includes('--single') ? 'single' : 'hosted', localAccess));

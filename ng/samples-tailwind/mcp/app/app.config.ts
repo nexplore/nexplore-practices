@@ -12,7 +12,7 @@ export const appConfig: ApplicationConfig = {
         ...viewProviders(),
         { provide: APP_BASE_HREF, useValue: '/' },
         provideRouter(toolRoutes, withDisabledInitialNavigation()),
-        provideMcpAppBridge({ name: 'Inventory', version: '1.0.0', webMcpBridge: false }),
+        provideMcpAppBridge({ name: 'Practices UI', version: '1.0.0', webMcpBridge: false }),
         provideAppInitializer(() => {
             const view = inject(DOCUMENT).querySelector<HTMLMetaElement>('meta[name="tool-view"]')?.content;
             const route = toolRoutes.find((item) => item.path === view);

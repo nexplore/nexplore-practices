@@ -93,9 +93,9 @@ function nextNavigation(router: Router) {
 it('only preselects the local model for an explicit chat link', async () => {
     const { layout, router } = setup();
     await router.navigateByUrl('/orders?model=lfm');
-    expect(layout.initialModel()).toBe('scripted');
+    expect(layout.initialModel()).toBe('guide');
     await router.navigateByUrl('/agent-chat?model=unknown');
-    expect(layout.initialModel()).toBe('scripted');
+    expect(layout.initialModel()).toBe('guide');
     await router.navigateByUrl('/agent-chat?model=lfm&package=single');
     expect(layout.initialModel()).toBe('lfm');
     expect(layout.single()).toBe(true);

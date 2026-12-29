@@ -1,4 +1,8 @@
-import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import type { PuiActionOrigin } from '@nexplore/practices-ui-tailwind';
+
+export const colorModes = ['System', 'Light', 'Dark'] as const;
+type ColorMode = (typeof colorModes)[number];
 
 function preference<Value extends string>(key: string, options: readonly Value[]) {
     try {
@@ -12,9 +16,18 @@ function preference<Value extends string>(key: string, options: readonly Value[]
 @Injectable({ providedIn: 'root' })
 export class Appearance {
     readonly themes = ['Nexplore', 'Classic', 'KTBE'] as const;
-    readonly modes = ['System', 'Light', 'Dark'] as const;
+    readonly modes = colorModes;
     readonly theme = signal(preference('guide-theme', this.themes));
-    readonly mode = signal(preference('guide-color-mode', this.modes));
+    private readonly selected = signal<{ mode: ColorMode; origin: PuiActionOrigin }>({
+        mode: preference('guide-color-mode', this.modes),
+        origin: 'user',
+    });
+    readonly mode = computed(() => this.selected().mode);
+    readonly modeOrigin = computed(() => this.selected().origin);
+
+    setMode(mode: ColorMode, origin: PuiActionOrigin = 'user') {
+        this.selected.set({ mode, origin });
+    }
 
     constructor() {
         const document = inject(DOCUMENT);

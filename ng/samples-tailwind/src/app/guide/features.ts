@@ -193,13 +193,9 @@ export const catalog = [
         ['Form validation', 'Show errors after a field is touched.', '/form-with-hide-invalid'],
     ]),
     ...section('Agents', [
-        [
-            'Agent chat',
-            'Float chat over a page or pin it beside your work. Browse stock and review changes together.',
-            '/agent-chat',
-        ],
+        ['Agent chat', 'Find components, compare their APIs and save examples alongside your work.', '/agent-chat'],
         ['Agent actions', 'Check stock, choose changes and see who requested them.', '/agent-actions'],
-        ['MCP app', 'Preview the product list and review form that open inside chat.', '/mcp-app'],
+        ['MCP app', 'Preview a component reference and the sample review form.', '/mcp-app'],
     ]),
     ...section('Data', [['Bulk review', 'Edit proposed changes and choose which ones to apply.']], 'controls'),
     ...section('Data', [

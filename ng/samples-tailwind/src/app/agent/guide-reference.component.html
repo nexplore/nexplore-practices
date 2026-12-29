@@ -1,0 +1,236 @@
+@let content = result();
+@if (content.reference; as ref) {
+    <section class="library reference">
+        <h3>{{ ref.name }}</h3>
+        @if (ref.description) {
+            <p>{{ ref.description }}</p>
+        }
+        <pre><code>import {{ ref.kind === 'type' || ref.kind === 'interface' ? 'type ' : '' }}{{'{'}} {{ ref.name }} {{'}'}} from '{{ ref.entryPoint }}';</code></pre>
+        @if (ref.definition) {
+            <pre><code>{{ref.definition}}</code></pre>
+        }
+        @if (ref.signatures.length) {
+            <details open>
+                <summary>
+                    <pui-icon name="chevron-right" size="xs" />{{ ref.kind === 'function' ? 'Parameters' : 'Methods' }}
+                </summary>
+                @for (signature of ref.signatures; track signature) {
+                    <code class="symbol">{{ signature }}</code>
+                }
+            </details>
+        }
+        @if (ref.properties.length) {
+            <details open>
+                <summary>
+                    <pui-icon name="chevron-right" size="xs" />{{ ref.kind === 'enum' ? 'Members' : 'Properties' }}
+                </summary>
+                <div class="chips">
+                    @for (property of ref.properties; track property) {
+                        <code>{{ property }}</code>
+                    }
+                </div>
+            </details>
+        }
+    </section>
+} @else if (content.library; as library) {
+    <section class="library">
+        <h3>Practices UI</h3>
+        <p>
+            Explore {{ library.examples }} live examples in this guide. You can copy Angular components into your app
+            and style them with Tailwind CSS.
+        </p>
+        <details open>
+            <summary><pui-icon name="chevron-right" size="xs" />Getting started</summary>
+            <p>Set up the theme, styles and providers in your Angular application.</p>
+            <pre><code>{{ library.setup }}</code></pre>
+            <p>Copy the button and its dependencies, then import it from your local source.</p>
+            <pre><code>{{ library.example }}</code></pre>
+        </details>
+        <details>
+            <summary><pui-icon name="chevron-right" size="xs" />Package requirements</summary>
+            <dl class="requirements">
+                @for (peer of library.requirements; track peer.name) {
+                    <dt>
+                        <code>{{ peer.name }}</code>
+                    </dt>
+                    <dd>{{ peer.range }}</dd>
+                }
+            </dl>
+        </details>
+        <details>
+            <summary><pui-icon name="chevron-right" size="xs" />Browse by topic</summary>
+            <p>{{ library.groups.join(' · ') }}</p>
+        </details>
+    </section>
+} @else if (!content.items.length) {
+    <p class="count" role="status">
+        No matching components. Try a name like Combobox, a selector like pui-sheet or a topic like form controls.
+    </p>
+} @else {
+    @if (tabs().length) {
+        <pui-tabs [items]="tabs()" ariaLabel="Component reference" [(selectedItemId)]="active" />
+    }
+    <div
+        class="entries"
+        [id]="panel"
+        [attr.data-pair]="content.items.length === 2 ? '' : null"
+        [attr.role]="tabs().length ? 'tabpanel' : null"
+        [attr.tabindex]="tabs().length ? 0 : null"
+        [attr.aria-labelledby]="tabs().length ? panel + '-' + active() : null"
+    >
+        @if (content.total > content.items.length) {
+            <p class="count">
+                Showing {{ content.items.length }} of {{ content.total }} matches. Use a more specific name to narrow
+                the list.
+            </p>
+        }
+        @for (item of entries(); track item.name) {
+            <details class="entry" [open]="$first || content.items.length === 2">
+                <summary>
+                    <pui-icon name="chevron-right" size="xs" />
+                    <strong>{{ item.name }}</strong>
+                    @if (active() === 'use') {
+                        <span>{{ item.group }}</span>
+                    } @else if (item.readiness) {
+                        <span class="readiness">{{ item.readiness }}</span>
+                    }
+                </summary>
+                <div class="reference-body">
+                    @if (active() === 'use') {
+                        <p>{{ item.use }}</p>
+                        @if (content.items.length === 2) {
+                            <p class="avoid"><strong>Avoid</strong> {{ item.avoid }}</p>
+                        }
+                        @if (item.api[0]; as primary) {
+                            <code class="selector">{{ primary.selector }}</code>
+                        }
+                        <details>
+                            <summary><pui-icon name="chevron-right" size="xs" />Advice and alternatives</summary>
+                            <p class="advice-avoid">{{ item.avoid }}</p>
+                            <p>{{ item.caution }}</p>
+                            @if (item.related.length) {
+                                <p class="related">Related · {{ item.related.join(' · ') }}</p>
+                            }
+                        </details>
+                        @if (!item.api.length && item.symbols.length) {
+                            <details>
+                                <summary><pui-icon name="chevron-right" size="xs" />Public exports</summary>
+                                @for (symbol of item.symbols; track symbol) {
+                                    <code class="symbol">{{ symbol }}</code>
+                                }
+                            </details>
+                        }
+                    } @else {
+                        @if (active() === 'code' && item.demo) {
+                            <div class="demo">
+                                @if (item.api[0]?.addComponent; as command) {
+                                    <p>Copy as source after setup</p>
+                                    <pre><code>{{command}}</code></pre>
+                                }
+                                <p>In this guide</p>
+                                <pre><code>{{ item.demo }}</code></pre>
+                            </div>
+                        }
+                        @for (part of item.parts; track part.symbol) {
+                            <details class="declaration" [open]="$first && (active() !== 'code' || !item.demo)">
+                                <summary>
+                                    <pui-icon name="chevron-right" size="xs" /><code>{{ part.symbol }}</code>
+                                </summary>
+                                @switch (active()) {
+                                    @case ('code') {
+                                        @if (
+                                            part.addComponent &&
+                                            part.addComponent !== (item.demo ? item.api[0]?.addComponent : undefined)
+                                        ) {
+                                            <p>Copy as source after setup</p>
+                                            <pre><code>{{ part.addComponent }}</code></pre>
+                                        }
+                                        <p>Import from the package</p>
+                                        <pre><code>import {{'{'}} {{part.symbol}} {{'}'}} from '{{part.entryPoint}}';</code></pre>
+                                        @if (part.example; as example) {
+                                            <div class="story">
+                                                <p>Storybook example · {{ example.story }}</p>
+                                                <pre><code>{{example.template}}</code></pre>
+                                            </div>
+                                        }
+                                    }
+                                    @case ('styles') {
+                                        <dl class="styles">
+                                            @if (part.hostClass) {
+                                                <dt>Host class</dt>
+                                                <dd>
+                                                    <code>{{ part.hostClass }}</code>
+                                                </dd>
+                                            }
+                                            @if (part.tokens.length) {
+                                                <dt>CSS variables</dt>
+                                                <dd class="chips">
+                                                    @for (token of part.tokens; track token) {
+                                                        <code>{{ token }}</code>
+                                                    }
+                                                </dd>
+                                            }
+                                            @if (part.variants.length) {
+                                                <dt>Style selectors in this group</dt>
+                                                <dd class="chips">
+                                                    @for (variant of part.variants; track variant) {
+                                                        <code>{{ variant }}</code>
+                                                    }
+                                                </dd>
+                                            }
+                                            @if (!part.hostClass && !part.tokens.length && !part.variants.length) {
+                                                <dd>No style metadata for this export.</dd>
+                                            }
+                                        </dl>
+                                    }
+                                    @default {
+                                        <code class="selector">{{ part.selector }}</code>
+                                        <pre><code>import {{'{'}} {{part.symbol}} {{'}'}} from '{{part.entryPoint}}';</code></pre>
+                                        <dl>
+                                            @if (part.inputs.length) {
+                                                <dt>Inputs</dt>
+                                                @for (binding of part.inputs; track $index) {
+                                                    <dd>
+                                                        <code>{{ binding.name }}</code>
+                                                        @if (binding.required) {
+                                                            <strong>required</strong>
+                                                        }
+                                                        <span>{{ binding.type }}</span>
+                                                    </dd>
+                                                }
+                                            }
+                                            @if (part.outputs.length) {
+                                                <dt>Outputs</dt>
+                                                @for (binding of part.outputs; track $index) {
+                                                    <dd>
+                                                        <code>{{ binding.name }}</code><span>{{ binding.type }}</span>
+                                                    </dd>
+                                                }
+                                            }
+                                            @if (part.slots.length) {
+                                                <dt>Slots</dt>
+                                                <dd>
+                                                    <code>{{ part.slots.join(' · ') }}</code>
+                                                </dd>
+                                            }
+                                        </dl>
+                                    }
+                                }
+                            </details>
+                        } @empty {
+                            @if (!item.demo || active() !== 'code') {
+                                <p>
+                                    {{
+                                        active() === 'code'
+                                            ? 'No short Storybook example is available.'
+                                            : 'This page explains a design pattern.'
+                                    }}
+                                </p>
+                            }
+                        }
+                    }
+                </div>
+            </details>
+        }
+    </div>
+}

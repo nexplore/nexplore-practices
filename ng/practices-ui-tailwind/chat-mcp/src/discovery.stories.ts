@@ -8,7 +8,7 @@ export default { title: 'PUI/Chat/MCP tools' } satisfies Meta;
 
 export const SeparateCatalogs: StoryObj = {
     render: () => {
-        const uri = 'ui://example/products.html';
+        const uri = 'ui://example/bookmarks.html';
         const visible: Tool = { name: 'review', inputSchema: { type: 'object' }, _meta: { ui: { resourceUri: uri } } };
         const commit: Tool = {
             name: 'review.commit',

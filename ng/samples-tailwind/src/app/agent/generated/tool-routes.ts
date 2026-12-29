@@ -3,4 +3,5 @@ import type { Routes } from '@angular/router';
 export const toolRoutes = [
     { path: 'inventory_list', loadComponent: () => import('../inventory-view').then(m => m.InventoryView) },
     { path: 'inventory_publish', loadComponent: () => import('../publication-view').then(m => m.PublicationView) },
+    { path: 'search_components', loadComponent: () => import('../guide-view').then(m => m.GuideView) },
 ] satisfies Routes;

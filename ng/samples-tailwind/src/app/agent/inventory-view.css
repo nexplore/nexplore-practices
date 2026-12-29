@@ -3,7 +3,7 @@
         display: grid;
         grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
         min-inline-size: 0;
-        max-block-size: min(var(--inventory-limit, 38rem), 38rem);
+        max-block-size: min(var(--tool-view-limit, 38rem), 38rem);
         background: var(--surface);
         color: var(--surface-foreground);
         font-size: var(--text-size-sm);

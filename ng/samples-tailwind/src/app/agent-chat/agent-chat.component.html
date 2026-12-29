@@ -1,7 +1,7 @@
 <pui-sheet titleKey="Activity in this tab" side="auto" [(open)]="activityOpen">
     <pui-agent-activity />
 </pui-sheet>
-@if (chromeHint() || (showTools() && !connecting() && !mcp.connected()) || pin()) {
+@if (chromeHint() || (local && showTools() && !connecting() && !mcp.connected())) {
     <div class="context">
         @if (chromeHint()) {
             <div class="notice">
@@ -11,7 +11,7 @@
                     <p>Checking for Chrome AI…</p>
                 } @else {
                     @if (!chrome.capabilities.tools) {
-                        <p>Chat only. Inventory actions need native tool support in this browser.</p>
+                        <p>Chat only. Choose Guide search to look up components in this browser.</p>
                     }
                     @if (chrome.availability() !== 'available') {
                         <p>Your browser will download the model when you send your first message.</p>
@@ -19,28 +19,10 @@
                 }
             </div>
         }
-        @if (showTools() && !connecting() && !mcp.connected()) {
+        @if (local && showTools() && !connecting() && !mcp.connected()) {
             <div class="notice">
-                @if (local) {
-                    <p role="status">Stock and publishing are unavailable.</p>
-                    <button puiButton size="small" (click)="connect()">Retry connection</button>
-                } @else {
-                    <details>
-                        <summary>How to connect the inventory</summary>
-                        <p>
-                            Run <code>npm run start:agent</code> in <code>ng</code>, then open
-                            <a href="http://localhost:3001/agent-chat">the local chat</a>.
-                        </p>
-                    </details>
-                }
-            </div>
-        }
-        @if (pin(); as product) {
-            <div class="notice" [puiAgentOrigin]="product.origin">
-                <pui-icon name="pin" size="s" /><strong
-                    ><span class="sr-only">Pinned </span><bdi>{{ product.name }}</bdi></strong
-                >
-                <button type="button" class="text-action" (click)="pin.set(undefined)">Unpin</button>
+                <p role="status">Using the built-in guide. The local server is offline.</p>
+                <button puiButton type="button" size="small" (click)="connect()">Reconnect</button>
             </div>
         }
     </div>
@@ -63,6 +45,11 @@
                     <pui-chat-tool-call [part]="part" [chat]="chat">
                         @if (view(part.result?.view); as app) {
                             <pui-mcp-app-frame [view]="app" (draft)="offer($event)" />
+                        } @else if (localView(part.result?.view); as guideContent) {
+                            <app-guide-reference [result]="guideContent" />
+                        }
+                        @if (part.state === 'complete' || part.state === 'error') {
+                            <app-guide-answer [part]="part" />
                         }
                     </pui-chat-tool-call>
                 </ng-template>
@@ -71,15 +58,10 @@
                         <pui-chat-message-actions [chat]="chat" [message]="message">
                             @if ((!$last || chat.status() === 'idle') && noLookup(message)) {
                                 <span class="lookup-note">
-                                    <span role="note">Stock wasn’t checked</span>
-                                    @if ($last && showTools() && mcp.connected()) {
-                                        <button
-                                            type="button"
-                                            puiButton
-                                            size="small"
-                                            (click)="chat.send(checkStock.prompt)"
-                                        >
-                                            {{ checkStock.label }}
+                                    <span role="note">Guide wasn’t checked</span>
+                                    @if ($last && showTools()) {
+                                        <button type="button" puiButton size="small" (click)="lookupLastQuestion()">
+                                            Switch to Guide search
                                         </button>
                                     }
                                 </span>
@@ -92,11 +74,11 @@
     </pui-chat-viewport>
 } @else if (available()) {
     <div class="welcome">
-        <div class="emblem"><pui-icon name="inventory-package" size="fit" /></div>
-        <h2>{{ showTools() ? 'Inventory assistant' : 'How can I help?' }}</h2>
-        @if (showTools() && mcp.connected()) {
-            <p>Explore 24 sample products. Changes stay in this demo.</p>
-        } @else if (!showTools()) {
+        <div class="emblem"><pui-icon name="guide-book" size="fit" /></div>
+        <h2>{{ showTools() ? 'Practices UI guide' : 'How can I help?' }}</h2>
+        @if (showTools()) {
+            <p>Explore {{ exampleCount }} examples, compare components or check the Angular API.</p>
+        } @else {
             <p>Start a conversation on this device.</p>
         }
     </div>
@@ -116,7 +98,7 @@
     @if (!available() && choice() === 'lfm') {
         <section class="setup" aria-labelledby="setup-heading">
             @if (!chat.messages().length) {
-                <div class="emblem"><pui-icon name="inventory-package" size="fit" /></div>
+                <div class="emblem"><pui-icon name="guide-book" size="fit" /></div>
             }
             <h2 #setupHeading tabindex="-1" id="setup-heading">Chat on this device</h2>
             @if (webGpu() === false) {
@@ -164,12 +146,10 @@
             [placeholder]="
                 !available()
                     ? 'Choose a ready model to chat'
-                    : choice() === 'scripted'
-                      ? mcp.connected()
-                          ? 'Try “Find Ink”'
-                          : 'Try “Pin Notebook”'
+                    : choice() === 'guide'
+                      ? 'Try “Combobox” or “Open Signal Forms”'
                       : showTools()
-                        ? 'Ask about inventory…'
+                        ? 'Ask about a component or this page…'
                         : 'Write a message…'
             "
         >

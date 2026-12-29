@@ -8,10 +8,10 @@ export default { title: 'PUI/Chat/Markdown' } satisfies Meta;
 export const IncrementalText: StoryObj = {
     render: () => {
         const parts = [
-            '## Available stock\n\n**Note',
-            'book** · 5 left\n\n- Pen\n- Pencil\n\n',
-            '[Catalog](https://example.org/catalog)\n\n',
-            '<em>Literal HTML</em> and ![a product photo](https://example.org/photo.png)',
+            '## Choosing an option\n\n**Combo',
+            'box** lets you search by typing.\n\n- Try Select for short lists\n- Use radio buttons for visible options\n\n',
+            '[Combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)\n\n',
+            '<em>Literal HTML</em> and ![the menu](https://example.org/menu.png)',
         ];
         const step = signal(1);
         return {

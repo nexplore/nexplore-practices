@@ -10,7 +10,7 @@ export const lfmId = 'LiquidAI/LFM2.5-350M-ONNX';
 export const lfmRevision = 'd11593fd9eb408e322667926656598896c2d5ff9';
 const start = '<|tool_call_start|>';
 const end = '<|tool_call_end|>';
-const names = ['inventory_list', 'inventory_publish', 'pin_product'];
+const names = ['search_components', 'open_example', 'current_page', 'save_components', 'set_color_mode'];
 const identifier = /^[A-Za-z_][A-Za-z_0-9]*/;
 
 // The ONNX tokenizer inserts each role verbatim. Untrusted data cannot introduce a new role delimiter.
@@ -55,6 +55,17 @@ function message(turn: PuiChatTurn) {
     return { role: 'assistant', content: (calls.length ? start + '[' + calls.join(', ') + ']' + end : '') + text };
 }
 
+/** The guide tools have only flat string arguments. Keep their names and required keys from the
+ * registered schemas. The full schemas still validate each call before a tool is invoked. */
+function parameters({ properties, required }: PuiChatToolDefinition['inputSchema']) {
+    if (!properties || typeof properties !== 'object') return { type: 'object' };
+    return {
+        type: 'object',
+        properties: Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, { type: value.type }])),
+        required: required ?? [],
+    };
+}
+
 export function lfmPrompt({ messages, tools, context }: Pick<PuiChatRequest, 'messages' | 'tools' | 'context'>) {
     return {
         messages: [{ role: 'system', content: context }, ...messages.map(message)],
@@ -63,7 +74,7 @@ export function lfmPrompt({ messages, tools, context }: Pick<PuiChatRequest, 'me
             .map(({ name, description, inputSchema }) => ({
                 name,
                 description: content(description),
-                parameters: inputSchema,
+                parameters: parameters(inputSchema),
             })),
     };
 }
@@ -123,17 +134,18 @@ class CallList {
             const name = this.name();
             const tool = this.tools.find((item) => item.name === name);
             if (!tool || !names.includes(name)) throw new SyntaxError('Unknown tool');
-            const key = name === 'pin_product' ? 'name' : 'query';
+            const key = name === 'open_example' ? 'name' : name === 'set_color_mode' ? 'mode' : 'query';
             const input: Record<string, string> = {};
             this.require('(');
             if (!this.accept(')')) {
-                if (this.name() !== key) throw new SyntaxError('Unknown argument');
+                if (name === 'current_page' || this.name() !== key) throw new SyntaxError('Unknown argument');
                 this.require('=');
                 input[key] = this.string();
-                if (input[key].length > 40) throw new SyntaxError('Invalid argument');
+                if (input[key].length > (key === 'name' ? 100 : key === 'mode' ? 16 : 240))
+                    throw new SyntaxError('Invalid argument');
                 this.require(')');
             }
-            if (key === 'name' && !input[key]?.trim()) throw new SyntaxError('Missing product name');
+            if (name !== 'current_page' && !input[key]?.trim()) throw new SyntaxError('Missing argument');
             calls.push({ type: 'tool-call', name, input, callId: nextId() });
         } while (this.accept(','));
         this.require(']');

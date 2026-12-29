@@ -1,0 +1,265 @@
+@layer components {
+    :host {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+        max-block-size: min(var(--tool-view-limit, 38rem), 38rem);
+        color: var(--surface-foreground);
+        background: var(--surface);
+        font-size: var(--text-size-sm);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        container-type: inline-size;
+    }
+    pui-tabs {
+        --tab-padding: clamp(0.5625rem, 3cqi, 1.125rem);
+        flex: none;
+        padding-inline: 0.5rem;
+        margin-block-start: 0.25rem;
+    }
+    .entries,
+    .library {
+        overflow: auto;
+        scrollbar-width: thin;
+        min-block-size: 0;
+        scroll-padding: var(--space-stack-gap);
+    }
+    .entries:focus-visible {
+        outline-offset: -2px;
+    }
+    .story {
+        padding-block-start: 1rem;
+    }
+    .demo {
+        margin-block-end: 0.75rem;
+    }
+    .demo pre + p,
+    .declaration pre + p {
+        margin-block-start: 0.75rem;
+    }
+    .story p,
+    .readiness {
+        color: var(--muted-foreground);
+    }
+    .readiness::first-letter {
+        text-transform: uppercase;
+    }
+    .entry {
+        padding-inline: 1rem;
+        min-inline-size: 0;
+    }
+    .library {
+        padding: 1rem;
+    }
+    h3 {
+        font-size: max(1rem, var(--text-size-base));
+        font-weight: 600;
+        margin-block: 0 0.5rem;
+    }
+    .library p,
+    .library pre {
+        margin-block-end: 0.625rem;
+    }
+    .library summary {
+        font-weight: 600;
+    }
+    .requirements {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        column-gap: var(--space-stack-gap);
+    }
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem;
+    }
+    .chips code {
+        padding: 0.125rem 0.375rem;
+        border-radius: var(--radius-size-surface-sm);
+        background: var(--muted);
+    }
+    .entry + .entry,
+    .count + .entry {
+        border-block-start: 1px solid var(--border);
+    }
+    .avoid {
+        color: var(--muted-foreground);
+    }
+    .avoid strong {
+        display: inline-block;
+        font-size: var(--text-size-xs);
+        font-weight: 500;
+        padding: 0.125rem 0.375rem;
+        margin-inline-end: 0.25rem;
+        border-radius: var(--radius-size-surface-sm);
+        background: var(--muted);
+    }
+    @container (width >= 36rem) {
+        .entries[data-pair] {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .entries[data-pair] .entry + .entry {
+            border-block-start: 0;
+            border-inline-start: 1px solid var(--border);
+        }
+        .entries[data-pair] .avoid {
+            min-block-size: 3lh;
+        }
+        .entries[data-pair] .reference-body > p:first-child {
+            min-block-size: 2lh;
+        }
+    }
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-block-size: max(2.25rem, var(--size-touch-min));
+        padding-block: 0.25rem;
+        font-weight: 500;
+        cursor: pointer;
+        list-style: none;
+    }
+    summary::-webkit-details-marker {
+        display: none;
+    }
+    summary:is(:hover, :focus-visible) {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    summary pui-icon {
+        flex: none;
+        color: var(--muted-foreground);
+    }
+    details[open] > summary pui-icon {
+        transform: rotate(90deg);
+    }
+    .entry > summary {
+        min-block-size: max(2.875rem, var(--size-touch-min));
+        font-size: max(1rem, var(--text-size-base));
+    }
+    summary span {
+        margin-inline-start: auto;
+        font-weight: 400;
+    }
+    .count {
+        padding: 0.875rem 1rem;
+    }
+    .count,
+    summary span,
+    .related,
+    dd span {
+        color: var(--muted-foreground);
+        font-size: var(--text-size-xs);
+    }
+    .reference-body {
+        padding-block-end: 0.625rem;
+        padding-inline-start: 1.35rem;
+    }
+    p,
+    dl,
+    dd,
+    pre {
+        margin: 0;
+    }
+    .reference-body p {
+        margin-block-end: 0.5rem;
+    }
+    .selector {
+        display: inline-block;
+        max-inline-size: 100%;
+        background: var(--muted);
+        border-radius: var(--radius-size-surface-sm);
+        font-size: var(--text-size-xs);
+        padding: 0.125rem 0.375rem;
+        margin-block-end: 0.375rem;
+    }
+    .declaration {
+        border-block-start: 1px solid var(--border);
+        font-size: var(--text-size-xs);
+    }
+    .declaration[open] {
+        padding-block-end: var(--space-stack-gap);
+    }
+    .declaration > summary {
+        font-weight: 600;
+    }
+    .symbol {
+        display: block;
+    }
+    .reference .symbol {
+        padding-block: 0.25rem;
+        font-size: var(--text-size-xs);
+    }
+    .reference .symbol + .symbol {
+        border-block-start: 1px solid var(--border);
+    }
+    pre code {
+        user-select: all;
+    }
+    dt {
+        font-weight: 600;
+        margin-block-start: 0.5rem;
+    }
+    dd {
+        padding-block: 0.1875rem;
+    }
+    .declaration > dl > dd:has(span) {
+        display: grid;
+        grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+        padding-block: 0.375rem;
+    }
+    .declaration > dl > dd:has(span) + dd {
+        border-block-start: 1px solid var(--border);
+    }
+    dd strong {
+        grid-area: 2 / 1;
+        color: var(--muted-foreground);
+        font-weight: 500;
+    }
+    dd span {
+        margin-inline-start: 0.5rem;
+    }
+    pre {
+        background: var(--muted);
+        font-size: var(--text-size-xs);
+        padding: 0.75rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        border-radius: var(--radius-size-surface-sm);
+    }
+    pre,
+    code {
+        user-select: text;
+    }
+    @container (width >= 26rem) {
+        .entries[data-pair] .advice-avoid {
+            display: none;
+        }
+    }
+    @container (width < 26rem) {
+        .reference-body {
+            padding-inline-start: 0;
+        }
+        .entry {
+            padding-inline: 0.75rem;
+        }
+        .entry > summary span {
+            display: none;
+        }
+        .entries[data-pair] .selector,
+        .entries[data-pair] .avoid {
+            display: none;
+        }
+        .entries[data-pair] .reference-body {
+            padding-block-end: 0.25rem;
+        }
+        .entries[data-pair] .reference-body p {
+            margin-block-end: 0.125rem;
+        }
+        .entries[data-pair] .entry > summary {
+            min-block-size: max(2.5rem, var(--size-touch-min));
+        }
+    }
+}

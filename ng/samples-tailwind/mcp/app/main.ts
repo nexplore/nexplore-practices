@@ -5,10 +5,14 @@ import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { appConfig } from './app.config';
 
 @Component({
-    selector: 'app-inventory',
+    selector: 'app-tool-view',
     imports: [RouterOutlet],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'block min-w-0', '[style.--inventory-limit]': 'heightLimit()' },
+    host: {
+        class: 'block min-w-0',
+        '[style.--tool-view-limit]': 'heightLimit()',
+        '(document:keydown.escape)': 'onEscape($event)',
+    },
     template: `
         @if (bridge.error()) {
             <p role="alert">The host connection ended.</p>
@@ -18,8 +22,11 @@ import { appConfig } from './app.config';
         <router-outlet />
     `,
 })
-class InventoryApp {
+class ToolViewApp {
     protected readonly bridge = inject(PuiMcpAppBridge);
+    protected onEscape(event: KeyboardEvent) {
+        if (!event.defaultPrevented && !event.repeat && !event.isComposing) void this.bridge.requestInline();
+    }
     protected readonly heightLimit = computed(() => {
         const dimensions = this.bridge.hostContext().containerDimensions;
         if (!dimensions) return null;
@@ -28,4 +35,4 @@ class InventoryApp {
     });
 }
 
-void bootstrapApplication(InventoryApp, appConfig);
+void bootstrapApplication(ToolViewApp, appConfig);

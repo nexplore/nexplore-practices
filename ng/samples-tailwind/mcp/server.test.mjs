@@ -7,7 +7,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { allowedRequest, localServers } from './http.mjs';
-import { basicHost, basicSandbox, inventoryServer, origin, sandbox } from './server.mjs';
+import { basicHost, basicSandbox, practicesServer, origin, sandbox } from './server.mjs';
 
 const { app, isolated } = localServers();
 const endpoint = new URL('/mcp', origin);
@@ -34,7 +34,7 @@ after(async () => {
 });
 
 async function connect(transport, verify) {
-    const client = new Client({ name: 'inventory-test', version: '1.0.0' });
+    const client = new Client({ name: 'practices-ui-test', version: '1.0.0' });
     try {
         await client.connect(transport);
         await verify(client);
@@ -44,7 +44,7 @@ async function connect(transport, verify) {
 }
 
 test('rejects unknown hosts, cross-origin requests and unauthenticated access', async () => {
-    assert.throws(() => inventoryServer('hosted', { read: false }));
+    assert.throws(() => practicesServer('hosted', { read: false }));
     assert.equal(allowedRequest({ headers: { host: 'other.example:3001' } }, origin, [basicHost]), false);
     for (const value of ['https://other.example', 'null', sandbox]) {
         const response = await fetch(endpoint, { method: 'OPTIONS', headers: { Origin: value } });
@@ -75,6 +75,7 @@ for (const mode of ['hosted', 'single']) {
                 'inventory_list',
                 'inventory_publish',
                 'inventory_publish.commit',
+                'search_components',
             ]);
             assert.deepEqual(tools.find((t) => t.name.endsWith('.commit'))._meta.ui.visibility, ['app']);
             const { resources } = await client.listResources();
@@ -91,7 +92,7 @@ for (const mode of ['hosted', 'single']) {
                 } = await client.readResource({ uri });
                 assert.equal(item.mimeType, RESOURCE_MIME_TYPE);
                 assert.ok(item.text.includes('name="tool-view" content="' + definition.name + '"'));
-                assert.match(item.text, /<app-inventory>/);
+                assert.match(item.text, /<app-tool-view>/);
                 const markup = item.text.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1</script>');
                 if (mode === 'single') {
                     assert.doesNotMatch(markup, /<(script[^>]*src|link[^>]*href|base[^>]*href)=/i);
@@ -114,6 +115,74 @@ for (const mode of ['hosted', 'single']) {
         });
     });
 }
+
+test('serves real selectors, imports, bindings and examples from the generated library registry', async () => {
+    const { components } = read('../../dist/agent-registry/components.json');
+    const declarations = components.flatMap((item) => item.declarations);
+    await connect(new StreamableHTTPClientTransport(endpoint), async (client) => {
+        const lookup = async (query) =>
+            (await client.callTool({ name: 'search_components', arguments: { query } })).structuredContent;
+        const { items } = await lookup('PuiComboboxComponent');
+        const actual = declarations.find((item) => item.symbol === 'PuiComboboxComponent');
+        assert.deepEqual(
+            items.map((item) => item.name),
+            ['Combobox']
+        );
+        const [part] = items[0].api;
+        assert.equal(part.selector, actual.selector);
+        assert.equal(part.entryPoint, actual.entryPoint);
+        assert.deepEqual(part.variants, actual.variants);
+        assert.deepEqual(part.tokens, actual.tokens);
+        assert.equal(part.hostClass, actual.hostClass);
+        assert.equal(part.addComponent, 'ng g @nexplore/practices-ui-tailwind:add-component --names combobox');
+        assert.match(items[0].demo, /<pui-combobox\b/);
+        assert.match(items[0].demo, /bindMetadata="canton"/);
+        const select = (await lookup('Select')).items[0];
+        assert.match(select.demo, /<select puiInput \[formField\]="fields.city"/);
+        assert.match(select.api[0].example.template, /<select puiInput/);
+        assert.doesNotMatch(select.demo, /<pui-story-field|<input/);
+        assert.match((await lookup('Month input')).items[0].demo, /type="month"/);
+        assert.match((await lookup('File input')).items[0].demo, /type="file"/);
+        assert.match((await lookup('Signal Forms')).items[0].demo, /Name on badge/);
+        assert.match((await lookup('Form validation')).items[0].demo, /mainForm.requiredDate/);
+        assert.equal((await lookup('Show me the API for Combobox')).section, 'api');
+        assert.equal((await lookup('Button CSS tokens')).section, 'styles');
+        assert.equal((await lookup('How do I use puiButton?')).section, 'code');
+        const focused = await client.callTool({
+            name: 'search_components',
+            arguments: { query: 'Combobox', section: 'code' },
+        });
+        assert.equal(focused.structuredContent.section, 'code');
+        assert.equal(focused.structuredContent.items[0].name, 'Combobox');
+        const controller = await lookup('What methods does PuiChatController have?');
+        assert.equal(controller.reference.name, 'PuiChatController');
+        assert.ok(controller.reference.properties.includes('messages'));
+        assert.deepEqual(controller.items, []);
+        assert.equal((await lookup('defineAppTool')).reference.entryPoint, '@nexplore/practices-ui-tailwind/agent');
+        const { library } = await lookup('What is Practices UI?');
+        assert.equal(library.name, '@nexplore/practices-ui-tailwind');
+        assert.ok(library.requirements.some(({ name }) => name === '@angular/core'));
+        assert.ok(library.examples > 50);
+        assert.deepEqual(
+            part.inputs.map((item) => item.name),
+            actual.inputs.map((item) => item.name)
+        );
+        assert.deepEqual(
+            part.outputs.map((item) => item.name),
+            actual.outputs.map((item) => item.name)
+        );
+        assert.ok(actual.examples.some((item) => item.template === part.example.template));
+        assert.deepEqual(
+            (await lookup('Select vs Combobox')).items.map((item) => item.name),
+            ['Select', 'Combobox']
+        );
+        assert.deepEqual(
+            (await lookup('pui-chat-markdown')).items[0].api[0].entryPoint,
+            '@nexplore/practices-ui-tailwind/chat-markdown'
+        );
+        assert.deepEqual(await lookup('no-such-component-xyz'), { total: 0, items: [] });
+    });
+});
 
 test('simulates selected rows only, rejects forged IDs and forgets changes between calls', async () => {
     await connect(new StreamableHTTPClientTransport(endpoint), async (client) => {

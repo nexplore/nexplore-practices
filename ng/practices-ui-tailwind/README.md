@@ -18,7 +18,7 @@ Use `PuiActionRegistry` for palette commands, shortcuts, menus and toolbar actio
 
 Use `PuiChatController` with your model and tool sources. Compose messages, approvals, suggestions, status and a Signal Forms prompt from the main entry. Add `/chat-endpoint`, `/chat-mcp`, `/mcp-app-host`, `/chat-markdown` or `/chat-testing` where needed.
 
-[Chat with tools](./docs/agent/chat.md) covers the model contract, event stream, host safeguards and replaceable parts. [Floating and pinned layouts](./docs/agent/chat.md#floating-and-pinned-layouts) use one conversation across pages. To try a real MCP view inside a conversation, run `npm run start:agent` from `ng` and open [Agent chat](http://localhost:3001/agent-chat).
+[Chat with tools](./docs/agent/chat.md) covers the model contract, event stream, host safeguards and replaceable parts. [Floating and pinned layouts](./docs/agent/chat.md#floating-and-pinned-layouts) use one conversation across pages. Run `npm run start:agent` from `ng` and open [Agent chat](http://localhost:3001/agent-chat). Compare Select and Combobox in a live MCP view, inspect their Angular APIs and templates, then save examples to the guide after review.
 
 ## Component readiness
 

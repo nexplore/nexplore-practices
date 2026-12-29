@@ -1,0 +1,70 @@
+@layer components {
+    :host {
+        display: block;
+        container-type: inline-size;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+    :host:empty {
+        display: none;
+    }
+    section {
+        display: grid;
+        gap: 0.5rem;
+        justify-items: start;
+        padding: 0.75rem 1rem;
+        line-height: 1.5;
+    }
+    h3,
+    p {
+        margin: 0;
+    }
+    h3 {
+        font-size: max(1rem, var(--text-size-base));
+        font-weight: 600;
+    }
+    small {
+        color: var(--muted-foreground);
+    }
+    .example-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        border-block-start: 1px solid var(--border);
+        padding: 0.625rem 0.875rem;
+    }
+    .example-links button {
+        max-inline-size: 100%;
+        white-space: normal;
+        gap: 0.5rem;
+        min-block-size: max(var(--size-touch-min), 2.125rem);
+        padding-inline: 0.75rem;
+        border-color: var(--border);
+        border-radius: var(--radius-size-surface-lg);
+    }
+    .example-links button:enabled:hover {
+        color: var(--primary);
+        border-color: currentColor;
+    }
+    @container (width >= 36rem) {
+        .example-links[data-pair] {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            justify-items: start;
+            gap: 1.75rem;
+        }
+    }
+    @container (width < 24rem) {
+        .example-links {
+            padding-inline: 0.625rem;
+        }
+        .example-links button {
+            gap: 0.25rem;
+            padding-inline: 0.625rem;
+        }
+    }
+    pui-icon {
+        flex: none;
+    }
+}

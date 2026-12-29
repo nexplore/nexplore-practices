@@ -9,7 +9,7 @@ export default { title: 'PUI/Chat/App host' } satisfies Meta;
 function fixture(): PuiMcpAppView {
     return {
         tool: 'review',
-        uri: 'ui://example/products.html',
+        uri: 'ui://example/bookmarks.html',
         input: {},
         result: { content: [] },
         appTools: ['review.commit'],
@@ -27,10 +27,10 @@ export const ViewRequests: StoryObj = {
         const outcome = signal('');
         const requests = new PuiMcpViewRequests(fixture(), (value) => draft.set(value), signalForView);
         const suggest = () =>
-            requests.suggest({ role: 'user', content: [{ type: 'text', text: 'Show the updated list' }] });
+            requests.suggest({ role: 'user', content: [{ type: 'text', text: 'Show my saved examples' }] });
         const apply = async () => {
             outcome.set('');
-            const result = await requests.call('review.commit', { ids: ['a', 'c'] }, signalForView);
+            const result = await requests.call('review.commit', { ids: ['Select', 'Combobox'] }, signalForView);
             outcome.set(result.isError ? 'Declined' : 'Approved');
         };
         return {

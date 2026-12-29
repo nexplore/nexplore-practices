@@ -6,12 +6,13 @@
 @import '../../../practices-ui-tailwind/src/lib/input/input.css';
 @import '../../../practices-ui-tailwind/src/lib/form-field/form-field.css';
 @import '../../../practices-ui-tailwind/src/lib/button/button.css';
+@import '../../../practices-ui-tailwind/src/lib/tabs/tabs.css';
 @import '../../../practices-ui-tailwind/src/lib/change-review/change-review.css';
 @import '../../../practices-ui-tailwind/src/lib/change-review/batch-review.css';
 @import '../../../practices-ui-tailwind/src/lib/actions/activity.css';
 @source './main.ts';
 @source '../../src/app/agent/*-view.ts';
-@source '../../../practices-ui-tailwind/src/lib/{change-review,form-field,input,button,icons}/**/*.{ts,html}';
+@source '../../../practices-ui-tailwind/src/lib/{change-review,form-field,input,button,icons,tabs}/**/*.{ts,html}';
 
 @layer base {
     body {
