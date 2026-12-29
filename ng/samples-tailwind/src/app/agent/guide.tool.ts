@@ -73,7 +73,7 @@ type PublicReference = z.infer<typeof publicReference>;
 export function identifiers(query: string): string[] {
     return query.match(/[A-Za-z_$][\w$]*/g) ?? [];
 }
-const guideInput = z.strictObject({
+export const guideInput = z.strictObject({
     query: z.string().min(1).max(240).describe('Component or topic, for example Combobox or Select vs Combobox'),
     section: referenceSection.optional(),
 });
@@ -167,7 +167,7 @@ export const searchComponents = defineAppTool({
     surfaces: ['mcp'],
     input: guideInput,
     output: guideResult,
-    view: { module: './guide-view', component: 'GuideView' },
+    view: () => import('./guide-view').then((m) => m.GuideView),
     annotations: { readOnlyHint: true, openWorldHint: false },
     async run({ query, section }, ctx: GuideContext): Promise<GuideResult> {
         ctx.signal.throwIfAborted();

@@ -24,8 +24,9 @@ import { appConfig } from './app.config';
 })
 class ToolViewApp {
     protected readonly bridge = inject(PuiMcpAppBridge);
-    protected onEscape(event: KeyboardEvent) {
-        if (!event.defaultPrevented && !event.repeat && !event.isComposing) void this.bridge.requestInline();
+    protected onEscape(event: Event) {
+        if (event instanceof KeyboardEvent && !event.defaultPrevented && !event.repeat && !event.isComposing)
+            void this.bridge.requestInline();
     }
     protected readonly heightLimit = computed(() => {
         const dimensions = this.bridge.hostContext().containerDimensions;

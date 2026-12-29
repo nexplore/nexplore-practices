@@ -1,5 +1,7 @@
 {
     "extends": "../../tsconfig.app.json",
+    "compilerOptions": { "strict": true },
+    "angularCompilerOptions": { "strictTemplates": true },
     "files": ["main.ts"],
     "include": []
 }

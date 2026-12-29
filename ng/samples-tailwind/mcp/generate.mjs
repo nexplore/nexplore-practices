@@ -34,6 +34,34 @@ function literal(node) {
     throw new Error('Expected literal tool metadata');
 }
 
+// Only the JSON manifest needs names. The router uses the checked loader from the definition.
+function toolView(node, file) {
+    const call = ts.isArrowFunction(node) && !node.parameters.length && node.body;
+    const then = call && ts.isCallExpression(call) && call.arguments.length === 1 && call.expression;
+    const load = then && ts.isPropertyAccessExpression(then) && then.name.text === 'then' && then.expression;
+    const select = load && call.arguments[0];
+    if (
+        !load ||
+        !ts.isCallExpression(load) ||
+        load.expression.kind !== ts.SyntaxKind.ImportKeyword ||
+        load.arguments.length !== 1 ||
+        !ts.isStringLiteralLike(load.arguments[0]) ||
+        !ts.isArrowFunction(select) ||
+        select.parameters.length !== 1 ||
+        !ts.isIdentifier(select.parameters[0].name) ||
+        !ts.isPropertyAccessExpression(select.body) ||
+        !ts.isIdentifier(select.body.expression) ||
+        select.body.expression.text !== select.parameters[0].name.text
+    )
+        throw new Error('Expected a lazy import selecting a named view in ' + file);
+    const specifier = load.arguments[0].text;
+    const target = resolve(dirname(file), specifier);
+    if (!/^\.\.?\/[\w./-]+$/.test(specifier) || !target.startsWith(app) || !existsSync(target + '.ts'))
+        throw new Error('Invalid tool view in ' + file);
+    const path = slash(relative(dirname(destination), target));
+    return { module: path.startsWith('.') ? path : './' + path, component: select.body.name.text };
+}
+
 // Interpret a small, closed set of schema constructors. Discovery never imports or executes a feature module.
 function schema(node, constants, depth = 0) {
     if (!node || depth > 40) throw new Error('Invalid input schema');
@@ -78,10 +106,11 @@ for (const path of globSync('**/*.ts', { cwd: app }).sort()) {
             throw new Error('Expected a named const export in ' + path);
         const properties = fields(call.arguments[0]);
         const meta = Object.fromEntries(
-            ['name', 'title', 'description', 'group', 'shortcut', 'annotations', 'surfaces', 'view']
+            ['name', 'title', 'description', 'group', 'shortcut', 'annotations', 'surfaces']
                 .filter((key) => properties[key])
                 .map((key) => [key, literal(properties[key])])
         );
+        if (properties.view) meta.view = toolView(properties.view, file);
         const { name, view, annotations } = meta;
         if (
             !/^[\w-][\w.-]{0,119}$/.test(name) ||
@@ -99,18 +128,7 @@ for (const path of globSync('**/*.ts', { cwd: app }).sort()) {
                 : properties.commit
         )
             throw new Error('Expected separate proposal and commit for ' + name);
-        let route;
-        if (view) {
-            const target = resolve(dirname(file), view.module);
-            if (
-                !target.startsWith(app) ||
-                !existsSync(target + '.ts') ||
-                !/^[\w./-]+$/.test(view.module) ||
-                !/^\w+$/.test(view.component)
-            )
-                throw new Error('Invalid tool view for ' + name);
-            route = slash(relative(destination, target));
-        }
+        if (view && !write && !properties.output) throw new Error('Missing view output schema for ' + name);
         const input = schema(properties.input, constants);
         const inputSchema = input['~standard'].jsonSchema.input({ target: 'draft-2020-12' });
         if (inputSchema.type !== 'object') throw new Error('Expected object input for ' + name);
@@ -125,7 +143,6 @@ for (const path of globSync('**/*.ts', { cwd: app }).sort()) {
         };
         tools.push({
             manifest: { ...meta, inputSchema, outputSchema, registration },
-            route,
             symbol: declaration.name.text,
             module: slash(relative(destination, file)).slice(0, -3),
         });
@@ -182,21 +199,18 @@ emit(
     'server-tools.ts',
     imports(server) +
         `import type { PuiAppTool } from '@nexplore/practices-ui-tailwind/agent';
-export function registerTools(register: (tool: PuiAppTool, options: { resourceUri?: string; commit?: {name:string; _meta:{ui:{visibility:['app']}}} }) => void) {
+export function registerTools(register: (tool: Omit<PuiAppTool, 'view'>, options: { resourceUri?: string; commit?: {name:string; _meta:{ui:{visibility:['app']}}} }) => void) {
 ${server.map((tool) => `    register(tool${tools.indexOf(tool)}, ${JSON.stringify(tool.manifest.registration)});`).join('\n')}
 }`
 );
+const views = server.filter((tool) => tool.manifest.view);
 emit(
     'tool-routes.ts',
-    header +
+    imports(views) +
         `import type { Routes } from '@angular/router';
 export const toolRoutes = [
-${server
-    .filter((tool) => tool.manifest.view)
-    .map(
-        (tool) =>
-            `    { path: '${tool.manifest.name}', loadComponent: () => import('${tool.route}').then(m => m.${tool.manifest.view.component}) },`
-    )
+${views
+    .map((tool) => `    { path: tool${tools.indexOf(tool)}.name, loadComponent: tool${tools.indexOf(tool)}.view },`)
     .join('\n')}
 ] satisfies Routes;`
 );

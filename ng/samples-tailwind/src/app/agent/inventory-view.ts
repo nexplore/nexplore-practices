@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { form, FormField, validateStandardSchema } from '@angular/forms/signals';
 import {
     PuiAgentOriginDirective,
@@ -6,8 +6,8 @@ import {
     PuiInputDirective,
     PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
-import { PuiMcpAppBridge, PuiToolPrefillDirective } from '@nexplore/practices-ui-tailwind/mcp-app';
-import { filterStock, listInventory, stockSummary } from './inventory.tool';
+import { injectPuiToolView, PuiToolPrefillDirective } from '@nexplore/practices-ui-tailwind/mcp-app';
+import { filterStock, inventoryFilter, inventoryResult, stockSummary } from './inventory.tool';
 
 @Component({
     selector: 'app-inventory-view',
@@ -74,18 +74,17 @@ import { filterStock, listInventory, stockSummary } from './inventory.tool';
                     </tbody>
                 </table>
             </div>
-        } @else if (bridge.toolResult()) {
+        } @else if (tool.invalid()) {
             <p role="alert">The inventory response is invalid.</p>
         }
     `,
 })
 export class InventoryView {
-    protected readonly bridge = inject(PuiMcpAppBridge);
-    readonly fields = form(signal({ query: '' }), (path) => validateStandardSchema(path, listInventory.input));
+    readonly tool = injectPuiToolView(inventoryFilter, inventoryResult);
+    readonly fields = form(signal({ query: '' }), (path) => validateStandardSchema(path, inventoryFilter));
     protected readonly rows = computed(() => {
-        const parsed = listInventory.output?.['~standard'].validate(this.bridge.toolResult()?.structuredContent);
-        if (!parsed || parsed instanceof Promise || parsed.issues) return undefined;
-        return filterStock(parsed.value.items, this.fields.query().value());
+        const data = this.tool.value();
+        return data && filterStock(data.result.items, this.fields.query().value());
     });
     protected readonly summary = computed(() => {
         const rows = this.rows();

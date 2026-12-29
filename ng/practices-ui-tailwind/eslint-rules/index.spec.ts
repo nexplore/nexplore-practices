@@ -161,6 +161,20 @@ describe('portable app tool definitions', () => {
     it('allows named literal exports with a portable handler', () => {
         expect(lintScript(valid, rules)).toHaveLength(0);
     });
+    it('requires a lazy import with a static path and a direct export reference', () => {
+        const check = (view: string) =>
+            lintScript(valid.replace('input: schema,', `input: schema, output: result, view: ${view},`), rules);
+        expect(check("() => import('./list-view').then(m => m.ListView)")).toHaveLength(0);
+        for (const invalid of [
+            "{ module: './list-view', component: 'ListView' }",
+            'ListView',
+            '() => import(path).then(m => m.ListView)',
+            "() => import('./list-view').then(m => m['ListView'])",
+            "() => import('./list-view').then(m => other.ListView)",
+            "() => import('./list-view').then(m => run(m))",
+        ])
+            expect(check(invalid)).toHaveLength(1);
+    });
     it('rejects computed and incomplete metadata, spread and local definitions', () => {
         for (const invalid of [
             valid.replace("'list'", 'name'),

@@ -6,9 +6,9 @@ import {
     PuiAgentOriginDirective,
     PuiIconComponent,
 } from '@nexplore/practices-ui-tailwind';
-import { PuiMcpAppBridge, PuiMcpToolDeclined } from '@nexplore/practices-ui-tailwind/mcp-app';
+import { injectPuiToolView, PuiMcpAppBridge, PuiMcpToolDeclined } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { z } from 'zod';
-import { proposePublication } from './inventory.tool';
+import { inventoryFilter, proposePublication } from './inventory.tool';
 
 const response = z.object({
     results: z.array(z.object({ id: z.string(), status: z.enum(['applied', 'failed']), error: z.string().optional() })),
@@ -47,12 +47,13 @@ const response = z.object({
                     <span slot="context" puiAgentOrigin="agent-mcp">Demo copy</span>
                 </pui-batch-review>
             }
-        } @else if (bridge.toolResult()) {
+        } @else if (tool.invalid()) {
             <p role="alert">This proposal cannot be reviewed.</p>
         }
     `,
 })
 export class PublicationView {
+    readonly tool = injectPuiToolView(inventoryFilter, isPuiChangeSet);
     protected readonly bridge = inject(PuiMcpAppBridge);
     protected readonly declined = signal(false);
     protected readonly finished = signal(false);
@@ -61,20 +62,19 @@ export class PublicationView {
     constructor() {
         // A review owns a request and selection. Replace both when its source changes.
         effect((cleanup) => {
-            const dto = this.bridge.toolResult()?.structuredContent;
-            const input = proposePublication.input.safeParse(this.bridge.toolInput());
+            const data = this.tool.value();
             this.finished.set(false);
             this.declined.set(false);
-            if (!isPuiChangeSet(dto) || !input.success) {
+            if (!data) {
                 this.state.set(undefined);
                 return;
             }
-            const review = new PuiBatchReview(dto, async (ids, signal) => {
+            const review = new PuiBatchReview(data.result, async (ids, signal) => {
                 this.declined.set(false);
                 try {
                     const result = await this.bridge.callTool(
                         proposePublication.name + '.commit',
-                        { input: input.data, ids },
+                        { input: data.input, ids },
                         signal
                     );
                     return response.parse(result.structuredContent).results;

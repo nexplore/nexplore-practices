@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 import { PuiIconComponent, PuiTabsComponent } from '@nexplore/practices-ui-tailwind';
-import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
-import { guideResult, type GuideResult } from './guide.tool';
+import { injectPuiToolView } from '@nexplore/practices-ui-tailwind/mcp-app';
+import { guideInput, guideResult, type GuideResult } from './guide.tool';
 
 let nextPanel = 0;
 
@@ -49,14 +49,13 @@ export class GuideReference {
     imports: [GuideReference],
     host: { class: 'guide-view' },
     template: `
-        @if (result(); as content) {
-            <app-guide-reference [result]="content" />
-        } @else if (bridge.toolResult()) {
+        @if (tool.value(); as data) {
+            <app-guide-reference [result]="data.result" />
+        } @else if (tool.invalid()) {
             <p role="alert">This component reference could not be read.</p>
         }
     `,
 })
 export class GuideView {
-    protected readonly bridge = inject(PuiMcpAppBridge);
-    readonly result = computed(() => guideResult.safeParse(this.bridge.toolResult()?.structuredContent).data);
+    readonly tool = injectPuiToolView(guideInput, guideResult);
 }

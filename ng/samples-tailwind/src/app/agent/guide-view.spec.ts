@@ -1,17 +1,27 @@
-import { signal } from '@angular/core';
+import { reflectComponentType, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import { providePracticesTailwind } from '@nexplore/practices-ui-tailwind';
 import { PuiMcpAppBridge } from '@nexplore/practices-ui-tailwind/mcp-app';
 import { GuideView } from './guide-view';
+import { toolRoutes } from './generated/tool-routes';
 import { GuideResult, searchComponents } from './guide.tool';
+import { listInventory, proposePublication } from './inventory.tool';
 import { guidance } from '../guide/guidance';
 
 setupZonelessTestEnv({ errorOnUnknownElements: true, errorOnUnknownProperties: true });
 
 const lookup = (query: string) =>
     searchComponents.run({ query }, { origin: 'agent-mcp', signal: new AbortController().signal });
+
+it('routes every tool to its own standalone component through the original loader', async () => {
+    for (const tool of [searchComponents, listInventory, proposePublication]) {
+        const route = toolRoutes.find(({ path }) => path === tool.name);
+        expect(route?.loadComponent).toBe(tool.view);
+        expect(reflectComponentType<unknown>(await tool.view())?.isStandalone).toBe(true);
+    }
+});
 
 it('renders the guide advice and public API, treating example markup as text', async () => {
     const result: GuideResult = await lookup('Buttons');
@@ -30,10 +40,13 @@ it('renders the guide advice and public API, treating example markup as text', a
         },
     ];
     const toolResult = signal<{ structuredContent: unknown }>({ structuredContent: result });
+    const toolInput = signal({ query: 'Buttons' });
     TestBed.configureTestingModule({
-        providers: [providePracticesTailwind(), { provide: PuiMcpAppBridge, useValue: { toolResult } }],
+        providers: [providePracticesTailwind(), { provide: PuiMcpAppBridge, useValue: { toolInput, toolResult } }],
     });
-    const fixture = TestBed.createComponent(GuideView);
+    const view = await searchComponents.view();
+    expect(view).toBe(GuideView);
+    const fixture = TestBed.createComponent(view);
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain(guidance.Buttons.use);
@@ -89,6 +102,11 @@ it('renders the guide advice and public API, treating example markup as text', a
     toolResult.set({ structuredContent: await lookup('xyz-nothing-here') });
     await fixture.whenStable();
     expect(host.querySelector('[role=status]')?.textContent).toContain('No matching components');
+    toolInput.set({ query: '' });
+    await fixture.whenStable();
+    expect(host.querySelector('[role=alert]')).not.toBeNull();
+    expect(fixture.componentInstance.tool.value()).toBeUndefined();
+    toolInput.set({ query: 'Buttons' });
     toolResult.set({ structuredContent: { items: [{ name: 'Not valid' }] } });
     await fixture.whenStable();
     expect(host.querySelector('[role=alert]')).not.toBeNull();

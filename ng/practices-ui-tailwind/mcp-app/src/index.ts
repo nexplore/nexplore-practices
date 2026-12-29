@@ -10,12 +10,15 @@ import {
     input,
     makeEnvironmentProviders,
     provideAppInitializer,
+    resource,
     signal,
     untracked,
 } from '@angular/core';
 import { FORM_FIELD } from '@angular/forms/signals';
 import type { App, McpUiHostContext } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/client';
+import type { PuiStandardSchemaV1 } from '@nexplore/practices-ui-tailwind';
+import { validateToolValue, type PuiToolViewData } from '@nexplore/practices-ui-tailwind/agent';
 import { z } from 'zod';
 import { applyMcpTheme } from './theme';
 
@@ -140,6 +143,33 @@ export function provideMcpAppBridge(config: PuiMcpAppOptions) {
             void inject(PuiMcpAppBridge).connect();
         }),
     ]);
+}
+
+/** Bind a routed component to the tool's schemas. Host messages are untrusted even for local tools. */
+export function injectPuiToolView<I, R>(
+    inputSchema: PuiStandardSchemaV1<I>,
+    outputSchema: PuiStandardSchemaV1<R> | ((value: unknown) => value is R)
+): PuiToolViewData<I, R> {
+    const bridge = inject(PuiMcpAppBridge);
+    const data = resource({
+        params: () => {
+            const result = bridge.toolResult();
+            return result && { input: bridge.toolInput(), result };
+        },
+        loader: async ({ params, abortSignal }) => {
+            if (params.result.isError) throw new TypeError('Tool request failed');
+            const input = await validateToolValue(inputSchema, params.input);
+            abortSignal.throwIfAborted();
+            const result = params.result.structuredContent;
+            if ('~standard' in outputSchema) return { input, result: await validateToolValue(outputSchema, result) };
+            if (!outputSchema(result)) throw new TypeError('Invalid tool result');
+            return { input, result };
+        },
+    });
+    return {
+        value: computed(() => (data.hasValue() ? data.value() : undefined)),
+        invalid: computed(() => data.status() === 'error'),
+    };
 }
 
 @Directive({

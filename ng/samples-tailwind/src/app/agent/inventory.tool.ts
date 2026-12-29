@@ -47,7 +47,10 @@ function inventory(): InventoryRow[] {
         status: 'Draft',
     }));
 }
-const filter = z.strictObject({ query: z.string().max(40, 'Enter at most 40 characters.').default('') });
+export const inventoryFilter = z.strictObject({
+    query: z.string().max(40, 'Enter at most 40 characters.').default(''),
+});
+export const inventoryResult = z.strictObject({ items: z.array(inventoryRow) });
 
 export function matching(query: string) {
     return inventory().filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -75,9 +78,9 @@ export const listInventory = defineAppTool({
         'Look up the number of units in stock for a product or list inventory. Returns quantities and publication status.',
     shortcut: 'g i',
     group: 'Inventory',
-    input: filter,
-    output: z.strictObject({ items: z.array(inventoryRow) }),
-    view: { module: './inventory-view', component: 'InventoryView' },
+    input: inventoryFilter,
+    output: inventoryResult,
+    view: () => import('./inventory-view').then((m) => m.InventoryView),
     annotations: { readOnlyHint: true, openWorldHint: false },
     async run({ query }, ctx) {
         ctx.signal.throwIfAborted();
@@ -92,8 +95,8 @@ export const proposePublication = defineAppTool({
     description: 'Propose publishing products matching a name. An empty query proposes all products. Nothing is saved.',
     shortcut: 'g p',
     group: 'Inventory',
-    input: filter,
-    view: { module: './publication-view', component: 'PublicationView' },
+    input: inventoryFilter,
+    view: () => import('./publication-view').then((m) => m.PublicationView),
     annotations: { readOnlyHint: false, consequentialHint: true, openWorldHint: false },
     async run({ query }, ctx): Promise<PuiChangeSetDto> {
         ctx.signal.throwIfAborted();

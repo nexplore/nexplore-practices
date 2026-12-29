@@ -57,10 +57,14 @@ for (const [name, files] of Object.entries({ hosted: [html, ...assets], single: 
     console.log(name, { bytes, gzip, external: files.length - 1 });
 }
 
-// Bundle only the generated registration module and its portable tool definitions.
-buildSync({
+// The browser owns the lazy view imports. Keep them out of the server dependency graph.
+const agent = new URL('../src/app/agent/', import.meta.url);
+const { tools } = JSON.parse(readFileSync(new URL('generated/agent-manifest.json', agent), 'utf8'));
+const views = tools.filter((tool) => tool.view).map((tool) => tool.view.module);
+const server = buildSync({
+    absWorkingDir: fileURLToPath(agent),
     entryPoints: {
-        tools: fileURLToPath(new URL('../src/app/agent/generated/server-tools.ts', import.meta.url)),
+        tools: fileURLToPath(new URL('generated/server-tools.ts', agent)),
         'change-set': fileURLToPath(
             new URL('../../practices-ui-tailwind/src/lib/change-review/change-set-dto.ts', import.meta.url)
         ),
@@ -70,7 +74,10 @@ buildSync({
     format: 'esm',
     platform: 'node',
     write: true,
-    external: ['zod'],
+    external: ['zod', ...views],
+    metafile: true,
     outdir: fileURLToPath(root),
     outExtension: { '.js': '.mjs' },
 });
+if (Object.keys(server.metafile.inputs).some((file) => file.includes('node_modules/@angular/')))
+    throw new Error('Server tools must be portable without Angular');

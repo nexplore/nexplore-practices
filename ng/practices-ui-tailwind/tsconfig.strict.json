@@ -24,6 +24,7 @@
             "@nexplore/practices-ng-signals": ["../dist/practices-ng-signals"],
             "@nexplore/practices-ng-status": ["../dist/practices-ng-status"],
             "@nexplore/practices-ui": ["../dist/practices-ui"],
+            "@nexplore/practices-ui-tailwind/agent": ["./agent/src/index.ts"],
             "@nexplore/practices-ui-tailwind/chat-testing": ["./chat-testing/src/index.ts"],
             "@nexplore/practices-ui-tailwind/chat-endpoint": ["./chat-endpoint/src/index.ts"],
             "@nexplore/practices-ui-tailwind/chat-markdown": ["./chat-markdown/src/index.ts"],

@@ -10,7 +10,7 @@ See [Schematics Readme](./schematics/README.md) for more details on tooling.
 
 ## Actions and tool views
 
-Use `PuiActionRegistry` for palette commands, shortcuts, menus and toolbar actions. A feature can expose a portable `defineAppTool` through `/agent`. Browser registration is opt-in through `/agent/webmcp`. The `/mcp-app` bridge connects a separately built Angular view to its host. Consequential tools produce a proposal for human review.
+Use `PuiActionRegistry` for palette commands, shortcuts, menus and toolbar actions. A feature can expose a portable `defineAppTool` through `/agent`. Browser registration is opt-in through `/agent/webmcp`. A [typed lazy import](./docs/agent/actions.md#typed-views) connects the tool to its Angular view. Use `injectPuiToolView` from `/mcp-app` to validate incoming data with the same schemas. Consequential tools produce a proposal for human review.
 
 [Actions, proposals and generated sources](./docs/agent/actions.md) covers the contracts and optional packages. [Run the local example](../samples-tailwind/README.md) to try the shared actions and the two MCP packages.
 
@@ -34,6 +34,10 @@ Search for a readiness name to filter the guide. The directory marks exceptions 
 ## Overview
 
 This library provides a comprehensive set of Angular components, directives, and services. It uses Tailwind CSS for styling and Angular CDK for enhanced functionality.
+
+## Type safety
+
+The library builds with TypeScript `strict` and Angular `strictTemplates`. Preserve the caller's types across public APIs, templates and lazy imports. Validate external data before exposing it to a component. For generic APIs, test both a valid consumer and the calls the compiler must reject.
 
 ## Composition first
 

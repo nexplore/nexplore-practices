@@ -28,12 +28,15 @@ Install Zod 4.2 or later in the application to use the example schemas. The main
 import { defineAppTool } from '@nexplore/practices-ui-tailwind/agent';
 import { z } from 'zod';
 
-const filter = z.strictObject({ query: z.string().max(40).default('') });
+export const productFilter = z.strictObject({ query: z.string().max(40).default('') });
+export const productResult = z.strictObject({ matches: z.array(z.string()) });
 
 export const findProduct = defineAppTool({
     name: 'product_find',
     description: 'Find products by name.',
-    input: filter,
+    input: productFilter,
+    output: productResult,
+    view: () => import('./product-view').then((m) => m.ProductView),
     annotations: { readOnlyHint: true, openWorldHint: false },
     async run({ query }, context) {
         context.signal.throwIfAborted();
@@ -50,7 +53,36 @@ const action = appToolAction(findProduct, () => fields().value());
 inject(DestroyRef).onDestroy(inject(PuiActionRegistry).register(action));
 ```
 
-The schema owns the constraints. Forms, the registry and the server all consume it. The sample generator reads literal metadata and a closed vocabulary of Zod builders without running feature code. Its supported builders are listed in [generate.mjs](../../../samples-tailwind/mcp/generate.mjs). Keep service injection, browser APIs and component imports out of the tool module. A view is a literal module and component name. The generated route loads it on demand.
+Forms, the registry and the server share the input schema. Keep service injection, browser APIs and eager component imports out of the tool module. The sample [generator](../../../samples-tailwind/mcp/generate.mjs) reads literal metadata, the lazy import and a closed set of Zod builders without executing feature code.
+
+## Typed views
+
+Use a relative import and select the exported component directly. TypeScript checks the module, export, handler result and the component's `tool` property at the definition. A read tool with a view requires an output schema. A headless read tool can omit both `view` and `output`.
+
+In `product-view.ts`, bind the same schemas to the incoming host messages. The component can read the pair only after both values have passed validation.
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { injectPuiToolView } from '@nexplore/practices-ui-tailwind/mcp-app';
+import { productFilter, productResult } from './product.tool';
+
+@Component({
+    selector: 'app-product-view',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        @if (tool.value(); as data) {
+            <output>{{ data.input.query }} — {{ data.result.matches.join(', ') }}</output>
+        } @else if (tool.invalid()) {
+            <p role="alert">The search result is invalid.</p>
+        }
+    `,
+})
+export class ProductView {
+    readonly tool = injectPuiToolView(productFilter, productResult);
+}
+```
+
+For a proposal, use `injectPuiToolView(productFilter, isPuiChangeSet)` to validate the versioned change set. A new request clears the previous pair and supersedes pending validation. The generated routes use the original loaders. The server build excludes their browser modules.
 
 ## WebMCP and provenance
 

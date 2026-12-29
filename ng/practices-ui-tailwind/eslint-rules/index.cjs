@@ -439,6 +439,29 @@ function isToolCall(node) {
     );
 }
 
+function isLazyToolView(loader) {
+    if (loader.type !== 'ArrowFunctionExpression' || loader.params.length) return false;
+    const call = loader.body;
+    if (call.type !== 'CallExpression' || call.arguments.length !== 1) return false;
+    const then = call.callee;
+    const select = call.arguments[0];
+    return (
+        then.type === 'MemberExpression' &&
+        !then.computed &&
+        then.property.name === 'then' &&
+        then.object.type === 'ImportExpression' &&
+        !then.object.options &&
+        /^\.\.?\/[\w./-]+$/.test(getStaticStringValue(then.object.source) ?? '') &&
+        select.type === 'ArrowFunctionExpression' &&
+        select.params.length === 1 &&
+        select.params[0].type === 'Identifier' &&
+        select.body.type === 'MemberExpression' &&
+        !select.body.computed &&
+        select.body.object.type === 'Identifier' &&
+        select.body.object.name === select.params[0].name
+    );
+}
+
 const staticTool = {
     meta: { type: 'problem', schema: [] },
     create(context) {
@@ -468,13 +491,18 @@ const staticTool = {
                     !['name', 'input', 'description', 'run', 'annotations'].every((key) => fields.has(key)) ||
                     !getStaticStringValue(fields.get('name')) ||
                     !getStaticStringValue(fields.get('description')) ||
-                    ['title', 'group', 'shortcut', 'annotations', 'view', 'surfaces'].some(
+                    ['title', 'group', 'shortcut', 'annotations', 'surfaces'].some(
                         (key) => fields.has(key) && !literal(fields.get(key))
                     )
                 ) {
                     context.report({
                         node,
                         message: 'Export a named const initialized by defineAppTool with literal metadata.',
+                    });
+                } else if (fields.has('view') && !isLazyToolView(fields.get('view'))) {
+                    context.report({
+                        node: fields.get('view'),
+                        message: "Load the typed view with () => import('./view').then(m => m.View).",
                     });
                 }
             },

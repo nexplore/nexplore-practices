@@ -87,7 +87,7 @@ it('shows a delivered proposal, waits for a click and cancels the previous revie
         origin: 'agent-mcp',
     });
     toolResult.set({ structuredContent: proposal });
-    fixture.detectChanges();
+    await fixture.whenStable();
     expect(host.querySelectorAll('pui-change-item')).toHaveLength(24);
     const context = host.querySelector('pui-change-set > header > [slot=context]');
     expect(context?.textContent).toContain('Demo copy');
@@ -106,7 +106,7 @@ it('shows a delivered proposal, waits for a click and cancels the previous revie
     expect(request.aborted).toBe(true);
     expect(host.querySelector('pui-change-set')).toBeNull();
     toolResult.set({ structuredContent: { version: 2 } });
-    fixture.detectChanges();
+    await fixture.whenStable();
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('cannot be reviewed');
     expect(callTool).toHaveBeenCalledTimes(1);
 });

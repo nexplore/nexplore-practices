@@ -178,14 +178,14 @@ export class AgentActions {
                     ...action,
                     run: async (input, context) => {
                         const filter = this.fields.query().value();
-                        const query = listInventory.input.parse(input).query.trim();
+                        const query = action.input.parse(input).query.trim();
                         const origin = context.origin;
                         this.outcome.set(undefined);
                         try {
                             const result = await action.run(input, context);
                             context.signal.throwIfAborted();
-                            if (tool === listInventory && filter === this.fields.query().value())
-                                this.outcome.set({ items: (result as { items: InventoryRow[] }).items, origin, query });
+                            if ('items' in result && filter === this.fields.query().value())
+                                this.outcome.set({ items: result.items, origin, query });
                             return result;
                         } catch (error) {
                             if (!context.signal.aborted && filter === this.fields.query().value())

@@ -6,7 +6,7 @@
         "target": "es2020",
         "declaration": true,
         "inlineSources": true,
-        "strict": false,
+        "strict": true,
         "noImplicitOverride": true,
         "types": [],
         "lib": ["dom", "es2020"]
@@ -17,8 +17,8 @@
         "fullTemplateTypeCheck": true,
         "strictInjectionParameters": true,
         "enableResourceInlining": true,
-        "strictTemplates": false
+        "strictTemplates": true
     },
-    "exclude": ["src/test.ts", "**/*.spec.ts", "**/*.stories.ts"],
+    "exclude": ["src/test.ts", "**/*.spec.ts", "**/*.stories.ts", "schematics/**"],
     "include": ["**/*.ts"]
 }

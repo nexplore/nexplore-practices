@@ -1,3 +1,4 @@
+import type { Signal, Type } from '@angular/core';
 import type {
     PuiAction,
     PuiActionAnnotations,
@@ -16,10 +17,14 @@ export interface PuiToolSchema<T = unknown> extends PuiStandardSchemaV1<T> {
     };
 }
 export type PuiToolInput<S> = S extends PuiStandardSchemaV1<infer T> ? T : never;
-export interface PuiToolView {
-    readonly module: string;
-    readonly component: string;
+
+/** A view must accept exactly the validated input and result, including optional fields. */
+export interface PuiToolViewData<in out I, in out R> {
+    readonly value: Signal<{ readonly input: I; readonly result: R } | undefined>;
+    readonly invalid: Signal<boolean>;
 }
+
+export type PuiToolView<I, R> = () => Promise<Type<{ readonly tool: PuiToolViewData<I, R> }>>;
 
 export interface PuiAppTool<S extends PuiToolSchema = PuiToolSchema, R = unknown> {
     readonly name: string;
@@ -31,31 +36,51 @@ export interface PuiAppTool<S extends PuiToolSchema = PuiToolSchema, R = unknown
     readonly when?: () => boolean;
     readonly input: S;
     readonly output?: PuiStandardSchemaV1<R>;
-    readonly view?: PuiToolView;
+    readonly view?: PuiToolView<NoInfer<PuiToolInput<S>>, NoInfer<R>>;
     readonly annotations: PuiActionAnnotations;
     run(input: PuiToolInput<S>, ctx: PuiToolContext): Promise<R>;
     commit?(input: PuiToolInput<S>, ids: readonly string[], ctx: PuiToolContext): Promise<readonly PuiChangeResult[]>;
 }
 
-type ReadTool<S extends PuiToolSchema, R> = PuiAppTool<S, R> & {
+// Function properties enforce strict parameter checking at definition time. Handlers must
+// accept every value the input schema can produce, including in a proposal's commit step.
+type ToolDefinition<S extends PuiToolSchema, R> = Omit<PuiAppTool<S, R>, 'run' | 'commit'> & {
+    readonly run: (input: NoInfer<PuiToolInput<S>>, ctx: PuiToolContext) => Promise<R>;
+};
+type ReadTool<S extends PuiToolSchema, R> = ToolDefinition<S, R> & {
     annotations: { readOnlyHint: true; consequentialHint?: false; destructiveHint?: false };
     commit?: never;
 };
-type ProposalTool<S extends PuiToolSchema> = PuiAppTool<S, PuiChangeSetDto> & {
+type ReadViewTool<S extends PuiToolSchema, O extends PuiStandardSchemaV1> = ReadTool<S, PuiToolInput<O>> & {
+    readonly output: O;
+    readonly view: PuiToolView<NoInfer<PuiToolInput<S>>, NoInfer<PuiToolInput<O>>>;
+};
+type ProposalTool<S extends PuiToolSchema> = ToolDefinition<S, PuiChangeSetDto> & {
     annotations: { readOnlyHint?: false; consequentialHint: true };
-    commit: NonNullable<PuiAppTool<S>['commit']>;
-    view: PuiToolView;
+    readonly commit: (
+        input: NoInfer<PuiToolInput<S>>,
+        ids: readonly string[],
+        ctx: PuiToolContext
+    ) => Promise<readonly PuiChangeResult[]>;
+    readonly view: PuiToolView<NoInfer<PuiToolInput<S>>, PuiChangeSetDto>;
 };
 
-export function defineAppTool<S extends PuiToolSchema, R>(definition: ReadTool<S, R>): ReadTool<S, R>;
+export function defineAppTool<S extends PuiToolSchema, R>(
+    definition: ReadTool<S, R> & { view?: never }
+): ReadTool<S, R> & { view?: never };
 export function defineAppTool<S extends PuiToolSchema>(definition: ProposalTool<S>): ProposalTool<S>;
-export function defineAppTool(definition: PuiAppTool): PuiAppTool {
+export function defineAppTool<S extends PuiToolSchema, O extends PuiStandardSchemaV1>(
+    definition: ReadViewTool<S, O>
+): ReadViewTool<S, O>;
+export function defineAppTool<S extends PuiToolSchema, R>(definition: PuiAppTool<S, R>): PuiAppTool<S, R> {
     if (!/^[\w-][\w.-]{0,119}$/.test(definition.name) || definition.name.endsWith('.commit'))
         throw new TypeError('Invalid or reserved tool name');
+    if (definition.view !== undefined && typeof definition.view !== 'function')
+        throw new TypeError('Expected a lazy tool view');
     const { readOnlyHint, consequentialHint, destructiveHint } = definition.annotations;
     if (
         readOnlyHint
-            ? consequentialHint || destructiveHint || definition.commit
+            ? consequentialHint || destructiveHint || definition.commit || (definition.view && !definition.output)
             : !consequentialHint || !definition.commit || !definition.view
     )
         throw new TypeError('Inconsistent tool annotations');
@@ -73,8 +98,15 @@ export async function validateToolValue<T>(schema: PuiStandardSchemaV1<T>, value
 }
 
 /** The registry owns validation, visibility, activity and confirmation for in-tab actions. */
+export function appToolAction<T extends Omit<PuiAppTool, 'view'>>(
+    tool: T,
+    defaultInput?: () => PuiToolInput<T['input']>
+): Omit<PuiAction, 'run' | 'input'> & {
+    readonly input: T['input'];
+    run(input: unknown, context: PuiToolContext): ReturnType<T['run']>;
+};
 export function appToolAction(
-    tool: PuiAppTool,
+    tool: Omit<PuiAppTool, 'view'>,
     defaultInput?: () => unknown
 ): PuiAction & Required<Pick<PuiAction, 'run'>> {
     return {

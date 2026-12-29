@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form, FormField } from '@angular/forms/signals';
 import { expect, it } from '@jest/globals';
 import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { z } from 'zod';
 import {
     applyMcpTheme,
+    injectPuiToolView,
     mcpHostVariables,
     PUI_MCP_THEME_TOKENS,
     PuiMcpAppBridge,
@@ -12,6 +14,56 @@ import {
 } from './index';
 
 setupZonelessTestEnv();
+
+function deferred() {
+    let complete: () => void;
+    const promise = new Promise<void>((resolve) => {
+        complete = resolve;
+    });
+    return { promise, resolve: () => complete() };
+}
+
+it('publishes only validated pairs and drops a superseded async result', async () => {
+    const toolInput = signal({ query: 'first' });
+    const toolResult = signal<{ structuredContent: unknown; isError?: boolean } | undefined>(undefined);
+    TestBed.configureTestingModule({ providers: [{ provide: PuiMcpAppBridge, useValue: { toolInput, toolResult } }] });
+    const app = TestBed.inject(ApplicationRef);
+    const pending = deferred();
+    const validating = deferred();
+    const input = z.strictObject({ query: z.string().min(1) });
+    const output = z.strictObject({ count: z.number() }).refine(async ({ count }) => {
+        if (count === 1) {
+            validating.resolve();
+            await pending.promise;
+        }
+        return true;
+    });
+    const tool = TestBed.runInInjectionContext(() => injectPuiToolView(input, output));
+    expect(tool.value()).toBeUndefined();
+    expect(tool.invalid()).toBe(false);
+    toolResult.set({ structuredContent: { count: 1 } });
+    TestBed.tick();
+    await validating.promise;
+    toolInput.set({ query: 'second' });
+    toolResult.set({ structuredContent: { count: 2 } });
+    TestBed.tick();
+    await app.whenStable();
+    const current = { input: { query: 'second' }, result: { count: 2 } };
+    expect(tool.value()).toEqual(current);
+    pending.resolve();
+    await pending.promise;
+    await app.whenStable();
+    expect(tool.value()).toEqual(current);
+    toolResult.set({ structuredContent: { count: 3 }, isError: true });
+    TestBed.tick();
+    await app.whenStable();
+    expect(tool.value()).toBeUndefined();
+    expect(tool.invalid()).toBe(true);
+    toolResult.set(undefined);
+    TestBed.tick();
+    expect(tool.value()).toBeUndefined();
+    expect(tool.invalid()).toBe(false);
+});
 
 it('maps host colors in both directions, keeps brand and restores omitted defaults', () => {
     const root = document.createElement('div');
